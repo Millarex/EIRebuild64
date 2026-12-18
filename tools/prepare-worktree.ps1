@@ -3,21 +3,45 @@
 param(
     [string]$VSInstallDir,
     [string]$FFmpegSource,
+    [string]$WorkspaceRoot,
+    [switch]$CheckOnly,
     [string]$DlssSdkSource = $env:EIREBUILD64_DLSS_SDK
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'build-io.ps1')
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$projectRoot = $repo
-while (!(Test-Path -LiteralPath (Join-Path $projectRoot 'RULES.md') -PathType Leaf)) {
+$projectRoot = if ($WorkspaceRoot) { (Resolve-Path -LiteralPath $WorkspaceRoot).Path } else { $repo }
+while (!$WorkspaceRoot -and !(Test-Path -LiteralPath (Join-Path $projectRoot 'RULES.md') -PathType Leaf)) {
     $parent = Split-Path -Parent $projectRoot
     if (!$parent -or $parent -eq $projectRoot) { throw 'Project RULES.md not found above worktree.' }
     $projectRoot = $parent
 }
 if (!$FFmpegSource) { $FFmpegSource = Join-Path $projectRoot 'deps/ffmpeg/9.0.2/x64' }
-& (Join-Path $PSScriptRoot 'physx/build.ps1') -ProjectRoot $projectRoot
+$physx = Join-Path $projectRoot 'deps/physx/5.13.0/sdk'
+if ($WorkspaceRoot) {
+    # Local builds consume an already built SDK, independent of the upstream task cache.
+    $files = @{}
+    foreach ($line in Get-Content -LiteralPath "$physx/SHA256SUMS") {
+        if ($line -notmatch '^([a-f0-9]{64})  (.+)$') { throw 'Malformed PhysX manifest' }
+        $digest,$relative = $Matches[1],$Matches[2]
+        $path = Resolve-BuildChild $physx $relative $null
+        if ((Hash-File $path) -ne $digest) { throw "PhysX hash mismatch: $relative" }
+        $files[$relative]=$true
+    }
+    foreach ($name in 'include/PxPhysicsAPI.h','lib/PhysX_static.lib','lib/PhysXCommon_static.lib','lib/PhysXFoundation_static.lib','lib/PhysXExtensions_static.lib','lib/PhysXPvdSDK_static.lib','bin/PhysXGpu_64.dll','bin/PhysXGpu_64.pdb') {
+        if (!$files[$name]) { throw "Missing PhysX entry: $name" }
+    }
+    foreach ($name in 'avformat','avcodec','avutil','swresample','swscale') {
+        if (!(Test-Path "$FFmpegSource/lib/$name.lib") -or !(Test-Path "$FFmpegSource/bin/$name-*.dll") -or !(Test-Path "$FFmpegSource/include/lib$name/$name.h")) { throw "Incomplete FFmpeg: $name" }
+    }
+    foreach ($name in 'lib/zstd.h','COPYING','LICENSE') {
+        if (!(Test-Path "$projectRoot/deps/zstd/v1.5.7/$name")) { throw "Missing zstd: $name" }
+    }
+} elseif (!$CheckOnly) {
+    & (Join-Path $PSScriptRoot 'physx/build.ps1') -ProjectRoot $projectRoot
+}
 $physxDestination = Join-Path $repo 'dependencies/physx/5.13.0'
-Copy-BuildTree (Join-Path $projectRoot 'deps/physx/5.13.0/sdk') $physxDestination
+if (!$CheckOnly) { Copy-BuildTree $physx $physxDestination }
 if (!$DlssSdkSource) { $DlssSdkSource = Join-Path $projectRoot 'deps/dlss-sdk/v310.9.16' }
 $dlssFiles = @('include/nvsdk_ngx.h', 'include/nvsdk_ngx_defs.h', 'include/nvsdk_ngx_params.h',
     'include/nvsdk_ngx_helpers.h', 'include/nvsdk_ngx_helpers_d3d.h', 'include/nvsdk_ngx_helpers_cuda.h',
@@ -64,6 +88,7 @@ $cgltfSource = Join-Path $projectRoot 'deps/cgltf/v1.15'
 foreach ($file in 'cgltf.h','LICENSE') {
     $source = Join-Path $cgltfSource $file
     if (!(Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing cgltf v1.15 input: $source" }
+    if ($CheckOnly) { continue }
     $destination = Join-Path $repo ('dependencies/cgltf/v1.15/' + $file)
     New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
     $null=Copy-BuildFile $source $destination
@@ -101,6 +126,7 @@ if ($ffmpegMissing -and !(Test-Path -LiteralPath $FFmpegSource -PathType Contain
 }
 
 # Only ignored packages/, out/ and dependencies/ receive generated/copied files.
+if ($CheckOnly) { return }
 foreach ($file in $d3d12Files) {
     New-Item -ItemType Directory -Force -Path (Split-Path $file.Destination) | Out-Null
     $null=Copy-BuildFile $file.Source $file.Destination
@@ -113,7 +139,9 @@ foreach ($file in $dlssFiles) {
     $null=Copy-BuildFile (Join-Path $DlssSdkSource $file) $destination
 }
 Write-Output "Prepared DLSS SDK v310.9.16 x64 /MT and release runtime from $DlssSdkSource."
-if ($ffmpegMissing) {
+if ($WorkspaceRoot) {
+    Copy-BuildTree $FFmpegSource $ffmpegDestination
+} elseif ($ffmpegMissing) {
     New-Item -ItemType Directory -Force -Path (Split-Path $ffmpegDestination) | Out-Null
     Copy-Item -LiteralPath $FFmpegSource -Destination $ffmpegDestination -Recurse
     Write-Output "Prepared FFmpeg 9.0.2 x64 from $FFmpegSource."

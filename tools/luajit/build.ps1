@@ -50,7 +50,7 @@ set LINK=
 set _LINK_=
 rem Explicit tool directories also support NoDefaultCurrentDirectoryInExePath=1.
 set "PATH=%LUAJIT_BUILD_SRC%;%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
-call "%LUAJIT_BUILD_VCVARS%" >nul
+call "%LUAJIT_BUILD_VCVARS%" -vcvars_ver=14.44 >nul
 if errorlevel 1 exit /b 1
 cd /d "%LUAJIT_BUILD_SRC%"
 if errorlevel 1 exit /b 1

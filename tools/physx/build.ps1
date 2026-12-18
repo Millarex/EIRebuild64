@@ -50,7 +50,8 @@ try {
     }
     $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
     $vs=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-    $version=(Get-Content "$vs/VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt" -Raw).Trim()
+    $version=(Get-ChildItem "$vs/VC/Tools/MSVC" -Directory -Filter '14.44.*' | Where-Object {Test-Path "$($_.FullName)/bin/Hostx64/x64/cl.exe"} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
+    if(!$version){throw 'MSVC v143 (14.44) x64 missing'}
     $vc="$vs/VC/Tools/MSVC/$version"
     $windowsSdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10'
     $sv=(Get-ChildItem "$windowsSdk/Include" -Directory | Where-Object {Test-Path "$($_.FullName)/um/Windows.h"} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
@@ -63,9 +64,9 @@ try {
     foreach($name in 'CL','_CL_','LINK','_LINK_'){[Environment]::SetEnvironmentVariable($name,$null,'Process')}
     $px=($source+'/physx').Replace('\','/')
     $cuda=$cuda.Replace('\','/');$sdk=$sdk.Replace('\','/');$install=$install.Replace('\','/');$ninja=$ninja.Replace('\','/')
-    & $cmake -S "$px/compiler/public" -B $build -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" -DCMAKE_BUILD_TYPE=release "-DCMAKE_CUDA_COMPILER=$cuda/bin/nvcc.exe" "-DCUDAToolkit_ROOT=$cuda" "-DPHYSX_ROOT_DIR=$px" -DTARGET_BUILD_PLATFORM=windows -DPX_GENERATE_GPU_PROJECTS=ON -DPX_GENERATE_GPU_REDUCED_ARCHITECTURES=ON -DCMAKE_CUDA_ARCHITECTURES=75 '-DCMAKE_CUDA_FLAGS=' -DPX_GENERATE_STATIC_LIBRARIES=ON -DPX_BUILDSNIPPETS=OFF -DPX_BUILDPVDRUNTIME=OFF -DNV_USE_STATIC_WINCRT=ON "-DPX_OUTPUT_LIB_DIR=$sdk/output" "-DPX_OUTPUT_BIN_DIR=$sdk/output" "-DCMAKE_INSTALL_PREFIX=$install" -DPX_CMAKE_SUPPRESS_REGENERATION=ON
+    & $cmake -S "$px/compiler/public" -B $build -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" -DCMAKE_BUILD_TYPE=release "-DCMAKE_CUDA_COMPILER=$cuda/bin/nvcc.exe" "-DCUDAToolkit_ROOT=$cuda" "-DPHYSX_ROOT_DIR=$px" -DTARGET_BUILD_PLATFORM=windows -DPX_GENERATE_GPU_PROJECTS=ON -DPX_GENERATE_GPU_REDUCED_ARCHITECTURES=ON -DCMAKE_CUDA_ARCHITECTURES=75 '-DCMAKE_CUDA_FLAGS=--use-local-env' -DPX_GENERATE_STATIC_LIBRARIES=ON -DPX_BUILDSNIPPETS=OFF -DPX_BUILDPVDRUNTIME=OFF -DNV_USE_STATIC_WINCRT=ON "-DPX_OUTPUT_LIB_DIR=$sdk/output" "-DPX_OUTPUT_BIN_DIR=$sdk/output" "-DCMAKE_INSTALL_PREFIX=$install" -DPX_CMAKE_SUPPRESS_REGENERATION=ON
     if($LASTEXITCODE -ne 0){throw 'PhysX CMake configure failed'}
-    & (Join-Path $PSScriptRoot '../invoke-build.ps1') $cmake --build $build --config release --target PhysX PhysXCommon PhysXFoundation PhysXExtensions PhysXPvdSDK PhysXGpu --parallel 2
+    & $cmake --build $build --config release --target PhysX PhysXCommon PhysXFoundation PhysXExtensions PhysXPvdSDK PhysXGpu --parallel 2
     if($LASTEXITCODE -ne 0){throw 'PhysX source build failed'}
     New-Item -ItemType Directory -Force -Path "$install/lib","$install/bin","$install/licenses" | Out-Null
     Copy-Item -LiteralPath "$px/include" -Destination $install -Recurse -Force

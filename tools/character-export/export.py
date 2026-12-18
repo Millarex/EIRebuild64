@@ -1,16 +1,15 @@
-"""Blender 5.2 headless authoring/export entry point. See docs/character-export.md."""
+"""Blender 5.2 headless authoring/export entry point. See docs/assets/character-export.md."""
 import argparse
+import bpy
 import json
 import math
 import os
 import struct
-from pathlib import Path
+import subprocess
 import sys
 import tempfile
-import subprocess
-
-import bpy
 from mathutils import Matrix, Quaternion, Vector
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate import Accessors, Diagnostics, close, matrix, read_glb, validate_metadata, write_glb

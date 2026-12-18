@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <EIPowerShell Condition="'$(EIPowerShell)' == ''">pwsh.exe</EIPowerShell>
+  </PropertyGroup>
+</Project>
