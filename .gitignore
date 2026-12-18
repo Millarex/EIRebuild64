@@ -190,6 +190,11 @@ UpgradeLog*.htm
 FakesAssemblies/
 
 # IDE's folders
+.idea/
+/compile_commands.json
+/cmake-build-*/
+/.cache/clangd/
+.DS_Store
 .vs/
 .vscode/
 
