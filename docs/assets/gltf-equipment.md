@@ -83,7 +83,8 @@ Allowed targets: `socket_hand_r`, `socket_hand_l`, `socket_back`, `socket_belt`,
 `socket_head`, or any named bone declared in `human.v1` and present in the body.
 For example, a strapped shield can select `CC_Base_Forearm.L` with its own grip.
 Generated helper nodes and unknown bones are rejected. X64GLTF10J adds these
-profile bone targets without changing the profile bind or GPU ABI. The registry chooses placement; GLB metadata declares a valid
+profile bone targets without changing the profile bind or GPU ABI. The registry chooses placement; GLB metadata declares
+a valid
 default socket. `visibility` is `weapon`, `arrow`, or `always`. Its default is
 `weapon` for weapons and `always` for armor. Arrow visibility includes weapon
 hiding. Private preview visibility uses its own clip phase and the host's

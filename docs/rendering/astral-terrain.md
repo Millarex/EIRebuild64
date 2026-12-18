@@ -23,8 +23,8 @@ the GPU structure layout. Distance is measured against nearby non-pure base
 cells, across sector boundaries; absent tiles and outer map boundaries do not
 create haze. Haze lookup does not inspect beyond a map into an adjoining map.
 
-Cloud layers use continuous world coordinates and the native logical clock
-(`.055` seconds per time unit). Identical clock values reproduce identical
+Cloud layers use continuous world coordinates and the native logical clock (`.055` seconds per time unit). Identical
+clock values reproduce identical
 pixels. A bounded camera offset gives the layers apparent depth. Pure and mixed
 pixels retain map visibility and the normal atmospheric/distance fog path.
 The shared loader/decode/shader path applies to active and neighbour terrain.
@@ -74,7 +74,6 @@ The installed main-menu data exercised 6 slots, 2137 tiles and 19233 marked
 GPU vertices. The current Zone1 has no authored Astral and yields zero, as
 required. These checks establish publication and decode; a real in-game image
 is still the visual check.
-
 
 ## Readability from the main-menu camera (ASTRALREAD03)
 

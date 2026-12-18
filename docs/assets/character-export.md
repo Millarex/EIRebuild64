@@ -1,7 +1,7 @@
 # Выгрузка персонажей и вещей из Blender
 
-Инструмент `tools/character-export/export.py` предназначен для Blender 5.2
-(на рабочей машине — 5.2.2 LTS). Правила загружаются из
+Инструмент `tools/character-export/export.py` предназначен для Blender 5.2 (на рабочей машине — 5.2.2 LTS). Правила
+загружаются из
 `Data/profiles/human.v1.json`; смысл полей описан в [профиле](character-profile.md).
 Инструмент не устанавливает модель и не меняет исходный `.blend`.
 

@@ -1,7 +1,7 @@
 # Static environment GLB
 
-`environment.v1` is the rigid profile for trees, buildings, stones and scenery
-(MOB types 53–56). It does not use the character profile/database, skin or
+`environment.v1` is the rigid profile for trees, buildings, stones and scenery (MOB types 53–56). It does not use the
+character profile/database, skin or
 animation assets. No FIG/MOD/BON/ANM counterpart is required. Unassigned models
 keep their existing path; an assigned invalid GLB raises a labelled error.
 

@@ -1,0 +1,39 @@
+# Документация EIRebuild64
+
+Начни с [локальной сборки](../BUILD.md), если поднимаешь окружение, или с [карты кода](architecture/overview.md), если
+ищешь реализацию механики. Рабочие документы описывают форк. В [архиве](archive/README.md) сохранены материалы исходного
+проекта с их первоначальными допущениями.
+
+## Разработка
+
+| Задача                             | Документ                                                             |
+|------------------------------------|----------------------------------------------------------------------|
+| Проверить окружение и получить EXE | [Сборка Release x64](../BUILD.md)                                    |
+| Подготовить SDK и библиотеки       | [Зависимости](build/dependencies.md) · [Лицензии](../THIRD_PARTY.md) |
+| Найти код подсистемы               | [Карта кода](architecture/overview.md)                               |
+| Спланировать изменение структуры   | [План рефакторинга](architecture/refactoring.md)                     |
+| Описать изменение                  | [Правила разработки и документации](../CONTRIBUTING.md)              |
+
+## Игровые системы
+
+- [Владение предметами и индексы менеджера](engine/owner-membership.md)
+- [Геймпад и XInput](engine/GAMEPAD.md)
+- [Физика осколков на GPU](engine/physics-fx.md)
+
+## Рендеринг
+
+- [Астральный ландшафт](rendering/astral-terrain.md) и [завесы разломов](rendering/astral-rift-gpu.md)
+- [Следы на поверхности](rendering/terrain-prints.md)
+- [Освещение предпросмотра в интерфейсе](rendering/preview-studio-lighting.md)
+- [Разметка буферов трассировки лучей](rendering/rt-layout-contract.md)
+
+## Ресурсы и форматы
+
+- [Экспорт из Blender](assets/character-export.md) и [профиль human.v1](assets/character-profile.md)
+- [Экипировка glTF](assets/gltf-equipment.md) и [материалы](assets/gltf-equipment-materials.md)
+- [Вторичная анимация Налы](assets/nala-secondary-physics.md)
+- [Статические объекты окружения GLB](assets/static-environment-glb.md)
+- [Архивы PAK](formats/pak-format.md) · [модели SKN](formats/skn-format.md) · [анимации SKM](formats/skm-format.md)
+
+Унаследованные технические описания сохранены на языке оригинала. Их наличие не означает, что все сценарии уже проверены
+на локальной сборке.

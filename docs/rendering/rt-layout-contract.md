@@ -2,10 +2,10 @@
 
 The embedded port extends two GPU records beyond the author renderer's layouts:
 
-| CPU record | Port stride | Required RT shader member |
-| --- | --- | --- |
-| `Renderer::NativeWorldVertexGpu` | 80 bytes | `RtWorldVertex::tangent`, after the 64-byte prefix |
-| `Renderer::NativeWorldStateGpu` | 28 bytes | `RtWorldState::sknLod`, between `pose` and `preparations` |
+| CPU record                       | Port stride | Required RT shader member                                 |
+|----------------------------------|-------------|-----------------------------------------------------------|
+| `Renderer::NativeWorldVertexGpu` | 80 bytes    | `RtWorldVertex::tangent`, after the 64-byte prefix        |
+| `Renderer::NativeWorldStateGpu`  | 28 bytes    | `RtWorldState::sknLod`, between `pose` and `preparations` |
 
 The renderer 1126 import retained 64-byte `RtWorldVertex` and 24-byte
 `RtWorldState` declarations in `renderer_native_d3d12.cpp`. The repack shader
