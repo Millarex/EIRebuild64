@@ -14,7 +14,11 @@
 // Borrowed engine inputs end at the API call. No UObject pointer or callback
 // escapes into the DLL; only copies of actual resources/rows are retained.
 namespace OwnedWorldInputs {
-inline void Check(HRESULT hr){if(FAILED(hr))throw hr;}
+inline void Check(HRESULT hr, const char *operation = "world.terrain_drawn")
+{
+    if (FAILED(hr))
+        EI_THROW_RENDER_HR(hr, operation);
+}
 inline HRESULT __cdecl ReadMap(void* context,const char* name,void* destination,uint32_t capacity,uint32_t* size) noexcept {
     try{return static_cast<CTerrain*>(context)->CopyRendererMember(name,destination,capacity,size);}
     catch(const std::bad_alloc&){return E_OUTOFMEMORY;}catch(...){return E_FAIL;}
@@ -61,7 +65,9 @@ inline void SubmitHostTerrain(OwnedRendererClient& renderer,CTerrain& terrain,CT
     input.read_texture=ReadTexture;input.texture_context=textures;
     input.loose_roots=rootPointers.data();input.loose_count=uint32_t(rootPointers.size());
     input.archives=archivePointers.data();input.archive_count=uint32_t(archivePointers.size());
-    input.layer_shifts=shifts.data();input.layer_count=uint32_t(shifts.size());Check(renderer.SetTerrain(source));
+    input.layer_shifts = shifts.data();
+    input.layer_count = uint32_t(shifts.size());
+    Check(renderer.SetTerrain(source), "world.set_terrain");
 }
 inline void Terrain(OwnedRendererClient& renderer,CTerrain& terrain,CTextureManager* textures,uint64_t generation,
                     const CModPackage* package,const CString& workRoot,const CString& resourceRoot){
@@ -146,7 +152,9 @@ struct Scene {
     void Submit(OwnedRendererClient& renderer,uint64_t generation){
         EIRenderSceneV3 scene={};scene.size=sizeof(scene);scene.world_generation=generation;
         scene.objects=objects.data();scene.object_count=uint32_t(objects.size());scene.units=units.data();scene.unit_count=uint32_t(units.size());
-        scene.lights=lights.data();scene.light_count=uint32_t(lights.size());Check(renderer.SetScene(scene));
+        scene.lights = lights.data();
+        scene.light_count = uint32_t(lights.size());
+        Check(renderer.SetScene(scene), "world.set_scene");
     }
 };
 }

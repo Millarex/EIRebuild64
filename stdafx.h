@@ -13,20 +13,17 @@
 #include <mmsystem.h>
 #include "Game/GameJournal.h"
 
-#define IfFailedThrowHR(expr) \
-    {                         \
-        HRESULT ifFailedThrowHr_ = (expr);  \
-        if (ifFailedThrowHr_ == E_OUTOFMEMORY) GameJournal::AllocationFailure("HRESULT"); \
-        if (FAILED(ifFailedThrowHr_))       \
-            throw ifFailedThrowHr_;         \
-    }
-#define IfFailedThrowHR(expr, msg) \
-    {                              \
-        HRESULT ifFailedThrowHr_ = (expr);       \
-        if (ifFailedThrowHr_ == E_OUTOFMEMORY) GameJournal::AllocationFailure("HRESULT"); \
-        if (FAILED(ifFailedThrowHr_))            \
-            throw ifFailedThrowHr_;              \
-    }
+#include "Game/RenderFailure.h"
+
+#define IfFailedThrowHR(expr, ...)                       \
+    do                                                   \
+    {                                                    \
+        const HRESULT ifFailedThrowHr_ = (expr);         \
+        if (ifFailedThrowHr_ == E_OUTOFMEMORY)           \
+            GameJournal::AllocationFailure("HRESULT");   \
+        if (FAILED(ifFailedThrowHr_))                    \
+            EI_THROW_RENDER_HR(ifFailedThrowHr_, #expr); \
+    } while (false)
 
 #define D3D_OVERLOADS
 #include <d3dtypes.h>

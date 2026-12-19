@@ -1271,7 +1271,7 @@ bool CDX11::InitializeDX(HWND hWnd, DWORD dwWidth, DWORD dwHeight)
     if (FAILED(hr))
     {
         ReportError(hr, "Cannot initialize the embedded c56 renderer.");
-        throw hr;
+        EI_THROW_RENDER_HR(hr, "renderer.initialize");
     }
     bool nativeD3D12 = false;
     IfFailedThrowHR(rendererFacade->Visit([&](owned::Renderer& renderer) {

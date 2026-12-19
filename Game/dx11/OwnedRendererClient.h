@@ -56,13 +56,15 @@ class OwnedRendererClient {
         for(auto i=figureMeshes.begin();i!=figureMeshes.end();) {
             if(figureFrame-i->second.lastUsed<120){++i;continue;}
             const HRESULT hr=figureApi.release_mesh(host,i->second.handle);
-            if(FAILED(hr)&&hr!=E_HANDLE)throw hr;
+            if (FAILED(hr) && hr != E_HANDLE)
+                EI_THROW_RENDER_HR(hr, "figure.release_mesh");
             i=figureMeshes.erase(i);
         }
         for(auto i=figureTextures.begin();i!=figureTextures.end();) {
             if(figureFrame-i->second.lastUsed<120){++i;continue;}
             const HRESULT hr=figureApi.release_texture(host,i->second.handle);
-            if(FAILED(hr)&&hr!=E_HANDLE)throw hr;
+            if (FAILED(hr) && hr != E_HANDLE)
+                EI_THROW_RENDER_HR(hr, "figure.release_texture");
             i=figureTextures.erase(i);
         }
         for(auto i=figureIdentities.begin();i!=figureIdentities.end();)
@@ -320,7 +322,8 @@ public:
             ++packets[figureScope.category].accepted;
             // A device failure after ownership transfers must terminate this
             // frame instead of replaying its geometry through the old path.
-            if(FAILED(hr))throw hr;
+            if (FAILED(hr))
+                EI_THROW_RENDER_HR(hr, "figure.submit_accepted");
             return true;
         }
         FigureFallback(result.reason[0]?result.reason:"figure_packet_invalid");return false;
@@ -414,7 +417,14 @@ public:
         return terrainApi.set_terrain_source(host,&input);
     }
     void ReleaseTerrain() {
-        const auto access = renderGate.Lock();if(host){const HRESULT hr=terrainApi.release_terrain(host);if(FAILED(hr))throw hr;}}
+        const auto access = renderGate.Lock();
+        if (host)
+        {
+            const HRESULT hr = terrainApi.release_terrain(host);
+            if (FAILED(hr))
+                EI_THROW_RENDER_HR(hr, "terrain.release");
+        }
+    }
     void TerrainFallback(const char* reason) {
         const auto access = renderGate.Lock();
         auto& counts=packets[3];++counts.rejected;++counts.legacy;++counts.reasons[reason];
@@ -425,7 +435,8 @@ public:
         input.size=sizeof(input);input.version=5;input.scene_generation=figureScene;
         EIRenderTerrainResultV5 result{sizeof(result),5,0,0,{}};
         const HRESULT hr=terrainApi.submit_terrain(host,&input,&result);
-        if(FAILED(hr))throw hr;
+        if (FAILED(hr))
+            EI_THROW_RENDER_HR(hr, "terrain.submit");
         auto& counts=packets[3];
         if(result.accepted){++counts.accepted;return true;}
         ++counts.rejected;++counts.legacy;++counts.reasons[result.reason];return false;
@@ -494,7 +505,8 @@ public:
         if (!active) throw E_UNEXPECTED;
         if (immediate) {
             const HRESULT result = renderer.DrawUi(image, destination, source, flags);
-            if (FAILED(result)) throw result;
+            if (FAILED(result))
+                EI_THROW_RENDER_HR(result, "ui.immediate");
         } else {
             DrawCommand command = {};
             command.image = image;
@@ -519,7 +531,8 @@ public:
             owned::widescreen::hud_blit=command.composition;
             const HRESULT result = renderer.DrawUi(command.image.Get(), command.destination,
                 command.has_source ? &command.source : nullptr, command.flags);
-            if (FAILED(result)) throw result;
+            if (FAILED(result))
+                EI_THROW_RENDER_HR(result, "ui.deferred");
         }
     }
 };

@@ -3,6 +3,9 @@
 #include "RuntimePaths64.h"
 #include "SaveSlot.h"
 #include "CorePerf.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "RuntimeFrame.h"
 #include "LiveObserver.h"
 #include "AgentBackground.h"
@@ -500,6 +503,9 @@ int nShowClientTimeBalance = 0;
 static DWORD idleLogicDue = 0;
 static bool CountTime()
 {
+#ifdef TRACY_ENABLE
+    ZoneNamedN(zone_frame_count_time, "frame.count_time", true);
+#endif
     CorePerf::Scope coreTiming(CorePerf::CountTime);
     static DWORD dwLastTime = OwnedRender::E2Clock(timeGetTime(), OwnedRender::E2BackgroundPaused(NGame::hWnd));
     static DWORD dwPassedTime = 0;
@@ -562,6 +568,9 @@ static bool CountTime()
         if (dwPassedTime >= serverSegmentTime)
         {
             bBreak = false;
+#ifdef TRACY_ENABLE
+            ZoneNamedN(zone_server_segment, "server.segment", true);
+#endif
             if (!theWorldServer.Segment())
                 return true;
             dwPassedTime -= serverSegmentTime;
@@ -573,6 +582,9 @@ static bool CountTime()
             if (theWorld.HasPacket() || !theWorld.IsConnected())
             {
                 bBreak = false;
+#ifdef TRACY_ENABLE
+                ZoneNamedN(zone_client_segment, "client.segment", true);
+#endif
                 if (!theWorld.Segment())
                     return true;
                 dwClientPassedTime -= clientSegmentTime;
@@ -726,6 +738,9 @@ static bool NGame::ProcessMessages()
         UpdateRenderEnable();
         bool diagnosticFrameOwner = FrameDiagnostics::Begin(ModShadowSchedule::generationTicks);
         {
+#ifdef TRACY_ENABLE
+            ZoneNamedN(zone_frame_simulation, "frame.simulation", true);
+#endif
             FrameDiagnostics::Scope timing(FrameDiagnostics::Simulation);
             owned::frame_waits::PreparationInterval measuringPreparation;
             bActive = CountTime();
@@ -734,6 +749,9 @@ static bool NGame::ProcessMessages()
         {
             {
                 FrameDiagnostics::Scope timing(FrameDiagnostics::Idle);
+#ifdef TRACY_ENABLE
+                ZoneNamedN(zone_frame_on_idle, "frame.on_idle", true);
+#endif
                 CorePerf::Scope coreTiming(CorePerf::OnIdle);
                 theInterface.OnIdle();
             }
@@ -1373,6 +1391,9 @@ LRESULT CALLBACK NGame::ShortWndProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 /////////////////////////////////////////////////////////////////////////////////////
 void NGame::DrawFrame(bool bFlip, bool bDraw2D)
 {
+#ifdef TRACY_ENABLE
+    ZoneNamedN(zone_frame_draw, "frame.draw", true);
+#endif
     CorePerf::Scope coreTiming(CorePerf::DrawFrame);
     if (OwnedRender::E2BackgroundPaused(hWnd)) { CorePerf::DrawSkipped(0); Sleep(50); return; }
     OwnedRender::E2PassScope pass(OwnedRender::Pass::frame);
@@ -1399,6 +1420,9 @@ void NGame::DrawFrame(bool bFlip, bool bDraw2D)
         pDX11->BeginFrame();
         pDX11->GetSpriteBatch()->Begin(DirectX::SpriteSortMode_Immediate);
         {
+#ifdef TRACY_ENABLE
+            ZoneNamedN(zone_frame_draw_3d, "frame.draw_3d", true);
+#endif
             CorePerf::Scope coreTiming(CorePerf::Draw3D);
             CorePerf::VisualFrame coreVisual;
             FrameDiagnostics::Scope timing(FrameDiagnostics::Draw3D);
@@ -1408,6 +1432,9 @@ void NGame::DrawFrame(bool bFlip, bool bDraw2D)
         theRenderer.EndDrawFrame();
         if (bDraw2D)
         {
+#ifdef TRACY_ENABLE
+            ZoneNamedN(zone_frame_draw_2d, "frame.draw_2d", true);
+#endif
             CorePerf::Scope coreTiming(CorePerf::Draw2D);
             FrameDiagnostics::Scope timing(FrameDiagnostics::Draw2D);
             OwnedRender::E2PassScope uiPass(OwnedRender::Pass::ui);
@@ -1417,7 +1444,18 @@ void NGame::DrawFrame(bool bFlip, bool bDraw2D)
         const bool present = bFlip && bEnableRender && bNeedRender;
         if (present)
             theCursor.Draw();
-        pDX11->EndFrame(present);
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("EndFrame");
+#endif
+            pDX11->EndFrame(present);
+        }
+#ifdef TRACY_ENABLE
+        if (present)
+        {
+            FrameMark;
+        }
+#endif
     }
     else CorePerf::DrawSkipped(4);
 }

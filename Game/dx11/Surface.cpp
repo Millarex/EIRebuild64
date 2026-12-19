@@ -703,7 +703,8 @@ void CDXGISurface::Fade()
     ownedSurface.BeginWrite();
     const HRESULT hr = ApplyOwnedSurfaceEffect(pDX11->GetRendererFacade(),
         textureView.Get(), texture.Get(), nullptr, true);
-    if (FAILED(hr)) throw hr;
+    if (FAILED(hr))
+        EI_THROW_RENDER_HR(hr, "surface.fade");
     ownedSurface.Complete(texture.Get());
 }
 void CDXGISurface::StretchTo(const CDXGISurface *src, const RECT &rect)
@@ -734,7 +735,8 @@ void CDXGISurface::StretchTo(const CDXGISurface *src, const RECT &rect)
     src->ownedSurface.BeginWrite();
     const HRESULT hr = ApplyOwnedSurfaceEffect(pDX11->GetRendererFacade(),
         textureView.Get(), src->texture.Get(), &rect, false);
-    if (FAILED(hr)) throw hr;
+    if (FAILED(hr))
+        EI_THROW_RENDER_HR(hr, "surface.stretch");
     src->ownedSurface.Complete(src->texture.Get());
 }
 /////////////////////////////////////////////////////////////////////////////////////

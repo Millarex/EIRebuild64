@@ -1,4 +1,7 @@
 #include "Query.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "LiveQuery.h"
 #include "Profiles.h"
 #include "../external/recastnavigation/Detour/Include/DetourNavMeshQuery.h"
@@ -264,6 +267,9 @@ bool ClosestLocation(const Mesh& m,Point point,Location& result,float height,uns
     return ClosestGoal(m,*m.query,point,filter,height,result)==Status::Complete;
 }
 Route Find(const Mesh& m,const Request& r) {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("Navigation.Find");
+#endif
     const auto began=std::chrono::steady_clock::now();
     const auto deadline=began+std::chrono::duration_cast<std::chrono::steady_clock::duration>(
         std::chrono::duration<double,std::milli>(r.frameBudgetMs?*r.frameBudgetMs:4.));
@@ -288,6 +294,9 @@ Route Find(const Mesh& m,const Request& r) {
     }
     const bool disconnected=!Connected(m,from,to);
     if(disconnected&&r.goalPolicy==GoalPolicy::ClosestReachable) {
+#ifdef TRACY_ENABLE
+        ZoneNamedN(scan, "Navigation.ClosestReachable.Scan", true);
+#endif
         ClosestGoalQuery closest(m,*q,r.goal,height);
         for(const auto& entry:m.components)if(Connected(m,from,entry.first)&&q->isValidPolyRef(entry.first,&filter))closest.Consider(entry.first);
         if(!closest.best.polygon){result.status=Status::NoPath;return result;}

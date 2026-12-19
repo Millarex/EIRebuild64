@@ -632,6 +632,7 @@
   </ItemGroup>
   <PropertyGroup><OwnedRendererRoot Condition="'$(OwnedRendererRoot)'==''">$(ProjectDir)external\owned-renderer\</OwnedRendererRoot></PropertyGroup>
   <ItemDefinitionGroup><ClCompile><AdditionalIncludeDirectories>$(OwnedRendererRoot)\Source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile></ItemDefinitionGroup>
+  <Import Project="tools\Tracy.props" Condition="'$(EITracy)'=='true' and '$(MSBuildProjectName)'=='EI_Rebuild'" />
   <Import Project="OwnedRenderer\RenderResources.targets" />
   <Import Project="tools\DirectXStatic.props" />
   <Import Project="Pak\Zstd.props" />
