@@ -211,7 +211,7 @@ struct SAIObjTile
         struct
         {
             DWORD nTerrainIndex1 : 5;
-            DWORD nObjVisibility : 2;
+            DWORD nObjVisibility1 : 2;
             DWORD bManyObj1 : 1;
             DWORD bEmpty1 : 1;
             DWORD nFirstCellIndex : 20; // номер первой структуры SAICellObjectTile в CAIObjectsCell

@@ -640,8 +640,8 @@ int CTLPipelineFPU::TransformVertices(const SHMatrix &matrix, SXYZW4 *lpSrc, STL
         return TRV_VISIBLE_CLIP;
     else
     {
-        register float fpClipHW1 = fpClipHW;
-        register float fpClipHH1 = fpClipHH;
+        float fpClipHW1 = fpClipHW;
+        float fpClipHH1 = fpClipHH;
         for (i4 = 0, i = 0; i < nCount; i++)
         {
             // 0th element
@@ -749,8 +749,8 @@ int CTLPipelineFPU::TransformVertices(const SHMatrix &matrix, SXYZW4 *lpSrc, STL
         return TRV_VISIBLE_CLIP;
     else
     {
-        register float fpClipHW1 = fpClipHW;
-        register float fpClipHH1 = fpClipHH;
+        float fpClipHW1 = fpClipHW;
+        float fpClipHH1 = fpClipHH;
         for (i4 = 0, i = 0; i < nCount; i++)
         {
             // 0th element
@@ -853,8 +853,8 @@ int CTLPipelineFPU::TransformVertices(const SHMatrix &matrix, SXYZW4 *lpSrc, SXY
     else
     {
         // cast from projection space to screen space (with homogenezation)
-        register float fpClipHW1 = fpClipHW;
-        register float fpClipHH1 = fpClipHH;
+        float fpClipHW1 = fpClipHW;
+        float fpClipHH1 = fpClipHH;
         for (i = 0; i < nCount; i++)
         {
             // load data
@@ -964,8 +964,8 @@ int CTLPipelineFPU::TransformVertices(const SHMatrix &matrix, SXYZW4 *lpSrc, SXY
         return TRV_VISIBLE_CLIP;
     else
     {
-        register float fpClipHW1 = fpClipHW;
-        register float fpClipHH1 = fpClipHH;
+        float fpClipHW1 = fpClipHW;
+        float fpClipHH1 = fpClipHH;
         for (i4 = 0, i = 0; i < nCount; i++)
         {
             // 0th element
@@ -1096,8 +1096,8 @@ int CTLPipelineFPU::TransformVertices(const SHMatrix &matrix, SXYZW *lpSrc, SXYZ
     else
     {
         // cast vertices from projection space to screen space (with homogenezation)
-        const register float fpClipHW1 = fpClipHW;
-        const register float fpClipHH1 = fpClipHH;
+        const float fpClipHW1 = fpClipHW;
+        const float fpClipHH1 = fpClipHH;
         // transform 'multiple-to-4' amount of vertices
         for (i = 0; i < (nCount & (~0x3)); i++)
         {
@@ -1619,8 +1619,8 @@ int CTLPipelineFPU::TransformVertices4C(const D3DMATRIX &matrix, SXYZW4 *pSrc, S
     else
     {
         // cast from projection space to screen space (with homogenezation)
-        register float fpClipHW1 = fpClipHW;
-        register float fpClipHH1 = fpClipHH;
+        float fpClipHW1 = fpClipHW;
+        float fpClipHH1 = fpClipHH;
         for (i = 0; i < nCount; i++)
         {
             // 0th
@@ -1803,8 +1803,8 @@ int CTLPipelineFPU::TransformVerticesC(const D3DMATRIX &matrix, SXYZW4 *pSrc, SX
         return TRV_VISIBLE_CLIP;
     else
     {
-        register float fpClipHW1 = fpClipHW;
-        register float fpClipHH1 = fpClipHH;
+        float fpClipHW1 = fpClipHW;
+        float fpClipHH1 = fpClipHH;
         for (i4 = 0, i = 0; i < nCount; i++)
         {
             // 0th element
@@ -2257,8 +2257,8 @@ int CTLPipelineFPU::TransformShadow(const SHMatrix &matrix, SXYZW4 *lpSrc, CPlot
 // transform vertices from projection space to screen w/o care about 'wp'
 void CTLPipelineFPU::CastProjectionToScreenNC(D3DTLVERTEX *vertices, int nVertices)
 {
-    register float fpClipHW1 = fpClipHW;
-    register float fpClipHH1 = fpClipHH;
+    float fpClipHW1 = fpClipHW;
+    float fpClipHH1 = fpClipHH;
     float rhw;
     int i;
 
@@ -2275,8 +2275,8 @@ void CTLPipelineFPU::CastProjectionToScreenNC(D3DTLVERTEX *vertices, int nVertic
 // transform vertices from projection space to screen with care about 'wp'
 void CTLPipelineFPU::CastProjectionToScreenC(D3DTLVERTEX *vertices, int nVertices)
 {
-    register float fpClipHW1 = fpClipHW;
-    register float fpClipHH1 = fpClipHH;
+    float fpClipHW1 = fpClipHW;
+    float fpClipHH1 = fpClipHH;
     float rhw;
     int i;
     // do unrolled loop
@@ -2307,8 +2307,8 @@ void CTLPipelineFPU::CastProjectionToScreenC(D3DTLVERTEX *vertices, int nVertice
 // transform vertices from projection space to screen w/o care about 'wp'
 void CTLPipelineFPU::CastProjectionToScreenNC(SXYZW *plots, int nPlots)
 {
-    register float fpClipHW1 = fpClipHW;
-    register float fpClipHH1 = fpClipHH;
+    float fpClipHW1 = fpClipHW;
+    float fpClipHH1 = fpClipHH;
     float rhw;
     int i;
 
@@ -2327,8 +2327,8 @@ void CTLPipelineFPU::CastProjectionToScreenC(SXYZW *plots, int nPlots)
 {
     ASSERT(0);
     return;
-    register float fpClipHW1 = fpClipHW;
-    register float fpClipHH1 = fpClipHH;
+    float fpClipHW1 = fpClipHW;
+    float fpClipHH1 = fpClipHH;
     float rhw;
     int i;
     // do unrolled loop
@@ -2362,10 +2362,10 @@ void CTLPipelineFPU::AddFog(D3DTLVERTEX *vertices, int nSize)
     // World stock-distance fog now belongs to the shared pixel consumer.
     // Keep the original vertex alpha that already contains border fog.
     if(theRenderer.GetD3D() && theRenderer.GetD3D()->IsOwnedWorldActive())return;
-    register float fpPrj43 = projection._43;
-    register float fpPrj34 = projection._34;
-    register float fpPrj33 = projection._33;
-    register float fpFogStart1 = fpFogStart;
+    float fpPrj43 = projection._43;
+    float fpPrj34 = projection._34;
+    float fpPrj33 = projection._33;
+    float fpFogStart1 = fpFogStart;
     DWORD dwVal, dwSpecular;
     int i = nSize;
     float z, val;

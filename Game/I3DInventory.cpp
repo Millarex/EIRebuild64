@@ -406,8 +406,8 @@ void CI3DItemScreen::DrawHead(CRenderer *pRend, SDrawHead &head)
         szSex = "m";
     else if (strcmp(pRace->szMaskName, "unhufe") == 0)
         szSex = "f";
-    szFigureName.Format("infa%sme%dface", pRace->szMaskName, pProt->dwHair + 1);
-    szTextureName.Format("face%s%02d", szSex, pProt->dwSkinIndex);
+    szFigureName.Format("infa%sme%dface", pRace->szMaskName.GetString(), pProt->dwHair + 1);
+    szTextureName.Format("face%s%02d", szSex.GetString(), pProt->dwSkinIndex);
 
     owned::ModelDrawReference figureLifetime;
     CI3DFigure *pFig = figuresLRU.GetObject(szFigureName, [&](CI3DFigure* figure) {
@@ -714,7 +714,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 			nShop = camp->GetCurrentShop()->nID;
 			if (mod->InfoForbiddenSpell(pMat->szCodeName.GetString(), nShop)) {
 				if (pTxtMng->GetText("string infoitem_91")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s", szTmp);
+				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, RGB(255, 200, 0), DT_LEFT);
 				rc += shift;
 			}
@@ -735,7 +735,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 			nShop = camp->GetCurrentShop()->nID;
 			if (mod->InfoForbiddenSpell(pProt->szName.GetString(), nShop)) {
 				if (pTxtMng->GetText("string infoitem_91")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s", szTmp);
+				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, RGB(255, 200, 0), DT_LEFT);
 				rc += shift;
 			}
@@ -769,7 +769,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 				rc += shift2;
 				rc += shift2;
 				if (pTxtMng->GetText("string infoitem_91")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s", szTmp);
+				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, RGB(255, 200, 0), DT_LEFT);
 				rc += shift;
 			}
@@ -833,7 +833,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 				}
 			}
 		}
-		szOut.Format("%s %d/%d", szName, currentComplexSize, complexSize);
+		szOut.Format("%s %d/%d", szName.GetString(), currentComplexSize, complexSize);
 		ModInfoMultiText(pSurf, szOut.GetString(), rc, 2, 0, RGB(0, 215, 0), DT_CENTER | DT_WORDBREAK); 
 	}
 	else if (!deconstructable && (tid == ITID_ITEM_WEAPON || tid == ITID_ITEM_ARMOR || tid == ITID_ITEM_QUICK))
@@ -849,7 +849,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("%s %s", szStrings[ITEMTYPE], szTmp);
+				szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szTmp.GetString());
 			}
 			else {
 				if (typeID == RPGWST_HANDS2 || typeID == RPGWST_HANDS4 || typeID == RPGWST_HANDS5 || 
@@ -858,12 +858,12 @@ void CI3DObjectItemInfo::FormTextInfo()
 				{
 					szTmp = "string infoitem_99";
 					if (pTxtMng->GetText(szTmp.GetString())) pTxtMng->GetLine(szTmp);
-					szOut.Format("%s %s", szStrings[ITEMTYPE], szTmp);
+					szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szTmp.GetString());
 				}
 				else {
 					szTmp = "string infoitem_98";
 					if (pTxtMng->GetText(szTmp.GetString())) pTxtMng->GetLine(szTmp);
-					szOut.Format("%s %s", szStrings[ITEMTYPE], szTmp);
+					szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szTmp.GetString());
 				}
 			}
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
@@ -900,13 +900,13 @@ void CI3DObjectItemInfo::FormTextInfo()
 				{
 					pTxtMng->GetLine(szTmp2);
 				}
-				szOut.Format("%s %s", szTmp2, szTmp);
+				szOut.Format("%s %s", szTmp2.GetString(), szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
 		}
 		else if (tid == ITID_ITEM_ARMOR) {
-			szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+			szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 			DWORD dwShape = pItem->GetShape();
@@ -931,13 +931,13 @@ void CI3DObjectItemInfo::FormTextInfo()
 				{
 					pTxtMng->GetLine(szType);
 				}
-				szOut.Format("%s %s", szTmp2, szType);
+				szOut.Format("%s %s", szTmp2.GetString(), szType.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
 		}
 		else {
-			szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+			szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 		}
@@ -954,17 +954,17 @@ void CI3DObjectItemInfo::FormTextInfo()
 			{
 				pTxtMng->GetLine(szTmp);
 			}
-			szOut.Format("%s %s x%d", szStrings[MATERIAL], szTmp, pItem->GetMaterialAmount());
+			szOut.Format("%s %s x%d", szStrings[MATERIAL].GetString(), szTmp.GetString(), pItem->GetMaterialAmount());
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 		}
 		if (tid != ITID_ITEM_QUEST)
 		{
 			if (deconstructable)
-				szOut.Format("%s %d", szStrings[WEIGHT], (int)pItem->GetWeight());
+				szOut.Format("%s %d", szStrings[WEIGHT].GetString(), (int)pItem->GetWeight());
 			else {
 				szTmp = "string infoitem_101"; if (pTxtMng->GetText(szTmp.GetString())) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %d (%s)", szStrings[WEIGHT], (int)pItem->GetWeight(), szTmp);
+				szOut.Format("%s %d (%s)", szStrings[WEIGHT].GetString(), (int)pItem->GetWeight(), szTmp.GetString());
 			}
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
@@ -987,13 +987,13 @@ void CI3DObjectItemInfo::FormTextInfo()
 
 				szTmp = "string infoitem_88"; if (pTxtMng->GetText(szTmp.GetString())) pTxtMng->GetLine(szTmp);
 				float regenMp = ModItemDetails::EnergyRegen(pItem->GetMaxMP(), perk, result_bonus);
-				szOut.Format("%s %d(%.2f%s)", szStrings[ENERGY], (int)pItem->GetMaxMP(), regenMp, szTmp);
+				szOut.Format("%s %d(%.2f%s)", szStrings[ENERGY].GetString(), (int)pItem->GetMaxMP(), regenMp, szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				int nSlotsFilled = 0;
 				if (pSpelll)
 					nSlotsFilled = pSpelll->GetComplexity();
-					szOut.Format("%s %d/%d", szStrings[SLOTS], nSlotsFilled, pItem->GetSpellSlots());
+					szOut.Format("%s %d/%d", szStrings[SLOTS].GetString(), nSlotsFilled, pItem->GetSpellSlots());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
@@ -1004,7 +1004,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 			{
 				szTmp = "string infoitem_79";
 				if (pTxtMng->GetText("string infoitem_79")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s%s", szStrings[SLOTS], szTmp);
+				szOut.Format("%s%s", szStrings[SLOTS].GetString(), szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
@@ -1012,7 +1012,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 		if (tid == ITID_ITEM_ARMOR || tid == ITID_ITEM_WEAPON)
 		{
 			int nHP = pItem->GetHP() > 0 ? (int)pItem->GetHP() : 0;
-			szOut.Format("%s %d/%d", szStrings[DURABILITY], nHP, (int)pItem->GetMaxHP());
+			szOut.Format("%s %d/%d", szStrings[DURABILITY].GetString(), nHP, (int)pItem->GetMaxHP());
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 		}
@@ -1038,16 +1038,16 @@ void CI3DObjectItemInfo::FormTextInfo()
 
 							float DPS = ModItemDetails::Dps(pWeapon->GetDamageMin(), pWeapon->GetDamageRandomRange(), pWeapon->GetActionPoints(),
                                 mod->InfoProperty("GetWeaponPropsInside", weaponProt, 4), mod->InfoProperty("GetWeaponPropsInside", weaponProt, 5));
-							szOut.Format("%s %.0f-%.0f%s", szStrings[DAMAGE], 
+							szOut.Format("%s %.0f-%.0f%s", szStrings[DAMAGE].GetString(),
 								(pWeapon->GetDamageMin() * damages[i]), 
 								(pWeapon->GetDamageMax() * damages[i]), 
-								szTmp);
+								szTmp.GetString());
 							pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 							rc += shift;
 							if (!(pI3D->IsAltDown()))
 							{
 								if (pTxtMng->GetText("string infoitem_100")) pTxtMng->GetLine(szTmp2);
-                                szOut.Format("%s %s", szTmp2, (LPCSTR)ModItemDetails::DpsText(DPS));
+                                szOut.Format("%s %s", szTmp2.GetString(), (LPCSTR)ModItemDetails::DpsText(DPS));
 								pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 								rc += shift; 
 							}
@@ -1059,34 +1059,34 @@ void CI3DObjectItemInfo::FormTextInfo()
 					if (actions != 0) {
 						float result = actions / 15.0f;
 						if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp);
-						szOut.Format("%s %.1f%s", szStrings[ACTIONPTS], result, szTmp);
+						szOut.Format("%s %.1f%s", szStrings[ACTIONPTS].GetString(), result, szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						rc += shift;
 					}
 					if ( (int)pWeapon->GetRange() > 0 ) {
-						szOut.Format("%s %d", szStrings[RANGE], (int)pWeapon->GetRange());
+						szOut.Format("%s %d", szStrings[RANGE].GetString(), (int)pWeapon->GetRange());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						rc += shift;
 					}
 				}
 				if (pWeapon->GetWeaponType() != 9) {
-					szOut.Format("%s %d", szStrings[MODATTACK], (int)pWeapon->GetAtackBonus());
+					szOut.Format("%s %d", szStrings[MODATTACK].GetString(), (int)pWeapon->GetAtackBonus());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
-					szOut.Format("%s %d", szStrings[MODDEFENSE], (int)pWeapon->GetDefenceBonus());
+					szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)pWeapon->GetDefenceBonus());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
 				}
 				else {
 					int attack = pWeapon->GetAtackBonus();
 					if (attack != 0) {
-						szOut.Format("%s %d", szStrings[MODATTACK], (int)attack);
+						szOut.Format("%s %d", szStrings[MODATTACK].GetString(), (int)attack);
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						rc += shift;
 					}
 					int defence = pWeapon->GetDefenceBonus();
 					if (defence != 0) {
-						szOut.Format("%s %d", szStrings[MODDEFENSE], (int)defence);
+						szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)defence);
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						rc += shift;
 					}
@@ -1288,27 +1288,27 @@ void CI3DObjectItemInfo::FormTextInfo()
 			if (fixedArmorMaterialStats ? run != 0.0f : run > 0) {
 				if (pTxtMng->GetText("string infounit_2")) pTxtMng->GetLine(szTmp);
 				if (fixedArmorMaterialStats)
-					szOut.Format("%s %+.1f%%", szTmp, run);
+					szOut.Format("%s %+.1f%%", szTmp.GetString(), run);
 				else
-					szOut.Format("%s +%.2f", szTmp, str);
+					szOut.Format("%s +%.2f", szTmp.GetString(), str);
 				pSurf->DrawText(szOut.GetString(), rc, 0, materialStatColor, DT_LEFT);
 				rc += shift;
 			}
 			if (str > 0) {
 				if (pTxtMng->GetText("PERK Strength")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s +%.2f", szTmp, str);
+				szOut.Format("%s +%.2f", szTmp.GetString(), str);
 				pSurf->DrawText(szOut.GetString(), rc, 0, materialStatColor, DT_LEFT);
 				rc += shift;
 			}
 			if (dex > 0) {
 				if (pTxtMng->GetText("PERK Dexterity")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s +%.2f", szTmp, dex);
+				szOut.Format("%s +%.2f", szTmp.GetString(), dex);
 				pSurf->DrawText(szOut.GetString(), rc, 0, materialStatColor, DT_LEFT);
 				rc += shift;
 			}
 			if (inte > 0) {
 				if (pTxtMng->GetText("PERK Intelligence")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s +%.2f", szTmp, inte);
+				szOut.Format("%s +%.2f", szTmp.GetString(), inte);
 				pSurf->DrawText(szOut.GetString(), rc, 0, materialStatColor, DT_LEFT);
 				rc += shift;
 			}
@@ -1343,9 +1343,9 @@ void CI3DObjectItemInfo::FormTextInfo()
 					if (s == 20)	if (pTxtMng->GetText("string infoskill_22")) pTxtMng->GetLine(szTmp);
 					if (s == 21)		if (pTxtMng->GetText("string infoitem_81")) pTxtMng->GetLine(szTmp);
 					if (s <= 5 || s == 13 || s == 14) {
-						if (statSizeSumm > 0) szOut.Format("%s +%d", szTmp, statSizeSumm); else szOut.Format("%s %d", szTmp, statSizeSumm);
+						if (statSizeSumm > 0) szOut.Format("%s +%d", szTmp.GetString(), statSizeSumm); else szOut.Format("%s %d", szTmp.GetString(), statSizeSumm);
 					}else {
-						if (statSizeSumm > 0) szOut.Format("%s +%d%%", szTmp, statSizeSumm); else szOut.Format("%s %d%%", szTmp, statSizeSumm);
+						if (statSizeSumm > 0) szOut.Format("%s +%d%%", szTmp.GetString(), statSizeSumm); else szOut.Format("%s %d%%", szTmp.GetString(), statSizeSumm);
 					}
 					pSurf->DrawText(szOut.GetString(), rc, 0, RGB(0, 215, 0), DT_LEFT);
 					rc += shift;
@@ -1385,10 +1385,10 @@ void CI3DObjectItemInfo::FormTextInfo()
 					if (s == 20) if (pTxtMng->GetText("DMG BACKSTAB")) pTxtMng->GetLine(szTmp);
 					if (s == 21) if (pTxtMng->GetText("string infoitem_81")) pTxtMng->GetLine(szTmp);
 					if (s <= 5 || s == 13 || s == 14) {
-						if (statSizeSumm > 0) szOut.Format("%s +%d", szTmp, statSizeSumm); else szOut.Format("%s %d", szTmp, statSizeSumm);
+						if (statSizeSumm > 0) szOut.Format("%s +%d", szTmp.GetString(), statSizeSumm); else szOut.Format("%s %d", szTmp.GetString(), statSizeSumm);
 					}
 					else {
-						if (statSizeSumm > 0) szOut.Format("%s +%d%%", szTmp, statSizeSumm); else szOut.Format("%s %d%%", szTmp, statSizeSumm);
+						if (statSizeSumm > 0) szOut.Format("%s +%d%%", szTmp.GetString(), statSizeSumm); else szOut.Format("%s %d%%", szTmp.GetString(), statSizeSumm);
 					}
 					pSurf->DrawText(szOut.GetString(), rc, 0, RGB(0, 215, 0), DT_CENTER);
 					rc += shift;
@@ -1407,7 +1407,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 				szTmp.Format("SPELL %s", pSpell->GetPrototype()->szCodeName.GetString());
 				if (pTxtMng->GetText(szTmp.GetString()))
 					pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %s", szStrings[SPELL], szTmp);
+				szOut.Format("%s %s", szStrings[SPELL].GetString(), szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color2, DT_LEFT);
 			}
 			rc += shift;
@@ -1512,7 +1512,7 @@ void CI3DObjectItemInfo::FormTextInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -1529,7 +1529,7 @@ void CI3DObjectItemInfo::FormTextInfo()
         szTmp = "Unknown";
         if (pTxtMng->GetText(CString("matshort ") + szMaterial))
             pTxtMng->GetLine(szTmp);
-        szOut.Format("%s %s x %d", szStrings[MATERIAL], szTmp, pItem->GetMaterialAmount());
+        szOut.Format("%s %s x %d", szStrings[MATERIAL].GetString(), szTmp.GetString(), pItem->GetMaterialAmount());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -1537,7 +1537,7 @@ void CI3DObjectItemInfo::FormTextInfo()
     // WEIGHT
     if (tid != ITID_ITEM_QUEST)
     {
-        szOut.Format("%s %d", szStrings[WEIGHT], (int)pItem->GetWeight());
+        szOut.Format("%s %d", szStrings[WEIGHT].GetString(), (int)pItem->GetWeight());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -1550,10 +1550,10 @@ void CI3DObjectItemInfo::FormTextInfo()
         int nSlotsFilled = 0;
         if (pItem->GetSpell(0))
             nSlotsFilled = pItem->GetSpell(0)->GetComplexity();
-        szOut.Format("%s %d", szStrings[ENERGY], (int)pItem->GetMaxMP());
+        szOut.Format("%s %d", szStrings[ENERGY].GetString(), (int)pItem->GetMaxMP());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
-        szOut.Format("%s %d/%d", szStrings[SLOTS], nSlotsFilled, pItem->GetSpellSlots());
+        szOut.Format("%s %d/%d", szStrings[SLOTS].GetString(), nSlotsFilled, pItem->GetSpellSlots());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -1562,7 +1562,7 @@ void CI3DObjectItemInfo::FormTextInfo()
     if (tid == ITID_ITEM_ARMOR || tid == ITID_ITEM_WEAPON)
     {
         int nHP = pItem->GetHP() > 0 ? (int)pItem->GetHP() : 0;
-        szOut.Format("%s %d/%d", szStrings[DURABILITY], nHP, (int)pItem->GetMaxHP());
+        szOut.Format("%s %d/%d", szStrings[DURABILITY].GetString(), nHP, (int)pItem->GetMaxHP());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -1582,23 +1582,23 @@ void CI3DObjectItemInfo::FormTextInfo()
             szOut.Format("damage_%d", i);
             pTxtMng->GetSystemString(szOut, szTmp);
         }
-        szOut.Format("%s %d-%d %s", szStrings[DAMAGE], (int)pWeapon->GetDamageMin(),
-                     (int)pWeapon->GetDamageMax(), szTmp);
+        szOut.Format("%s %d-%d %s", szStrings[DAMAGE].GetString(), (int)pWeapon->GetDamageMin(),
+                     (int)pWeapon->GetDamageMax(), szTmp.GetString());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
-        szOut.Format("%s %d", szStrings[ACTIONPTS], pWeapon->GetActionPoints());
+        szOut.Format("%s %d", szStrings[ACTIONPTS].GetString(), pWeapon->GetActionPoints());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
-        szOut.Format("%s %d", szStrings[MODATTACK], (int)pWeapon->GetAtackBonus());
+        szOut.Format("%s %d", szStrings[MODATTACK].GetString(), (int)pWeapon->GetAtackBonus());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
         if (pWeapon->GetWeaponType() == RPGWST_BOW || pWeapon->GetWeaponType() == RPGWST_CROSSBOW)
-            szOut.Format("%s %d", szStrings[RANGE], (int)pWeapon->GetRange());
+            szOut.Format("%s %d", szStrings[RANGE].GetString(), (int)pWeapon->GetRange());
         else
-            szOut.Format("%s %d", szStrings[MODDEFENSE], (int)pWeapon->GetDefenceBonus());
+            szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)pWeapon->GetDefenceBonus());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -1650,7 +1650,7 @@ void CI3DObjectItemInfo::FormTextInfo()
         {
             if (value == 0.0f)
                 return;
-            szOut.Format("%s %+.0f%%", label, value * 100.0f);
+            szOut.Format("%s %+.0f%%", label.GetString(), value * 100.0f);
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
         };
@@ -1659,9 +1659,9 @@ void CI3DObjectItemInfo::FormTextInfo()
             if (value == 0.0f)
                 return;
             if (percent)
-                szOut.Format("%s %+.0f%%", label, value * 100.0f);
+                szOut.Format("%s %+.0f%%", label.GetString(), value * 100.0f);
             else
-                szOut.Format("%s %+.0f", label, value);
+                szOut.Format("%s %+.0f", label.GetString(), value);
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
         };
@@ -1696,7 +1696,7 @@ void CI3DObjectItemInfo::FormTextInfo()
         {
             if (pTxtMng->GetText("string infoitem_80"))
                 pTxtMng->GetLine(szTmp);
-            szOut.Format("%s +%.2f%%", szTmp, regeneration);
+            szOut.Format("%s +%.2f%%", szTmp.GetString(), regeneration);
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
         }
@@ -1706,7 +1706,7 @@ void CI3DObjectItemInfo::FormTextInfo()
         {
             if (pTxtMng->GetText("string infoitem_81"))
                 pTxtMng->GetLine(szTmp);
-            szOut.Format("%s +%.2f%%", szTmp, restoration);
+            szOut.Format("%s +%.2f%%", szTmp.GetString(), restoration);
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
         }
@@ -1725,9 +1725,9 @@ void CI3DObjectItemInfo::FormTextInfo()
             if (pTxtMng->GetText("string infounit_2"))
                 pTxtMng->GetLine(szTmp);
             if (fixedMaterialStats)
-                szOut.Format("%s %+.1f%%", szTmp, movement);
+                szOut.Format("%s %+.1f%%", szTmp.GetString(), movement);
             else
-                szOut.Format("%s +%.2f", szTmp, ModInfoProperty("GetMaterialPropsInside", armorMaterial, 10));
+                szOut.Format("%s +%.2f", szTmp.GetString(), ModInfoProperty("GetMaterialPropsInside", armorMaterial, 10));
             pSurf->DrawText(szOut, rc, 0, materialColor, DT_LEFT);
             rc += shift;
         }
@@ -1741,7 +1741,7 @@ void CI3DObjectItemInfo::FormTextInfo()
             szTmp = "Unknown";
             if (pTxtMng->GetText(materialLabels[i]))
                 pTxtMng->GetLine(szTmp);
-            szOut.Format("%s +%.2f", szTmp, value);
+            szOut.Format("%s +%.2f", szTmp.GetString(), value);
             pSurf->DrawText(szOut, rc, 0, materialColor, DT_LEFT);
             rc += shift;
         }
@@ -1779,7 +1779,7 @@ void CI3DObjectItemInfo::FormTextInfo()
             szTmp = "Unknown";
             if (pTxtMng->GetText(CString("spell ") + pSpell->GetPrototype()->szCodeName))
                 pTxtMng->GetLine(szTmp);
-            szOut.Format("%s %s", szStrings[SPELL], szTmp);
+            szOut.Format("%s %s", szStrings[SPELL].GetString(), szTmp.GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
             pSurf->DrawText(szStrings[PRESS_CTRL], rc, 0, color, DT_LEFT);
@@ -1814,7 +1814,7 @@ void CI3DObjectItemInfo::FormPotionInfo()
 	pTxtMng->GetSystemString("item_spell", szType);
 	ModInfoMultiText(pSurf, szName.GetString(), rc, 2, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+	szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	CSpell * pSpellIn = pItem->GetSpell(0);
@@ -1822,18 +1822,18 @@ void CI3DObjectItemInfo::FormPotionInfo()
 	{
 		CString name = pSpell->GetPrototype()->szCodeName;
 		float subeffect = mod->InfoProperty("GetSpellAdds", name, 2);
-        szOut.Format("%s %s", szStrings[EFFECT], (LPCSTR)ModItemInfo::PotionEffect(
+        szOut.Format("%s %s", szStrings[EFFECT].GetString(), (LPCSTR)ModItemInfo::PotionEffect(
             pSpellIn->GetPower(), subeffect, pSpellIn->GetPrototype()->bRuneAllowed[SDBAR_EFFECT], szStrings[FIXEDEFF]));
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		if (pSpellIn->GetDuration() < 2)
-			szOut.Format("%s %s", szStrings[DURATION], szStrings[INSTANT]);
+			szOut.Format("%s %s", szStrings[DURATION].GetString(), szStrings[INSTANT].GetString());
 		else
-			szOut.Format("%s %.1f%s", szStrings[DURATION], pSpellIn->GetDuration() / 15.f,
-				szStrings[SECONDS]);
+			szOut.Format("%s %.1f%s", szStrings[DURATION].GetString(), pSpellIn->GetDuration() / 15.f,
+				szStrings[SECONDS].GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
-		szOut.Format("%s %d", szStrings[WEIGHT], (int)pItem->GetWeight());
+		szOut.Format("%s %d", szStrings[WEIGHT].GetString(), (int)pItem->GetWeight());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		rc += shift;
@@ -1845,7 +1845,7 @@ void CI3DObjectItemInfo::FormPotionInfo()
 		nShop = camp->GetCurrentShop()->nID;
 	if (mod->InfoForbiddenSpell(pProt->szName.GetString(), nShop)) {
 		if (pTxtMng->GetText("string infoitem_91")) pTxtMng->GetLine(szTmp);
-		szOut.Format("%s", szTmp);
+		szOut.Format("%s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, RGB(255, 200, 0), DT_LEFT);
 		rc += shift;
 	}
@@ -1877,7 +1877,7 @@ void CI3DObjectItemInfo::FormPotionInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -1887,18 +1887,18 @@ void CI3DObjectItemInfo::FormPotionInfo()
     {
         // EFFECT
         if (!pSpellIn->GetPrototype()->bRuneAllowed[SDBAR_EFFECT])
-            szOut.Format("%s %s", szStrings[EFFECT], szStrings[FIXEDEFF]);
+            szOut.Format("%s %s", szStrings[EFFECT].GetString(), szStrings[FIXEDEFF].GetString());
         else
-            szOut.Format("%s %d", szStrings[EFFECT], (int)pSpellIn->GetPower());
+            szOut.Format("%s %d", szStrings[EFFECT].GetString(), (int)pSpellIn->GetPower());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
         // DURATION
         if (pSpellIn->GetDuration() < 2)
-            szOut.Format("%s %s", szStrings[DURATION], szStrings[INSTANT]);
+            szOut.Format("%s %s", szStrings[DURATION].GetString(), szStrings[INSTANT].GetString());
         else
-            szOut.Format("%s %.1f%s", szStrings[DURATION], pSpellIn->GetDuration() / 15.f,
-                         szStrings[SECONDS]);
+            szOut.Format("%s %.1f%s", szStrings[DURATION].GetString(), pSpellIn->GetDuration() / 15.f,
+                         szStrings[SECONDS].GetString());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
         rc += shift;
@@ -1948,7 +1948,7 @@ void CI3DObjectItemInfo::FormSpellInfo()
 		rc += shift;
 		rc += shift;
 		szOut.Format("%s \xC1\xEE\xE5\xE2\xEE\xE9 \xED\xE0\xE2\xFB\xEA",
-			szStrings[ITEMTYPE]);
+			szStrings[ITEMTYPE].GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		szOut.Format("\xC7\xE0\xEF\xE0\xF1 \xF1\xE8\xEB: %.0f",
@@ -1994,16 +1994,16 @@ void CI3DObjectItemInfo::FormSpellInfo()
 	ModInfoMultiText(pSurf, szName.GetString(), rc, 2, 0, INV_COLOR_HEADER, DT_CENTER | DT_WORDBREAK);
 	rc += shift;
 	rc += shift;
-	szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+	szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
     const float additional = mod->InfoProperty("GetSpellAdds", pSpell->GetPrototype()->szCodeName, 2);
     const auto info = ModCampSpellInfo::Calculate(*pUnit->GetUserUnitStats(), *pSpell,
         additional, theSettings.nDifficultyLevel, pI3D->IsCtrlDown());
-    szOut.Format("%s %s", szStrings[MANA], (LPCSTR)ModCampSpellInfo::Mana(*pSpell, info));
+    szOut.Format("%s %s", szStrings[MANA].GetString(), (LPCSTR)ModCampSpellInfo::Mana(*pSpell, info));
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[SLOTS], pSpell->GetComplexity());
+	szOut.Format("%s %d", szStrings[SLOTS].GetString(), pSpell->GetComplexity());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	szTmp.Format("school_%d", pSpell->GetMagicSubtype());
@@ -2018,32 +2018,32 @@ void CI3DObjectItemInfo::FormSpellInfo()
     else if (pSpell->GetMagicSubtype() == 2) szTmp.Format("damage_%d", 4);
     pTxtMng->GetSystemString(szTmp, szTmp);
     if (!attacking) szTmp = "";
-    szOut.Format("%s %s%s", szStrings[EFFECT], (LPCSTR)ModCampSpellInfo::Effect(info), (LPCSTR)szTmp);
+    szOut.Format("%s %s%s", szStrings[EFFECT].GetString(), (LPCSTR)ModCampSpellInfo::Effect(info), (LPCSTR)szTmp);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
     if (pSpell->GetActionPoints() < 1.f)
-        szOut.Format("%s %s", szStrings[SPEED], szStrings[INSTANT]);
+        szOut.Format("%s %s", szStrings[SPEED].GetString(), szStrings[INSTANT].GetString());
     else
-        szOut.Format("%s %s%s", szStrings[SPEED], (LPCSTR)ModCampSpellInfo::Cast(*pSpell, info), (LPCSTR)szStrings[SECONDS]);
+        szOut.Format("%s %s%s", szStrings[SPEED].GetString(), (LPCSTR)ModCampSpellInfo::Cast(*pSpell, info), (LPCSTR)szStrings[SECONDS]);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d%s", szStrings[RANGE], (int)pSpell->GetRange(), szStrings[METERS]);
+	szOut.Format("%s %d%s", szStrings[RANGE].GetString(), (int)pSpell->GetRange(), szStrings[METERS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	if (pSpell->IsOnUnit())
-		szOut.Format("%s %s", szStrings[AREA], szStrings[AREAUNIT]);
+		szOut.Format("%s %s", szStrings[AREA].GetString(), szStrings[AREAUNIT].GetString());
 	else
-		szOut.Format("%s %.1f%s", szStrings[AREA], pSpell->GetRadius(), szStrings[METERS]);
+		szOut.Format("%s %.1f%s", szStrings[AREA].GetString(), pSpell->GetRadius(), szStrings[METERS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	if (pSpell->GetDuration() < 2)
-		szOut.Format("%s %s", szStrings[DURATION], szStrings[INSTANT]);
+		szOut.Format("%s %s", szStrings[DURATION].GetString(), szStrings[INSTANT].GetString());
 	else
-		szOut.Format("%s %.1f%s", szStrings[DURATION], pSpell->GetDuration() / 15.f,
-			szStrings[SECONDS]);
+		szOut.Format("%s %.1f%s", szStrings[DURATION].GetString(), pSpell->GetDuration() / 15.f,
+			szStrings[SECONDS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[TARGETS], pSpell->GetNumTargets());
+	szOut.Format("%s %d", szStrings[TARGETS].GetString(), pSpell->GetNumTargets());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
     // Paired per-second/total suffixes are one row, as in the addon.
@@ -2067,7 +2067,7 @@ void CI3DObjectItemInfo::FormSpellInfo()
 		nShop = camp->GetCurrentShop()->nID;
 		if (mod->InfoForbiddenSpell(pSpell->GetPrototype()->szCodeName, nShop)) {
 			if (pTxtMng->GetText("string infoitem_91")) pTxtMng->GetLine(szTmp);
-			szOut.Format("%s", szTmp);
+			szOut.Format("%s", szTmp.GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, RGB(255, 200, 0), DT_LEFT);
 			rc += shift;
 		}
@@ -2134,15 +2134,15 @@ void CI3DObjectItemInfo::FormSpellInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // MANA AND RUNES
-    szOut.Format("%s %d", szStrings[MANA], (int)pSpell->GetManaCost());
+    szOut.Format("%s %d", szStrings[MANA].GetString(), (int)pSpell->GetManaCost());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
-    szOut.Format("%s %d", szStrings[SLOTS], pSpell->GetComplexity());
+    szOut.Format("%s %d", szStrings[SLOTS].GetString(), pSpell->GetComplexity());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -2155,44 +2155,44 @@ void CI3DObjectItemInfo::FormSpellInfo()
 
     // EFFECT
     if (!pSpell->GetPrototype()->bRuneAllowed[SDBAR_EFFECT])
-        szOut.Format("%s %s", szStrings[EFFECT], szStrings[FIXEDEFF]);
+        szOut.Format("%s %s", szStrings[EFFECT].GetString(), szStrings[FIXEDEFF].GetString());
     else
-        szOut.Format("%s %d", szStrings[EFFECT], (int)pSpell->GetPower());
+        szOut.Format("%s %d", szStrings[EFFECT].GetString(), (int)pSpell->GetPower());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // SPEED
     if (pSpell->GetSpeed() < 1.f)
-        szOut.Format("%s %s", szStrings[SPEED], szStrings[INSTANT]);
+        szOut.Format("%s %s", szStrings[SPEED].GetString(), szStrings[INSTANT].GetString());
     else
-        szOut.Format("%s %d", szStrings[SPEED], (int)pSpell->GetSpeed());
+        szOut.Format("%s %d", szStrings[SPEED].GetString(), (int)pSpell->GetSpeed());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // RANGE
-    szOut.Format("%s %d%s", szStrings[RANGE], (int)pSpell->GetRange(), szStrings[METERS]);
+    szOut.Format("%s %d%s", szStrings[RANGE].GetString(), (int)pSpell->GetRange(), szStrings[METERS].GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // AREA
     if (pSpell->IsOnUnit())
-        szOut.Format("%s %s", szStrings[AREA], szStrings[AREAUNIT]);
+        szOut.Format("%s %s", szStrings[AREA].GetString(), szStrings[AREAUNIT].GetString());
     else
-        szOut.Format("%s %.1f%s", szStrings[AREA], pSpell->GetArea(), szStrings[METERS]);
+        szOut.Format("%s %.1f%s", szStrings[AREA].GetString(), pSpell->GetArea(), szStrings[METERS].GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // DURATION
     if (pSpell->GetDuration() < 2)
-        szOut.Format("%s %s", szStrings[DURATION], szStrings[INSTANT]);
+        szOut.Format("%s %s", szStrings[DURATION].GetString(), szStrings[INSTANT].GetString());
     else
-        szOut.Format("%s %.1f%s", szStrings[DURATION], pSpell->GetDuration() / 15.f,
-                     szStrings[SECONDS]);
+        szOut.Format("%s %.1f%s", szStrings[DURATION].GetString(), pSpell->GetDuration() / 15.f,
+                     szStrings[SECONDS].GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // TARGETS
-    szOut.Format("%s %d", szStrings[TARGETS], pSpell->GetNumTargets());
+    szOut.Format("%s %d", szStrings[TARGETS].GetString(), pSpell->GetNumTargets());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -2260,7 +2260,7 @@ void CI3DObjectItemInfo::FormMaterialInfo()
 		INV_COLOR_HEADER, DT_CENTER | DT_WORDBREAK);
 	rc += shift;
 	rc += shift;
-	szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+	szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	szTmp = pMat->szType;
@@ -2270,19 +2270,19 @@ void CI3DObjectItemInfo::FormMaterialInfo()
 	szOut = szStrings[MATTYPE] + " " + szOut;
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[WEIGHT], static_cast<int>(pMat->fpWeight));
+	szOut.Format("%s %d", szStrings[WEIGHT].GetString(), static_cast<int>(pMat->fpWeight));
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[ENERGY], static_cast<int>(pMat->fpManaCapacity));
+	szOut.Format("%s %d", szStrings[ENERGY].GetString(), static_cast<int>(pMat->fpManaCapacity));
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[SLOTS], pMat->dwSpellSlots);
+	szOut.Format("%s %d", szStrings[SLOTS].GetString(), pMat->dwSpellSlots);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[DURABILITY], static_cast<int>(pMat->fpDurability));
+	szOut.Format("%s %d", szStrings[DURABILITY].GetString(), static_cast<int>(pMat->fpDurability));
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %.1f", szStrings[DAMAGE], pMat->fpDamageModifier);
+	szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	CStringArray szResArray;
@@ -2338,7 +2338,7 @@ void CI3DObjectItemInfo::FormMaterialInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -2352,25 +2352,25 @@ void CI3DObjectItemInfo::FormMaterialInfo()
     rc += shift;
 
     // WEIGHT
-    szOut.Format("%s %d", szStrings[WEIGHT], (int)pMat->fpWeight);
+    szOut.Format("%s %d", szStrings[WEIGHT].GetString(), (int)pMat->fpWeight);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // ENERGY
-    szOut.Format("%s %d", szStrings[ENERGY], (int)pMat->fpManaCapacity);
+    szOut.Format("%s %d", szStrings[ENERGY].GetString(), (int)pMat->fpManaCapacity);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
-    szOut.Format("%s %d", szStrings[SLOTS], pMat->dwSpellSlots);
+    szOut.Format("%s %d", szStrings[SLOTS].GetString(), pMat->dwSpellSlots);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // DURABILITY
-    szOut.Format("%s %d", szStrings[DURABILITY], (int)pMat->fpDurability);
+    szOut.Format("%s %d", szStrings[DURABILITY].GetString(), (int)pMat->fpDurability);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // DAMAGE
-    szOut.Format("%s %.1f", szStrings[DAMAGE], pMat->fpDamageModifier);
+    szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -2467,8 +2467,8 @@ void CI3DObjectItemInfo::FormInstructionInfo()
         if (typeKey) {
             szTmp = CString("string ") + typeKey;
             if (pTxtMng->GetText(szTmp)) pTxtMng->GetLine(szTmp);
-            szOut.Format("%s %s", szStrings[ITEMTYPE], szTmp);
-        } else szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+            szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szTmp.GetString());
+        } else szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		DWORD dwShape = pItem->GetShape();
@@ -2487,12 +2487,12 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 		}
 		if (typeID == RPGWST_HANDS2 || typeID == RPGWST_HANDS4 || typeID == RPGWST_HANDS5 || typeID == RPGWST_HANDS6 || typeID == RPGWST_HANDS7 
 			|| typeID == RPGWST_BOW || typeID == RPGWST_CROSSBOW) 
-			szOut.Format("%s %s", szTmp2, szTmp);
+			szOut.Format("%s %s", szTmp2.GetString(), szTmp.GetString());
 		else
-			szOut.Format("%s %s", szTmp2, szTmp);
+			szOut.Format("%s %s", szTmp2.GetString(), szTmp.GetString());
 	}
 	else if (tid == IDBINS_ARMOR) {
-		szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+		szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		DWORD dwShape = pItem->GetShape();
@@ -2508,10 +2508,10 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 		{
 			pTxtMng->GetLine(szType);
 		}
-		szOut.Format("%s %s", szTmp2, szType);
+		szOut.Format("%s %s", szTmp2.GetString(), szType.GetString());
 	}
 	else
-		szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+		szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	szTmp = pShape->szMaterialType;
@@ -2519,24 +2519,24 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 	szTmp = CString("mattype_") + szTmp;
 	pTxtMng->GetSystemString(szTmp.GetString(), szOut);
 	szTmp = szOut;
-	szOut.Format("%s %s x %d", szStrings[MATERIAL], szTmp, pShape->dwComponents);
+	szOut.Format("%s %s x %d", szStrings[MATERIAL].GetString(), szTmp.GetString(), pShape->dwComponents);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[WEIGHT], (int)pShape->fpWeight);
+	szOut.Format("%s %d", szStrings[WEIGHT].GetString(), (int)pShape->fpWeight);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	if (nType <= INSTR_WAND)
 	{
-		szOut.Format("%s %d", szStrings[ENERGY], (int)pShape->fpManaCapacity);
+		szOut.Format("%s %d", szStrings[ENERGY].GetString(), (int)pShape->fpManaCapacity);
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
-		szOut.Format("%s %d", szStrings[SLOTS], pShape->dwSpellSlots);
+		szOut.Format("%s %d", szStrings[SLOTS].GetString(), pShape->dwSpellSlots);
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 	}
 	if (nType <= INSTR_ARMOR)
 	{
-		szOut.Format("%s %d", szStrings[DURABILITY], (int)pShape->fpDurability);
+		szOut.Format("%s %d", szStrings[DURABILITY].GetString(), (int)pShape->fpDurability);
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 	}
@@ -2552,20 +2552,20 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 			szOut.Format("damage_%d", i);
 			pTxtMng->GetSystemString(szOut.GetString(), szTmp);
 		}
-		szOut.Format("%s %d-%d %s", szStrings[DAMAGE], (int)(pWeaponShape->fpDamageMin * 10),
-			(int)((pWeaponShape->fpDamageMin + pWeaponShape->fpDamageRandom) * 10), szTmp);
+		szOut.Format("%s %d-%d %s", szStrings[DAMAGE].GetString(), (int)(pWeaponShape->fpDamageMin * 10),
+			(int)((pWeaponShape->fpDamageMin + pWeaponShape->fpDamageRandom) * 10), szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
-		szOut.Format("%s %d", szStrings[ACTIONPTS], pWeaponShape->dwActionPoints);
+		szOut.Format("%s %d", szStrings[ACTIONPTS].GetString(), pWeaponShape->dwActionPoints);
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
-		szOut.Format("%s %d", szStrings[MODATTACK], (int)pWeaponShape->GetAttackBonus());
+		szOut.Format("%s %d", szStrings[MODATTACK].GetString(), (int)pWeaponShape->GetAttackBonus());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		if (pWeaponShape->dwTypeID == RPGWST_BOW || pWeaponShape->dwTypeID == RPGWST_CROSSBOW)
-			szOut.Format("%s %d", szStrings[RANGE], (int)pWeaponShape->fpRange);
+			szOut.Format("%s %d", szStrings[RANGE].GetString(), (int)pWeaponShape->fpRange);
 		else
-			szOut.Format("%s %d", szStrings[MODDEFENSE], (int)pWeaponShape->GetDefenceBonus());
+			szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)pWeaponShape->GetDefenceBonus());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 	}
@@ -2593,7 +2593,7 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 		nShop = camp->GetCurrentShop()->nID;
 		if (mod->InfoForbiddenSpell(pShape->szName.GetString(), nShop)) {
 			if (pTxtMng->GetText("string infoitem_91")) pTxtMng->GetLine(szTmp);
-			szOut.Format("%s", szTmp);
+			szOut.Format("%s", szTmp.GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, RGB(255, 200, 0), DT_LEFT);
 			rc += shift;
 		}
@@ -2658,7 +2658,7 @@ void CI3DObjectItemInfo::FormInstructionInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -2668,22 +2668,22 @@ void CI3DObjectItemInfo::FormInstructionInfo()
     szTmp = CString("mattype_") + szTmp;
     pTxtMng->GetSystemString(szTmp, szOut);
     szTmp = szOut;
-    szOut.Format("%s %s x %d", szStrings[MATERIAL], szTmp, pShape->dwComponents);
+    szOut.Format("%s %s x %d", szStrings[MATERIAL].GetString(), szTmp.GetString(), pShape->dwComponents);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // WEIGHT
-    szOut.Format("%s %d", szStrings[WEIGHT], (int)pShape->fpWeight);
+    szOut.Format("%s %d", szStrings[WEIGHT].GetString(), (int)pShape->fpWeight);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // ENERGY
     if (nType <= INSTR_WAND)
     {
-        szOut.Format("%s %d", szStrings[ENERGY], (int)pShape->fpManaCapacity);
+        szOut.Format("%s %d", szStrings[ENERGY].GetString(), (int)pShape->fpManaCapacity);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
-        szOut.Format("%s %d", szStrings[SLOTS], pShape->dwSpellSlots);
+        szOut.Format("%s %d", szStrings[SLOTS].GetString(), pShape->dwSpellSlots);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -2691,7 +2691,7 @@ void CI3DObjectItemInfo::FormInstructionInfo()
     // DURABILITY
     if (nType <= INSTR_ARMOR)
     {
-        szOut.Format("%s %d", szStrings[DURABILITY], (int)pShape->fpDurability);
+        szOut.Format("%s %d", szStrings[DURABILITY].GetString(), (int)pShape->fpDurability);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -2710,23 +2710,23 @@ void CI3DObjectItemInfo::FormInstructionInfo()
             szOut.Format("damage_%d", i);
             pTxtMng->GetSystemString(szOut, szTmp);
         }
-        szOut.Format("%s %d-%d %s", szStrings[DAMAGE], (int)(pWeaponShape->fpDamageMin * 10),
-                     (int)((pWeaponShape->fpDamageMin + pWeaponShape->fpDamageRandom) * 10), szTmp);
+        szOut.Format("%s %d-%d %s", szStrings[DAMAGE].GetString(), (int)(pWeaponShape->fpDamageMin * 10),
+                     (int)((pWeaponShape->fpDamageMin + pWeaponShape->fpDamageRandom) * 10), szTmp.GetString());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
-        szOut.Format("%s %d", szStrings[ACTIONPTS], pWeaponShape->dwActionPoints);
+        szOut.Format("%s %d", szStrings[ACTIONPTS].GetString(), pWeaponShape->dwActionPoints);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
-        szOut.Format("%s %d", szStrings[MODATTACK], (int)pWeaponShape->GetAttackBonus());
+        szOut.Format("%s %d", szStrings[MODATTACK].GetString(), (int)pWeaponShape->GetAttackBonus());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
 
         if (pWeaponShape->dwTypeID == RPGWST_BOW || pWeaponShape->dwTypeID == RPGWST_CROSSBOW)
-            szOut.Format("%s %d", szStrings[RANGE], (int)pWeaponShape->fpRange);
+            szOut.Format("%s %d", szStrings[RANGE].GetString(), (int)pWeaponShape->fpRange);
         else
-            szOut.Format("%s %d", szStrings[MODDEFENSE], (int)pWeaponShape->GetDefenceBonus());
+            szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)pWeaponShape->GetDefenceBonus());
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
     }
@@ -2791,13 +2791,13 @@ void CI3DObjectItemInfo::FormPrototypeInfo()
 	ModInfoMultiText(pSurf, szName.GetString(), rc, 2, 0, INV_COLOR_HEADER, DT_CENTER | DT_WORDBREAK);
 	rc += shift;
 	rc += shift;
-	szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+	szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[MANA], (int)pProt->fpMana);
+	szOut.Format("%s %d", szStrings[MANA].GetString(), (int)pProt->fpMana);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[SLOTS], pProt->dwComplexity);
+	szOut.Format("%s %d", szStrings[SLOTS].GetString(), pProt->dwComplexity);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	szTmp.Format("school_%d", pProt->mstSubtype);
@@ -2807,32 +2807,32 @@ void CI3DObjectItemInfo::FormPrototypeInfo()
 	rc += shift;
 	CString name = pProt->szCodeName;
 	float subeffect = mod->InfoProperty("GetSpellAdds", name, 2);
-    szOut.Format("%s %s", szStrings[EFFECT], (LPCSTR)ModItemInfo::PrototypeEffect(pProt->fpEffect, subeffect));
+    szOut.Format("%s %s", szStrings[EFFECT].GetString(), (LPCSTR)ModItemInfo::PrototypeEffect(pProt->fpEffect, subeffect));
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	if (pProt->dwActions < 1.f)
-		szOut.Format("%s %s", szStrings[SPEED], szStrings[INSTANT]);
+		szOut.Format("%s %s", szStrings[SPEED].GetString(), szStrings[INSTANT].GetString());
 	else
-		szOut.Format("%s %.1f%s", szStrings[SPEED], ModItemInfo::PrototypeCast(pProt->dwActions), szStrings[SECONDS]);
+		szOut.Format("%s %.1f%s", szStrings[SPEED].GetString(), ModItemInfo::PrototypeCast(pProt->dwActions), szStrings[SECONDS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d%s", szStrings[RANGE], (int)pProt->fpRange, szStrings[METERS]);
+	szOut.Format("%s %d%s", szStrings[RANGE].GetString(), (int)pProt->fpRange, szStrings[METERS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	if (pProt->fpArea < 1.f)
-		szOut.Format("%s %s", szStrings[AREA], szStrings[AREAUNIT]);
+		szOut.Format("%s %s", szStrings[AREA].GetString(), szStrings[AREAUNIT].GetString());
 	else
-		szOut.Format("%s %.1f%s", szStrings[AREA], ModItemInfo::PrototypeRadius(pProt->fpArea), szStrings[METERS]);
+		szOut.Format("%s %.1f%s", szStrings[AREA].GetString(), ModItemInfo::PrototypeRadius(pProt->fpArea), szStrings[METERS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	if (pProt->dwDuration < 2)
-		szOut.Format("%s %s", szStrings[DURATION], szStrings[INSTANT]);
+		szOut.Format("%s %s", szStrings[DURATION].GetString(), szStrings[INSTANT].GetString());
 	else
-		szOut.Format("%s %.1f%s", szStrings[DURATION], pProt->dwDuration / 15.f,
-			szStrings[SECONDS]);
+		szOut.Format("%s %.1f%s", szStrings[DURATION].GetString(), pProt->dwDuration / 15.f,
+			szStrings[SECONDS].GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[TARGETS], pProt->dwNumTargets);
+	szOut.Format("%s %d", szStrings[TARGETS].GetString(), pProt->dwNumTargets);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	rc += shift;
@@ -2870,15 +2870,15 @@ void CI3DObjectItemInfo::FormPrototypeInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // MANA AND RUNES
-    szOut.Format("%s %d", szStrings[MANA], (int)pProt->fpMana);
+    szOut.Format("%s %d", szStrings[MANA].GetString(), (int)pProt->fpMana);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
-    szOut.Format("%s %d", szStrings[SLOTS], pProt->dwComplexity);
+    szOut.Format("%s %d", szStrings[SLOTS].GetString(), pProt->dwComplexity);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
@@ -2891,47 +2891,47 @@ void CI3DObjectItemInfo::FormPrototypeInfo()
 
     // EFFECT
     if (!pProt->bRuneAllowed[SDBAR_EFFECT])
-        szOut.Format("%s %s", szStrings[EFFECT], szStrings[FIXEDEFF]);
+        szOut.Format("%s %s", szStrings[EFFECT].GetString(), szStrings[FIXEDEFF].GetString());
     else
         if (improveInfoWindows)
-            szOut.Format("%s %.1f", szStrings[EFFECT], pProt->fpEffect);
+            szOut.Format("%s %.1f", szStrings[EFFECT].GetString(), pProt->fpEffect);
         else
-            szOut.Format("%s %d", szStrings[EFFECT], (int)pProt->fpEffect);
+            szOut.Format("%s %d", szStrings[EFFECT].GetString(), (int)pProt->fpEffect);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // SPEED
     if (pProt->fpSpeed < 1.f)
-        szOut.Format("%s %s", szStrings[SPEED], szStrings[INSTANT]);
+        szOut.Format("%s %s", szStrings[SPEED].GetString(), szStrings[INSTANT].GetString());
     else
-        szOut.Format("%s %d", szStrings[SPEED], (int)pProt->fpSpeed);
+        szOut.Format("%s %d", szStrings[SPEED].GetString(), (int)pProt->fpSpeed);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // RANGE
-    szOut.Format("%s %d%s", szStrings[RANGE], (int)pProt->fpRange, szStrings[METERS]);
+    szOut.Format("%s %d%s", szStrings[RANGE].GetString(), (int)pProt->fpRange, szStrings[METERS].GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // AREA
     if (pProt->fpArea < 1.f)
-        szOut.Format("%s %s", szStrings[AREA], szStrings[AREAUNIT]);
+        szOut.Format("%s %s", szStrings[AREA].GetString(), szStrings[AREAUNIT].GetString());
     else
-        szOut.Format("%s %.1f%s", szStrings[AREA], pProt->fpArea, szStrings[METERS]);
+        szOut.Format("%s %.1f%s", szStrings[AREA].GetString(), pProt->fpArea, szStrings[METERS].GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // DURATION
     if (pProt->dwDuration < 2)
-        szOut.Format("%s %s", szStrings[DURATION], szStrings[INSTANT]);
+        szOut.Format("%s %s", szStrings[DURATION].GetString(), szStrings[INSTANT].GetString());
     else
-        szOut.Format("%s %.1f%s", szStrings[DURATION], pProt->dwDuration / 15.f,
-                     szStrings[SECONDS]);
+        szOut.Format("%s %.1f%s", szStrings[DURATION].GetString(), pProt->dwDuration / 15.f,
+                     szStrings[SECONDS].GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // TARGETS
-    szOut.Format("%s %d", szStrings[TARGETS], pProt->dwNumTargets);
+    szOut.Format("%s %d", szStrings[TARGETS].GetString(), pProt->dwNumTargets);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
     rc += shift;
@@ -2969,13 +2969,13 @@ void CI3DObjectItemInfo::FormModifierInfo()
 		INV_COLOR_HEADER, DT_CENTER | DT_WORDBREAK);
 	rc += shift;
 	rc += shift;
-	szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+	szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[MANA], static_cast<int>(pMod->fpMana));
+	szOut.Format("%s %d", szStrings[MANA].GetString(), static_cast<int>(pMod->fpMana));
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	szOut.Format("%s %d", szStrings[SLOTS], pMod->dwComplexity);
+	szOut.Format("%s %d", szStrings[SLOTS].GetString(), pMod->dwComplexity);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	rc += shift;
@@ -3011,17 +3011,17 @@ void CI3DObjectItemInfo::FormModifierInfo()
     rc += shift;
     rc += shift;
     // ITEM TYPE
-    szOut.Format("%s %s", szStrings[ITEMTYPE], szType);
+    szOut.Format("%s %s", szStrings[ITEMTYPE].GetString(), szType.GetString());
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // MANA COST
-    szOut.Format("%s %d", szStrings[MANA], (int)pMod->fpMana);
+    szOut.Format("%s %d", szStrings[MANA].GetString(), (int)pMod->fpMana);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
 
     // COMPLEXITY
-    szOut.Format("%s %d", szStrings[SLOTS], pMod->dwComplexity);
+    szOut.Format("%s %d", szStrings[SLOTS].GetString(), pMod->dwComplexity);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
     rc += shift;
@@ -3139,19 +3139,19 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		rc += shift;
 		int nVal;
 		if (pTxtMng->GetText("string infoskill_1")) pTxtMng->GetLine(szTmp);
-		szOut.Format("     %s", szTmp);
+		szOut.Format("     %s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		szOut.Format("%d/%d", nWeight, nEncumbr);
 		pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
 		rc += shift;
 		if (pTxtMng->GetText("string infoitem_39")) pTxtMng->GetLine(szTmp);
-		szOut.Format("     %s", szTmp);
+		szOut.Format("     %s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadDefenceOnServer", {float(nWeight), float(nEncumbr)}));
 		pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
 		rc += shift;
 		if (pTxtMng->GetText("string infoitem_38")) pTxtMng->GetLine(szTmp);
-		szOut.Format("     %s", szTmp);
+		szOut.Format("     %s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadAttackOnServer", {float(nWeight), float(nEncumbr)}));
 		pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -3165,7 +3165,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		{
 			pTxtMng->GetLine(szTmp);
 		}
-		szOut.Format("     %s", szTmp);
+		szOut.Format("     %s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 		if (enc_mod > 0)
 			szOut.Format("+%.0f%%", enc_mod);
@@ -3182,7 +3182,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		{
 			pTxtMng->GetLine(szTmp);
 		}
-		szOut.Format("     %s", szTmp);
+		szOut.Format("     %s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 		if (enc_mod > 0)
 			szOut.Format("+%.0f%%", enc_mod);
@@ -3247,7 +3247,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		{
 			pTxtMng->GetLine(szTmp);
 		}
-		szOut.Format("     %s", szTmp);
+		szOut.Format("     %s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 		if (enc_mod > 0)
 			szOut.Format("+%.1f%%", -parry);
@@ -3272,11 +3272,11 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			float healthMult = 25 / theAIGeneralSettings.fMPVal1;
 			if (pUnit)
 				healthMult = pUnit->GetUserUnitStats()->cStrength / theAIGeneralSettings.fHPVal1;
-			szOut.Format("%s %d%%", szSkillStr[HEALTHMULT],
+			szOut.Format("%s %d%%", szSkillStr[HEALTHMULT].GetString(),
 				int(healthMult * 100));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
-			szOut.Format("%s %d", szSkillStr[ENCUMBRANCE],
+			szOut.Format("%s %d", szSkillStr[ENCUMBRANCE].GetString(),
 				nEncumbr);
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
@@ -3345,21 +3345,21 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					fullresult = hpresult / result;
 				}
 				if (pTxtMng->GetText("string infoskill_50")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s", szTmp);
+				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
 				rc += shift;
 				if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %.4f/100", szTmp, hp_regen*100.0f);
+				szOut.Format("%s %.4f/100", szTmp.GetString(), hp_regen*100.0f);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infoskill_47")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.2f%s", szTmp, result, szTmp2);
+				szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.1f%s", szTmp, fullresult, szTmp2);
+				szOut.Format("%s %.1f%s", szTmp.GetString(), fullresult, szTmp2.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
@@ -3369,11 +3369,11 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			float staminamult = 25 / theAIGeneralSettings.fMPVal1;
 			if(pUnit)
 				staminamult = pUnit->GetUserUnitStats()->cDexterity / theAIGeneralSettings.fMPVal1;
-			szOut.Format("%s %d%%", szSkillStr[STAMINAMULT],
+			szOut.Format("%s %d%%", szSkillStr[STAMINAMULT].GetString(),
 				int(staminamult * 100));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
-			szOut.Format("%s %d", szSkillStr[ACTIONS], int(pSkillInfo->pStats->GetActionPoints()));
+			szOut.Format("%s %d", szSkillStr[ACTIONS].GetString(), int(pSkillInfo->pStats->GetActionPoints()));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 			if (pUnit) {
@@ -3415,21 +3415,21 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				float result = mpresult * mp_regen;
 				float fullresult = mpresult / result;
 				if (pTxtMng->GetText("string infoskill_52")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s", szTmp);
+				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
 				rc += shift;
 				if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %.4f/100", szTmp, mp_regen * 100);
+				szOut.Format("%s %.4f/100", szTmp.GetString(), mp_regen * 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infoskill_48")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.2f%s", szTmp, result, szTmp2);
+				szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.1f%s", szTmp, fullresult, szTmp2);
+				szOut.Format("%s %.1f%s", szTmp.GetString(), fullresult, szTmp2.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
@@ -3440,14 +3440,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			float intelligenceMult = 1;
 			if (pUnit)
 				intelligenceMult = mod->InfoPerkBonus("GetExpMultiplier2", int(pUnit->GetUserUnitStats()->cIntelligence));
-			szOut.Format("%s %d%%", szSkillStr[BONUSCP],
+			szOut.Format("%s %d%%", szSkillStr[BONUSCP].GetString(),
 				int(intelligenceMult * 100));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 			float IntelligenceBonusMult = 1;
 			if(pUnit)
 				IntelligenceBonusMult = (25.0f / pUnit->GetUserUnitStats()->cIntelligence);
-			szOut.Format("%s %d%%", szSkillStr[BONUSMANA], int(IntelligenceBonusMult * 100));
+			szOut.Format("%s %d%%", szSkillStr[BONUSMANA].GetString(), int(IntelligenceBonusMult * 100));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 			rc += shift;
@@ -3462,20 +3462,20 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		float mskill_mod = 0;
 		if (eSkill < 4) {
 			int nValue = pSkillInfo->pStats->GetBaseAutoSkill(eSkill);
-			szOut.Format("%s %d", szSkillStr[SKILL2], nValue);
+			szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 			switch (eSkill)
 			{
 			case RPGASKL_MELEE:
 			case RPGASKL_ARCHERY:
-				szOut.Format("%s %d", szSkillStr[BASETOHIT],
+				szOut.Format("%s %d", szSkillStr[BASETOHIT].GetString(),
 					int(pSkillInfo->pStats->GetAutoSkill(eSkill)));
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				szTmp = CString("string defense");
 				if (pTxtMng->GetText(szTmp.GetString())) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %d", szTmp,
+				szOut.Format("%s %d", szTmp.GetString(),
 					int(pSkillInfo->pStats->GetAutoSkill(eSkill)));
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
@@ -3484,12 +3484,12 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				if (eSkill == RPGASKL_ARCHERY)
 					skill = pUnit->GetUserUnitStats()->cAutoSkills[RPGASKL_ARCHERY];
 				mskill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(skill)});
-				szOut.Format("%s %.0f%%", szSkillStr[DAMAGEMULT], mskill_mod * 100.0f);
+				szOut.Format("%s %.0f%%", szSkillStr[DAMAGEMULT].GetString(), mskill_mod * 100.0f);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 				break;
 			case RPGASKL_BACKSTAB:
-				szOut.Format("%s %d%%", szSkillStr[DAMAGEMULT],
+				szOut.Format("%s %d%%", szSkillStr[DAMAGEMULT].GetString(),
 					int(mod->CampDescriptions(*pPers, *pUnit, true).backstab * 100));
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
@@ -3501,7 +3501,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				if (intelligence > 0) {
 					szTmp = CString("PERK Intelligence");
 					if (pTxtMng->GetText(szTmp.GetString())) pTxtMng->GetLine(szTmp);
-					szOut.Format("%s +%d", szTmp, intelligence);
+					szOut.Format("%s +%d", szTmp.GetString(), intelligence);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
 				}
@@ -3518,13 +3518,13 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					float fBaseSkill = pSkillInfo->pStats->GetBaseMagicSkill(subtype);
 					fBaseSkill += pSkillInfo->pStats->GetPerkModifier(nPerkIndex);
 					skill = fBaseSkill + intelligence;
-					szOut.Format(" %s", szStrings[nStr++]);
+					szOut.Format(" %s", szStrings[nStr++].GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%d", skill);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_RIGHT);
 					rc += shift;
 					float skill_mod = (0.8f + (skill * 30.0f / 120.0f) / 100.0f) * 100.0f;
-					szOut.Format("  %s", szSkillStr[DAMAGEMULT]);
+					szOut.Format("  %s", szSkillStr[DAMAGEMULT].GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", skill_mod);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_RIGHT);
@@ -3541,7 +3541,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 	{
 		ERPGManualSkills eSkill = (ERPGManualSkills)pSkillInfo->nSkill;
 		int nValue = pSkillInfo->pStats->GetBaseManualSkill(eSkill);
-		szOut.Format("%s %d", szSkillStr[SKILL2], nValue);
+		szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
 		switch (eSkill)
@@ -3551,7 +3551,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			int dext = (int)pUnit->GetUserUnitStats()->cDexterity - 25;
 			int mskill = (int)pUnit->GetUserUnitStats()->cManualSkills[eSkill];
 			int fpOurSkill = dext + mskill;
-			szOut.Format("%s %d", szTmp, fpOurSkill);
+			szOut.Format("%s %d", szTmp.GetString(), fpOurSkill);
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
 			break;
@@ -3595,46 +3595,46 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			case 0:
 			case 10:
 			case 17:
-				szOut.Format("     %s %d", szSkillStr[ATTRIBPLUS], pPerk->dwModifier);
+				szOut.Format("     %s %d", szSkillStr[ATTRIBPLUS].GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 16:
 				if (mod->CombatSetting("JMV136")) {
-					szOut.Format("     %s +%d%%", szSkillStr[DAMAGEMULT], pPerk->dwModifier * 3);
+					szOut.Format("     %s +%d%%", szSkillStr[DAMAGEMULT].GetString(), pPerk->dwModifier * 3);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
 				}
 				if (pTxtMng->GetText("string infoskill_25")) pTxtMng->GetLine(szTmp);
-				szOut.Format("     %s/%s %d", szSkillStr[TOHITBONUS], szTmp, pPerk->dwModifier);
+				szOut.Format("     %s/%s %d", szSkillStr[TOHITBONUS].GetString(), szTmp.GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 24:
 				if (mod->CombatSetting("JMV136")) {
-					szOut.Format("     %s +%d%%", szSkillStr[DAMAGEMULT], pPerk->dwModifier);
+					szOut.Format("     %s +%d%%", szSkillStr[DAMAGEMULT].GetString(), pPerk->dwModifier);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
-					szOut.Format("     %s +%d%%", szSkillStr[ACTIONS], pPerk->dwModifier);
+					szOut.Format("     %s +%d%%", szSkillStr[ACTIONS].GetString(), pPerk->dwModifier);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
 				}
 				if (pTxtMng->GetText("string infoskill_25")) pTxtMng->GetLine(szTmp);
-				szOut.Format("     %s/%s %d", szSkillStr[TOHITBONUS], szTmp, pPerk->dwModifier);
+				szOut.Format("     %s/%s %d", szSkillStr[TOHITBONUS].GetString(), szTmp.GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 6:
 				if (mod->CombatSetting("JMV136")) {
-					szOut.Format("     %s +%d%%", szSkillStr[ACTIONS], pPerk->dwModifier * 2);
+					szOut.Format("     %s +%d%%", szSkillStr[ACTIONS].GetString(), pPerk->dwModifier * 2);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
 				}
 				if (pTxtMng->GetText("string infoskill_25")) pTxtMng->GetLine(szTmp);
-				szOut.Format("     %s/%s %d", szSkillStr[TOHITBONUS], szTmp, pPerk->dwModifier);
+				szOut.Format("     %s/%s %d", szSkillStr[TOHITBONUS].GetString(), szTmp.GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 7:
 			case 8:
 			case 9:
-				szOut.Format("     %s %d", szSkillStr[SPELLBONUS], pPerk->dwModifier);
+				szOut.Format("     %s %d", szSkillStr[SPELLBONUS].GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 4:
@@ -3642,7 +3642,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 5:
@@ -3650,17 +3650,17 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 2:
-				szOut.Format("     %s %d%%", szSkillStr[HEALTH], pPerk->dwModifier + 100);
+				szOut.Format("     %s %d%%", szSkillStr[HEALTH].GetString(), pPerk->dwModifier + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 11:
 				if (pTxtMng->GetText("string infoskill_29"))pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infounit_13"))pTxtMng->GetLine(szTmp2);
-				szOut.Format("     %s +%d%s", szTmp, pPerk->dwModifier,szTmp2);
+				szOut.Format("     %s +%d%s", szTmp.GetString(), pPerk->dwModifier,szTmp2.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 12:
@@ -3668,7 +3668,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 13:
@@ -3676,7 +3676,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 19:
@@ -3684,7 +3684,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 3:
@@ -3692,24 +3692,24 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 18:
-				szOut.Format("     %s %d%%", szSkillStr[STAMINARGNR], pPerk->dwModifier + 100);
+				szOut.Format("     %s %d%%", szSkillStr[STAMINARGNR].GetString(), pPerk->dwModifier + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 14:
-				szOut.Format("     %s %d%%", szSkillStr[ACTIONS] + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szSkillStr[ACTIONS] + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 1:
-				szOut.Format("     %s %d%%", szSkillStr[ENCUMBRANCE], pPerk->dwModifier + 100);
+				szOut.Format("     %s %d%%", szSkillStr[ENCUMBRANCE].GetString(), pPerk->dwModifier + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 15:
 				backs = theAIGeneralSettings.fpBackstabAdd * 100 - 100;
-				szOut.Format("     %s %d%%", szSkillStr[BSTABMULT] + " =", pPerk->dwModifier + backs + 100);
+				szOut.Format("     %s %d%%", (szSkillStr[BSTABMULT] + " =").GetString(), pPerk->dwModifier + backs + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 20:
@@ -3721,7 +3721,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp + " +", pPerk->dwModifier);
+				szOut.Format("     %s %d%%", (szTmp + " +").GetString(), pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 21:
@@ -3729,7 +3729,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp, 100 -pPerk->dwModifier);
+				szOut.Format("     %s %d%%", szTmp.GetString(), 100 -pPerk->dwModifier);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 22:
@@ -3737,11 +3737,11 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s %d%%", szTmp, pPerk->dwModifier + 100);
+				szOut.Format("     %s %d%%", szTmp.GetString(), pPerk->dwModifier + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 23:
-				szOut.Format("     %s %d%%", szSkillStr[STAMINA], pPerk->dwModifier + 100);
+				szOut.Format("     %s %d%%", szSkillStr[STAMINA].GetString(), pPerk->dwModifier + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			default:
@@ -3752,7 +3752,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			int nPerkPrice = pSkillInfo->pStats->GetPerkPrice(pPerk);
 			if (nPerkPrice < 0)
 				nPerkPrice = INT_MAX;
-			szOut.Format("     %s %d", szSkillStr[COST], nPerkPrice);
+			szOut.Format("     %s %d", szSkillStr[COST].GetString(), nPerkPrice);
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc.right -= 15;
 			rc += shift;
@@ -3781,7 +3781,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		{
 			szOut.Format("damage_%d", i);
 			pTxtMng->GetSystemString(szOut.GetString(), szTmp);
-			szOut.Format("     %s:", szTmp);
+			szOut.Format("     %s:", szTmp.GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			szOut.Format("%.1f", fpAbsorbtions[i]);
 			pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -3795,16 +3795,16 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		if (pSkillInfo->pWeapon) {
 			ERPGWeaponTypes type = pSkillInfo->pWeapon->GetWeaponType();
 			if (pSkillInfo->szNonlocalName == "defense")
-				szOut.Format("     %s", szStrings[MODDEFENSE]);
+				szOut.Format("     %s", szStrings[MODDEFENSE].GetString());
 			else
-				szOut.Format("     %s", szStrings[MODATTACK]);
+				szOut.Format("     %s", szStrings[MODATTACK].GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_HEADER, DT_CENTER);
 			rc += shift;
 			rc += shift;
 			int nSum = 0;
 			int nVal;
 			{
-				szOut.Format("     %s", szStrings[WSLDEXT]);
+				szOut.Format("     %s", szStrings[WSLDEXT].GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				int dext = (int)pUnit->GetUserUnitStats()->cDexterity - 25;
 				szOut.Format("%d", nVal = dext);
@@ -3825,7 +3825,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						pTxtMng->GetLine(szTmp);
 					}
 				}
-				szOut.Format("     %s", szTmp);
+				szOut.Format("     %s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				szOut.Format("%d", nVal);
 				pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -3837,7 +3837,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s", szTmp);
+				szOut.Format("     %s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				if (pSkillInfo->szNonlocalName == "defense")
 					szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadDefenceOnServer", {float(nWeight), float(nEncumbr)}));
@@ -3853,7 +3853,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				{
 					pTxtMng->GetLine(szTmp);
 				}
-				szOut.Format("     %s", szTmp);
+				szOut.Format("     %s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				if (pSkillInfo->szNonlocalName == "defense") {
 					int defs = 0;
@@ -3900,29 +3900,29 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				if (nVal != 0) {
 					if (duelist && !twoHandedWeaponRight) {
 						if (pTxtMng->GetText("string infoitem_61")) pTxtMng->GetLine(szTmp);
-						szOut.Format("     %s", szTmp);
+						szOut.Format("     %s", szTmp.GetString());
 					}
 					else {
 						if (nVal == 1) {
 							if (pTxtMng->GetText("string infoskill_38")) pTxtMng->GetLine(szTmp);
-							szOut.Format("     %s", szTmp);
+							szOut.Format("     %s", szTmp.GetString());
 						}
 						else if (nVal == 2) {
 							if (pTxtMng->GetText("string infoskill_37")) pTxtMng->GetLine(szTmp);
-							szOut.Format("     %s", szTmp);
+							szOut.Format("     %s", szTmp.GetString());
 						}
 						else if (nVal == 3) {
 							if (pTxtMng->GetText("string infoskill_36")) pTxtMng->GetLine(szTmp);
-							szOut.Format("     %s", szTmp);
+							szOut.Format("     %s", szTmp.GetString());
 						}
 						else
-							szOut.Format("     %s", szStrings[WSLPERK]);
+							szOut.Format("     %s", szStrings[WSLPERK].GetString());
 					}
 				}
 				else {
 					if (duelist && !twoHandedWeaponRight) {
 						if (pTxtMng->GetText("PERK duel0")) pTxtMng->GetLine(szTmp);
-						szOut.Format("     %s", szTmp);
+						szOut.Format("     %s", szTmp.GetString());
 					}
 				}
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
@@ -3962,7 +3962,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					bool master = int(pSkillInfo->pStats->cPerks[26]);
 					int master_mod = 0;
 					if(ShieldLeft){
-						szOut.Format("     %s", szStrings[WSLWEAPON]);
+						szOut.Format("     %s", szStrings[WSLWEAPON].GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						if (pSkillInfo->szNonlocalName == "defense")
 							nVal = (int)pSkillInfo->pWeapon->GetDefenceBonus();
@@ -3976,7 +3976,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						{
 							pTxtMng->GetLine(szTmp);
 						}
-						szOut.Format("     %s", szTmp);
+						szOut.Format("     %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						if (pSkillInfo->szNonlocalName == "defense")
 							nVal = pPers->weapons[left]->GetDefenceBonus();
@@ -3993,7 +3993,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								{
 									pTxtMng->GetLine(szTmp);
 								}
-								szOut.Format("     %s", szTmp);
+								szOut.Format("     %s", szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 								nVal = strong_mod;
 								szOut.Format("%d", nVal);
@@ -4007,7 +4007,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						{
 							pTxtMng->GetLine(szTmp);
 						}
-						szOut.Format("     %s", szTmp);
+						szOut.Format("     %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						if (pSkillInfo->szNonlocalName == "defense"){
 							int rightWeapDef = pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
@@ -4038,7 +4038,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								{
 									if (pTxtMng->GetText("string infoskill_41_2")) pTxtMng->GetLine(szTmp);
 								}
-								szOut.Format("     %s", szTmp);
+								szOut.Format("     %s", szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 								nVal = master_mod;
 								szOut.Format("%d", nVal);
@@ -4051,7 +4051,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								{
 									pTxtMng->GetLine(szTmp);
 								}
-								szOut.Format("     %s", szTmp);
+								szOut.Format("     %s", szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 								nVal = strong_mod;
 								szOut.Format("%d", nVal);
@@ -4063,7 +4063,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					}
 				}
 				else {
-					szOut.Format("     %s", szStrings[WSLWEAPON]);
+					szOut.Format("     %s", szStrings[WSLWEAPON].GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					if (pSkillInfo->szNonlocalName == "defense")
 						nVal = (int)pSkillInfo->pWeapon->GetDefenceBonus();
@@ -4074,7 +4074,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					nSum += nVal;
 					rc += shift;
 				}
-				szOut.Format("     %s", szStrings[WSLSUM]);
+				szOut.Format("     %s", szStrings[WSLSUM].GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				szOut.Format("%d", nSum);
 				pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4090,13 +4090,13 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					blockP = blockP * overloadDecr;
 					if (rightS || leftS) {
 						if (pTxtMng->GetText("string infoskill_26")) pTxtMng->GetLine(szTmp);
-						szOut.Format("     %s:", szTmp);
+						szOut.Format("     %s:", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						szOut.Format("%.0f", blockP);
 						pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
 						rc += shift;
 						if (pTxtMng->GetText("string infoskill_31")) pTxtMng->GetLine(szTmp);
-						szOut.Format("     %s:", szTmp);
+						szOut.Format("     %s:", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						szOut.Format("%.0f%%", blockC);
 						pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4126,7 +4126,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						}
 					}
 					if (pTxtMng->GetText("string infoskill_32")) pTxtMng->GetLine(szTmp);
-					szOut.Format("     %s:", szTmp);
+					szOut.Format("     %s:", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", parry);
 					pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4155,13 +4155,13 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						sight -= 0.2f;
 					}
 					if (pTxtMng->GetText("string infoitem_51")) pTxtMng->GetLine(szTmp);
-					szOut.Format("     %s", szTmp);
+					szOut.Format("     %s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", hearing*100.0f);
 					pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
 					rc += shift;
 					if (pTxtMng->GetText("string infoitem_53")) pTxtMng->GetLine(szTmp);
-					szOut.Format("     %s", szTmp);
+					szOut.Format("     %s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", sight* 100.0f);
 					pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4215,14 +4215,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					{
 						pTxtMng->GetLine(szTmp);
 					}
-					szOut.Format("    1. %s", szTmp);
+					szOut.Format("    1. %s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					rc += shift;
 					if (pTxtMng->GetText("string infoitem_48"))
 					{
 						pTxtMng->GetLine(szTmp);
 					}
-					szOut.Format("     %s", szTmp);
+					szOut.Format("     %s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", CriticalChanceRight);
 					pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4231,7 +4231,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					{
 						pTxtMng->GetLine(szTmp);
 					}
-					szOut.Format("     %s", szTmp);
+					szOut.Format("     %s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", CriticalDamageRight);
 					pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4241,14 +4241,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						{
 							pTxtMng->GetLine(szTmp);
 						}
-						szOut.Format("    2. %s", szTmp);
+						szOut.Format("    2. %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						rc += shift;
 						if (pTxtMng->GetText("string infoitem_48"))
 						{
 							pTxtMng->GetLine(szTmp);
 						}
-						szOut.Format("     %s", szTmp);
+						szOut.Format("     %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						szOut.Format("%.0f%%", CriticalChanceLeft);
 						pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4257,7 +4257,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						{
 							pTxtMng->GetLine(szTmp);
 						}
-						szOut.Format("     %s", szTmp);
+						szOut.Format("     %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						szOut.Format("%.0f%%", CriticalDamageLeft);
 						pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4278,7 +4278,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			if (subtype == RPGMST_DIVINATION || subtype == RPGMST_HEALING ||
 				subtype == RPGMST_DOMINATION)
 				continue;
-			szOut.Format("     %s", szStrings[nStr++]);
+			szOut.Format("     %s", szStrings[nStr++].GetString());
 			int intelligence = (int)pUnit->GetUserUnitStats()->cIntelligence - 25;
 			int skill = 0;
 			int nPerkIndex = RPGPRK_FIRE + subtype;
@@ -4322,14 +4322,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								if (leftWeapon != -1) {
 									CItemWeapon* leftWeaponItem = pUnit->GetQWeapon(leftWeapon);
 									if (leftWeaponItem != NULL) {
-										szOut.Format("  1 %s %s", szTmp2, szTmp);
+										szOut.Format("  1 %s %s", szTmp2.GetString(), szTmp.GetString());
 									}
 									else {
-										szOut.Format("  %s %s", szTmp2, szTmp);
+										szOut.Format("  %s %s", szTmp2.GetString(), szTmp.GetString());
 									}
 								}
 								else {
-									szOut.Format("  %s %s", szTmp2, szTmp);
+									szOut.Format("  %s %s", szTmp2.GetString(), szTmp.GetString());
 								}
 								pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 								float minDamage = pWeapon->GetDamageMin();
@@ -4416,25 +4416,25 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					{
 						pTxtMng->GetLine(szTmp);
 					}
-					szOut.Format("  %s", szTmp);
-					float compl = mod->InfoComplex(*pUnit, 11);
+					szOut.Format("  %s", szTmp.GetString());
+					float complexityModifier = mod->InfoComplex(*pUnit, 11);
 					pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 					if(enc_mod>0)
-						szOut.Format("+%.0f%%", enc_mod + compl);
+						szOut.Format("+%.0f%%", enc_mod + complexityModifier);
 					else
-						szOut.Format("%.0f%%", enc_mod + compl);
+						szOut.Format("%.0f%%", enc_mod + complexityModifier);
 					pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
 					rc += shift;
 					float dificulty_mod = 1.0f;
 					dificulty_mod = 1.0f + theSettings.nDifficultyLevel * 0.25f;
-					float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wperk_mod + compl);
+					float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wperk_mod + complexityModifier);
 					if (pTxtMng->GetText("string infoitem_64")) pTxtMng->GetLine(szTmp);
 					if (pTxtMng->GetText("string infoskill_53")) pTxtMng->GetLine(szTmp2);
 					int difficultyDraw = theSettings.nDifficultyLevel == 1 ? 2 : 1;
 					if(dificulty_mod > 1)
-						szOut.Format("%s(%d %s)", szTmp, difficultyDraw,  szTmp2);
+						szOut.Format("%s(%d %s)", szTmp.GetString(), difficultyDraw,  szTmp2.GetString());
 					else
-						szOut.Format("%s", szTmp);
+						szOut.Format("%s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 					if (sum > 0)
 						szOut.Format("+%.0f%%", sum + (dificulty_mod - 1) * 100);
@@ -4457,14 +4457,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								if (leftWeapon >= 0) {
 									CItemWeapon* leftWeaponItem = pUnit->GetQWeapon(leftWeapon);
 									if (leftWeaponItem != NULL) {
-										szOut.Format("  1 %s %s", szTmp2, szTmp);
+										szOut.Format("  1 %s %s", szTmp2.GetString(), szTmp.GetString());
 									}
 									else {
-										szOut.Format("  %s %s", szTmp2, szTmp);
+										szOut.Format("  %s %s", szTmp2.GetString(), szTmp.GetString());
 									}
 								}
 								else {
-									szOut.Format("  %s %s", szTmp2, szTmp);
+									szOut.Format("  %s %s", szTmp2.GetString(), szTmp.GetString());
 								}
 								pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 								float hitLocDecr = mod->InfoDisplayWound(*pSkillInfo->pStats);
@@ -4500,7 +4500,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 												{
 													pTxtMng->GetLine(szTmp2);
 												}
-												szOut.Format("  2 %s %s", szTmp2, szTmp);
+												szOut.Format("  2 %s %s", szTmp2.GetString(), szTmp.GetString());
 												pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 												float minDamageL = leftWeaponItem->GetDamageMin();
 												float maxDamageL = leftWeaponItem->GetDamageMax();
@@ -4578,7 +4578,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								{
 									pTxtMng->GetLine(szTmp);
 								}
-								szOut.Format("  %s", szTmp);
+								szOut.Format("  %s", szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 								if (enc_mod > 0)
 									szOut.Format("+%.0f%%", enc_mod);
@@ -4591,7 +4591,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								{
 									pTxtMng->GetLine(szTmp);
 								}
-								szOut.Format("%s", szTmp);
+								szOut.Format("%s", szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 								if (sum2 > 0)
 									szOut.Format("+%.0f%%", sum2 + (dificulty_mod - 1) * 100);
@@ -4613,7 +4613,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 												{
 													pTxtMng->GetLine(szTmp2);
 												}
-												szOut.Format("  2 %s %s", szTmp2, szTmp);
+												szOut.Format("  2 %s %s", szTmp2.GetString(), szTmp.GetString());
 												pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
 												float hitLocDecr = mod->InfoDisplayWound(*pSkillInfo->pStats);
 												float minDamageL = leftWeaponItem->GetDamageMin();
@@ -4801,11 +4801,11 @@ switch (pSkillInfo->nType)
         switch (pSkillInfo->nSkill)
         {
         case 0: // str
-            szOut.Format("%s %d%%", szSkillStr[HEALTHMULT],
+            szOut.Format("%s %d%%", szSkillStr[HEALTHMULT].GetString(),
                          mod && shown?primary.healthPercent:int(pSkillInfo->pStats->GetHealthMultiplier() * 100));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
-            szOut.Format("%s %d", szSkillStr[ENCUMBRANCE],
+            szOut.Format("%s %d", szSkillStr[ENCUMBRANCE].GetString(),
                          mod && shown?mod->CampSkillCapacity(*pScreen->GetCurrentPers(),pSkillInfo->pUnit):int(pSkillInfo->pStats->GetMaxEncumbrance()));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
@@ -4873,21 +4873,21 @@ switch (pSkillInfo->nType)
 
                     CString szTmp2;
                     if (pTxtMng->GetText("string infoskill_50")) pTxtMng->GetLine(szTmp);
-                    szOut.Format("%s", szTmp);
+                    szOut.Format("%s", szTmp.GetString());
                     pSurf->DrawText(szOut, rc, 0, color, DT_CENTER);
                     rc += shift;
                     if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
-                    szOut.Format("%s %.4f/100", szTmp, hpRegeneration * 100.0f);
+                    szOut.Format("%s %.4f/100", szTmp.GetString(), hpRegeneration * 100.0f);
                     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                     rc += shift;
                     if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
                     if (pTxtMng->GetText("string infoskill_47")) pTxtMng->GetLine(szTmp2);
-                    szOut.Format("%s %.2f%s", szTmp, result, szTmp2);
+                    szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
                     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                     rc += shift;
                     if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
                     if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
-                    szOut.Format("%s %.1f%s", szTmp, fullResult, szTmp2);
+                    szOut.Format("%s %.1f%s", szTmp.GetString(), fullResult, szTmp2.GetString());
                     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                     rc += shift;
                 }
@@ -4895,11 +4895,11 @@ switch (pSkillInfo->nType)
             rc += shift;
             break;
         case 1: // dex
-            szOut.Format("%s %d%%", szSkillStr[STAMINAMULT],
+            szOut.Format("%s %d%%", szSkillStr[STAMINAMULT].GetString(),
                          mod && shown?primary.staminaPercent:int(pSkillInfo->pStats->GetStaminaMultiplier() * 100));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
-            szOut.Format("%s %d", szSkillStr[ACTIONS], int(pSkillInfo->pStats->GetActionPoints()));
+            szOut.Format("%s %d", szSkillStr[ACTIONS].GetString(), int(pSkillInfo->pStats->GetActionPoints()));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
             if(full)drawRows(display.mpRows);
@@ -4910,11 +4910,11 @@ switch (pSkillInfo->nType)
             rc+=shift;
             break;
         case 2: // int
-            szOut.Format("%s %d%%", szSkillStr[BONUSCP],
+            szOut.Format("%s %d%%", szSkillStr[BONUSCP].GetString(),
                          mod && shown?primary.experiencePercent:int(pSkillInfo->pStats->GetExpMultiplier() * 100));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
-            szOut.Format("%s %d%%", szSkillStr[BONUSMANA],
+            szOut.Format("%s %d%%", szSkillStr[BONUSMANA].GetString(),
                          mod && shown?primary.manaPercent:int(pSkillInfo->pStats->GetManaBonusMultiplier() * 100));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
@@ -4929,14 +4929,14 @@ switch (pSkillInfo->nType)
     {
         ERPGAutoSkills eSkill = (ERPGAutoSkills)pSkillInfo->nSkill;
         int nValue = pSkillInfo->pStats->GetBaseAutoSkill(eSkill);
-        szOut.Format("%s %d", szSkillStr[SKILL2], nValue);
+        szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
         switch (eSkill)
         {
         case RPGASKL_MELEE:
         case RPGASKL_ARCHERY:
-            szOut.Format("%s %d", szSkillStr[BASETOHIT],
+            szOut.Format("%s %d", szSkillStr[BASETOHIT].GetString(),
                          int(pSkillInfo->pStats->GetAutoSkill(eSkill)));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
@@ -4949,7 +4949,7 @@ switch (pSkillInfo->nType)
             }
             break;
         case RPGASKL_BACKSTAB:
-            szOut.Format("%s %d%%", szSkillStr[DAMAGEMULT],
+            szOut.Format("%s %d%%", szSkillStr[DAMAGEMULT].GetString(),
                          int((full?display.backstab:pSkillInfo->pStats->GetBaseBackstabDamageMultiplier()) * 100));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
@@ -4987,7 +4987,7 @@ switch (pSkillInfo->nType)
     {
         ERPGManualSkills eSkill = (ERPGManualSkills)pSkillInfo->nSkill;
         int nValue = pSkillInfo->pStats->GetBaseManualSkill(eSkill);
-        szOut.Format("%s %d", szSkillStr[SKILL2], nValue);
+        szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
         switch (eSkill)
@@ -4995,7 +4995,7 @@ switch (pSkillInfo->nType)
         case RPGMSKL_SCIENCE:
             szTmp=szSkillStr[USECOMPLEX];
             if(mod && pTxtMng->GetText("string infoskill_44"))pTxtMng->GetLine(szTmp);
-            szOut.Format("%s %d", szTmp,
+            szOut.Format("%s %d", szTmp.GetString(),
                          mod && shown?ModCampStats::ScienceSkill(*shown):int(pSkillInfo->pStats->GetManualSkill(eSkill)));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
@@ -5067,7 +5067,7 @@ switch (pSkillInfo->nType)
             case RPGPRK_HAMMER:
             case RPGPRK_BOW:
             case RPGPRK_CROSSBOW:
-                szOut.Format("     %s %d", szSkillStr[TOHITBONUS], pPerk->dwModifier);
+                szOut.Format("     %s %d", szSkillStr[TOHITBONUS].GetString(), pPerk->dwModifier);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_FIRE:
@@ -5078,11 +5078,11 @@ switch (pSkillInfo->nType)
             case RPGPRK_ENCHANTMENTS:
             case RPGPRK_HEALING:
             case RPGPRK_DOMINATION:
-                szOut.Format("     %s %d", szSkillStr[SPELLBONUS], pPerk->dwModifier);
+                szOut.Format("     %s %d", szSkillStr[SPELLBONUS].GetString(), pPerk->dwModifier);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_INFRA:
-                szOut.Format("     %s %d%%", szSkillStr[NIGHTVISION],
+                szOut.Format("     %s %d%%", szSkillStr[NIGHTVISION].GetString(),
                              (pPerk->dwModifier + 100) / 2);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
@@ -5095,37 +5095,37 @@ switch (pSkillInfo->nType)
                     break;
             */
             case RPGPRK_HEALTH:
-                szOut.Format("     %s %d%%", szSkillStr[HEALTH], pPerk->dwModifier + 100);
+                szOut.Format("     %s %d%%", szSkillStr[HEALTH].GetString(), pPerk->dwModifier + 100);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_MANA:
-                szOut.Format("     %s %d%%", szSkillStr[STAMINA], pPerk->dwModifier + 100);
+                szOut.Format("     %s %d%%", szSkillStr[STAMINA].GetString(), pPerk->dwModifier + 100);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_VITALITY:
-                szOut.Format("     %s %d%%", szSkillStr[HEALTHRGNR], pPerk->dwModifier + 100);
+                szOut.Format("     %s %d%%", szSkillStr[HEALTHRGNR].GetString(), pPerk->dwModifier + 100);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_SPIRIT:
-                szOut.Format("     %s %d%%", szSkillStr[STAMINARGNR], pPerk->dwModifier + 100);
+                szOut.Format("     %s %d%%", szSkillStr[STAMINARGNR].GetString(), pPerk->dwModifier + 100);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_QUICKNESS:
-                szOut.Format("     %s %d%%", szSkillStr[ACTIONS], pPerk->dwModifier + 100);
+                szOut.Format("     %s %d%%", szSkillStr[ACTIONS].GetString(), pPerk->dwModifier + 100);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_LIFT:
-                szOut.Format("     %s %d%%", szSkillStr[ENCUMBRANCE], pPerk->dwModifier + 100);
+                szOut.Format("     %s %d%%", szSkillStr[ENCUMBRANCE].GetString(), pPerk->dwModifier + 100);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_BACKSTAB:
-                szOut.Format("     %s %d%%", szSkillStr[BSTABMULT], pPerk->dwModifier + 300);
+                szOut.Format("     %s %d%%", szSkillStr[BSTABMULT].GetString(), pPerk->dwModifier + 300);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             case RPGPRK_STRENGTH:
             case RPGPRK_DEXTERITY:
             case RPGPRK_INTELLIGENCE:
-                szOut.Format("     %s %d", szSkillStr[ATTRIBPLUS], pPerk->dwModifier);
+                szOut.Format("     %s %d", szSkillStr[ATTRIBPLUS].GetString(), pPerk->dwModifier);
                 pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
                 break;
             }
@@ -5137,7 +5137,7 @@ switch (pSkillInfo->nType)
             int nPerkPrice = pSkillInfo->pStats->GetPerkPrice(pPerk);
             if (nPerkPrice < 0)
                 nPerkPrice = INT_MAX;
-            szOut.Format("     %s %d", szSkillStr[COST], nPerkPrice);
+            szOut.Format("     %s %d", szSkillStr[COST].GetString(), nPerkPrice);
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc.right -= 15;
             rc += shift;
@@ -5219,7 +5219,7 @@ switch (pSkillInfo->nType)
             szOut.Format("damage_%d", i);
             pTxtMng->GetSystemString(szOut, szTmp);
 
-            szOut.Format("     %s:", szTmp);
+            szOut.Format("     %s:", szTmp.GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             szOut.Format("%.1f", fpAbsorbtions[i]);
             pSurf->DrawText(szOut, rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -5248,25 +5248,25 @@ switch (pSkillInfo->nType)
         {
             int nSum = 0;
             int nVal;
-            szOut.Format("     %s", szStrings[WSLDEXT]);
+            szOut.Format("     %s", szStrings[WSLDEXT].GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             szOut.Format("%d", nVal = (int)pSkillInfo->pStats->GetWSLDexterityBonus());
             pSurf->DrawText(szOut, rc - CPoint(10, 0), 0, color, DT_RIGHT);
             nSum += nVal;
             rc += shift;
-            szOut.Format("     %s", szStrings[WSLSKILL]);
+            szOut.Format("     %s", szStrings[WSLSKILL].GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             szOut.Format("%d", nVal = (int)pSkillInfo->pStats->GetWSLBaseSkill(type));
             pSurf->DrawText(szOut, rc - CPoint(10, 0), 0, color, DT_RIGHT);
             nSum += nVal;
             rc += shift;
-            szOut.Format("     %s", szStrings[WSLPERK]);
+            szOut.Format("     %s", szStrings[WSLPERK].GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             szOut.Format("%d", nVal = (int)pSkillInfo->pStats->GetWSLPerkValue(type));
             pSurf->DrawText(szOut, rc - CPoint(10, 0), 0, color, DT_RIGHT);
             nSum += nVal;
             rc += shift;
-            szOut.Format("     %s", szStrings[WSLWEAPON]);
+            szOut.Format("     %s", szStrings[WSLWEAPON].GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             nVal = (int)pSkillInfo->pStats->GetWSLWeaponModifier(
                 pSkillInfo->pWeapon->GetSubtypeID());
@@ -5279,7 +5279,7 @@ switch (pSkillInfo->nType)
             nSum += nVal;
             rc += shift;
             rc += shift;
-            szOut.Format("     %s", szStrings[WSLSUM]);
+            szOut.Format("     %s", szStrings[WSLSUM].GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             szOut.Format("%d", nSum);
             pSurf->DrawText(szOut, rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -5302,7 +5302,7 @@ switch (pSkillInfo->nType)
             if (subtype == RPGMST_DIVINATION || subtype == RPGMST_HEALING ||
                 subtype == RPGMST_DOMINATION)
                 continue;
-            szOut.Format("     %s", szStrings[nStr++]);
+            szOut.Format("     %s", szStrings[nStr++].GetString());
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             float knowledge = pSkillInfo->pStats->GetMagicSkill(subtype);
             if (mod && pSkillInfo->pUnit)

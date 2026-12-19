@@ -233,7 +233,7 @@ void CI3DScreenBase::AddControlUnit(CUnit *pUnit)
         CGSVariableSet vars;
         CString szVarName;
         CStringArray szVarParts;
-        szVarName.Format("b.%s", pB->szName);
+        szVarName.Format("b.%s", pB->szName.GetString());
         IWorld.GSGetVars(szVarName, vars);
         CGSVariableSet::const_iterator p;
         for (p = vars.begin(); p != vars.end(); ++p)
@@ -962,7 +962,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
                         szSoundName.Format("%s\\briefing\\%s\\%d.mp3", pszDirNames[Random(2)],
                                            szBriefing, nPhrase);
 #else
-                        szSoundName.Format("briefing\\%s\\%d.mp3", szBriefing, nPhrase);
+                        szSoundName.Format("briefing\\%s\\%d.mp3", szBriefing.GetString(), nPhrase);
 #endif // __DOUBLE_RESOURCES__
                         hPhraseSound = theWorld.GetSoundManager()->BeginMP3Dialog(szSoundName, 256,
                                                                                   100);
@@ -995,7 +995,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
             if (pBr->fExp > 0)
             {
                 pTxtMng->GetSystemString("brief_get_exp", szTmp);
-                szOut.Format("\aC\x0ff\x0ff\x0ff %s %d\n", szTmp, (int)pBr->fExp);
+                szOut.Format("\aC\x0ff\x0ff\x0ff %s %d\n", szTmp.GetString(), (int)pBr->fExp);
                 szAllTalk += szOut;
                 if (!bSkip)
                     pScroll->AddText(szOut);
@@ -1004,7 +1004,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
             if (pBr->fMoney > 0)
             {
                 pTxtMng->GetSystemString("brief_get_money", szTmp);
-                szOut.Format("\aC\x0ff\x0ff\x0ff %s %d\n", szTmp, (int)pBr->fMoney);
+                szOut.Format("\aC\x0ff\x0ff\x0ff %s %d\n", szTmp.GetString(), (int)pBr->fMoney);
                 szAllTalk += szOut;
                 if (!bSkip)
                     pScroll->AddText(szOut);
@@ -1019,7 +1019,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
                 {
                     pItem->AddRef();
                     pTxtMng->GetExtendedItemName(pItem, szName);
-                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp, szName);
+                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp.GetString(), szName.GetString());
                     szAllTalk += szOut;
                     if (!bSkip)
                         pScroll->AddText(szOut);
@@ -1036,7 +1036,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
                 {
                     pItem->AddRef();
                     pTxtMng->GetExtendedItemName(pItem, szName);
-                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp, szName);
+                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp.GetString(), szName.GetString());
                     szAllTalk += szOut;
                     if (!bSkip)
                         pScroll->AddText(szOut);
@@ -1051,7 +1051,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
                     pTxtMng->GetText(CString("quest ") + szVarParts[2]))
                 {
                     pTxtMng->GetLine(szName);
-                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp, szName);
+                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp.GetString(), szName.GetString());
                     szAllTalk += szOut;
                     if (!bSkip)
                         pScroll->AddText(szOut);
@@ -1065,7 +1065,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
                     pTxtMng->GetText(CString("quest ") + szVarParts[2]))
                 {
                     pTxtMng->GetLine(szName);
-                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp, szName);
+                    szOut.Format("\aC\x0ff\x0ff\x0ff %s %s\n", szTmp.GetString(), szName.GetString());
                     szAllTalk += szOut;
                     if (!bSkip)
                         pScroll->AddText(szOut);
@@ -1075,7 +1075,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
             {
                 szTmp.Format("brief_get_specials_%d", pBr->nSpecial);
                 pTxtMng->GetSystemString(szTmp, szTmp);
-                szOut.Format("\aC\x0ff\x0ff\x0ff %s\n", szTmp);
+                szOut.Format("\aC\x0ff\x0ff\x0ff %s\n", szTmp.GetString());
                 szAllTalk += szOut;
                 if (!bSkip)
                     pScroll->AddText(szOut);

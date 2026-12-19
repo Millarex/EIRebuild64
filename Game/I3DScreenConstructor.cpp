@@ -1608,13 +1608,13 @@ void CI3DObjectNameStats::UpdateModStats()
 			int armoryatt = mod->InfoDisplayScalar("GetArmoryAttackDebuff", {float(armory)});
 			nSumDef += def_armor_mod + max(0, min(-def_armor_mod, armorydef));
 			nSumAtt += att_armor_mod + max(0, min(-att_armor_mod, armoryatt));
-			szOut.Format("     %s", szStrings[ATTACK]);
+			szOut.Format("     %s", szStrings[ATTACK].GetString());
             pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
 			float hitLocDecr = mod->InfoDisplayWound(*pStats);
 			szOut.Format("%d", nSumAtt);
             pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
             rc += shift;
-            szOut.Format("     %s", szStrings[DEFENSE]);
+            szOut.Format("     %s", szStrings[DEFENSE].GetString());
             pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
             szOut.Format("%d", nSumDef);
             pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
@@ -1637,7 +1637,7 @@ void CI3DObjectNameStats::UpdateModStats()
 							{
 								szOut.Format("damage_%d", i);
 								pTxtMng->GetSystemString(szOut.GetString(), szTmp);
-								szOut.Format("     %s %s", szStrings[DAMAGE], szTmp);
+								szOut.Format("     %s %s", szStrings[DAMAGE].GetString(), szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
 								float skill_mod = 1;
 								int weapon_type = pWeapon->GetShapeEntry()->dwTypeID;
@@ -1671,8 +1671,8 @@ void CI3DObjectNameStats::UpdateModStats()
 								enc_mod = overloadDecr;
 								enc_mod = enc_mod - 1;
 								enc_mod = enc_mod * 100;
-								float compl = mod->InfoComplex(*pUnit, 11);
-								float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wperk_mod + compl);
+								float complexityModifier = mod->InfoComplex(*pUnit, 11);
+								float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wperk_mod + complexityModifier);
 								float hitLocDecr = mod->InfoDisplayWound(*pStats);
 								float minDamage = pWeapon->GetDamageMin();
 								float maxDamage = pWeapon->GetDamageMax();
@@ -1700,7 +1700,7 @@ void CI3DObjectNameStats::UpdateModStats()
 							{
 								szOut.Format("damage_%d", i);
 								pTxtMng->GetSystemString(szOut.GetString(), szTmp);
-								szOut.Format("     %s %s", szStrings[DAMAGE], szTmp);
+								szOut.Format("     %s %s", szStrings[DAMAGE].GetString(), szTmp.GetString());
 								pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
 								float skill_mod = 0;
 								int weapon_type = pLeftWeapon->GetShapeEntry()->dwTypeID;
@@ -1734,11 +1734,11 @@ void CI3DObjectNameStats::UpdateModStats()
 								enc_mod = enc_mod - 1;
 								enc_mod = enc_mod * 100;
 								float compl_mod = 1.0f;
-								float compl = mod->InfoComplex(*pUnit, 11);
-								compl_mod = compl;
+								float complexityModifier = mod->InfoComplex(*pUnit, 11);
+								compl_mod = complexityModifier;
 								compl_mod = compl_mod - 1;
 								compl_mod = compl_mod * 100;
-								float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wskill_mod + compl);
+								float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wskill_mod + complexityModifier);
 								float hitLocDecr = mod->InfoDisplayWound(*pStats);
 								float minDamageL = pLeftWeapon->GetDamageMin();
 								float maxDamageL = pLeftWeapon->GetDamageMax();
@@ -1913,7 +1913,7 @@ void CI3DObjectNameStats::UpdateModStats()
 			float result = attackCycle / 15.0f / numAttacksInCycle;
 			if (pTxtMng->GetText("string infounit_18")) pTxtMng->GetLine(szTmp);
 			if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
-			szOut.Format("%s %.1f%s" , szTmp, result, szTmp2);
+			szOut.Format("%s %.1f%s" , szTmp.GetString(), result, szTmp2.GetString());
 			pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
 			rc += shift;
 		}
@@ -2017,9 +2017,9 @@ void CI3DObjectNameStats::UpdateModStats()
 		nSight = nSight + sightModifier;
 		if (pTxtMng->GetText("string infounit_6")) pTxtMng->GetLine(szTmp2);
 		if (pTxtMng->GetText("string infounit_13")) pTxtMng->GetLine(szTmp3);
-		szOut.Format("%s",szTmp2);
+		szOut.Format("%s",szTmp2.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-		szOut.Format("%d%s",nSight, szTmp3);
+		szOut.Format("%d%s",nSight, szTmp3.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_RIGHT);
 		rc += shift;
 	}
@@ -2153,12 +2153,12 @@ void CI3DObjectNameStats::UpdateStats()
             pUnit->GetAttackParams(attackParams);
 
             // ATTACK & DEFENSE
-            szOut.Format("     %s", szStrings[ATTACK]);
+            szOut.Format("     %s", szStrings[ATTACK].GetString());
             pSurf->DrawText(szOut, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
             szOut.Format("%d", attackParams.nAttack);
             pSurf->DrawText(szOut, rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
             rc += shift;
-            szOut.Format("     %s", szStrings[DEFENSE]);
+            szOut.Format("     %s", szStrings[DEFENSE].GetString());
             pSurf->DrawText(szOut, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
             szOut.Format("%d", attackParams.nDefense);
             pSurf->DrawText(szOut, rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
@@ -2170,7 +2170,7 @@ void CI3DObjectNameStats::UpdateStats()
                 szOut.Format("damage_%d", attackParams.rpgAttackType);
                 pTxtMng->GetSystemString(szOut, szTmp);
             }
-            szOut.Format("     %s %s", szStrings[DAMAGE], szTmp);
+            szOut.Format("     %s %s", szStrings[DAMAGE].GetString(), szTmp.GetString());
             pSurf->DrawText(szOut, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
             szOut.Format("%d-%d", static_cast<int>(attackParams.fDamageMin),
                          static_cast<int>(attackParams.fDamageMax));
@@ -2865,7 +2865,7 @@ void CI3DObjectPerks::UpdatePerks()
                 szBasePerk = pPerk->szName;
 
             if (nLevel > 1)
-                pEntry->szName.Format("%s (%s%d)", szBasePerk, szSubPerk, nLevel);
+                pEntry->szName.Format("%s (%s%d)", szBasePerk.GetString(), szSubPerk.GetString(), nLevel);
             else
                 pEntry->szName = szBasePerk;
 
@@ -3721,9 +3721,9 @@ BOOL CI3DConstrSpell::Draw(CRenderer *pRend)
     if (bIsPrototype)
     {
         CString szOut;
-        szOut.Format("%s %d (%d)", szStrings[MAXCOMPL], nMaxComplexity, dwComplexity);
+        szOut.Format("%s %d (%d)", szStrings[MAXCOMPL].GetString(), nMaxComplexity, dwComplexity);
         pSurf->DrawText(szOut, CRect(10, 0, 200, 20), 1, INV_COLOR_NUMBERS, DT_LEFT);
-        szOut.Format("%s %d (%d)", szStrings[MAXMANA], nMaxMana, (int)Max(fMana, fPrototypeMana));
+        szOut.Format("%s %d (%d)", szStrings[MAXMANA].GetString(), nMaxMana, (int)Max(fMana, fPrototypeMana));
         pSurf->DrawText(szOut, CRect(10, 20, 200, 40), 1, INV_COLOR_NUMBERS, DT_LEFT);
     }
     else

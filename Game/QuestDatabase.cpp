@@ -14,7 +14,7 @@ BOOL SQuestDatabase::Load(LPCSTR pszPath)
     CString szPathName = pszPath;
     CMappedResource res;
     if (res.OpenResource(szPathName + "database.res") == FALSE)
-        return ReportError("Can't open database file \"%s\"\n", szPathName + "databases.res");
+        return ReportError("Can't open database file \"%s\"\n", (szPathName + "databases.res").GetString());
     //
     DWORD num;
     LPBYTE pData = res.GetFile("quests.qdb", &num);

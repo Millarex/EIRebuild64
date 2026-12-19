@@ -1336,7 +1336,7 @@ const SADEntry *CUnit::GetAnimationByIndex(DWORD nIndex)
     const SADEntry *pEntry = GetAnimationEntryByIndex(nIndex);
     if (pEntry == NULL)
         ReportWarning("Can't find animation entry index\n %i\n for \"%s\".\n", (int)nIndex,
-                      szMaskName);
+                      szMaskName.GetString());
 
     return pEntry;
 }

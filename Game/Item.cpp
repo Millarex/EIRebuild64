@@ -425,7 +425,7 @@ void CItemWeapon::FormTextureNameMask(CString &szName, const SIDBItemGeneralShap
         return;
     }
     //
-    szName.Format("%s_%.2d.%s.%d", buff, pShape->dwTextureTypeIndex, pMaterial->szCodeName,
+    szName.Format("%s_%.2d.%s.%d", buff, pShape->dwTextureTypeIndex, pMaterial->szCodeName.GetString(),
                   pShape->dwTextureTypeIndex2);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -892,7 +892,7 @@ void CItemArmor::FormTextureNameMask(CString &szName, const SIDBItemGeneralShape
         break;
     }
     //
-    szName.Format("%s_%.2d.%s.%d", buff, pShape->dwTextureTypeIndex, pMaterial->szCodeName,
+    szName.Format("%s_%.2d.%s.%d", buff, pShape->dwTextureTypeIndex, pMaterial->szCodeName.GetString(),
                   pShape->dwTextureTypeIndex2);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1251,7 +1251,7 @@ CString CItemLoot::GetI3DTextureName() const
                 szFormat = "tf";
                 break;
             }
-            szName.Format("%s_%.2d.%d", szFormat, lpShape->dwTextureTypeIndex,
+            szName.Format("%s_%.2d.%d", szFormat.GetString(), lpShape->dwTextureTypeIndex,
                           lpShape->dwTextureTypeIndex2);
         }
         break;
@@ -1282,7 +1282,7 @@ CString CItemLoot::GetI3DTextureName() const
                 szFormat = "gl";
                 break;
             }
-            szName.Format("%s_%.2d.%d", szFormat, lpShape->dwTextureTypeIndex,
+            szName.Format("%s_%.2d.%d", szFormat.GetString(), lpShape->dwTextureTypeIndex,
                           lpShape->dwTextureTypeIndex2);
         }
         break;
@@ -1373,7 +1373,7 @@ CString CItemLoot::GetI3DFigureName() const
                 szFormat = "tf";
                 break;
             }
-            szName.Format("initwe%s%dweapon", szFormat, lpShape->dwTextureTypeIndex);
+            szName.Format("initwe%s%dweapon", szFormat.GetString(), lpShape->dwTextureTypeIndex);
         }
         break;
         case IDBINS_ARMOR: {
@@ -1404,7 +1404,7 @@ CString CItemLoot::GetI3DFigureName() const
                 szFormat = "gl";
                 break;
             }
-            szName.Format("initar%s%darmor", szFormat, lpShape->dwTextureTypeIndex);
+            szName.Format("initar%s%darmor", szFormat.GetString(), lpShape->dwTextureTypeIndex);
         }
         break;
         case IDBINS_QUICK: {

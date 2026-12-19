@@ -50,7 +50,7 @@ BOOL CGeometryManager::AddResource(const std::string &szFileName)
     if (!descriptor.pResource->OpenResource(szFileName.c_str()))
     {
         resources.pop_back();
-        ReportWarning("Can't open resource file \"%s\"\n", szFileName);
+        ReportWarning("Can't open resource file \"%s\"\n", szFileName.c_str());
         return FALSE;
     }
 

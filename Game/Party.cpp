@@ -600,7 +600,7 @@ void CParty::AutoAvailableZones()
             SScenarioZone *pZN = theMap.GetZoneByName(pZ->exits[i].szZone);
             if (pZN && pZN->eType == GM_REALZONE)
             {
-                szVarName.Format("z.%s", pZN->szName);
+                szVarName.Format("z.%s", pZN->szName.GetString());
                 if (vars.GetVar(szVarName) == 0)
                     vars.SetVar(szVarName, 1);
             }

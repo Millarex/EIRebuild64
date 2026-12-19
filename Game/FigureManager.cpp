@@ -621,7 +621,7 @@ BOOL CFigureManager::MakeAnimationNode(SAnimationNode *lpNode, LPCSTR pszMask, f
     lpData = GetFile(szFileName, &dwSize);
     if (lpData == NULL)
         return ReportError("CFigureManager::MakeAnimationNode.\n Can't load bone file \"%s\"\n",
-                           szFileName);
+                           szFileName.GetString());
     // load bone
     lpNode->LoadBone(lpData, strength, grace, tall);
 
@@ -667,7 +667,7 @@ BOOL CFigureManager::ResizeAnimationNode(SAnimationNode *lpNode, float strength,
     lpData = GetFile(szFileName);
     if (lpData == NULL)
         return ReportError("CFigureManager::ResizeAnimationNode.\n Can't load bone file %s\n",
-                           szFileName);
+                           szFileName.GetString());
     // load bone
     lpNode->LoadBone(lpData, strength, grace, tall);
 
@@ -686,7 +686,7 @@ BOOL CFigureManager::LoadSkeleton(CAnimationSystem *lpAnimations, LPCSTR pszFile
     BYTE *pBaseData = lpData = GetFile(pszFile, &dwSize);
     if (lpData == NULL)
         return ReportError("CFigureManager::LoadSkeleton.\n Can't load skeleton file %s\n",
-                           szFileName);
+                           szFileName.GetString());
     // load bone
     memfile.Attach(lpData, dwSize);
     lpAnimations->LoadSkeleton(memfile);

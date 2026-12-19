@@ -1172,7 +1172,9 @@ HRESULT CDXGISurface::Clear(DWORD dwColorFill)
     //        pSrc++;
     //    }
     //}
-    RECT rect = { 0, 0, dwSurfaceWidth, dwSurfaceHeight };
+    if (dwSurfaceWidth > static_cast<DWORD>(MAXLONG) || dwSurfaceHeight > static_cast<DWORD>(MAXLONG))
+        return E_INVALIDARG;
+    RECT rect = {0, 0, static_cast<LONG>(dwSurfaceWidth), static_cast<LONG>(dwSurfaceHeight)};
     HBRUSH brush = CreateSolidBrush(dwColorFill);
     FillRect(hDc, &rect, brush);
     DeleteObject(&brush);

@@ -1690,8 +1690,8 @@ void CSector::Segment(CTerrain *pTerrain, int nSegmentNumber)
 //-------------------------------------------------------------------------------------------------------
 void CSector::Save(LPBYTE pData)
 {
-    pData += sizeof SSectorHeader;
-    for (int i = 0; i < N_V_PSECTOR_S * N_V_PSECTOR_S; i++, pData += sizeof SSectVert2)
+    pData += sizeof(SSectorHeader);
+    for (int i = 0; i < N_V_PSECTOR_S * N_V_PSECTOR_S; i++, pData += sizeof(SSectVert2))
         GetSaveVertex(i, (SSectVert2 *)pData);
 
     if (bHaveLayers)

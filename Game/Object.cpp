@@ -479,7 +479,7 @@ BOOL CObject3D::LoadFigures(LPCSTR pszMask, CStringArray &szNames, BOOL bLoadDat
         if (!lpFigure)
             ReportWarning(
                 "CObject3D::LoadFigures.\n Can't create object \"%s\" with bodypart \"%s\".\n",
-                pszMask, szNames[i]);
+                pszMask, szNames[i].GetString());
     }
 
     return TRUE;
@@ -516,7 +516,7 @@ CFigure *CObject3D::LoadFigure(LPCSTR pszFigureName, CModelResourceEntry *pModel
     }
     else
         ReportWarning("CObject3D::LoadFigure.\n Can't load figure \"%s\" for object \"%s\".\n",
-                      pszFigureName, szMaskName);
+                      pszFigureName, szMaskName.GetString());
 
     return NULL;
 }
@@ -1127,7 +1127,7 @@ bool CObject3D::LoadEnvironment(LPCSTR name, const CStringArray* selected)
         throw std::runtime_error("environment GLB: this object class is not in the rigid slice");
     std::vector<std::string> selection;
     if (selected) for(INT_PTR i=0;i<selected->GetSize();++i) {
-        const std::string part=(*selected)[i];
+        const std::string part=(*selected)[i].GetString();
         if(std::none_of(asset->parts.begin(),asset->parts.end(),[&](const auto& p){return owned::environment::selected(p,{part});}))
             throw std::runtime_error("environment GLB: unknown selected part "+part);
         selection.push_back(part);

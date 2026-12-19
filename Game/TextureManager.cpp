@@ -294,7 +294,7 @@ void CTextureManager::DeleteUnitLayerTextures()
     {
         bCheck = find.FindNextFile();
         if (DeleteFile(find.GetFilePath()) == 0)
-            ReportWarning("Can't delete file \"%s\" due to %d.\n", find.GetFileName(),
+            ReportWarning("Can't delete file \"%s\" due to %d.\n", find.GetFileName().GetString(),
                           GetLastError());
     }
 }
@@ -963,7 +963,7 @@ int CTextureManager::PutLayers(DWORD *pResultLayer, const CStringArray &szTextur
             CloseFile(pBaseData);
         }
         else
-            ReportWarning("Can't find texture \"%s\" for layer composition.\n", szTextures[i]);
+            ReportWarning("Can't find texture \"%s\" for layer composition.\n", szTextures[i].GetString());
     }
     //
     return nCount;
@@ -1197,7 +1197,7 @@ BOOL CTextureManager::ComposeTexture(CString &szResultName, const STextureSetDes
     if (file.Open(szResultFileName, CFile::modeWrite | CFile::modeCreate) == FALSE)
     {
         GameJournal::Event("ERROR", "character_atlas_write_skipped", "path=%s", (LPCSTR)szResultFileName);
-        ReportWarning("Can't open file \"%s\" to write result texture.\n", szResultFileName);
+        ReportWarning("Can't open file \"%s\" to write result texture.\n", szResultFileName.GetString());
         return FALSE;
     }
     struct PartialMmpFile
@@ -1314,7 +1314,7 @@ BOOL CTextureManager::ComposeLayer(const STextureSetDescription &set, const CStr
     else
     {
         GameJournal::Event("ERROR", "character_layer_write_skipped", "path=%s", (LPCSTR)szResultFileName);
-        ReportWarning("Can't open file \"%s\" to write result layer texture.\n", szResultFileName);
+        ReportWarning("Can't open file \"%s\" to write result layer texture.\n", szResultFileName.GetString());
         mm_free(pResultLayer);
         return FALSE;
     }

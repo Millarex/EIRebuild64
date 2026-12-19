@@ -4103,7 +4103,7 @@ void CUnitServer::UseAttack(CMapObject *pTarget, SRPGAttackPortion &attackPortio
         pWS->AddEffect(arrow);
         static unsigned notes=0;
         if(notes++<48)EngineDiagnostics::Event("Monster projectile attacker=%d target=%d prototype=%s type=%d acid=%d",
-            lpUnit->GetID(),pTarget->GetID(),lpUnit->GetPrototype()->szName,int(arrow->typeID),kind.acid?1:0);
+            lpUnit->GetID(),pTarget->GetID(),lpUnit->GetPrototype()->szName.GetString(),int(arrow->typeID),kind.acid?1:0);
     }
     else if (origin != AttackCallbackOrigin::Original)
     {

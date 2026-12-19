@@ -587,7 +587,7 @@ void NConsole::ProcessListVar(const CStringArray &szParams)
         game << it->first << " = " << it->second << endl;
         if (bOutputFile)
         {
-            szStr.Format("%s %g\n", it->first, it->second);
+            szStr.Format("%s %g\n", it->first.c_str(), it->second);
             file.WriteString(szStr);
         }
     }

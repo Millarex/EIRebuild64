@@ -178,7 +178,7 @@ CSpell *CSpellManager::CreateSpell(LPCSTR pszCodeName)
     pConstructor->SetSpellManager(this);
     if (!pConstructor->BeginConstructSpell(GetPrototype(szCodeName)))
         return reinterpret_cast<CSpell *>(
-            ReportError("Can't begin spell construction with prototype \"%s\"\n", szCodeName));
+            ReportError("Can't begin spell construction with prototype \"%s\"\n", szCodeName.GetString()));
     // add all runes
     for (int i = 0; i < szRunes.GetSize(); ++i)
     {
@@ -207,7 +207,7 @@ CSpell *CSpellManager::CreateSpell(const SSDBSpellPrototype *pPrototype,
     if (!pConstructor->BeginConstructSpell(pPrototype))
         return reinterpret_cast<CSpell *>(
             ReportError("Can't begin spell construction with prototype \"%s\"\n",
-                        pPrototype->szCodeName));
+                        pPrototype->szCodeName.GetString()));
     // add all runes
     int nCounter = 0;
     for (auto pos = runes.begin(); pos != runes.end(); ++pos, ++nCounter)

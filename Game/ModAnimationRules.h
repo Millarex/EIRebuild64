@@ -82,7 +82,7 @@ inline const SADEntry *Check2hAnimation(CUnit *Unit, CString AnimName, DWORD &dw
 				pEntry = Unit->GetAnimationEntry(finalAnimName.GetString());
 			}
 			else {
-				clearAnimName.Format("%s%s", animTwoAxeHammer, finalAnimName);
+				clearAnimName.Format("%s%s", animTwoAxeHammer, finalAnimName.GetString());
 				finalAnimName = clearAnimName;
 			}
 				if (clearAnimName.Mid(3).Left(7) == "uattack") {
@@ -147,7 +147,7 @@ inline const SADEntry *Check2hAnimation(CUnit *Unit, CString AnimName, DWORD &dw
 				pEntry = Unit->GetAnimationEntry(finalAnimName.GetString());
 			}
 			else {
-				clearAnimName.Format("%s%s", animTwoSword, finalAnimName);
+				clearAnimName.Format("%s%s", animTwoSword, finalAnimName.GetString());
 				finalAnimName = clearAnimName;
 			}
 			if (clearAnimName.Mid(3).Left(7) == "uattack") {

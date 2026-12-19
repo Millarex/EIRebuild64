@@ -41,7 +41,7 @@ float GetZValue(float fpX, float fpY, CPlot3D *pV1, CPlot3D *pV2, CPlot3D *pV3)
 // ----------------------------- BoundCube methods -----------------------------------------
 
 #define GETPLOT(Arg1, Arg2, Arg3) \
-    pQuat->Rotate(CPlot3D(pBox->##Arg1, pBox->##Arg2, pBox->##Arg3)) + *pCp;
+    pQuat->Rotate(CPlot3D(pBox->Arg1, pBox->Arg2, pBox->Arg3)) + *pCp;
 
 #define PLANE_EQ(nmb, P1, P2, P3)         \
     fpE1 = P2.x - P1.x;                   \

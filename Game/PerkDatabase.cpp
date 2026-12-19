@@ -99,7 +99,7 @@ BOOL CPerkDatabase::LoadDatabase(LPCSTR pszPath, LPCSTR pszFName)
     CString szPathName = CString(pszPath) + pszFName;
     CMappedResource res;
     if (res.OpenResource(szPathName) == FALSE)
-        return ReportError("Can't open database file \"%s\"\n", szPathName);
+        return ReportError("Can't open database file \"%s\"\n", szPathName.GetString());
     //
     DWORD num;
     LPBYTE pData = res.GetFile("perks.pdb", &num);

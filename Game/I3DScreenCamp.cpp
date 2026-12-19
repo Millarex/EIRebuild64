@@ -2283,7 +2283,7 @@ void CI3DScreenCamp::CheckValidTransaction()
         pSurf->DrawText(szTmp, CRect(0, 50, 200, 70), 1, CONSTR_COLOR_PRICE, DT_CENTER);
     }
     theWorld.GetTextManager()->GetSystemString(szAmount, szTmp);
-    szOut.Format("%s %d", szTmp, nOutputAmount);
+    szOut.Format("%s %d", szTmp.GetString(), nOutputAmount);
     pSurf->DrawText(szOut, CRect(0, 10, 200, 30), 1, CONSTR_COLOR_PRICE, DT_CENTER);
     if(ModRuntime::Current()&&theWorld.GetTextManager()->GetText("camphelp 22")){
         theWorld.GetTextManager()->GetLine(szTmp);

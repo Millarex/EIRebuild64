@@ -158,7 +158,7 @@ SADEntry *CMapObjectManager::GetAnimationEntry(CString &szMaskName, DWORD dwCaps
     // check for file existance
     if (lpData == NULL)
     {
-        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName);
+        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName.GetString());
         return NULL;
     }
     // assign pointer to entries
@@ -180,7 +180,7 @@ SADEntry *CMapObjectManager::GetAnimationEntryByIndex(CString &szMaskName, DWORD
     // check for file existance
     if (lpData == NULL)
     {
-        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName);
+        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName.GetString());
         return 0;
     }
     //
@@ -198,7 +198,7 @@ SADEntry *CMapObjectManager::GetSpecialAnimationEntry(CString &szMaskName, DWORD
     // check for file existance
     if (lpData == NULL)
     {
-        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName);
+        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName.GetString());
         return NULL;
     }
     // assign pointer to entries
@@ -225,7 +225,7 @@ void CMapObjectManager::GetAllAnimationEntries(CString &szMaskName, CADEntryPtrA
     // check for file existance
     if (lpData == NULL)
     {
-        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName);
+        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName.GetString());
         return;
     }
     // assign pointer to entries
@@ -246,7 +246,7 @@ SADEntry *CMapObjectManager::GetAnimationEntry(const CString &szMaskName, LPCSTR
     // check for file existance
     if (lpData == NULL)
     {
-        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName);
+        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName.GetString());
         return 0;
     }
     // assign pointer to entries
@@ -317,7 +317,7 @@ SADEntry *CMapObjectManager::GetRandomAnimationEntry(CString &szMaskName, DWORD 
     // check for file existance
     if (lpData == NULL)
     {
-        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName);
+        ReportWarning("Can't find animation database file for \"%s\".\n", szMaskName.GetString());
         return NULL;
     }
     // assign pointer to entries
@@ -865,7 +865,7 @@ BOOL CMapObjectManager::WearAll(LPGAMEBASE lpMapObject, LPCSTR pszPrototype)
             if (lpItem)
                 ((CUnit *)lpMapObject)->Wear((CItemArmor *)lpItem);
             else
-                ReportError("Can't create armor \"%s\" for unit \"%s\".\n", pPrototype->szWears[i],
+                ReportError("Can't create armor \"%s\" for unit \"%s\".\n", pPrototype->szWears[i].GetString(),
                             pszPrototype);
         }
         // wield weapon
@@ -873,7 +873,7 @@ BOOL CMapObjectManager::WearAll(LPGAMEBASE lpMapObject, LPCSTR pszPrototype)
         {
             CItem *lpItem = lpItemManager->CreateItem(pPrototype->szWeapon);
             if (lpItem == 0)
-                ReportError("Can't create weapon \"%s\" for unit \"%s\".\n", pPrototype->szWeapon,
+                ReportError("Can't create weapon \"%s\" for unit \"%s\".\n", pPrototype->szWeapon.GetString(),
                             pszPrototype);
             int nIndex = ((CUnit *)lpMapObject)->AddWeapon((CItemWeapon *)lpItem);
             if (nIndex != -1)
@@ -884,7 +884,7 @@ BOOL CMapObjectManager::WearAll(LPGAMEBASE lpMapObject, LPCSTR pszPrototype)
         {
             CItem *lpItem = lpItemManager->CreateItem(pPrototype->szWeapon2);
             if (lpItem == 0)
-                ReportError("Can't create weapon \"%s\" for unit \"%s\".\n", pPrototype->szWeapon2,
+                ReportError("Can't create weapon \"%s\" for unit \"%s\".\n", pPrototype->szWeapon2.GetString(),
                             pszPrototype);
             int nIndex = ((CUnit *)lpMapObject)->AddWeapon((CItemWeapon *)lpItem);
         }
@@ -897,7 +897,7 @@ BOOL CMapObjectManager::WearAll(LPGAMEBASE lpMapObject, LPCSTR pszPrototype)
         if (lpItem)
             ((CUnit *)lpMapObject)->AddQSpell(lpItem);
         else
-            ReportError("Can't create spell \"%s\" for unit \"%s\".\n", pPrototype->szSpells[i],
+            ReportError("Can't create spell \"%s\" for unit \"%s\".\n", pPrototype->szSpells[i].GetString(),
                         pszPrototype);
     }
 
@@ -919,7 +919,7 @@ BOOL CMapObjectManager::WearAll(LPGAMEBASE lpMapObject, LPCSTR pszPrototype)
                 return specific && specific->GetUnit() && theWorldServer.GetMapObjectManager() ? theWorldServer.GetUnit(specific->GetUnit()->GetID()) : nullptr;
             },[&](CUnit* server,CItemQuick* item){int slot=server->AddQItem(item);if(quickNotes++<24)EngineDiagnostics::Event("P03 WearAll server unit=%d item=%d slot=%d",server->GetID(),item->GetID(),slot);},[&]{
                 unit->GetUnitSpecific()->NotifyItemsUpdated();
-                if(quickNotes++<24)EngineDiagnostics::Event("P03 WearAll quick update unit=%d prototype=%s original=%d",unit->GetID(),unit->GetPrototype()->szName,result);
+                if(quickNotes++<24)EngineDiagnostics::Event("P03 WearAll quick update unit=%d prototype=%s original=%d",unit->GetID(),unit->GetPrototype()->szName.GetString(),result);
             });
     return result;
 }

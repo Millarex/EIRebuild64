@@ -239,7 +239,7 @@ nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const s
             {
                 CScript commands;CString code="GlobalVars(d:float,r:float,f:float,g:group,o:object) WorldScript(d=DistancePointPoint(0,0,3,4) r=Random(7,7) f=IsFileExists(\"main.lua\") o=RandObj(g))";
                 require(commands.LoadText(code),"World command parser failed");CString exported;commands.StoreText(exported);CScript again;require(again.LoadText(exported),"World command export failed");commands.Segment();again.Segment();for(auto*p:{&commands,&again}){float v=0;require(p->GetGlobalVars().fVars.GetVar("d",v)&&v==5,"Distance contract mismatch");require(p->GetGlobalVars().fVars.GetVar("r",v)&&v==7,"Random interval mismatch");require(p->GetGlobalVars().fVars.GetVar("f",v)&&v==1,"Package file lookup mismatch");}
-                SSCCmd escape;escape.command=356;escape.szParams.Add(CString("../main.lua"));float v=0;bool rejected=false;try{ModMob::Float(escape,v);}catch(const std::runtime_error&){rejected=true;}require(rejected,"File lookup traversal accepted");
+                SSCCmd escape;escape.command=356;CString escapePath("../main.lua");escape.szParams.Add(escapePath);float v=0;bool rejected=false;try{ModMob::Float(escape,v);}catch(const std::runtime_error&){rejected=true;}require(rejected,"File lookup traversal accepted");
             }
             {
                 std::string value;require(ScriptMessages::Format("A\r\nB",value)&&value.find("A\nB\n")!=std::string::npos,"Message newline normalization mismatch");require(!ScriptMessages::Format("\aF1hidden",value)&&!ScriptMessages::Format("   ",value),"Message controls/blank accepted");
@@ -656,7 +656,7 @@ nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const s
                 for(int k=0;k<RPG_NUM_AUTO_SKILLS;k++)live.cAutoSkills[k]=BYTE(20+k);
                 for(int k=0;k<RPG_NUM_PERKS;k++)live.cPerks[k]=BYTE(30+k);
                 CScript context;SScriptVariablesSet vars;
-                auto number=[&](int id,float index,const char*name){SSCCmd cmd;cmd.command=id;cmd.oParams.Add(&object);if(name)cmd.szParams.Add(CString(name));else cmd.params.Add(index);float value=-1;cmd.CalcFunction(&context,vars,value);return value;};
+                auto number=[&](int id,float index,const char*name){SSCCmd cmd;cmd.command=id;cmd.oParams.Add(&object);if(name){CString nameArgument(name);cmd.szParams.Add(nameArgument);}else cmd.params.Add(index);float value=-1;cmd.CalcFunction(&context,vars,value);return value;};
                 for(int k=0;k<RPG_NUM_MANUAL_SKILLS;k++)require(number(379,float(k),nullptr)==10+k,"Manual skill query mismatch");
                 for(int k=0;k<RPG_NUM_AUTO_SKILLS;k++)require(number(380,float(k),nullptr)==20+k,"Auto skill query mismatch");
                 for(int k=0;k<RPG_NUM_PERKS;k++)require(number(381,float(k),nullptr)==30+k,"Perk index query mismatch");

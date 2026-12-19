@@ -5879,7 +5879,7 @@ BOOL CParticle::Draw(CRenderer *pTarget)
                                        int(RGBA_GETBLUE(pPart->dwPrevColor) * (1 - fpCurrentStep) +
                                            RGBA_GETBLUE(pPart->dwColor) * fpCurrentStep),
                                        int(RGBA_GETALPHA(pPart->dwPrevColor) * (1 - fpCurrentStep) +
-                                           RGBA_GETALPHA(pPart->dwColor) * fpCurrentStep), );
+                                           RGBA_GETALPHA(pPart->dwColor) * fpCurrentStep));
         pParticle->pUV = uvOfPhases.GetData() + pPart->nPrevPhase;
     }
     // Alpha-test only fully transparent exit texels. Without this, the DX11

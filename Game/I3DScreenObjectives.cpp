@@ -320,7 +320,7 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
             else
             {
                 CString szVarName;
-                szVarName.Format("z.%s", pZ->exits[nE].szZone);
+                szVarName.Format("z.%s", pZ->exits[nE].szZone.GetString());
                 if (IWorldClient.GSGetVar(szVarName) != 1.f)
                     descEntrances[n].bValid = true;
             }
@@ -387,7 +387,7 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
     CStringArray szVarParts;
     CGSVariableSet vars;
 
-    szVarName.Format("q.%s", szZoneName);
+    szVarName.Format("q.%s", szZoneName.GetString());
     IWorldClient.GSGetVars(szVarName, vars);
     CGSVariableSet::const_iterator p;
     std::vector<CString> quests;
@@ -490,7 +490,7 @@ void CI3DScreenObjectives::RedrawObjectivesList()
         else
             szTmp = szObjectives[n];
 
-        szVarName.Format("q.%s.%s", szZoneName, szObjectives[n]);
+        szVarName.Format("q.%s.%s", szZoneName.GetString(), szObjectives[n].GetString());
         int state = (int)IWorldClient.GSGetVar(szVarName);
         switch (state)
         {
@@ -555,12 +555,12 @@ void CI3DScreenObjectives::RedrawObjective()
         szText += "\aC\x0ff\x0ff\x0ff ";
         if (pQ->fExp > 0)
         {
-            szOut.Format("%s %d\n ", szCostExp, (int)pQ->fExp);
+            szOut.Format("%s %d\n ", szCostExp.GetString(), (int)pQ->fExp);
             szText += szOut;
         }
         if (pQ->fMoney > 0)
         {
-            szOut.Format("%s %d\n ", szCostMoney, (int)pQ->fMoney);
+            szOut.Format("%s %d\n ", szCostMoney.GetString(), (int)pQ->fMoney);
             szText += szOut;
         }
     }
@@ -574,7 +574,7 @@ void CI3DScreenObjectives::RedrawObjective()
             break;
         if (szTmpArray[0].CompareNoCase("#subobj") == 0)
         {
-            szVarName.Format("q.%s.%s.%s", szZoneName, szObjectives[nCurObj], szTmpArray[1]);
+            szVarName.Format("q.%s.%s.%s", szZoneName.GetString(), szObjectives[nCurObj].GetString(), szTmpArray[1].GetString());
             int state = (int)IWorldClient.GSGetVar(szVarName);
             if (state == SCN_OBJECTIVE_UNKNOWN)
                 continue;
@@ -865,10 +865,10 @@ void CI3DScreenObjectives::SetCurrentEntrance(int num)
     nHours -= nDays * 24;
 
     if (nDays > 0)
-        szTmp.Format("%s  %d %s %d %s", szStrings[PASSTIME], nDays, szStrings[DAYS], nHours,
-                     szStrings[HOURS]);
+        szTmp.Format("%s  %d %s %d %s", szStrings[PASSTIME].GetString(), nDays, szStrings[DAYS].GetString(), nHours,
+                     szStrings[HOURS].GetString());
     else
-        szTmp.Format("%s  %d %s", szStrings[PASSTIME], nHours, szStrings[HOURS]);
+        szTmp.Format("%s  %d %s", szStrings[PASSTIME].GetString(), nHours, szStrings[HOURS].GetString());
 
 #ifndef NOGETDC
     surfaces[2]->GetDC();

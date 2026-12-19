@@ -437,7 +437,7 @@ void CI3DScreenOptions::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
                                                                      0x00010000);
             CString szTmp, szOut;
             theWorld.GetTextManager()->GetSystemString("key_already_mapped_msg", szTmp);
-            szOut.Format(szTmp, pKeyDesc->pszLocalKeyName, pOldAction->szActionLocalName);
+            szOut.Format(szTmp, pKeyDesc->pszLocalKeyName, pOldAction->szActionLocalName.GetString());
             pScr->SetText(szOut);
             pI3D->DoModal(pScr);
             return;

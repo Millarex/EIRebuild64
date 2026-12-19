@@ -141,7 +141,7 @@ void CI3DScreenGlobalMap::OnActivate()
         if (pZone->eType != GM_REALZONE || pZone->szFigureName.IsEmpty())
             continue;
         zones.Add(zone);
-        szVarName.Format("z.%s", pZone->szName);
+        szVarName.Format("z.%s", pZone->szName.GetString());
         zones[nZones].iChildBase = -1;
         zones[nZones].state = (int)IWorldClient.GSGetVar(szVarName);
         zones[nZones].szName = pZone->szName;
@@ -154,7 +154,7 @@ void CI3DScreenGlobalMap::OnActivate()
 
     for (i = 0; i < nZones; i++)
     {
-        szVarName.Format("q.%s", zones[i].szName);
+        szVarName.Format("q.%s", zones[i].szName.GetString());
         IWorldClient.GSGetVars(szVarName, vars);
         CGSVariableSet::const_iterator p;
         for (p = vars.begin(); p != vars.end(); ++p)
@@ -190,7 +190,7 @@ void CI3DScreenGlobalMap::OnActivate()
             pBase = theMap.GetZoneByName(pZone->exits[j].szZone);
             if (!pBase)
                 continue;
-            szVarName.Format("z.%s", pBase->szName);
+            szVarName.Format("z.%s", pBase->szName.GetString());
             if (pBase->eType == GM_BASE && IWorldClient.GSGetVar(szVarName) == SCN_ZONE_EXPLORED &&
                 !pBase->szFigureName.IsEmpty())
             {
@@ -296,7 +296,7 @@ void CI3DScreenGlobalMap::OnActivate()
     int nMinute = nMinutes;
     CString szTime, szDayString;
     IWorld.GetTextManager()->GetSystemString("save_day", szDayString);
-    szTime.Format("%s  %d,  %d:%02d", szDayString, nDay + 1, nHour, nMinute);
+    szTime.Format("%s  %d,  %d:%02d", szDayString.GetString(), nDay + 1, nHour, nMinute);
 
     AddSurface(pSurf = dbgnew CI3DSurface(pI3D, 20, 20, 170, 70));
 #ifndef NOGETDC
@@ -1197,17 +1197,17 @@ void CI3DScreenGlobalMap::RecurseFindPath(SScenarioZone *pEndZone)
         switch (pZ->eType)
         {
         case GM_REALZONE:
-            szVarName.Format("z.%s", pZ->szName);
+            szVarName.Format("z.%s", pZ->szName.GetString());
             if ((int)IWorldClient.GSGetVar(szVarName) == SCN_ZONE_EXPLORED)
                 bNeedRecurse = true;
             break;
         case GM_BETWEENZONES:
-            szVarName.Format("z.%s", pZ->szName);
+            szVarName.Format("z.%s", pZ->szName.GetString());
             if ((int)IWorldClient.GSGetVar(szVarName) != SCN_ZONE_UNEXPLORED)
                 bNeedRecurse = true;
             break;
         case GM_BASE:
-            szVarName.Format("z.%s", pZ->szName);
+            szVarName.Format("z.%s", pZ->szName.GetString());
             if ((int)IWorldClient.GSGetVar(szVarName) != SCN_ZONE_UNKNOWN)
                 bNeedRecurse = true;
             break;
@@ -1233,7 +1233,7 @@ bool CI3DScreenGlobalMap::CheckZonePresence(LPCTSTR pszZoneName)
     if (!pZ)
         return false;
     CString szMobName;
-    szMobName.Format("%s%s.mob", IWorld.GetMobPath(), pZ->szMobName);
+    szMobName.Format("%s%s.mob", IWorld.GetMobPath().GetString(), pZ->szMobName.GetString());
     CFileFind find;
     if (!find.FindFile(szMobName))
     {

@@ -1493,7 +1493,7 @@ bool CAIMap::AddRemoveMOLowLevel(CMapObject *pObject, bool bRemove)
             if (i < 0)
             {
                 ReportError("Bodypart \"%s\" for object \"%s\" not found\n",
-                            (*pszNeedParts)[nBodyPart], pObject->GetMaskName());
+                            (*pszNeedParts)[nBodyPart].GetString(), pObject->GetMaskName());
                 ASSERT(0 && "Body part not found");
                 continue;
             }

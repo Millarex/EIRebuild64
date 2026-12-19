@@ -240,7 +240,7 @@ void CI3DScreenTutorial::RedrawPage()
     rcOut = CRect(0, 8, rcWindow.Width(), 30);
     pSurf->DrawText(mszPages[mnCurrentPage], rcOut, 2, RGB(255, 245, 130), DT_CENTER);
     rcOut = CRect(0, 30, rcWindow.Width(), 50);
-    szOut.Format("%s (%d/%d)", mszHeader, mnCurrentPage + 1, mszPages.GetSize());
+    szOut.Format("%s (%d/%d)", mszHeader.GetString(), mnCurrentPage + 1, mszPages.GetSize());
     pSurf->DrawText(szOut, rcOut, 1, RGB(255, 245, 130), DT_CENTER);
     pSurf->ReleaseDC();
 #endif // NOGETDC

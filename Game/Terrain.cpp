@@ -2329,7 +2329,7 @@ SSectVert2 *CTerrain::GetSectorGeometryData(int nX, int nY)
     char szSectorName[256];
     GetSectorName(nX, nY, szBaseName.GetBuffer(0), szSectorName);
     LPBYTE pSectorData = mapRes.GetFile(szSectorName);
-    pSectorData += sizeof SSectorHeader;
+    pSectorData += sizeof(SSectorHeader);
     return reinterpret_cast<SSectVert2 *>(pSectorData);
 }
 inline static SSectVert2 *GetGeomertyVector(SSectVert2 *pFirstVertex, int nX, int nY)

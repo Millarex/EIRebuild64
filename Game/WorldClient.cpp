@@ -2424,7 +2424,7 @@ BOOL CWorldClient::NewZone(CMemorySave &packet)
 
     // load new terrain
     if (lpTerrain->Load(szZone, szCurrentAllodName, sky == GMS_CAVE) == FALSE)
-        return ReportError("Can't load terrain or map file \"%s\".\n", szZone);
+        return ReportError("Can't load terrain or map file \"%s\".\n", szZone.GetString());
     // setup area maps
     areaObjects.SetDimentions(MINT(lpTerrain->GetMaxX()), MINT(lpTerrain->GetMaxY()));
     areaLights.SetDimentions(MINT(lpTerrain->GetMaxX()), MINT(lpTerrain->GetMaxY()));

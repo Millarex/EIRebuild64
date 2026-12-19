@@ -476,7 +476,7 @@ BOOL NGame::LoadGame()
     else
     {
         if (theWorldServer.NewZone(szTerrainFileName, szObjectsFileName) == FALSE)
-            return ReportError("Can't load map \"%s\".\n", szTerrainFileName);
+            return ReportError("Can't load map \"%s\".\n", szTerrainFileName.GetString());
         theWorldServer.StartServer(SERV_MODE_LOCAL);
         theWorld.ConnectLocal(theWorldServer.GetLocalNetDriver());
         theWorldServer.curInterface = IFACE_DEBUG;
@@ -486,7 +486,7 @@ BOOL NGame::LoadGame()
                                           szScriptFileName) == FALSE)
             {
                 SScriptError scriptError = theWorldServer.script.GetLastError();
-                return ReportError("%s, line %i", scriptError.text, scriptError.nLine);
+                return ReportError("%s, line %i", scriptError.text.GetString(), scriptError.nLine);
             }
         }
     }

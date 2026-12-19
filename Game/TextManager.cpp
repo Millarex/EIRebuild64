@@ -696,12 +696,12 @@ BOOL CTextManager::GetExtendedItemName(CItem *pItem, CString &szOut)
     if (pItem->GetCount() > 1)
     {
         GetSystemString("format_item2", szTmp);
-        szOut.Format(szTmp, szType, szName, pItem->GetCount());
+        szOut.Format(szTmp, szType.GetString(), szName.GetString(), pItem->GetCount());
     }
     else
     {
         GetSystemString("format_item1", szTmp);
-        szOut.Format(szTmp, szType, szName);
+        szOut.Format(szTmp, szType.GetString(), szName.GetString());
     }
     return TRUE;
 }

@@ -96,7 +96,7 @@ CItem *CItemManager::CreateItem(LPCSTR pszString)
     if (!lpShape)
     {
         if (EngineDiagnostics::AntiCrashEnabled()) EngineDiagnostics::ItemCreationError("can't find prototype", szStrings[0]);
-        else ReportError("Can't find prototype for item \"%s\".\n", szStrings[0]);
+        else ReportError("Can't find prototype for item \"%s\".\n", szStrings[0].GetString());
         return NULL;
     }
 

@@ -1087,14 +1087,14 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CScriptOb
     case SC_GETOBJECTBYNAME:
         pMO = theWorldServer.GetMapObject(GetPersonageIDByName(szParams[0]));
         if (pMO == NULL)
-            ReportWarning("Object with name %s not found in function \"%s\".\n", szParams[0],
+            ReportWarning("Object with name %s not found in function \"%s\".\n", szParams[0].GetString(),
                           "GetObjectByName");
         res[0]->SetObject(pMO);
         break;
     case SC_GETOBJECTBYID:
         pMO = theWorldServer.GetMapObject(atoi(szParams[0]));
         if (pMO == NULL)
-            ReportWarning("Object with ID %s not found in function \"%s\".\n", szParams[0],
+            ReportWarning("Object with ID %s not found in function \"%s\".\n", szParams[0].GetString(),
                           "GetObjectByID");
         res[0]->SetObject(pMO);
         break;
