@@ -763,8 +763,16 @@ static bool NGame::ProcessMessages()
             FrameDiagnostics::End(ModShadowSchedule::generationTicks, anchor.x, anchor.y);
         }
         LiveObserver::Frame();
-        WaitForIdleWork();
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("frame.idle_wait");
+#endif
+            WaitForIdleWork();
+        }
     }
+#ifdef TRACY_ENABLE
+    ZoneScopedN("frame.window_message");
+#endif
     CorePerf::Scope coreMessages(CorePerf::Messages);
     if (!GetMessage(&msg, 0, 0, 0))
         return false;
@@ -1446,7 +1454,13 @@ void NGame::DrawFrame(bool bFlip, bool bDraw2D)
             theCursor.Draw();
         {
 #ifdef TRACY_ENABLE
-            ZoneScopedN("EndFrame");
+            ZoneNamedN(zoneEndFrame, "EndFrame", true);
+            if (present && ZoneIsActiveV(zoneEndFrame))
+            {
+                LARGE_INTEGER qpc{};
+                QueryPerformanceCounter(&qpc);
+                ZoneValueV(zoneEndFrame, static_cast<uint64_t>(qpc.QuadPart));
+            }
 #endif
             pDX11->EndFrame(present);
         }

@@ -1,4 +1,7 @@
 #include "stdafx.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "../RuntimePaths64.h"
 #include <vector>;
 #include <SimpleMath.h>
@@ -527,8 +530,15 @@ bool CDX11::SubmitC56GameParticles(const owned::GameParticleView& view)
             state.render[D3DRENDERSTATE_DESTBLEND] = D3DBLEND_ONE;
         }
         std::shared_ptr<owned::SurfaceImage> texture;
-        hr = (boundFigureTextures[0] || boundParticleSurface) ? OwnedRender::E1ParticleSurfaceImage(device.Get(),
-            deviceContext.Get(), boundParticleSurface, texture) : S_OK;
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("particles.texture");
+#endif
+            hr = (boundFigureTextures[0] || boundParticleSurface)
+                     ? OwnedRender::E1ParticleSurfaceImage(device.Get(), deviceContext.Get(),
+                                                           boundParticleSurface, texture)
+                     : S_OK;
+        }
         if (SUCCEEDED(hr)) {
             if (!view.particles || !view.count) return false;
             std::vector<owned::GameParticle> particles(view.particles, view.particles + view.count);
@@ -537,13 +547,33 @@ bool CDX11::SubmitC56GameParticles(const owned::GameParticleView& view)
             hr = rendererFacade->QueueWorldDraw([packet, particles = std::move(particles), state, texture]
                 (owned::Renderer& renderer) mutable {
                 packet.particles = particles.data();
-                HRESULT flushed = renderer.has_pending_ui() ? renderer.flush_ui() : S_OK;
-                if (SUCCEEDED(flushed)) flushed = renderer.flush_native();
+                HRESULT flushed;
+                {
+#ifdef TRACY_ENABLE
+                    ZoneScopedN("particles.flush_ui");
+#endif
+                    flushed = renderer.has_pending_ui() ? renderer.flush_ui() : S_OK;
+                }
+                if (SUCCEEDED(flushed))
+                {
+#ifdef TRACY_ENABLE
+                    ZoneScopedN("particles.flush_native");
+#endif
+                    flushed = renderer.flush_native();
+                }
+#ifdef TRACY_ENABLE
+                ZoneScopedN("particles.renderer_draw");
+#endif
                 return FAILED(flushed) ? flushed : renderer.draw_game_particles(packet, state, texture.get());
             });
             // c56 uses the same device, but its shaders/targets/state differ.
             // Restore the host bindings for subsequent figure draws.
-            RestoreHostBindings();
+            {
+#ifdef TRACY_ENABLE
+                ZoneScopedN("particles.restore_host_bindings");
+#endif
+                RestoreHostBindings();
+            }
         }
     }
     if (SUCCEEDED(hr)) return true;

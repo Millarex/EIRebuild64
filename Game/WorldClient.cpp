@@ -2,6 +2,9 @@
 #include "ModEncounter.h"
 #include "RuntimePaths64.h"
 #include "CorePerf.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "ItemApproachCatalog.h"
 #include "OwnedRender/E2Host.h"
 #include "A3Cursor.h"
@@ -118,7 +121,7 @@ using std::for_each;
 using std::list;
 using std::sort;
 /////////////////////////////////////////////////////////////////////////////////////
-// половина стороны квадрата точки выхода из зоны
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 const int N_EXIT_PLACE_SIZE = 20;
 const int N_EXIT_EDGE_SIZE = 10;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -987,24 +990,45 @@ int CWorldClient::Segment()
         pMusicSystem->UnpauseZoneMode();
     //
     // Terrain segment
-    if (pTerrain)
-        pTerrain->Segment();
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.terrain");
+#endif
+        if (pTerrain)
+            pTerrain->Segment();
+    }
     // Sound manager segment
-    if (pMusicSystem)
-        pMusicSystem->Segment();
-    if (pSoundManager)
-        pSoundManager->SegmentAmbient();
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.audio");
+#endif
+        if (pMusicSystem)
+            pMusicSystem->Segment();
+        if (pSoundManager)
+            pSoundManager->SegmentAmbient();
+    }
     // call segment() for fogs
     if (!IsCombatPause())
     {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.fog");
+#endif
         if (pVisFogManager)
             pVisFogManager->Segment();
     }
     // call segment for network drivers
-    NetSegment();
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.network");
+#endif
+        NetSegment();
+    }
     // process data from server and sending new information to server about camera placement
     if (pPlayer)
     {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.packets");
+#endif
         CPlayerClient *pPC = (CPlayerClient *)pPlayer->GetPlayerSpecific();
         if (!IsCombatPause())
             pPlayer->PrepareNewSegment();
@@ -1022,85 +1046,115 @@ int CWorldClient::Segment()
 
     if (!IsCombatPause())
     {
-        CorePerf::Scope coreObjects(CorePerf::ClientObjects);
-        // Call Segment() for all mapobjects
-        POSITION objpos = objList.GetHeadPosition();
-        while (objpos)
         {
-            CMapObject *pMO = objList.GetNext(objpos);
-            if (pMO->Segment() == 0)
-                RemoveDynamicObject(pMO->GetID());
+#ifdef TRACY_ENABLE
+            ZoneScopedN("simulation.client.objects");
+#endif
+            CorePerf::Scope coreObjects(CorePerf::ClientObjects);
+            // Call Segment() for all mapobjects
+            POSITION objpos = objList.GetHeadPosition();
+            while (objpos)
+            {
+                CMapObject *pMO = objList.GetNext(objpos);
+                if (pMO->Segment() == 0)
+                    RemoveDynamicObject(pMO->GetID());
+            }
+            //		for ( auto pos =  objects.begin(); pos != objects.end(); ++pos )
+            //			(*pos)->Segment();
+            coreObjects.Finish();
         }
-        //		for ( auto pos =  objects.begin(); pos != objects.end(); ++pos )
-        //			(*pos)->Segment();
-        coreObjects.Finish();
-        CorePerf::Scope coreEffects(CorePerf::ClientEffects);
-        // Effects segment
-        CEffect *pEff = effIter.GetFirst((CEffectManager *)GetEffectManager());
-        while (pEff)
         {
-            pEff->Segment();
-            pEff = effIter.GetNext();
+#ifdef TRACY_ENABLE
+            ZoneScopedN("simulation.client.effects");
+#endif
+            CorePerf::Scope coreEffects(CorePerf::ClientEffects);
+            // Effects segment
+            CEffect *pEff = effIter.GetFirst((CEffectManager *)GetEffectManager());
+            while (pEff)
+            {
+                pEff->Segment();
+                pEff = effIter.GetNext();
+            }
+            if (pMoshka)
+                pMoshka->Segment();
+            coreEffects.Finish();
         }
-        if (pMoshka)
-            pMoshka->Segment();
-        coreEffects.Finish();
     }
 
-    stoneEffects.Tick(*this, IsCombatPause());
-    CorePerf::Scope coreParticles(CorePerf::ClientParticles);
-    // Particles segment
-    if (pParticleManager)
-        ((CParticleManager *)pParticleManager)->Segment(IsCombatPause());
-    coreParticles.Finish();
-    CorePerf::Scope corePrints(CorePerf::ClientPrints);
-    // call segment for all terrain prints
-    if (!IsCombatPause())
     {
-        bloodprints.remove_if(CSegmentFunctional<CBloodPrints>());
-        footprints.remove_if(CSegmentFunctional<CFootPrints>());
-        fireprints.remove_if(CSegmentFunctional<CFirePrints>());
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.stone_effects");
+#endif
+        stoneEffects.Tick(*this, IsCombatPause());
     }
-    // relight bloodprints
-    if (!IsCombatPause() && theSettings.nTerrainEnableBloodprintsRelight)
     {
-        nPrintsRelightCounter -= DW_SEGMENT_TIME;
-        if (nPrintsRelightCounter <= 0)
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.particles");
+#endif
+        CorePerf::Scope coreParticles(CorePerf::ClientParticles);
+        // Particles segment
+        if (pParticleManager)
+            ((CParticleManager *)pParticleManager)->Segment(IsCombatPause());
+        coreParticles.Finish();
+    }
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.prints");
+#endif
+        CorePerf::Scope corePrints(CorePerf::ClientPrints);
+        // call segment for all terrain prints
+        if (!IsCombatPause())
         {
-            nPrintsRelightCounter = theSettings.nLightingFreq;
-            CLight *pSunLight = theRenderer.GetSunlight();
-            for (auto pos = bloodprints.begin(); pos != bloodprints.end(); ++pos)
+            bloodprints.remove_if(CSegmentFunctional<CBloodPrints>());
+            footprints.remove_if(CSegmentFunctional<CFootPrints>());
+            fireprints.remove_if(CSegmentFunctional<CFirePrints>());
+        }
+        // relight bloodprints
+        if (!IsCombatPause() && theSettings.nTerrainEnableBloodprintsRelight)
+        {
+            nPrintsRelightCounter -= DW_SEGMENT_TIME;
+            if (nPrintsRelightCounter <= 0)
             {
-                float fLuminance = pSunLight->GetLuminanceInPoint(VNULL);
-                // iterate through all light sources
-                CManagerIterator mi;
-                CLight *pLight = static_cast<CLight *>(mi.GetFirst(GetLightManager()));
-                while (pLight)
+                nPrintsRelightCounter = theSettings.nLightingFreq;
+                CLight *pSunLight = theRenderer.GetSunlight();
+                for (auto pos = bloodprints.begin(); pos != bloodprints.end(); ++pos)
                 {
-                    if ((pSunLight != pLight) && !pLight->CheckFlag(LIT_INACTIVE))
+                    float fLuminance = pSunLight->GetLuminanceInPoint(VNULL);
+                    // iterate through all light sources
+                    CManagerIterator mi;
+                    CLight *pLight = static_cast<CLight *>(mi.GetFirst(GetLightManager()));
+                    while (pLight)
                     {
-                        float fDist2 = fabs2(pLight->GetCPX() - pos->GetCenterX(),
-                                             pLight->GetCPY() - pos->GetCenterY());
-                        if (fDist2 <= pLight->GetRange2())
+                        if ((pSunLight != pLight) && !pLight->CheckFlag(LIT_INACTIVE))
                         {
-                            CPlot3D ptPos(pos->GetCenterX(), pos->GetCenterY(),
-                                          pTerrain->GetZValue(pos->GetCenterX(),
-                                                              pos->GetCenterY()));
-                            fLuminance = Max(fLuminance, pLight->GetLuminanceInPoint(ptPos));
+                            float fDist2 = fabs2(pLight->GetCPX() - pos->GetCenterX(),
+                                                 pLight->GetCPY() - pos->GetCenterY());
+                            if (fDist2 <= pLight->GetRange2())
+                            {
+                                CPlot3D ptPos(pos->GetCenterX(), pos->GetCenterY(),
+                                              pTerrain->GetZValue(pos->GetCenterX(),
+                                                                  pos->GetCenterY()));
+                                fLuminance = Max(fLuminance, pLight->GetLuminanceInPoint(ptPos));
+                            }
                         }
+                        pLight = static_cast<CLight *>(mi.GetNext());
                     }
-                    pLight = static_cast<CLight *>(mi.GetNext());
+                    // set color from the luminance
+                    DWORD dwColor = MINT(Max(0.0f, Min(fLuminance, 1.0f)) * 255.0f);
+                    pos->SetColor(0xFF000000 | (dwColor << 16) | (dwColor << 8) | dwColor);
                 }
-                // set color from the luminance
-                DWORD dwColor = MINT(Max(0.0f, Min(fLuminance, 1.0f)) * 255.0f);
-                pos->SetColor(0xFF000000 | (dwColor << 16) | (dwColor << 8) | dwColor);
             }
         }
+        corePrints.Finish();
     }
-    corePrints.Finish();
     // remove some LRU textures
     if ((GetSegmentTimeCounter() % 32) == 0)
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.client.texture_lru");
+#endif
         GetTextureManager()->ShrinkLRU();
+    }
 
     //
     return TRUE;
@@ -1212,7 +1266,7 @@ BOOL CWorldClient::HasObject(int nID)
     return FALSE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// удаляет все объекты с положительными идентификаторами
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 void CWorldClient::RemoveAllObjects()
 {
     InvalidatePicking();
@@ -1240,7 +1294,7 @@ void CWorldClient::RemoveAllObjects()
         ((CGeometryManager*)(IGeometryManager*)pGeometryManager)->FreeUnusedResources();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// удаляет все эффекты с клиента
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 void CWorldClient::RemoveAllEffects()
 {
     exitParticles.RemoveAll();
@@ -1281,7 +1335,7 @@ void CWorldClient::RecheckAllQuestStates()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// на вход принимается полное имя квестовой переменной (q.gz1g.xuz)
+// пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (q.gz1g.xuz)
 void CWorldClient::UpdateQuestState(const char *pszQuestName, float fpVal)
 {
     bool bOn = fpVal == 1;
@@ -1668,6 +1722,9 @@ CUnit *CWorldClient::RoughlyPickFirstUnit(const CPoint &point)
 /////////////////////////////////////////////////////////////////////////////////////
 CUnit *CWorldClient::CombinedPickFirstUnit(const CPoint &point)
 {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("world.combined_pick_first_unit");
+#endif
     CUnit *pUnit = PickFirstUnit(point);
     if (pUnit == 0)
         pUnit = RoughlyPickFirstUnit(point);
@@ -2907,6 +2964,9 @@ public:
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CWorldClient::Draw()
 {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("draw3d.world");
+#endif
     CorePerf::Scope coreWorld(CorePerf::WorldDraw);
     CorePerf::Partition coreParts(CorePerf::WorldSetup);
     theCamera.UpdateFieldCampCamera();
@@ -2997,10 +3057,15 @@ BOOL CWorldClient::Draw()
         ownedWorld.wind_force = pTerrain->GetWindForce();
     }
     coreParts.Stage(CorePerf::WorldTerrainInputs);
-    if(pTerrain && pTerrain->IsLoaded())
+    if (pTerrain && pTerrain->IsLoaded())
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.terrain_inputs");
+#endif
         OwnedWorldInputs::Terrain(pRend->GetD3D()->GetOwnedRenderer(),*pTerrain,
             static_cast<CTextureManager*>(GetTextureManager()),ownedRenderGeneration,
             ModRuntime::Resources(),GetWorkPath(),GetResourcePath());
+    }
     coreParts.Stage(CorePerf::WorldBegin);
     OwnedRender::E1WorldFrame frameValues;
     // The values above were read from this draw's renderer and sunlight.
@@ -3180,16 +3245,29 @@ BOOL CWorldClient::Draw()
             OwnedRender::E1PublishGroundCoverFootprints(completed, visuals.footprints, visuals.footprintsEnabled);
             visuals.completed = std::move(completed);
         }
-        pRend->GetD3D()->RunC56WorldPass(std::move(visuals));
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("world_draw.render_pass");
+#endif
+            pRend->GetD3D()->RunC56WorldPass(std::move(visuals));
+        }
         PrepareScreenPicking();
     } else InvalidatePicking();
     coreParts.Stage(CorePerf::WorldOverlays);
     // Remaining overlays run after this draw's owned shadows and colour.
-    Draw3DScene();
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.overlays");
+#endif
+        Draw3DScene();
+    }
     coreParts.Stage(CorePerf::WorldWater);
     // render terrain's transparent part (water)
     if (CheckFlag(WC_RENDER_TERRAIN) && pTerrain)
     {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.water");
+#endif
         CPlot3D centerPoint = pCamera->GetIntersectionWithZero();
         pTerrain->SetClip(falloutFrame.IsActive() ? falloutFrame.LogicalCP().x : pCamera->GetCPX(),
                           falloutFrame.IsActive() ? falloutFrame.LogicalCP().y : pCamera->GetCPY(),
@@ -3202,6 +3280,9 @@ BOOL CWorldClient::Draw()
     // render effects
     if (CheckFlag(WC_RENDER_EFFECTS))
     {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.effects");
+#endif
         pRend->SetTexturingAlphaMode(AM_MULTIPLY);
         // particles
         theRenderer.SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
@@ -3209,16 +3290,34 @@ BOOL CWorldClient::Draw()
         theRenderer.SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
         theRenderer.SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
         pRend->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
-        { CorePerf::Scope coreTiming(CorePerf::EffectsFog); GetVisFogManager()->Draw(&theRenderer); }
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("world_draw.effects.fog");
+#endif
+            CorePerf::Scope coreTiming(CorePerf::EffectsFog);
+            GetVisFogManager()->Draw(&theRenderer);
+        }
         //        ;
         theRenderer.SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
         theRenderer.SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
         pRend->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
-        { CorePerf::Scope coreTiming(CorePerf::EffectsParticles); static_cast<CParticleManager *>(GetParticleManager())->Draw(&theRenderer); }
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("world_draw.effects.particles");
+#endif
+            CorePerf::Scope coreTiming(CorePerf::EffectsParticles);
+            static_cast<CParticleManager *>(GetParticleManager())->Draw(&theRenderer);
+        }
         // lightning
         theRenderer.SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
         theRenderer.SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
-        { CorePerf::Scope coreTiming(CorePerf::EffectsLightning); GetLightningManager()->Draw(&theRenderer); }
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("world_draw.effects.lightning");
+#endif
+            CorePerf::Scope coreTiming(CorePerf::EffectsLightning);
+            GetLightningManager()->Draw(&theRenderer);
+        }
         // Restore blending after the effect draws.
         theRenderer.SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
         theRenderer.SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -3226,13 +3325,24 @@ BOOL CWorldClient::Draw()
     }
     pRend->SetTexturingAlphaMode(AM_VERTEX);
     //
-    ModArenaVisual::Draw();
-    ModFinalGolem::Draw();
-    ModCurseEncounter::Draw();
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.encounter_effects");
+#endif
+        ModArenaVisual::Draw();
+        ModFinalGolem::Draw();
+        ModCurseEncounter::Draw();
+    }
     coreParts.Stage(CorePerf::WorldFinish);
     DrawPolyLines();
     OwnedRender::E1StageNextTerrainView();
-    pRend->GetD3D()->EndWorld(pPlayer && pPlayer->curInterface == IFACE_BASE); // before flying HP and UI
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.end_world");
+#endif
+        pRend->GetD3D()->EndWorld(pPlayer &&
+                                  pPlayer->curInterface == IFACE_BASE); // before flying HP and UI
+    }
     // pop main and camera matrix
     pGPU->PopMatrix(MAT_STACK_VIEW2CLIP);
     pGPU->PopMainMatrix();
@@ -3240,6 +3350,9 @@ BOOL CWorldClient::Draw()
     // check for flying hp rendering
     if (CheckFlag(WC_RENDER_FLYINGHP))
     {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("world_draw.flying_hp");
+#endif
         pRend->SetRenderState(D3DRENDERSTATE_ZENABLE, D3DZB_FALSE);
         pRend->SetTexturingAlphaMode(AM_MULTIPLY);
         pRend->SetAddFogOff();
@@ -3353,7 +3466,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
             if ((pObject->GetTypeID() == MOTID_HUMAN) && IsIDofPersonage(pObject->GetID()) &&
                 !bPickHeroes)
                 continue;
-            // обработать юнитов надо, ...
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, ...
             if (bPickDynamic)
             {
                 CorePerf::Scope coreTiming(CorePerf::Placement);
@@ -3364,7 +3477,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
                 dynamicObjects.push_back(pObject);
                 continue;
             }
-            // ... а вот показывать только тех, кого наши персы видят
+            // ... пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
             if (!(bDrawInvisibleUnits || pObject->CheckFlag(UNIT_VISIBLE) || ModEncounter::Draw(*pObject)))
                 continue;
         }
@@ -3380,7 +3493,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
         {
             pObject->SetFlag(OBJ_VISIBLE);
             CorePerf::VisualCount(1, static_cast<CObject3D*>(pObject)->GetNumFigures());
-            // respectCP для z-sorting в пространстве камеры
+            // respectCP пїЅпїЅпїЅ z-sorting пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             pObject->SetRespectCP(matCamera.RotateVector(pObject->GetCP()));
             switch (pObject->WhoAmI()) // add to list by type: unit/building/tree/object
             {
@@ -3696,7 +3809,7 @@ CPlot3D CWorldClient::GetTerrainXYZFromScreenXY(int sx, int sy)
             z1 = pTerrain->GetZValue(x, y);
             nIterationCount++;
         } while ((fabs(z1 - z) > 0.01) && (nIterationCount < 100));
-        // теперь проведём итерации с усреднением
+        // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         if (nIterationCount >= 100)
         {
             nIterationCount = 0;
@@ -3771,7 +3884,7 @@ CPlot3D CWorldClient::GetTerrainXYZFromScreenXYWithBridge(int sx, int sy)
             z1 = GetBridgeZValue(x, y);
             nIterationCount++;
         } while ((fabs(z1 - z) > 0.01) && (nIterationCount < 100));
-        // теперь проведём итерации с усреднением
+        // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         if (nIterationCount >= 100)
         {
             nIterationCount = 0;
@@ -3901,7 +4014,7 @@ void CWorldClient::AddBloodPrints(float fX, float fY, float fSize, float fFinalS
         }
     }
 }
-// вернуть тип крови, в которую вступили
+// пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 int CWorldClient::AddFootPrints(CMapObject *owner, float fX, float fY, float fSizeX, float fSizeY,
                                 float fRotate, int nType, float fDetection, bool bVisible, int nBloodType)
 {
@@ -3915,7 +4028,7 @@ int CWorldClient::AddFootPrints(CMapObject *owner, float fX, float fY, float fSi
             if (fabs2(pos->GetCenterX() - fX, pos->GetCenterY() - fY) <=
                 fabs2(fEffectiveRadius + pos->GetSizeX()))
             {
-                if (!pos->IsSmall()) // не оставлять следы после вступления в маленькие капли
+                if (!pos->IsSmall()) // пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
                 {
                     bInBlood = true;
                     nBloodType = pos->GetBloodType();
@@ -4056,7 +4169,7 @@ DWORD CWorldClient::FormBoredAckFlagsForUnit(CUnit *pUnit)
         dwAckFlags = ACK_RUNING;
         break;
     }
-    // аллод
+    // пїЅпїЅпїЅпїЅпїЅ
     if (szCurrentAllodName == "gipat")
         dwAckFlags |= ACK_GIPATH;
     else if (szCurrentAllodName == "ingos")
@@ -4094,17 +4207,17 @@ DWORD CWorldClient::FormBoredAckFlagsForUnit(CUnit *pUnit)
         if (szCurrentAllodName == "suslanger")
             dwAckFlags |= ACK_SUSLANGER;
     }
-    // время суток
+    // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
     if (IsNightTime())
         dwAckFlags |= ACK_NIGHT;
     else
         dwAckFlags |= ACK_DAY;
-    // в пещере или на свежем воздухе ?
+    // пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ ?
     if (IsCaveZone())
         dwAckFlags |= ACK_CAVE;
     else
         dwAckFlags |= ACK_OUTDOORS;
-    // погода
+    // пїЅпїЅпїЅпїЅпїЅпїЅ
     switch (weather.GetCurrentWeather())
     {
     case EW_RAIN:

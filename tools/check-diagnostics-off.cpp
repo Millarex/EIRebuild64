@@ -21,17 +21,32 @@ static void Require(bool ok, const char* name) {
     ++checks;
     if (!ok) throw std::runtime_error(name);
 }
-static std::unique_ptr<Navigation::Mesh> Corridor() {
+static std::unique_ptr<Navigation::Mesh> Corridor(bool disconnectedGoal = false)
+{
     auto geometry = std::make_shared<Navigation::Geometry>();
     Navigation::Triangle a, b;
     a.a = {0,0,0}; a.b = {256,0,0}; a.c = {256,4,0}; a.terrain = true;
     b.a = {0,0,0}; b.b = {256,4,0}; b.c = {0,4,0}; b.terrain = true;
-    geometry->ground = {a,b}; geometry->Bounds();
+    geometry->ground = { a, b };
+    if (disconnectedGoal)
+    {
+        a.a = { 270, 0, 0 };
+        a.b = { 278, 0, 0 };
+        a.c = { 278, 4, 0 };
+        b.a = { 270, 0, 0 };
+        b.b = { 278, 4, 0 };
+        b.c = { 270, 4, 0 };
+        geometry->ground.push_back(a);
+        geometry->ground.push_back(b);
+    }
+    geometry->Bounds();
     Navigation::Profile profile; profile.cellSize = .2f; profile.tileCells = 32;
     Navigation::IndexSources(*geometry, profile.cellSize * profile.tileCells);
     auto mesh = Navigation::Build(*geometry, profile, "diagnostics-independent-corridor");
     Require(bool(mesh), "synthetic corridor builds");
     mesh->sources = geometry;
+    if (disconnectedGoal)
+        Navigation::IndexSurfaces(*mesh);
     Require(mesh && mesh->tiles > 16, "long synthetic corridor has enough tiles for sliced work");
     return mesh;
 }
@@ -85,6 +100,30 @@ int main() try {
     Require(iterations > 0 && iterations < 128 && route.status == Navigation::Status::Complete,
         "actual Detour path completes across multiple diagnostic-independent frames");
     Require(route.points.size() >= 2 && route.length > 250, "complete route reaches distant destination");
+
+    auto disconnected = Corridor(true);
+    Navigation::SlicedSearch fallbackSearch;
+    auto fallback = Request(fallbackSearch);
+    fallback.goal = { 274, 2, 0 };
+    fallback.goalPolicy = Navigation::GoalPolicy::ClosestReachable;
+    double fallbackBudget = 0;
+    fallback.frameBudgetMs = &fallbackBudget;
+    fallback.ensureProgress = true;
+    auto adjusted = Navigation::Find(*disconnected, fallback);
+    Require(adjusted.status == Navigation::Status::Updating &&
+                fallbackSearch.closestReachablePolygon,
+            "first batch saves the adjusted goal for a disconnected target");
+    const auto selected = fallbackSearch.closestReachablePolygon;
+    for (unsigned i = 0; adjusted.status == Navigation::Status::Updating && i < 128; ++i)
+    {
+        adjusted = Navigation::Find(*disconnected, fallback);
+        Require(fallbackSearch.closestReachablePolygon == selected,
+                "resumed batches keep the chosen goal");
+    }
+    Require(adjusted.status == Navigation::Status::Complete &&
+                adjusted.goalStatus == Navigation::Status::NoPath && !adjusted.corridor.empty() &&
+                adjusted.corridor.back() == selected,
+            "resumed route reaches the chosen polygon and preserves the original refusal");
 
     // Actual preview anchor code: hiding a model for several presents must
     // re-anchor its presentation instead of mistaking it for a same-frame draw.

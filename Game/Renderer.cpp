@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "Renderer.h"
@@ -280,6 +283,9 @@ BOOL CRenderer::Draw3DLine(CXYZWArray &points, const float fpLineWidth, const in
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CRenderer::DrawParticles(bool bUseAdd, CXYZWArray &points, CParticleToDrawArray &particles, DWORD sourceType)
 {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("particles.host_draw");
+#endif
     CDXGeometryProcessor *pGPU = GetGPU();
     SetProjectionMatrix();
     if (pDX11->IsOwnedWorldActive())
@@ -308,7 +314,12 @@ BOOL CRenderer::DrawParticles(bool bUseAdd, CXYZWArray &points, CParticleToDrawA
         view.clip_half_height = float(clipRect.bottom - clipRect.top) * 0.5f;
         view.additive = bUseAdd;
         view.source_type = sourceType;
-        pDX11->SubmitC56GameParticles(view);
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("particles.host_submit");
+#endif
+            pDX11->SubmitC56GameParticles(view);
+        }
         return TRUE;
     }
     // No OpenEI path: submission reports an unavailable renderer once.

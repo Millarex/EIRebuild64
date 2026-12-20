@@ -1,6 +1,7 @@
 #include "Query.h"
 #ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
+#include <cstdio>
 #endif
 #include "LiveQuery.h"
 #include "Profiles.h"
@@ -266,7 +267,8 @@ bool ClosestLocation(const Mesh& m,Point point,Location& result,float height,uns
     dtQueryFilter filter;filter.setIncludeFlags(ClearanceMask(m.profile,height));filter.setExcludeFlags(ClassFlags(m,excludedFlags));
     return ClosestGoal(m,*m.query,point,filter,height,result)==Status::Complete;
 }
-Route Find(const Mesh& m,const Request& r) {
+Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t traceUnitId)
+{
 #ifdef TRACY_ENABLE
     ZoneScopedN("Navigation.Find");
 #endif
@@ -286,21 +288,71 @@ Route Find(const Mesh& m,const Request& r) {
     if(r.obstacles&&!r.obstacles->empty())return FindAround(m,r);
     dtPolyRef from=0,to=0;Point source,goal,actual;bool ingress=false;
     if(!Start(m,*q,r.source,filter,from,source,actual,ingress,height,r.start)){result.status=Status::NoStart;return result;}
-    if(!Nearest(m,*q,r.goal,std::max(.15f,r.goalRadius),4.f,filter,to,goal,r.goalSupport?r.goalSupport->surface:0,height)) {
+    const bool reuseClosestReachable = r.sliced && r.sliced->initialized &&
+                                       r.sliced->closestReachableFrom == from &&
+                                       r.sliced->closestReachablePolygon;
+    if (reuseClosestReachable)
+    {
+        to = r.sliced->closestReachablePolygon;
+        goal = r.sliced->closestReachablePoint;
+        result.goalStatus = Status::NoPath;
+    }
+    else if (!Nearest(m, *q, r.goal, std::max(.15f, r.goalRadius), 4.f, filter, to, goal,
+                      r.goalSupport ? r.goalSupport->surface : 0, height))
+    {
         if(r.goalPolicy==GoalPolicy::Exact&&m.profile.movement==Movement::Ground){result.status=Status::NoGoal;return result;}
         Location closest;const auto selected=ClosestGoal(m,*q,r.goal,filter,height,closest);
         if(selected!=Status::Complete){result.status=selected;return result;}
         to=closest.polygon;goal=ToNav(closest.position);result.goalStatus=Status::NoGoal;
     }
-    const bool disconnected=!Connected(m,from,to);
+    const bool disconnected = !reuseClosestReachable && !Connected(m, from, to);
     if(disconnected&&r.goalPolicy==GoalPolicy::ClosestReachable) {
 #ifdef TRACY_ENABLE
         ZoneNamedN(scan, "Navigation.ClosestReachable.Scan", true);
+        std::size_t componentSize = 0;
+        std::size_t candidates = 0;
 #endif
         ClosestGoalQuery closest(m,*q,r.goal,height);
-        for(const auto& entry:m.components)if(Connected(m,from,entry.first)&&q->isValidPolyRef(entry.first,&filter))closest.Consider(entry.first);
+        for (const auto &entry : m.components)
+        {
+            if (!Connected(m, from, entry.first))
+                continue;
+#ifdef TRACY_ENABLE
+            ++componentSize;
+#endif
+            if (!q->isValidPolyRef(entry.first, &filter))
+                continue;
+#ifdef TRACY_ENABLE
+            ++candidates;
+#endif
+            closest.Consider(entry.first);
+        }
+#ifdef TRACY_ENABLE
+        if (ZoneIsActiveV(scan))
+        {
+            char text[512];
+            const int size = std::snprintf(
+                text, sizeof(text),
+                "nav.scan disconnected unit=%u profile=%s from=%llu goal_poly=%llu selected=%llu "
+                "source=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) "
+                "component_size=%zu scanned=%zu candidates=%zu resumed=%d",
+                static_cast<unsigned>(traceUnitId), m.profileId.c_str(),
+                static_cast<unsigned long long>(from), static_cast<unsigned long long>(to),
+                static_cast<unsigned long long>(closest.best.polygon), r.source.x, r.source.y,
+                r.source.z, r.goal.x, r.goal.y, r.goal.z, componentSize, m.components.size(),
+                candidates, r.sliced && r.sliced->initialized ? 1 : 0);
+            if (size > 0)
+                TracyMessage(text, std::min(static_cast<std::size_t>(size), sizeof(text) - 1));
+        }
+#endif
         if(!closest.best.polygon){result.status=Status::NoPath;return result;}
         to=closest.best.polygon;goal=ToNav(closest.best.position);result.goalStatus=Status::NoPath;
+        if (r.sliced && !r.sliced->initialized)
+        {
+            r.sliced->closestReachableFrom = from;
+            r.sliced->closestReachablePolygon = to;
+            r.sliced->closestReachablePoint = goal;
+        }
     }
     if(disconnected&&r.goalPolicy==GoalPolicy::Exact){result.status=Status::NoPath;return result;}
     float start[3]={source.x,source.y,source.z},end[3]={goal.x,goal.y,goal.z};
@@ -732,7 +784,13 @@ bool Follow(const Mesh& mesh,Point from,Point desired,const std::vector<Point>& 
     } view(points);
     return Follow(mesh,from,desired,view,result,height,reason,address,excludedFlags);
 }
-bool RandomReachable(const Mesh& mesh,Point source,Point center,float radius,float height,float (*random)(),Point& result,unsigned short excludedFlags,const Location* address,RandomShape shape) {
+bool RandomReachable(const Mesh &mesh, Point source, Point center, float radius, float height,
+                     float (*random)(), Point &result, unsigned short excludedFlags,
+                     const Location *address, RandomShape shape, std::uint32_t traceUnitId)
+{
+#ifdef TRACY_ENABLE
+    ZoneScopedN("Navigation.RandomReachable");
+#endif
     if(!mesh.query||!mesh.data||!Finite(source)||!Finite(center)||!std::isfinite(radius)||radius<0||!random)return false;
     const auto mask=ClearanceMask(mesh.profile,height);if(!mask)return false;
     dtQueryFilter filter;filter.setIncludeFlags(mask);filter.setExcludeFlags(ClassFlags(mesh,excludedFlags));
@@ -744,7 +802,8 @@ bool RandomReachable(const Mesh& mesh,Point source,Point center,float radius,flo
         // Reachable graph polygons alone do not prove a complete route: the
         // same query also enforces source support and bounded Detour results.
         Request request;request.source=source;request.start=address;request.goal=p;request.height=height;request.excludedFlags=excludedFlags;
-        if(Find(mesh,request).status!=Status::Complete)return false;
+        if (Find(mesh, request, traceUnitId).status != Status::Complete)
+            return false;
         result=p;return true;
     };
     if(radius==0) {
@@ -757,7 +816,7 @@ bool RandomReachable(const Mesh& mesh,Point source,Point center,float radius,flo
     Request approach;approach.source=source;approach.start=address;approach.goal=center;
     approach.goal.z=source.z;approach.height=height;approach.excludedFlags=excludedFlags;
     approach.goalPolicy=GoalPolicy::ClosestReachable;
-    const auto route=Find(mesh,approach);
+    const auto route = Find(mesh, approach, traceUnitId);
     if(route.status!=Status::Complete||route.points.empty())return false;
     const auto seed=route.points.back();
     const float search=radius*(shape==RandomShape::Square?1.41421356237f:1.f);

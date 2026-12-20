@@ -3,6 +3,9 @@
 #include "Gamepad64.h"
 #include "RuntimePaths64.h"
 #include "CorePerf.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "OwnedRender/E1TextLifetime.h"
 #include "widescreen_layout.h"
 #include "OwnedRender/E3Input.h"
@@ -303,6 +306,9 @@ BOOL CInterface3D::Draw()
         // pScreens.back()->DrawTips( GetRenderer() );
     }
     coreParts.Stage(CorePerf::InterfaceEffects);
+#ifdef TRACY_ENABLE
+    ZoneScopedN("draw3d.interface_effects");
+#endif
     m_pEffects->Draw(&theRenderer);
     return TRUE;
 }

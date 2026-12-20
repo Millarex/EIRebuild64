@@ -2,6 +2,9 @@
 #include "model_draw.h"
 #include "OwnedRender/ModelPreviewContext.h"
 #include "CorePerf.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "OwnedRender/E2Host.h"
 #include "OwnedRender/E2Gdi.h"
 #include "OwnedRender/E1TextLifetime.h"
@@ -277,13 +280,26 @@ BOOL CI3DScreenMission::Draw(CRenderer *pRend)
 {
     CorePerf::Scope coreTiming(CorePerf::ScreenMission);
     IWorldClient.Draw();
+#ifdef TRACY_ENABLE
+    ZoneScopedN("draw3d.mission_after_world");
+#endif
     if (bRubberSel)
         pRend->DrawFrameSelection(rcRubber.left, rcRubber.top, rcRubber.right, rcRubber.bottom);
     OnMouseMove(0, theCursor.GetPos());
-    pI3D->GetRenderer()->Clear(0, 0, D3DCLEAR_ZBUFFER, 0, 1, 0);
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("mission.clear_zbuffer");
+#endif
+        pI3D->GetRenderer()->Clear(0, 0, D3DCLEAR_ZBUFFER, 0, 1, 0);
+    }
     bool guiShow=true;
     if(NConsole::ApplyNoGui(guiShow))for(int i=0;i<pObjects.GetSize();++i)pObjects[i]->Show(guiShow,FALSE);
-    CI3DScreen::Draw(pRend);
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("mission.screen_draw");
+#endif
+        CI3DScreen::Draw(pRend);
+    }
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1544,6 +1560,9 @@ void CI3DScreenMission::PerformAction(CUnit *pU, CPoint point)
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMission::OnMouseMove(UINT nFlags, CPoint point)
 {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("mission.on_mouse_move");
+#endif
     if (OwnedRender::E3EditorPaused()) return;
 
     theCursor.SetMode(CT_DEFAULT);
@@ -1576,6 +1595,9 @@ void CI3DScreenMission::OnMouseMove(UINT nFlags, CPoint point)
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
 {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("mission.check_action");
+#endif
     int nSelected = 0, nIndex = -1;
     CMapObject *pObj = 0;
     CUnit *pHero = 0;

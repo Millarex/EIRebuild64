@@ -4,6 +4,9 @@
 #include "ZoneIce.h"
 #include "SaveSlot.h"
 #include "CorePerf.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "OwnedRender/E1Notices.h"
 #include "OwnedRender/E2EffectDistance.h"
 #include "ErrorDialog.h"
@@ -883,6 +886,9 @@ static CMapObject *FindTickObject(CMapObjPtrHash &objects, const std::pair<Objec
 }
 void CWorldServer::ActiveObjectsSegment()
 {
+#ifdef TRACY_ENABLE
+    ZoneScopedN("simulation.active_objects");
+#endif
     CorePerf::Scope coreTiming(CorePerf::ActiveObjects);
     int i;
     POSITION pos;
@@ -1004,7 +1010,15 @@ void CWorldServer::StartServer(EServerMode mode)
 /////////////////////////////////////////////////////////////////////////////////////
 void CWorldServer::WorldSegment(bool bForceScriptRun)
 {
-    aiMap.Navigation().Advance();
+#ifdef TRACY_ENABLE
+    ZoneScopedN("simulation.world");
+#endif
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.navigation_advance");
+#endif
+        aiMap.Navigation().Advance();
+    }
     CorePerf::Scope coreTiming(CorePerf::WorldSegment);
     POSITION pos;
     CEffect *pEff;
@@ -1035,8 +1049,13 @@ void CWorldServer::WorldSegment(bool bForceScriptRun)
     ids.clear();
     coreEffects.Finish();
     // aiMap segment - footsteps management mainly
-    { CorePerf::Scope coreTiming(CorePerf::AIMap);
-    aiMap.Segment(GetSegmentTimeCounter()); }
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.ai_map");
+#endif
+        CorePerf::Scope coreTiming(CorePerf::AIMap);
+        aiMap.Segment(GetSegmentTimeCounter());
+    }
     CorePerf::Scope coreWater(CorePerf::Water);
     // step of water levels
     if (waterLevels.Segment())
@@ -1055,9 +1074,20 @@ void CWorldServer::WorldSegment(bool bForceScriptRun)
     coreSpells.Finish();
     // CRAP - single player only, in mission run script only if party is deployed
     if (bCanRunScript || bForceScriptRun) // curInterface != IFACE_MISSION || bCanRunScript )
-    { CorePerf::Scope coreScript(CorePerf::Script); script.Segment(); }
-    { CorePerf::Scope coreTiming(CorePerf::ScriptTemp);
-    scriptTemp.Segment(); }
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.script");
+#endif
+        CorePerf::Scope coreScript(CorePerf::Script);
+        script.Segment();
+    }
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.script_temp");
+#endif
+        CorePerf::Scope coreTiming(CorePerf::ScriptTemp);
+        scriptTemp.Segment();
+    }
     // Call segment for map objects
     ActiveObjectsSegment();
 }
@@ -1116,6 +1146,9 @@ BOOL CWorldServer::Segment()
 
     // Form visible set for players
     {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("simulation.visible_set");
+#endif
         CorePerf::Scope coreTiming(CorePerf::VisibleSet);
         pPlayer = playerIter.GetFirst((CPlayerManager *)GetPlayerManager());
         for (; pPlayer; pPlayer = playerIter.GetNext())

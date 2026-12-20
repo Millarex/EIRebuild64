@@ -723,7 +723,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
         request.ensureProgress=job.progress.FirstBatch(frame);
         request.sliced=&job.search;request.frameBudgetMs=budget;
     }
-    auto route=Navigation::Find(*mesh,request);
+    auto route = Navigation::Find(*mesh, request, unit ? unit->GetID() : 0);
     if(route.status==Status::Updating)return route;
     if(cacheFailure) {
         auto& failures=failedQueries[unit->GetID()];const auto now=GetTickCount64();
@@ -1466,7 +1466,10 @@ bool NavigationWorld::RandomGoal(CUnit* unit,Navigation::Point center,float radi
     auto* mesh=ForUnit(unit);if(!mesh||((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit->GetAIClass()))))return false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto from=Position(unit,map);
-    const bool found=Navigation::RandomReachable(*mesh,from,center,radius,Height(unit),[](){return ::random.GetFloat(0.f,1.f);},goal,Navigation::ExcludeClass(unit->GetAIClass()),&unit->navLocation,shape);
+    const bool found = Navigation::RandomReachable(
+        *mesh, from, center, radius, Height(unit), []() { return ::random.GetFloat(0.f, 1.f); },
+        goal, Navigation::ExcludeClass(unit->GetAIClass()), &unit->navLocation, shape,
+        unit->GetID());
     unsigned suppressed=0;
     if(ObserveAir(unit,AirEvent::RandomGoal,suppressed)) {
         const auto selected=found?goal:center;
