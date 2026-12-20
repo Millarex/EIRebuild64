@@ -1031,15 +1031,32 @@ int CWorldClient::Segment()
 #endif
         CPlayerClient *pPC = (CPlayerClient *)pPlayer->GetPlayerSpecific();
         if (!IsCombatPause())
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("simulation.client.packets.prepare");
+#endif
             pPlayer->PrepareNewSegment();
-        if (pPC->ParseIncomingPackets() == FALSE)
+        }
+        BOOL parsed;
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("simulation.client.packets.parse");
+#endif
+            parsed = pPC->ParseIncomingPackets();
+        }
+        if (parsed == FALSE)
         {
             if (!EngineDiagnostics::AntiCrashEnabled()) pPlayer->Disconnect();
             ReportError(
                 "CWorldClient::Segment().\nDisconnecting client due to packet parsing error.\n");
             return FALSE;
         }
-        pPC->Segment(); // == FALSE && !pPlayer->GetConnection()->HasPacket() )
+        {
+#ifdef TRACY_ENABLE
+            ZoneScopedN("simulation.client.packets.player_segment");
+#endif
+            pPC->Segment(); // == FALSE && !pPlayer->GetConnection()->HasPacket() )
+        }
     }
     if (!IsCombatPause())
         SetSegmentTimeCounter(GetSegmentTimeCounter() + 1);

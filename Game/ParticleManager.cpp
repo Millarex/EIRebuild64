@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "Particle.h"
@@ -177,15 +180,20 @@ BOOL CParticleManager::Draw(CRenderer *pTarget)
     CManagerIterator iterator;
     CParticle *pParticle = (CParticle *)iterator.GetFirst(this);
     // отсортируем источники по глубине
-    sources.SetSize(0);
-    CPlot3D vecLook;
-    vecLook = theCamera.GetZAxis();
-    while (pParticle)
     {
-        sources.Add(SParticleSort(pParticle->GetPosition() * vecLook, pParticle));
-        pParticle = (CParticle *)iterator.GetNext();
+#ifdef TRACY_ENABLE
+        ZoneScopedN("particles.collect_sort_emitters");
+#endif
+        sources.SetSize(0);
+        CPlot3D vecLook;
+        vecLook = theCamera.GetZAxis();
+        while (pParticle)
+        {
+            sources.Add(SParticleSort(pParticle->GetPosition() * vecLook, pParticle));
+            pParticle = (CParticle *)iterator.GetNext();
+        }
+        std::sort(sources.GetData(), sources.GetData() + sources.GetSize(), CmpParticleDepth());
     }
-    std::sort(sources.GetData(), sources.GetData() + sources.GetSize(), CmpParticleDepth());
     // нарисуем каждый particle source
     for (i = 0; i < sources.GetSize(); i++)
     {

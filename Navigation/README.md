@@ -120,6 +120,24 @@ of the reachable component within those same limits. On-mesh unreachable
 goals retain the existing closest-reachable rule. Attacks, placement and
 internal visibility edges remain Exact. Bake parameters and formats are unchanged.
 
+В `Find` первичный выбор ближайшего полигона для цели из другой компоненты
+использует список полигонов компоненты старта. `IndexConnectivity` строит
+такие списки после сжатия корней, в порядке обхода прямого индекса. Этот
+порядок влияет на выбор при почти равных расстояниях. Индексы пересчитываются
+при `IndexSurfaces` (включая отложенную загрузку Flying) и после
+`ReplaceTile`. Если для списков не хватило памяти, `Find` обходит прямой
+индекс целиком. В обоих случаях флаги дверей и исключения применяются при
+запросе. Односторонняя связь объединяет полигоны в слабую компоненту.
+Если выбранный полигон недостижим в требуемом направлении, Detour по-прежнему
+уточняет цель по закрытым узлам.
+
+Из корня репозитория `tools/check-diagnostics-off.ps1 -OutputDirectory <каталог>`
+проверяет порядок и покрытие списков, выбор до уточнения цели, полный обход,
+продолжение sliced-поиска и обновление индексов при изменении тайла.
+Скрипт использует объекты Recast и Detour из `out/obj/x64/Release/EI_Rebuild`
+после сборки Release x64. Для отдельной подготовленной рабочей копии укажи
+`-PreparedRoot <корень с каталогом out>`. Результаты проверки пиши в отдельный каталог.
+
 The game retains one transient terminal result per unit: a failure from the
 same source, or an adjusted endpoint after arrival. Reissuing that ground
 order performs no Detour search and adds no repeated NAV result entry. A

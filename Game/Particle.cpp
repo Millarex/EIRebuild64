@@ -1,4 +1,7 @@
 #include "StdAfx.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "embedded_particle_flow.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -213,7 +216,7 @@ void CParticle::AttachCarrier(CObject3D *pNewCarrier)
         return;
     }
     pCarrier = NULL;
-    // передвинем эффект, как будо он остался привязан к старому объекту
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     if (pOldCarrier && pNewCarrier == NULL)
     {
         // The old carrier may already have retired its unit/weapon state.
@@ -1424,8 +1427,8 @@ BOOL CParticle::MushroomSingleCreate(SSingleParticle *pSPart, int nTry)
             {
                     locSources.SetSize(1);
                     locSources[0].nLifeTime = 0;			 // Remaining function time
-                    locSources[0].respectCP.x = 1 * fpSize;  // радиус тора, определяющего движение
-       частиц locSources[0].respectCP.z = 2 * fpSize;  // высота тора, определяющего движение частиц
+                    locSources[0].respectCP.x = 1 * fpSize;  // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+       пїЅпїЅпїЅпїЅпїЅпїЅ locSources[0].respectCP.z = 2 * fpSize;  // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
                     locSources[0].reserved = carrierCP;
             }
             float fpRadius, fpAngle;
@@ -1516,7 +1519,7 @@ BOOL CParticle::MushroomSingleSegment(SSingleParticle *pSPart)
     pSPart->vSpeed.x *= 0.7f;
     pSPart->vSpeed.y *= 0.7f;
     pSPart->vSpeed.z *= 0.7f;
-    // ускорение частиц к вершине гриба в зависимости от их высоты и расстояния до оси гриба
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
     float fpCenterZ = locSources[0].respectCP.z, fpRadius;
     fx = point.x - locSources[0].reserved.x;
     fy = point.y - locSources[0].reserved.y;
@@ -1554,18 +1557,18 @@ BOOL CParticle::MushroomSingleSegment(SSingleParticle *pSPart)
             if ( pSPart->nPhase < 15 && random.Get( 0, 16 ) < 10 ) pSPart->nPhase++;
 
             fpRadius = (float) sqrt( point.x*point.x + point.y*point.y );
-    // составляющая скорости за счет тора
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
             xx = point.z - torcenter.z;
             zz = torcenter.x - fpRadius;
-            x = xx + zz * 0.2f;  // для того, чтобы точки стремились к центру тора
+            x = xx + zz * 0.2f;  // пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
             z = zz - xx * 0.2f;
         mn = float( F_MUSHROOM_TOR_SPEED / sqrt( 0.001 + x*x + z*z ) );
             x *= mn;
             z *= mn;
-    // ускорение частиц к вершине гриба в зависимости от их высоты и расстояния до оси гриба
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
             z += F_MUSHROOM_VERT_SPEED * ( ( torcenter.z+torcenter.x ) - point.z ) / ( 1 + fpRadius
     );
-    // ускорение частиц в горизонтальной плоскости к оси гриба
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
             x += F_MUSHROOM_HOR_SPEED  * ( -fpRadius ) / ( 1 + fabs(point.z) );
     // keep particles from mushroom axis
             if ( point.z < torcenter.z )
@@ -1581,7 +1584,7 @@ BOOL CParticle::MushroomSingleSegment(SSingleParticle *pSPart)
     //	{
     //		pSPart->coord.w *= exp ( log( 1.08f ) * ( 15 - pSPart->nLifeTime ) );
     //	}
-    // подвинем точку
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
             pSPart->coord.x += pSPart->vSpeed.x * x;
             pSPart->coord.y += pSPart->vSpeed.y * x;
             pSPart->coord.z += z;//vSpeed.z;
@@ -1704,7 +1707,7 @@ const int N_CASTING_SOURCE_LIFETIME = 36;
 const int N_CASTING_RING_LIFETIME = 9;
 const int N_CASTING_PT_PER_TAIL = 9;
 const int N_CASTING_RING_SIZE = 20;
-const float F_CASTING_RING_KOEF = 0.5f; // влияет на скорость с которой кольцо расходится из центра
+const float F_CASTING_RING_KOEF = 0.5f; // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 BOOL CParticle::CastingSingleCreate(SSingleParticle *pSPart, int nTry)
 {
     int nBaseLifeTime;
@@ -1986,10 +1989,10 @@ BOOL CParticle::TornadoSingleCreate(SSingleParticle *pSPart, int)
     float x, y, angle, radius, fRadiusMult;
     float h = random.GetFloat(0, 1); // TORNADO_HEIGHT );
     // float h = random.GetFloat( 0, float( locSources.GetSize()-1.1 ) );
-    // int nSrc = (int) h; // номер нижнего источника
+    // int nSrc = (int) h; // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     // fraction = h - nSrc;
 
-    // h *= TORNADO_HEIGHT / ( TORNADO_NUM_SOURCES - 1 );  // относительная высота партикла
+    // h *= TORNADO_HEIGHT / ( TORNADO_NUM_SOURCES - 1 );  // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     pSPart->nSpecial = random.Get(0, 2);
 
     pSPart->dwColor = nLifeOfPhase; // RGBA_MAKE( 0xFF, 0xFF, 0xFF, 0x30 );
@@ -2069,7 +2072,7 @@ BOOL CParticle::TornadoSingleSegment(SSingleParticle *pSPart)
     pSPart->coord.y = carrierCP.y + y + float(cos(angle) * radius);
     pSPart->coord.z = carrierCP.z + locSources[0].respectCP.z;
     pSPart->coord.z += pSPart->reserved2.x * locSources[0].reserved2.x;
-    // уменьшаем прозрачность к центру
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
     if (pSPart->nLifeTime > 8)
         pSPart->reserved2.y = Min(1.0f, pSPart->reserved2.y + 0.1f);
     else
@@ -2119,7 +2122,7 @@ void CParticle::TornadoLocSourceSegmentFunc(SLocalSource *pLSrc)
             vMoveDir = vMoveTo * (1 / (vMod));
         vMod = vMod * 0.5f;
         if (vMod > 0.01f)
-            vMod = 0.01f; // ограничение по скорости
+            vMod = 0.01f; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         CPlot3D npos = locSources[0].respectCP + vMoveDir * vMod;
         for (i = 0; i < locSources.GetSize(); i++)
         {
@@ -4755,7 +4758,7 @@ void CParticle::PortalStarLocSourceSegmentFunc(SLocalSource *)
 
 // ------------------------------- Cylinder ------------------------------------------------
 const int N_CYLINDER_TIME = 18;
-const float FP_CYLINDER_ROTS = 0.3f; // 2 оборота в секунду
+const float FP_CYLINDER_ROTS = 0.3f; // 2 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 static DWORD dwCylinderAlpha[] = {
     0x00, 0x20, 0x40, 0x80, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
     0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
@@ -5720,11 +5723,11 @@ int CParticle::Segment()
         AttachCarrier(0);
     if (pCarrier)
     {
-        newEffectPos = GetCarrierCP(pCarrier) + GetCP(); // если есть связанный объект координаты
+        newEffectPos = GetCarrierCP(pCarrier) + GetCP(); // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         // add some inertia in case of binding to cast point
         // if ( bindPlace == bpCast )
         // newEffectPos = 0.1f * newEffectPos + 0.9f * carrierCP;
-        // самого эффекта являются относительными
+        // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         vCarrierSpeed = newEffectPos - carrierCP;
         carrierCP = newEffectPos;
     }
@@ -5844,43 +5847,59 @@ BOOL CParticle::Draw(CRenderer *pTarget)
     // Define temporary arrays
     static CParticleToDrawArray resParts;
     static CXYZWArray inCoords;
-    // Степень перехода из состояния "prev" в состояние "current" [0,1)
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "prev" пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "current" [0,1)
     int nSegment = theWorld.GetSegmentTimeCounter();
     float fpCurrentStep = Min(theWorld.GetPreciseTime() - nSegment, 1.0f);
     fpCurrentStep = Max(fpCurrentStep, 0.0f);
 
-    resParts.SetSize(4096);
-    inCoords.SetSize(4096);
-    resParts.SetSize(particles.GetCount());
-    inCoords.SetSize(particles.GetCount());
-
-    // Set texture
-    if (!pTarget->BindTexture(0, pTexture))
     {
-        LiveObserver::ObserveParticle(*this,false);
-        return FALSE;
+#ifdef TRACY_ENABLE
+        ZoneScopedN("particles.prepare_arrays");
+#endif
+        resParts.SetSize(4096);
+        inCoords.SetSize(4096);
+        resParts.SetSize(particles.GetCount());
+        inCoords.SetSize(particles.GetCount());
     }
 
-    // Fill inCoords and set colors and texture coordinates
-    SXYZW *pXYZW = inCoords.GetData();
-    SParticleToDraw *pParticle = resParts.GetData();
-    // Sequently fill and render arrays
-    for (POSITION pos = particles.GetHeadPosition(); pos; pXYZW++, pParticle++)
+    // Set texture
     {
-        SSingleParticle *pPart = particles.GetNext(pos);
-        pXYZW->x = pPart->prevcoord.x * (1 - fpCurrentStep) + pPart->coord.x * fpCurrentStep;
-        pXYZW->y = pPart->prevcoord.y * (1 - fpCurrentStep) + pPart->coord.y * fpCurrentStep;
-        pXYZW->z = pPart->prevcoord.z * (1 - fpCurrentStep) + pPart->coord.z * fpCurrentStep;
-        pXYZW->w = pPart->prevcoord.w * (1 - fpCurrentStep) + pPart->coord.w * fpCurrentStep;
-        pParticle->dwColor = RGBA_MAKE(int(RGBA_GETRED(pPart->dwPrevColor) * (1 - fpCurrentStep) +
-                                           RGBA_GETRED(pPart->dwColor) * fpCurrentStep),
-                                       int(RGBA_GETGREEN(pPart->dwPrevColor) * (1 - fpCurrentStep) +
-                                           RGBA_GETGREEN(pPart->dwColor) * fpCurrentStep),
-                                       int(RGBA_GETBLUE(pPart->dwPrevColor) * (1 - fpCurrentStep) +
-                                           RGBA_GETBLUE(pPart->dwColor) * fpCurrentStep),
-                                       int(RGBA_GETALPHA(pPart->dwPrevColor) * (1 - fpCurrentStep) +
-                                           RGBA_GETALPHA(pPart->dwColor) * fpCurrentStep));
-        pParticle->pUV = uvOfPhases.GetData() + pPart->nPrevPhase;
+#ifdef TRACY_ENABLE
+        ZoneScopedN("particles.bind_texture");
+#endif
+        if (!pTarget->BindTexture(0, pTexture))
+        {
+            LiveObserver::ObserveParticle(*this, false);
+            return FALSE;
+        }
+    }
+
+    {
+#ifdef TRACY_ENABLE
+        ZoneScopedN("particles.fill_arrays");
+#endif
+        // Fill inCoords and set colors and texture coordinates
+        SXYZW *pXYZW = inCoords.GetData();
+        SParticleToDraw *pParticle = resParts.GetData();
+        // Sequently fill and render arrays
+        for (POSITION pos = particles.GetHeadPosition(); pos; pXYZW++, pParticle++)
+        {
+            SSingleParticle *pPart = particles.GetNext(pos);
+            pXYZW->x = pPart->prevcoord.x * (1 - fpCurrentStep) + pPart->coord.x * fpCurrentStep;
+            pXYZW->y = pPart->prevcoord.y * (1 - fpCurrentStep) + pPart->coord.y * fpCurrentStep;
+            pXYZW->z = pPart->prevcoord.z * (1 - fpCurrentStep) + pPart->coord.z * fpCurrentStep;
+            pXYZW->w = pPart->prevcoord.w * (1 - fpCurrentStep) + pPart->coord.w * fpCurrentStep;
+            pParticle->dwColor = RGBA_MAKE(
+                int(RGBA_GETRED(pPart->dwPrevColor) * (1 - fpCurrentStep) +
+                    RGBA_GETRED(pPart->dwColor) * fpCurrentStep),
+                int(RGBA_GETGREEN(pPart->dwPrevColor) * (1 - fpCurrentStep) +
+                    RGBA_GETGREEN(pPart->dwColor) * fpCurrentStep),
+                int(RGBA_GETBLUE(pPart->dwPrevColor) * (1 - fpCurrentStep) +
+                    RGBA_GETBLUE(pPart->dwColor) * fpCurrentStep),
+                int(RGBA_GETALPHA(pPart->dwPrevColor) * (1 - fpCurrentStep) +
+                    RGBA_GETALPHA(pPart->dwColor) * fpCurrentStep));
+            pParticle->pUV = uvOfPhases.GetData() + pPart->nPrevPhase;
+        }
     }
     // Alpha-test only fully transparent exit texels. Without this, the DX11
     // pass writes zero into the target alpha even when RGB blending leaves

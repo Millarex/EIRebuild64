@@ -1,4 +1,7 @@
 #include "Build.h"
+#ifdef TRACY_ENABLE
+#include <tracy/Tracy.hpp>
+#endif
 #include "Flight.h"
 #include "../external/recastnavigation/Recast/Include/Recast.h"
 #include "../external/recastnavigation/Detour/Include/DetourNavMeshBuilder.h"
@@ -11,6 +14,7 @@
 #include <thread>
 #include <chrono>
 #include <exception>
+#include <new>
 #include <future>
 #include <map>
 #include <mutex>
@@ -1334,6 +1338,12 @@ void IndexSources(Geometry& g,float width) {
     g.IndexSurfaceCells();
 }
 void IndexConnectivity(Mesh& mesh) {
+    {
+#ifdef TRACY_ENABLE
+        ZoneNamedN(clearIndex, "Navigation.IndexConnectivity.ComponentPolygons.Clear", true);
+#endif
+        mesh.componentPolygons.clear();
+    }
     auto& parents=mesh.components;parents.clear();
     const dtNavMesh& data=*mesh.data;
     for(int i=0;i<data.getMaxTiles();++i) {
@@ -1354,6 +1364,40 @@ void IndexConnectivity(Mesh& mesh) {
         }
     }
     for(auto& entry:parents)entry.second=root(entry.first);
+
+#ifdef TRACY_ENABLE
+    ZoneNamedN(reverseIndex, "Navigation.IndexConnectivity.ComponentPolygons", true);
+#endif
+    try
+    {
+        decltype(mesh.componentPolygons) polygons;
+        // Keep the full scan's order within each component: ties with
+        // tolerances in ClosestGoalQuery::Consider are order-dependent.
+        for (const auto &entry : parents)
+            polygons[entry.second].push_back(entry.first);
+        mesh.componentPolygons.swap(polygons);
+    }
+    catch (const std::bad_alloc &)
+    {
+        // The direct index is complete. Queries can still scan it.
+    }
+#ifdef TRACY_ENABLE
+    if (ZoneIsActiveV(reverseIndex))
+    {
+        std::size_t size = 0, capacity = 0;
+        for (const auto &entry : mesh.componentPolygons)
+        {
+            size += entry.second.size();
+            capacity += entry.second.capacity();
+        }
+        char message[192];
+        const int length = std::snprintf(
+            message, sizeof(message), "nav.component_polygons components=%zu size=%zu capacity=%zu",
+            mesh.componentPolygons.size(), size, capacity);
+        if (length > 0)
+            TracyMessage(message, std::min(static_cast<std::size_t>(length), sizeof(message) - 1));
+    }
+#endif
 }
 bool Connected(const Mesh& mesh,dtPolyRef from,dtPolyRef to) {
     const auto a=mesh.components.find(from),b=mesh.components.find(to);

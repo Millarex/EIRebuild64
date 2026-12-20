@@ -310,22 +310,43 @@ Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t trace
 #ifdef TRACY_ENABLE
         ZoneNamedN(scan, "Navigation.ClosestReachable.Scan", true);
         std::size_t componentSize = 0;
+        std::size_t scanned = 0;
         std::size_t candidates = 0;
 #endif
         ClosestGoalQuery closest(m,*q,r.goal,height);
-        for (const auto &entry : m.components)
-        {
-            if (!Connected(m, from, entry.first))
-                continue;
-#ifdef TRACY_ENABLE
-            ++componentSize;
-#endif
-            if (!q->isValidPolyRef(entry.first, &filter))
-                continue;
+        auto consider = [&](dtPolyRef ref) {
+            if (!q->isValidPolyRef(ref, &filter))
+                return;
 #ifdef TRACY_ENABLE
             ++candidates;
 #endif
-            closest.Consider(entry.first);
+            closest.Consider(ref);
+        };
+        // Connected returns false only when both refs have known, different roots.
+        const auto root = m.components.find(from)->second;
+        const auto component = m.componentPolygons.find(root);
+        if (component != m.componentPolygons.end())
+        {
+#ifdef TRACY_ENABLE
+            componentSize = scanned = component->second.size();
+#endif
+            for (auto ref : component->second)
+                consider(ref);
+        }
+        else
+        {
+#ifdef TRACY_ENABLE
+            scanned = m.components.size();
+#endif
+            for (const auto &entry : m.components)
+            {
+                if (!Connected(m, from, entry.first))
+                    continue;
+#ifdef TRACY_ENABLE
+                ++componentSize;
+#endif
+                consider(entry.first);
+            }
         }
 #ifdef TRACY_ENABLE
         if (ZoneIsActiveV(scan))
@@ -339,8 +360,7 @@ Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t trace
                 static_cast<unsigned>(traceUnitId), m.profileId.c_str(),
                 static_cast<unsigned long long>(from), static_cast<unsigned long long>(to),
                 static_cast<unsigned long long>(closest.best.polygon), r.source.x, r.source.y,
-                r.source.z, r.goal.x, r.goal.y, r.goal.z, componentSize, m.components.size(),
-                candidates, r.sliced && r.sliced->initialized ? 1 : 0);
+                r.source.z, r.goal.x, r.goal.y, r.goal.z, componentSize, scanned, candidates, r.sliced && r.sliced->initialized ? 1 : 0);
             if (size > 0)
                 TracyMessage(text, std::min(static_cast<std::size_t>(size), sizeof(text) - 1));
         }

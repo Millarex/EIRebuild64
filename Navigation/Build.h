@@ -28,6 +28,8 @@ struct Mesh {
     mutable Scratch scratch; // Queries on a mesh are serialized by the owner.
     // Weak components include directed/off-mesh links: different IDs prove no route.
     std::unordered_map<dtPolyRef,dtPolyRef> components;
+    // Per-root subsequences of components iteration order. Empty on allocation failure.
+    std::unordered_map<dtPolyRef, std::vector<dtPolyRef>> componentPolygons;
     Profile profile;
     std::shared_ptr<const Geometry> sources;
     std::set<int> excludedObjects;
