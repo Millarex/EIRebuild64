@@ -818,6 +818,7 @@ void append_native_shader_programs(std::vector<ShaderProgram>& out);
 void append_native_off_material_programs(std::vector<ShaderProgram>& out);
 void append_native_slim_lean_programs(std::vector<ShaderProgram>& out); // D3D12: the slim terrain pass's lean programs (terrain_slim_cuts)
 void append_native_slim_mark_program(std::vector<ShaderProgram>& out); // D3D12: the terrain second passes' stencil mark (terrain_slim_stencil)
+void append_shadow_mask_pcss_low(std::vector<ShaderProgram> &out);
 void append_native_prepass_object_program(std::vector<ShaderProgram>& out); // D3D12: the depth prepass program of material instance batches (prepass_object_program)
 void append_native_motion_programs(std::vector<ShaderProgram>& out);  // D3D12: the object motion stages of the material pass
 // D3D12, rt_ray_reconstruction: the twins (NATIVE_RR_GUIDES) of the world

@@ -2003,6 +2003,7 @@ void append_d3d12_shader_programs(std::vector<ShaderProgram>& out) {
  append_native_slim_lean_programs(out);
  append_native_slim_mark_program(out);
  append_native_prepass_object_program(out);
+ append_shadow_mask_pcss_low(out);
  append_raytracing_shader_programs(out);
  append_rt_direct_shader_programs(out);    // rt_direct_lights
  append_rt_indirect_shader_programs(out);  // rt_indirect_light
@@ -2274,6 +2275,7 @@ HRESULT Renderer::native_d3d12_ensure(){
   append_native_slim_lean_programs(native12_.programs);
   append_native_slim_mark_program(native12_.programs);
   append_native_prepass_object_program(native12_.programs);
+  append_shadow_mask_pcss_low(native12_.programs);
   // rt_ray_reconstruction: each twinned program's guide twin (the same walk
   // and order as append_native_guide_programs). After the last append:
   // the map holds addresses of native12_.programs.
@@ -3694,7 +3696,18 @@ HRESULT Renderer::resolve_world_shadow_mask_d3d12(){
   const float none[4]{0.f,0.f,0.f,0.f};
   d3d12_->clear_texture(*rt_unit_raw12_,none);d3d12_->clear_texture(*rt_unit_blur12_,none);rt_unit_raw_frame12_=native_frame_index_;
  }
- transition_profile_pass(traced?"rt_sun_shadows":"shadow_mask");
+ const ShaderProgram *unrolled = nullptr;
+ if (!traced && !pixel->defines && native_shadow_softness_[2] == 1.f &&
+     configured_boolean(debug_overlay_.config(), "shadow_mask_unroll", false))
+ {
+     const auto variant = native12_.by_defines.find(
+         native_program_key("nativeShadowMaskPS", { "NATIVE_MASK_PCSS_LOW" }));
+     if (variant != native12_.by_defines.end())
+         unrolled = variant->second;
+ }
+ transition_profile_pass(traced     ? "rt_sun_shadows"
+                         : unrolled ? "shadow_mask_unrolled"
+                                    : "shadow_mask");
  // prepass_depth_check: the mask starts at -1 (no value), which a masked
  // material pixel shows as the magenta failure colour, so a receiver the
  // stencil test skipped is visible; 3 inverts the stencil test (calibration:
@@ -3734,6 +3747,12 @@ HRESULT Renderer::resolve_world_shadow_mask_d3d12(){
   else if(hr==S_FALSE){d3d12_->omit("rt_sun_shadows (pipeline not ready: sun maps this pass)",false);transition_profile_pass("shadow_mask");}
  }
  const bool unit_term=traced&&hr==S_OK;
+ if (unrolled)
+ {
+     hr = d3d12_->draw(*vertex, *unrolled, state, nullptr, 3);
+     if (hr == S_FALSE)
+         transition_profile_pass("shadow_mask");
+ }
  if(hr==S_FALSE){d3d12_->set_targets_read_depth(&mask,1,world_d3d12_.get());hr=d3d12_->draw(*vertex,*pixel,state,nullptr,3);}
  // The units' penumbra over the same marks: along x (nativeRtUnitBlurXPS)
  // then along y (nativeRtUnitFilterPS) into the result the material passes

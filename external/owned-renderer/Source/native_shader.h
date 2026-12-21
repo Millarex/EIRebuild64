@@ -2509,7 +2509,8 @@ NativeOverlayOutput nativeOverlayVS(uint vertexId:SV_VertexID){
  return o;
 }
 #endif
-)" R"(
+)"
+                                        R"(
 // A map is selected by its camera depth band and (spatial selection) the
 // guarded light square, never by the camera's x/y frustum: terrain lookups
 // are lifted along the slope normal (terrainShadowLookup), which carries the
@@ -2637,8 +2638,18 @@ float4 nativeShadowBlockers(uint slice,float3 coordinate,float2 texel,float2 dep
  const float2 golden=float2(-.73736887,.67549029);
  float2 direction=start;
  float4 found=float4(0,0,1,0);
+#ifdef NATIVE_MASK_PCSS_LOW
+ searchTaps=8u;
+#endif
  const float searchScale=search*rsqrt(float(searchTaps)); // sqrt((k+.5)/searchTaps)*search
- [loop]for(uint k=0;k<searchTaps;++k){NATIVE_LOOP_GUARD(5u,k,searchTaps)
+#ifdef NATIVE_MASK_PCSS_LOW
+ // D3D12 raster mask at softness 1 only. Keep the disk recurrence and
+ // accumulation order, expose independent texture fetches to the compiler.
+ [unroll]for(uint k=0;k<searchTaps;++k){
+#else
+ [loop]for(uint k=0;k<searchTaps;++k){
+#endif
+  NATIVE_LOOP_GUARD(5u,k,searchTaps)
   const float2 at=clamp(texel+direction*(sqrt(k+.5)*searchScale),.5,side-.5);
   direction=float2(direction.x*golden.x-direction.y*golden.y,direction.x*golden.y+direction.y*golden.x);
   [branch]if(gathered){
@@ -2690,7 +2701,6 @@ float nativeShadowSoft(uint slice,float3 coordinate,float2 texel,float2 depthSte
                        float minTexels,float search,float4 found,float2 start,float2 shear){
  // Orthographic maps: depth is linear, so depth differences are world gaps.
  float texelWorld=max(shadowBias[slice].x,1e-6),depthWorld=1/max(shadowBias[slice].y,1e-12);
- bool high=shadowBias[5].z>1.5;
  // Every receiver is filtered: a missed search only narrows the kernel, it
  // never makes a binary lit decision along the texel grid.
  float radius=minTexels;
@@ -2702,13 +2712,22 @@ float nativeShadowSoft(uint slice,float3 coordinate,float2 texel,float2 depthSte
   const float length2=dot(shift,shift);
   if(length2>search*search)shift*=search*rsqrt(length2);
  }
- uint taps=high?24:12;
+#ifdef NATIVE_MASK_PCSS_LOW
+ uint taps=12u;
+#else
+ uint taps=shadowBias[5].z>1.5?24:12;
+#endif
  float visibility=0;const float scale=radius*rsqrt(float(taps)); // sqrt((t+.5)/taps)*radius
  // The filter disk is turned 1.3 rad from the search disk (cos, sin of 1.3),
  // and turns by the golden angle per tap (nativeShadowBlockers).
  const float2 golden=float2(-.73736887,.67549029);
  float2 direction=float2(start.x*.26749883-start.y*.96355819,start.x*.96355819+start.y*.26749883);
- [loop]for(uint t=0;t<taps;++t){NATIVE_LOOP_GUARD(6u,t,taps)
+#ifdef NATIVE_MASK_PCSS_LOW
+ [unroll]for(uint t=0;t<taps;++t){
+#else
+ [loop]for(uint t=0;t<taps;++t){
+#endif
+  NATIVE_LOOP_GUARD(6u,t,taps)
   float2 offset=direction*(sqrt(t+.5)*scale);
   direction=float2(direction.x*golden.x-direction.y*golden.y,direction.x*golden.y+direction.y*golden.x);
   visibility+=nativeShadowPlaneTap(slice,side,texel+shift+offset,texel,coordinate.z-bias,depthStep);
