@@ -84,6 +84,13 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 `ClientSegment` и номер тика. Отдельно помечать [Game/WorldInterface.cpp:738](../../Game/WorldInterface.cpp#L738),
 где при загрузке вызывается `WorldSegment(true)` напрямую.
 
+Длинный `frame.simulation` с несколькими `server.segment` показывает догоняющие тики.
+Один длинный `server.segment` локализует дорогой шаг. В миссии полный шаг объектов идёт по
+`activeSet`, вне миссии — по `dynamicObjs`. Для серверного шага сопоставить
+`simulation.active_objects` с `unit.segment` и `unit.ai`. На стороне клиента отдельно проверить
+обход объектов, эффекты, частицы и разбор пакетов. Боевая пауза оставляет часть сетевой работы.
+[WorldServer.cpp](../../Game/WorldServer.cpp) · [WorldClient.cpp](../../Game/WorldClient.cpp)
+
 ## 3. Рендер и показ кадра
 
 [Game/GameMain.cpp:1392–1451](../../Game/GameMain.cpp#L1392) связывает экран и рендер.
@@ -103,7 +110,18 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 дают `Sleep(50)` с причинами `DrawSkipped(0/3)`. При запрете или отсутствии потребности в рендере (1/2)
 выход происходит без этого сна. Проверить сворачивание и возврат в игру отдельно от активной сцены.
 
+В обычном цикле сообщение Win32 обслуживается сразу. Когда отрисовка быстро пропущена,
+`WaitForIdleWork` ждёт логического дедлайна с пробуждением по вводу. В активном кадре
+embedded `Renderer::present` синхронизирует очередь scene перед вызовом `present_frame`.
+Сравни `wait.idle`, `wait.limiter`, `wait.present_slot` и `frame_waits` с GPU-временем.
+Начинай разбор просадки с отделения ожиданий от работы, затем проверяй число тиков,
+подготовку рендера и конкретные GPU-проходы.
+[GameMain.cpp](../../Game/GameMain.cpp) · [renderer_game.cpp](../../external/owned-renderer/Source/renderer_game.cpp) · [Кадр миссии](../rendering/mission-frame.md)
+
 ## 4. Навигация зоны и движение
+
+Ключи повторных запросов, бюджет кадра и сценарий проверки вступительного дракона описаны
+в [поиске пути Nav64](../engine/navigation-queries.md).
 
 1. [CWorldServer::NewZone](../../Game/WorldServer.cpp#L3429) вызывает `LoadMainMob → NavigationWorld::Scene`
    (3456, 3583–3600). После `FinishZoneLoading` успешный `ZoneIce::Load` обходит обычный вызов

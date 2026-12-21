@@ -7,6 +7,7 @@
 ## Разработка
 
 - [Тесты перед рефакторингом](testing/strategy.md)
+- [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
 - [Системные требования и методика измерений](build/system-requirements.md)
 
 | Задача                             | Документ                                                             |
@@ -24,6 +25,8 @@
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
+- [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
+- [Физический удар, слои брони и HP](engine/physical-damage.md)
 
 ## Рендеринг
 
@@ -31,6 +34,8 @@
 - [Следы на поверхности](rendering/terrain-prints.md)
 - [Освещение предпросмотра в интерфейсе](rendering/preview-studio-lighting.md)
 - [Разметка буферов трассировки лучей](rendering/rt-layout-contract.md)
+- [Кадр миссии, эффекты и тени](rendering/mission-frame.md)
+- [Кэши текстур и композиция портрета](rendering/texture-lifetimes.md)
 
 ## Ресурсы и форматы
 
