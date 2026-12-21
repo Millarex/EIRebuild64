@@ -19,6 +19,9 @@
 #include "embedded_curse.h"
 #include "frame_plan.h"
 #include "d3d12_frame.h"
+#ifdef EID3D11_EMBEDDED
+#include "portrait_composition_diagnostics.h"
+#endif
 #include "surface_convert.h"
 #include "cave_irradiance.h"
 
@@ -2121,6 +2124,8 @@ private:
     HRESULT compose_embedded_figure_texture_d3d12(const D3D12TextureRef& primary,
         const D3D12TextureRef& secondary, D3D12TextureRef& combined);
     std::map<std::pair<std::uint64_t,std::uint64_t>,EmbeddedFigureLayers> embedded_figure_layers_;
+    std::unique_ptr<portrait_composition::Sample> portrait_composition_sample_;
+    portrait_composition::FrameCache portrait_composition_cache_;
     ComPtr<ID3D11VertexShader> embedded_figure_vs_;
     ComPtr<ID3D11PixelShader> embedded_figure_ps_;
     ComPtr<ID3D11SamplerState> embedded_figure_sampler_;

@@ -1268,6 +1268,16 @@ HRESULT Renderer::begin_engine_frame_at(std::uint64_t world_epoch){
   if(SUCCEEDED(hr))hr=render_pending_blits();
   // The first engine frame of a new world: a clean slate (as on D3D11).
   if(SUCCEEDED(hr)&&world_epoch&&world_epoch!=world_state_epoch_&&native_pending_draws_.empty()){world_state_epoch_=world_epoch;release_world_state();dlss_reset_=true;}
+#ifdef EID3D11_EMBEDDED
+  portrait_composition_cache_.clear();
+  if (portrait_composition::enabled())
+  {
+      if (!portrait_composition_sample_)
+          portrait_composition_sample_.reset(new (std::nothrow) portrait_composition::Sample);
+      if (portrait_composition_sample_)
+          portrait_composition_sample_->begin_frame(world_state_epoch_);
+  }
+#endif
   // Ground marks of an engine frame that was never composited go, as at
   // D3D11's begin below (its composite consumed them, the clear drops the rest).
   ++native_frame_index_;advance_dlss_jitter();scene_composited_=false;scene_updated_=false;deferred_ground_marks_.clear();deferred_combat_text_.clear();

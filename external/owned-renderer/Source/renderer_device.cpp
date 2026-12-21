@@ -4079,7 +4079,13 @@ HRESULT Renderer::upload_native_work_range(const NativeDispatchRange& range,UINT
 }
 Renderer::~Renderer() {
 #ifdef EID3D11_EMBEDDED
- embedded_sky().detach(this);
+    if (portrait_composition_sample_)
+    {
+        (void)finish_embedded_scene_commands();
+        portrait_composition_sample_->write();
+    }
+    portrait_composition_cache_.clear();
+    embedded_sky().detach(this);
 #endif
  join_host_memory_worker();release_native_specialisation();widescreen_clear_hud_frame_sink(this);retained_visual_scene().visual_clear_surface_texture_retainer(this);}
 
@@ -4102,6 +4108,14 @@ void Renderer::release() {
  world_map_preview_generation_ = 0;
  world_map_preview_reasons_.clear();
  scene_thread_.reset();
+#ifdef EID3D11_EMBEDDED
+ portrait_composition_cache_.clear();
+ if (portrait_composition_sample_)
+ {
+     portrait_composition_sample_->write();
+     portrait_composition_sample_.reset();
+ }
+#endif
 #if defined(EID3D11_EMBEDDED) && !defined(EID3D11_SHADER_EMBED)
  embedded_d3d12_.stop_ngx(); // joined frame owner; executor/device still alive
  dlss_backend_.shutdown(); // no remaining frame calls; before any device resources are released

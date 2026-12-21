@@ -118,7 +118,10 @@ HRESULT Renderer::queue_embedded_records(const NativePreparedSubmission& submiss
   }
   else if(!secondary || source.owned_texture.identity!=primaryId)hr=queue_native_owned(view,state,result);
   else if(d3d12_) {
-   D3D12TextureRef primary,overlay;
+      portrait_composition::Request request(portrait_composition_sample_.get(),
+                                            portrait_composition::Path::records,
+                                            view.interface_preview);
+      D3D12TextureRef primary,overlay;
    std::uint64_t backing=0;
    hr=get_native_owned_texture_d3d12(source.owned_texture,primary,backing,result,true);
    NativeOwnedTextureView second{};
@@ -130,11 +133,17 @@ HRESULT Renderer::queue_embedded_records(const NativePreparedSubmission& submiss
       layers.secondary_generation!=secondary->generation) {
     hr=flush_native();if(FAILED(hr))return hr;
     D3D12TextureRef combined;
-    hr=compose_embedded_figure_texture_d3d12(primary,overlay,combined);
+    hr = request.compose(
+        *d3d12_,
+        { primaryId, source.owned_texture.generation, secondary->id, secondary->generation },
+        primary, overlay,
+        [&] { return compose_embedded_figure_texture_d3d12(primary, overlay, combined); });
     if(hr!=S_OK)return native_geometry_failure(result,FAILED(hr)?hr:E_PENDING,"embedded.records_layers_d3d12");
     layers.texture12=std::move(combined);
     layers.primary_generation=source.owned_texture.generation;layers.secondary_generation=secondary->generation;
    }
+   else
+       request.stock_hit();
    hr=queue_native_impl(view,state,nullptr,result,false,nullptr,
        std::uint64_t(reinterpret_cast<std::uintptr_t>(layers.texture12.get())),1,false,0,nullptr,&layers.texture12);
   }
@@ -170,6 +179,12 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
  const std::vector<RetainedWorldPointLight>& lights,
  const OwnedVisualSurface* primarySurface, const OwnedVisualSurface* secondarySurface) {
  if(d3d12_ && (primary || secondary))return E_INVALIDARG;
+ const bool registryPreview = view.skn_material.identity && view.owned_texture.identity;
+ portrait_composition::Request request(d3d12_ && primarySurface && secondarySurface &&
+                                               !registryPreview
+                                           ? portrait_composition_sample_.get()
+                                           : nullptr,
+                                       portrait_composition::Path::figure, view.interface_preview);
  HRESULT hr = has_pending_ui() ? flush_ui() : S_OK;
  if (SUCCEEDED(hr)) hr = flush_native();
  if (FAILED(hr)) return hr;
@@ -222,8 +237,9 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
   if(FAILED(hr))return hr;
   primary=combined.Get();
  }
- if(view.skn_material.identity && view.owned_texture.identity) {
-  // A registry/SKN preview carries its own textures and alpha/depth/cull state.
+ if (registryPreview)
+ {
+     // A registry/SKN preview carries its own textures and alpha/depth/cull state.
   // Captured FIG atlases and wounds must not replace them on either backend.
   const auto ownedState = native_owned_submission_state(state, view.owned_fixed_state);
   hr = queue_native_owned(view, ownedState);
@@ -246,7 +262,23 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
    hr=get_native_owned_texture_d3d12(ownedSecondary,overlay,backing,nullptr,true);
    if(FAILED(hr))return hr;
    D3D12TextureRef composed;
-   hr=compose_embedded_figure_texture_d3d12(texture,overlay,composed);
+   const portrait_composition::SurfacePair pair{ primarySurface->id, primarySurface->generation,
+                                                 secondarySurface->id,
+                                                 secondarySurface->generation };
+   portrait_composition::Key key{ pair, {}, {} };
+   const bool cacheable = portrait_composition::drawing_portrait &&
+                          portrait_composition::cache_enabled() && pair.primary &&
+                          pair.primary_generation && pair.secondary && pair.secondary_generation &&
+                          portrait_composition::read_shape(*d3d12_, texture, key.primary) &&
+                          portrait_composition::read_shape(*d3d12_, overlay, key.secondary);
+   hr = portrait_composition_cache_.resolve(
+       cacheable ? &key : nullptr, texture, overlay, composed,
+       [&] {
+           return request.compose(*d3d12_, pair, texture, overlay, [&] {
+               return compose_embedded_figure_texture_d3d12(texture, overlay, composed);
+           });
+       },
+       [&] { request.stock_hit(); });
    if(hr!=S_OK)return FAILED(hr)?hr:E_PENDING;
    texture=std::move(composed);
   }

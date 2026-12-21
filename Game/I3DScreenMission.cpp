@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "model_draw.h"
 #include "OwnedRender/ModelPreviewContext.h"
+#include "portrait_composition_diagnostics.h"
 #include "CorePerf.h"
 #ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
@@ -298,6 +299,7 @@ BOOL CI3DScreenMission::Draw(CRenderer *pRend)
 #ifdef TRACY_ENABLE
         ZoneScopedN("mission.screen_draw");
 #endif
+        const owned::portrait_composition::MissionScope portraitMissionTiming;
         CI3DScreen::Draw(pRend);
     }
     return TRUE;
@@ -5450,6 +5452,7 @@ void CI3DObjectInfo::ScrollFigures()
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CI3DObjectInfo::Draw(CRenderer *pRend)
 {
+    const owned::portrait_composition::PanelScope portraitScope;
     OwnedRender::E1TextDraw textDraw(OwnedRender::E1TextKind::pane,this,surfaces[0]->GetSurface() ? surfaces[0]->GetSurface()->OwnedSurfaceId() : 0);
     WideScreen::Scope wideScope(owned::widescreen::kTopLeft);
     OwnedRender::E3HudCompositionScope hudBody(this);
