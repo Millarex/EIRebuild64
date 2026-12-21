@@ -352,7 +352,8 @@ std::string format_terrain_owned_front_end_json(
 }
 
 void RenderProfiler::refresh_enabled() noexcept {
-    if (!enabled_) { pass_timing_.clear(); pass_timing_frames_ = 0; }
+    if (!enabled_)
+        reset_pass_timing();
     enabled_ = profiling_requested(environment_enabled_, attribution_.enabled(),
                                    requested_enabled_, capture_requested_);
 }
@@ -478,7 +479,8 @@ void RenderProfiler::request_capture_next(const BridgeProfileSnapshot* bridge,
         std::string metadata;
         metadata.reserve(8192);
         char line[4096]{};
-        if (has_latest_snapshot_) {
+        if (has_latest_snapshot_ && !latest_snapshot_captured_)
+        {
             const auto& render = latest_snapshot_;
             std::snprintf(line, sizeof(line),
                           "{\n  \"description\":\"Resolved normal frame preceding the diagnostic pass capture. The captured frame stalls for per-pass readback and is not a performance baseline.\",\n"
@@ -924,44 +926,49 @@ static void clear_capture_folder(const std::string& folder) {
 
 void RenderProfiler::add_pass_timing(const RenderProfileSnapshot& snapshot) {
     if (!snapshot.gpu_valid) return;
-    ++pass_timing_frames_;
+    if (pass_timing_.size() == 120)
+        pass_timing_.erase(pass_timing_.begin());
+    auto &frame = pass_timing_.emplace_back(PassTimingFrame{ snapshot.frame, {} });
+    frame.passes.reserve(snapshot.pass_count);
     for (UINT index = 0; index < snapshot.pass_count; ++index) {
         const ProfilePassSnapshot& pass = snapshot.passes[index];
-        // Passes come in the same order every frame: try the same index first.
-        std::size_t total = index;
-        if (total >= pass_timing_.size() || std::strcmp(pass_timing_[total].name.data(), pass.name.data()) != 0) {
-            for (total = 0; total < pass_timing_.size(); ++total)
-                if (std::strcmp(pass_timing_[total].name.data(), pass.name.data()) == 0) break;
-            if (total == pass_timing_.size()) {
-                pass_timing_.emplace_back();
-                pass_timing_.back().name = pass.name;
-            }
-        }
-        PassTimingTotal& sum = pass_timing_[total];
-        sum.gpu_ms += pass.gpu_ms;
-        sum.cpu_ms += pass.cpu_ms;
-        sum.draws += pass.counters.draws;
-        sum.triangles += pass.counters.triangles;
+        if (pass.gpu_ms < 0.0)
+            continue;
+        frame.passes.push_back({ pass.name, pass.gpu_ms, pass.cpu_ms, pass.counters.draws,
+                                 pass.counters.triangles, 1 });
     }
 }
 
 void RenderProfiler::write_pass_timing() {
-    if (!pass_timing_frames_) return;
-    std::sort(pass_timing_.begin(), pass_timing_.end(),
-              [](const PassTimingTotal& a, const PassTimingTotal& b) { return a.gpu_ms > b.gpu_ms; });
-    const double frames = static_cast<double>(pass_timing_frames_);
-    double gpu_ms = 0.0, cpu_ms = 0.0;
-    for (const PassTimingTotal& sum : pass_timing_) { gpu_ms += sum.gpu_ms; cpu_ms += sum.cpu_ms; }
+    if (pass_timing_.empty())
+        return;
+    std::map<std::string, PassTimingTotal> totals;
+    for (const auto &frame : pass_timing_)
+        for (const auto &pass : frame.passes)
+        {
+            auto &total = totals[pass.name.data()];
+            total.gpu_ms += pass.gpu_ms;
+            total.cpu_ms += pass.cpu_ms;
+            total.draws += pass.draws;
+            total.triangles += pass.triangles;
+            ++total.samples;
+        }
     std::ostringstream output;
     output.imbue(std::locale::classic());
     output << std::fixed << std::setprecision(3);
-    output << "{\"frames\":" << pass_timing_frames_ << ",\"gpu_ms\":" << gpu_ms / frames << ",\"cpu_ms\":" << cpu_ms / frames << "}\n";
-    for (const PassTimingTotal& sum : pass_timing_) {
+    output << "{\"frames\":" << pass_timing_.size()
+           << ",\"first_frame\":" << pass_timing_.front().frame
+           << ",\"last_frame\":" << pass_timing_.back().frame
+           << ",\"period\":\"resolved_normal_frames\",\"aggregation\":\"observations_of_pass\"}\n";
+    for (const auto &[name, sum] : totals)
+    {
+        const double samples = static_cast<double>(sum.samples);
         output << "{\"name\":";
-        write_json_string(output, std::string(sum.name.data()));
-        output << ",\"gpu_ms\":" << sum.gpu_ms / frames << ",\"cpu_ms\":" << sum.cpu_ms / frames
-               << ",\"draws\":" << static_cast<double>(sum.draws) / frames
-               << ",\"triangles\":" << static_cast<double>(sum.triangles) / frames << "}\n";
+        write_json_string(output, name);
+        output << ",\"samples\":" << sum.samples << ",\"gpu_ms\":" << sum.gpu_ms / samples
+               << ",\"cpu_ms\":" << sum.cpu_ms / samples
+               << ",\"draws\":" << static_cast<double>(sum.draws) / samples
+               << ",\"triangles\":" << static_cast<double>(sum.triangles) / samples << "}\n";
     }
     const std::string text = output.str();
     FILE* file = nullptr;
@@ -970,8 +977,6 @@ void RenderProfiler::write_pass_timing() {
         std::fwrite(text.data(), 1, text.size(), file);
         std::fclose(file);
     }
-    pass_timing_.clear();
-    pass_timing_frames_ = 0;
 }
 
 void RenderProfiler::begin_frame(UINT width, UINT height) {
@@ -1003,6 +1008,7 @@ void RenderProfiler::begin_frame(UINT width, UINT height) {
 
     const bool capture_next = environment_flag("EI_RENDERER_CAPTURE_NEXT") && !capture_next_consumed_;
     capture_active_ = capture_requested_ || capture_next || requested_capture_frame_ == next_frame_;
+    slot.captured = capture_active_;
     // The capture file's statistics come from the last frame resolved before
     // the capture, so the frames right before it carry them too.
     frame_statistics_ = pipeline_stats_enabled_ || capture_near_ || capture_active_ ||
@@ -1538,7 +1544,9 @@ bool RenderProfiler::resolve(FrameSlot& slot, bool wait) {
         journal_fsr_prepare_.add(frame_passes["fg_fsr_prepare"]);
     } else if (journal_enabled_) ++journal_invalid_;
     // Frames slowed by a capture's statistics stay out of the pass timing averages.
-    if (!slot.capture_statistics) add_pass_timing(snapshot);
+    if (!slot.capture_statistics && !slot.captured)
+        add_pass_timing(snapshot);
+    latest_snapshot_captured_ = slot.captured;
     has_latest_snapshot_ = true;
     slot.pending = false;
     return true;

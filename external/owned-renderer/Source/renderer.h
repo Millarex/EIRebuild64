@@ -6516,6 +6516,18 @@ private:
     bool apply_harness_config(const HarnessCommand& command, std::string& detail) noexcept;
     bool write_harness_screenshot(const std::string& path, std::string& detail) noexcept;
     bool write_hudless_image(const std::string& path, std::string& detail) noexcept;
+    void write_capture_details(const std::string &directory) noexcept;
+    void remember_capture_cache_frame() noexcept;
+    struct CaptureCacheFrame
+    {
+        std::uint64_t frame{}, shadow_reuses{};
+        std::uint8_t shadow_dirty{};
+        bool portrait_available{};
+        std::uint64_t portrait_requests{}, portrait_hits{};
+        D3D12Frame::PipelineLookupStats pso{};
+    };
+    std::array<CaptureCacheFrame, 120> capture_cache_frames_{};
+    std::uint64_t capture_cache_count_{};
     bool write_profile_image_d3d12(const std::string& path, std::string& detail) noexcept;
     void capture_shadow_temporal_boundary(DWORD flags, DWORD rectangle_count, bool full_surface);
     std::string harness_unready_parts(std::string& ready_detail) noexcept;
@@ -7071,6 +7083,7 @@ private:
     D3D12TextureRef rt_unit_raw12_, rt_unit_blur12_, shadow_result12_;
     std::uint64_t rt_unit_raw_frame12_ = UINT64_MAX;
     D3D12Texture* shadow_mask_bound12_ = nullptr;
+    std::uint64_t shadow_mask_capture_frame_ = UINT64_MAX;
     D3D12TextureRef terrain_miss12_; // the slim terrain pass's misses (terrain_miss_)
     D3D12BufferRef terrain_miss_tris12_; // and their triangles (terrain_miss_tris_)
     D3D12BufferRef terrain_miss_origin12_; // and the miss lists' entry slots (terrain_miss_origin_)

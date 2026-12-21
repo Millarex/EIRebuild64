@@ -2447,6 +2447,10 @@ public:
     std::unordered_map<std::uint32_t, UINT> pipeline_targets_;  // native pipeline id -> its colour target count
     std::uint32_t burn_twin_requests_ = 0, burn_twin_fallbacks_ = 0;
     std::set<const owned::ShaderProgram*> burn_twin_missing_;  // reported once each
+    PipelineLookupStats pipeline_lookup_stats() const noexcept override
+    {
+        return pipeline_lookup_stats_;
+    }
     void native_pipeline_stats(UINT& count, double& milliseconds) const noexcept override {
         count = 0;
         milliseconds = 0.0;
@@ -3255,8 +3259,9 @@ public:
         if (format) *format = DXGI_FORMAT_UNKNOWN;
         const D3D12_RESOURCE_DESC desc = source_resource->GetDesc();
         const DXGI_FORMAT expected = bgra_in_rgba ? DXGI_FORMAT_R8G8B8A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
-        const bool hdr = format && desc.Format == DXGI_FORMAT_R11G11B10_FLOAT;
-        if ((!native_plane && !hdr && desc.Format != expected) ||
+        const bool native_color = format && (desc.Format == DXGI_FORMAT_R11G11B10_FLOAT ||
+                                             desc.Format == DXGI_FORMAT_R16G16_FLOAT);
+        if ((!native_plane && !native_color && desc.Format != expected) ||
             desc.SampleDesc.Count != 1 || (!native_plane && desc.DepthOrArraySize != 1))
             return E_NOTIMPL;
         if (format) *format = desc.Format;
@@ -5290,9 +5295,18 @@ private:
     // rule: one hitch, never an undrawn object); every such miss is logged
     // with its pipeline and the pass that met it, so a gap in the warm list
     // stays visible. A failure is named once (its draw is omitted).
+    PipelineLookupStats pipeline_lookup_stats_{};
     ID3D12PipelineState* ready_pipeline(std::uint32_t id) {
         ID3D12PipelineState* pipeline = pipelines_.get(id);
         if (request_only_) return pipeline;  // request_instanced: queued on the workers, no wait
+        const bool diagnostics = RuntimeDiagnostics::Enabled();
+        if (diagnostics)
+        {
+            if (pipeline)
+                ++pipeline_lookup_stats_.hits;
+            else
+                ++pipeline_lookup_stats_.misses;
+        }
         if (!pipeline && pipelines_.failure(id).empty()) {
             const auto begin = std::chrono::steady_clock::now();
             const std::int64_t miss_start = slow_now();
@@ -5300,6 +5314,11 @@ private:
             slow_wait(slow_.pipelines, miss_start);
             ++slow_.pipeline_misses;
             const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
+            if (diagnostics)
+            {
+                ++pipeline_lookup_stats_.waits;
+                pipeline_lookup_stats_.wait_ms += ms;
+            }
             const auto label = pipeline_labels_.find(id);
             remote::host_log("d3d12: pipeline miss: %s created synchronously in %.1f ms (pass %s)%s",
                              label != pipeline_labels_.end() ? label->second.c_str() : "?", ms,

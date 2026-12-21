@@ -3774,6 +3774,8 @@ HRESULT Renderer::resolve_world_shadow_mask_d3d12(){
  // stencil plane is cleared here; nothing else reads the marks.
  d3d12_->clear_stencil_of(*world_d3d12_,0);
  shadow_mask_bound12_=bound;
+ if (profiler_.capture_active())
+     shadow_mask_capture_frame_ = native_frame_index_;
  d3d12_->set_resource(kShadowMaskSlotD3D12,bound);
  return S_OK;
 }

@@ -98,7 +98,7 @@
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\meshoptimizer\src\simplifier.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\meshoptimizer\src\allocator.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\renderer_device.cpp" />
-    <ClCompile Include="$(OwnedRendererRoot)Source\renderer_diagnostics.cpp" />
+    <ClCompile Include="$(OwnedRendererRoot)Source\renderer_diagnostics.cpp"><AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\out\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
     <ClCompile Include="$(OwnedRendererRoot)Source\renderer_flush.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\renderer_frame.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\renderer_game.cpp" />

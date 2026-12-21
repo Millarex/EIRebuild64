@@ -86,8 +86,10 @@ inline ProcessMemory CollectProcessMemory() noexcept {
     if(frequency.QuadPart>0)result.vaMilliseconds=1000.0*(end.QuadPart-begin.QuadPart)/frequency.QuadPart;
     return result;
 }
-inline bool MemoryTimerDue(unsigned long now,unsigned long& previous) noexcept {
-    if(static_cast<unsigned long>(now-previous)<300000UL)return false;
+inline bool MemoryTimerDue(bool diagnostics, unsigned long now, unsigned long &previous) noexcept
+{
+    if (!diagnostics || static_cast<unsigned long>(now - previous) < 300000UL)
+        return false;
     previous=now;return true; // Unsigned DWORD wrap, wall clock independent of game time.
 }
 }

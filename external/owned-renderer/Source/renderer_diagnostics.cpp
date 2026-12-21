@@ -50,6 +50,9 @@
 #include "stall_watchdog.h"
 #include <optional>
 #include <sstream>
+#include <fstream>
+#include <DirectXPackedVector.h>
+#include "../../../SDKs/JSON/json.hpp"
 #include <d3dcompiler.h>
 #include <wincodec.h>
 #include <objbase.h>
@@ -1682,6 +1685,194 @@ bool Renderer::write_hudless_image(const std::string& path,std::string& detail) 
   if(d3d12_->read_texture(*hudless_d3d12_,bgra,width,height)!=S_OK){detail="HUD-less readback failed";return false;}
   return write_bgra_bmp(path,bgra.data(),width,height,width*4u,detail);
  }catch(...){detail="allocation failed";return false;}
+}
+
+void Renderer::remember_capture_cache_frame() noexcept
+{
+    auto &frame = capture_cache_frames_[capture_cache_count_++ % capture_cache_frames_.size()];
+    frame = {};
+    frame.frame = presentation_frame_index_;
+    frame.shadow_dirty = native_frame_stats_.native_shadow_dirty_mask;
+    frame.shadow_reuses = native_frame_stats_.native_shadow_value_reuses;
+    frame.pso = d3d12_->pipeline_lookup_stats();
+#ifdef EID3D11_EMBEDDED
+    if (portrait_composition_sample_)
+    {
+        using namespace portrait_composition;
+        const auto &counts = portrait_composition_sample_->counts(Path::figure, Context::portrait);
+        frame.portrait_available = true;
+        frame.portrait_requests = counts.requests;
+        frame.portrait_hits = counts.hits;
+    }
+#endif
+}
+
+void Renderer::write_capture_details(const std::string &directory) noexcept
+{
+    const stall_watch::Exempt disk_export;
+    try
+    {
+        using Json = nlohmann::json;
+        Json settings = Json::object();
+        for (const auto &option : debug_overlay_.config().options())
+        {
+            switch (option.type)
+            {
+            case RendererOptionType::boolean:
+                settings[option.key] = option.boolean_value;
+                break;
+            case RendererOptionType::integer:
+                settings[option.key] = option.integer_value;
+                break;
+            case RendererOptionType::floating_point:
+                settings[option.key] = option.floating_value;
+                break;
+            case RendererOptionType::text:
+                settings[option.key] = option.text_value;
+                break;
+            }
+        }
+        const auto resources = resource_snapshot();
+        const auto &input = resources.shadow_input_cumulative;
+        const auto &render = resources.shadow_renderer_cumulative;
+        Json shadows = {
+            { "frame_period", "capture_frame" },
+            { "engine_frame", native_frame_index_ },
+            { "close_cascades", native_shadows_enabled_ ? native_close_shadow_cascades_ : 0 },
+            { "far_cascades", native_shadows_enabled_ && native_far_shadows_enabled_ ? 2 : 0 },
+            { "dirty_mask", resources.native_shadow_dirty_mask },
+            { "value_reuses", resources.native_shadow_value_reuses },
+            { "validity_scans", resources.native_shadow_validity_scans },
+            { "frame_copies", resources.native_shadow_frame_copies },
+            { "reason_period", "world_epoch" },
+            { "input_epoch", input.epoch },
+            { "renderer_epoch", render.epoch },
+            { "input_attempts", input.attempts },
+            { "renderer_begin_calls", render.begin_calls },
+            { "input_reasons", nullptr },
+            { "renderer_reasons", nullptr }
+        };
+        if (input.attempts)
+            for (size_t i = 0; i < input.counts.size(); ++i)
+                shadows["input_reasons"][shadow_input_difference_names[i]] = input.counts[i];
+        if (render.begin_calls)
+            for (size_t i = 0; i < render.counts.size(); ++i)
+                shadows["renderer_reasons"][shadow_renderer_difference_names[i]] = render.counts[i];
+        Json report = { { "version", 1 },
+                        { "settings_period", "capture_frame" },
+                        { "settings", std::move(settings) },
+                        { "static_shadows", std::move(shadows) },
+                        { "portrait", nullptr },
+                        { "pso", nullptr } };
+        Json recent = Json::array();
+        const auto frames = (std::min)(capture_cache_count_,
+                                       static_cast<std::uint64_t>(capture_cache_frames_.size()));
+        for (auto index = capture_cache_count_ - frames; index < capture_cache_count_; ++index)
+        {
+            const auto &frame = capture_cache_frames_[index % capture_cache_frames_.size()];
+            recent.push_back(
+                { { "presentation_frame", frame.frame },
+                  { "shadow_dirty_mask", frame.shadow_dirty },
+                  { "shadow_value_reuses", frame.shadow_reuses },
+                  { "pso_hits_total", frame.pso.hits },
+                  { "pso_misses_total", frame.pso.misses },
+                  { "pso_waits_total", frame.pso.waits },
+                  { "pso_wait_ms_total", frame.pso.wait_ms },
+                  { "portrait_requests_total",
+                    frame.portrait_available ? Json(frame.portrait_requests) : Json(nullptr) },
+                  { "portrait_hits_total",
+                    frame.portrait_available ? Json(frame.portrait_hits) : Json(nullptr) } });
+        }
+        report["recent_cache_frames"] = { { "period", "up_to_120_prior_normal_world_presents" },
+                                          { "total_fields", "cumulative_at_sample" },
+                                          { "frames", std::move(recent) } };
+#ifdef EID3D11_EMBEDDED
+        if (portrait_composition_sample_)
+        {
+            using namespace portrait_composition;
+            const auto &sample = *portrait_composition_sample_;
+            const auto &counts = portrait_composition_sample_->counts(Path::figure,
+                                                                      Context::portrait);
+            report["portrait"] = { { "period", "device_lifetime_through_capture" },
+                                   { "frames", sample.frames() },
+                                   { "path", "direct_figure_portrait" },
+                                   { "cache_enabled", cache_enabled() },
+                                   { "requests", counts.requests },
+                                   { "hits", counts.hits },
+                                   { "misses_with_composition",
+                                     counts.ok + counts.pending + counts.failed + counts.other },
+                                   { "unavailable", counts.unavailable },
+                                   { "succeeded", counts.ok },
+                                   { "pending", counts.pending },
+                                   { "failed", counts.failed },
+                                   { "other", counts.other },
+                                   { "composition_cpu_ns", counts.composition_ns } };
+        }
+#endif
+        if (d3d12_)
+        {
+            const auto pso = d3d12_->pipeline_lookup_stats();
+            UINT built = 0;
+            double build_ms = 0;
+            d3d12_->native_pipeline_stats(built, build_ms);
+            report["pso"] = { { "period", "executor_lifetime_through_capture" },
+                              { "lookup_scope", "ready_pipeline_non_prewarm" },
+                              { "hits", pso.hits },
+                              { "misses", pso.misses },
+                              { "waits", pso.waits },
+                              { "wait_ms", pso.wait_ms },
+                              { "creation_scope", "native_graphics_and_compute" },
+                              { "created", built },
+                              { "creation_ms", build_ms } };
+        }
+        wchar_t mask_option[2]{};
+        const bool want_mask = GetEnvironmentVariableW(L"EI_F11_SHADOW_MASK", mask_option, 2) ==
+                                   1 &&
+                               mask_option[0] == L'1';
+        report["shadow_mask"] = want_mask ? "unavailable_this_frame" : "not_requested";
+        if (want_mask && d3d12_ && shadow_mask12_ &&
+            shadow_mask_capture_frame_ == native_frame_index_)
+        {
+            std::vector<std::uint8_t> pixels;
+            UINT width = 0, height = 0;
+            DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
+            const auto hr = d3d12_->read_texture(*shadow_mask12_, pixels, width, height, &format);
+            if (hr == S_OK && format == DXGI_FORMAT_R16G16_FLOAT &&
+                pixels.size() == size_t(width) * height * 4)
+            {
+                const auto to_byte = [](std::uint16_t bits) {
+                    const float value = DirectX::PackedVector::XMConvertHalfToFloat(bits);
+                    return static_cast<std::uint8_t>(
+                        std::isfinite(value) ? std::clamp(value, 0.f, 1.f) * 255.f : 0.f);
+                };
+                for (size_t i = 0; i < pixels.size(); i += 4)
+                {
+                    std::uint16_t rg[2];
+                    std::memcpy(rg, pixels.data() + i, sizeof(rg));
+                    pixels[i] = 0;
+                    pixels[i + 1] = to_byte(rg[1]);
+                    pixels[i + 2] = to_byte(rg[0]);
+                }
+                std::string detail;
+                report["shadow_mask"] = write_bgra_bmp(directory + "\\shadow_mask.bmp",
+                                                       pixels.data(), width, height, width * 4,
+                                                       detail)
+                                            ? "rgb_visualization_of_raw_rg16f"
+                                            : "write_failed";
+            }
+            else
+                report["shadow_mask"] = "readback_failed_or_unsupported";
+        }
+        std::ofstream out(directory + "\\capture_details.json", std::ios::binary);
+        out << report.dump(2, ' ', false, Json::error_handler_t::replace) << '\n';
+        out.close();
+        if (!out)
+            bridge_report_event("d3d12_capture", "capture_details.json write failed");
+    }
+    catch (...)
+    {
+        bridge_report_event("d3d12_capture", "capture details unavailable");
+    }
 }
 
 // Preserve HDR world-pass pixels in a DX10 DDS without CPU color conversion.

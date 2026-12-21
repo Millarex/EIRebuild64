@@ -20,6 +20,7 @@
 #include "RuntimePaths64.h"
 #include "CrashEvidence.h"
 #include "GameMemorySnapshot.h"
+#include "../external/owned-renderer/Source/runtime_diagnostics.h"
 #include <new>
 #include <cstring>
 #include <windows.h>
@@ -583,7 +584,8 @@ void MemorySnapshot(const char* reason,const char* allocationSource) noexcept {
 }
 void MemoryFrame(unsigned long now) noexcept {
     State* s=current.load();if(!s || s->stopping || GetCurrentThreadId()!=s->gameThread)return;
-    if(MemoryTimerDue(now,s->memoryTick))MemorySnapshot("periodic");
+    if (MemoryTimerDue(RuntimeDiagnostics::Enabled(), now, s->memoryTick))
+        MemorySnapshot("periodic");
 }
 void AllocationFailure(const char* source) noexcept {MemorySnapshot("alloc_failure",source);}
 void AllocationFailureInCatch(const char* source) noexcept {

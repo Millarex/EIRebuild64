@@ -201,7 +201,7 @@ public:
     // D3D12 backend (before initialize): passes are timed by these stamps;
     // the D3D11 queries are created but never issued.
     void set_timestamps(ProfileTimestamps* timestamps) noexcept { timestamps_ = timestamps; }
-    void reset_pass_timing() noexcept { pass_timing_.clear(); pass_timing_frames_ = 0; }
+    void reset_pass_timing() noexcept { pass_timing_.clear(); }
     void shutdown();
 
     void begin_frame(UINT width, UINT height);
@@ -337,7 +337,8 @@ private:
         UINT width = 0;
         UINT height = 0;
         bool pending = false;
-        bool capture_statistics = false;  // took pipeline statistics for a capture: not in the pass timing averages
+        bool capture_statistics = false; // took extra pipeline statistics for a capture
+        bool captured = false;           // image readback can perturb this frame
         bool attribution_present_returned = false;
         struct CpuScope { const char* name = nullptr; std::int64_t ticks = 0; std::uint64_t calls = 0; };
         std::array<CpuScope, kProfileCpuScopes> cpu_scopes{};
@@ -389,15 +390,19 @@ private:
     std::string debug_root_;
     std::string capture_directory_;
     std::string pending_normal_frame_metadata_;
-    // Per-pass totals over the frames resolved since profiling last turned on;
-    // the next capture writes their averages as pass_timing.jsonl.
+    bool latest_snapshot_captured_ = false;
+    // Recent resolved normal frames. Aggregate only when writing a capture.
     struct PassTimingTotal {
         std::array<char, 64> name{};
         double gpu_ms = 0.0, cpu_ms = 0.0;
-        std::uint64_t draws = 0, triangles = 0;
+        std::uint64_t draws = 0, triangles = 0, samples = 0;
     };
-    std::vector<PassTimingTotal> pass_timing_;
-    std::uint64_t pass_timing_frames_ = 0;
+    struct PassTimingFrame
+    {
+        std::uint64_t frame;
+        std::vector<PassTimingTotal> passes;
+    };
+    std::vector<PassTimingFrame> pass_timing_;
     void add_pass_timing(const RenderProfileSnapshot& snapshot);
     void write_pass_timing();
     struct ShadowTemporalSlot {

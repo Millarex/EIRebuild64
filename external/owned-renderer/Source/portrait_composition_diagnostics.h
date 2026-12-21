@@ -1,6 +1,7 @@
 #pragma once
 
 #include "d3d12_frame.h"
+#include "runtime_diagnostics.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -13,8 +14,9 @@ inline bool enabled() noexcept
 {
     static const bool active = [] {
         wchar_t value[2]{};
-        return GetEnvironmentVariableW(L"EI_PORTRAIT_COMPOSITION", value, 2) == 1 &&
-               value[0] == L'1';
+        return RuntimeDiagnostics::Enabled() ||
+               (GetEnvironmentVariableW(L"EI_PORTRAIT_COMPOSITION", value, 2) == 1 &&
+                value[0] == L'1');
     }();
     return active;
 }
@@ -361,6 +363,8 @@ public:
     {
         return counts_[static_cast<size_t>(path)][static_cast<size_t>(context)];
     }
+
+    std::uint64_t frames() const noexcept { return frames_; }
 
     void successful_composition(Path path, Counts &counts, const Key &key,
                                 std::uint64_t elapsed) noexcept

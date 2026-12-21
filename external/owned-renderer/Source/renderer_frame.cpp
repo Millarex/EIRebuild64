@@ -2042,7 +2042,11 @@ HRESULT Renderer::present_frame_d3d12(const ScenePresentInputs* inputs){
   // fg_frame_image: frame generation's HUD-less input of this frame.
   if(hudless_this_present_&&!write_hudless_image(profiler_.capture_directory()+"\\hudless.bmp",detail))
    bridge_report_event("d3d12_capture",("F11 HUD-less image not written: "+detail).c_str());
+  if (RuntimeDiagnostics::Enabled())
+      write_capture_details(profiler_.capture_directory());
  }
+ else if (RuntimeDiagnostics::Enabled() && world_output_this_present_)
+     remember_capture_cache_frame();
  // fg_frame_image: the frame image (world and interface: frame generation's
  // real frame) copied to the swap-chain buffer; the overlay, cursor, load
  // reveal and gamma below draw there, as they do on the back buffer without it.

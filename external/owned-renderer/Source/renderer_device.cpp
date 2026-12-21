@@ -4097,6 +4097,8 @@ void Renderer::release() {
  // Scene thread: run and present what is queued, end it; the game thread
  // owns the renderer for teardown.
  set_scene_mode(false);
+ capture_cache_count_ = 0;
+ shadow_mask_capture_frame_ = UINT64_MAX;
  // Retained map references must go before the mesh and instance tables below.
  // The host has no game-side bridge registration to retire them for us.
  discard_world_map_markers();

@@ -432,6 +432,12 @@ public:
                                   float z, UINT8 stencil_value) noexcept = 0;
     // Pipelines built so far for native passes, and their total build time.
     virtual void native_pipeline_stats(UINT& count, double& milliseconds) const noexcept = 0;
+    struct PipelineLookupStats
+    {
+        std::uint64_t hits = 0, misses = 0, waits = 0;
+        double wait_ms = 0.0;
+    };
+    virtual PipelineLookupStats pipeline_lookup_stats() const noexcept { return {}; }
     // Program twins (fire burn: the NATIVE_FIRE_BURN programs). With a map,
     // every native pipeline built so far and from now on also has its twin
     // pipeline requested on the workers (warm); with draw, draws use the twins.
