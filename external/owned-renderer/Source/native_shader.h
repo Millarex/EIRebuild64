@@ -3771,7 +3771,8 @@ float4 nativeTerrainMaterialStages(NativeOutput i,float4 t,float3 restDx,float3 
   return t;
 }
 #endif
-)" R"(
+)"
+                                        R"(
 // Depth prepass and sun-shadow mask (renderer.cpp flush_native). Opaque and
 // overwrite-cutout batches of a world flush first draw depth only, marking
 // stencil bit 0x80 and writing their sun-shadow receiver record:
@@ -3845,7 +3846,12 @@ ByteAddressBuffer terrainMissOrigin:register(t126); // a miss list entry's slot 
 // (a batch's flat region, then its steep one, batch after batch), so the
 // largest key at a pixel is the single pass's last writer at that pixel,
 // whatever order the GPU runs the fragments in.
-uint terrainSlimKey(uint slot,bool miss){return (((nativeLiquidLayer>>24)&127u)<<25)|((slot&0xffffffu)<<1)|(miss?1u:0u);}
+// Only the winner rank shifts. Miss flags and compacted origins keep the original slot.
+// nativeContactTail bit 0 is reserved for neighbour fog.
+uint terrainSlimKey(uint slot,bool miss){
+ uint rank=slot+(nativeContactTail>>1);
+ return (((nativeLiquidLayer>>24)&127u)<<25)|((rank&0xffffffu)<<1)|(miss?1u:0u);
+}
 // The second passes' stencil mark (terrain_slim_stencil): full screen, before
 // a slim run's second passes, every pixel of a 2x2 quad (the rasteriser's
 // own, at even coordinates) holding a miss of this flush (sequence in

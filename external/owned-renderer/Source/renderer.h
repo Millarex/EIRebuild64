@@ -66,6 +66,7 @@
 #include "frame_statistics.h"
 #include "placed_hitch_profile.h"
 #include "render_profiler.h"
+#include "terrain_slim_capture.h"
 #include "system_telemetry.h"
 #include "weather_wind.h"
 #include "wind_trails.h"
@@ -6518,6 +6519,7 @@ private:
     bool write_hudless_image(const std::string& path, std::string& detail) noexcept;
     void write_capture_details(const std::string &directory) noexcept;
     void remember_capture_cache_frame() noexcept;
+    TerrainSlimCapture terrain_slim_capture_, previous_terrain_slim_capture_;
     struct CaptureCacheFrame
     {
         std::uint64_t frame{}, shadow_reuses{};

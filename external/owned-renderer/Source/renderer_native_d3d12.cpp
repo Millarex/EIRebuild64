@@ -8,6 +8,7 @@
 // and draw sets its slots on the executor, which copies them into ring
 // tables (a thin per-flush translation, not a D3D11 emulation layer).
 #include "renderer.h"
+#include "terrain_slim_order.h"
 #include "pose_override_runs.h"
 #include "gamma_shader_programs.h"
 #include "embedded_figure_shader.h"
@@ -6643,6 +6644,7 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
  // The Low pixel path draws no slim pass (the D3D11 flush's slim_candidate: never under low_pixels).
  bool terrain_slim=terrain2_cache_on_&&!scene_composited_&&!hit_test_active_&&terrain_slim_drawn>0&&!defer&&
   !native_low_pixel_path(debug_overlay_.config());
+ const bool slim_gate_open = terrain_slim;
  // Its mask (R32_UINT winner keys, terrainSlimKey), made when the pass is
  // first wanted, at the prepass targets' size (ensure_prepass_targets_d3d12
  // drops it when they change).
@@ -7298,15 +7300,45 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
  // The slim pass by runs (the D3D11 batch loop's rule): consecutive slim
  // batches draw their slim passes, then one compaction builds all their miss
  // lists, then their second passes, in batch order.
+ const auto split_flat = [&](const NativeBatch &b) {
+     return tessellate_terrain && snow_field && b.flat_pixels &&
+            native_state_buckets_[b.state_bucket].material_key.contact_map == 0;
+ };
+ // Plan the entire flush before submitting any pass. On overflow retain the
+ // stock gate and zero bias for every batch, including later unsplit runs.
+ std::vector<UINT> slim_bias;
+ if (slim_keys && tessellate_terrain && snow_field &&
+     configured_integer(debug_overlay_.config(), "terrain_slim_trails", 1) == 1)
+ {
+     try
+     {
+         slim_bias.resize(layout.batches.size());
+     }
+     catch (const std::bad_alloc &)
+     {
+     }
+     TerrainSlimOrder order;
+     for (std::size_t i = 0; i < slim_bias.size(); ++i)
+     {
+         const auto &b = layout.batches[i];
+         if (b.miss_list_slot[0] == UINT_MAX)
+             continue;
+         slim_bias[i] = order.bias;
+         if (!order.reserve(b.output_triangle_base, b.miss_list_max[0], b.miss_list_max[1],
+                            split_flat(b)))
+         {
+             slim_bias.clear();
+             break;
+         }
+     }
+ }
  const auto slim_candidate=[&](std::size_t index){
   const NativeBatch& candidate=layout.batches[index];
   const NativeStateBucket& candidate_bucket=native_state_buckets_[candidate.state_bucket];
   return terrain_slim&&terrain_miss12_&&slim_terrain_ps&&slim_terrain_flat_ps&&miss_compact_cs&&interface_batch(candidate)&&
    prepassed[index]==2&&candidate_bucket.semantic_kind==SemanticKind::terrain&&
    candidate.miss_list_slot[0]!=UINT_MAX&&
-   // The trail split draws the flat region twice (untessellated, then near
-   // the trails): not in slot order, which the winner keys need.
-   !(tessellate_terrain&&snow_field&&candidate.flat_pixels&&candidate_bucket.material_key.contact_map==0);
+            (!split_flat(candidate) || !slim_bias.empty());
  };
  std::vector<std::uint8_t> slim_drawn;
  try{slim_drawn.assign(layout.batches.size(),0);}catch(const std::bad_alloc&){return E_OUTOFMEMORY;}
@@ -7398,6 +7430,8 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
   }
   return S_OK;
  };
+ const bool capture_terrain = RuntimeDiagnostics::Enabled();
+ const auto capture_flush = capture_terrain ? terrain_slim_capture_.flushes++ : 0;
  for(std::size_t batch_index=0;;++batch_index){
   // A run ends at the first batch that cannot take the slim pass (or the
   // flush's end): its compaction, then its batches again (second passes).
@@ -7416,8 +7450,38 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
   if(!slim_replay&&slim_run_first==SIZE_MAX&&slim_candidate(batch_index))slim_run_first=batch_index;
   const NativeBatch& batch=layout.batches[batch_index];burn_draws(batch_index);
   const NativeStateBucket& bucket=native_state_buckets_[batch.state_bucket];
-  if(!interface_batch(batch))continue;
-  if(material_pass!=0&&(early.size()>batch_index&&early[batch_index])!=(material_pass==1))continue;
+  TerrainSlimCapture::Batch *observed = nullptr;
+  if (capture_terrain && bucket.semantic_kind == SemanticKind::terrain)
+  {
+      observed = terrain_slim_capture_.append();
+      if (observed)
+      {
+          observed->layout = layout_slot;
+          observed->flush = capture_flush;
+          observed->index = batch_index;
+          observed->draws = batch.draw_count;
+          observed->region_capacity = batch.miss_list_max[0] + batch.miss_list_max[1];
+          observed->layout_triangles = layout.triangles;
+          observed->phase = static_cast<unsigned>(material_pass);
+          observed->prepassed = prepassed[batch_index];
+          observed->contact_map = bucket.material_key.contact_map;
+          observed->replay = slim_replay;
+          observed->has_miss_slot = batch.miss_list_slot[0] != UINT_MAX;
+      }
+  }
+  if (!interface_batch(batch))
+  {
+      if (observed)
+          observed->decision = "skipped_interface_batch";
+      continue;
+  }
+  if (material_pass != 0 &&
+      (early.size() > batch_index && early[batch_index]) != (material_pass == 1))
+  {
+      if (observed)
+          observed->decision = "skipped_material_phase";
+      continue;
+  }
   if(batch.geometry_page>=native_geometry_pages_.size()||!native_geometry_pages_[batch.geometry_page].d3d12)return E_FAIL;
   // write_history (the D3D11 flush): opaque and cutout world batches write
   // this frame's sun visibility into the history target at slot 1.
@@ -7673,12 +7737,26 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
      d3d12_->draw_indirect(programs[0],pixel,check_state,clipped?&clip_rect:nullptr,*native12_.arguments,offset);});
    }
    // Missing ground is a visible failure (world marker, F11), never a gap.
+   if (observed)
+   {
+       if (drawn == S_OK)
+           ++observed->submitted;
+       else if (FAILED(drawn))
+           ++observed->failed;
+       else
+           ++observed->pending;
+   }
    if(drawn==S_FALSE)d3d12_->omit("terrain batch (pipeline not ready)",true);
    else if(drawn==S_OK)d3d12_->count("terrain batches drawn");
    return drawn;
   };
   if(liquid){
-   // The D3D11 batch loop's liquid draws without a reflection frame (the
+      if (observed)
+      {
+          observed->decision = "skipped_liquid";
+          observed->path = "liquid";
+      }
+      // The D3D11 batch loop's liquid draws without a reflection frame (the
    // water_reflections 0 programs): stock-look water whole through the
    // ground variant; else the ground part, the water body, then the foam.
    // The liquid layers (water body, foam, SSR input) take the stages only
@@ -7882,6 +7960,44 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
   const ShaderProgram* const slim_steep_ps=lean?lean_terrain_ps:slim_terrain_ps;
   const ShaderProgram* const slim_flat_ps=batch.flat_pixels?(lean?lean_terrain_flat_ps:slim_terrain_flat_ps):slim_steep_ps;
   if(slim_replay)slim=true; // its slim pass drew (slim_drawn)
+  if (observed)
+  {
+      using Reasons = TerrainSlimCapture;
+      observed->decision = slim_replay ? "replay" : slim ? "candidate" : "rejected";
+      observed->path = slim_replay ? "slim_pass2" : slim ? "slim_pass1" : "full";
+      if (!slim)
+      {
+          auto &reasons = observed->reasons;
+          if (terrain_slim_drawn <= 0)
+              reasons |= Reasons::disabled;
+          if (!terrain2_cache_on_)
+              reasons |= Reasons::cache_off;
+          if (scene_composited_)
+              reasons |= Reasons::composited;
+          if (hit_test_active_)
+              reasons |= Reasons::hit_test;
+          if (defer)
+              reasons |= Reasons::deferred;
+          if (native_low_pixel_path(debug_overlay_.config()))
+              reasons |= Reasons::low_pixels;
+          if (slim_gate_open && !terrain_slim)
+              reasons |= Reasons::miss_buffers;
+          if (terrain_slim && !terrain_miss12_)
+              reasons |= Reasons::miss_mask;
+          if (!slim_terrain_ps)
+              reasons |= Reasons::slim_program;
+          if (!slim_terrain_flat_ps)
+              reasons |= Reasons::flat_program;
+          if (!miss_compact_cs)
+              reasons |= Reasons::compact_program;
+          if (prepassed[batch_index] != 2)
+              reasons |= Reasons::prepass;
+          if (!observed->has_miss_slot)
+              reasons |= Reasons::miss_slot;
+          if (slim_bias.empty() && split_flat(batch))
+              reasons |= Reasons::trail_split;
+      }
+  }
   // Why a terrain batch draws in one pass (session counts in host.log).
   if(slim_replay){}
   else if(slim)d3d12_->count("terrain slim: two passes");
@@ -7900,6 +8016,9 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
   // The second pass draws the run's miss lists (compact_slim_run); without
   // them (compaction not ready) the regions whole.
   const bool use_lists=slim&&phase==1&&slim_lists;
+  const UINT bias = slim && !slim_bias.empty() ? slim_bias[batch_index] : 0u;
+  if (slim)
+      base.contact_padding = TerrainSlimOrder::tail(base.contact_padding, bias);
   if(use_lists)base.native_triangle_base=batch.miss_list_base[0];
   if(slim){
    base.liquid_layer=(base.liquid_layer&~0x7f000000u)|(slim_flush<<24); // the key sequence (terrainSlimKey)
@@ -7924,6 +8043,12 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
    state.depth.BackFace=state.depth.FrontFace;
   }
   const ShaderProgram& first_ps=slim_pass?*slim_flat_ps:batch.flat_pixels?flat_ps:full_ps;
+  if (observed)
+  {
+      if (first_ps.entry)
+          strncpy_s(observed->program.data(), observed->program.size(), first_ps.entry, _TRUNCATE);
+      observed->miss_lists = use_lists;
+  }
   const ShaderProgram& steep_ps=slim_pass?*slim_steep_ps:full_ps;
   if(tessellated_batch&&batch.flat_pixels&&snow_field){
    // With a trail field the active map's flat region draws in two parts (the
@@ -7932,6 +8057,9 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
    // (bit 32; nativeTriangleNearTrail), where the trail displacement needs the stages.
    for(const UINT layer_bits:{16u,32u}){
     Constants part=base;part.liquid_layer|=layer_bits;
+    if (slim && layer_bits == 32u)
+        part.contact_padding = TerrainSlimOrder::tail(base.contact_padding,
+                                                      bias + batch.miss_list_max[0]);
     d3d12_->set_constants(0,&part,sizeof(part));
     if(FAILED(hr=terrain_draw(first_ps,use_lists?batch.miss_list_slot[0]*16u:static_cast<UINT>(batch_index)*16u,layer_bits==32u)))return hr;
    }
@@ -7939,6 +8067,9 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
      tessellated_batch&&!batch.flat_pixels)))return hr;
   if(batch.steep_args_slot!=UINT_MAX){
    Constants steep=base;steep.native_triangle_base=use_lists?batch.miss_list_base[1]:batch.steep_triangle_base;
+   if (slim && split_flat(batch))
+       steep.contact_padding = TerrainSlimOrder::tail(base.contact_padding,
+                                                      bias + batch.miss_list_max[0]);
    d3d12_->set_constants(0,&steep,sizeof(steep));
    if(FAILED(hr=terrain_draw(steep_ps,use_lists?batch.miss_list_slot[1]*16u:batch.steep_args_slot*16u,tessellated_batch)))return hr;
   }

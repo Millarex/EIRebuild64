@@ -81,14 +81,52 @@ function Write-Capture($data) {
     Write-Timings $data.Recent
     '<h3>Capture frame (passes.jsonl)</h3><p>GPU readback and image export perturb this frame.</p>'
     Write-Timings $data.Passes
+    Write-Terrain $data.Details.terrain_batches
     '<h3>Scene, settings and caches</h3><pre>'
     Escape-Html (([ordered]@{
         scene = $data.Normal.scene_identity
         native_shadows = $data.Normal.resources.native_shadows
         shadow_sources = $data.Normal.shadow_source_same_present
-        details = $data.Details
+        details = $data.Details | Select-Object -Property * -ExcludeProperty terrain_batches
     }) | ConvertTo-Json -Depth 20)
     '</pre>'
+}
+function Write-Terrain($terrain) {
+    '<h3>Terrain batches</h3>'
+    if (!$terrain) { return '<p>Terrain batch observations unavailable.</p>' }
+    "<p>Source: $(Escape-Html $terrain.source). Engine frame $(Escape-Html $terrain.engine_frame), presentation $(Escape-Html $terrain.presentation_frame). Ground cover $(Escape-Html $terrain.ground_cover), terrain slim $(Escape-Html $terrain.terrain_slim). Dropped rows: $(Escape-Html $terrain.dropped).</p>"
+    '<table>'
+    Table-Row 'th' @('Order','Flush / layout / batch','Cover prepasses before','Contact map','Draw records','Layout triangles','Phase / prepassed','Decision','Reasons','Selected path','Program','Miss slot / lists','Submitted / pending / failed')
+    foreach ($row in $terrain.batches) {
+        Table-Row 'td' @($row.order,"$($row.flush) / $($row.layout) / $($row.batch)",$row.preceding_cover_prepasses,
+          $row.contact_map,$row.draw_records,$row.layout_triangles,"$($row.material_phase) / $($row.prepassed)",
+          $row.decision,($row.reasons -join ', '),$row.selected_path,$row.program,
+          "$($row.has_miss_slot) / $($row.miss_lists)","$($row.submitted) / $($row.pending) / $($row.failed)")
+    }
+    '</table>'
+}
+function Get-TerrainGroups($terrain) {
+    $result = @{}
+    foreach ($row in $terrain.batches) {
+        $phase = if ($row.preceding_cover_prepasses) { 'After cover prepass' } else { 'Before or without cover prepass' }
+        $reasons = if ($row.reasons) { $row.reasons -join ', ' } else { '-' }
+        $key = "$phase | $($row.decision) | $($row.selected_path) | $reasons"
+        $result[$key] += 1
+    }
+    $result
+}
+function Write-TerrainComparison($a,$b) {
+    '<h3>Terrain decisions by phase</h3>'
+    if (!$a -or !$b) { return '<p>Terrain batch observations unavailable in one or both captures.</p>' }
+    $left, $right = (Get-TerrainGroups $a), (Get-TerrainGroups $b)
+    '<table>'
+    Table-Row 'th' @('Phase | decision | selected path | reasons','A rows','B rows')
+    foreach ($key in @($left.Keys) + @($right.Keys) | Sort-Object -Unique) {
+        $x = if ($left.ContainsKey($key)) { $left[$key] } elseif (!$a.dropped) { 0 }
+        $y = if ($right.ContainsKey($key)) { $right[$key] } elseif (!$b.dropped) { 0 }
+        Table-Row 'td' @($key,$x,$y)
+    }
+    '</table>'
 }
 function Write-Deltas($a, $b, $label) {
     "<h3>$label</h3><table>"
@@ -137,6 +175,7 @@ $report = @(
         '</table>'
         Write-Deltas @($first.Normal.render) @($second.Normal.render) 'Normal frame'
         Write-Deltas $first.Recent $second.Recent 'Recent resolved frames'
+        Write-TerrainComparison $first.Details.terrain_batches $second.Details.terrain_batches
         '<h3>Cache counters</h3><p>Lifetime and world-epoch counters can cover different durations.</p><table>'
         Table-Row 'th' @('Group','Metric','A','B','B - A')
         foreach ($group in 'static_shadows','portrait','pso') {

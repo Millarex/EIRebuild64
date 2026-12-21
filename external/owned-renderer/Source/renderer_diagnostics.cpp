@@ -1764,6 +1764,65 @@ void Renderer::write_capture_details(const std::string &directory) noexcept
                         { "static_shadows", std::move(shadows) },
                         { "portrait", nullptr },
                         { "pso", nullptr } };
+        report["terrain_batches"] = nullptr;
+        const auto &terrain = previous_terrain_slim_capture_;
+        if (terrain.available && terrain.world_epoch == bridge_current_world_epoch())
+        {
+            static constexpr const char *reasons[] = { "disabled",
+                                                       "terrain_cache_off",
+                                                       "scene_composited",
+                                                       "hit_test",
+                                                       "deferred_material",
+                                                       "low_pixel_path",
+                                                       "miss_buffers_unavailable",
+                                                       "miss_mask_unavailable",
+                                                       "slim_program_unavailable",
+                                                       "flat_program_unavailable",
+                                                       "compact_program_unavailable",
+                                                       "prepassed_not_2",
+                                                       "miss_list_slot_unavailable",
+                                                       "tessellation_trail_split" };
+            Json batches = Json::array();
+            for (std::size_t index = 0; index < terrain.written; ++index)
+            {
+                const auto &row = terrain.batches[index];
+                Json rejection = Json::array();
+                for (std::size_t bit = 0; bit < std::size(reasons); ++bit)
+                    if (row.reasons & (1u << bit))
+                        rejection.push_back(reasons[bit]);
+                batches.push_back(
+                    { { "order", index },
+                      { "flush", row.flush },
+                      { "layout", row.layout },
+                      { "batch", row.index },
+                      { "draw_records", row.draws },
+                      { "layout_triangles", row.layout_triangles },
+                      { "miss_region_capacity", row.region_capacity },
+                      { "material_phase", row.phase },
+                      { "preceding_cover_prepasses", row.cover_prepasses },
+                      { "prepassed", row.prepassed },
+                      { "contact_map", row.contact_map },
+                      { "has_miss_slot", row.has_miss_slot },
+                      { "decision", row.decision },
+                      { "reasons", std::move(rejection) },
+                      { "selected_path", row.path },
+                      { "replay", row.replay },
+                      { "miss_lists", row.miss_lists },
+                      { "program", row.program[0] ? Json(row.program.data()) : Json(nullptr) },
+                      { "submitted", row.submitted },
+                      { "pending", row.pending },
+                      { "failed", row.failed } });
+            }
+            report["terrain_batches"] = { { "source", "previous_normal_world_present" },
+                                          { "engine_frame", terrain.engine_frame },
+                                          { "presentation_frame", terrain.presentation_frame },
+                                          { "world_epoch", terrain.world_epoch },
+                                          { "ground_cover", terrain.ground_cover },
+                                          { "terrain_slim", terrain.terrain_slim },
+                                          { "cover_prepasses", terrain.cover_prepasses },
+                                          { "dropped", terrain.dropped },
+                                          { "batches", std::move(batches) } };
+        }
         Json recent = Json::array();
         const auto frames = (std::min)(capture_cache_count_,
                                        static_cast<std::uint64_t>(capture_cache_frames_.size()));

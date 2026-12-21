@@ -1033,7 +1033,13 @@ HRESULT Renderer::render_ground_cover_d3d12(const FixedState& frame,const std::a
         // masked variants). Neighbour cover takes no prepass (single_state)
         // and keeps its own sun filter.
         const bool receiver=mask_wanted&&!m.neighbour;
-        if(receiver){transition_profile_pass("ground_cover_prepass");begin_world_prepass_d3d12();}
+        if (receiver)
+        {
+            if (RuntimeDiagnostics::Enabled())
+                ++terrain_slim_capture_.cover_prepasses;
+            transition_profile_pass("ground_cover_prepass");
+            begin_world_prepass_d3d12();
+        }
         // Owner culling (ground_cover_owner_cull, default on): the prepass also
         // writes each covered pixel's instance; the material pass then draws
         // only instances that own a pixel (gcOwnerMarkCS, gcOwnerListCS).

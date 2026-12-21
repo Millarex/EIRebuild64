@@ -1281,6 +1281,8 @@ HRESULT Renderer::begin_engine_frame_at(std::uint64_t world_epoch){
   // Ground marks of an engine frame that was never composited go, as at
   // D3D11's begin below (its composite consumed them, the clear drops the rest).
   ++native_frame_index_;advance_dlss_jitter();scene_composited_=false;scene_updated_=false;deferred_ground_marks_.clear();deferred_combat_text_.clear();
+  if (RuntimeDiagnostics::Enabled())
+      terrain_slim_capture_.reset(native_frame_index_);
   if(FAILED(hr))return hr;
   const HRESULT bound=bind_world_d3d12();
   if(SUCCEEDED(bound))begin_object_motion_d3d12();
@@ -2046,7 +2048,16 @@ HRESULT Renderer::present_frame_d3d12(const ScenePresentInputs* inputs){
       write_capture_details(profiler_.capture_directory());
  }
  else if (RuntimeDiagnostics::Enabled() && world_output_this_present_)
+ {
      remember_capture_cache_frame();
+     terrain_slim_capture_.presentation_frame = presentation_frame_index_;
+     terrain_slim_capture_.world_epoch = bridge_current_world_epoch();
+     terrain_slim_capture_.ground_cover = configured_integer(debug_overlay_.config(),
+                                                             "ground_cover", 0);
+     terrain_slim_capture_.terrain_slim = terrain_slim_mode(debug_overlay_.config(), true);
+     terrain_slim_capture_.available = true;
+     previous_terrain_slim_capture_ = terrain_slim_capture_;
+ }
  // fg_frame_image: the frame image (world and interface: frame generation's
  // real frame) copied to the swap-chain buffer; the overlay, cursor, load
  // reveal and gamma below draw there, as they do on the back buffer without it.

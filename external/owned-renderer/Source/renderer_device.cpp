@@ -1036,6 +1036,10 @@ config.register_integer("terrain2_cache_density","Terrain 2.0 cache size (%)","G
 config.register_integer("terrain2_cache_bake","Terrain 2.0 cache bake per frame (k texels)","Graphics",4096,256,65536,256,false,"Most cache texels baked in one frame (nearest levels last). While a level is incomplete the pixels that need it stay per pixel.");
 config.register_floating_point("terrain2_cache_bias","Terrain 2.0 cache level bias","Diagnostics",0.f,-1.f,1.f,.25f,false,"Shifts the cache level each pixel reads: negative sharper (needs a larger window), positive softer.");
 config.register_integer("terrain_face_cache","Terrain 2.0 face cache","Graphics",1,0,2,1,false,"With terrain 2.0 on. 0: faces (cliffs and slopes past the walk limit) compute their blend per pixel (the reference). 1: faces of the active map read a baked atlas of the finished blend (near-planar charts of the steep base triangles, pages baked on demand at power-of-two densities). 2: as 1 with cached face pixels tinted by level.");
+config.register_integer("terrain_slim_trails", "Terrain slim near trails", "Graphics", 1, 0, 1, 1,
+                        false,
+                        "D3D12 slim passes for split terrain with tessellated trails. 1 (default): "
+                        "ordered split, 0: full pass.");
 config.register_integer("terrain_slim","Terrain slim pass","Graphics",2,0,3,1,false,"With the terrain 2.0 material cache on. 1: prepassed terrain draws first with a program without the per-pixel material (fewer registers); only the pixels the material and face caches miss draw again with the full program (the same image). 0: one pass with the full program (the reference). 2 (default): 1 with the D3D12 backend, 0 with D3D11 (where the two passes cost more than one). 3: as 1 with the second pass's pixels tinted red.");
 config.register_integer("coverage_cuts","Water and sky coverage cuts","Performance",63,0,63,1,false,"Direct3D 12 (the same image; for in-run comparison), switches added together. 1: the sky and the cave exit glow draw after the world depth prepass, which rejects their covered pixels. 2: the water reflection trace clears only the two targets its passes do not overwrite whole. 4: neighbour-map liquid sectors outside the view are not queued, and with none in view their liquid pass and its reflection frame are skipped. 8: the sky's final colour below the horizon is the haze alone (half of the reflection probe). 16: the cloud march and resolve run only over the screen box above the horizon. 32: the cloud shadow field integrates each ground column once and gathers its penumbra from that field. 0: off, 63 (default): all.");
 config.register_integer("terrain_slim_cuts","Terrain slim pass cuts","Performance",3,0,3,1,false,"Direct3D 12, with the terrain slim pass (the same image; for in-run comparison). 0: off. Bit 1: the slim pass draws programs compiled for plain terrain records (no crown impostor, foliage, unit or ground contact code). Bit 2 (with 1): a pixel the caches miss leaves the slim program before the lighting (the second pass shades it). 3 (default): both.");
@@ -4098,6 +4102,7 @@ void Renderer::release() {
  // owns the renderer for teardown.
  set_scene_mode(false);
  capture_cache_count_ = 0;
+ previous_terrain_slim_capture_.available = false;
  shadow_mask_capture_frame_ = UINT64_MAX;
  // Retained map references must go before the mesh and instance tables below.
  // The host has no game-side bridge registration to retire them for us.
