@@ -1165,6 +1165,7 @@ const std::vector<ShaderProgram>& burn_twin_programs() {
         append_native_shader_programs(sources); append_native_off_material_programs(sources); append_native_motion_programs(sources);
         append_native_indexed_programs(sources); append_native_slim_lean_programs(sources); append_native_guide_programs(sources);
         append_native_prepass_object_program(sources); append_terrain_tessellation_shader_programs(sources);
+        append_shadow_mask_pcss_low(sources);
         append_ground_cover_shader_programs(sources); append_ground_cover_guide_programs(sources);
         { std::vector<ShaderProgram> rt; append_raytracing_shader_programs(rt);
           // The traced sun mask too: burnt leaves let the sun rays through.

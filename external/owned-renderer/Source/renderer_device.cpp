@@ -889,6 +889,9 @@ config.register_boolean("material_scenery","Scenery materials","Materials",true,
 config.register_boolean("material_terrain","Terrain materials","Materials",true,false,"Terrain 2.0 ground: relief from each material's baked height (material_quality 1 and up), a sun highlight at the roughness of its material class with crevices rough (2 and up; dry soil, grass and rock stay near matte), and the sky on smooth snow, ice and mud (3). Off draws it as before.");
 config.register_floating_point("material_terrain_relief","Terrain relief depth","Materials",.06f,0.f,.2f,.01f,false,"Metres of relief per unit of a terrain 2.0 material's baked height. 0 keeps the flat normal.");
 config.register_floating_point("material_terrain_crevices","Terrain crevice roughness","Materials",1.f,0.f,2.f,.1f,false,"How much a terrain texel darker than its material's mean reads rough (no highlight there).");
+config.register_boolean("shadow_mask_unroll", "Unroll low PCSS mask", "Shadows", false, false,
+                        "Experimental D3D12 raster shadow mask at shadow softness 1. Same 8 search "
+                        "and 12 filter taps.");
 config.register_integer("shadow_softness","Shadow softness","Shadows",1,0,2,1,false,"0: fixed soft edge (previous filter). 1: contact-hardening soft shadows, low sample count. 2: high sample count. Penumbrae widen with the distance between caster and receiver.");
 config.register_integer("sun_shadow_correction","Sun shadow motion","Shadows",0,0,1,1,false,"Close sun maps keep their sun until it turns 0.25 degrees. 1: shadow lookups follow the exact sun across a held map, so shadows move smoothly. 0: lookups along the held sun (shadows step).");
 config.register_integer("sun_foliage_filter","Foliage shadow filter","Shadows",kDefaultSunFoliageFilter,0,2,1,false,"Shadow edges for grass, tree crowns and bare branches. 0: soft, as solid objects. 1: steady soft, the stable, safe default while shadows move. 2: a fixed soft edge with sharper branch shadows.");
@@ -3384,6 +3387,14 @@ void append_native_slim_lean_programs(std::vector<ShaderProgram>& out){
 void append_native_slim_mark_program(std::vector<ShaderProgram>& out){
  out.push_back({native_shader_source(),nullptr,nullptr,"nativeSlimMissMarkPS","ps_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3});
  out.push_back({native_shader_source(),nullptr,nullptr,"nativeSlimQuadMarkVS","vs_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3});
+}
+
+void append_shadow_mask_pcss_low(std::vector<ShaderProgram> &out)
+{
+    static const D3D_SHADER_MACRO unrolled[] = { { "NATIVE_MASK_PCSS_LOW", "1" },
+                                                 { nullptr, nullptr } };
+    out.push_back({ native_shader_source(), nullptr, unrolled, "nativeShadowMaskPS", "ps_5_0",
+                    D3DCOMPILE_OPTIMIZATION_LEVEL3 });
 }
 
 // D3D12: the depth prepass program of material instance batches
