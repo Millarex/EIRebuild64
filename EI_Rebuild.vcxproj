@@ -216,7 +216,7 @@
     <ClCompile Include="Game\UI\I3DInventory.cpp" />
     <ClCompile Include="Game\UI\I3DMain.cpp" />
     <ClCompile Include="Game\UI\I3DMapObjTranslation.cpp" />
-    <ClCompile Include="Game\UI\I3DObject.cpp"><WholeProgramOptimization>false</WholeProgramOptimization></ClCompile>
+    <ClCompile Include="Game\UI\I3DObject.cpp"><WholeProgramOptimization>false</WholeProgramOptimization><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <ClCompile Include="Game\UI\I3DScreen.cpp" />
     <ClCompile Include="Game\UI\I3DScreenBase.cpp" />
     <ClCompile Include="Game\UI\I3DScreenCamp.cpp" />
