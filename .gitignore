@@ -16,6 +16,10 @@ OptimizedDebug/
 x64/
 x86/
 build/
+# Version build documentation only.
+!/docs/build/
+/docs/build/*
+!/docs/build/*.md
 build_dx7/
 build_dx11/
 bld/
