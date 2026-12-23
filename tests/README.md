@@ -6,7 +6,7 @@
 |---|---|---|
 | `engine` | Ресурсы, владение предметами, геймпад, физика, диагностика, таймеры | `check-*.ps1 -OutputDirectory <папка>` |
 | `renderer` | Функции рендера из `external/owned-renderer` | `check-*.ps1 -OutputDirectory <папка>` |
-| `render-adapter` | Связь игры с рендером, код из `Game/OwnedRender` | Проекты `*Check.vcxproj` через MSBuild |
+| `render-adapter` | Связь игры с рендером, код из `Game/OwnedRender` | [Описано ниже](#проверки-render-adapter) |
 | `tooling` | Скрипты сборки из `tools` | `test-*.ps1 -FixtureRoot <новая папка>`, `test-kit-inputs.py --scratch <папка>`, `check-sdk-files.ps1` |
 
 Файлы `.cpp` без одноимённого `.ps1` собираются вручную. Команды для части из них есть в
@@ -26,11 +26,41 @@
 - `EIRebuild64ModelCheck`, `ScriptCheck` и `tools/validate-save.cpp` — инструменты для ресурсов, скриптов и сохранений.
 - `tools/check-environment-renderer.py` — шаг повторного использования шейдеров, его вызывает `tools/reuse-renderer-shaders.py`.
 
+## Проверки render-adapter
+
+Рендер вызывает функции игры, поэтому одной `OwnedRenderer.lib` для сборки большинства проверок мало. Такие проверки
+собираются вместе с кодом игры. Сначала собери игру через `build-local.cmd`, затем запусти проверку из PowerShell 7:
+
+```powershell
+tests/render-adapter/run-host-check.ps1 E1SceneCheck
+```
+
+Скрипт добавляет к `EI_Rebuild.vcxproj` файл `HostCheck.targets`, собирает `out/x64/Release/checks/<имя>.exe` и запускает его.
+После проверки обычная сборка игры заново выполнит линковку.
+
+| Проверка | Аргументы | Прошла под Wine |
+|---|---|---|
+| `E1DeviceCheck`, `E1SceneCheck`, `E1TextLifetimeCheck`, `E1WorldCheck` | нет | да |
+| `E2Check`, `E2LoadRevealCheck`, `E3InputCheck`, `E4CampCheck` | нет | да |
+| `HostPathsCheck` | пустая папка | да |
+| `E1TerrainCheck` | файл карты | нет, нужны ресурсы игры |
+| `E1FigureSourcesCheck`, `E1SkeletonSourcesCheck` | архив моделей | нет, нужны ресурсы игры |
+| `NeighbourTerrainCheck` | карта `.mpr`, затем архивы текстур | нет, нужны ресурсы игры |
+
+Остальные проверки не зависят от игры и собираются своими проектами:
+
+```powershell
+MSBuild tests/render-adapter/E2FrameTimingCheck.vcxproj /p:Configuration=Release /p:Platform=x64
+```
+
+| Проверка | Аргументы | Прошла под Wine |
+|---|---|---|
+| `StartupPathsCheck`, `E2TerrainAnimationCheck` | нет | да |
+| `E2FrameTimingCheck` | `--diagnostics`, иначе замеры отключены | да |
+| `E1NoticesCheck` | папка для журнала | да |
+| `ResourceMappingCheck` | путь нового файла | нет, Wine иначе выдаёт путь отображённого файла |
+
 ## Известные ограничения
 
-В `render-adapter` 14 из 15 проектов настроены на Win32, а рендер собирается только в x64.
-
-- `E1DeviceCheck`, `E1TerrainCheck`, `HostPathsCheck`, `NeighbourTerrainCheck` и `ResourceMappingCheck` остановит проверка
-  платформы в `OwnedRenderer/Renderer.props`.
-- `E1FigureSourcesCheck`, `E1SceneCheck` и `E1SkeletonSourcesCheck` требуют 32-битную `OwnedRenderer.lib`.
-- `E2Check.cpp`, `E3InputCheck.cpp` и `E4CampCheck.cpp` не входят ни в один проект.
+Проверки `render-adapter` собраны clang и запущены под Wine. Сами проекты, `HostCheck.targets` и `run-host-check.ps1`
+на Windows ещё не запускались.

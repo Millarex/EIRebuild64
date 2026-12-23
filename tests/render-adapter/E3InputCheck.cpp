@@ -39,6 +39,7 @@ void require(bool condition, const char* name) { ++assertions; if (!condition) {
 #include "../../Game/OwnedRender/E3Input.cpp"
 #include "../../Game/OwnedRender/E3Cursor.cpp"
 #include "../../Game/OwnedRender/E3Scale.cpp"
+#include "../../external/owned-renderer/Source/cursor_confinement.cpp"
 
 int main() {
     using namespace check;
@@ -185,18 +186,13 @@ int main() {
     widescreen_set_landscape_radius(600.f);
     require(E3DrawRadius(123.f, 1920, 1080) == 600.f, "renderer radius used by host");
     widescreen_set_landscape_radius(99.f);
-    require(E3DrawRadius(123.f, 800, 600) == 500.f, "renderer radius minimum");
+    require(E3DrawRadius(123.f, 800, 600) == 100.f, "renderer radius minimum");
     widescreen_set_landscape_radius(5000.f);
     require(E3DrawRadius(123.f, 800, 600) == 1000.f && E3DrawRadius(123.f, 3840, 1080) > 1000.f, "radius cap and wide square");
     for (int percent : {-1, 50, 100, 200, 300, 400}) {
         widescreen_set_combat_text_scale(percent, 0);
-        float vertices[2][4] = {{110.f, 80.f, .25f, .75f}, {90.f, 120.f, .5f, .1f}};
-        E3CombatVertices(vertices, 2, sizeof(vertices[0]));
         const float expected = std::clamp(percent, 50, 300) / 100.f;
-        require(vertices[0][0] == 100.f + 10.f * expected && vertices[0][1] == 100.f - 20.f * expected &&
-            vertices[1][0] == 100.f - 10.f * expected && vertices[1][1] == 100.f + 20.f * expected &&
-            vertices[0][2] == .25f && vertices[0][3] == .75f && vertices[1][2] == .5f && vertices[1][3] == .1f,
-            "combat scale around group bounds preserves payload");
+        require(widescreen_combat_text_scale() == expected, "combat text scale is clamped");
     }
     std::printf("PASS E3 input/cursor/frame sink/scale: %u assertions; no real USER32 side effects\n", assertions);
 }

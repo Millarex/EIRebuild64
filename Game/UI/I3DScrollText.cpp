@@ -276,7 +276,7 @@ void CI3DScrollText::AddLexems(const CString &szText)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 int CI3DScrollText::NextLexem(const CString &szText, int nStart, CString &szLexem)
 {
-    int nLastPos;
+    int nLastPos = 1; // an unknown special symbol is skipped as one character
 
     // Skip spaces
     for (; nStart < szText.GetLength() && (szText[nStart] == ' ' || szText[nStart] == '\t');

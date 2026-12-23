@@ -1,7 +1,7 @@
 #pragma once
 #include "PhysicsFxCore.h"
 class CWorldClient;
-class CPlot3D;
+struct CPlot3D;
 namespace PhysicsFx {
 class Client {
     struct Impl;

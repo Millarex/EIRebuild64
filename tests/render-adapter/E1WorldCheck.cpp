@@ -1,4 +1,5 @@
 #include "../../Game/OwnedRender/E1World.h"
+#include "../../Game/OwnedRender/E1Scene.h"
 #include "embedded_sky.h"
 #include <cstdio>
 #include <limits>
@@ -41,6 +42,7 @@ int main() {
         input.fog.fog = {50,100,5.1f,2,3,4};
         E1BeginFrame();
         std::uint64_t epoch = 0, serial = 0;
+        E1Scene().Begin(&owner, 5); // The scene owns the epoch, the draw only reads it.
         {
             E1WorldDraw draw(&owner, 5, input);
             epoch = bridge_current_world_epoch();
@@ -88,6 +90,7 @@ int main() {
         check(!E1ReadWorldLighting(lighting));
         check(!bridge_read_world_environment(environment));
         check(!bridge_world_draw_completion_snapshot().valid && bridge_world_draw_completion_counter() == 1);
+        E1Scene().Begin(&owner, 6);
         {
             E1WorldDraw draw(&owner, 6, input); // New zone / load of an earlier save.
             check(bridge_current_world_epoch() > epoch);
@@ -95,8 +98,11 @@ int main() {
             E1RetireWorld(&owner);
             draw.Complete();
         }
-        check(bridge_current_world_epoch() == 0 && !bridge_read_world_environment(environment));
+        E1Scene().Retire(&owner, 6);
+        check(bridge_current_world_epoch() > epoch && !bridge_read_world_environment(environment));
         check(!bridge_world_draw_completion_snapshot().valid && bridge_world_draw_completion_counter() == 1);
+        epoch = bridge_current_world_epoch();
+        E1Scene().Begin(&owner, 5);
         {
             E1WorldDraw draw(&owner, 5, input); // Reused source generation cannot reuse the retired epoch.
             check(bridge_current_world_epoch() > epoch);

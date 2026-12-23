@@ -1,4 +1,5 @@
 #pragma once
+#include "../Math/Plot.h"
 #include "../Core/RuntimeFrame.h"
 namespace owned {struct EmbeddedArenaInput;struct EmbeddedGolemInput;struct EmbeddedCurseInput;}
 namespace owned {struct HudPublishedVisual; struct EmbeddedHudVisualInput; struct EmbeddedHudPortraitInput;}

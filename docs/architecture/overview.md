@@ -10,7 +10,7 @@ CRT и MFC. [Directory.Build.targets](../../Directory.Build.targets) задаё�
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Инициализация игры и состояние мира | [GameMain](../../Game/GameMain.cpp), [World](../../Game/World/World.cpp)                                            |
 | Игровая симуляция и клиент          | [WorldServer](../../Game/World/WorldServer.cpp), [WorldClient](../../Game/World/WorldClient.cpp)                          |
-| Юниты и расчёты урона               | [UnitServer](../../Game/Units/UnitServer.cpp), [RPGSystem](../../Game/Rpg/RPGSystem.cpp), SRPGGeneralAttack::CalcDamage |
+| Юниты и расчёты урона               | [UnitServer](refactoring.md#границы-unitservercpp), [RPGSystem](../../Game/Rpg/RPGSystem.cpp), SRPGGeneralAttack::CalcDamage |
 | Заклинания и инвентарь              | [SpellSystem](../../Game/Magic/SpellSystem.cpp), [Inventory](../../Game/Items/Inventory.cpp)                              |
 | AI и навигация                      | [aiUnitLogic](../../Game/AI/aiUnitLogic.cpp), [NavigationWorld](../../Game/AI/NavigationWorld.cpp)                  |
 | Загрузка модов и LuaJIT GC64        | [ModRuntime](../../Game/Modding/ModRuntime.cpp), [ModLuaBridge](../../Game/Modding/ModLuaBridge.cpp)                          |
@@ -138,7 +138,7 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 `theInterface.Draw2D`, затем вызывается `CDX11::EndFrame(present)`.
 
 Клиент хранит сцену, интерфейс выбирает экран, `NGame` управляет разрешением отрисовки и показа.
-[CDX11](../../Game/dx11/RendererDX11.h#L63) держит разделяемую ссылку на фасад рендера.
+[CDX11](../../Game/dx11/RendererDX11.h#L64) держит разделяемую ссылку на фасад рендера.
 В [Game/dx11/RendererDX11.cpp:1026–1054](../../Game/dx11/RendererDX11.cpp#L1026) при ложном
 `present` фасад получает `DiscardFrame`, иначе — `EndFrame`. Успех фиксируется по результату вызова.
 
@@ -170,7 +170,7 @@ embedded `Renderer::present` синхронизирует очередь scene �
    в `unit->navLocation`. [CAIMap::NavRoute](../../Game/AI/aiMap.cpp#L2197) вызывает
    [NavigationWorld::Find](../../Game/AI/NavigationWorld.cpp#L631), который в общей ветви выбирает сетку,
    готовит запрос и вызывает `Navigation::Find` (726). Только `Complete` проходит проверку в `NavRoute`.
-3. Исполнение движения проверять отдельно в [Game/Units/UnitServer.cpp:981–996](../../Game/Units/UnitServer.cpp#L981).
+3. Исполнение движения проверять отдельно в [UnitServerMotion.cpp](../../Game/Units/UnitServerMotion.cpp).
    `CUnitServer::L1ExecMove` передаёт путь и счётчик ожидания в `NavigationWorld::Move`.
 
 **Что измерить.** Сопоставить `world.new_zone`, загрузку Nav64, `NavigationPath` и `MoveCollisions` по зоне,
@@ -231,7 +231,7 @@ ID юнита, кадру и тику. В [Game/World/WorldServer.cpp:986–987]
 
 До переноса нужны воспроизводимая сборка и контрольный запуск по [стратегии тестирования](../testing/strategy.md).
 Зафиксировать воспроизведение одного ролика со звуком до конца, пропуск и возврат в меню. Проверить
-[EI_Rebuild.vcxproj:125–128](../../EI_Rebuild.vcxproj#L125), фильтры, PCH `StdAfx.h`, пути поиска заголовков,
+[EI_Rebuild.vcxproj:128–131](../../EI_Rebuild.vcxproj#L128), фильтры, PCH `StdAfx.h`, пути поиска заголовков,
 особенно [VideoAudio.cpp:24](../../Game/Media/VideoAudio.cpp#L24) с относительным путём к miniaudio,
 генерацию compile_commands.json и сценарии упаковки. После переноса повторить чистую сборку, сверить
 предупреждения, индексацию CLion, состав поставки и те же сценарии с Logs64. Перенос пока не выполнен.

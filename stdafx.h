@@ -47,8 +47,8 @@
 #include <iostream>
 #include <fstream>
 #include <functional>
-
-// #include "json.hpp"
+#include <memory>
+#include <vector>
 
 using std::list;
 using std::ostream;
@@ -64,9 +64,7 @@ using std::unordered_map;
 #include "Game/Core/BasicFactory.h"
 #include "Game/Core/SmartPtr.h"
 #include "Game/Core/Tools.h"
-// #include "Game/World/Object.h"
-#include "Game/Graphics/GeometryInterfaces.h"
-#include "Game/Graphics/AnimationSystem.h"
-#include "Game/Graphics/AnimationSystem2.h"
-#include "Game/Graphics/Figure.h"
 #include "Game/Diagnostics/Notification.h"
+
+// Tools.h must see the compiler's own __cpuid, so this stays after it
+#include <DirectXMath.h>

@@ -1,4 +1,5 @@
 #pragma once
+#include "../Core/SimplyArray.h"
 
 enum class EVertexType
 {

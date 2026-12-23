@@ -1,4 +1,5 @@
 #pragma once
+#include "../Math/Plot.h"
 #include "../../Navigation/Query.h"
 #include "../../Navigation/PathWorkBudget.h"
 #include "../../Navigation/QueryFailure.h"

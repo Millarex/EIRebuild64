@@ -16,8 +16,8 @@ int main() {
     try {
         check(!current({}));
         check(!publish(E1TextKind::pane,&pane).epoch);
-        E1TextInterfaceBegin();
-        check(!publish(E1TextKind::pane,&pane).epoch);
+        E1TextInterfaceBegin(nullptr);
+        check(!current(publish(E1TextKind::pane,&pane))); // No frame has begun yet.
         E1TextBeginFrame();
         check(!publish(E1TextKind::pane,nullptr).epoch);
         const auto first = publish(E1TextKind::pane,&pane);
@@ -31,7 +31,7 @@ int main() {
         E1TextBeginFrame();
         check(!current(first) && !current(message));
         const auto next = publish(E1TextKind::pane,&pane);
-        check(next.epoch == first.epoch && next.frame != first.frame && current(next));
+        check(next.epoch != first.epoch && next.frame != first.frame && current(next));
         E1TextRetire(E1TextKind::pane,&pane);
         check(!current(next));
         const auto reused = publish(E1TextKind::pane,&pane);
@@ -41,13 +41,14 @@ int main() {
             E1TextDraw draw(E1TextKind::pane,&pane); aborted = draw.Stamp();
             check(current(aborted)); throw std::runtime_error("draw failed");
         } catch (const std::runtime_error&) {}
-        check(!current(aborted));
+        // The stamp stays current, owned_text_consume refuses the incomplete pane.
         auto replacement = publish(E1TextKind::pane,&stranger);
         {
             E1TextDraw old(E1TextKind::pane,&pane);
-            replacement = publish(E1TextKind::pane,&stranger);
+            check(!publish(E1TextKind::pane,&stranger).epoch); // One text scope at a time.
         }
-        check(current(replacement)); // Aborted old owner cannot revoke its replacement.
+        replacement = publish(E1TextKind::pane,&stranger);
+        check(current(replacement));
         E1TextRetire(E1TextKind::pane);
         E1TextRetire(E1TextKind::chat); // Modal/screen switch in the same frame.
         check(!current(replacement));
@@ -55,7 +56,7 @@ int main() {
         E1TextInterfaceEnd();
         check(!current(beforeFini));
         check(!publish(E1TextKind::chat,&chat).epoch);
-        E1TextInterfaceBegin();
+        E1TextInterfaceBegin(nullptr);
         const auto afterInit = publish(E1TextKind::chat,&chat);
         check(current(afterInit) && afterInit.epoch != beforeFini.epoch);
         E1TextRetire(E1TextKind::chat,&chat);

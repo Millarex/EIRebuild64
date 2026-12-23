@@ -291,6 +291,27 @@
     <ClCompile Include="Game\Units\UnitServer.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerAnimation.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerAttack.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerCommands.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerDamage.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerMotion.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerSpells.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Units\UnitServerStats.cpp">
+      <Filter>Game\Units</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Units\UnitStatisticsDriver.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>

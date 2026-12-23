@@ -31,8 +31,11 @@ $env:LIB="$vc/lib/x64;$vc/atlmfc/lib/x64;$sdk/Lib/$sv/ucrt/x64;$sdk/Lib/$sv/um/x
 $env:PATH="$vc/bin/Hostx64/x64;$sdk/bin/$sv/x64;$env:PATH"
 & "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /source-charset:utf-8 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/check-owner-membership.obj" "$repo/tests/engine/check-owner-membership.cpp" *> "$out/compile.txt"
 if($LASTEXITCODE -ne 0){Get-Content "$out/compile.txt" -Tail 20;throw 'compile failed'}
-$lines=Get-Content "$cache/out/obj/x64/Release/EI_Rebuild/EI_Rebuild.tlog/link.command.1.tlog"
-$argsText=($lines | Select-Object -Skip 1) -join "`r`n"
+$commands=Get-Content "$cache/out/obj/x64/Release/EI_Rebuild/EI_Rebuild.tlog/link.command.1.tlog" -Raw
+$argsText=($commands -split '(?m)^\^[^\r\n]*\r?\n' |
+    Where-Object { $_ -match '/OUT:"[^"]*[\\/]EIRebuild64\.exe"' } |
+    Select-Object -Last 1)
+if (!$argsText) { throw 'Game link command not found in the prepared build' }
 $argsText=[regex]::Replace($argsText,'/OUT:"[^"]+"',('/OUT:"'+$out+'/check-owner-membership.exe"'))
 $argsText=[regex]::Replace($argsText,'/PDB:"[^"]+"',('/PDB:"'+$out+'/check-owner-membership.pdb"'))
 $argsText=[regex]::Replace($argsText,'/IMPLIB:"[^"]+"',('/IMPLIB:"'+$out+'/check-owner-membership.lib"'))
@@ -41,7 +44,8 @@ $argsText=$argsText.Replace('/LTCG:incremental','/LTCG').Replace('/SUBSYSTEM:WIN
 $argsText+=' "'+$out+'/check-owner-membership.obj"'
     & "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /source-charset:utf-8 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/BaseManager.obj" "$repo/Game/Core/BaseManager.cpp" *> "$out/base-compile.txt"
     if($LASTEXITCODE -ne 0){Get-Content "$out/base-compile.txt" -Tail 12;throw 'BaseManager compile failed'}
-    $argsText=$argsText.Replace(($cache+'/out/obj/x64/Release/EI_Rebuild/BaseManager.obj').Replace('/','\').ToUpperInvariant(),('"'+$out+'/BaseManager.obj"'))
+    $baseObject=[regex]::Escape(($cache+'/out/obj/x64/Release/EI_Rebuild/BaseManager.obj').Replace('/','\'))
+    $argsText=[regex]::Replace($argsText, '(?i)"?'+$baseObject+'"?', ('"'+$out+'/BaseManager.obj"'))
 [IO.File]::WriteAllText("$out/link.rsp",$argsText)
 Push-Location $cache
 try { & "$vc/bin/Hostx64/x64/link.exe" "@$out/link.rsp" *> "$out/link.txt" } finally { Pop-Location }

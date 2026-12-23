@@ -68,7 +68,7 @@ int main(){
     camp_inventory_popup_published(false);
     camp_inventory_set_wide(false);BeginDraw(0);require(!Active(),"existing wide setting applies at draw");
     camp_inventory_set_wide(true);BeginDraw(0);require(Active(),"wide layout restored");
-    camp_inventory_output(1280,800);require(!Active(),"live resize invalidates camp");
+    camp_inventory_output(1280,800);require(Active()&&Layout().compact,"live resize rebuilds the layout");
     Deactivate(&fixture);Activate(host());BeginDraw(0);require(Active()&&Layout().compact,"reopen uses compact 16:10 layout");
     Deactivate(&fixture);require(!Active()&&!camp_inventory_notice(),"deactivate retires borrowed owner");
     require(fixture.retired>=2,"resources retired on lifecycle boundaries");

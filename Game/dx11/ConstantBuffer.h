@@ -1,4 +1,5 @@
 #pragma once
+#include "../Math/Plot.h"
 #include <d3d11.h>
 
 template <class T>

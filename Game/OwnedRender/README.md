@@ -15,8 +15,7 @@ rejects tracked modifications, as before.
 Run the isolated console contract check using:
 
 ```powershell
-MSBuild tests/render-adapter/HostPathsCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
-out/Win32/Release/OwnedRenderer/HostPathsCheck.exe C:/absolute/new-empty-fixture-directory
+tests/render-adapter/run-host-check.ps1 HostPathsCheck C:/absolute/new-empty-fixture-directory
 ```
 
 The caller creates the empty directory first. The test creates only its two
@@ -47,10 +46,9 @@ reviewed stage. No fake bridge implementations are supplied here.
 Additional console checks (neither launches the game nor creates a GPU/window):
 
 ```powershell
-MSBuild tests/render-adapter/ResourceMappingCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
-out/Win32/Release/OwnedRenderer/ResourceMappingCheck.exe C:/absolute/new-fixture-file.bin
-MSBuild tests/render-adapter/NeighbourTerrainCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
-out/Win32/Release/OwnedRenderer/NeighbourTerrainCheck.exe C:/absolute/map.mpr C:/absolute/first-textures.res C:/absolute/fallback-textures.res
+MSBuild tests/render-adapter/ResourceMappingCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=x64
+out/x64/Release/OwnedRenderer/ResourceMappingCheck.exe C:/absolute/new-fixture-file.bin
+tests/render-adapter/run-host-check.ps1 NeighbourTerrainCheck C:/absolute/map.mpr C:/absolute/first-textures.res C:/absolute/fallback-textures.res
 ```
 
 The terrain check reads explicit files, validates and decodes actual geometry,

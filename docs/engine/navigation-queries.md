@@ -47,4 +47,4 @@
 причина смещения или задержки старта. В одном историческом запуске отчёт зафиксировал успешный
 `air_query` для юнита 37 и принятый шаг. Для локализации в новой игре сопоставить ID и координаты
 создания, активацию, тик допуска скрипта, цель приказа, `air_query` и первый `air_step accepted=1`.
-[NavigationWorld.cpp](../../Game/AI/NavigationWorld.cpp) · [UnitServer.cpp](../../Game/Units/UnitServer.cpp)
+[NavigationWorld.cpp](../../Game/AI/NavigationWorld.cpp) · [UnitServerMotion.cpp](../../Game/Units/UnitServerMotion.cpp)

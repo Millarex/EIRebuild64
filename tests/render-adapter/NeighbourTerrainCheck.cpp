@@ -5,6 +5,12 @@
 #include <filesystem>
 #include <stdexcept>
 
+namespace owned {
+// Defined in embedded_neighbour_terrain.cpp, the renderer has no header for it.
+bool bridge_upload_neighbour_terrain(const NeighbourMapUpload&, const std::weak_ptr<const void>&,
+    const std::array<float, 16>&, NativeGeometrySubmitFn, void*, std::uint32_t&, const char*&);
+}
+
 static void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
