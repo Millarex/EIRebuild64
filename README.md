@@ -9,7 +9,7 @@
 
 ## Быстрый старт
 
-Из корня клона с [подготовленными зависимостями](docs/build/dependencies.md) в терминале CLion или PowerShell
+На новом компьютере сначала пройди [подготовку](BUILD.md#новый-компьютер). Затем из корня клона в терминале CLion или PowerShell
 
 ```powershell
 .\tools\build-local.cmd -Check

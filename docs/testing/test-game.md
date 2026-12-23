@@ -7,7 +7,7 @@
 .\tools\test-game.cmd
 ```
 
-Для сборки нужны те же [зависимости](../build/dependencies.md), что и для `build-local.cmd`.
+Для сборки нужны те же [зависимости](../../BUILD.md#новый-компьютер), что и для `build-local.cmd`.
 
 ## Первый запуск
 
