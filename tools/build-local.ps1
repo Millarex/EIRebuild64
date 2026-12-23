@@ -1,5 +1,7 @@
 ﻿# Локальная сборка Release x64. Описание: BUILD.md. Файл хранится в UTF-8 с BOM, иначе Windows PowerShell 5.1 испортит русские сообщения.
+# CmdletBinding нужен, чтобы неизвестный ключ был ошибкой, а не пропускался молча. Ключи проверяются только здесь, не в build-local.cmd.
 # Selected ставит сам сценарий, когда уже перезапустил себя в выбранном PowerShell.
+[CmdletBinding()]
 param([switch]$Check,[switch]$Tracy,[switch]$NavBake,[switch]$Selected)
 $ErrorActionPreference='Stop'
 function Get-PowerShellVersion([string]$path) {
