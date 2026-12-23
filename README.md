@@ -5,7 +5,7 @@
 
 ## Совместная работа
 
-[Правила для агентов](AGENTS.md) · [Дорожная карта](specs/roadmap.md) · [Задачи и проверка изменений](specs/README.md) · [Исследования](research/README.md)
+[Правила для агентов](AGENTS.md) · [Дорожная карта](docs/specs/roadmap.md) · [Задачи и проверка изменений](docs/specs/README.md) · [Исследования](docs/research/README.md)
 
 ## Быстрый старт
 
