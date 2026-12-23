@@ -4344,7 +4344,7 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
             float fMax = Min(fAttackerZ + fAttackerHeight, fVictimZ + fVictimHeight);
             float fMin = Max(fAttackerZ, fVictimZ);
             float fValue = fMin;
-            float fMin2, fMax2;
+            float fMin2 = fMin, fMax2 = fMax;
             switch (hl)
             {
             case RPGHL_LLEG:

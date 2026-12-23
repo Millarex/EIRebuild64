@@ -86,7 +86,8 @@ bool SRayPicker::CheckBV(const CPlot3D &pos, const SBoundingVolume &bv)
             return true;
         }
     }
-};
+    return false;
+}
 
 /////////////////////////////////////////////////////////////////////////////////////
 CRenderer *GetRenderer()
