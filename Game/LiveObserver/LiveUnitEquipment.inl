@@ -144,7 +144,7 @@ bool EquipUnit(Job& job,Clock::time_point deadline) {
         slot=value.get<int>();
     }
     if(kind==ITID_ITEM_WEAPON) {
-        count=pers->weapons.GetSize();maximum=QI_MAX_WEAPONS;
+        count=static_cast<int>(pers->weapons.GetSize());maximum=QI_MAX_WEAPONS;
         if(static_cast<CItemWeapon*>(found)->GetWeaponType()==RPGWST_HANDS1)
             for(int i=0;i<count;++i)if(pers->weapons[i]->GetWeaponType()==RPGWST_HANDS1) {
                 if(slot>=0&&slot!=i)throw std::runtime_error("shield_must_replace_existing_shield_slot");slot=i;
@@ -153,7 +153,7 @@ bool EquipUnit(Job& job,Clock::time_point deadline) {
         count=maximum=RPG_NUM_ARMOR_TYPES;const int armorSlot=static_cast<CItemArmor*>(found)->GetSlotIndex();
         if(slot>=0&&slot!=armorSlot)throw std::runtime_error("armor_slot_does_not_match_item");slot=armorSlot;
     } else if(kind==ITID_ITEM_QUICK) {
-        count=pers->items.GetSize();maximum=QI_MAX_ITEMS;
+        count=static_cast<int>(pers->items.GetSize());maximum=QI_MAX_ITEMS;
         auto* mod=ModRuntime::Current();const std::string code=found->GetShapeEntry()->GetCode();
         // Reuse the camp's limits, with the pending replacement excluded.
         std::vector<int> replaced;
@@ -164,7 +164,7 @@ bool EquipUnit(Job& job,Clock::time_point deadline) {
         for(int index:replaced) {
             if(slot>=0&&slot!=index)throw std::runtime_error("amulet_must_replace_existing_amulet_slot");slot=index;
         }
-    } else {count=pers->spells.GetSize();maximum=int(unit->GetSpellSlotCount());}
+    } else {count=static_cast<int>(pers->spells.GetSize());maximum=int(unit->GetSpellSlotCount());}
     if(slot<0)slot=count;
     if(slot>=maximum||slot>count)throw std::runtime_error("equipment_slot_full_or_not_contiguous");
     if(kind!=ITID_ITEM_ARMOR)for(int i=0;i<count;++i)

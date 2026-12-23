@@ -282,9 +282,9 @@ public:
     void AddFirePrints(float fX, float fY, float fSizeX, float fSizeY, float fRotate, float fPower);
     void VisualizePrints(const CPlot3D &ptCenter, float fVision);
     // for debug data access
-    int GetNumBloodPrints() const { return bloodprints.size(); }
-    int GetNumFootPrints() const { return footprints.size(); }
-    int GetNumFirePrints() const { return fireprints.size(); }
+    int GetNumBloodPrints() const { return static_cast<int>(bloodprints.size()); }
+    int GetNumFootPrints() const { return static_cast<int>(footprints.size()); }
+    int GetNumFirePrints() const { return static_cast<int>(fireprints.size()); }
 
     //
     CTexture *CreateTexture(int nTypeID);
@@ -315,7 +315,7 @@ public:
     BOOL IsExitPoint(const CPlot3D &ptCheck, int *nExitPoint = NULL);
     BOOL ArePersonagesAtExit(CPersonages &people, int nExitPoint, CPersonages &exitingPeople);
     LPCTSTR GetExitZoneName(int nExitPoint) const { return exits[nExitPoint].szZone; }
-    int GetNumExits() { return exits.GetSize(); }
+    int GetNumExits() { return static_cast<int>(exits.GetSize()); }
     CPlot2D GetExitCenter(int nExit);
     bool IsCaveZone() const { return eZoneSky == GMS_CAVE; }
     EWorldDangerState GetDangerState() const { return dangerState; }

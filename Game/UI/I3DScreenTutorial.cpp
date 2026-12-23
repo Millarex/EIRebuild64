@@ -68,7 +68,7 @@ void CI3DScreenTutorial::OnActivate()
     if (mnCurrentPage < 0)
         mnCurrentPage = 0;
     if (mnCurrentPage >= mszPages.GetSize())
-        mnCurrentPage = mszPages.GetSize() - 1;
+        mnCurrentPage = static_cast<int>(mszPages.GetSize() - 1);
 
     fTime = 0;
     pI3D->GetRenderer()->SetRenderState(D3DRENDERSTATE_ALPHAREF, 1);

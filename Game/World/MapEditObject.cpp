@@ -164,9 +164,9 @@ void SObjectProTemplate::operator=(const SObjectProTemplate &protempl)
     complection = protempl.complection;
     nMaxHP = protempl.nMaxHP;
 
-    int nPT = protempl.szPrimTextures.GetSize();
-    int nST = protempl.szSecTextures.GetSize();
-    int nAS = protempl.szAnimationSet.GetSize();
+    int nPT = static_cast<int>(protempl.szPrimTextures.GetSize());
+    int nST = static_cast<int>(protempl.szSecTextures.GetSize());
+    int nAS = static_cast<int>(protempl.szAnimationSet.GetSize());
     szPrimTextures.SetSize(nPT);
     szSecTextures.SetSize(nST);
     szAnimationSet.SetSize(nST);
@@ -178,7 +178,7 @@ void SObjectProTemplate::operator=(const SObjectProTemplate &protempl)
     for (int j = 0; j < nAS; j++)
         szAnimationSet[j] = protempl.szAnimationSet[j];
 
-    int nBP = protempl.szBodyParts.GetSize();
+    int nBP = static_cast<int>(protempl.szBodyParts.GetSize());
     for (int k = 0; k < nBP; k++)
         szBodyParts[k] = protempl.szBodyParts[k];
 }
@@ -225,7 +225,7 @@ void SObjectTemplate::operator=(const SObjectTemplate &fakeobj)
     if (fakeobj.szSecTexture.CompareNoCase("none"))
         szSecTexture = fakeobj.szSecTexture;
 
-    int nBP = fakeobj.szBodyParts.GetSize();
+    int nBP = static_cast<int>(fakeobj.szBodyParts.GetSize());
     szBodyParts.SetSize(nBP);
 
     for (int k = 0; k < nBP; k++)

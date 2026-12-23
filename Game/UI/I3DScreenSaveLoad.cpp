@@ -576,7 +576,7 @@ void CI3DScreenSaveLoad::MoveScrollToSelection()
     if (nCurrentSlot < 0)
         nCurrentSlot = 0;
     if (nCurrentSlot >= slots.size())
-        nCurrentSlot = slots.size() - 1;
+        nCurrentSlot = static_cast<int>(slots.size() - 1);
     if (nPos + SAVELOAD_NUM_SLOTS_VISIBLE <= nCurrentSlot)
         nPos = nCurrentSlot - SAVELOAD_NUM_SLOTS_VISIBLE + 1;
     if (nPos > nCurrentSlot)
@@ -635,7 +635,7 @@ void CI3DScreenSaveLoad::Delete()
     BOOL bRet = RemoveDirectory(szDelPath);
     FormSlotsList();
     if (nCurrentSlot >= slots.size())
-        nCurrentSlot = slots.size() - 1;
+        nCurrentSlot = static_cast<int>(slots.size() - 1);
     ResetEdit();
     RedrawSlots();
     ReloadPicture();
@@ -722,7 +722,7 @@ void CI3DScreenSaveLoad::FormSlotsList()
         {
             pCurrentShot = AddTexture(256, 256, TFTID_565);
             pCurrentShot->AddRef();
-            RemoveTexture(textures.GetSize() - 1);
+            RemoveTexture(static_cast<int>(textures.GetSize() - 1));
 
             CDXGISurface *pSurfFrom = pI3D->GetSmallPicture();
             CDXGISurface *pSurfTo = pCurrentShot->GetSurface();
@@ -734,7 +734,7 @@ void CI3DScreenSaveLoad::FormSlotsList()
     {
         int n;
         pScroll->GetPos(n);
-        pScroll->SetRange(slots.size() - SAVELOAD_NUM_SLOTS_VISIBLE);
+        pScroll->SetRange(static_cast<int>(slots.size() - SAVELOAD_NUM_SLOTS_VISIBLE));
         pScroll->SetPos(n);
     }
     else

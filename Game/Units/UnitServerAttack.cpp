@@ -1801,7 +1801,7 @@ void CUnitServer::UseArmorSpells(bool bBeforeAttack)
         const int spellID = spell->GetSubtypeID() >> 16;
         const int filterID = shield ? spellID : BYTE(spellID);
         const bool suppressed = ModItemSpells::Suppressed(filterID, spell->GetPower(), shield,
-            lpUnit->spellEffects.GetSize(), [&](int i)->const CSpellEffect& { return lpUnit->spellEffects[i]; });
+            static_cast<int>(lpUnit->spellEffects.GetSize()), [&](int i)->const CSpellEffect& { return lpUnit->spellEffects[i]; });
         static unsigned suppressedNotes=0;
         if(suppressed&&suppressedNotes++<16)EngineDiagnostics::Event("P01 existing effect skips item=%d spell=%d shield=%d power=%g",item->GetID(),filterID,shield?1:0,spell->GetPower());
         if (!ModItemSpells::CanTrigger(true, item->GetMP(), spell->GetManaCost(), suppressed)) return;

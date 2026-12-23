@@ -154,7 +154,7 @@ LPCTSTR CTextManager::LoadText(LPCTSTR pszFileName)
     unicode[lengthu >> 1] = 0;
 
     mbcs = (LPTSTR)malloc(lengthu);
-    lengthm = wcstombs(mbcs, unicode + 1, lengthu - 2);
+    lengthm = static_cast<DWORD>(wcstombs(mbcs, unicode + 1, lengthu - 2));
 
     if (lengthm == -1)
     {

@@ -88,7 +88,7 @@ struct E3HudAccess {
         const bool extra=minute>=0;
         char time[96]{};
         int width=(std::max)(int(tip->m_sizeTip.cx),tip->nFirstLineWidth),height=tip->m_sizeTip.cy;
-        const auto textLayout=owned::widescreen::clock_text_layout(height,tip->szStrings.GetSize(),tip->nStringHeight);
+        const auto textLayout=owned::widescreen::clock_text_layout(height,static_cast<int>(tip->szStrings.GetSize()),tip->nStringHeight);
         const int top=textLayout.top;
         if(extra) {
             owned::widescreen::format_clock_time(time,sizeof(time),minute);
@@ -364,7 +364,7 @@ struct E3HudAccess {
         std::vector<owned::CombatPortraitAnchor> anchors;
         if(mission && mission->pFaces && mission->pFaces->bVisible) {
             const auto* faces=mission->pFaces;
-            const int count=(std::min)(mission->pUnits.GetSize(),faces->areas.GetSize());
+            const int count=static_cast<int>((std::min)(mission->pUnits.GetSize(),faces->areas.GetSize()));
             anchors.reserve(count);
             for(int i=0;i<count;++i) {
                 auto* unit=mission->pUnits[i];const auto* area=faces->areas[i];
@@ -399,7 +399,7 @@ struct E3HudAccess {
             Slots(p[0],mission->pSpells->nSpells);Slots(p[1],mission->pSkills->nSkills);
             for(unsigned i=0;i<p[1].native_count && i<p[1].slots.size() && i<unsigned(mission->pSkills->nTypes.GetSize());++i)
                 p[1].slots[i].semantic_type=mission->pSkills->nTypes[i];
-            PortraitFrames(p[4],mission->pFaces);Slots(p[5],mission->pWeapons->figures.GetSize());
+            PortraitFrames(p[4],mission->pFaces);Slots(p[5],static_cast<int>(mission->pWeapons->figures.GetSize()));
             for(unsigned i=0;i<(std::min)(unsigned(mission->pUnits.GetSize()),p[4].native_count);++i)
                 if(mission->pUnits[i] && mission->pUnits[i]->GetID()==theCamera.GetCarrierID()){cameraSlot=int(i);break;}
             for(unsigned i=0;i<(std::min)(unsigned(p[6].slots.size()),8u);++i) {

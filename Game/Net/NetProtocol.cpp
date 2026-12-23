@@ -104,7 +104,7 @@ void SelectIDs(CGameBasePtrArray &previousIDs, CGameBasePtrArray &newIDs, CGameB
     LPGAMEBASE *pPrev = previousIDs.GetData();
     LPGAMEBASE *pNew = newIDs.GetData();
 
-    int nPrevLeft = previousIDs.GetSize(), nNewLeft = newIDs.GetSize();
+    int nPrevLeft = static_cast<int>(previousIDs.GetSize()), nNewLeft = static_cast<int>(newIDs.GetSize());
     BOOL bAddOrRem = FALSE;
 
     for (int i = 0; nPrevLeft && nNewLeft; i++)

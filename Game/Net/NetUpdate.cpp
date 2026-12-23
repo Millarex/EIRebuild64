@@ -271,8 +271,8 @@ BOOL CUpdateHistory::ReadDirect(CMemorySave &packet)
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CUpdateHistory::WriteString(const char *pString)
 {
-    startPkt.Write(pString, strlen(pString) + 1);
-    framePkt.Write(pString, strlen(pString) + 1);
+    startPkt.Write(pString, static_cast<UINT>(strlen(pString) + 1));
+    framePkt.Write(pString, static_cast<UINT>(strlen(pString) + 1));
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 CString CUpdateHistory::ReadString()

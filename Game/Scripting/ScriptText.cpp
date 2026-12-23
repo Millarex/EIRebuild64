@@ -47,7 +47,7 @@ const char *CScript::ReadNumber(const char *pszName, int &nNumber)
         {
             if (pszNumber[0] == '!')
             {
-                str.SetAt(pszNumber - str, 0);
+                str.SetAt(static_cast<int>(pszNumber - str), 0);
                 nNumber = atoi(str);
                 return pszName + 1;
             }

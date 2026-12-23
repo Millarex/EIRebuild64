@@ -14,7 +14,7 @@ inline bool Voice(SSCCmd& cmd,int* state,BOOL* next) {
   EngineDiagnostics::Event("CreateVoiceFX request command=%d",cmd.command);
   auto* unit=UnitArg(cmd);auto* server=ServerArg(cmd);
   if(!server || !unit || unit->IsDead()){error("Speaker is absent or dead");return 0;}
-  const char* name=cmd.szParams[0];float volume=cmd.params[0];int count=cmd.params.GetSize();
+  const char* name=cmd.szParams[0];float volume=cmd.params[0];int count=static_cast<int>(cmd.params.GetSize());
   if(!name || !*name || !std::isfinite(volume) || volume<0 || volume>100 || (count!=1 && count!=3)){error("Invalid name, volume or paired radii");return 0;}
   MiniaudioOneShotSfx::PartyVoiceBinding party={uint32_t(unit->GetID()),0,0};
   if(count==3){party.nearDistance=cmd.params[1];party.farDistance=cmd.params[2];if(!std::isfinite(party.nearDistance)||!std::isfinite(party.farDistance)||party.nearDistance<0||party.farDistance<=party.nearDistance){error("Expected finite 0 <= near < far");return 0;}}

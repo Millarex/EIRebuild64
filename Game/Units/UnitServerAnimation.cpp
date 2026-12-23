@@ -50,7 +50,7 @@ void SL0AnimationSeq::EnsureIds()
 {
     while (startIds.GetSize() < animations.GetSize())
     {
-        const int index = startIds.GetSize();
+        const int index = static_cast<int>(startIds.GetSize());
         startIds.Add(animations[index].bStart == 0xff ? 0xffffffffu : animations[index].bStart);
         cycleIds.Add(animations[index].bCyclic == 0xff ? 0xffffffffu : animations[index].bCyclic);
     }
@@ -89,16 +89,16 @@ void SL0AnimationSeq::AddSimple(DWORD bStart, int nLength)
     SL0Animation animation;
     animation.nLength = nLength;
     Append(animation, bStart, 0xffffffffu);
-    SetStartId(animations.GetSize() - 1, bStart);
+    SetStartId(static_cast<int>(animations.GetSize() - 1), bStart);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SL0AnimationSeq::AddCycle(DWORD bCycle)
 {
     if (animations.GetSize() == 0 ||
-        GetCycleId(animations.GetSize() - 1) != 0xffffffffu)
+        GetCycleId(static_cast<int>(animations.GetSize() - 1)) != 0xffffffffu)
         Append(SL0Animation(), 0xffffffffu, 0xffffffffu);
     SL0Animation &a = animations[animations.GetSize() - 1];
-    SetCycleId(animations.GetSize() - 1, bCycle);
+    SetCycleId(static_cast<int>(animations.GetSize() - 1), bCycle);
     a.nLength = -1;
 }
 /////////////////////////////////////////////////////////////////////////////////////

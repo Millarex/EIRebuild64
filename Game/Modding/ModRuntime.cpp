@@ -708,7 +708,7 @@ nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const s
                 {
                     CSpell spell;SSDBSpellPrototype spellPrototype={};spellPrototype.fpMana=20;spell.Setup(&spellPrototype);spell.AddRef();armorPieces[0].AddFreeSpell(&spell);
                     struct DetachSpell{CItem&item;CSpell&spell;~DetachSpell(){item.AddFreeSpell(nullptr);spell.DecRefCount();}} detachSpell{armorPieces[0],spell};
-                    lua_getglobal(lua,"PerkType");lua_getfield(lua,-1,"MagicBlood");int perk=lua_tointeger(lua,-1);lua_pop(lua,2);require(perk>=0&&perk<RPG_NUM_PERKS,"Invalid MagicBlood perk");
+                    lua_getglobal(lua,"PerkType");lua_getfield(lua,-1,"MagicBlood");int perk=static_cast<int>(lua_tointeger(lua,-1));lua_pop(lua,2);require(perk>=0&&perk<RPG_NUM_PERKS,"Invalid MagicBlood perk");
                     live=savedStats;live.cPerks[perk]=1;result=savedCommon;result.ssHP.fpCurrent=result.ssHP.fpMax;result.ssMP.fpCurrent=12;result.ssMP.fpRegenerate=0;result.nRegenerateCounter=14;float oldMana=armorPieces[0].GetMP();armorPieces[0].SetMP(0);
                     result.Regenerate(live,&actor,false);require(fabs(armorPieces[0].GetMP()-12)<.0001&&result.ssMP.fpCurrent==0,"Installed item spell charge transfer mismatch");armorPieces[0].SetMP(oldMana);
                 }

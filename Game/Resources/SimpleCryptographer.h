@@ -25,7 +25,7 @@ public:
         memmove(&m_aCodedData[0], pData, nSize);
     }
 
-    int GetCodetSize() { return m_aCodedData.size(); }
+    int GetCodetSize() { return static_cast<int>(m_aCodedData.size()); }
     void *GetCodetData() { return &m_aCodedData[0]; }
 
     void SetString(CString &szText);

@@ -133,7 +133,7 @@ int CTerrainPrints::Draw()
     for (int i = 0; i < maps.GetSize(); ++i) uv[i] = {maps[i].x, maps[i].y};
     input.groups = groups.data(); input.group_count = static_cast<std::uint32_t>(groups.size());
     input.maps = uv.data(); input.map_count = static_cast<std::uint32_t>(uv.size());
-    input.indices = indices.GetData(); input.index_count = indices.GetSize(); input.color = dwColor;
+    input.indices = indices.GetData(); input.index_count = static_cast<std::uint32_t>(indices.GetSize()); input.color = dwColor;
     const auto& projection = theRenderer.GetGPU()->GetMatrix(MAT_STACK_PROJSPACE);
     std::memcpy(input.projection.object_to_clip.data(), &projection, sizeof(input.projection.object_to_clip));
     const RECT& clip = theRenderer.GetWindowRect();

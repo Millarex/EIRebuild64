@@ -4517,7 +4517,7 @@ void CI3DObjectMap::ModifyMapFigure()
 
     pFig = figures[1];
     // fill temporary edges info due to original figure
-    num = orig_edges.GetSize();
+    num = static_cast<int>(orig_edges.GetSize());
     map_edges.SetSize(num);
     for (i = 0; i < num; i++)
         map_edges[i] = FromFigureToTerrain(orig_edges[i], TRUE);
@@ -4706,7 +4706,7 @@ void CI3DObjectMap::PlaceUnits()
     // alive units
     CPlayerClient *pPl = theWorld.GetPlayer();
     if (pPl)
-        num = pPl->visibleUnitIDs.GetSize();
+        num = static_cast<int>(pPl->visibleUnitIDs.GetSize());
 
     // quest markers
     CLightManager *pLightManager = static_cast<CLightManager *>(theWorld.GetLightManager());
@@ -5519,7 +5519,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             }
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_51")),hearing*100);draw(value);
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_53")),sight*100);draw(value);
-            int count=0;if(auto*player=theWorldServer.GetPlayer(0))count=player->party.allWagonItems.GetSize()+player->items.GetCount();
+            int count=0;if(auto*player=theWorldServer.GetPlayer(0))count=static_cast<int>(player->party.allWagonItems.GetSize()+player->items.GetCount());
             value.Format("%s: %d",static_cast<LPCSTR>(raw("camphelp 22")),count);draw(value);
             float block=0,parry=0;mod->PanelDefense(data,weight,capacity,block,parry);
             if(block>0){value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_45")),block);draw(value);}

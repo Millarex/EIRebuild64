@@ -69,7 +69,7 @@ public:
     virtual bool CanSend() { return pPeer->IsValid(); }
     virtual bool CanRecv() { return !nextPacket.empty() || pPeer->IsValid(); }
     virtual bool HasPacket() { return !nextPacket.empty(); }
-    virtual int GetInputPacketsNum() { return nextPacket.size(); }
+    virtual int GetInputPacketsNum() { return static_cast<int>(nextPacket.size()); }
     virtual bool Send(CPacket &packet);
     virtual bool Recv(CPacket &packet);
     virtual void Disconnect();

@@ -133,7 +133,7 @@ inline bool String(SSCCmd&cmd,CString&result){
  if(!ModRuntime::Current())return false;auto*e=Find(cmd.command);if(!e)return false;
  if(!e->ready||e->format[0]!='S')throw std::runtime_error(std::string("Unported MOB string command: ")+e->name);Validate(*e,cmd);
  if(cmd.command==303){auto*o=ObjectArg(cmd);if(o)result=std::to_string(o->GetID()).c_str();return true;}
- if(cmd.command==333){result=cmd.szParams[random.Get(cmd.szParams.GetSize()-1)];return true;}
+ if(cmd.command==333){result=cmd.szParams[random.Get(static_cast<unsigned int>(cmd.szParams.GetSize()-1))];return true;}
  if(cmd.command==374){auto*m=theWorld.GetMusicSystem();if(m)result=m->GetScriptMusic();return true;}
  if(cmd.command==377||cmd.command==378)result="";
  if(!strcmp(e->name,"StrCat")){std::string value;for(int i=0;i<cmd.szParams.GetSize();i++)value.append((LPCSTR)cmd.szParams[i],cmd.szParams[i].GetLength());result=value.c_str();}

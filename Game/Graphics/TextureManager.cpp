@@ -1162,7 +1162,7 @@ BOOL CTextureManager::ComposeTexture(CString &szResultName, const STextureSetDes
     hdr.dwMipMapLevel = dwNumMipLevels;
     hdr.dwDimentionX = set.dwTextureDimention;
     hdr.dwDimentionY = set.dwTextureDimention;
-    hdr.dwUserDataShift = set.data.GetSize();
+    hdr.dwUserDataShift = static_cast<DWORD>(set.data.GetSize());
     //
     ETextureFormats texFormat = ETextureFormats(-1);
     switch (dwResultFormat)
@@ -1299,7 +1299,7 @@ BOOL CTextureManager::ComposeLayer(const STextureSetDescription &set, const CStr
     // write result layer
     if (file.Open(szResultFileName, CFile::modeCreate | CFile::modeWrite) != FALSE)
     {
-        hdr.dwUserDataShift = set.data.GetSize();
+        hdr.dwUserDataShift = static_cast<DWORD>(set.data.GetSize());
         file.Write(&hdr, sizeof(hdr));
         file.Write(set.data.GetData(), hdr.dwUserDataShift);
         file.Write(pResultLayer, set.dwTextureDimention * set.dwTextureDimention * sizeof(DWORD));

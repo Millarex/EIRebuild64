@@ -59,7 +59,7 @@ void CGSVariableSet::DelVar(const char *pszName)
 /////////////////////////////////////////////////////////////////////////////////////
 void CGSVariableSet::GetVars(const char *pszName, CGSVariableSet &resVars)
 {
-    int nLeng = strlen(pszName);
+    int nLeng = static_cast<int>(strlen(pszName));
     resVars.clear();
     for (auto it = begin(); it != end(); ++it)
     {

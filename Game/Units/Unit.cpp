@@ -1788,7 +1788,7 @@ CItem *CUnit::RemoveRandomItem()
     //
     if (items.GetSize() == 0)
         return NULL;
-    nIdx = items[random.Get(0, items.GetSize() - 1)];
+    nIdx = items[random.Get(0, static_cast<unsigned int>(items.GetSize() - 1))];
     CItemQuick *pRes = lpQItems[nIdx];
     lpQItems[nIdx] = NULL;
     SetUpdateMask(CMapObject::VLD_MASK_INVENTORY);

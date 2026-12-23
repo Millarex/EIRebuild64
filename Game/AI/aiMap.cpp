@@ -93,7 +93,7 @@ void SAIPath::CreateStand(CUnit *pUnit)
 /////////////////////////////////////////////////////////////////////////////////////
 int SAIPath::GetSegmentLength()
 {
-    return toGo.route.GetCount() + curSegment.route.route.GetCount() - 2;
+    return static_cast<int>(toGo.route.GetCount() + curSegment.route.route.GetCount() - 2);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIPath::GetWholeRoute(CAIFullRoute &res)
@@ -211,7 +211,7 @@ void SAIObjectPlacement::AddMaxTile(int nX, int nY, int nH, int nPassability, in
     }
     tiles.Add(SAIOneTile(nX, nY, 0x7fffffff, nH, nPassability, nVisibility));
     tiles[tiles.GetSize() - 1].nNext = nHash[(nX + nY) & 15];
-    nHash[(nX + nY) & 15] = tiles.GetSize() - 1;
+    nHash[(nX + nY) & 15] = static_cast<int>(tiles.GetSize() - 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIObjectPlacement::AddMinTile(int nX, int nY, int nH, int nPassability, int nVisibility)
@@ -229,7 +229,7 @@ void SAIObjectPlacement::AddMinTile(int nX, int nY, int nH, int nPassability, in
     }
     tiles.Add(SAIOneTile(nX, nY, nH, 0, nPassability, nVisibility));
     tiles[tiles.GetSize() - 1].nNext = nHash[(nX + nY) & 15];
-    nHash[(nX + nY) & 15] = tiles.GetSize() - 1;
+    nHash[(nX + nY) & 15] = static_cast<int>(tiles.GetSize() - 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIObjectPlacement::SetEdge(int nX, int nY)

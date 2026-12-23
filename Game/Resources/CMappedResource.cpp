@@ -105,7 +105,7 @@ void CMappedResource::GetFileList(CStringArray&names,LPCSTR mask){
      }
      append();
  } else if(!ignoreOriginal){CResourceBase::GetFileList(local,mask);append();}
- for(int i=names.GetSize()-1;i>=0;--i)if(IsDeleted(names[i]))names.RemoveAt(i);
+ for(int i=static_cast<int>(names.GetSize()-1);i>=0;--i)if(IsDeleted(names[i]))names.RemoveAt(i);
 }
 namespace {
 bool ReadResourceBytes(int file, void* buffer, std::size_t bytes)

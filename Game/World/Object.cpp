@@ -997,7 +997,7 @@ const SADEntry *CObject3D::GetRandomAnimationEntry(DWORD dwCaps) const
     if (entryArray.GetSize() > 1)
     {
         DWORD dwProbability = Random(100);
-        const SADEntry *pReservedADEntry = entryArray[Random(entryArray.GetSize())];
+        const SADEntry *pReservedADEntry = entryArray[Random(static_cast<int>(entryArray.GetSize()))];
         // remove all entries with probability less, then random value
         for (int i = 0; i < entryArray.GetSize(); ++i)
         {
@@ -1008,7 +1008,7 @@ const SADEntry *CObject3D::GetRandomAnimationEntry(DWORD dwCaps) const
             }
         }
         if (entryArray.GetSize() > 0)
-            return entryArray[Random(entryArray.GetSize())];
+            return entryArray[Random(static_cast<int>(entryArray.GetSize()))];
         else
             return pReservedADEntry;
     }
@@ -1051,7 +1051,7 @@ const SADEntry *CObject3D::GetRandomAnimationEntryNoWeapon(DWORD dwCaps) const
     }
     //
     if (entryArray.GetSize())
-        return entryArray[Random(entryArray.GetSize())];
+        return entryArray[Random(static_cast<int>(entryArray.GetSize()))];
 
     return 0;
 }

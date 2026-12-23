@@ -1943,7 +1943,7 @@ void CI3DScreenBase::InitTopicMode(CUnit *pUnit)
         szBriefings.Add("goodbye");
 
         if (szBriefings.GetSize() > BASE_NUM_BRIEFS_VISIBLE)
-            pScrollTopics->SetRange(szBriefings.GetSize() - BASE_NUM_BRIEFS_VISIBLE);
+            pScrollTopics->SetRange(static_cast<int>(szBriefings.GetSize() - BASE_NUM_BRIEFS_VISIBLE));
         else
             pScrollTopics->SetRange(0);
 

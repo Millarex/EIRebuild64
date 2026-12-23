@@ -74,7 +74,7 @@ void SMorphingTrackTag::Save(CFile &file)
 
     file.Write(&nStartFrame, sizeof(nStartFrame));
     file.Write(&nEndFrame, sizeof(nEndFrame));
-    num = shifts.GetSize();
+    num = static_cast<DWORD>(shifts.GetSize());
     file.Write(&num, sizeof(num));
     if (num != 0)
         file.Write(shifts.GetData(), sizeof(CPlot3D) * num);
@@ -383,7 +383,7 @@ BOOL SAnimationNode::IncrementStep()
     // do morphing
     if (nCurrentMorphingTag < morphings.GetSize())
     {
-        nMorphings = morphings[nCurrentMorphingTag].shifts.GetSize();
+        nMorphings = static_cast<int>(morphings[nCurrentMorphingTag].shifts.GetSize());
 
         for (i = 0; i < nMorphings; i++)
             morphing[i] += morphings[nCurrentMorphingTag].shifts[i];
@@ -516,7 +516,7 @@ BOOL SAnimationNode::FPStep(double fpFrame)
     if (nCurrentMorphingTag < morphings.GetSize())
     {
         fpMorphFrame = float(fpFrame);
-        nMorphings = morphings[nCurrentMorphingTag].shifts.GetSize();
+        nMorphings = static_cast<int>(morphings[nCurrentMorphingTag].shifts.GetSize());
 
         for (i = 0; i < nMorphings; i++)
             morphing[i] += fpMorphFrame * morphings[nCurrentMorphingTag].shifts[i];
@@ -975,7 +975,7 @@ BOOL CAnimationSystem::AddNode(SAnimationNode *lpNode)
 {
     int i;
 
-    for (i = nodes.GetUpperBound(); i >= 0; i--)
+    for (i = static_cast<int>(nodes.GetUpperBound()); i >= 0; i--)
     {
         if (lpNode->szParentName == nodes[i]->szName)
         {
@@ -1161,7 +1161,7 @@ void CAnimationSystem::GetLinkedNodeNames(CStringArray &szNames)
 /////////////////////////////////////////////////////////////////////////////////////
 void CAnimationSystem::InitAnimationChangedCounter()
 {
-    nAnimationChangedCounter = nodes.GetSize();
+    nAnimationChangedCounter = static_cast<int>(nodes.GetSize());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CAnimationSystem::SetAnimationForNode(SAnimationNode *lpNode)
@@ -1194,7 +1194,7 @@ BOOL CAnimationSystem::SetNextAnimationForNode(SAnimationNode *lpNode)
 /////////////////////////////////////////////////////////////////////////////////////
 void CAnimationSystem::AddNextAnimation(CString &szName)
 {
-    int i = nodes.GetSize();
+    int i = static_cast<int>(nodes.GetSize());
     while (i)
     {
         i--;
@@ -1206,7 +1206,7 @@ void CAnimationSystem::AddNextAnimation(CString &szName)
 /////////////////////////////////////////////////////////////////////////////////////
 void CAnimationSystem::AddNextAnimation(SADEntry *lpNewEntry)
 {
-    int i = nodes.GetSize();
+    int i = static_cast<int>(nodes.GetSize());
     while (i)
     {
         i--;

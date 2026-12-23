@@ -201,16 +201,16 @@ struct E3HudVisualAccess {
         }
         auto& view=input.model;
         view.positions=reinterpret_cast<const owned::NativePackedGroup*>(figure->plots4.GetData());
-        view.position_groups=figure->plots4.GetSize();
+        view.position_groups=static_cast<std::uint32_t>(figure->plots4.GetSize());
         view.normals=reinterpret_cast<const owned::NativePackedGroup*>(figure->norms4.GetData());
-        view.normal_groups=figure->norms4.GetSize();
+        view.normal_groups=static_cast<std::uint32_t>(figure->norms4.GetSize());
         view.texture_coordinates=reinterpret_cast<const owned::NativeTextureCoordinate*>(figure->maps.GetData());
-        view.texture_coordinate_count=figure->maps.GetSize();
+        view.texture_coordinate_count=static_cast<std::uint32_t>(figure->maps.GetSize());
         view.components=reinterpret_cast<const owned::NativeVertexComponent*>(figure->components.GetData());
-        view.component_count=figure->components.GetSize();
-        view.indices=figure->indices.GetData();view.index_count=figure->indices.GetSize();
+        view.component_count=static_cast<std::uint32_t>(figure->components.GetSize());
+        view.indices=figure->indices.GetData();view.index_count=static_cast<std::uint32_t>(figure->indices.GetSize());
         view.morphs=reinterpret_cast<const owned::NativeMorphOffset*>(figure->morphs.GetData());
-        view.morph_count=figure->morphs.GetSize();
+        view.morph_count=static_cast<std::uint32_t>(figure->morphs.GetSize());
         if(figure->CheckFlag(FIG_LIGHTED) && !figure->CheckFlag(FIG_USE_DEFAULT_COLORS)) {
             view.diffuse=reinterpret_cast<const std::uint32_t*>(figure->colors.GetData());
             view.specular=reinterpret_cast<const std::uint32_t*>(figure->speculars.GetData());

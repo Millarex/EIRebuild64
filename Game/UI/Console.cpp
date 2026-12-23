@@ -694,7 +694,7 @@ void NConsole::ProcessGive(const CStringArray &szParams)
     }
     else if (szParams[1] == "exp" && szParams.GetSize() > 2)
     {
-        int nUnits = pPlayer->party.people.GetSize();
+        int nUnits = static_cast<int>(pPlayer->party.people.GetSize());
         float fExp = float(atof(szParams[2]) / nUnits);
         for (int i = 0; i < nUnits; i++)
             pPlayer->party.people[i].stats.GainExperience(fExp);

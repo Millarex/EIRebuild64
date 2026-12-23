@@ -337,7 +337,7 @@ SADEntry *CMapObjectManager::GetRandomAnimationEntry(CString &szMaskName, DWORD 
             }
         }
         if (entryArray.GetSize() > 0)
-            return entryArray[Random(entryArray.GetSize())];
+            return entryArray[Random(static_cast<int>(entryArray.GetSize()))];
         else
             return pReservedADEntry;
     }

@@ -1656,7 +1656,7 @@ BOOL CParticle::CastingSingleCreate(SSingleParticle *pSPart, int nTry)
 
         return TRUE;
     }
-    int nLocSrcIndex = random.Get(0, locSources.GetSize() - 1); // nTry / N_CASTING_PT_PER_TAIL;
+    int nLocSrcIndex = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1)); // nTry / N_CASTING_PT_PER_TAIL;
     ///	int nInnerIndex = nTry % N_CASTING_PT_PER_TAIL;
 
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0xFF);
@@ -1987,7 +1987,7 @@ void CParticle::TornadoLocSourceSegmentFunc(SLocalSource *pLSrc)
 BOOL CParticle::GeyserSingleCreate(SSingleParticle *pSPart, int)
 {
     int nSrc;
-    nSrc = random.Get(0, locSources.GetSize() - 1);
+    nSrc = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1));
 
     // Set start values of color and lifetime
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2235,7 +2235,7 @@ BOOL CParticle::HealingSingleCreate(SSingleParticle *pSPart, int nTry)
         return TRUE;
     }
 
-    int nLocSrcIndex = random.Get(0, locSources.GetSize() - 1); // nTry / N_PT_PER_TAIL;
+    int nLocSrcIndex = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1)); // nTry / N_PT_PER_TAIL;
     // int nInnerIndex = nTry % N_PT_PER_TAIL;
 
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0xFF);
@@ -3273,7 +3273,7 @@ BOOL CParticle::A4BloodSingleCreate(SSingleParticle *pSPart, int)
     pSPart->coord.w = random.GetFloat(0.1f, 0.2f);
 
     // Get parent local source
-    int nLoc = random.Get(locSources.GetSize() - 1);
+    int nLoc = random.Get(static_cast<unsigned int>(locSources.GetSize() - 1));
 
     // Set start speed
     float fpDR = locSources[nLoc].vSpeed.x * 0.5f;
@@ -3346,7 +3346,7 @@ BOOL CParticle::ClayRingSingleCreate(SSingleParticle *pSPart, int nNumber)
         return TRUE;
     }
 
-    int n = random.Get(0, locSources.GetSize() - 1);
+    int n = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1));
     float fpPart = random.GetFloat(0, 1);
 
     pSPart->nLifeTime = 5;
@@ -3619,7 +3619,7 @@ BOOL CParticle::ModifierSingleCreate(SSingleParticle *pSPart, int nNumber)
         pSPart->nLifeTime = 15 + 10;
         return TRUE;
     }
-    int n = random.Get(0, locSources.GetSize() - 1);
+    int n = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1));
     float fpPart = random.GetFloat(0, 1);
 
     pSPart->nPhase = random.Get(12, 15);
@@ -3725,7 +3725,7 @@ BOOL CParticle::CastingStarRoundSingleCreate(SSingleParticle * pSPart, int)
 		}
 		
 
-		int nSrcIdx = locSources.GetSize();
+		int nSrcIdx = static_cast<int>(locSources.GetSize());
 		locSources.SetSize(nSrcIdx + 1);
 		SLocalSource & src = locSources[nSrcIdx];
 		float fpSrcAngle = 2 * FP_PI * nSrcIdx / nLifeSpan;
@@ -4129,7 +4129,7 @@ BOOL CParticle::LightningBlastSingleCreate(SSingleParticle * pSPart, int)
 	{
 		pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0x40);
 		pSPart->nPhase = 8;
-		int nSrc = random.Get(0, locSources.GetSize() - 1);
+		int nSrc = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1));
 		float fpR = 1 - (random.GetFloat(0, 1) * random.GetFloat(0, 1));
 		float fpAng = random.GetFloat(0, 6.28f);
 		pSPart->vSpeed = GetRandomRoundPoint();
@@ -4150,7 +4150,7 @@ BOOL CParticle::LightningBlastSingleCreate(SSingleParticle * pSPart, int)
 	int nSrc;
 	
 	{
-		nSrc = random.Get(0, locSources.GetSize() - 1);
+		nSrc = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1));
 		
 			
 	}
@@ -4448,7 +4448,7 @@ BOOL CParticle::MoshkaSingleCreate(SSingleParticle *pSPart, int nNumber)
             }
         }
         int nKind = random.Get(0, 3);
-        pSPart->nSpecial = particles.GetCount();
+        pSPart->nSpecial = static_cast<int>(particles.GetCount());
         pSPart->dwColor = RGBA_MAKE(
             0xFF, 0xFF, 0xFF, 0); // dwMoshkaColors[nKind]; //RGBA_MAKE( 0xFF, 0xFF, 0xFF, 0 );
         pSPart->nLifeTime = 15;
@@ -4570,7 +4570,7 @@ static DWORD dwCylinderAlpha[] = {
 BOOL CParticle::CylinderSingleCreate(SSingleParticle *pSPart, int)
 {
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0);
-    int nParticlesCount = particles.GetCount();
+    int nParticlesCount = static_cast<int>(particles.GetCount());
     if (nParticlesCount < locSources.GetSize())
     {
         if (nParticlesCount == 0)
@@ -4604,7 +4604,7 @@ BOOL CParticle::CylinderSingleCreate(SSingleParticle *pSPart, int)
         pSPart->coord.w = 0;
         return TRUE;
     }
-    int nSrc = random.Get(0, locSources.GetSize() - 1);
+    int nSrc = random.Get(0, static_cast<unsigned int>(locSources.GetSize() - 1));
     SLocalSource &src = locSources[nSrc];
     pSPart->nLifeTime = Min(14, src.nLifeTime + 6);
     if (pSPart->nLifeTime < 0)

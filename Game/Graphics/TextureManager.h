@@ -87,7 +87,7 @@ public:
     void ShrinkLRU();
     void RemoveAllLRUTextures();
     GameJournal::TextureMemory ReadMemoryCounters() const noexcept;
-    int GetNumLRUElements() const { return lru.GetCount(); }
+    int GetNumLRUElements() const { return static_cast<int>(lru.GetCount()); }
     static std::string CheckLRUAccountingG3();
     //
     void UnloadAllTextures();

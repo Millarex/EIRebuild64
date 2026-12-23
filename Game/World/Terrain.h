@@ -332,7 +332,7 @@ public:
     int GetXSectors() const { return nXSectors; }
     int GetYSectors() const { return nYSectors; }
     int GetSectorsNumber() const { return nXSectors * nYSectors; }
-    int GetObjectsNumber() const { return objects.GetSize(); }
+    int GetObjectsNumber() const { return static_cast<int>(objects.GetSize()); }
 
     float GetAverageZ() const { return fpMaxZ / 2.f; }
     D3DMATRIX &GetTransformationMatrix() { return d3dmatrix; }

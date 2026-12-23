@@ -391,7 +391,7 @@ BOOL CUnitClientSpecific::GetActionSound(const SADEntry *pADEntry, float fTime1,
     if (iter == pADEntry->dwSFXIndices)
         return FALSE;
 
-    DWORD dwIndex = pADEntry->dwSFXIndices[Random(iter - pADEntry->dwSFXIndices)];
+    DWORD dwIndex = pADEntry->dwSFXIndices[Random(static_cast<int>(iter - pADEntry->dwSFXIndices))];
     //
     CString szSFXPath(pRace->szSFXPath);
     if (pPrototype->szSFXPath.GetLength())

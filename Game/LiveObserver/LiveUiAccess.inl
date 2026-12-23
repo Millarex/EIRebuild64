@@ -90,12 +90,12 @@ struct LiveUiAccess {
         for(size_t i=0;i<Depth();++i)if(Cutscene(Screen(i)))return true;
         return false;
     }
-    static int ObjectCount(CI3DScreen* screen) {return screen?screen->pObjects.GetSize()+1:0;}
+    static int ObjectCount(CI3DScreen* screen) {return screen?static_cast<int>(screen->pObjects.GetSize()+1):0;}
     static CI3DObject* Object(CI3DScreen* screen,size_t index) {
         if(!screen || index>=size_t(ObjectCount(screen)))return nullptr;
         return index?screen->pObjects[int(index-1)]:screen;
     }
-    static int AreaCount(CI3DObject* object) {return object?object->areas.GetSize():0;}
+    static int AreaCount(CI3DObject* object) {return object?static_cast<int>(object->areas.GetSize()):0;}
     static bool Availability(CI3DScreen* screen,CI3DObject* object,int area,bool& exact,CString& caption) {
         exact=false;
         if(object!=screen)return true;

@@ -49,7 +49,7 @@ public:
     const SPDBSkill *GetSkill(LPCSTR pszCode) const;
     int GetSkillIndex(LPCSTR pszCode) const;
     int GetSkillIndex(const SPDBSkill *pSkill) const;
-    int GetNumSkills() const { return skills.size(); }
+    int GetNumSkills() const { return static_cast<int>(skills.size()); }
 
     const SPDBPerk *GetPerk(int nIndex) const
     {
@@ -61,7 +61,7 @@ public:
     const SPDBPerk *GetPerk(LPCSTR pszCode) const;
     int GetPerkIndex(LPCSTR pszCode) const;
     int GetPerkIndex(const SPDBPerk *pPerk) const;
-    int GetNumPerks() const { return perks.size(); }
+    int GetNumPerks() const { return static_cast<int>(perks.size()); }
     // save/load service
     BOOL SaveDatabase(LPCSTR pszPath);
     BOOL LoadDatabase(LPCSTR pszPath, LPCSTR pszFName);

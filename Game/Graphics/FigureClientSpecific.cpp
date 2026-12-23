@@ -280,7 +280,7 @@ bool CFigureClientSpecific::SubmitNativeFigure(CRenderer* renderer, CMaterial* m
     }
     owned::apply_native_placed_state(view,
         reinterpret_cast<const owned::NativeMorphOffset*>(pFigure->morphs.GetData()),
-        pFigure->morphs.GetSize(), response, owned::NativeOrdering::preserve,
+        static_cast<std::uint32_t>(pFigure->morphs.GetSize()), response, owned::NativeOrdering::preserve,
         !studioPreview && (defaults || (!lights && !prelit)),
         defaults ? pFigure->GetDefaultColor() : renderer->GetAmbientColor(),
         defaults ? pFigure->GetDefaultSpecular() : (std::uint32_t(fog) << 24));

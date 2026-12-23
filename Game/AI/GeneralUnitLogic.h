@@ -140,12 +140,12 @@ inline int SGeneralUnitLogic::AddPatrolPoint(CPlot3D point)
 {
     patrolPoints.SetSize(patrolPoints.GetSize() + 1);
     patrolPoints[patrolPoints.GetUpperBound()].ptPosition = point;
-    return patrolPoints.GetUpperBound();
+    return static_cast<int>(patrolPoints.GetUpperBound());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 inline int SPatrolPoint::AddActionPoint(CPlot3D point)
 {
     actions.SetSize(actions.GetSize() + 1);
     actions[actions.GetUpperBound()].ptLook = point;
-    return actions.GetUpperBound();
+    return static_cast<int>(actions.GetUpperBound());
 }

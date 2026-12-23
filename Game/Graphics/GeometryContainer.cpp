@@ -119,34 +119,34 @@ bool CGeometryContainer::AddRange(const std::string &szRangeName, SXYZW4 *rangeP
     SGeometryRangeSW range;
     range.ownedIdentity = NextOwnedGeometryIdentity();
     // fill data and range structure
-    range.dwPlotsStart = plots4.GetSize();
+    range.dwPlotsStart = static_cast<DWORD>(plots4.GetSize());
     range.dwNumPlots = dwNumPlots;
     plots4.SetSize(range.dwPlotsStart + dwNumPlots);
     memcpy(plots4.GetData() + range.dwPlotsStart, rangePlots4, dwNumPlots * sizeof(SXYZW4));
 
-    range.dwNormsStart = norms4.GetSize();
+    range.dwNormsStart = static_cast<DWORD>(norms4.GetSize());
     range.dwNumNorms = dwNumNorms;
     norms4.SetSize(range.dwNormsStart + dwNumNorms);
     memcpy(norms4.GetData() + range.dwNormsStart, rangeNorms4, dwNumNorms * sizeof(SXYZW4));
 
-    range.dwMapsStart = maps.GetSize();
+    range.dwMapsStart = static_cast<DWORD>(maps.GetSize());
     range.dwNumMaps = dwNumMaps;
     maps.SetSize(range.dwMapsStart + dwNumMaps);
     memcpy(maps.GetData() + range.dwMapsStart, rangeMaps, dwNumMaps * sizeof(CPlot2D));
 
-    range.dwComponentsStart = components.GetSize();
+    range.dwComponentsStart = static_cast<DWORD>(components.GetSize());
     range.dwNumComponents = dwNumComponents;
     components.SetSize(range.dwComponentsStart + dwNumComponents);
     memcpy(components.GetData() + range.dwComponentsStart, rangeComponents,
            dwNumComponents * sizeof(SVertexComponents));
 
-    range.dwLightComponentsStart = lightcomponents.GetSize();
+    range.dwLightComponentsStart = static_cast<DWORD>(lightcomponents.GetSize());
     range.dwNumLightComponents = dwNumLightComponents;
     lightcomponents.SetSize(range.dwLightComponentsStart + dwNumLightComponents);
     memcpy(lightcomponents.GetData() + range.dwLightComponentsStart, rangeLightComponents,
            dwNumLightComponents * sizeof(SGvNvComponents));
 
-    range.dwIndicesStart = indices.GetSize();
+    range.dwIndicesStart = static_cast<DWORD>(indices.GetSize());
     range.dwNumIndices = dwNumIndices;
     indices.SetSize(range.dwIndicesStart + dwNumIndices);
     memcpy(indices.GetData() + range.dwIndicesStart, rangeIndices, dwNumIndices * sizeof(WORD));
@@ -301,7 +301,7 @@ int CGeometryContainer::Render(const std::string &szRangeName, DWORD dwRenderFla
         norms4.GetData()+range.dwNormsStart,range.dwNumNorms,colors.GetData(),speculars.GetData(),
         maps.GetData()+range.dwMapsStart,range.dwNumMaps,components.GetData()+range.dwComponentsStart,
         range.dwNumComponents,indices.GetData()+range.dwIndicesStart,range.dwNumIndices,
-        fUShift,fVShift,255,dwRenderFlags,morphs.GetData(),morphs.GetSize());
+        fUShift,fVShift,255,dwRenderFlags,morphs.GetData(),static_cast<int>(morphs.GetSize()));
     if(dwRenderFlags & DXD3D_USE_SPECULAR)sourceRenderer->SetRenderState(D3DRENDERSTATE_SPECULARENABLE,FALSE);
     return TRV_VISIBLE_NOCLIP;
 }

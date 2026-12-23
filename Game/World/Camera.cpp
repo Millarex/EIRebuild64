@@ -444,7 +444,7 @@ BOOL CCamera::LoadCameraPlacements(LPCSTR pszFileName, int nRemove)
         return FALSE;
 
     placements.SetSize(file.GetLength() / sizeof(SCameraPlacement));
-    file.Read(placements.GetData(), placements.GetSize() * sizeof(SCameraPlacement));
+    file.Read(placements.GetData(), static_cast<UINT>(placements.GetSize() * sizeof(SCameraPlacement)));
 
     // CRAP
     if (nRemove && (placements.GetSize() > nRemove))

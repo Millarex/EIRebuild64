@@ -318,7 +318,7 @@ private:
         segment.fpAlpha = Distance(segment.start, segment.finish);
         segment.fpAlphaInc = points[N].fpSpeed;
     }
-    int GetSegmentsNumber() { return points.GetSize() - 1; }
+    int GetSegmentsNumber() { return static_cast<int>(points.GetSize() - 1); }
 
 public:
     CRouteWalker()

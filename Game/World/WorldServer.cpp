@@ -2163,7 +2163,7 @@ void CWorldServer::GainExperience(CPlayer *pPlayer, float fpExp)
     ASSERT(dudes.GetSize() > 0);
     if (dudes.GetSize() < 1)
         return;
-    if(auto* mod=ModRuntime::Current())fpExp=mod->ChargeExperience(fpExp,dudes.GetSize());
+    if(auto* mod=ModRuntime::Current())fpExp=mod->ChargeExperience(fpExp,static_cast<int>(dudes.GetSize()));
     else fpExp /= dudes.GetSize();
     for (int i = 0; i < dudes.GetSize(); i++)
     {

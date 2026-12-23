@@ -157,7 +157,7 @@ void E4CampAccess::Cards(CI3DScreenCamp* owner,CRenderer* renderer){
     CItem* selected=nullptr;
     if((mode==3||mode==5)&&info&&info->IsVisible()&&result_help){
         auto* party=mode==3?owner->pSpellsConstr:owner->pItemsConstr;
-        if(party)selected=front::last_blueprint<CItem*>(party->allWagonItems.GetSize(),
+        if(party)selected=front::last_blueprint<CItem*>(static_cast<int>(party->allWagonItems.GetSize()),
             [&](int i){return party->allWagonItems[i];},
             [&](CItem* item){return mode==3?owner->IsItemPrototype(item):owner->IsItemInstruction(item);});
     }
@@ -173,7 +173,7 @@ void E4CampAccess::Cards(CI3DScreenCamp* owner,CRenderer* renderer){
     auto* person=owner->GetCurrentPers();
     if(item&&person&&allowed&&(Session().hover.modifiers&4)){
         CItem* weapon=person->dwCurrentWeapon<DWORD(person->weapons.GetSize())?person->weapons[person->dwCurrentWeapon]:nullptr;
-        counterpart=front::comparison_item<CItem*>(item,item->GetTypeID(),weapon,person->armors.GetSize(),
+        counterpart=front::comparison_item<CItem*>(item,item->GetTypeID(),weapon,static_cast<int>(person->armors.GetSize()),
             [&](int i)->CItem*{return person->armors[i];},
             [](CItem* armor){return static_cast<CItemArmor*>(armor)->GetArmorType();});
     }
@@ -273,7 +273,7 @@ void E4CampAccess::PrepareGrid(CI3DObjectInventoryItems* p){
         if(p->pSortedItems[i]!=current[i]){changed=true;break;}
     if(changed){
         p->pSortedItems.RemoveAll();for(const auto& value:current)p->pSortedItems.Add(value);
-        p->nSortedItems=p->pSortedItems.GetSize();cache.items=std::move(current);
+        p->nSortedItems=static_cast<int>(p->pSortedItems.GetSize());cache.items=std::move(current);
     }
     cache.epoch=grid_epoch;cache.mode=p->nSortMode;cache.type=p->nSortType;
 }
@@ -286,13 +286,13 @@ bool E4CampAccess::TipInside(CI3DObject* p,int index,POINT physical,bool& inside
     return true;
 }
 int E4CampAccess::First(CI3DObjectInventoryItems* p){
-    const int first=owned::camp::frontend::first_item(Layout(),vendor(p),p->pSortedItems.GetSize(),p->fCurPos[p->nSortMode]);
+    const int first=owned::camp::frontend::first_item(Layout(),vendor(p),static_cast<int>(p->pSortedItems.GetSize()),p->fCurPos[p->nSortMode]);
     p->fCurPos[p->nSortMode]=float(first);return first;
 }
 owned::camp::frontend::InputState E4CampAccess::Input(CI3DObject* p){
     owned::camp::frontend::InputState s;
     s.role=RoleOf(p);s.mode=int(screen->eScreenMode);s.first=belt_first;s.capacity=int(QI_MAX_SPELLS);
-    s.areas=p->areas.GetSize();s.learned_start=4+RPG_NUM_ACTUAL_AUTO_SKILLS+RPG_NUM_ACTUAL_MANUAL_SKILLS+23;
+    s.areas=static_cast<int>(p->areas.GetSize());s.learned_start=4+RPG_NUM_ACTUAL_AUTO_SKILLS+RPG_NUM_ACTUAL_MANUAL_SKILLS+23;
     s.actions={{screen->eScreenMode!=ISM_WEAPONS||screen->bValidOK,screen->eScreenMode!=ISM_WEAPONS||screen->bValidCancel}};
     return s;
 }
@@ -340,7 +340,7 @@ bool E4CampAccess::SetToItem(CI3DObjectInventoryItems* p,int target){
 }
 bool E4CampAccess::DrawGrid(CI3DObjectInventoryItems* p,CRenderer* renderer){
     if(!Active()||!inventory(p))return false;
-    PrepareGrid(p);const auto& l=Layout();const bool v=vendor(p);const int first=First(p),count=p->pSortedItems.GetSize();
+    PrepareGrid(p);const auto& l=Layout();const bool v=vendor(p);const int first=First(p),count=static_cast<int>(p->pSortedItems.GetSize());
     const int cols=l.grid_columns(v),rows=l.grid_rows(v);ObserveGrid(v,first,count,p->nSortMode,cols,rows);
     Scope scope(v?Role::vendor:Role::wagon);
     auto& cache=grids[p];cache.visible.clear();
@@ -478,7 +478,7 @@ bool E4CampAccess::Draw(CI3DObject* p,CRenderer* renderer){
             auto transform=placed(p);holder->GetFigure(index)->Draw(renderer);
         });
     }
-    owned::camp::frontend::draw_object_figures(Layout(),int(screen->eScreenMode),belt_first,role,p->figures.GetSize(),
+    owned::camp::frontend::draw_object_figures(Layout(),int(screen->eScreenMode),belt_first,role,static_cast<int>(p->figures.GetSize()),
         [&](int i,Placement a){auto transform=placed(a);p->figures[i]->Draw(renderer);},
         [&](int i){return Area(p,role,i);},[&](int i){float x,y,z;p->figures[i]->GetRelativeToScreen(x,y,z);return std::pair<float,float>{x,y};},
         [&](int i){return screen->eScreenMode!=ISM_WEAPONS||(i==0?screen->bValidOK:screen->bValidCancel);});

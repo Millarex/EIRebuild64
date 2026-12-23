@@ -970,7 +970,7 @@ int SRouteOptimizer::OptimizeRoute(CUnit *pUnit, CAIMap *pAIMap, CAIRoute &route
         SAIOptState *cur = &state1, *dest = &state2, *tmp;
         ;
 
-        nodesPool.Init((route.route.GetCount() + 5) * 10);
+        nodesPool.Init(static_cast<int>((route.route.GetCount() + 5) * 10));
 
         // initialize starting state
         cur->Clear();

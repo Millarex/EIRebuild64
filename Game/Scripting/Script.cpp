@@ -500,7 +500,7 @@ void CScriptObjectGroup::Add(CMapObject *pMO)
         else
             nUp = nMid - 1;
     }
-    nSize = members.GetSize();
+    nSize = static_cast<int>(members.GetSize());
 
     members.SetSize(nSize + 1);
     pData = members.GetData();
@@ -1264,7 +1264,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
         SSCCmd *pCmd = &pThread->commands[nCurCommand];
         pCmd->CalcParameters(pScript, variables);
         bNextCommand = TRUE;
-        if(!ModMob::Void(*pCmd,&nCurCommand,pThread->commands.GetSize(),&nSleepStart,&bNextCommand,pScript->CanDeferCommand(),&script))switch (pCmd->command)
+        if(!ModMob::Void(*pCmd,&nCurCommand,static_cast<int>(pThread->commands.GetSize()),&nSleepStart,&bNextCommand,pScript->CanDeferCommand(),&script))switch (pCmd->command)
         {
         case SC_WAITSEGMENT:
             if (nSegment < Float2Int(pCmd->params[0]))

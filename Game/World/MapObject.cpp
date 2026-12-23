@@ -207,7 +207,7 @@ void CMapObject::UpdateTo()
     if (pPkt = update.GetHistory(VLD_MASK_SPELLEFFECTS))
     {
         const bool sendSpellEffectPower = SpellEffectPowerEnabled();
-        BYTE bNumber = spellEffects.GetSize();
+        BYTE bNumber = static_cast<BYTE>(spellEffects.GetSize());
         (*pPkt) << bNumber;
         for (int k = 0; k < spellEffects.GetSize(); k++)
         {

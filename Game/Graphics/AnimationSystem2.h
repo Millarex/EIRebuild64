@@ -201,7 +201,7 @@ public:
     void SetNextAnimation(const SADEntry *lpNewADEntry);
     void AddNextAnimation(const SADEntry *lpNewADEntry);
     void ClearAnimationsQueue() { entries.RemoveAll(); }
-    int GetAnimationQueueSize() const { return entries.GetCount(); }
+    int GetAnimationQueueSize() const { return static_cast<int>(entries.GetCount()); }
     void ClearAllAnimations();
     void SetMainAsCurrent();
     void SetNextAsCurrent();

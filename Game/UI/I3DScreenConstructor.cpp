@@ -454,7 +454,7 @@ void CI3DObjectInventoryItems::FormSortedList()
             if (GetItemSortMode((*pAllItems)[i]) == nSortMode)
                 pSortedItems.Add((*pAllItems)[i]);
     }
-    nSortedItems = pSortedItems.GetSize();
+    nSortedItems = static_cast<int>(pSortedItems.GetSize());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectInventoryItems::SetSortType(int nType)
@@ -1066,8 +1066,8 @@ void CI3DObjectSpellSlots::SetCurrentSpell(CItem *pSpell)
         {
             nCurrentSpell = i;
             E4CampAccess::SpellCurrent(this, i);
-            const int maxFirst = max(0, min(pPers->spells.GetSize(),
-                static_cast<int>(QI_MAX_SPELLS)) - 7);
+            const int maxFirst = static_cast<int>(max(0, min(pPers->spells.GetSize(),
+                static_cast<int>(QI_MAX_SPELLS)) - 7));
             nFirstSpell = min(maxFirst, max(0, i - 6));
             fSpellPosition = static_cast<float>(nFirstSpell);
             fSpellToScroll = 0.f;
@@ -1083,8 +1083,8 @@ BOOL CI3DObjectSpellSlots::Draw(CRenderer *pRend)
     if (!pPers || figures.GetSize() < 4)
         return CI3DObject::Draw(pRend);
 
-    const int spellCount = min(pPers->spells.GetSize(),
-                               static_cast<int>(QI_MAX_SPELLS));
+    const int spellCount = static_cast<int>(min(pPers->spells.GetSize(),
+                               static_cast<int>(QI_MAX_SPELLS)));
     const int maxFirst = max(0, spellCount - 7);
     if (fSpellPosition < 0.f || fSpellPosition > static_cast<float>(maxFirst))
     {
@@ -1211,8 +1211,8 @@ void CI3DObjectSpellSlots::OnLButtonDown(UINT nFlags, CPoint point)
         CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
         if (!pPers)
             return;
-        const int spellCount = min(pPers->spells.GetSize(),
-                                   static_cast<int>(QI_MAX_SPELLS));
+        const int spellCount = static_cast<int>(min(pPers->spells.GetSize(),
+                                   static_cast<int>(QI_MAX_SPELLS)));
         const int maxFirst = max(0, spellCount - 7);
         const float destination = pI3D->IsShiftDown()
             ? (hit == 8 ? 0.f : static_cast<float>(maxFirst))
@@ -1236,8 +1236,8 @@ BOOL CI3DObjectSpellSlots::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
     if (!pPers)
         return FALSE;
-    const int spellCount = min(pPers->spells.GetSize(),
-                               static_cast<int>(QI_MAX_SPELLS));
+    const int spellCount = static_cast<int>(min(pPers->spells.GetSize(),
+                               static_cast<int>(QI_MAX_SPELLS)));
     const int maxFirst = max(0, spellCount - 7);
     if (maxFirst == 0)
         return FALSE;
@@ -2931,7 +2931,7 @@ void CI3DObjectPerks::RedrawPerks()
     };
 
     while (figures.GetSize() > 4)
-        RemoveFigure(figures.GetSize() - 1);
+        RemoveFigure(static_cast<int>(figures.GetSize() - 1));
 
     pSurf->DrawText(szStrings[SKILLS], CRect(0, 10, 200, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
     pSurf->DrawText(szStrings[PERKS], CRect(0, E4CampAccess::LearnedRows(this) == 14 ? 145 : 205, 200, E4CampAccess::LearnedRows(this) == 14 ? 160 : 220), 0, CAMP_COLOR_HEADER, DT_CENTER);
@@ -3210,7 +3210,7 @@ void CI3DObjectPerks::CheckRanges()
 void CI3DObjectPerks::CopySkillsAndPerks()
 {
     if (!ModProgression::Index(nCurPers,int(backup.size())) ||
-        !ModProgression::Index(nCurPers,IWorldClient.GetParty().people.GetSize()))
+        !ModProgression::Index(nCurPers,static_cast<int>(IWorldClient.GetParty().people.GetSize())))
         return;
     SPerksBackup *pBackup = &backup[nCurPers];
     SRPGUnitStats *pStats = &IWorldClient.GetParty().people[nCurPers].stats;
@@ -3220,7 +3220,7 @@ void CI3DObjectPerks::CopySkillsAndPerks()
 void CI3DObjectPerks::RestoreSkillsAndPerks()
 {
     if (!ModProgression::Index(nCurPers,int(backup.size())) ||
-        !ModProgression::Index(nCurPers,IWorldClient.GetParty().people.GetSize()))
+        !ModProgression::Index(nCurPers,static_cast<int>(IWorldClient.GetParty().people.GetSize())))
         return;
     SPerksBackup *pBackup = &backup[nCurPers];
     SRPGUnitStats *pStats = &IWorldClient.GetParty().people[nCurPers].stats;
@@ -4079,7 +4079,7 @@ void CI3DObjectInventoryFaces::Init(std::vector<CString> *pFaces, bool bUp, bool
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectInventoryFaces::FormSortedList()
 {
-    nSortedItems = pPeople->size();
+    nSortedItems = static_cast<int>(pPeople->size());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CI3DObjectInventoryFaces::Draw(CRenderer *pRend)

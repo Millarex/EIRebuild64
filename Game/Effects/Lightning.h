@@ -72,7 +72,7 @@ struct SLightningLeaf
     CPlot3D GetDst() { return src + mainDir * float(GetLeng()); }
     // рассчитать молнию на момент fpTime
     void CalcLeafPoints(float fpTime, float fpAmpl);
-    int GetLeng() { return points.GetSize(); }
+    int GetLeng() { return static_cast<int>(points.GetSize()); }
     float GetLineLeng() { return GetLeng() * fabs(mainDir); }
 };
 

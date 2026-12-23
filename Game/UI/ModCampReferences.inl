@@ -6,12 +6,12 @@ struct Access {
  static bool Append(CScript& script,std::vector<View>& views){
   Token token=reinterpret_cast<Token>(&script);
   views.push_back({token,reinterpret_cast<Token>(&script.globalVars),0,token,token,"<globals>"});
-  if(!Walk(script.runningScripts.GetCount(),script.runningScripts.GetHeadPosition(),
+  if(!Walk(static_cast<int>(script.runningScripts.GetCount()),script.runningScripts.GetHeadPosition(),
     [&](POSITION& p)->SOneScript&{return script.runningScripts.GetNext(p);},[&](SOneScript& one){
      const char* name=one.szScriptName;
      views.push_back({token,reinterpret_cast<Token>(&one.vars),1,reinterpret_cast<Token>(&one),reinterpret_cast<Token>(name),OwnerName(name)});
     }))return false;
-  return Walk(script.runningThreads.GetCount(),script.runningThreads.GetHeadPosition(),
+  return Walk(static_cast<int>(script.runningThreads.GetCount()),script.runningThreads.GetHeadPosition(),
     [&](POSITION& p)->CScriptThreadState&{return script.runningThreads.GetNext(p);},[&](CScriptThreadState& thread){
      views.push_back({token,reinterpret_cast<Token>(&thread.variables),2,reinterpret_cast<Token>(&thread),reinterpret_cast<Token>(thread.pThread),thread.pLinkedOneScript?OwnerName(thread.pLinkedOneScript->szScriptName):"<unlinked-thread>"});
     });

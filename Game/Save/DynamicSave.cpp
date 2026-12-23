@@ -703,10 +703,10 @@ struct ScriptCodec
     {
         int count=0;
         switch(type){
-        case ptFloat: count=c.params.GetSize();break;
-        case ptString: count=c.szParams.GetSize();break;
-        case ptObject: count=c.oParams.GetSize();break;
-        case ptGroup: count=c.gParams.GetSize();break;
+        case ptFloat: count=static_cast<int>(c.params.GetSize());break;
+        case ptString: count=static_cast<int>(c.szParams.GetSize());break;
+        case ptObject: count=static_cast<int>(c.oParams.GetSize());break;
+        case ptGroup: count=static_cast<int>(c.gParams.GetSize());break;
         default: Invalid("invalid script parameter kind");
         }
         if(slot<0 || slot>=count) Invalid("script parameter slot outside command");

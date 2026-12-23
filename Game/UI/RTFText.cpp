@@ -61,11 +61,11 @@ bool CI3DTetxRTF::LoadFromFile(const char *pszFileName)
     EDITSTREAM es;
     es.dwCookie = reinterpret_cast<DWORD_PTR>(&cFile);
     es.pfnCallback = RTFStreamInCallback;
-    m_nTextLenght = ::SendMessage(m_hRichEditCtrl, // handle to destination window
+    m_nTextLenght = static_cast<int>(::SendMessage(m_hRichEditCtrl, // handle to destination window
                                   EM_STREAMIN,     // message to send
                                   (WPARAM)SF_RTF,  // format options
                                   (LPARAM)&es      // data (EDITSTREAM *)
-    );
+    ));
     m_ptOffset.y = 0;
     RenderToDC();
     return true;
@@ -88,11 +88,11 @@ bool CI3DTetxRTF::LoadFromMemory(BYTE *pData, int nLen)
     EDITSTREAM es;
     es.dwCookie = reinterpret_cast<DWORD_PTR>(&cFile);
     es.pfnCallback = RTFStreamInCallback;
-    m_nTextLenght = ::SendMessage(m_hRichEditCtrl, // handle to destination window
+    m_nTextLenght = static_cast<int>(::SendMessage(m_hRichEditCtrl, // handle to destination window
                                   EM_STREAMIN,     // message to send
                                   (WPARAM)SF_RTF,  // format options
                                   (LPARAM)&es      // data (EDITSTREAM *)
-    );
+    ));
     m_ptOffset.y = 0;
     RenderToDC();
     return true;
@@ -130,11 +130,11 @@ void CI3DTetxRTF::RenderToDC()
     fr.chrg.cpMin = 0;
     fr.chrg.cpMax = -1;
 
-    int nLastChar = OwnedRender::E2SendMessage(m_hRichEditCtrl, // handle to destination window
+    int nLastChar = static_cast<int>(OwnedRender::E2SendMessage(m_hRichEditCtrl, // handle to destination window
                                   EM_FORMATRANGE,  // message to send
                                   (WPARAM)TRUE,    // render option
                                   (LPARAM)&fr      // device data (FORMATRANGE *)
-    );
+    ));
 
     if (m_nAddScroll > 0)
     {

@@ -584,7 +584,7 @@ float CAISpellCaster::CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster,
     // (+) damage from spell by calcing it by specified rules
     // (+) for toHit - all magic attacks has bonus
     // (+) multitarget spells are preferred if multiple enemies exist
-    int nTargetsCount = units.GetCount() - 1;
+    int nTargetsCount = static_cast<int>(units.GetCount() - 1);
     switch (attack.type)
     {
     case AT_WEAPON:
@@ -985,7 +985,7 @@ void CUMPatrol::AddPatrolPoint(const CPlot3D &plot)
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPatrol::MirrorPatrolRoute()
 {
-    int nSize = patrol.GetSize();
+    int nSize = static_cast<int>(patrol.GetSize());
     // CRAP - problem with CArray, operator[] returns &, function Add takes &, and Add may change
     // array`s size
     patrol.SetSize(nSize * 2);

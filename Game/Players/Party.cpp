@@ -484,7 +484,7 @@ CItem *CParty::RemoveItemFromWagon(CItem *pItem, bool bMoveAllStack)
 /////////////////////////////////////////////////////////////////////////////////////
 void CParty::RemoveAllQuestItems()
 {
-    for (int i = allWagonItems.GetSize() - 1; i >= 0; i--)
+    for (int i = static_cast<int>(allWagonItems.GetSize() - 1); i >= 0; i--)
     {
         CItem *pItem = allWagonItems[i];
         if (pItem->WhoAmI() == HPC_ITEM_QUEST)

@@ -103,9 +103,9 @@ public:
     int GetSize()
     {
         FixupSize();
-        return pFileEnd - pBuffer + nBufferStart;
+        return static_cast<int>(pFileEnd - pBuffer + nBufferStart);
     }
-    int GetPosition() { return pCurrent - pBuffer + nBufferStart; }
+    int GetPosition() { return static_cast<int>(pCurrent - pBuffer + nBufferStart); }
     //
     // стандартные операции ввода/вывода
     void ReadString(string &res, int nMaxSize = -1);
@@ -199,7 +199,7 @@ public:
         FixupSize();
         pCurrent = pBuffer + nPos;
         if (pCurrent > pReservedEnd)
-            FixupBufferSize(pCurrent - pBuffer);
+            FixupBufferSize(static_cast<int>(pCurrent - pBuffer));
     }
     // special memory stream funcs, this functions work only for memory stream
     void Clear()
@@ -381,14 +381,14 @@ public:
     }
     void ReadCString(string &res)
     {
-        int nLeng = strlen((char *)pCurrent);
+        int nLeng = static_cast<int>(strlen((char *)pCurrent));
         res.assign((char *)pCurrent, nLeng);
         pCurrent += nLeng + 1;
         CheckCurrentR();
     }
     void WriteCString(const char *pSrc)
     {
-        int nLeng = strlen(pSrc);
+        int nLeng = static_cast<int>(strlen(pSrc));
         memcpy(pCurrent, pSrc, nLeng + 1);
         pCurrent += nLeng + 1;
         CheckCurrentW();
@@ -660,26 +660,26 @@ public:
     }
     CTextStream &operator<<(const char *p)
     {
-        f.Write(p, strlen(p));
+        f.Write(p, static_cast<unsigned int>(strlen(p)));
         return *this;
     }
     CTextStream &operator<<(int n)
     {
         char buf[128];
         itoa(n, buf, 10);
-        f.Write(buf, strlen(buf));
+        f.Write(buf, static_cast<unsigned int>(strlen(buf)));
         return *this;
     }
     CTextStream &operator<<(double n)
     {
         char buf[128];
         gcvt(n, 7, buf);
-        f.Write(buf, strlen(buf));
+        f.Write(buf, static_cast<unsigned int>(strlen(buf)));
         return *this;
     }
     CTextStream &operator<<(const string &s)
     {
-        f.Write(s.c_str(), s.length());
+        f.Write(s.c_str(), static_cast<unsigned int>(s.length()));
         return *this;
     }
     CTextStream &operator<<(OpFunc func) { return func(*this); }

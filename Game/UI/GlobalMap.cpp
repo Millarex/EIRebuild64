@@ -56,7 +56,7 @@ bool CGlobalMap::LoadZones(const char *pszFileName,CTextManager& texts)
     if (!pTxtMng->GetText(pszFileName))
         return false;
 
-    int i = allZones.GetSize() - 1, j = -1;
+    int i = static_cast<int>(allZones.GetSize() - 1), j = -1;
     while (pTxtMng->FindNextCommand())
     {
         pTxtMng->GetStringArray(szTmpArray);
@@ -64,7 +64,7 @@ bool CGlobalMap::LoadZones(const char *pszFileName,CTextManager& texts)
         if (szTmpArray[0] == "#allod" && szTmpArray.GetSize() > 1)
         {
             int k;
-            allAllods.SetSize((k = allAllods.GetSize()) + 1);
+            allAllods.SetSize((k = static_cast<int>(allAllods.GetSize())) + 1);
             allAllods[k].szName = szTmpArray[1];
             pTxtMng->GetStringArray(szTmpArray);
             allAllods[k].szArrowFigure1 = szTmpArray[0];

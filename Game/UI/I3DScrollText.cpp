@@ -148,7 +148,7 @@ void CI3DScrollText::DrawCurrentTextPart(int nPos)
         int nLexem = m_aLines[nLine]->nLexemIndex;
         int nLastLexem;
         if (nLine == m_aLines.GetUpperBound())
-            nLastLexem = m_aLexems.GetSize();
+            nLastLexem = static_cast<int>(m_aLexems.GetSize());
         else
             nLastLexem = m_aLines[nLine + 1]->nLexemIndex;
 

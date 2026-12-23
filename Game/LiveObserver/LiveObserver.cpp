@@ -109,7 +109,7 @@ struct LiveParticleAccess {
     };
     static Value Read(const CParticle& p,bool submitted) {
         Value v;v.id=p.GetID();v.type=int(p.GetTypeID());v.name="particle:"+std::to_string(v.type);
-        v.carrier=p.pCarrier?p.pCarrier->GetID():0;v.points=int(p.particles.GetCount());v.sourceCount=p.locSources.GetSize();
+        v.carrier=p.pCarrier?p.pCarrier->GetID():0;v.points=int(p.particles.GetCount());v.sourceCount=static_cast<int>(p.locSources.GetSize());
         v.minimumTries=p.nMinTrys;v.probability=p.nBornProbability;v.maximum=p.nParticlesMax;
         v.submitted=submitted;v.generating=(p.dwPFlags&PS_GENERATE_PARTICLES)!=0;
         v.power=p.fpPower;v.power2=p.fpPower2;v.param1=p.fpParam1;v.param2=p.fpParam2;
@@ -120,7 +120,7 @@ struct LiveParticleAccess {
         for(int i=0;i<v.sourceCount&&i<int(v.sources.size());++i)v.sources[i]=p.locSources[i];
         return v;
     }
-    static int SourceCount(const CParticle& p){return p.locSources.GetSize();}
+    static int SourceCount(const CParticle& p){return static_cast<int>(p.locSources.GetSize());}
     static size_t PointCount(const CParticle& p){return p.particles.GetCount();}
 };
 
@@ -791,7 +791,7 @@ json UnitDetail(CUnit* unit,CWorldServer& world,CPlayer* player) {
     result["nav_location"]=Location(unit->navLocation);
     result["effects"]=json::array();
     const auto& effects=unit->GetSpellEffects();
-    const int effectCount=effects.GetSize();
+    const int effectCount=static_cast<int>(effects.GetSize());
     for(int i=0;i<effectCount&&i<int(EffectLimit);++i) {
         const auto& effect=effects[i];
         result["effects"].push_back({{"type",effect.GetEffectType()},{"duration_segments",effect.nDuration},

@@ -104,7 +104,7 @@ BOOL CI3DPolyArea::PtInArea(CPoint point)
     if (bIsRect)
         return TRUE;
     CPoint p1, p2;
-    int size = points.GetSize();
+    int size = static_cast<int>(points.GetSize());
     for (int i = 0; i < size; i++)
     {
         p1 = points[i];
@@ -578,7 +578,7 @@ int CI3DSurface::DrawMultiText(LPCTSTR pszStr, CRect rc, int nLines, int nFont, 
         DrawText(szFText[i], rcTmp, nFont, crColor, nFormat, bShadow);
         rcTmp += shift;
     }
-    return szFText.GetSize();
+    return static_cast<int>(szFText.GetSize());
 #else
     return 0;
 #endif // NOGETDC

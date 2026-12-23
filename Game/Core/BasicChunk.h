@@ -246,7 +246,7 @@ public:
             data.resize(nSize = CountChunks(1));
         }
         else
-            nSize = data.size();
+            nSize = static_cast<int>(data.size());
         for (i = 0; i < nSize; i++)
         {
             SetChunkCounter(i + 1);

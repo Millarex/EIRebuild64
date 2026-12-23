@@ -621,7 +621,7 @@ void CAssortmentGenerator::GenerateItems(std::vector<const SIDBItemGeneralShape 
                 for (int i = 0; i < RPG_NUM_MAGIC_SUBTYPES; ++i)
                     fLocalMaxSkills[i] = fComplexity;
                 CreateSpells(readySpells, fLocalMaxSkills, 0);
-                int nNumSpells = readySpells.size();
+                int nNumSpells = static_cast<int>(readySpells.size());
                 if (nNumSpells)
                 {
                     int nSpellIndex = nNumSpells > 1 ? random.Get(nNumSpells - 1) : 0;
@@ -727,20 +727,20 @@ void CAssortmentGenerator::Store(CSave &file)
 {
     // store item shape names
     std::vector<const SIDBItemGeneralShape *>::const_iterator iter1;
-    DWORD dwNumElements = armorShapes.size();
+    DWORD dwNumElements = static_cast<DWORD>(armorShapes.size());
     file.Write(dwNumElements);
     for (iter1 = armorShapes.begin(); iter1 != armorShapes.end(); ++iter1)
         file.Write((*iter1)->szName);
-    dwNumElements = weaponShapes.size();
+    dwNumElements = static_cast<DWORD>(weaponShapes.size());
     file.Write(dwNumElements);
     for (iter1 = weaponShapes.begin(); iter1 != weaponShapes.end(); ++iter1)
         file.Write((*iter1)->szName);
-    dwNumElements = quickitemShapes.size();
+    dwNumElements = static_cast<DWORD>(quickitemShapes.size());
     file.Write(dwNumElements);
     for (iter1 = quickitemShapes.begin(); iter1 != quickitemShapes.end(); ++iter1)
         file.Write((*iter1)->szName);
     // store material shape names
-    dwNumElements = materials.size();
+    dwNumElements = static_cast<DWORD>(materials.size());
     file.Write(dwNumElements);
     for (auto iter2 = materials.begin(); iter2 != materials.end(); ++iter2)
     {
@@ -750,11 +750,11 @@ void CAssortmentGenerator::Store(CSave &file)
         file.Write(iter2->nAmount);
     }
     // store spell prototype and modifier names
-    dwNumElements = spellPrototypes.size();
+    dwNumElements = static_cast<DWORD>(spellPrototypes.size());
     file.Write(dwNumElements);
     for (auto iter3 = spellPrototypes.begin(); iter3 != spellPrototypes.end(); ++iter3)
         file.Write((*iter3)->szCodeName);
-    dwNumElements = spellModifiers.size();
+    dwNumElements = static_cast<DWORD>(spellModifiers.size());
     file.Write(dwNumElements);
     for (auto iter4 = spellModifiers.begin(); iter4 != spellModifiers.end(); ++iter4)
     {
