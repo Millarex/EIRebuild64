@@ -196,7 +196,7 @@ public:
     CEffectPointLight();
     virtual ~CEffectPointLight() { Destroy(); }
     virtual void Clear();
-    virtual float GetRange() { return OwnedRender::E2EffectDistance() + fpRange; }
+    virtual float GetRange() const override { return OwnedRender::E2EffectDistance() + fabs(fpRange); }
     //
     virtual int Segment();
     // Update

@@ -289,7 +289,8 @@ def main():
         os.path.join(REPO, name) for name in (
             'external/recastnavigation/Recast/Include', 'external/recastnavigation/Detour/Include', '',
             'third_party/luajit/src', 'external/owned-renderer/Source', 'external/DirectXTex', 'external/DirectXTK/Inc')]
-    warnings = ['-Wno-everything'] + (['-W' + name for name in WARNINGS] if options.warnings else [])
+    # MSVC различает class и struct в именах функций, поэтому расхождение ломает линковку.
+    warnings = ['-Wno-everything', '-Werror=mismatched-tags'] + (['-W' + name for name in WARNINGS] if options.warnings else [])
     base = [compiler(options.clang), '--driver-mode=cl', '--target=x86_64-pc-windows-msvc', '-fmsc-version=1938', '/nologo', '/X',
             '-Xclang', '-ivfsoverlay', '-Xclang', os.path.join(ROOT, 'case.yaml'),
             *('/imsvc' + folder for folder in system), '/FI' + os.path.join(ROOT, 'compat.h'),
@@ -307,7 +308,8 @@ def main():
         for number, (name, code, output) in enumerate(pool.map(check, sources), 1):
             failed += bool(code)
             for line in output.splitlines():
-                # Предупреждение из заголовка приходит из каждого файла, показываем его один раз.
+                # Сообщение из заголовка приходит из каждого файла и с разными путями, показываем его один раз.
+                line = re.sub(r'^[^(]+', lambda path: os.path.normpath(path.group()), line)
                 if re.search(r'(error|warning):', line) and line not in seen:
                     seen.add(line)
                     if 'error:' in line or ROOT not in line:
