@@ -84,6 +84,8 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 
 ## 2. Игровой тик и клиентский кадр
 
+Что дорожает от числа юнитов и что исправить первым, разобрано в статье [«Игровые циклы и цена боя»](game-loops.md).
+
 Пока очередь Win32 пуста, [Game/GameMain.cpp:701–748](../../Game/GameMain.cpp#L701) выполняет
 `NGame::ProcessMessages → RuntimeFrame::Begin → CountTime`. При активном состоянии следуют
 `theInterface.OnIdle → NGame::DrawFrame`. Затем цикл вызывает `LiveObserver::Frame` и `WaitForIdleWork`.

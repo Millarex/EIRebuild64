@@ -24,6 +24,7 @@
 | Проверить окружение и получить EXE | [Сборка Release x64](../BUILD.md)                                    |
 | Подготовить SDK и библиотеки       | [Зависимости](build/dependencies.md) · [Лицензии](../THIRD_PARTY.md) |
 | Найти код подсистемы               | [Карта кода](architecture/overview.md)                               |
+| Ускорить бой и кадр                | [Игровые циклы и цена боя](architecture/game-loops.md)               |
 | Спланировать изменение структуры   | [План рефакторинга](architecture/refactoring.md)                     |
 | Описать изменение                  | [Правила разработки и документации](../CONTRIBUTING.md)              |
 
