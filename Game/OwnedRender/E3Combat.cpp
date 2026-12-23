@@ -123,7 +123,7 @@ bool E3CombatValue(CUnit* pUnit, owned::CombatUnitValue& value) {
         output.amount_available = std::isfinite(output.amount);
     }
     PublishTargets(pUnit, value);
-    return true;
+    return true;
 }
 void E3CombatPublishUnit(CUnit* unit) {
     owned::CombatUnitValue value;

@@ -116,4 +116,4 @@ public:
         return textureView;
     };
     Microsoft::WRL::ComPtr<ID3D11Texture2D> GetTexture() const { return texture; };
-};
+};

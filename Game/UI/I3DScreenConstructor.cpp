@@ -1023,251 +1023,251 @@ void CI3DObjectQuickSlots::SetCurrentQItem(CItem *pQuick)
         }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-void CI3DObjectSpellSlots::Init(bool bUp)
-{
-    if(auto*mod=ModRuntime::Current())mod->GrantSkillPrototypes(IWorldClient.GetParty());
-    nTopHeight = bUp ? 0 : 500;
-    const float inventoryDepth = bUp ? 8.f : 4.f;
-
-    SetRect(0, nTopHeight, 800, nTopHeight + 100);
-    ePartType = ISP_CAMPSLOTS;
-    nCurrentSpell = -1;
-    nFirstSpell = 0;
-    fSpellPosition = 0.f;
-    fSpellToScroll = 0.f;
-    fSpellScrollSpeed = 0.f;
-
-    for (int i = 0; i < 7; ++i)
-        AddArea()->MakeRect(50 + i * 100, nTopHeight,
-                            150 + i * 100, nTopHeight + 100);
-    AddArea()->MakeRect(0, 0, 0, 0);
-    AddArea()->MakeRect(30, 35 + nTopHeight, 50, 65 + nTopHeight);
-    AddArea()->MakeRect(750, 35 + nTopHeight, 770, 65 + nTopHeight);
-    GetArea(8)->SetToolTip(20400);
-    GetArea(9)->SetToolTip(20401);
-
-    CI3DFigure *pFig = AddFigure();
-    pFig->MakeBarFrame2(3, 100, -40, -40, 40, 40, 5);
-    pFig->UseDefaultColors(TRUE);
-    pFig->SetDefaultColor(RGBA_MAKE(139, 139, 55, 255));
-    pFig->SetTexture(0);
-    pFig->Show(FALSE);
-
-    pFig = AddFigure();
-    pFig->MakeTilingBar(inventoryDepth * 2.f, 100,
-                        50, nTopHeight, 850, nTopHeight + 100,
-                        14, 142, 114, 242, 8);
-
-    // U04 legacy camp layout. Replace as a unit with c56 stage 3.
-    LPTEXTURE endCaps = AddTexture("Inventory01");
-    pFig = AddFigure();
-    pFig->MakeBar(3.2f, 100, 0, nTopHeight,
-                  50, 100.f + nTopHeight, 192, 14, 142, 114);
-    pFig->SetTexture(endCaps);
-    pFig = AddFigure();
-    pFig->MakeBar(3.2f, 100, 750, nTopHeight,
-                  800, 100.f + nTopHeight, 142, 14, 192, 114);
-    pFig->SetTexture(endCaps);
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CI3DObjectSpellSlots::SetCurrentSpell(CItem *pSpell)
-{
-    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
-    nCurrentSpell = -1;
-    if (!pPers)
-        return;
-
-    for (int i = 0; i < pPers->spells.GetSize(); ++i)
-        if (pPers->spells[i] == pSpell)
-        {
-            nCurrentSpell = i;
-            E4CampAccess::SpellCurrent(this, i);
-            const int maxFirst = max(0, min(pPers->spells.GetSize(),
-                static_cast<int>(QI_MAX_SPELLS)) - 7);
-            nFirstSpell = min(maxFirst, max(0, i - 6));
-            fSpellPosition = static_cast<float>(nFirstSpell);
-            fSpellToScroll = 0.f;
-            fSpellScrollSpeed = 0.f;
-            break;
-        }
-}
-/////////////////////////////////////////////////////////////////////////////////////
-BOOL CI3DObjectSpellSlots::Draw(CRenderer *pRend)
+void CI3DObjectSpellSlots::Init(bool bUp)
 {
-    if (E4CampAccess::DrawSpells(this, pRend)) return TRUE;
-    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
-    if (!pPers || figures.GetSize() < 4)
-        return CI3DObject::Draw(pRend);
-
-    const int spellCount = min(pPers->spells.GetSize(),
-                               static_cast<int>(QI_MAX_SPELLS));
-    const int maxFirst = max(0, spellCount - 7);
-    if (fSpellPosition < 0.f || fSpellPosition > static_cast<float>(maxFirst))
-    {
-        fSpellPosition = min(static_cast<float>(maxFirst), max(0.f, fSpellPosition));
-        fSpellToScroll = 0.f;
-        fSpellScrollSpeed = 0.f;
-    }
-
-    if (fSpellToScroll != 0.f)
-    {
-        const float frameTime = max(.001f, GetFrameTime());
-        float speed;
-        if (fabs(fSpellToScroll) <= INV_BREAK_PATH)
-        {
-            speed = fSpellToScroll > 0.f
-                ? static_cast<float>(sqrt(fSpellToScroll * INV_BREAK_PATH) / INV_DECEL_TIME)
-                : static_cast<float>(-sqrt(-fSpellToScroll * INV_BREAK_PATH) / INV_DECEL_TIME);
-        }
-        else if (fSpellToScroll > 0.f)
-        {
-            fSpellScrollSpeed = min(INV_MAX_SPEED,
-                                    fSpellScrollSpeed + INV_ACCELERATE * frameTime);
-            speed = min((fSpellToScroll - INV_BREAK_PATH) / frameTime,
-                        fSpellScrollSpeed);
-            speed = (speed + fSpellScrollSpeed) / 2.f;
-        }
-        else
-        {
-            fSpellScrollSpeed = max(-INV_MAX_SPEED,
-                                    fSpellScrollSpeed - INV_ACCELERATE * frameTime);
-            speed = max((fSpellToScroll + INV_BREAK_PATH) / frameTime,
-                        fSpellScrollSpeed);
-            speed = (speed + fSpellScrollSpeed) / 2.f;
-        }
-
-        fSpellScrollSpeed = speed;
-        float offset = speed * frameTime;
-        if (fabs(offset) > fabs(fSpellToScroll))
-            offset = fSpellToScroll;
-        fSpellPosition += offset;
-        fSpellToScroll -= offset;
-
-        const int roundedPosition = static_cast<int>(floor(fSpellPosition + .5f));
-        if (fabs(fSpellPosition - roundedPosition) < .01f &&
-            fabs(fSpellToScroll) < .02f)
-        {
-            fSpellPosition = static_cast<float>(roundedPosition);
-            fSpellToScroll = 0.f;
-        }
-    }
-    if (fSpellToScroll == 0.f)
-        fSpellScrollSpeed = 0.f;
-
-    fSpellPosition = min(static_cast<float>(maxFirst), max(0.f, fSpellPosition));
-    nFirstSpell = static_cast<int>(floor(fSpellPosition));
-    const float shift = fSpellPosition - static_cast<float>(nFirstSpell);
-    const int visibleEnd = min(nFirstSpell + 7, spellCount);
-    const int renderEnd = min(nFirstSpell + 8, spellCount);
-    const float inventoryDepth = nTopHeight == 0 ? 8.f : 4.f;
-
-    figures[1]->SetRelativeToScreen(50.f - shift * 100.f,
-                                    static_cast<float>(nTopHeight),
-                                    inventoryDepth * 2.f);
-    if (nCurrentSpell >= nFirstSpell && nCurrentSpell < visibleEnd)
-    {
-        figures[0]->Show(TRUE);
-        figures[0]->SetRelativeToScreen(
-            100.f + (nCurrentSpell - nFirstSpell - shift) * 100.f,
-            nTopHeight + 50.f, 3.f);
-    }
-    else
-        figures[0]->Show(FALSE);
-
-    figures[2]->SetUShift(fSpellPosition > 0.f ? 50.f / 256.f : 0.f);
-    figures[3]->SetUShift(fSpellPosition < static_cast<float>(maxFirst)
-                              ? 50.f / 256.f : 0.f);
-    figures[0]->Draw(pRend);
-    figures[1]->Draw(pRend);
-
-    for (int i = nFirstSpell; i < renderEnd; ++i)
-    {
-        SDrawItem item;
-        item.pItem = pPers->spells[i];
-        item.fX = 100.f + (i - nFirstSpell - shift) * 100.f;
-        item.fY = nTopHeight + 50;
-        item.fZ = 12;
-        item.fPixSize = 100;
-        item.eFrom = ePartType;
-        pScreen->DrawItem(pRend, item);
-    }
-    figures[2]->Draw(pRend);
-    figures[3]->Draw(pRend);
-    return TRUE;
-}
-/////////////////////////////////////////////////////////////////////////////////////
-CItem *CI3DObjectSpellSlots::GetMouseItem(CPoint point, int &nSlotType)
+    if(auto*mod=ModRuntime::Current())mod->GrantSkillPrototypes(IWorldClient.GetParty());
+    nTopHeight = bUp ? 0 : 500;
+    const float inventoryDepth = bUp ? 8.f : 4.f;
+
+    SetRect(0, nTopHeight, 800, nTopHeight + 100);
+    ePartType = ISP_CAMPSLOTS;
+    nCurrentSpell = -1;
+    nFirstSpell = 0;
+    fSpellPosition = 0.f;
+    fSpellToScroll = 0.f;
+    fSpellScrollSpeed = 0.f;
+
+    for (int i = 0; i < 7; ++i)
+        AddArea()->MakeRect(50 + i * 100, nTopHeight,
+                            150 + i * 100, nTopHeight + 100);
+    AddArea()->MakeRect(0, 0, 0, 0);
+    AddArea()->MakeRect(30, 35 + nTopHeight, 50, 65 + nTopHeight);
+    AddArea()->MakeRect(750, 35 + nTopHeight, 770, 65 + nTopHeight);
+    GetArea(8)->SetToolTip(20400);
+    GetArea(9)->SetToolTip(20401);
+
+    CI3DFigure *pFig = AddFigure();
+    pFig->MakeBarFrame2(3, 100, -40, -40, 40, 40, 5);
+    pFig->UseDefaultColors(TRUE);
+    pFig->SetDefaultColor(RGBA_MAKE(139, 139, 55, 255));
+    pFig->SetTexture(0);
+    pFig->Show(FALSE);
+
+    pFig = AddFigure();
+    pFig->MakeTilingBar(inventoryDepth * 2.f, 100,
+                        50, nTopHeight, 850, nTopHeight + 100,
+                        14, 142, 114, 242, 8);
+
+    // U04 legacy camp layout. Replace as a unit with c56 stage 3.
+    LPTEXTURE endCaps = AddTexture("Inventory01");
+    pFig = AddFigure();
+    pFig->MakeBar(3.2f, 100, 0, nTopHeight,
+                  50, 100.f + nTopHeight, 192, 14, 142, 114);
+    pFig->SetTexture(endCaps);
+    pFig = AddFigure();
+    pFig->MakeBar(3.2f, 100, 750, nTopHeight,
+                  800, 100.f + nTopHeight, 142, 14, 192, 114);
+    pFig->SetTexture(endCaps);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CI3DObjectSpellSlots::SetCurrentSpell(CItem *pSpell)
+{
+    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
+    nCurrentSpell = -1;
+    if (!pPers)
+        return;
+
+    for (int i = 0; i < pPers->spells.GetSize(); ++i)
+        if (pPers->spells[i] == pSpell)
+        {
+            nCurrentSpell = i;
+            E4CampAccess::SpellCurrent(this, i);
+            const int maxFirst = max(0, min(pPers->spells.GetSize(),
+                static_cast<int>(QI_MAX_SPELLS)) - 7);
+            nFirstSpell = min(maxFirst, max(0, i - 6));
+            fSpellPosition = static_cast<float>(nFirstSpell);
+            fSpellToScroll = 0.f;
+            fSpellScrollSpeed = 0.f;
+            break;
+        }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+BOOL CI3DObjectSpellSlots::Draw(CRenderer *pRend)
+{
+    if (E4CampAccess::DrawSpells(this, pRend)) return TRUE;
+    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
+    if (!pPers || figures.GetSize() < 4)
+        return CI3DObject::Draw(pRend);
+
+    const int spellCount = min(pPers->spells.GetSize(),
+                               static_cast<int>(QI_MAX_SPELLS));
+    const int maxFirst = max(0, spellCount - 7);
+    if (fSpellPosition < 0.f || fSpellPosition > static_cast<float>(maxFirst))
+    {
+        fSpellPosition = min(static_cast<float>(maxFirst), max(0.f, fSpellPosition));
+        fSpellToScroll = 0.f;
+        fSpellScrollSpeed = 0.f;
+    }
+
+    if (fSpellToScroll != 0.f)
+    {
+        const float frameTime = max(.001f, GetFrameTime());
+        float speed;
+        if (fabs(fSpellToScroll) <= INV_BREAK_PATH)
+        {
+            speed = fSpellToScroll > 0.f
+                ? static_cast<float>(sqrt(fSpellToScroll * INV_BREAK_PATH) / INV_DECEL_TIME)
+                : static_cast<float>(-sqrt(-fSpellToScroll * INV_BREAK_PATH) / INV_DECEL_TIME);
+        }
+        else if (fSpellToScroll > 0.f)
+        {
+            fSpellScrollSpeed = min(INV_MAX_SPEED,
+                                    fSpellScrollSpeed + INV_ACCELERATE * frameTime);
+            speed = min((fSpellToScroll - INV_BREAK_PATH) / frameTime,
+                        fSpellScrollSpeed);
+            speed = (speed + fSpellScrollSpeed) / 2.f;
+        }
+        else
+        {
+            fSpellScrollSpeed = max(-INV_MAX_SPEED,
+                                    fSpellScrollSpeed - INV_ACCELERATE * frameTime);
+            speed = max((fSpellToScroll + INV_BREAK_PATH) / frameTime,
+                        fSpellScrollSpeed);
+            speed = (speed + fSpellScrollSpeed) / 2.f;
+        }
+
+        fSpellScrollSpeed = speed;
+        float offset = speed * frameTime;
+        if (fabs(offset) > fabs(fSpellToScroll))
+            offset = fSpellToScroll;
+        fSpellPosition += offset;
+        fSpellToScroll -= offset;
+
+        const int roundedPosition = static_cast<int>(floor(fSpellPosition + .5f));
+        if (fabs(fSpellPosition - roundedPosition) < .01f &&
+            fabs(fSpellToScroll) < .02f)
+        {
+            fSpellPosition = static_cast<float>(roundedPosition);
+            fSpellToScroll = 0.f;
+        }
+    }
+    if (fSpellToScroll == 0.f)
+        fSpellScrollSpeed = 0.f;
+
+    fSpellPosition = min(static_cast<float>(maxFirst), max(0.f, fSpellPosition));
+    nFirstSpell = static_cast<int>(floor(fSpellPosition));
+    const float shift = fSpellPosition - static_cast<float>(nFirstSpell);
+    const int visibleEnd = min(nFirstSpell + 7, spellCount);
+    const int renderEnd = min(nFirstSpell + 8, spellCount);
+    const float inventoryDepth = nTopHeight == 0 ? 8.f : 4.f;
+
+    figures[1]->SetRelativeToScreen(50.f - shift * 100.f,
+                                    static_cast<float>(nTopHeight),
+                                    inventoryDepth * 2.f);
+    if (nCurrentSpell >= nFirstSpell && nCurrentSpell < visibleEnd)
+    {
+        figures[0]->Show(TRUE);
+        figures[0]->SetRelativeToScreen(
+            100.f + (nCurrentSpell - nFirstSpell - shift) * 100.f,
+            nTopHeight + 50.f, 3.f);
+    }
+    else
+        figures[0]->Show(FALSE);
+
+    figures[2]->SetUShift(fSpellPosition > 0.f ? 50.f / 256.f : 0.f);
+    figures[3]->SetUShift(fSpellPosition < static_cast<float>(maxFirst)
+                              ? 50.f / 256.f : 0.f);
+    figures[0]->Draw(pRend);
+    figures[1]->Draw(pRend);
+
+    for (int i = nFirstSpell; i < renderEnd; ++i)
+    {
+        SDrawItem item;
+        item.pItem = pPers->spells[i];
+        item.fX = 100.f + (i - nFirstSpell - shift) * 100.f;
+        item.fY = nTopHeight + 50;
+        item.fZ = 12;
+        item.fPixSize = 100;
+        item.eFrom = ePartType;
+        pScreen->DrawItem(pRend, item);
+    }
+    figures[2]->Draw(pRend);
+    figures[3]->Draw(pRend);
+    return TRUE;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+CItem *CI3DObjectSpellSlots::GetMouseItem(CPoint point, int &nSlotType)
 {
     CItem* campItem = nullptr;
-    if (E4CampAccess::SpellMouse(this, point, nSlotType, campItem)) return campItem;
-    nSlotType = 0;
-    if (!IsVisible())
-        return 0;
-
-    const int hit = HitTest(point);
-    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
-    if (!pPers || hit < 0 || hit >= 7)
-        return 0;
-
-    nSlotType = IST_SPELL;
-    const int spellIndex = static_cast<int>(floor(fSpellPosition)) + hit;
-    return spellIndex < min(pPers->spells.GetSize(), static_cast<int>(QI_MAX_SPELLS))
-        ? pPers->spells[spellIndex]
-        : 0;
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CI3DObjectSpellSlots::OnLButtonDown(UINT nFlags, CPoint point)
-{
-    if(OwnedRender::E4::Active()&&E4CampAccess::RoleOf(this)==OwnedRender::E4::Role::spells){
-        CI3DItemObject::OnLButtonDown(nFlags,point);return;
-    }
-    const int hit = HitTest(point);
-    if (hit == 8 || hit == 9)
-    {
-        CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
-        if (!pPers)
-            return;
-        const int spellCount = min(pPers->spells.GetSize(),
-                                   static_cast<int>(QI_MAX_SPELLS));
-        const int maxFirst = max(0, spellCount - 7);
-        const float destination = pI3D->IsShiftDown()
-            ? (hit == 8 ? 0.f : static_cast<float>(maxFirst))
-            : min(static_cast<float>(maxFirst), max(0.f,
-                fSpellPosition + (hit == 8 ? -1.f : 1.f)));
-        fSpellToScroll = destination - fSpellPosition;
-        if (fSpellToScroll == 0.f)
-            fSpellScrollSpeed = 0.f;
-        pI3D->BeginFX("buttons\\camp\\scroll.wav");
-        SetProcessed();
-        return;
-    }
-    CI3DItemObject::OnLButtonDown(nFlags, point);
-}
-/////////////////////////////////////////////////////////////////////////////////////
-BOOL CI3DObjectSpellSlots::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
-{
-    if (!IsVisible() || HitTest(pt) < 0)
-        return FALSE;
-
-    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
-    if (!pPers)
-        return FALSE;
-    const int spellCount = min(pPers->spells.GetSize(),
-                               static_cast<int>(QI_MAX_SPELLS));
-    const int maxFirst = max(0, spellCount - 7);
-    if (maxFirst == 0)
-        return FALSE;
-
-    const float wheelSteps = -static_cast<float>(zDelta) /
-                             static_cast<float>(WHEEL_DELTA);
-    const float destination = min(static_cast<float>(maxFirst),
-        max(0.f, fSpellPosition + wheelSteps));
-    fSpellToScroll = destination - fSpellPosition;
-    pI3D->BeginFX("buttons\\camp\\scroll.wav");
-    SetProcessed();
-    return TRUE;
-}
-/////////////////////////////////////////////////////////////////////////////////////
+    if (E4CampAccess::SpellMouse(this, point, nSlotType, campItem)) return campItem;
+    nSlotType = 0;
+    if (!IsVisible())
+        return 0;
+
+    const int hit = HitTest(point);
+    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
+    if (!pPers || hit < 0 || hit >= 7)
+        return 0;
+
+    nSlotType = IST_SPELL;
+    const int spellIndex = static_cast<int>(floor(fSpellPosition)) + hit;
+    return spellIndex < min(pPers->spells.GetSize(), static_cast<int>(QI_MAX_SPELLS))
+        ? pPers->spells[spellIndex]
+        : 0;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CI3DObjectSpellSlots::OnLButtonDown(UINT nFlags, CPoint point)
+{
+    if(OwnedRender::E4::Active()&&E4CampAccess::RoleOf(this)==OwnedRender::E4::Role::spells){
+        CI3DItemObject::OnLButtonDown(nFlags,point);return;
+    }
+    const int hit = HitTest(point);
+    if (hit == 8 || hit == 9)
+    {
+        CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
+        if (!pPers)
+            return;
+        const int spellCount = min(pPers->spells.GetSize(),
+                                   static_cast<int>(QI_MAX_SPELLS));
+        const int maxFirst = max(0, spellCount - 7);
+        const float destination = pI3D->IsShiftDown()
+            ? (hit == 8 ? 0.f : static_cast<float>(maxFirst))
+            : min(static_cast<float>(maxFirst), max(0.f,
+                fSpellPosition + (hit == 8 ? -1.f : 1.f)));
+        fSpellToScroll = destination - fSpellPosition;
+        if (fSpellToScroll == 0.f)
+            fSpellScrollSpeed = 0.f;
+        pI3D->BeginFX("buttons\\camp\\scroll.wav");
+        SetProcessed();
+        return;
+    }
+    CI3DItemObject::OnLButtonDown(nFlags, point);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+BOOL CI3DObjectSpellSlots::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
+{
+    if (!IsVisible() || HitTest(pt) < 0)
+        return FALSE;
+
+    CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
+    if (!pPers)
+        return FALSE;
+    const int spellCount = min(pPers->spells.GetSize(),
+                               static_cast<int>(QI_MAX_SPELLS));
+    const int maxFirst = max(0, spellCount - 7);
+    if (maxFirst == 0)
+        return FALSE;
+
+    const float wheelSteps = -static_cast<float>(zDelta) /
+                             static_cast<float>(WHEEL_DELTA);
+    const float destination = min(static_cast<float>(maxFirst),
+        max(0.f, fSpellPosition + wheelSteps));
+    fSpellToScroll = destination - fSpellPosition;
+    pI3D->BeginFX("buttons\\camp\\scroll.wav");
+    SetProcessed();
+    return TRUE;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectNameStats::Init()
 {
     SetRect(0, 100, 200, 400);
