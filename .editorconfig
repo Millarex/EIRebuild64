@@ -12,7 +12,7 @@ indent_style = space
 indent_size = 2
 
 # Windows PowerShell 5.1 читает русский текст в скрипте только с BOM.
-[tools/test-game.ps1]
+[tools/{test-game,build-local}.ps1]
 charset = utf-8-bom
 
 # Внешний код хранится в исходном виде.

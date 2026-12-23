@@ -1,5 +1,4 @@
-#requires -Version 7.6.10
-#requires -PSEdition Core
+#requires -Version 5.1
 function Get-LocalSdkFiles([string]$Source, [string]$Pattern) {
     $path = Join-Path $Source $Pattern
     $leaf = Split-Path -Leaf $path

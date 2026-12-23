@@ -16,6 +16,8 @@
 Для пересборки PhysX используются CUDA 13.5.0, CMake 4.5.0 и Ninja 1.13.2 из [описания SDK](../../tools/physx/sdk-lock.json). NVCC должен сохранить среду MSVC 14.44 через
 --use-local-env. [Рецепт FFmpeg](../../tools/ffmpeg/README.md) описывает подготовку видеобиблиотек. LuaJIT, DirectXTex, DirectXTK и Recast входят в дерево исходников.
 
+Состояние старых зависимостей и план избавления от ручной подготовки: [старые зависимости](../research/old-dependencies.md).
+
 Для анализа в CLion выбери локально сгенерированный compile_commands.json и выполни **Load Compilation Database Project**. Локальные абсолютные пути в этой базе зависят
 от машины. Для сборки используй [команду проекта](../../BUILD.md).
 

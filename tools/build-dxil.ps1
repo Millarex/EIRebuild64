@@ -1,5 +1,4 @@
-#requires -Version 7.6.10
-#requires -PSEdition Core
+#requires -Version 5.1
 param(
     [Parameter(Mandatory=$true)][string]$NMake,
     [Parameter(Mandatory=$true)][string]$Makefile,
@@ -31,7 +30,11 @@ foreach ($path in $expected) {
 # reuse DXIL across task worktrees and acceptance builds.
 $compilerDir=Split-Path -Parent $Dxc
 $inputs=@($Dxc,(Join-Path $compilerDir 'dxcompiler.dll'),(Join-Path $compilerDir 'dxil.dll'))
-$inputs+=@(Get-ChildItem -LiteralPath (Join-Path $Rtxdi 'Include') -File -Recurse | Sort-Object FullName | ForEach-Object FullName)
+# Sort-Object order depends on the PowerShell edition. A different order would
+# change the stamp and recompile every shader.
+$includes=[string[]]@(Get-ChildItem -LiteralPath ([IO.Path]::GetFullPath((Join-Path $Rtxdi 'Include'))) -File -Recurse | ForEach-Object { $_.FullName })
+[Array]::Sort($includes,[StringComparer]::OrdinalIgnoreCase)
+$inputs+=$includes
 function Hash-Input([string]$Path) {
     $stream=[IO.File]::OpenRead($Path); $sha=[Security.Cryptography.SHA256]::Create()
     try { return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','') }
