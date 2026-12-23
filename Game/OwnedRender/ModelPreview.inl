@@ -3,8 +3,8 @@
 #include "model_preview_presentation.h"
 #include "model_preview_producer.h"
 #include "ModelPreviewLighting.h"
-#include "../ModRuntime.h"
-#include "../ModPackage.h"
+#include "../Modding/ModRuntime.h"
+#include "../Modding/ModPackage.h"
 // Read-only adapter over the same source rate used by SetExactPosition.
 struct OwnedPreviewSourceAccess {
     static double Rate(const CUnit* unit) noexcept {
@@ -77,11 +77,9 @@ BOOL CObject3DClientSpecific::DrawModelPreview(CRenderer* renderer) try
             OwnedPreviewSourceAccess::Rate(dynamic_cast<const CUnit*>(lpObject))))
         return reject("preview.phase");
 
-#ifndef _A4
     if(auto* unit=dynamic_cast<CUnit*>(lpObject))
         if(auto* client=dynamic_cast<CUnitClientSpecific*>(unit->GetUnitSpecific()))
             client->PopulateOwnedVisibility(sample.visibility,sample.selection,sample.pose.phase);
-#endif
     auto* gpu = renderer->GetGPU();
     if (!gpu->IsHaveMatrix(MAT_STACK_PROJSPACE)) return reject("preview.projection");
     std::array<float,16> worldToClip{}, objectToWorld{};

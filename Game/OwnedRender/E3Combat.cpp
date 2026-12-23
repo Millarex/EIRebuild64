@@ -4,14 +4,14 @@
 #include "../../stdafx.h"
 #include "E3Combat.h"
 #include "E1Scene.h"
-#include "../Unit.h"
-#include "../UnitServer.h"
-#include "../WorldServer.h"
-#include "../SpellDatabase.h"
-#include "../SpellSystem.h"
-#include "../Item.h"
-#include "../ModRuntime.h"
-#include "../ModPackage.h"
+#include "../Units/Unit.h"
+#include "../Units/UnitServer.h"
+#include "../World/WorldServer.h"
+#include "../Magic/SpellDatabase.h"
+#include "../Magic/SpellSystem.h"
+#include "../Items/Item.h"
+#include "../Modding/ModRuntime.h"
+#include "../Modding/ModPackage.h"
 #include "combat_ui.h"
 #include <algorithm>
 #include <cmath>
@@ -123,7 +123,7 @@ bool E3CombatValue(CUnit* pUnit, owned::CombatUnitValue& value) {
         output.amount_available = std::isfinite(output.amount);
     }
     PublishTargets(pUnit, value);
-    return true;
+    return true;
 }
 void E3CombatPublishUnit(CUnit* unit) {
     owned::CombatUnitValue value;

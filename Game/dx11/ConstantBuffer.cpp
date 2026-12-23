@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "ConstantBuffer.h"
-#include "../Light.h"
+#include "../Graphics/Light.h"
 
 CLight11Packed::CLight11Packed(CLight &src)
 {

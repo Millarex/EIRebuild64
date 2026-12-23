@@ -38,7 +38,7 @@ beam material still fails the draw and reaches the existing host journal.
 D3D11 retains its SRV and queue_native_direct route. Geometry, HLSL and effect
 algorithms are unchanged; no SDK or runtime DLL added in this stage.
 Host transport adaptation remains Source/embedded_d3d12.{h,cpp}; the additional
-local texture ingress is Game/ModCurseVisual.cpp and Game/dx11/RendererDX11.cpp.
+local texture ingress is Game/Encounters/ModCurseVisual.cpp and Game/dx11/RendererDX11.cpp.
 
 Full BRIEF remains open. Next adapt the arena/golem material arrays and finish
 remaining live sprite/SRV consumers, then coordinator compilation/link and

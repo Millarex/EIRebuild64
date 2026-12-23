@@ -4,7 +4,7 @@
 #include "game_focus.h"
 #include "widescreen.h"
 #include "hud_layout_context.h"
-#include "../ErrorDialog.h"
+#include "../Diagnostics/ErrorDialog.h"
 #include "combat_ui.h"
 
 namespace {

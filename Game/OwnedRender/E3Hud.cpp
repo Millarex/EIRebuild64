@@ -5,22 +5,22 @@
 #include "E3HudVisual.h"
 #include "combat_ui.h"
 #include "character_pane_owned_text.h"
-#include "../WorldInterface.h"
-#include "../I3DScreenMission.h"
-#include "../I3DObject.h"
-#include "../I3DScrollText.h"
-#include "../I3DToolTip.h"
-#include "../I3DMain.h"
+#include "../World/WorldInterface.h"
+#include "../UI/I3DScreenMission.h"
+#include "../UI/I3DObject.h"
+#include "../UI/I3DScrollText.h"
+#include "../UI/I3DToolTip.h"
+#include "../UI/I3DMain.h"
 #include <cmath>
 #include <cstdio>
-#include "../Unit.h"
-#include "../Item.h"
-#include "../Camera.h"
+#include "../Units/Unit.h"
+#include "../Items/Item.h"
+#include "../World/Camera.h"
 #include "hud_layout_context.h"
 #include <algorithm>
 #include <cstring>
 #include <typeinfo>
-#include "../WideScreen.h"
+#include "../UI/WideScreen.h"
 
 namespace {
 std::array<const CI3DObject*,owned::kHudPanels.size()> inputOwners{};

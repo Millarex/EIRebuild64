@@ -1,6 +1,6 @@
 #pragma once
-// Minimal include environment for the unchanged Game/SaveLoader.cpp and
-// Game/SimpleCryptographer.cpp. No game PCH or runtime initialization.
+// Minimal include environment for the unchanged Game/Save/SaveLoader.cpp and
+// Game/Resources/SimpleCryptographer.cpp. No game PCH or runtime initialization.
 #include <afx.h>
 #include <afxwin.h>
 #include <afxtempl.h>

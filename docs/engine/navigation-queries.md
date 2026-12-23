@@ -3,7 +3,7 @@
 Точка входа наземного запроса — `CAIMap::NavRoute`, затем `NavigationWorld::Find`.
 `CAIMap::NewPath` оставляет движение в состоянии `navigationPending` при `Updating`.
 После завершения запроса результат может дополнительно проверяться границей зоны.
-[aiMap.cpp](../../Game/aiMap.cpp) · [NavigationWorld.cpp](../../Game/NavigationWorld.cpp)
+[aiMap.cpp](../../Game/AI/aiMap.cpp) · [NavigationWorld.cpp](../../Game/AI/NavigationWorld.cpp)
 
 ## Когда переиспользуется результат
 
@@ -25,7 +25,7 @@
 прошедшее время бюджетируемого вызова, включая подготовку. `PathProgress::FirstBatch` разрешает
 одну порцию до 16 итераций Detour на job в кадре даже при нулевом остатке. Дедлайн проверяется
 между порциями. Поэтому 2 мс описывают общий бюджет, а фактическое время может быть выше.
-[PathWorkBudget.h](../../Navigation/PathWorkBudget.h) · [RuntimeFrame.h](../../Game/RuntimeFrame.h)
+[PathWorkBudget.h](../../Navigation/PathWorkBudget.h) · [RuntimeFrame.h](../../Game/Core/RuntimeFrame.h)
 
 - Повторить один допустимый к кэшированию отказ до и после 1500 мс. Сопоставить статус, события
   `query_failed` и вызовы `Navigation.Find`. Затем до истечения срока изменить сетку или ревизию
@@ -41,10 +41,10 @@
 `CWorldServer::AddMapObject` применяет координаты `ID_OBJPOSITION` из MOB. Создание, включение
 в `activeSet` и первый приказ движения происходят на разных этапах. Скрипт зоны обычно допускается
 после развёртывания партии, а `MoveToPoint` и `MoveToObject` передают цель в `StartMove`.
-[WorldInterface.cpp](../../Game/WorldInterface.cpp) · [MapEditObject.cpp](../../Game/MapEditObject.cpp) · [WorldServer.cpp](../../Game/WorldServer.cpp) · [Script.cpp](../../Game/Script.cpp)
+[WorldInterface.cpp](../../Game/World/WorldInterface.cpp) · [MapEditObject.cpp](../../Game/World/MapEditObject.cpp) · [WorldServer.cpp](../../Game/World/WorldServer.cpp) · [Script.cpp](../../Game/Scripting/Script.cpp)
 
 Для DragonGreenM5 в zone1 остаются неизвестными исходная запись MOB, первый авторский приказ и
 причина смещения или задержки старта. В одном историческом запуске отчёт зафиксировал успешный
 `air_query` для юнита 37 и принятый шаг. Для локализации в новой игре сопоставить ID и координаты
 создания, активацию, тик допуска скрипта, цель приказа, `air_query` и первый `air_step accepted=1`.
-[NavigationWorld.cpp](../../Game/NavigationWorld.cpp) · [UnitServer.cpp](../../Game/UnitServer.cpp)
+[NavigationWorld.cpp](../../Game/AI/NavigationWorld.cpp) · [UnitServer.cpp](../../Game/Units/UnitServer.cpp)

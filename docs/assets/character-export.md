@@ -218,7 +218,7 @@ footstep, sound и attachment_visibility не создают повторных 
 `action_end` допускается только в конце клипа. Нехватка событий или несовпадение
 фаз требует отдельной привязки/авторского клипа, а не отключения проверки.
 
-Проверка `tools/check-gltf-animation.ps1 -OutputDirectory <папка задания>`
+Проверка `tests/renderer/check-gltf-animation.ps1 -OutputDirectory <папка задания>`
 исполняет production nativePoseCS через D3D11 и D3D12 WARP с readback,
 а также production skinning через D3D11 WARP,
 сверяет их с CPU reference и проверяет malformed данные, bindings, фазы,

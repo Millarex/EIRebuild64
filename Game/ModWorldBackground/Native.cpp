@@ -1,8 +1,8 @@
 #include "StdAfx.h"
 #include "Native.h"
 #include "Pipeline.h"
-#include "../ModPackage.h"
-#include "../ModRuntime.h"
+#include "../Modding/ModPackage.h"
+#include "../Modding/ModRuntime.h"
 #include <filesystem>
 #include <fstream>
 #include <shellapi.h>

@@ -11,9 +11,9 @@
 #include <afxtempl.h> // CList, ...
 
 #include <mmsystem.h>
-#include "Game/GameJournal.h"
+#include "Game/Diagnostics/GameJournal.h"
 
-#include "Game/RenderFailure.h"
+#include "Game/Graphics/RenderFailure.h"
 
 #define IfFailedThrowHR(expr, ...)                       \
     do                                                   \
@@ -58,15 +58,15 @@ using std::unordered_map;
 #define dbgnew new
 
 // Common Game's headers
-#include "Game/ClassIDs.h"
-#include "Game/TypeIDs.h"
-#include "Game/BasicChunk.h"
-#include "Game/BasicFactory.h"
-#include "Game/SmartPtr.h"
-#include "Game/Tools.h"
-// #include "Game/Object.h"
-#include "Game/GeometryInterfaces.h"
-#include "Game/AnimationSystem.h"
-#include "Game/AnimationSystem2.h"
-#include "Game/Figure.h"
-#include "Game/Notification.h"
+#include "Game/Core/ClassIDs.h"
+#include "Game/Core/TypeIDs.h"
+#include "Game/Core/BasicChunk.h"
+#include "Game/Core/BasicFactory.h"
+#include "Game/Core/SmartPtr.h"
+#include "Game/Core/Tools.h"
+// #include "Game/World/Object.h"
+#include "Game/Graphics/GeometryInterfaces.h"
+#include "Game/Graphics/AnimationSystem.h"
+#include "Game/Graphics/AnimationSystem2.h"
+#include "Game/Graphics/Figure.h"
+#include "Game/Diagnostics/Notification.h"

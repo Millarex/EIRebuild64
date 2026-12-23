@@ -15,7 +15,7 @@ rejects tracked modifications, as before.
 Run the isolated console contract check using:
 
 ```powershell
-MSBuild OwnedRenderer/HostPathsCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
+MSBuild tests/render-adapter/HostPathsCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
 out/Win32/Release/OwnedRenderer/HostPathsCheck.exe C:/absolute/new-empty-fixture-directory
 ```
 
@@ -47,9 +47,9 @@ reviewed stage. No fake bridge implementations are supplied here.
 Additional console checks (neither launches the game nor creates a GPU/window):
 
 ```powershell
-MSBuild OwnedRenderer/ResourceMappingCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
+MSBuild tests/render-adapter/ResourceMappingCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
 out/Win32/Release/OwnedRenderer/ResourceMappingCheck.exe C:/absolute/new-fixture-file.bin
-MSBuild OwnedRenderer/NeighbourTerrainCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
+MSBuild tests/render-adapter/NeighbourTerrainCheck.vcxproj /t:Build /p:Configuration=Release /p:Platform=Win32
 out/Win32/Release/OwnedRenderer/NeighbourTerrainCheck.exe C:/absolute/map.mpr C:/absolute/first-textures.res C:/absolute/fallback-textures.res
 ```
 

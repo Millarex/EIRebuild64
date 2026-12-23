@@ -1,5 +1,5 @@
 #pragma once
-#include "../RuntimePaths64.h"
+#include "../Resources/RuntimePaths64.h"
 #include "ResourceBootstrap.h"
 #include "../../Pak/Pak.h"
 #include <filesystem>

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Stays in the root: item paths of the imported project resolve from this folder. -->
   <Import Project="EI_Rebuild.vcxproj" />
   <PropertyGroup><ProjectGuid>{D13DFAE8-C2FC-45F8-AF56-661C13C7B531}</ProjectGuid><TargetName>PhysicsFxRenderCheck</TargetName><TargetFileName>$(TargetName)$(TargetExt)</TargetFileName><TargetPath>$(OutDir)$(TargetFileName)</TargetPath></PropertyGroup>
-  <ItemGroup><ClCompile Include="tools\check-physics-fx-render.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile></ItemGroup>
+  <ItemGroup><ClCompile Include="tests\engine\check-physics-fx-render.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile></ItemGroup>
   <ItemDefinitionGroup><Link><SubSystem>Console</SubSystem><EntryPointSymbol>wmainCRTStartup</EntryPointSymbol></Link></ItemDefinitionGroup>
 </Project>

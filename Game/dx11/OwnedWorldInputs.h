@@ -1,12 +1,12 @@
 #pragma once
 
 #include "../OwnedRender/E1Terrain.h"
-#include "../Unit.h"
-#include "../UnitClientSpecific.h"
-#include "../Terrain.h"
-#include "../TextureManager.h"
-#include "../Light.h"
-#include "../PlayerClient.h"
+#include "../Units/Unit.h"
+#include "../Units/UnitClientSpecific.h"
+#include "../World/Terrain.h"
+#include "../Graphics/TextureManager.h"
+#include "../Graphics/Light.h"
+#include "../Players/PlayerClient.h"
 #include <set>
 #include <cfloat>
 #include <cmath>

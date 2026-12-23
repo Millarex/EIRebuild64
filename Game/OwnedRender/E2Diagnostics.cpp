@@ -1,8 +1,8 @@
 #include "engine_bridge.h"
 #include "test_harness.h"
 #include "res_cache_release.h"
-#include "../GameJournal.h"
-#include "../CorePerf.h"
+#include "../Diagnostics/GameJournal.h"
+#include "../Diagnostics/CorePerf.h"
 #include <atomic>
 #include <array>
 #include <cstring>

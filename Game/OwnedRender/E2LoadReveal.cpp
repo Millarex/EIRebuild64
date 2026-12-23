@@ -6,7 +6,7 @@
 #undef max
 #include "owned_world_frame.h"
 #include "embedded_sky.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include <mutex>
 
 namespace {

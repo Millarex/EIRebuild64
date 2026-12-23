@@ -32,7 +32,7 @@ Astral model veils and existing liquid shaders are unchanged.
 
 ## Verification
 
-`tools/check-astral-terrain.ps1 -OutputDirectory <task>/check` compiles the
+`tests/renderer/check-astral-terrain.ps1 -OutputDirectory <task>/check` compiles the
 production material function on D3D11 WARP and checks classification, exclusions,
 rotated corners, sector-edge distance, missing shoreline, finite bounded output,
 clock determinism, motion, shore locality and mixed-material coverage. It writes
@@ -60,7 +60,7 @@ which can read the atlas JSON as well as MMP members. No shader or art change
 is involved. `astral_terrain_active` reports the active source's slot and placed
 base-tile counts once per publication.
 
-Build the x64 integration check with `tools/check-astral-publication.ps1
+Build the x64 integration check with `tests/renderer/check-astral-publication.ps1
 -OutputDirectory <task>/check`, then run `check-astral-publication.exe <map.mpr>
 <texture-archive.res> <expected-Astral-slots>`. It uses the actual E1 publication,
 resource parsers, profile classifier and GPU stream decoder; only unrelated

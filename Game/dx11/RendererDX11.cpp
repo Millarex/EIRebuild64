@@ -2,7 +2,7 @@
 #ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
 #endif
-#include "../RuntimePaths64.h"
+#include "../Resources/RuntimePaths64.h"
 #include <vector>;
 #include <SimpleMath.h>
 
@@ -13,7 +13,7 @@
 #include "ConstantBuffer.h"
 #include "RendererDX11.h"
 #include "../OwnedRender/E1PhysicsDebris.h"
-#include "../LiveObserver.h"
+#include "../LiveObserver/LiveObserver.h"
 #include "embedded_hud_visual.h"
 #include "embedded_arena.h"
 #include "embedded_curse.h"
@@ -22,19 +22,19 @@
 #include "../OwnedRender/E1RendererFacade.h"
 #include "../OwnedRender/E3Cursor.h"
 #include "../OwnedRender/E1SurfaceFacade.h"
-#include "../FrameDiagnostics.h"
+#include "../Diagnostics/FrameDiagnostics.h"
 
 #include "UIColorKeyBlit.h"
 #include "../OwnedRender/E1TerrainState.h"
 #include "../OwnedRender/E1Terrain.h"
 #include "../OwnedRender/E1TerrainSubmission.h"
-#include "../GameJournal.h"
-#include "../GeneralSettings.h"
+#include "../Diagnostics/GameJournal.h"
+#include "../Core/GeneralSettings.h"
 #include <cmath>
 
 #include "Utils.h"
 #include "Vertex.h"
-#include "../Renderer.h"
+#include "../Graphics/Renderer.h"
 #include "../OwnedRender/E1VisualFrame.h"
 #include "../OwnedRender/E4Camp.h"
 #include "../OwnedRender/E1World.h"

@@ -1,8 +1,8 @@
 #pragma once
 #include <windows.h>
 #include <cstdint>
-#include "../GameJournal.h"
-#include "../CorePerf.h"
+#include "../Diagnostics/GameJournal.h"
+#include "../Diagnostics/CorePerf.h"
 
 namespace OwnedRender {
 // Temporary PERF04 measurement, render thread only. Inclusive scope times;

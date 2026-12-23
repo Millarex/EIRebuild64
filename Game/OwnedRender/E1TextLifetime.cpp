@@ -1,5 +1,5 @@
 #include "E1TextLifetime.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 
 namespace {
 void textError(const char* reason) noexcept {

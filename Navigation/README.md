@@ -131,7 +131,7 @@ internal visibility edges remain Exact. Bake parameters and formats are unchange
 Если выбранный полигон недостижим в требуемом направлении, Detour по-прежнему
 уточняет цель по закрытым узлам.
 
-Из корня репозитория `tools/check-diagnostics-off.ps1 -OutputDirectory <каталог>`
+Из корня репозитория `tests/engine/check-diagnostics-off.ps1 -OutputDirectory <каталог>`
 проверяет порядок и покрытие списков, выбор до уточнения цели, полный обход,
 продолжение sliced-поиска и обновление индексов при изменении тайла.
 Скрипт использует объекты Recast и Detour из `out/obj/x64/Release/EI_Rebuild`

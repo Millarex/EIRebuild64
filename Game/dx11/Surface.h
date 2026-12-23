@@ -3,7 +3,7 @@
 #include "owned_ui_layers.h"
 #include <d3d11.h>
 #include <wrl/client.h>
-#include "../mmpFormat.h"
+#include "../Formats/mmpFormat.h"
 #define DXGI_ENABLED
 
 class CDX11;
@@ -116,4 +116,4 @@ public:
         return textureView;
     };
     Microsoft::WRL::ComPtr<ID3D11Texture2D> GetTexture() const { return texture; };
-};
+};

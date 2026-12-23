@@ -62,7 +62,7 @@ an input change required verification. DXIL native RC/list files are written onl
 when different; native shaders now depend on the DXC toolchain stamp too.
 On first use, missing receipts must be established; they are never inferred solely
 from timestamps. ShaderResourceManifest retains its strict accepted-resource checks.
-Tests: tools/test-shader-build.ps1 and tools/test-build-io.ps1, each with a fresh
+Tests: tests/tooling/test-shader-build.ps1 and tests/tooling/test-build-io.ps1, each with a fresh
 -FixtureRoot under the task. The shader test uses a tiny real RC resource, no DXC.
 
 A pinned accepted shader source may be `current` or `previous`; both still require

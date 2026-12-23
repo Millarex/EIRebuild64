@@ -34,9 +34,9 @@ tests/
 
 | Область                                            | Вход                                                                                       | Что проверить                                                                                                                |
 |----------------------------------------------------|--------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| [CalcDamage](../../Game/RPGSystem.cpp#L75)         | По одному каналу атака и защита 8/10, 10/10, 13/10                                         | Текущие ожидаемые результаты 0, 0, 3. Остальные каналы обнулены                                                              |
+| [CalcDamage](../../Game/Rpg/RPGSystem.cpp#L75)         | По одному каналу атака и защита 8/10, 10/10, 13/10                                         | Текущие ожидаемые результаты 0, 0, 3. Остальные каналы обнулены                                                              |
 | Границы WORD                                       | 32767/0, 32768/0, 0/65535, несколько каналов с суммой свыше 65535                          | Снять фактическое поведение битовой маски и переполнения. Отдельно выяснить, достижимы ли входы в игре                       |
-| [Грузоподъёмность](../../Game/RPGSystem.cpp#L1116) | Эффективная сила 10, модификатор 0 и 25 процентных пунктов                                 | Ожидаются 120 и 150 до округления интерфейсом. Сравнить с отсутствующим и явным стандартным конфигом                         |
+| [Грузоподъёмность](../../Game/Rpg/RPGSystem.cpp#L763) | Эффективная сила 10, модификатор 0 и 25 процентных пунктов                                 | Ожидаются 120 и 150 до округления интерфейсом. Сравнить с отсутствующим и явным стандартным конфигом                         |
 | Конфигурация                                       | Старый мод без файла, пустой файл, неверный тип, неизвестный ключ, неподдерживаемая версия | Проверить применение дефолтов и понятную диагностику. Исключить частичное применение                                         |
 | Интеграция                                         | Карта, движение, бой, покупка, переход, сохранение, выход, загрузка                        | Сравнить HP, инвентарь, деньги, карту и состояние квеста. Проверить Logs64. Отделить событие изменения HP от вычислений CALC |
 
@@ -75,13 +75,13 @@ on-demand. Сопоставлять варианты можно по коман�
 `va_scan_ms` измеряет обход регионов. При проверке накладных расходов сравнить `core_perf`
 и `MEMORY snapshot` в паре запусков с одинаковыми условиями и отдельно сопоставить пики
 с моментами `periodic`, `zone_loaded` и `world_retired`.
-[CorePerf.h](../../Game/CorePerf.h) · [GameJournal.cpp](../../Game/GameJournal.cpp) · [GameMemorySnapshot.h](../../Game/GameMemorySnapshot.h)
+[CorePerf.h](../../Game/Diagnostics/CorePerf.h) · [GameJournal.cpp](../../Game/Diagnostics/GameJournal.cpp) · [GameMemorySnapshot.h](../../Game/Diagnostics/GameMemorySnapshot.h)
 
-Для проверки таймера собери `tools/MemoryTimerCheck.cpp` из корня форка в x64 Developer
+Для проверки таймера собери `tests/engine/MemoryTimerCheck.cpp` из корня форка в x64 Developer
 PowerShell. Тест проверяет оба режима на границе 300 секунд и переполнение счётчика DWORD.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/MemoryTimerCheck.exe tools/MemoryTimerCheck.cpp
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/MemoryTimerCheck.exe tests/engine/MemoryTimerCheck.cpp
 .\out\MemoryTimerCheck.exe
 ```
 
@@ -139,7 +139,7 @@ Navigation.ClosestReachable.Scan появляется, когда старт и 
 одинаковое определение в игре и статических библиотеках, включая OwnedRenderer, который собирается без TRACY_ENABLE.
 
 При HRESULT в инструментированных точках искать ERROR hresult_throw перед d3d12_failed. Сверить hr, thread, site, function, operation и стек. Для адресов внутри EXE
-вычесть image и сопоставить RVA с PDB той же сборки. tools/HResultCheck.cpp проверяет однократное вычисление, S_FALSE, E_PENDING и E_OUTOFMEMORY с тестовым приёмником
+вычесть image и сопоставить RVA с PDB той же сборки. tests/engine/HResultCheck.cpp проверяет однократное вычисление, S_FALSE, E_PENDING и E_OUTOFMEMORY с тестовым приёмником
 журнала. Обработчик GameMain по-прежнему завершает сессию. Не трактовать E_PENDING как разрешение повторить частично отправленный кадр.
 
 ## Композиция портрета D3D12
@@ -217,7 +217,7 @@ CSV. Сохраняй одинаковый порядок действий в п
 Проверку логики счётчиков можно собрать из корня форка в x64 Developer PowerShell.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /D_CRT_SECURE_NO_WARNINGS /Foout/PortraitCompositionCheck.obj /Feout/PortraitCompositionCheck.exe tools/PortraitCompositionCheck.cpp
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /D_CRT_SECURE_NO_WARNINGS /Foout/PortraitCompositionCheck.obj /Feout/PortraitCompositionCheck.exe tests/renderer/PortraitCompositionCheck.cpp
 .\out\PortraitCompositionCheck.exe
 ```
 

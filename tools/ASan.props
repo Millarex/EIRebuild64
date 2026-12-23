@@ -29,7 +29,7 @@
        also contains host glue: that glue is outside ASan coverage as well.
        Do not reuse the instrumented host PCH for this mixed TU. -->
   <ItemGroup Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">
-    <ClCompile Update="Game\MiniaudioOneShotSfx.cpp">
+    <ClCompile Update="Game\Media\MiniaudioOneShotSfx.cpp">
       <EnableASAN>false</EnableASAN>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <!-- MSVC's supported mixed-library mode: retain compatible STL container

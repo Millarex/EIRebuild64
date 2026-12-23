@@ -2,7 +2,7 @@
 #include "skn_material_view.h"
 #include "retained_static_submission.h"
 #include "ModelPreviewLighting.h"
-#include "../WideScreen.h"
+#include "../UI/WideScreen.h"
 #include "small_json.h"
 #include "CampClothingFit.h"
 #include "CampPreviewCache.h"

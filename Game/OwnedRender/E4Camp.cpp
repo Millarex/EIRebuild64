@@ -4,8 +4,8 @@
 #include "E1RendererFacade.h"
 #include <utility>
 #include "../dx11/RendererDX11.h"
-#include "../Renderer.h"
-#include "../GameJournal.h"
+#include "../Graphics/Renderer.h"
+#include "../Diagnostics/GameJournal.h"
 #include <engine_bridge.h>
 
 namespace OwnedRender::E4 {

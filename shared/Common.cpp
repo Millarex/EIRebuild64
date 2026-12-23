@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "Common.h"
-#include "../Game/ErrorDialog.h"
-#include "../Game/SettingsProfile.h"
+#include "../Game/Diagnostics/ErrorDialog.h"
+#include "../Game/Core/SettingsProfile.h"
 #include <cassert>
 #include <cstdarg>
 #include <cstdio>

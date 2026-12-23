@@ -1,5 +1,5 @@
 #pragma once
-#include "../PhysicsFxCore.h"
+#include "../Effects/PhysicsFxCore.h"
 #include "engine_bridge.h"
 #include <cmath>
 namespace owned { class Renderer; struct FixedState; }

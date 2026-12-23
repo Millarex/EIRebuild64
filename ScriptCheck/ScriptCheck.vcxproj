@@ -21,7 +21,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader><LanguageStandard>stdcpp17</LanguageStandard>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader><LanguageStandard>stdcpp17</LanguageStandard><AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary><Optimization>MaxSpeed</Optimization>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);$(MSBuildThisFileDirectory)..\Game;$(IntDir);$(IntDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -30,8 +30,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ScriptCheck.cpp" />
-    <ClCompile Include="..\Game\SaveLoader.cpp" />
-    <ClCompile Include="..\Game\SimpleCryptographer.cpp" />
+    <ClCompile Include="..\Game\Save\SaveLoader.cpp" />
+    <ClCompile Include="..\Game\Resources\SimpleCryptographer.cpp" />
     <ClInclude Include="StdAfx.h" />
     <None Include="README.md" />
     <ProjectReference Include="ScriptCheckCore.vcxproj">

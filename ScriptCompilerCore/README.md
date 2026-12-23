@@ -3,7 +3,7 @@
 The MOB compiler shared by EIRebuild64 and ScriptCheck. Release/x64,
 MSVC v143, C++17 and multibyte MFC. The game uses dynamic CRT/MFC; the
 ScriptCheckCore project imports this project with static CRT/MFC. Both
-compile the same Game/ScriptCompiler.cpp, ScriptParser.cpp and
+compile the same Game/Scripting/ScriptCompiler.cpp, ScriptParser.cpp and
 ScriptLanguage.cpp. There is one parser implementation and one command
 registry, including the commands already present in EIRebuild64.
 

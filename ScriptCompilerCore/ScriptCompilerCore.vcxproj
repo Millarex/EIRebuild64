@@ -20,7 +20,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader><LanguageStandard>stdcpp17</LanguageStandard>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader><LanguageStandard>stdcpp17</LanguageStandard><AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <Optimization>MaxSpeed</Optimization>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -28,12 +28,12 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\ScriptCompiler.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\ScriptParser.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\ScriptLanguage.cpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\ScriptCompiler.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\ScriptLanguage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\ModMobRegistry.h" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptCompiler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptParser.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptLanguage.cpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptCompiler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptLanguage.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ModMobRegistry.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

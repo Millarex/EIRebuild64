@@ -11,8 +11,9 @@
 
 ## Разработка
 
-- [Общие правила](../AGENTS.md) · [План](../specs/roadmap.md) · [Очередь задач](../specs/README.md) · [Исследования](../research/README.md)
+- [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
 
+- [Где лежат проверки и как их запускать](../tests/README.md)
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
 - [Захват F11 и сравнение кадров](testing/f11-capture.md)
@@ -23,6 +24,8 @@
 | Проверить окружение и получить EXE | [Сборка Release x64](../BUILD.md)                                    |
 | Подготовить SDK и библиотеки       | [Зависимости](build/dependencies.md) · [Лицензии](../THIRD_PARTY.md) |
 | Найти код подсистемы               | [Карта кода](architecture/overview.md)                               |
+| Ускорить бой и кадр                | [Игровые циклы и цена боя](architecture/game-loops.md)               |
+| Найти расхождение мира и картинки  | [Обмен клиента и сервера](architecture/client-server.md)             |
 | Спланировать изменение структуры   | [План рефакторинга](architecture/refactoring.md)                     |
 | Описать изменение                  | [Правила разработки и документации](../CONTRIBUTING.md)              |
 
@@ -32,6 +35,9 @@
 
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)
+- [Звук, музыка и паузы](engine/audio.md)
+- [Сохранения: формат, совместимость, свои механики](engine/saves.md)
+- [Карта экранов интерфейса](engine/ui-screens.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)

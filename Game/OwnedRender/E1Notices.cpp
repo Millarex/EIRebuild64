@@ -1,5 +1,5 @@
 #include "E1Notices.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include <windows.h>
 
 namespace { OwnedRender::E1SaveClashNotice saveClash; }

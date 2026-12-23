@@ -3,18 +3,18 @@
 #include <controller_input_state.h>
 #include "E1Surface.h"
 #include "model_preview_presentation.h"
-#include "../I3DScreenCamp.h"
-#include "../I3DMain.h"
-#include "../SpellManager.h"
-#include "../GameJournal.h"
+#include "../UI/I3DScreenCamp.h"
+#include "../UI/I3DMain.h"
+#include "../Magic/SpellManager.h"
+#include "../Diagnostics/GameJournal.h"
 #include "../dx11/Surface.h"
 #include <map>
 #include <exception>
 #include "../dx11/RendererDX11.h"
-#include "../ModRuntime.h"
-#include "../ModPackage.h"
-#include "../WorldClient.h"
-#include "../TextureManager.h"
+#include "../Modding/ModRuntime.h"
+#include "../Modding/ModPackage.h"
+#include "../World/WorldClient.h"
+#include "../Graphics/TextureManager.h"
 
 using namespace OwnedRender::E4;
 using owned::camp::Rect;

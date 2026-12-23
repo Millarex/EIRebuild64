@@ -1,42 +1,42 @@
 #include "StdAfx.h"
 #include "../external/owned-renderer/Source/render_resources.h"
-#include "RuntimePaths64.h"
-#include "SaveSlot.h"
-#include "CorePerf.h"
+#include "Resources/RuntimePaths64.h"
+#include "Save/SaveSlot.h"
+#include "Diagnostics/CorePerf.h"
 #ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
 #endif
-#include "RuntimeFrame.h"
-#include "LiveObserver.h"
-#include "AgentBackground.h"
-#include "AgentTime.h"
+#include "Core/RuntimeFrame.h"
+#include "LiveObserver/LiveObserver.h"
+#include "LiveObserver/AgentBackground.h"
+#include "LiveObserver/AgentTime.h"
 #include <chrono>
 #include "../external/owned-renderer/Source/engine_bridge.h"
 #include "OwnedRender/E4Camp.h"
 #include "OwnedRender/E3Input.h"
 #include <game_focus.h>
 #include <cursor_confinement.h>
-#include "GameJournal.h"
+#include "Diagnostics/GameJournal.h"
 #if defined(__SANITIZE_ADDRESS__)
-#include "ASanReporting64.inl"
+#include "Diagnostics/ASanReporting64.inl"
 #endif
-#include "ErrorDialog.h"
+#include "Diagnostics/ErrorDialog.h"
 #include <cursor_image.h>
-#include "SettingsProfile.h"
-#include "ModRandomOwnershipCheck.inl"
-#include "ModMobFlagArgumentsCheck.inl"
-#include "ModItemSpellPolicyCheck.inl"
-#include "ModStealingPolicyCheck.inl"
-#include "ModNpcEquipmentCheck.inl"
-#include "ModHitHistoryCheck.inl"
-#include "ModItemUiCheck.inl"
-#include "ModSettingsCheck.inl"
-#include "ModDiagnosticsCheck.inl"
+#include "Core/SettingsProfile.h"
+#include "Modding/ModRandomOwnershipCheck.inl"
+#include "Scripting/ModMobFlagArgumentsCheck.inl"
+#include "Items/ModItemSpellPolicyCheck.inl"
+#include "AI/ModStealingPolicyCheck.inl"
+#include "Items/ModNpcEquipmentCheck.inl"
+#include "Combat/ModHitHistoryCheck.inl"
+#include "Items/ModItemUiCheck.inl"
+#include "Modding/ModSettingsCheck.inl"
+#include "Modding/ModDiagnosticsCheck.inl"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "EngineDiagnostics.h"
-#include "FrameDiagnostics.h"
-#include "ModShadowSchedule.h"
+#include "Diagnostics/EngineDiagnostics.h"
+#include "Diagnostics/FrameDiagnostics.h"
+#include "Graphics/ModShadowSchedule.h"
 #include "ModWorldBackground/Native.h"
 #include <stdexcept>
 #include <io.h>
@@ -48,37 +48,37 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "OwnedRender/E2Host.h"
 #include "OwnedRender/E1WorldLifecycle.h"
 #include "OwnedRender/E1TextLifetime.h"
-#include "StringProcessing.h"
-#include "WorldClient.h"
-#include "WorldServer.h"
-#include "WorldInterface.h"
-#include "ScenarioTracker.h"
-#include "Camera.h"
-#include "CameraTerrainCollision.h"
-#include "Renderer.h"
-#include "PerkDatabase.h"
-#include "QuestDatabase.h"
-#include "UnitDatabase.h"
-#include "SpellDatabase.h"
-#include "ItemDatabase.h"
-#include "LeverDatabase.h"
-#include "AckDatabase.h"
-#include "TerrainPrintsDatabase.h"
-#include "I3DMain.h"
-#include "A3Cursor.h"
-#include "MoviePlayback.h"
-#include "aiSettings.h"
-#include "Console.h"
-#include "DXGeometryProcessor.h"
-#include "TextureManager.h"
-#include "PlayerClient.h"
-#include "IniFile.h"
-#include "2DScreenWait.h"
-#include "DebugAlloc.h"
-#include "ModPackage.h"
-#include "ModRuntime.h"
-#include "ModCli.inl"
-#include "SettingsProfileCheck.inl"
+#include "Core/StringProcessing.h"
+#include "World/WorldClient.h"
+#include "World/WorldServer.h"
+#include "World/WorldInterface.h"
+#include "Rpg/ScenarioTracker.h"
+#include "World/Camera.h"
+#include "World/CameraTerrainCollision.h"
+#include "Graphics/Renderer.h"
+#include "Rpg/PerkDatabase.h"
+#include "Rpg/QuestDatabase.h"
+#include "Units/UnitDatabase.h"
+#include "Magic/SpellDatabase.h"
+#include "Items/ItemDatabase.h"
+#include "World/LeverDatabase.h"
+#include "AI/AckDatabase.h"
+#include "World/TerrainPrintsDatabase.h"
+#include "UI/I3DMain.h"
+#include "UI/A3Cursor.h"
+#include "Media/MoviePlayback.h"
+#include "AI/aiSettings.h"
+#include "UI/Console.h"
+#include "Graphics/DXGeometryProcessor.h"
+#include "Graphics/TextureManager.h"
+#include "Players/PlayerClient.h"
+#include "Resources/IniFile.h"
+#include "UI/2DScreenWait.h"
+#include "Diagnostics/DebugAlloc.h"
+#include "Modding/ModPackage.h"
+#include "Modding/ModRuntime.h"
+#include "Modding/ModCli.inl"
+#include "Core/SettingsProfileCheck.inl"
 /////////////////////////////////////////////////////////////////////////////////////
 // __DEMO__,__SINGLEONLY__,NODEBUGINFO,DONT_DISPLAY_DEBUG_IDS
 // ,NOGETDC,NOBLIT,SURFACE_BACKUP
@@ -216,7 +216,6 @@ void TypeMemoryUsage()
 #ifdef _DEBUG
     std::vector<SAllocInfo> info(1024, SAllocInfo{});
 
-    // FILE *f = fopen( "Strings.txt", "wt" );
     _CrtMemBlockHeader *pCur;
     _CrtMemState state;
     _CrtMemCheckpoint(&state);
@@ -240,17 +239,9 @@ void TypeMemoryUsage()
             info[i].nAllocNum = 0;
             info[i].nAllocSize = 0;
         }
-        /*
-        if ( strcmp( pszFileName + strlen(pszFileName) - 11, "strcore.cpp" ) == 0 )
-        {
-                const char *pStr = ((const char*)pCur)+44;
-                fwrite( pStr, strlen(pStr), 1, f );
-                fwrite( "\n", 1, 1, f );
-        }*/
         info[i].nAllocNum++;
         info[i].nAllocSize += pCur->nDataSize;
     }
-    // fclose( f );
 
     TRACE0("Current memory usage:\n");
     qsort(info.data(), nFileMax, sizeof(SAllocInfo), AllocInfoCompare);
@@ -471,7 +462,6 @@ BOOL NGame::LoadGame()
         // action on startup
         IWorldConnector.ReqGoMainMenu();
         IWorldConnector.DoGo();
-        // IWorld.NewGame();
     }
     else
     {
@@ -525,18 +515,12 @@ static bool CountTime()
         DW_SEGMENT_TIME, 1.0f / static_cast<float>(DW_DEFAULT_SEGMENT_TIME));
     if (OwnedRender::E3EditorPaused()) return true;
     // check if focus is in application
-    /*if (!GetRenderer()->IsActive())
-    {
-        IWorld.SetActiveState(false);
-        return false;
-    }*/
     IWorld.SetActiveState(true);
     //
     if (theWorld.IsFailedConnection())
     {
         {
             ASSERT(0);
-            // MessageBox( NULL, "Client side connection lost", "ERROR", MB_OK | MB_ICONERROR );
             IWorldConnector.ReqGoMainMenu();
         }
     }
@@ -546,8 +530,6 @@ static bool CountTime()
     // limit maximal passed time
     if (dwTimeStep > DW_SEGMENT_TIME * 5)
         dwTimeStep = DW_SEGMENT_TIME * 5;
-    /*if (b25fpsMode)
-        dwTimeStep = int(ceil(1000.0f / float(theSettings.nMovieCapturingFPS)));*/
     dwPassedTime += dwTimeStep;
     // calc client timestep
     if (!theWorld.IsConnected())
@@ -714,7 +696,7 @@ public:
     ~NativeSimulationScope() { if (ownsPhase) renderer->FinishSimulation(); }
 };
 }
-#include "Gamepad64.inl"
+#include "Input/Gamepad64.inl"
 
 static bool NGame::ProcessMessages()
 {
@@ -780,7 +762,6 @@ static bool NGame::ProcessMessages()
     if (auto* renderer = theRenderer.GetD3D()) renderer->BeginSimulation();
     FrameDiagnostics::Message();
     TranslateMessage(&msg);
-    // DispatchMessage( &msg );
     if (bActive)
         NGame::WndProc(msg.message, msg.wParam, msg.lParam);
     else
@@ -790,7 +771,7 @@ static bool NGame::ProcessMessages()
     return true;
 }
 
-#include "AgentTime.inl"
+#include "LiveObserver/AgentTime.inl"
 
 const int BAD_RESULT = 0xDEAD;
 
@@ -799,7 +780,6 @@ const int BAD_RESULT = 0xDEAD;
 static std::unique_ptr<OwnedRender::ResourceRuntimeLease> ownedResourceRuntime;
 int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
-    //_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
     CStringArray szParams;
     CStringArray szSysMsgs;
     // load system messages
@@ -989,14 +969,7 @@ int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, i
         theWorld.GetSoundManager()->SelectFXResource(szResourcesPath + "sfx.res");
         {
             CString szSpeechRes = szCDPath + "res\\speech.res";
-#ifdef __DEMO__
-            CFileFind find;
-            if (find.FindFile(szSpeechRes) != FALSE)
-                theWorld.GetSoundManager()->AddFXResource(szCDPath + "res\\speech.res");
-            find.Close();
-#else
             theWorld.GetSoundManager()->AddFXResource(szCDPath + "res\\speech.res");
-#endif // __DEMO__
         }
         // set sound volumes
         theWorld.GetSoundManager()->SetFXMasterVolume(theSettings.nAudioSFX);
@@ -1199,8 +1172,6 @@ int RunGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
     }
 
     DumpUnfreedMemory(AMTS_BYFILENAME);
-    //_CrtDumpMemoryLeaks();
-    // return msg.wParam;
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1287,7 +1258,6 @@ LRESULT NGame::WndProc(UINT message, WPARAM wParam, LPARAM lParam)
         theInterface.OnRButtonDblClk(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     default:
-        // return DefWindowProc( hWnd, message, wParam, lParam );
         return ShortWndProc(hWnd, message, wParam, lParam);
         break;
         //
@@ -1322,7 +1292,6 @@ LRESULT CALLBACK NGame::ShortWndProc(HWND hWnd, UINT message, WPARAM wParam, LPA
     switch (message)
     {
     case WM_PAINT:
-        // DefWindowProc( NGame::hWnd, message, wParam, lParam );
         PAINTSTRUCT ps;
         RECT rect;
         if (GetUpdateRect(hWnd, &rect, FALSE))

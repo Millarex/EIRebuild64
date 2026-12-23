@@ -19,7 +19,7 @@ action в bind не включаются. Это сохранённая Blender-
 коррекции Налы при загрузке изменит результат. Остаточные post-skin corrections должны быть предварительно запечены в
 представимые glTF-каналы/морфы с сохранением результата. Их перенос относится к отдельной задаче ассета.
 
-Игровая семантика взята из `Game/adFormat.h`, `Unit.cpp`, `UnitServer.cpp`, `UnitClientSpecific.cpp`,
+Игровая семантика взята из `Game/Formats/adFormat.h`, `Unit.cpp`, `UnitServer.cpp`, `UnitClientSpecific.cpp`,
 `ModAnimationRules.h` и GLTF00-MAP §1.5. Конкретные ADB-записи прочитаны из сохранённого
 `tasks/FIGSKN02A/wt/models/assets/unhufe-skn-prototype-r1/source/source-info.json`, используемого NALA378. Его SHA-256
 указан в JSON. Каталог содержит 325 исходных имён, из них 253 имеют ADB-записи. Клипы без записи доступны через явную

@@ -49,7 +49,7 @@ Files: `PhysicsFxCore.h` / `PhysicsFxPhysX.cpp` (GPU simulation and event gate),
 Checks:
 
 ```powershell
-powershell -NoProfile -File tools/check-physics-fx.ps1 -OutputDirectory <task>/checks/core
+powershell -NoProfile -File tests/engine/check-physics-fx.ps1 -OutputDirectory <task>/checks/core
 powershell -NoProfile -File tools/build-task.ps1 -PhysicsFxCheck
 ```
 
