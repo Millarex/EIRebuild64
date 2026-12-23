@@ -64,7 +64,7 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 
 ## 1. Запуск и время жизни хоста
 
-В [Game/GameMain.cpp](../../Game/GameMain.cpp#L1563) `WinMain` сначала проверяет команды профиля и вызывает
+В [Game/GameMain.cpp](../../Game/GameMain.cpp#L1532) `WinMain` сначала проверяет команды профиля и вызывает
 `GuardLegacyEntry → RunLegacyEntry → ModCli::Dispatch` (1491–1505). Команда может завершиться сразу или передать
 готовый хост в `RunGame`. При `NotCli` после диагностических проверок обычный путь идёт через
 `RunMainEntry → RunGame → ModRuntime::Host::FromCommandLine` (1570–1578, 1539, 1074).
@@ -72,39 +72,39 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 Время жизни мода ограничивает `unique_ptr<ModRuntime::Host>` в `RunGame`. Хост держит пакет и сессию.
 При выходе он выгружает фон мира, сбрасывает указатель ресурсов и уничтожает сессию до пакета ([Game/Modding/ModRuntime.cpp:59–63](../../Game/Modding/ModRuntime.cpp#L59)). Окно создаёт
 `NGame::InitInstance`.
-В конце `WinMainInit` клиентский мир и интерфейс получают `theRenderer`, инициализируются курсор и карта ([Game/GameMain.cpp:954](../../Game/GameMain.cpp#L954),
+В конце `WinMainInit` клиентский мир и интерфейс получают `theRenderer`, инициализируются курсор и карта ([Game/GameMain.cpp:934](../../Game/GameMain.cpp#L934),
 1023–1026).
 
 **Что измерить.** Разделить выбор и загрузку мода, `WinMainInit` и ожидание первого показанного кадра меню.
 Сопоставить события `SESSION/settings`, `ZONE/new_zone` и первый успешный показ с активным экраном меню.
-В [Game/GameMain.cpp:1076–1082](../../Game/GameMain.cpp#L1076) отсутствие `Current()` завершает запуск
+В [Game/GameMain.cpp:1049–1055](../../Game/GameMain.cpp#L1049) отсутствие `Current()` завершает запуск
 с `SESSION/mod_required` ещё до инициализации окна игры. Это контрольная граница чистого стенда.
 Для прогона с модом записать также выбранный цикл сообщений. В режиме `AgentBackground` используется
 `AgentProcessMessages` (1125–1129), поэтому следующая трасса относится к обычному запуску.
 
 ## 2. Игровой тик и клиентский кадр
 
-Пока очередь Win32 пуста, [Game/GameMain.cpp:719–766](../../Game/GameMain.cpp#L719) выполняет
+Пока очередь Win32 пуста, [Game/GameMain.cpp:701–748](../../Game/GameMain.cpp#L701) выполняет
 `NGame::ProcessMessages → RuntimeFrame::Begin → CountTime`. При активном состоянии следуют
 `theInterface.OnIdle → NGame::DrawFrame`. Затем цикл вызывает `LiveObserver::Frame` и `WaitForIdleWork`.
 За одну итерацию может пройти несколько сегментов или ни одного.
 
 | Кто хранит состояние                             | Что происходит за шаг                                                                                                                                                                                                                                                       |
 |--------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [CountTime](../../Game/GameMain.cpp#L504)        | Статические накопители серверного и клиентского времени расходуются в цикле (561–595). Сначала вызывается `theWorldServer.Segment()`, затем при наличии пакета или отсутствии соединения — `theWorld.Segment()`. После цикла выполняется `IWorldConnector.DoGo()`.          |
-| [CWorldServer](../../Game/World/WorldServer.cpp#L1065) | В обычной ветви вне боевой паузы после обработки сети и подготовки игроков вызывает `WorldSegment()`, затем обновляет видимость. Внутри сегмента мира идут продвижение навигации, счётчик и `GameJournal::Tick`, эффекты, AI-карта, вода, заклинания и скрипты (1005–1060). |
-| [CWorldClient](../../Game/World/WorldClient.cpp#L970)  | Обновляет клиентский ландшафт, музыку, окружение, туман и вызывает `NetSegment()`. Долю времени для интерполяции задаёт `CountTime` вне боевой паузы (600–603).                                                                                                             |
+| [CountTime](../../Game/GameMain.cpp#L494)        | Статические накопители серверного и клиентского времени расходуются в цикле (561–595). Сначала вызывается `theWorldServer.Segment()`, затем при наличии пакета или отсутствии соединения — `theWorld.Segment()`. После цикла выполняется `IWorldConnector.DoGo()`.          |
+| [CWorldServer](../../Game/World/WorldServer.cpp#L1044) | В обычной ветви вне боевой паузы после обработки сети и подготовки игроков вызывает `WorldSegment()`, затем обновляет видимость. Внутри сегмента мира идут продвижение навигации, счётчик и `GameJournal::Tick`, эффекты, AI-карта, вода, заклинания и скрипты (1005–1060). |
+| [CWorldClient](../../Game/World/WorldClient.cpp#L940)  | Обновляет клиентский ландшафт, музыку, окружение, туман и вызывает `NetSegment()`. Долю времени для интерполяции задаёт `CountTime` вне боевой паузы (600–603).                                                                                                             |
 
 **Где проверить расхождение времени.** Базовый шаг равен 55 мс ([Game/World/ServerConsts.h:78](../../Game/World/ServerConsts.h#L78)). Текущий `DW_SEGMENT_TIME` меняет экран миссии
-([Game/UI/I3DScreenMission.cpp:6397](../../Game/UI/I3DScreenMission.cpp#L6397)).
-В [Game/GameMain.cpp:544–555](../../Game/GameMain.cpp#L544) дельта выше `0x80000000` обнуляется,
+([Game/UI/I3DScreenMission.cpp:6205](../../Game/UI/I3DScreenMission.cpp#L6205)).
+В [Game/GameMain.cpp:528–537](../../Game/GameMain.cpp#L528) дельта выше `0x80000000` обнуляется,
 остальная ограничена пятью текущими шагами. При базовой скорости из длинной задержки в накопители поступит
 максимум 275 мс до масштабирования клиента. Это ограничение входной дельты. Число вызовов зависит ещё от
 остатка и скорости клиента, которую баланс пакетов ограничивает диапазоном 0,1–10 (607–615).
 
 Снять дельту до и после ограничения, глубину очереди, скорость клиента и число серверных, мировых и клиентских
 сегментов на кадр при задержке, паузе и смене скорости. Сопоставить `CorePerf::CountTime`, `WorldSegment`,
-`ClientSegment` и номер тика. Отдельно помечать [Game/World/WorldInterface.cpp:738](../../Game/World/WorldInterface.cpp#L738),
+`ClientSegment` и номер тика. Отдельно помечать [Game/World/WorldInterface.cpp:737](../../Game/World/WorldInterface.cpp#L737),
 где при загрузке вызывается `WorldSegment(true)` напрямую.
 
 Длинный `frame.simulation` с несколькими `server.segment` показывает догоняющие тики.
@@ -129,10 +129,10 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 
 ## 3. Рендер и показ кадра
 
-[Game/GameMain.cpp:1392–1451](../../Game/GameMain.cpp#L1392) связывает экран и рендер.
+[Game/GameMain.cpp:1361–1420](../../Game/GameMain.cpp#L1361) связывает экран и рендер.
 `DrawFrame → LockFrame → theRenderer.BeginDrawFrame → CDX11::BeginFrame → theInterface.Draw`.
-Для игрового мира [CWorldClientInterface::Draw](../../Game/World/WorldInterface.cpp#L185) передаёт управление
-[CWorldClient::Draw](../../Game/World/WorldClient.cpp#L2908). После `theRenderer.EndDrawFrame` возможен проход
+Для игрового мира [CWorldClientInterface::Draw](../../Game/World/WorldInterface.cpp#L184) передаёт управление
+[CWorldClient::Draw](../../Game/World/WorldClient.cpp#L2807). После `theRenderer.EndDrawFrame` возможен проход
 `theInterface.Draw2D`, затем вызывается `CDX11::EndFrame(present)`.
 
 Клиент хранит сцену, интерфейс выбирает экран, `NGame` управляет разрешением отрисовки и показа.
@@ -142,7 +142,7 @@ clang-tidy разобрал 273 из 273 файлов. Контрольного 
 
 **Что измерить.** Разнести ожидание `LockFrameWait`, `Draw3D`, `Draw2D`, `Present` и число отброшенных кадров.
 Область `Present` включает подготовку курсора и возможный снимок экрана. Для оценки времени GPU нужна отдельная
-трасса GPU. В [Game/GameMain.cpp:1398–1408](../../Game/GameMain.cpp#L1398) фоновая пауза и отсутствие экрана
+трасса GPU. В [Game/GameMain.cpp:1367–1377](../../Game/GameMain.cpp#L1367) фоновая пауза и отсутствие экрана
 дают `Sleep(50)` с причинами `DrawSkipped(0/3)`. При запрете или отсутствии потребности в рендере (1/2)
 выход происходит без этого сна. Проверить сворачивание и возврат в игру отдельно от активной сцены.
 
@@ -159,20 +159,20 @@ embedded `Renderer::present` синхронизирует очередь scene �
 Ключи повторных запросов, бюджет кадра и сценарий проверки вступительного дракона описаны
 в [поиске пути Nav64](../engine/navigation-queries.md).
 
-1. [CWorldServer::NewZone](../../Game/World/WorldServer.cpp#L3429) вызывает `LoadMainMob → NavigationWorld::Scene`
-   (3456, 3583–3600). После `FinishZoneLoading` успешный `ZoneIce::Load` обходит обычный вызов
-   [NavigationWorld::Load](../../Game/AI/NavigationWorld.cpp#L87). Если оба вернули false, вход в зону прерывается (3462). Для восстановления слота проверить отдельный
+1. [CWorldServer::NewZone](../../Game/World/WorldServer.cpp#L3374) вызывает `LoadMainMob → NavigationWorld::Scene`
+   (3434, 3578). После `FinishZoneLoading` успешный `ZoneIce::Load` обходит обычный вызов
+   [NavigationWorld::Load](../../Game/AI/NavigationWorld.cpp#L87). Если оба вернули false, вход в зону прерывается (3440). Для восстановления слота проверить отдельный
    путь [Game/Save/SaveSlot.cpp:389, 467](../../Game/Save/SaveSlot.cpp#L389).
 2. [CWorldServer](../../Game/World/WorldServer.h#L83) содержит `CAIMap`, а [CAIMap](../../Game/AI/aiMap.h#L490) —
    `NavigationWorld`. Здесь живут сетки, незавершённые поиски и кэш отказов. Положение опоры хранится
-   в `unit->navLocation`. [CAIMap::NavRoute](../../Game/AI/aiMap.cpp#L2221) вызывает
+   в `unit->navLocation`. [CAIMap::NavRoute](../../Game/AI/aiMap.cpp#L2197) вызывает
    [NavigationWorld::Find](../../Game/AI/NavigationWorld.cpp#L631), который в общей ветви выбирает сетку,
    готовит запрос и вызывает `Navigation::Find` (726). Только `Complete` проходит проверку в `NavRoute`.
-3. Исполнение движения проверять отдельно в [Game/Units/UnitServer.cpp:983–998](../../Game/Units/UnitServer.cpp#L983).
+3. Исполнение движения проверять отдельно в [Game/Units/UnitServer.cpp:981–996](../../Game/Units/UnitServer.cpp#L981).
    `CUnitServer::L1ExecMove` передаёт путь и счётчик ожидания в `NavigationWorld::Move`.
 
 **Что измерить.** Сопоставить `world.new_zone`, загрузку Nav64, `NavigationPath` и `MoveCollisions` по зоне,
-ID юнита, кадру и тику. В [Game/World/WorldServer.cpp:1007–1008](../../Game/World/WorldServer.cpp#L1007)
+ID юнита, кадру и тику. В [Game/World/WorldServer.cpp:986–987](../../Game/World/WorldServer.cpp#L986)
 `Navigation().Advance()` выполняется до начала `CorePerf::WorldSegment`. Его длительность снять отдельно.
 
 В [Game/AI/NavigationWorld.cpp:700–732](../../Game/AI/NavigationWorld.cpp#L700) совпавший отказ может вернуться
@@ -183,16 +183,16 @@ ID юнита, кадру и тику. В [Game/World/WorldServer.cpp:1007–100
 
 ## 5. Скрипты карты и Lua мода
 
-**MOB.** При `!bSkipScript && !objectsOnly` [Game/World/ObjectDBReader.cpp:149–152](../../Game/World/ObjectDBReader.cpp#L149)
+**MOB.** При `!bSkipScript && !objectsOnly` [Game/World/ObjectDBReader.cpp:143–146](../../Game/World/ObjectDBReader.cpp#L143)
 передаёт текст в `theWorldServer.script.LoadText` и пишет результат разбора в событие `MOB script parsed`.
 При загрузке состояния зоны есть отдельный вход
-[LoadScriptFromMOB](../../Game/World/WorldServer.cpp#L3757), очищающий основной скрипт перед загрузкой.
-[CScript::LoadText](../../Game/Scripting/Script.cpp#L3261) вызывает `ParseText` и при наличии мирового потока и флага
+[LoadScriptFromMOB](../../Game/World/WorldServer.cpp#L3702), очищающий основной скрипт перед загрузкой.
+[CScript::LoadText](../../Game/Scripting/Script.cpp#L3161) вызывает `ParseText` и при наличии мирового потока и флага
 `bRun` ставит его на отложенное выполнение. Сервер хранит `script` и `scriptTemp`
-([Game/World/WorldServer.h:84](../../Game/World/WorldServer.h#L84)). Каждый [CScript::Segment](../../Game/Scripting/Script.cpp#L3118)
+([Game/World/WorldServer.h:84](../../Game/World/WorldServer.h#L84)). Каждый [CScript::Segment](../../Game/Scripting/Script.cpp#L3026)
 проверяет `bLoaded`, обходит потоки и сценарии, обновляет ссылки глобальных переменных.
 
-В [Game/World/WorldServer.cpp:1057–1060](../../Game/World/WorldServer.cpp#L1057) основной скрипт получает шаг при
+В [Game/World/WorldServer.cpp:1036–1039](../../Game/World/WorldServer.cpp#L1036) основной скрипт получает шаг при
 `bCanRunScript || bForceScriptRun`, временный вызывается независимо от этого условия. Сравнить области
 `CorePerf::Script` и `ScriptTemp`, число активных потоков и первый тик после загрузки зоны с принудительным
 шагом и без него. Время разбора текста учитывать отдельно.
