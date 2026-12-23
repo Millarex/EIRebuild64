@@ -17,6 +17,8 @@
 using Microsoft::WRL::ComPtr;
 namespace {
 constexpr float kFadeInSeconds = .2f, kFadeOutSeconds = .25f;
+constexpr double kLookAfterSeconds = .35, kLookAgainSeconds = .15;
+constexpr unsigned kLooks = 3; // one unlucky look does not take the layer away
 constexpr auto kUpdateInterval = std::chrono::milliseconds(10);
 
 double Now() {
@@ -28,6 +30,42 @@ void Check(HRESULT result, const char* step) { if (FAILED(result)) throw Failure
 
 struct Image { const std::uint8_t* pixels; std::size_t stride; };
 using Images = std::function<Image(unsigned frame)>;
+
+// What the screen shows in a part of the window, after Windows has composed it.
+bool LookAtScreen(HWND window, const Loading::Placement& place, unsigned width, unsigned height, Loading::Look& look) {
+    if (GetForegroundWindow() != window) return false; // something else may lie over it
+    POINT corner = {LONG(place.x), LONG(place.y)};
+    if (!ClientToScreen(window, &corner)) return false;
+    // Four pixels per cell keep the copy small, GDI does the averaging.
+    constexpr unsigned kPixels = 4, kWidth = Loading::kLookWidth * kPixels, kHeight = Loading::kLookHeight * kPixels;
+    BITMAPINFO info{};
+    info.bmiHeader.biSize = sizeof(info.bmiHeader);
+    info.bmiHeader.biWidth = kWidth;
+    info.bmiHeader.biHeight = -LONG(kHeight); // the first row is the upper one
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biCompression = BI_RGB;
+    const HDC screen = GetDC(nullptr);
+    if (!screen) return false;
+    void* pixels = nullptr;
+    const HDC memory = CreateCompatibleDC(screen);
+    const HBITMAP bitmap = memory ? CreateDIBSection(screen, &info, DIB_RGB_COLORS, &pixels, nullptr, 0) : nullptr;
+    bool copied = false;
+    if (bitmap) {
+        const HGDIOBJ previous = SelectObject(memory, bitmap);
+        SetStretchBltMode(memory, HALFTONE);
+        SetBrushOrgEx(memory, 0, 0, nullptr);
+        copied = StretchBlt(memory, 0, 0, kWidth, kHeight, screen, corner.x, corner.y,
+            int(width * place.scale), int(height * place.scale), SRCCOPY) != FALSE;
+        GdiFlush();
+        if (copied) look = Loading::LookOf(static_cast<const std::uint8_t*>(pixels), kWidth * 4, kWidth, kHeight);
+        SelectObject(memory, previous);
+        DeleteObject(bitmap);
+    }
+    if (memory) DeleteDC(memory);
+    ReleaseDC(nullptr, screen);
+    return copied;
+}
 }
 
 // The visuals: black bars, the picture, the line of text over it.
@@ -122,8 +160,9 @@ public:
         Check(device->CreateVisual(&visual), "composition_visual");
         Check(visual->SetBorderMode(DCOMPOSITION_BORDER_MODE_HARD), "composition_visual");
         Check(visual->SetBitmapInterpolationMode(DCOMPOSITION_BITMAP_INTERPOLATION_MODE_LINEAR), "composition_visual");
-        // TRUE with no reference: above the visuals added before.
-        Check(root->AddVisual(visual.Get(), TRUE, nullptr), "composition_visual");
+        // FALSE with no reference is "below none of them", that is above all the
+        // visuals added before. TRUE puts the new one under the black bars.
+        Check(root->AddVisual(visual.Get(), FALSE, nullptr), "composition_visual");
         return visual;
     }
     void Fill(IDCompositionSurface* surface, unsigned width, unsigned height, Image image) {
@@ -300,7 +339,9 @@ void LoadingLayer::Play() {
     Loading::Progress progress(kind, opened);
     Movie movie(path);
     std::unique_ptr<Screen> screen;
-    double appeared = 0, vanishing = 0, last = 0;
+    double appeared = 0, vanishing = 0, last = 0, nextLook = 0;
+    unsigned looks = 0;
+    Loading::Placement fit;
     unsigned width = 0, height = 0;
     bool textPlaced = false;
     for (;;) {
@@ -321,13 +362,13 @@ void LoadingLayer::Play() {
             const bool text = bool(screen->text);
             if (width != unsigned(client.right) || height != unsigned(client.bottom) || text != textPlaced) {
                 width = unsigned(client.right); height = unsigned(client.bottom); textPlaced = text;
-                const auto fit = Loading::Fit(first->width, first->height, width, height);
+                fit = Loading::Fit(first->width, first->height, width, height);
                 screen->PlaceBars(width, height);
                 screen->picture.Place(fit.x, fit.y, fit.scale);
                 const auto band = movie.Band();
                 if (text) screen->text.Place(fit.x + band.left * fit.scale, fit.y + band.top * fit.scale, fit.scale);
             }
-            if (!appeared) appeared = now;
+            if (!appeared) { appeared = now; nextLook = now + kLookAfterSeconds; }
             const float in = (std::min)(1.f, float(now - appeared) / kFadeInSeconds);
             const float out = vanishing ? 1.f - float(now - vanishing) / kFadeOutSeconds : 1.f;
             screen->Present(in * out);
@@ -339,6 +380,21 @@ void LoadingLayer::Play() {
             if (!report.updates++) report.firstMs = (done - opened) * 1000;
             else report.longestGapMs = (std::max)(report.longestGapMs, (done - last) * 1000);
             last = done;
+        }
+        if (appeared && !vanishing && looks < kLooks && now >= nextLook) {
+            const auto shown = movie.First();
+            Loading::Look seen;
+            if (LookAtScreen(window, fit, shown->width, shown->height, seen)) {
+                const auto result = Loading::Compare(
+                    Loading::LookOf(shown->pixels.data(), shown->stride, shown->width, shown->height), seen);
+                looks = result == Loading::Seen::No ? looks + 1 : kLooks;
+                if (result != Loading::Seen::No || looks == kLooks) {
+                    std::lock_guard<std::mutex> lock(mutex);
+                    report.seen = result;
+                }
+                if (result == Loading::Seen::No && looks == kLooks) throw Failure{"picture_not_visible", E_FAIL};
+            }
+            nextLook = now + kLookAgainSeconds;
         }
         std::unique_lock<std::mutex> lock(mutex);
         wake.wait_for(lock, kUpdateInterval, [&] { return stop || (finish && !vanishing); });

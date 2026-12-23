@@ -55,12 +55,20 @@
 
 Если слой не удалось создать или пропала видеокарта, загрузка продолжается с прежним показом. С `--background` слоя нет.
 
+Windows сообщает об успехе и тогда, когда слой ничего не показывает. Поэтому через 0,35 с после появления картинки слой берёт
+уменьшенную копию экрана и сравнивает её с кадром ролика. Три несовпадения подряд убирают слой, эта загрузка и все следующие
+до выхода из игры идут с прежним показом. Если окно игры не впереди, проверка откладывается.
+
+`IDCompositionVisual::AddVisual` без соседа читается наоборот: `FALSE` кладёт новую картинку поверх всех прежних, `TRUE` под них.
+
 ## Журнал
 
 ```text
 LOAD done  kind=save end=shown total_ms=… prepare_ms=… server_ms=… client_ms=… first_frame_ms=… reveal_ms=… display=layer
-LOAD layer result=ok code=00000000 mode=living first_ms=… updates=… longest_gap_ms=…
+LOAD layer result=ok code=00000000 mode=living first_ms=… updates=… longest_gap_ms=… visible=yes
 ```
 
 `longest_gap_ms` показывает самую долгую остановку картинки, это главный признак плавности. `first_ms` считается от начала загрузки
 до первого кадра слоя. При отказе `result` называет шаг, а `code` ошибку Windows.
+`visible` говорит, нашлась ли картинка на самом экране: `yes`, `no` (тогда `result=picture_not_visible`) или `unknown`, если проверить
+не удалось.

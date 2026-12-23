@@ -113,6 +113,27 @@ TEST_CASE("Картинка вписывается без искажения")
     CHECK(Fit(2560, 1440, 1920, 1080).scale == doctest::Approx(.75));
 }
 
+TEST_CASE("Чёрный экран вместо картинки замечен, более тусклая картинка нет")
+{
+    // Windows accepted the layer on 23.12.2026, but the black bars covered it.
+    const unsigned width = 320, height = 180;
+    const auto paint = [&](auto brightness) {
+        std::vector<std::uint8_t> pixels(width * height * 4);
+        for (unsigned y = 0; y < height; ++y)
+            for (unsigned x = 0; x < width; ++x)
+                for (int channel = 0; channel < 4; ++channel)
+                    pixels[(y * width + x) * 4 + channel] = std::uint8_t(brightness(x, y));
+        return LookOf(pixels.data(), width * 4, width, height);
+    };
+    const auto picture = paint([](unsigned x, unsigned y) { return x / 40 % 2 ? 200 : y; });
+    const auto black = paint([](unsigned, unsigned) { return 0; });
+    CHECK(Compare(picture, picture) == Seen::Yes);
+    CHECK(Compare(picture, black) == Seen::No);
+    CHECK(Compare(picture, paint([](unsigned, unsigned y) { return y / 30 % 2 ? 90 : 10; })) == Seen::No);
+    CHECK(Compare(picture, paint([](unsigned x, unsigned y) { return (x / 40 % 2 ? 200 : y) / 3 + 5; })) == Seen::Yes);
+    CHECK(Compare(black, black) == Seen::Unknown);
+}
+
 TEST_CASE("Экран загрузки уходит, когда готов мир")
 {
     RevealGate gate;

@@ -120,6 +120,41 @@ inline Placement Fit(unsigned width, unsigned height, unsigned clientWidth, unsi
     return {(clientWidth - width * scale) / 2, (clientHeight - height * scale) / 2, scale};
 }
 
+// Whether the picture really is on the screen. Windows reports success for a
+// layer that shows nothing, so a coarse copy of the screen is compared with it.
+enum class Seen { Unknown, No, Yes };
+constexpr unsigned kLookWidth = 32, kLookHeight = 18;
+using Look = std::array<float, kLookWidth * kLookHeight>; // mean brightness, 0-255
+inline Look LookOf(const std::uint8_t* bgra, std::size_t stride, unsigned width, unsigned height) {
+    Look look{};
+    constexpr unsigned kSamples = 8; // per side of a cell
+    for (unsigned y = 0; y < kLookHeight * kSamples; ++y) {
+        const auto* row = bgra + std::size_t((y * 2 + 1) * std::uint64_t(height) / (kLookHeight * kSamples * 2)) * stride;
+        for (unsigned x = 0; x < kLookWidth * kSamples; ++x) {
+            const auto* pixel = row + std::size_t((x * 2 + 1) * std::uint64_t(width) / (kLookWidth * kSamples * 2)) * 4;
+            look[y / kSamples * kLookWidth + x / kSamples] += (pixel[0] + pixel[1] * 2 + pixel[2]) / (4.f * kSamples * kSamples);
+        }
+    }
+    return look;
+}
+// Correlation, because HDR or a night mode changes brightness but not the
+// drawing. The movement of the characters is small beside it.
+inline Seen Compare(const Look& wanted, const Look& seen) {
+    constexpr float cells = float(kLookWidth * kLookHeight);
+    float meanWanted = 0, meanSeen = 0;
+    for (std::size_t i = 0; i < wanted.size(); ++i) { meanWanted += wanted[i]; meanSeen += seen[i]; }
+    meanWanted /= cells; meanSeen /= cells;
+    float both = 0, varWanted = 0, varSeen = 0;
+    for (std::size_t i = 0; i < wanted.size(); ++i) {
+        const float a = wanted[i] - meanWanted, b = seen[i] - meanSeen;
+        both += a * b; varWanted += a * a; varSeen += b * b;
+    }
+    // A nearly even picture tells nothing.
+    if (varWanted < 9.f * cells) return Seen::Unknown;
+    if (varSeen < cells) return Seen::No;
+    return both > .5f * std::sqrt(varWanted) * std::sqrt(varSeen) ? Seen::Yes : Seen::No;
+}
+
 // When the opened screen may replace the loading picture. Called once for
 // every frame the game has presented after the screen was opened.
 class RevealGate {

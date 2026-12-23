@@ -32,6 +32,7 @@ public:
         const char* mode = "none";     // living, steps, clip
         unsigned updates = 0;          // changes of the picture on the screen
         double firstMs = 0, longestGapMs = 0;
+        Loading::Seen seen = Loading::Seen::Unknown; // a look at the real screen
     };
     Report State() const;
     // First frame of the movie for the renderer's own picture under the layer.

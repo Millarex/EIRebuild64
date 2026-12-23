@@ -21,6 +21,7 @@ bool videoAttempted = false, updatingVideo = false;
 ULONGLONG nextVideoUpdate = 0;
 
 std::unique_ptr<LoadingLayer> layer;
+bool layerInvisible = false; // Windows took the layer but did not show it, no use trying again
 bool pictureKept = false; // the renderer has its copy of the picture
 
 // One load from the click to the opened screen.
@@ -37,7 +38,7 @@ struct Load {
 bool LayerWanted() {
     static const bool wanted = !strstr(GetCommandLineA(), "--old-loading-screen") &&
         SettingsProfile::Dword(L"Settings", L"LoadingLayer", 1) != 0;
-    return wanted && !AgentBackground::Enabled();
+    return wanted && !layerInvisible && !AgentBackground::Enabled();
 }
 bool Closing() {
     MSG quit;
@@ -54,9 +55,11 @@ void Enter(Loading::Stage stage) {
     if (layer) layer->Enter(stage);
 }
 void ReportLayer(const LoadingLayer::Report& state) {
-    GameJournal::Event("LOAD", "layer", "result=%s code=%08lx mode=%s first_ms=%.0f updates=%u longest_gap_ms=%.0f",
+    GameJournal::Event("LOAD", "layer", "result=%s code=%08lx mode=%s first_ms=%.0f updates=%u longest_gap_ms=%.0f visible=%s",
         state.failure ? state.failure : "ok", static_cast<unsigned long>(state.code), state.mode,
-        state.firstMs, state.updates, state.longestGapMs);
+        state.firstMs, state.updates, state.longestGapMs,
+        state.seen == Loading::Seen::Yes ? "yes" : state.seen == Loading::Seen::No ? "no" : "unknown");
+    if (state.seen == Loading::Seen::No) layerInvisible = true;
 }
 void DropLayer() {
     if (!layer) return;
@@ -88,7 +91,7 @@ void Finish(const char* reason) {
     GameJournal::Event("LOAD", "done", "kind=%s end=%s total_ms=%llu prepare_ms=%llu server_ms=%llu client_ms=%llu "
         "first_frame_ms=%llu reveal_ms=%llu display=%s", Loading::Name(load.kind), reason,
         load.entered - load.started, load.spent[0], load.spent[1], load.spent[2], load.spent[3], load.spent[4],
-        layer ? "layer" : "former");
+        LayerShows() ? "layer" : "former");
     load.active = false;
     if (layer) layer->Finish();
 }
