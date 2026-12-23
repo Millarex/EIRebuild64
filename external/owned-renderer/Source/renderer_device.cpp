@@ -682,6 +682,9 @@ HRESULT Renderer::ensure_embedded_d3d12(){
   debug_overlay_set_running_d3d12(true);
   if(IDXGIAdapter* adapter=d3d12_->adapter())adapter->QueryInterface(IID_PPV_ARGS(adapter3_.ReleaseAndGetAddressOf()));
   debug_overlay_.set_renderer(&d3d12_->overlay_renderer());
+  // Pipelines first used before a world other than the main menu are tagged
+  // as the menu's (#325); the start waits only for those.
+  d3d12_->set_menu_scene(pipeline_menu_phase_);
   HRESULT hr=debug_overlay_.initialize(hwnd_,nullptr,nullptr,nullptr,d3d12_->adapter());
   if(FAILED(hr))return failed("overlay initialization",hr);
   auto& config=debug_overlay_.config();

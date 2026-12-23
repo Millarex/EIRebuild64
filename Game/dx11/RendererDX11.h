@@ -153,6 +153,10 @@ public:
     // A loading picture (wait screen, movie frame): the renderer keeps it on
     // screen while the next world prepares, as retail shows the load screen.
     void MarkLoadPicture();
+    // One step of the wait for the main menu's graphics pipelines, with the
+    // renderer's progress window. Between frames only. True: the first menu
+    // frame still has to wait. visible=false waits without drawing.
+    bool PrepareStartGraphics(bool visible);
     // Presents a full-screen BGRX image (movie or wait-screen frame) through
     // the renderer, fitted to the output and kept as the loading picture.
     HRESULT PresentLoadingImage(const std::vector<unsigned char>& bgrx, UINT width, UINT height,

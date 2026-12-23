@@ -1787,6 +1787,15 @@ public:
     bool pipeline_wait_frame_ = false;  // F10 settings window: the next present waits up to 2 s for them
     bool pipeline_menu_phase_ = true;   // D3D12: no world but the main menu yet (pipelines used now are the menu's)
     bool pipeline_rest_pending_ = false;  // D3D12 first run: the records after the menu's wait for the first world load (#325)
+                                          // Embedded: every start, until the menu is on screen
+    // Embedded start: one step of the wait for the menu's pipelines, with the
+    // "Preparing shaders" window. Game thread, between frames, the scene
+    // thread parked. True while the first menu frame has to wait; the caller
+    // pumps the window's messages between the steps. visible=false: wait
+    // without drawing (minimised or inactive window).
+    bool prepare_start_pipelines(bool visible) noexcept;
+    bool start_prepared_ = false, start_window_shown_ = false;
+    ULONGLONG start_prepare_begin_ = 0;
     std::string pipeline_notice_;
     // Game thread, scene mode: native or UI work was queued (proxy flushes
     // queue a flush only when something may be pending).
@@ -6550,6 +6559,7 @@ private:
     // the loading screen. Frames keep running (multi-frame preparation needs
     // them); only their presentation is replaced. RENDERER_ARCHITECTURE.md.
     void apply_load_reveal() noexcept;
+    bool draw_load_picture_d3d12();  // the kept loading picture over the whole frame; false: none of this size
     // Which cap a held frame counts against: the neighbour stream's or the rest.
     // pipelines (D3D12) and specialisation (D3D11 prebuilt sets, #344) have none.
     enum class LoadRevealWait { other, neighbours, pipelines, specialisation };

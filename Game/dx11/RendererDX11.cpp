@@ -969,6 +969,18 @@ void CDX11::MarkLoadPicture()
     });
 }
 
+bool CDX11::PrepareStartGraphics(bool visible)
+{
+    if (!rendererFacade || !rendererFacade->Ready() || rendererFacade->FrameActive()) return false;
+    const auto access = ownedRenderer.LockFrame();
+    bool waiting = false;
+    IfFailedThrowHR(rendererFacade->Visit([&](owned::Renderer& renderer) {
+        waiting = renderer.prepare_start_pipelines(visible);
+        return S_OK;
+    }));
+    return waiting;
+}
+
 HRESULT CDX11::PresentLoadingImage(const std::vector<unsigned char>& bgrx, UINT width, UINT height,
                                    std::uint64_t id, std::uint64_t generation)
 {
