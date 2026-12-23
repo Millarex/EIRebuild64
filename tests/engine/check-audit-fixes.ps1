@@ -3,16 +3,20 @@
 param(
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [Parameter(Mandatory=$true)][string]$ModConfig,
-    [string[]]$ResourcePaths=@()
+    [string[]]$ResourcePaths=@(),
+    [string]$PreparedRoot
 )
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $out=[IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
-$vs=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+$component=if($PreparedRoot){'Microsoft.VisualStudio.Component.VC.14.44.17.14.MFC'}else{'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'}
+$vs=& $vswhere -latest -products '*' -requires $component -property installationPath
 if(!$vs){throw 'MSVC x64 tools not found'}
-$version=(Get-Content -LiteralPath (Join-Path $vs 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt') -Raw).Trim()
+$version=if($PreparedRoot){
+    (Get-ChildItem "$vs/VC/Tools/MSVC/14.44.*" -Directory | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
+}else{(Get-Content -LiteralPath (Join-Path $vs 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt') -Raw).Trim()}
 $vc=Join-Path $vs ('VC/Tools/MSVC/'+$version)
 $sdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10'
 $sdkVersion=(Get-ChildItem -LiteralPath (Join-Path $sdk 'Include') -Directory | Where-Object {Test-Path -LiteralPath (Join-Path $_.FullName 'um/Windows.h')} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
@@ -34,19 +38,22 @@ New-Item -ItemType Directory -Force -Path $json | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $repo 'SDKs/JSON') | ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination $json -Recurse -Force}
 # Game headers require the generated public LuaJIT header from the prepared build.
 # No Lua VM is linked or run by this check.
-$projectRoot=$repo
-while(!(Test-Path -LiteralPath (Join-Path $projectRoot 'RULES.md'))){
-    $parent=Split-Path $projectRoot
-    if(!$parent -or $parent -eq $projectRoot){throw 'Project root not found'}
-    $projectRoot=$parent
+$cache=if($PreparedRoot){[IO.Path]::GetFullPath($PreparedRoot)}else{
+    $projectRoot=$repo
+    while(!(Test-Path -LiteralPath (Join-Path $projectRoot 'RULES.md'))){
+        $parent=Split-Path $projectRoot
+        if(!$parent -or $parent -eq $projectRoot){throw 'Project root not found; pass -PreparedRoot for a local Release x64 build'}
+        $projectRoot=$parent
+    }
+    Join-Path $projectRoot 'builds/rebuild64/cache/work'
 }
-$luaHeader=Join-Path $projectRoot 'builds/rebuild64/cache/work/out/x64/Release/luajit/include/luajit.h'
+$luaHeader=Join-Path $cache 'out/x64/Release/luajit/include/luajit.h'
 if(!(Test-Path -LiteralPath $luaHeader)){throw 'Run the standard build preparation before these checks (generated luajit.h required)'}
 Copy-Item -LiteralPath $luaHeader -Destination (Join-Path $out 'include/luajit.h') -Force
 $args+=@($sources|ForEach-Object{Join-Path $repo $_})
 # The production mapped-resource reader now supports PAK as well as RES.
 # Reuse the prepared native PAK/zstd objects; these are read-only inputs.
-$nativeObjects=Join-Path $projectRoot 'builds/rebuild64/cache/work/out/obj/x64/Release/EI_Rebuild'
+$nativeObjects=Join-Path $cache 'out/obj/x64/Release/EI_Rebuild'
 $pakObject=Join-Path $nativeObjects 'Pak.obj'
 if(!(Test-Path -LiteralPath $pakObject)){throw 'Prepared PAK object required'}
 $args+=$pakObject
