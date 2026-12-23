@@ -361,21 +361,25 @@ HRESULT Renderer::render_ground_cover_d3d12(const FixedState& frame,const std::a
     // Hosted plants: this frame's host records; their meshes' pools hold every host.
     const bool hosted=gc_prepare_hosted();
     if(hosted&&gc_hosted_uploaded_!=gc_hosted_frame_.revision){
-        g.hosted.reset();g.hosted_vertices.reset();g.hosted_indices.reset();gc_hosted_count_=0;
+        g.hosted.reset();gc_hosted_count_=0;
         // Tried once a revision: a failed upload stays omitted (named once) until the
         // records change, never rebuilt from the file every frame.
         gc_hosted_uploaded_=gc_hosted_frame_.revision;
         HostedUpload up;
-        if(!build_hosted_upload(gc_hosted_frame_,up)||up.records.empty())return fail("hosted plant upload",E_FAIL);
+        // The records alone when the map's vertex, index and texture buffers
+        // hold what they name (HostedKept); else the whole upload.
+        const bool built=build_hosted_upload(gc_hosted_frame_,up,g.hosted_vertices&&g.hosted_indices,g.hosted_art!=nullptr);
+        if(!built||!up.records_only){g.hosted_vertices.reset();g.hosted_indices.reset();g.hosted_art.reset();}
+        if(!built||up.records.empty())return fail("hosted plant upload",E_FAIL);
         D3D12BufferRef records,vertices,indices;
         if(FAILED(hr=d3d12_->create_buffer(UINT64(up.records.size())*sizeof(HostedPlantGpu),sizeof(HostedPlantGpu),0,records))||
-           FAILED(hr=d3d12_->write_buffer(*records,0,up.records.data(),up.records.size()*sizeof(HostedPlantGpu)))||
+           FAILED(hr=d3d12_->write_buffer(*records,0,up.records.data(),up.records.size()*sizeof(HostedPlantGpu))))return fail("hosted plant buffers",hr);
+        if(!up.records_only&&(
            FAILED(hr=d3d12_->create_buffer(UINT64(up.vertices.size())*sizeof(GcVertex),sizeof(GcVertex),0,vertices))||
            FAILED(hr=d3d12_->write_buffer(*vertices,0,up.vertices.data(),up.vertices.size()*sizeof(GcVertex)))||
            FAILED(hr=d3d12_->create_buffer(UINT64(up.indices.size())*4,4,0,indices))||
-           FAILED(hr=d3d12_->write_buffer(*indices,0,up.indices.data(),up.indices.size()*4)))return fail("hosted plant buffers",hr);
-        g.hosted_art.reset();
-        if(!up.textures.empty()){
+           FAILED(hr=d3d12_->write_buffer(*indices,0,up.indices.data(),up.indices.size()*4))))return fail("hosted plant buffers",hr);
+        if(!up.records_only&&!up.textures.empty()){
             std::vector<std::vector<std::uint8_t>> levels;UINT w=0,h=0,mips=0;
             if(!stack_hosted_textures(up.textures,levels,w,h,mips))return fail("hosted plant textures",E_FAIL);
             D3D12TextureRef art;
@@ -386,7 +390,8 @@ HRESULT Renderer::render_ground_cover_d3d12(const FixedState& frame,const std::a
             }
             g.hosted_art=std::move(art);
         }
-        g.hosted=std::move(records);g.hosted_vertices=std::move(vertices);g.hosted_indices=std::move(indices);
+        g.hosted=std::move(records);
+        if(!up.records_only){g.hosted_vertices=std::move(vertices);g.hosted_indices=std::move(indices);}
         gc_hosted_count_=UINT(up.records.size());gc_hosted_uploaded_=gc_hosted_frame_.revision;log_hosted_upload(up);
     }
     if(passes!=g.passes){
@@ -997,6 +1002,35 @@ HRESULT Renderer::render_ground_cover_d3d12(const FixedState& frame,const std::a
         d3d12_->set_resource(70,shelter_map);d3d12_->set_resource(127,terrain_frame);d3d12_->set_resource(72,fire_burn_mask12());
         d3d12_->set_resource(69,g.hosted_vertices.get());d3d12_->set_resource(113,g.hosted_indices.get()); // hosted plants' vertices and indices
         d3d12_->set_resource(27,g.vertices.get());d3d12_->set_resource(28,g.instances.get());d3d12_->set_resource(31,map.ground.get());d3d12_->set_resource(33,cover_color);d3d12_->set_resource(67,g.draw_inputs.get());d3d12_->set_resource(68,g.visible.get());
+        // Once per world, in its first cover frame (under the load picture):
+        // every material pipeline these settings can draw, requested on the
+        // pipeline workers without a draw or a wait (as warm_world_effects_d3d12).
+        // A kind, sun state, the masked path, point shadows or snow trails met
+        // first in play built its pipeline on the render thread (the renderer's
+        // author measured 825 ms when zooming out). Both bound target sets (with
+        // and without the active map's object motion) and both states (the active
+        // map's material pass, the neighbours' single pass). The selection below
+        // must match the material pass's vertex and pixel programs.
+        if(gc_warm_epoch_!=world_state_epoch_&&!hit_test_active_){
+            gc_warm_epoch_=world_state_epoch_;
+            const auto request=[&](const D3D12NativeState& with){
+                for(UINT mesh=0;mesh<gm_count;++mesh){
+                    const UINT kind=gc_mesh_kind_[mesh];
+                    for(UINT v=0;v<32;++v){
+                        const bool on=v&1,far_maps=(v>>1)&1,masked_v=(v>>2)&1,point=(v>>3)&1,snow=(v>>4)&1;
+                        if(kind!=3&&snow)continue;
+                        const UINT sun=gc_sun_state(on,sun_soft,far_maps);
+                        const UINT vertex=hosted_mesh(mesh)?gp_hosted_vs+(point?1:0):gp_vs+(kind==3?2+(snow?1:0):point?1:0);
+                        const UINT pixel=kind==5?(art_mesh(mesh)?gp_hosted_ps:gp_plant_ps)+(masked_v?10:sun*2):
+                            masked_v?(kind==3?gp_ps_masked+6+(point?2u:0u)+(snow?1:0):kind==4?gp_ps_strand+10:gp_ps_masked+kind*2):
+                            kind==3?gp_ps_snow+(on?4:0)+(point?2u:0u)+(snow?1:0):kind==4?gp_ps_strand+sun*2:gp_ps+(kind*5+sun)*2;
+                        if(vertex<g.programs.size()&&pixel<g.programs.size())d3d12_->request_instanced(g.programs[vertex],g.programs[pixel],with);
+                    }
+                }
+            };
+            request(state);request(single_state);
+            if(object_motion_ready_d3d12()){bind_world_targets_d3d12(history,true,false);request(state);bind_world_targets_d3d12(history);}
+        }
         d3d12_->set_resource(17,native_point_lights_.empty()?nullptr:native12_.point_light_grid.get());d3d12_->set_resource(18,native_point_lights_.empty()?nullptr:native12_.point_lights.get());
         // The shared receiver reads the world's static and overlay atlases in
         // the cover vertex stage and the snow/sand pile pixel stage.

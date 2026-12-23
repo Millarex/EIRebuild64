@@ -2550,6 +2550,11 @@ void Renderer::bake_terrain2_heights_d3d12(Terrain2Map& map,const ContactBlendMa
  for(const auto& c:map.bake_cells)
   if(c.slice<64&&((contact.ready>>c.slice)&1u)&&!map.baked.count(c.key))pending.push_back(&c);
  if(pending.empty()&&!map.mips12)return;
+ transition_profile_pass("terrain2_heights"); // its own pass, not the one recording before it
+ // This frame's share (kTerrain2CellsPerFrame); the rest on the next frames.
+ const std::size_t wanted=pending.size();
+ if(pending.size()>terrain2_bake_budget_)pending.resize(terrain2_bake_budget_);
+ if(wanted&&pending.empty()){map.dirty=true;return;}
  HRESULT hr=S_OK;
  const auto fail=[&](const char* what){
   map.failed=true;
@@ -2598,7 +2603,13 @@ void Renderer::bake_terrain2_heights_d3d12(Terrain2Map& map,const ContactBlendMa
  const float aw=float(width),margin=tile_blend_margin_*.125f,size=.125f-2*margin;
  const UINT slot=width/8u;
  std::size_t baked=0;
+ // In play (a neighbour's atlas slices arrive after the reveal, or the hold
+ // was capped) a frame bakes cells for about 2 ms and leaves the rest to the
+ // next frames. Under the load picture the whole share runs.
+ const bool in_play=!load_reveal_holding_.load()&&load_reveal_revealed_epoch_==bridge_current_world_epoch();
+ const auto bake_started=std::chrono::steady_clock::now();
  for(const Terrain2BakeCell* c:pending){
+  if(in_play&&baked&&std::chrono::steady_clock::now()-bake_started>std::chrono::microseconds(2000))break;
   const Terrain2BakeStyle style=terrain2_bake_style(c->style);
   k=Constants{};k.aw=aw;k.slice=c->slice;k.amp=style.amp;k.clip=style.dc;
   k.lo[0]=(c->pos%8u)*.125f+margin;k.lo[1]=1-(c->pos/8u+1)*.125f+margin;k.size[0]=k.size[1]=size;k.dir[0]=k.dir[1]=1;
@@ -2624,19 +2635,24 @@ void Renderer::bake_terrain2_heights_d3d12(Terrain2Map& map,const ContactBlendMa
   map.baked.insert(c->key);++baked;map.mips12=true;
  }
  d3d12_->clear_slots();
+ terrain2_bake_budget_-=static_cast<unsigned>((std::min<std::size_t>)(baked,terrain2_bake_budget_));
+ if(baked)map.reported=true;
  if(FAILED(hr))return fail("height bake dispatch");
  if(stopped){map.dirty=true;d3d12_->omit("terrain 2.0 material heights (pipeline not ready; retried)",false);}
- // The levels once nothing of the batch is outstanding (D3D11 GenerateMips).
- if(!stopped&&map.mips12){
+ const bool left=baked<wanted; // cells for the next frames
+ if(left)map.dirty=true;
+ // The levels once none of the map's ready cells is outstanding (D3D11
+ // GenerateMips), and with them the material cache's one rebake.
+ if(!stopped&&!left&&map.mips12){
   const HRESULT mips=d3d12_->generate_mips(*map.height12,d3d12_mip_array_range_program(),0,(std::max)(1u,contact.slices));
   if(FAILED(mips)){hr=mips;return fail("height levels");}
   if(mips==S_OK){map.mips12=false;++terrain2_cache_revision_;++map.revision;}else map.dirty=true;
  }
- if(baked){
-  char text[224];std::snprintf(text,sizeof(text),"map=%s cells=%zu baked=%zu array=%ux%ux%u (%.1f MB) backend=D3D12",name,baked,map.baked.size(),
-   width,height,(std::max)(1u,contact.slices),double(width)*height*(std::max)(1u,contact.slices)*4/3/1048576.0);
+ if(!stopped&&!left&&map.reported){
+  map.reported=false;
+  char text[224];std::snprintf(text,sizeof(text),"map=%s baked=%zu array=%ux%ux%u (%.1f MB) backend=D3D12, at most %u cells a frame",name,map.baked.size(),
+   width,height,(std::max)(1u,contact.slices),double(width)*height*(std::max)(1u,contact.slices)*4/3/1048576.0,kTerrain2CellsPerFrame);
   bridge_append_probe_event("terrain2_heights",text);
-  ++terrain2_cache_revision_;++map.revision; // the material cache bakes again with the new heights
  }
 }catch(...){}
 
@@ -2851,6 +2867,7 @@ HRESULT Renderer::update_contact_maps_d3d12(){
  // Terrain 2.0 (update_contact_blend_maps' rules): own edge families
  // (tile_blend_own_edges_); each map's heights follow its copied atlas slices.
  {
+  terrain2_bake_budget_=kTerrain2CellsPerFrame; // the active map first
   if(terrain2_map_.dirty||contact_maps_.ready!=terrain2_map_.seen_ready)bake_terrain2_heights_d3d12(terrain2_map_,contact_maps_,"active");
   for(auto& n:gc_neighbours_)
    if(n.terrain2.dirty||n.contact.ready!=n.terrain2.seen_ready)bake_terrain2_heights_d3d12(n.terrain2,n.contact,n.name.c_str());

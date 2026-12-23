@@ -1767,6 +1767,20 @@ void Renderer::pipeline_gate_in() noexcept try{
  std::size_t done=0,total=0;
  bool building=d3d12_->pipelines_building(done,total);
  if(!building)pipeline_in_flight_=0;
+#ifdef EID3D11_EMBEDDED
+ // The start asked only for the menu's pipelines. The menu is on screen now:
+ // the rest builds behind it, and a world load entered earlier waits for it
+ // under its picture (load_reveal_waiting_on). First run: as below.
+ if(pipeline_rest_pending_&&d3d12_pipeline_features_&&!pipeline_in_flight_&&!pipeline_pending_&&!load_reveal_tracking_&&load_reveal_revealed_epoch_&&
+    load_reveal_revealed_epoch_==bridge_current_world_epoch()&&
+    !first_run_settings_due(config.first_run_done(),renderer_developer_mode())){
+  pipeline_rest_pending_=false;
+  const std::uint32_t added=d3d12_->request_pipelines(d3d12_pipeline_features_,false);
+  char text[64];std::snprintf(text,sizeof(text),"pipelines=%u",added);
+  bridge_report_event("start_pipelines_rest",text);
+  if(added)building=true;
+ }
+#endif
  if(config.revision()!=pipeline_seen_revision_){
   pipeline_seen_revision_=config.revision();
   const std::uint64_t wanted=d3d12_features_for_settings(config,!d3d12_->raytracing_unavailable());
@@ -1776,7 +1790,11 @@ void Renderer::pipeline_gate_in() noexcept try{
    // First run (its graphics check times menu frames and may raise the
    // preset to its ceiling): only the new features' menu pipelines now; the
    // rest goes to the first world load with the preset the check keeps.
-   const bool menu_only=pipeline_rest_pending_||first_run_settings_due(config.first_run_done(),renderer_developer_mode());
+   bool menu_only=pipeline_rest_pending_||first_run_settings_due(config.first_run_done(),renderer_developer_mode());
+#ifdef EID3D11_EMBEDDED
+   // The start: the menu waits only for its own (prepare_start_pipelines).
+   if(!d3d12_pipeline_features_&&pipeline_menu_phase_)menu_only=true;
+#endif
    if(menu_only)pipeline_rest_pending_=true;
    const std::uint32_t added=d3d12_->request_pipelines(wanted|d3d12_pipeline_features_,menu_only);
    d3d12_pipeline_features_|=wanted;

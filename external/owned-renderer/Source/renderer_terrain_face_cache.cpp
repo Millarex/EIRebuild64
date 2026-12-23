@@ -28,6 +28,7 @@
 
 namespace owned {
 #ifndef EID3D11_SHADER_EMBED
+void address_space_mb(std::uint64_t& used, std::uint64_t& largest_free, bool walk) noexcept; // renderer_diagnostics.cpp
 namespace {
 
 // Steep class (owned_terrain_decode.cpp kTerrainSteepClassZ): only a
@@ -507,7 +508,7 @@ void Renderer::release_terrain_face_cache() noexcept {
     face_color_.Reset(); face_height_.Reset(); face_color_srv_.Reset(); face_height_srv_.Reset(); face_color_rtvs_.clear(); face_height_rtvs_.clear();
     face_grid_.Reset(); face_cells_.Reset(); face_data_.Reset(); face_pages_.Reset(); face_jobs_.Reset(); face_depth_.Reset(); face_depth_srv_.Reset(); face_depth_hash_ = 0;
     face_grid_srv_.Reset(); face_cells_srv_.Reset(); face_data_srv_.Reset(); face_pages_srv_.Reset(); face_jobs_srv_.Reset();
-    face_jobs_capacity_ = 0; face_header_ = {}; face_on_ = false; face_inputs_ = 0; face_fill_pages_ = 0; face_slices_ = 0;
+    face_jobs_capacity_ = 0; face_header_ = {}; face_on_ = false; face_inputs_ = 0; face_fill_pages_ = 0; face_slices_ = 0; face_grow_held_ = false;
     face_color12_.reset(); face_height12_.reset(); face_grid12_.reset(); face_cells12_.reset(); face_data12_.reset(); face_pages12_.reset();
     face_jobs12_.reset(); face_depth12_.reset(); face_tris12_.reset(); face_fb_patches12_.reset(); face_fb_bits12_.reset(); face_fb_depth12_.reset();
     face_fb_ticket12_ = {}; face_slim_bits12_.reset();
@@ -1044,8 +1045,12 @@ void Renderer::update_terrain_face_cache() noexcept try {
     // feedback of every one of the 16 jitter positions, drawn in that state,
     // missed no page. Its pixels read nothing new, so the view test and the
     // feedback stop until that state changes. On leaving it every resident
-    // page counts as read now, so the still frames do not make them all
-    // evictable at once. Not with the check.
+    // page's last read moves forward by the still period: the read order
+    // stands as it was when the view stopped (the pages in view newest), so
+    // the still frames neither make them all evictable nor, as setting
+    // every page to "read now" did, leave none evictable for kRetain frames
+    // (every stop-and-move with a full pool doubled it, 6 -> 48 slices
+    // walking in zone7). Not with the check.
     const int check = std::clamp(configured_integer(config, "terrain_face_cache_check", 0), 0, 4);
     const float bias = configured_floating_point(config, "terrain_face_cache_bias", 0.f);
     if (native_world_clip_ != face_still_clip_ || face_page_generation_ != face_still_generation_ || bias != face_still_bias_ ||
@@ -1054,7 +1059,11 @@ void Renderer::update_terrain_face_cache() noexcept try {
         face_still_width_ = width_; face_still_height_ = height_; ++face_still_epoch_; face_still_cover_ = 0;
     }
     const bool still = face_still_cover_ == 0xffffu && check == 0;
-    if (face_still_ && !still) for (auto& s : face_slots_) if (s.map != UINT32_MAX) s.used = native_frame_index_;
+    if (still && !face_still_) face_still_since_ = native_frame_index_;
+    if (face_still_ && !still) {
+        const std::uint64_t shift = native_frame_index_ - face_still_since_;
+        for (auto& s : face_slots_) if (s.map != UINT32_MAX) s.used += shift;
+    }
     face_still_ = still;
 
     // The patches in the frustum (every map's, at its origin): the feedback
@@ -1084,6 +1093,7 @@ void Renderer::update_terrain_face_cache() noexcept try {
     struct Want { std::uint32_t map, level, page; };
     std::vector<Want> wanted;
     std::uint32_t read_pages[kTerrainFaceCacheLevels]{};
+    std::uint32_t read_demand = 0; // this feedback's pages that hold or want a slot (the only growth reason)
     const bool fresh = read_terrain_face_feedback();
     if (fresh) {
         // Page table entry ranges (map, level), ascending.
@@ -1105,8 +1115,8 @@ void Renderer::update_terrain_face_cache() noexcept try {
                 if (page >= level.pages_x * level.pages_y) continue;
                 ++read_pages[it->level];
                 const std::uint32_t slot = face_page_slot_[e];
-                if (slot) { face_slots_[slot - 1].used = native_frame_index_; continue; }
-                if (std::binary_search(level.page_ids.begin(), level.page_ids.end(), page)) wanted.push_back({it->map, it->level, page});
+                if (slot) { face_slots_[slot - 1].used = native_frame_index_; ++read_demand; continue; }
+                if (std::binary_search(level.page_ids.begin(), level.page_ids.end(), page)) { wanted.push_back({it->map, it->level, page}); ++read_demand; }
             }
         }
     }
@@ -1118,23 +1128,73 @@ void Renderer::update_terrain_face_cache() noexcept try {
     // By map: one binding of its batch constants per map.
     std::stable_sort(wanted.begin(), wanted.end(), [](const Want& a, const Want& b) { return a.map < b.map; });
 
-    // Slots: free ones first, then the least recently read that no feedback
-    // of the last kRetain frames read (the jittered feedback sees a page's
-    // pixels only on some frames). When every slot was read that recently the
-    // pool grows, to twice its slices, and never shrinks in play; it goes at
-    // the map change, and a map set's first pool is its previous visit's
-    // peak (face_map_peaks_, by the active map; at least kMinSlices) or
-    // kFirstSlices for one not seen yet, so a map entry makes it once
-    // instead of climbing a slice at a time (#289 sizing audit: starting at 1 slice and growing
-    // by a quarter, a 1 -> 8 climb created ~690 MiB and copied ~550, and a
-    // shrink every 300 frames followed by regrowth made 7 reallocations in
-    // 32 s of panning). Under budget pressure (level 1 and up) it does not
-    // grow: the least recently read slot is reused even inside kRetain
-    // (never one taken this frame), and a page that finds no slot this
-    // frame is drawn per pixel.
-    constexpr std::uint64_t kRetain = 24;
-    constexpr std::uint32_t kFirstSlices = 6, kMinSlices = 4;
-    const auto map_set=[]{const auto source=retained_static_terrain_source_snapshot();return source.map?source.map->map_resource:std::string{};};
+    // Slots: free ones first, then the least recently read, never one read or
+    // taken this frame (the jittered feedback sees a page's pixels only on
+    // some frames, so pages read a few frames ago rank after older ones). A
+    // page that finds no slot this frame is drawn per pixel (the same image).
+    // The pool is made at its world's first want, under the load picture, at
+    // kLoadSlices (238 MiB) on every card, goes at the map change and never
+    // shrinks in play. It grows in play only when one feedback's own demand
+    // (pages holding or wanting a slot) exceeds its slots, doubling until
+    // they hold it, with a line each time (grown x2 whenever every slot
+    // had been read in the last 24 frames, which leaving a still view made
+    // true of all of them, it went 6 -> 48 slices walking in zone7 and kept
+    // that peak for the map's next visit). Under budget pressure (level 1 and
+    // up) it never grows. The demand test comes before any eviction: the
+    // jittered feedback leaves some resident slots unread on every frame, so
+    // waiting for the evictable slots to run out never grew it (the
+    // Dejavu zone1 village at 4K read ~13300 pages a feedback for 10800
+    // slots and re-baked 64 pages every frame, 7 ms of GPU, never still).
+    constexpr std::uint32_t kLoadSlices = 12;
+    // The limit: while the new array is made the old one still exists, so
+    // the doubling stops at the largest size whose new array keeps video
+    // memory use under the budget's reduction target (90%, as
+    // update_vram_budget); none fitting holds the pool where it is, one
+    // line a map. A failed allocation keeps the pool as it was (the same
+    // line). The pages that find no slot are drawn per pixel (the same image).
+    if (face_slices_ && !face_grow_held_ && vram_budget_.level == 0 && read_demand > face_slots_.size()) {
+        const std::uint32_t slices = face_slices_;
+        const std::uint64_t slice_bytes = std::uint64_t(kTerrainFaceCacheSlice) * kTerrainFaceCacheSlice * 5;
+        std::uint32_t want = slices;
+        while (std::size_t(want) * kTerrainFaceCacheSlotsPerSlice < read_demand && want < D3D11_REQ_TEXTURE2D_ARRAY_AXIS_DIMENSION) want *= 2;
+        want = (std::min)(want, std::uint32_t(D3D11_REQ_TEXTURE2D_ARRAY_AXIS_DIMENSION));
+        // Video memory now, not the last budget poll (every 30 presents: under
+        // the load hold, where growth usually happens, it can be the first
+        // poll before the map loaded, 201 MiB of 9 GB in the #375 run).
+        const auto& v = vram_budget_;
+        std::uint64_t usage = v.usage, budget = v.budget;
+        bool measured = v.known;
+        DXGI_QUERY_VIDEO_MEMORY_INFO local{};
+        if (adapter3_ && SUCCEEDED(adapter3_->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &local)) && local.Budget) {
+            usage = local.CurrentUsage; if (!v.overridden) budget = local.Budget; measured = true;
+        }
+        const bool enforced = v.known ? v.enforced : measured; // before the first poll: a measured budget applies
+        const std::uint64_t limit = enforced && measured ? budget - budget / 10 : UINT64_MAX;
+        std::uint32_t target = want;
+        while (target > slices && limit != UINT64_MAX && usage + std::uint64_t(target) * slice_bytes > limit) target /= 2;
+        std::uint64_t va_used = 0, va_free = 0;
+        if (!d3d12_) address_space_mb(va_used, va_free, true); // the 32-bit game process (D3D11)
+        const std::int64_t started = perf_now();
+        const bool grown = target > slices && grow_terrain_face_pool(target);
+        const double grow_ms = double(perf_now() - started) * 1000.0 / double(perf_frequency());
+        std::uint64_t va_used_after = 0, va_free_after = 0;
+        if (!d3d12_) address_space_mb(va_used_after, va_free_after, true);
+        char text[320];
+        if (grown)
+            std::snprintf(text, sizeof(text), "grown in play: one feedback read %u pages for %u slots; slices %u -> %u (mb=%.0f, wanted %u) in %.2f ms cpu; "
+                          "video memory used=%.0f budget=%.0f MiB; va_used_mb=%llu->%llu va_largest_free_mb=%llu->%llu maps=%zu",
+                          read_demand, slices * kTerrainFaceCacheSlotsPerSlice, slices, target, double(target) * slice_bytes / 1048576.0, want, grow_ms,
+                          usage / 1048576.0, budget / 1048576.0, static_cast<unsigned long long>(va_used), static_cast<unsigned long long>(va_used_after),
+                          static_cast<unsigned long long>(va_free), static_cast<unsigned long long>(va_free_after), face_maps_.size());
+        else {
+            face_grow_held_ = true;
+            std::snprintf(text, sizeof(text), "held at %u slices: one feedback read %u pages for %u slots; %s (wanted %u slices, video memory used=%.0f budget=%.0f MiB, "
+                          "va_largest_free_mb=%llu); the pages without a slot are drawn per pixel",
+                          slices, read_demand, slices * kTerrainFaceCacheSlotsPerSlice, target > slices ? "the larger pool could not be made" : "a larger pool would pass 90% of the video memory budget",
+                          want, usage / 1048576.0, budget / 1048576.0, static_cast<unsigned long long>(va_free));
+        }
+        bridge_append_probe_event("terrain_face_cache_pool", text);
+    }
     struct Job { std::uint32_t map, level, page, slot; };
     std::vector<Job> jobs;
     std::vector<std::array<std::uint32_t, 2>> table_writes; // table index, value
@@ -1144,34 +1204,28 @@ void Renderer::update_terrain_face_cache() noexcept try {
     bool evictable_ready = false;
     for (const Want& w : wanted) {
         if (face_free_.empty()) {
-            const bool full = vram_budget_.level >= 1 && face_slices_ > 0;
-            if (!evictable_ready) {
+            if (face_slices_ && !evictable_ready) {
                 evictable_ready = true;
                 for (std::uint32_t s = 0; s < face_slots_.size(); ++s)
-                    if (face_slots_[s].map != UINT32_MAX && (full ? face_slots_[s].used < native_frame_index_ :
-                        face_slots_[s].used + kRetain < native_frame_index_)) evictable.push_back(s);
+                    if (face_slots_[s].map != UINT32_MAX && face_slots_[s].used < native_frame_index_) evictable.push_back(s);
                 std::sort(evictable.begin(), evictable.end(), [&](std::uint32_t a, std::uint32_t b) { return face_slots_[a].used < face_slots_[b].used; });
             }
-            if (full && evict_next >= evictable.size()) break; // every slot was taken this frame: the rest stay per pixel
-            if (evict_next < evictable.size()) {
+            if (face_slices_ && evict_next < evictable.size()) {
                 const std::uint32_t s = evictable[evict_next++];
                 auto& slot = face_slots_[s];
                 const std::uint32_t e = entry_of(slot.map, slot.level, slot.page);
                 face_page_slot_[e] = 0; table_writes.push_back({e, 0u}); ++face_page_generation_;
                 slot = TerrainFaceSlot{}; face_free_.push_back(s);
             } else {
-                const std::uint32_t slices = face_slices_;
-                std::uint32_t target = slices * 2u;
-                if (!slices) {
-                    const auto peak = face_map_peaks_.find(map_set());
-                    target = peak != face_map_peaks_.end() ? (std::max)(kMinSlices, peak->second) : kFirstSlices;
-                }
-                if (!grow_terrain_face_pool(target)) {
+                // Every slot read or taken this frame: the rest stay per pixel
+                // (the pool already holds this feedback's demand, above).
+                // Without a pool: made at kLoadSlices.
+                if (face_slices_) break;
+                if (!grow_terrain_face_pool(kLoadSlices)) {
                     face_failed_ = true; release_terrain_face_cache();
-                    char text[128]; std::snprintf(text, sizeof(text), "page pool could not grow past %u slices; faces stay per pixel", slices);
-                    bridge_append_probe_event("terrain_face_cache_omitted", text); bind_terrain_face_cache(); return;
+                    bridge_append_probe_event("terrain_face_cache_omitted", "page pool could not be made; faces stay per pixel"); bind_terrain_face_cache(); return;
                 }
-                try { auto& peak = face_map_peaks_[map_set()]; peak = (std::max)(peak, face_slices_); } catch (...) {}
+                evictable_ready = false; evictable.clear(); evict_next = 0;  // the new slots are free
                 {   // One line a pool size (at most a few a map now): the growth is visible in every log.
                     char text[96]; std::snprintf(text, sizeof(text), "slices=%u mb=%.0f maps=%zu", face_slices_,
                         double(face_slices_) * kTerrainFaceCacheSlice * kTerrainFaceCacheSlice * 5 / 1048576.0, face_maps_.size());

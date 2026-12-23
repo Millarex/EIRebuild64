@@ -110,8 +110,19 @@ bool Renderer::allocate_native_point_shadow(bool overlay,int& slot) noexcept {SC
    point_shadow_capacity_failure("point shadow atlas full (2048-slice limit)",E_OUTOFMEMORY);return false;}
   const auto required=static_cast<UINT>(page.used.size()+1);
   const auto target=std::min(PointShadowTextureLayout::cubes_per_atlas,std::max(required,static_cast<UINT>(page.used.size()*2)));
+  const UINT before=static_cast<UINT>(page.used.size());
   HRESULT failure=grow_native_point_shadow_page(p,target,overlay);
   if(FAILED(failure)&&target!=required)failure=grow_native_point_shadow_page(p,required,overlay);
+  // Past what the load reserved (reserve_native_point_shadow_headroom): the
+  // atlas doubles in play, a new array and a copy of every slice. Each one is
+  // named, so a map whose play outgrows its load is seen in the log.
+  if(SUCCEEDED(failure)&&!load_reveal_holding_.load()){
+   char text[192];
+   std::snprintf(text,sizeof text,"atlas=%s cubes=%u->%u side=%u bytes=%llu",overlay?"overlay":"static",before,
+    static_cast<unsigned>(native_point_shadow_pages_[p].used.size()),native_point_shadow_side_,
+    static_cast<unsigned long long>(native_point_shadow_bytes()));
+   bridge_report_event("point_shadow_pool_growth_in_play",text);
+  }
   if(SUCCEEDED(failure)){
    auto& grown=native_point_shadow_pages_[p];grown.used[required-1]=true;
    slot=base+static_cast<int>(required-1);native_point_shadow_failure_reported_=false;return true;
@@ -126,14 +137,39 @@ void Renderer::release_native_point_shadow(std::uint64_t generation,int slot) no
  const auto p=static_cast<unsigned>(slot)/PointShadowTextureLayout::cubes_per_atlas;
  const auto s=static_cast<unsigned>(slot)%PointShadowTextureLayout::cubes_per_atlas;
  if(p>=native_point_shadow_pages_.size()||s>=native_point_shadow_pages_[p].used.size())return;
- auto& page=native_point_shadow_pages_[p];page.used[s]=false;
- if(std::none_of(page.used.begin(),page.used.end(),[](bool used){return used;})){
-  if(d3d12_)d3d12_->set_resource(PointShadowTextureLayout::first_srv+p,static_cast<const D3D12Texture*>(nullptr));
-  else{ID3D11ShaderResourceView* empty=nullptr;
-   context_->PSSetShaderResources(PointShadowTextureLayout::first_srv+p,1,&empty);}
-  page={};page.overlay=p!=0;
- }
+ // The atlas stays when its last cube is released: dropped here, the next
+ // lamp in play made it again (a new array in a played frame). It goes under
+ // the load picture of a map without lamps, below.
+ native_point_shadow_pages_[p].used[s]=false;
 }
+// Under the load picture, each frame of the hold: both atlases take twice the
+// cubes the load view uses, and at least kFirstStatic and kFirstOverlay cubes
+// on a map that has lamps (fewer when it has fewer lamps), so the play that
+// follows meets its lamps without making or growing an atlas. Play past that
+// doubles the atlas and is named (point_shadow_pool_growth_in_play). An atlas
+// is never made smaller in play; on a map without lamps the unused atlases go
+// here, under the picture.
+void Renderer::reserve_native_point_shadow_headroom() noexcept try{
+ if(!load_reveal_holding_.load())return;
+ if(native_point_shadow_pages_.size()<2)native_point_shadow_pages_.resize(2);
+ constexpr UINT kFirstStatic=8,kFirstOverlay=4;
+ const UINT lamps=static_cast<UINT>(std::min<std::size_t>(native_point_lights_.size(),PointShadowTextureLayout::cubes_per_atlas));
+ for(unsigned p=0;p<2;++p){
+  auto& page=native_point_shadow_pages_[p];
+  const UINT used=static_cast<UINT>(std::count(page.used.begin(),page.used.end(),true));
+  if(!lamps&&!used){
+   if(page.used.empty())continue;
+   if(d3d12_)d3d12_->set_resource(PointShadowTextureLayout::first_srv+p,static_cast<const D3D12Texture*>(nullptr));
+   else{ID3D11ShaderResourceView* empty=nullptr;context_->PSSetShaderResources(PointShadowTextureLayout::first_srv+p,1,&empty);}
+   page={};page.overlay=p!=0;
+   continue;
+  }
+  const UINT target=std::min(PointShadowTextureLayout::cubes_per_atlas,std::max(used*2u,std::min(lamps,p?kFirstOverlay:kFirstStatic)));
+  // A refusal (video memory budget) leaves the atlas as it is: the lamps ask
+  // for their cubes one at a time, as before.
+  if(target>page.used.size())(void)grow_native_point_shadow_page(p,target,p!=0);
+ }
+}catch(...){}
 bool Renderer::begin_native_point_shadow_batch(std::uint64_t& generation,bool* pressure) noexcept {SCENE_ENTRY("begin_native_point_shadow_batch");
  if(pressure)*pressure=false;
  if(native_shadow_collecting_||native_point_shadow_active_||!native_point_shadows_enabled_)return false;
@@ -158,6 +194,7 @@ bool Renderer::begin_native_point_shadow_batch(std::uint64_t& generation,bool* p
  }
  if(!native_point_shadow_generation_)native_point_shadow_generation_=g_point_shadow_pool_generation.fetch_add(1,std::memory_order_relaxed)+1;
  generation=native_point_shadow_generation_;
+ reserve_native_point_shadow_headroom();
  if(adapter3_&&pressure){DXGI_QUERY_VIDEO_MEMORY_INFO memory{};
   if(SUCCEEDED(adapter3_->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&memory))&&memory.Budget&&memory.CurrentUsage>memory.Budget){
    *pressure=true;point_shadow_capacity_failure("live WDDM budget pressure",HRESULT_FROM_WIN32(ERROR_NOT_ENOUGH_MEMORY));

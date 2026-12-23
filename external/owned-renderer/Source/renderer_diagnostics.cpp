@@ -950,6 +950,15 @@ const char* Renderer::load_reveal_world_wait() noexcept{
   // marker. Wait for a frame containing the rows, not just the finished job.
   // A completed attempt without rows remains a visible material failure.
   if(tile_blend_rows_&&!native_terrain_blend_uploaded_)return "terrain material frame";
+  // The material heights are baked in batches over several frames
+  // (bake_terrain2_heights_d3d12): finish the active map and the neighbours
+  // whose slices are here under the picture. The hold's cap bounds the wait.
+  const auto baking=[](const Terrain2Map& map,const ContactBlendMaps& contact){
+   return !map.failed&&(map.dirty||map.mips12||contact.ready!=map.seen_ready);};
+  if(load_reveal_holding_){
+   if(baking(terrain2_map_,contact_maps_))return "terrain material heights";
+   for(const auto& n:gc_neighbours_)if(baking(n.terrain2,n.contact))return "neighbour material heights";
+  }
  }
  return nullptr;
 }
@@ -1327,6 +1336,78 @@ void Renderer::release_world_state() noexcept try{
 // full-screen picture (loading screens, movies) leaves a GPU copy of itself;
 // world frames of a new epoch show that copy instead until the world is
 // ready. One load_reveal line per load gives its timing and address space.
+// D3D12: the loading picture kept by apply_load_reveal, opaque over the
+// whole frame. False: none is kept, or the window changed its size since.
+bool Renderer::draw_load_picture_d3d12(){
+ if(!load_picture12_||!d3d12_->texture_matches(*load_picture12_,output_width_,output_height_,DXGI_FORMAT_B8G8R8A8_UNORM))return false;
+ const float w=float(output_width_),h=float(output_height_);
+ const Vertex quad[4]={{0,0,0,1,0xffffffffu,0xffffffffu,0,0},{w,0,0,1,0xffffffffu,0xffffffffu,1,0},
+                       {0,h,0,1,0xffffffffu,0xffffffffu,0,1},{w,h,0,1,0xffffffffu,0xffffffffu,1,1}};
+ Constants block{};block.viewport[2]=w;block.viewport[3]=h;
+ block.texture_factor[0]=block.texture_factor[1]=block.texture_factor[2]=block.texture_factor[3]=1.0f;
+ block.transformed=TRUE;block.textured=TRUE;
+ block.color_op=D3DTOP_SELECTARG1;block.color_arg1=D3DTA_TEXTURE;block.color_arg2=D3DTA_CURRENT;
+ block.alpha_op=D3DTOP_SELECTARG1;block.alpha_arg1=D3DTA_TEXTURE;block.alpha_arg2=D3DTA_CURRENT;
+ block.alpha_func=D3DCMP_ALWAYS;block.hud_opacity=1.0f;
+ D3D12UiDraw draw;draw.texture=load_picture12_.get();draw.program=D3D12UiProgram::game;
+ draw.blend=fixed_blend_choice(FALSE,D3DBLEND_ONE,D3DBLEND_ZERO,false);
+ draw.sampler=world_texture_sampler(D3DTFN_POINT,D3DTFG_POINT,D3DTFP_LINEAR,
+  D3DTADDRESS_CLAMP,D3DTADDRESS_CLAMP,false,1u<<configured_integer(debug_overlay_.config(),"anisotropy",3)).description;
+ draw.first_vertex=0;draw.vertex_count=4;
+ D3D12UiPass ui;
+ ui.vertices=quad;ui.vertex_bytes=sizeof(quad);ui.vertex_stride=sizeof(Vertex);
+ ui.constants=&block;ui.constant_block_bytes=sizeof(Constants);ui.constant_blocks=1;
+ ui.draws=&draw;ui.draw_count=1;
+ (void)d3d12_->draw_ui(ui);
+ return true;
+}
+
+#if defined(EID3D11_EMBEDDED) && !defined(EID3D11_SHADER_EMBED)
+// The embedded form of host_warm_d3d12. The host waited before the game had
+// a frame; here the pipelines build behind the menu's own load, so only what
+// is left of them is waited for, right before the first menu frame. That
+// frame used to wait for them one by one on the render thread, and the next
+// one in save_new_pipelines, with the window not answering.
+bool Renderer::prepare_start_pipelines(bool visible) noexcept try{
+ if(start_prepared_||!d3d12_)return false;
+ if(embedded_d3d12_failed_){start_prepared_=true;return false;}
+ // No picture was presented yet (no intro and no progress movie): the
+ // first request normally comes with the first present.
+ if(!d3d12_pipeline_features_)pipeline_gate_in();
+ const ULONGLONG now=GetTickCount64();
+ if(!start_prepare_begin_)start_prepare_begin_=now;
+ std::size_t done=0,total=0;
+ if(!d3d12_->pipelines_building(done,total)){
+  start_prepared_=true;
+  char text[128];std::snprintf(text,sizeof(text),"pipelines=%zu wait_ms=%llu window=%s",total,
+   static_cast<unsigned long long>(now-start_prepare_begin_),start_window_shown_?"shown":"not_shown");
+  bridge_report_event("start_pipelines",text);
+  return false;
+ }
+ // A warm library is read in a moment: no window for that.
+ constexpr ULONGLONG kWindowAfterMs=300;
+ if(visible&&debug_overlay_.initialized()&&now-start_prepare_begin_>=kWindowAfterMs){
+  HRESULT hr=embedded_d3d12_.begin_render(configured_integer(debug_overlay_.config(),"reflex",0));
+  if(SUCCEEDED(hr)){
+   const float background[4]={.035f,.035f,.04f,1.f};
+   d3d12_->clear(background);
+   (void)draw_load_picture_d3d12();
+   const bool drawn=debug_overlay_.render_shader_preparation(done,total);
+   hr=d3d12_->present(0);
+   embedded_d3d12_.finish_render();
+   if(drawn&&hr==S_OK&&!start_window_shown_){
+    start_window_shown_=true;
+    char text[96];std::snprintf(text,sizeof(text),"done=%zu total=%zu",done,total);
+    bridge_report_event("start_pipelines_window",text);
+   }
+  }
+  // The next frame meets the same failure and names it.
+  if(FAILED(hr)){start_prepared_=true;return false;}
+ }
+ return true;
+}catch(...){start_prepared_=true;return false;}
+#endif
+
 void Renderer::apply_load_reveal() noexcept try{
  // D3D12: the same hold; the picture is kept and shown through the executor
  // (capture into load_picture12_, a full-screen interface draw back).
@@ -1461,26 +1542,7 @@ void Renderer::apply_load_reveal() noexcept try{
    if(d3d12_){
     // The held picture over the whole frame (opaque), else black, with
     // the progress movie's later frames following the hold's real progress.
-    if(picture_matches()){
-     const float w=float(output_width_),h=float(output_height_);
-     const Vertex quad[4]={{0,0,0,1,0xffffffffu,0xffffffffu,0,0},{w,0,0,1,0xffffffffu,0xffffffffu,1,0},
-                           {0,h,0,1,0xffffffffu,0xffffffffu,0,1},{w,h,0,1,0xffffffffu,0xffffffffu,1,1}};
-     Constants block{};block.viewport[2]=w;block.viewport[3]=h;
-     block.texture_factor[0]=block.texture_factor[1]=block.texture_factor[2]=block.texture_factor[3]=1.0f;
-     block.transformed=TRUE;block.textured=TRUE;
-     block.color_op=D3DTOP_SELECTARG1;block.color_arg1=D3DTA_TEXTURE;block.color_arg2=D3DTA_CURRENT;
-     block.alpha_op=D3DTOP_SELECTARG1;block.alpha_arg1=D3DTA_TEXTURE;block.alpha_arg2=D3DTA_CURRENT;
-     block.alpha_func=D3DCMP_ALWAYS;block.hud_opacity=1.0f;
-     D3D12UiDraw draw;draw.texture=load_picture12_.get();draw.program=D3D12UiProgram::game;
-     draw.blend=fixed_blend_choice(FALSE,D3DBLEND_ONE,D3DBLEND_ZERO,false);
-     draw.sampler=world_texture_sampler(D3DTFN_POINT,D3DTFG_POINT,D3DTFP_LINEAR,
-      D3DTADDRESS_CLAMP,D3DTADDRESS_CLAMP,false,1u<<configured_integer(debug_overlay_.config(),"anisotropy",3)).description;
-     draw.first_vertex=0;draw.vertex_count=4;
-     D3D12UiPass ui;
-     ui.vertices=quad;ui.vertex_bytes=sizeof(quad);ui.vertex_stride=sizeof(Vertex);
-     ui.constants=&block;ui.constant_block_bytes=sizeof(Constants);ui.constant_blocks=1;
-     ui.draws=&draw;ui.draw_count=1;
-     (void)d3d12_->draw_ui(ui);
+    if(draw_load_picture_d3d12()){
      if(load_progress_movie_valid_)draw_load_progress(load_reveal_progress());
      // The top-left "Preparing graphics" notice over the held picture (#325).
      if(kind==LoadRevealWait::pipelines)debug_overlay_.render_again();

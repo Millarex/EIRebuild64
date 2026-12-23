@@ -698,6 +698,32 @@ public:
 }
 #include "Input/Gamepad64.inl"
 
+// Before the first frame of the first screen (the main menu) the renderer
+// builds the graphics pipelines the menu draws with: up to tens of seconds
+// after a new build or a driver update. The host loop keeps pumping messages
+// meanwhile, so the window answers, moves and closes. The game stands still:
+// no simulation, no frames, no input to a menu nobody sees yet.
+namespace StartGraphics {
+static bool finished = false, waiting = false;
+static bool Prepare()
+{
+    if (finished) return false;
+    auto* renderer = theRenderer.GetD3D();
+    if (!renderer || !theInterface.GetCurrentScreen()) return waiting = false; // still loading
+    waiting = renderer->PrepareStartGraphics(NGame::bEnableRender && !IsIconic(NGame::hWnd));
+    finished = !waiting;
+    if (waiting) Sleep(15);
+    return waiting;
+}
+static bool SwallowsInput(const MSG& msg)
+{
+    if (!waiting) return false;
+    if (msg.message == WM_SYSKEYDOWN && msg.wParam == VK_F4) return false; // Alt+F4 closes the game
+    return (msg.message >= WM_KEYFIRST && msg.message <= WM_KEYLAST) ||
+           (msg.message >= WM_MOUSEFIRST && msg.message <= WM_MOUSELAST);
+}
+}
+
 static bool NGame::ProcessMessages()
 {
     MSG msg;
@@ -718,6 +744,7 @@ static bool NGame::ProcessMessages()
         C2DScreenWait::Update();
         // Update render state
         UpdateRenderEnable();
+        if (StartGraphics::waiting && StartGraphics::Prepare()) continue;
         bool diagnosticFrameOwner = FrameDiagnostics::Begin(ModShadowSchedule::generationTicks);
         {
 #ifdef TRACY_ENABLE
@@ -737,7 +764,7 @@ static bool NGame::ProcessMessages()
                 CorePerf::Scope coreTiming(CorePerf::OnIdle);
                 theInterface.OnIdle();
             }
-            NGame::DrawFrame(bEnableFlip);
+            if (!StartGraphics::Prepare()) NGame::DrawFrame(bEnableFlip);
         }
         if (diagnosticFrameOwner)
         {
@@ -758,6 +785,7 @@ static bool NGame::ProcessMessages()
     CorePerf::Scope coreMessages(CorePerf::Messages);
     if (!GetMessage(&msg, 0, 0, 0))
         return false;
+    if (StartGraphics::SwallowsInput(msg)) return true;
     // Keep one simulation across queued input messages until the idle draw.
     if (auto* renderer = theRenderer.GetD3D()) renderer->BeginSimulation();
     FrameDiagnostics::Message();

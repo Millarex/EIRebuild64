@@ -65,7 +65,9 @@ void IndexConnectivity(Mesh& mesh);
 bool Connected(const Mesh& mesh,dtPolyRef from,dtPolyRef to);
 void IndexSources(Geometry& geometry,float tileWidth);
 std::unique_ptr<Mesh> RebuildTile(const Geometry& geometry,const Profile& profile,int x,int z);
-void ReplaceTile(Mesh& mesh,Mesh& replacement,int x,int z);
+// index=false: the caller replaces several tiles and must call IndexConnectivity
+// itself before the next query. The index covers the whole mesh.
+void ReplaceTile(Mesh& mesh,Mesh& replacement,int x,int z,bool index=true);
 void DoorState(Mesh& mesh,int object,bool open);
 std::vector<std::unique_ptr<Mesh>> BuildProfiles(const Geometry& geometry,std::vector<BuildRequest>& requests);
 std::unique_ptr<Mesh> Build(const Geometry& geometry,const Profile& profile,const std::string& key);

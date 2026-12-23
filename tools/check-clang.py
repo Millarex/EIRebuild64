@@ -5,6 +5,7 @@
 """
 import argparse
 import concurrent.futures
+import html
 import io
 import json
 import os
@@ -66,6 +67,10 @@ WARNINGS = ('shorten-64-to-32', 'pointer-to-int-cast', 'int-to-pointer-cast', 'f
             'sometimes-uninitialized', 'return-type', 'delete-non-abstract-non-virtual-dtor', 'self-assign',
             'self-assign-field', 'array-bounds', 'mismatched-new-delete', 'return-stack-address', 'literal-conversion',
             'constant-conversion', 'non-pod-varargs', 'tautological-compare', 'dangling-else')
+
+
+# Заголовки SDK, которые скрипт не скачивает. Файлы с ними проверяет только сборка на Windows.
+MISSING_SDK = re.compile(r"'(zstd|nvapi|nvsdk_ngx\w*|ffx_\w+)\.h' file not found")
 
 
 class RemoteFile(io.RawIOBase):
@@ -230,6 +235,21 @@ def project():
             [name for name in defines if not name.startswith('%(')])
 
 
+def renderer():
+    """Рендер собирается отдельным проектом, со своими определениями. Возвращает {файл: принудительные заголовки}."""
+    with open(os.path.join(REPO, 'OwnedRenderer', 'OwnedRenderer.vcxproj'), encoding='utf-8-sig') as file:
+        text = file.read()
+    with open(os.path.join(REPO, 'OwnedRenderer', 'Renderer.props'), encoding='utf-8-sig') as file:
+        defines = html.unescape(re.search(r'<PreprocessorDefinitions>([^<]*)', file.read()).group(1)).split(';')
+    sources = {}
+    for name, rest in re.findall(r'<ClCompile Include="([^"]+)"(.*)', text):
+        name = name.replace('$(OwnedRendererRoot)', 'external/owned-renderer/').replace('\\', '/').replace('../', '')
+        forced = re.search(r'<ForcedIncludeFiles>\$\(MSBuildThisFileDirectory\)([\w.]+)', rest)
+        if os.path.exists(os.path.join(REPO, name)):
+            sources[name] = [os.path.join(REPO, 'OwnedRenderer', forced.group(1))] if forced else []
+    return sources, ['EID3D11_EMBEDDED'] + [name for name in defines if not name.startswith('%(')]
+
+
 def changed(sources):
     """Файлы .cpp, которые изменены в Git или подключают изменённый заголовок."""
     def git(*arguments):
@@ -280,6 +300,8 @@ def main():
         return 0
 
     sources, defines = project()
+    rendering, rendering_defines = renderer()
+    sources += [name for name in rendering if name not in sources]
     if options.files:
         sources = [os.path.relpath(os.path.abspath(name), REPO).replace(os.sep, '/') for name in options.files]
     elif options.changed:
@@ -295,17 +317,25 @@ def main():
             '-Xclang', '-ivfsoverlay', '-Xclang', os.path.join(ROOT, 'case.yaml'),
             *('/imsvc' + folder for folder in system), '/FI' + os.path.join(ROOT, 'compat.h'),
             '/EHsc', '/MT', '/Zs', '-ferror-limit=20', *warnings,
-            *('/D' + name for name in [*defines, 'PX_PHYSX_STATIC_LIB']), *('/I' + folder for folder in includes)]
+            *('/I' + folder for folder in includes)]
+    game = ['/D' + name for name in [*defines, 'PX_PHYSX_STATIC_LIB']]
+    owned = ['/D' + name for name in rendering_defines] + [
+        '/I' + os.path.join(REPO, 'external/owned-renderer/ThirdParty/imgui', name) for name in ('', 'backends')]
 
     def check(name):
         standard = [] if name.endswith('.c') else ['/std:c++17']
-        result = subprocess.run([*base, *standard, '--', os.path.join(REPO, name)], cwd=REPO, capture_output=True, text=True,
+        # E1*.cpp лежат в папке игры, но собираются вместе с рендером.
+        extra = [*owned, *('/FI' + path for path in rendering[name])] if name in rendering else game
+        result = subprocess.run([*base, *extra, *standard, '--', os.path.join(REPO, name)], cwd=REPO, capture_output=True, text=True,
                                 encoding='utf-8', errors='replace')
         return name, result.returncode, result.stdout + result.stderr
 
-    failed, seen = 0, set()
+    failed, skipped, seen = 0, [], set()
     with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
         for number, (name, code, output) in enumerate(pool.map(check, sources), 1):
+            if MISSING_SDK.search(output):
+                skipped.append(name)
+                continue
             failed += bool(code)
             for line in output.splitlines():
                 # Сообщение из заголовка приходит из каждого файла и с разными путями, показываем его один раз.
@@ -316,7 +346,9 @@ def main():
                         print(line.replace(REPO + os.sep, ''), flush=True)
             if number % 50 == 0 and sys.stderr.isatty():
                 print('%d из %d' % (number, len(sources)), file=sys.stderr)
-    print('Проверено файлов: %d, с ошибками: %d' % (len(sources), failed))
+    if skipped:
+        print('Не проверены, нужны SDK с Windows:', ', '.join(os.path.basename(name) for name in skipped))
+    print('Проверено файлов: %d, с ошибками: %d' % (len(sources) - len(skipped), failed))
     return 1 if failed else 0
 
 

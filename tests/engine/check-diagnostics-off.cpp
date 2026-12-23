@@ -376,6 +376,15 @@ static void CheckCorridorTiles(Navigation::Mesh &mesh, Navigation::Request reque
     Require(Navigation::StartLocation(mesh, { 129, 2, 0 }, middle, request.height),
             "replacement bridge is usable");
     check(true);
+    // Several replacements share one index, as in NavigationWorld::PublishSources.
+    Navigation::Mesh removed;
+    Navigation::ReplaceTile(mesh, removed, x, z, false);
+    auto batched = Navigation::RebuildTile(*mesh.sources, mesh.profile, x, z);
+    Navigation::ReplaceTile(mesh, *batched, x, z, false);
+    Navigation::IndexConnectivity(mesh);
+    Require(Navigation::StartLocation(mesh, { 129, 2, 0 }, middle, request.height),
+            "batched bridge is usable");
+    check(true);
 }
 int main() try {
     const bool diagnostics = RuntimeDiagnostics::Enabled();

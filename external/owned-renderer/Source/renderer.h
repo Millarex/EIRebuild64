@@ -1365,6 +1365,7 @@ public:
     bool begin_native_point_shadow_batch(std::uint64_t& generation,bool* pressure=nullptr) noexcept;
     bool allocate_native_point_shadow(bool overlay,int& slot) noexcept;
     void release_native_point_shadow(std::uint64_t generation,int slot) noexcept;
+    void reserve_native_point_shadow_headroom() noexcept; // renderer_point_shadows.cpp
     void publish_native_point_shadows(const std::vector<NativePointShadowPublication>& lights,
         const NativePointShadowStats& stats) noexcept;
     // Bounce light volume (cave_irradiance.h): filled once per map and
@@ -1786,6 +1787,15 @@ public:
     bool pipeline_wait_frame_ = false;  // F10 settings window: the next present waits up to 2 s for them
     bool pipeline_menu_phase_ = true;   // D3D12: no world but the main menu yet (pipelines used now are the menu's)
     bool pipeline_rest_pending_ = false;  // D3D12 first run: the records after the menu's wait for the first world load (#325)
+                                          // Embedded: every start, until the menu is on screen
+    // Embedded start: one step of the wait for the menu's pipelines, with the
+    // "Preparing shaders" window. Game thread, between frames, the scene
+    // thread parked. True while the first menu frame has to wait; the caller
+    // pumps the window's messages between the steps. visible=false: wait
+    // without drawing (minimised or inactive window).
+    bool prepare_start_pipelines(bool visible) noexcept;
+    bool start_prepared_ = false, start_window_shown_ = false;
+    ULONGLONG start_prepare_begin_ = 0;
     std::string pipeline_notice_;
     // Game thread, scene mode: native or UI work was queued (proxy flushes
     // queue a flush only when something may be pending).
@@ -4002,6 +4012,7 @@ private:
     ComPtr<ID3D11Buffer> gc_hosted_,gc_hosted_vertices_,gc_hosted_indices_;
     ComPtr<ID3D11ShaderResourceView> gc_hosted_srv_,gc_hosted_vertex_srv_,gc_hosted_index_srv_;
     ground_cover::HostedPlantFrame gc_hosted_frame_;
+    std::uint64_t gc_warm_epoch_=UINT64_MAX; // D3D12: the world whose cover material pipelines were requested
     std::uint64_t gc_hosted_uploaded_=UINT64_MAX;UINT gc_hosted_count_=0;
     // This frame's host records (bridge_hosted_plants): uploads them when they
     // changed and grows each hosted mesh's pool to its host count. False: none.
@@ -4325,9 +4336,16 @@ private:
         D3D12TextureRef height12;bool mips12=false; // renderer_backend=d3d12: the same R8 array (a storage texture); its levels are due
         std::vector<Terrain2BakeCell> bake_cells;std::set<std::uint32_t> baked;
         std::uint64_t seen_ready=0;bool dirty=false,failed=false;
+        bool reported=false; // D3D12: its terrain2_heights line of this run of batches is due
         std::array<std::uint16_t,4096> styles{};std::uint64_t style_serial=0;
         std::uint64_t revision=0; // its height bakes (the material cache's per-map inputs)
     };
+    // D3D12: material cells the height bakes of one frame may take, every map
+    // together (about 35 compute dispatches a cell). The renderer's author
+    // measured a whole map in one frame at 57 000 dispatches: DEVICE_HUNG on an
+    // RX 580 and a 118 ms frame elsewhere.
+    static constexpr unsigned kTerrain2CellsPerFrame=32;
+    unsigned terrain2_bake_budget_=0;
     static constexpr unsigned kTerrain2TableMaps=9,kTerrain2Records=4,kTerrain2Pools=4;
     // D3D11 terrain 2.0 pools (terrain2_pool_range): the contact atlases of
     // one format, size and level count as slice ranges of one array, and
@@ -4490,7 +4508,7 @@ private:
     ComPtr<ID3D11Texture2D> face_color_,face_height_;ComPtr<ID3D11ShaderResourceView> face_color_srv_,face_height_srv_;
     std::vector<ComPtr<ID3D11RenderTargetView>> face_color_rtvs_,face_height_rtvs_;
     std::uint32_t face_slices_=0; // pool slices (either backend)
-    std::unordered_map<std::string,std::uint32_t> face_map_peaks_; // the face page pool's largest size per map set (active map): its next visit's first pool (#289 sizing audit)
+    bool face_grow_held_=false; // the pool may not grow (budget or allocation) until the map changes
     // D3D12: the pool as storage arrays (the compute bake), the same tables as buffers, the feedback depth and readback tickets.
     D3D12TextureRef face_color12_,face_height12_,face_fb_depth12_;
     D3D12BufferRef face_grid12_,face_cells12_,face_data12_,face_pages12_,face_jobs12_,face_depth12_,face_tris12_,face_fb_patches12_,face_fb_bits12_;
@@ -4517,6 +4535,7 @@ private:
     // copies the last read took from this epoch.
     std::array<float,16> face_still_clip_{};std::uint64_t face_page_generation_=0,face_still_generation_=UINT64_MAX,face_still_epoch_=1;
     float face_still_bias_=0.f;UINT face_still_width_=0,face_still_height_=0;std::uint32_t face_still_cover_=0,face_fb_read_cover_=0;bool face_still_=false;
+    std::uint64_t face_still_since_=0; // native_frame_index_ when the current still view began
     std::array<std::uint8_t,3> face_fb_jitter_{};std::array<std::uint64_t,3> face_fb_epoch_{};
     std::vector<std::uint32_t> face_fb_cpu_;
     // The baked/live check (option terrain_face_cache_check; nativeFaceCheckVS/PS).
@@ -6540,6 +6559,7 @@ private:
     // the loading screen. Frames keep running (multi-frame preparation needs
     // them); only their presentation is replaced. RENDERER_ARCHITECTURE.md.
     void apply_load_reveal() noexcept;
+    bool draw_load_picture_d3d12();  // the kept loading picture over the whole frame; false: none of this size
     // Which cap a held frame counts against: the neighbour stream's or the rest.
     // pipelines (D3D12) and specialisation (D3D11 prebuilt sets, #344) have none.
     enum class LoadRevealWait { other, neighbours, pipelines, specialisation };
