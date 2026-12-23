@@ -121,7 +121,7 @@ using std::for_each;
 using std::list;
 using std::sort;
 /////////////////////////////////////////////////////////////////////////////////////
-// �������� ������� �������� ����� ������ �� ����
+// половина стороны квадрата точки выхода из зоны
 const int N_EXIT_PLACE_SIZE = 20;
 const int N_EXIT_EDGE_SIZE = 10;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1283,7 +1283,7 @@ BOOL CWorldClient::HasObject(int nID)
     return FALSE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// ������� ��� ������� � �������������� ����������������
+// удаляет все объекты с положительными идентификаторами
 void CWorldClient::RemoveAllObjects()
 {
     InvalidatePicking();
@@ -1311,7 +1311,7 @@ void CWorldClient::RemoveAllObjects()
         ((CGeometryManager*)(IGeometryManager*)pGeometryManager)->FreeUnusedResources();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// ������� ��� ������� � �������
+// удаляет все эффекты с клиента
 void CWorldClient::RemoveAllEffects()
 {
     exitParticles.RemoveAll();
@@ -1352,7 +1352,7 @@ void CWorldClient::RecheckAllQuestStates()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// �� ���� ����������� ������ ��� ��������� ���������� (q.gz1g.xuz)
+// на вход принимается полное имя квестовой переменной (q.gz1g.xuz)
 void CWorldClient::UpdateQuestState(const char *pszQuestName, float fpVal)
 {
     bool bOn = fpVal == 1;
@@ -3483,7 +3483,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
             if ((pObject->GetTypeID() == MOTID_HUMAN) && IsIDofPersonage(pObject->GetID()) &&
                 !bPickHeroes)
                 continue;
-            // ���������� ������ ����, ...
+            // обработать юнитов надо, ...
             if (bPickDynamic)
             {
                 CorePerf::Scope coreTiming(CorePerf::Placement);
@@ -3494,7 +3494,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
                 dynamicObjects.push_back(pObject);
                 continue;
             }
-            // ... � ��� ���������� ������ ���, ���� ���� ����� �����
+            // ... а вот показывать только тех, кого наши персы видят
             if (!(bDrawInvisibleUnits || pObject->CheckFlag(UNIT_VISIBLE) || ModEncounter::Draw(*pObject)))
                 continue;
         }
@@ -3510,7 +3510,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
         {
             pObject->SetFlag(OBJ_VISIBLE);
             CorePerf::VisualCount(1, static_cast<CObject3D*>(pObject)->GetNumFigures());
-            // respectCP ��� z-sorting � ������������ ������
+            // respectCP для z-sorting в пространстве камеры
             pObject->SetRespectCP(matCamera.RotateVector(pObject->GetCP()));
             switch (pObject->WhoAmI()) // add to list by type: unit/building/tree/object
             {
@@ -3826,7 +3826,7 @@ CPlot3D CWorldClient::GetTerrainXYZFromScreenXY(int sx, int sy)
             z1 = pTerrain->GetZValue(x, y);
             nIterationCount++;
         } while ((fabs(z1 - z) > 0.01) && (nIterationCount < 100));
-        // ������ ������� �������� � �����������
+        // теперь проведём итерации с усреднением
         if (nIterationCount >= 100)
         {
             nIterationCount = 0;
@@ -3901,7 +3901,7 @@ CPlot3D CWorldClient::GetTerrainXYZFromScreenXYWithBridge(int sx, int sy)
             z1 = GetBridgeZValue(x, y);
             nIterationCount++;
         } while ((fabs(z1 - z) > 0.01) && (nIterationCount < 100));
-        // ������ ������� �������� � �����������
+        // теперь проведём итерации с усреднением
         if (nIterationCount >= 100)
         {
             nIterationCount = 0;
@@ -4031,7 +4031,7 @@ void CWorldClient::AddBloodPrints(float fX, float fY, float fSize, float fFinalS
         }
     }
 }
-// ������� ��� �����, � ������� ��������
+// вернуть тип крови, в которую вступили
 int CWorldClient::AddFootPrints(CMapObject *owner, float fX, float fY, float fSizeX, float fSizeY,
                                 float fRotate, int nType, float fDetection, bool bVisible, int nBloodType)
 {
@@ -4045,7 +4045,7 @@ int CWorldClient::AddFootPrints(CMapObject *owner, float fX, float fY, float fSi
             if (fabs2(pos->GetCenterX() - fX, pos->GetCenterY() - fY) <=
                 fabs2(fEffectiveRadius + pos->GetSizeX()))
             {
-                if (!pos->IsSmall()) // �� ��������� ����� ����� ���������� � ��������� �����
+                if (!pos->IsSmall()) // не оставлять следы после вступления в маленькие капли
                 {
                     bInBlood = true;
                     nBloodType = pos->GetBloodType();
@@ -4186,7 +4186,7 @@ DWORD CWorldClient::FormBoredAckFlagsForUnit(CUnit *pUnit)
         dwAckFlags = ACK_RUNING;
         break;
     }
-    // �����
+    // аллод
     if (szCurrentAllodName == "gipat")
         dwAckFlags |= ACK_GIPATH;
     else if (szCurrentAllodName == "ingos")
@@ -4224,17 +4224,17 @@ DWORD CWorldClient::FormBoredAckFlagsForUnit(CUnit *pUnit)
         if (szCurrentAllodName == "suslanger")
             dwAckFlags |= ACK_SUSLANGER;
     }
-    // ����� �����
+    // время суток
     if (IsNightTime())
         dwAckFlags |= ACK_NIGHT;
     else
         dwAckFlags |= ACK_DAY;
-    // � ������ ��� �� ������ ������� ?
+    // в пещере или на свежем воздухе ?
     if (IsCaveZone())
         dwAckFlags |= ACK_CAVE;
     else
         dwAckFlags |= ACK_OUTDOORS;
-    // ������
+    // погода
     switch (weather.GetCurrentWeather())
     {
     case EW_RAIN:
