@@ -15,6 +15,7 @@ $repo = Split-Path $PSScriptRoot
 $settingsPath = Join-Path $PSScriptRoot 'test-game.user'
 $output = Join-Path $repo 'out/x64/Release/EI_Rebuild'
 $builtExe = Join-Path $output 'EIRebuild64.exe'
+$bakerExe = Join-Path $repo 'out/x64/Release/EIRebuild64NavBake/EIRebuild64NavBake.exe'
 $stampPath = Join-Path $repo 'out/test-game-build.txt'
 
 function Say([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
@@ -183,6 +184,7 @@ function Install-Build([string]$engine, [string]$incoming, [string]$backup) {
     }
     Remove-OwnFolder $older
     Remove-OwnFolder $incoming
+    $script:engineChanged = $true
     Write-Host "Заменено файлов: $($names.Count). Сборка: $label"
 }
 
@@ -203,6 +205,78 @@ function Restore-Previous([string]$engine, [string]$incoming, [string]$backup) {
     }
     Write-Host "Возвращена версия: $(@(Get-Content -LiteralPath $info -Encoding UTF8)[0])"
     Write-Host 'Повторный запуск с -Rollback вернёт новую.'
+}
+
+# Карты навигации мода: <мод>/Maps/Nav64. Прежние лежат рядом в Nav64.previous и возвращаются вместе с движком.
+# Движок принимает только свою версию AlgorithmVersion, она записана в начале каждого файла .nav64.
+function Get-NavigationVersion {
+    $text = [IO.File]::ReadAllText((Join-Path $repo 'Navigation/Types.h'))
+    if ($text -notmatch 'AlgorithmVersion\s*=\s*(\d+)') { throw 'В Navigation/Types.h не найден AlgorithmVersion.' }
+    [uint32]$Matches[1]
+}
+
+function Test-NavigationStale([string]$folder, [string]$marker) {
+    if (Test-File $marker) { return $true }
+    if (!(Test-Folder $folder)) { return $true }
+    $files = @(Get-ChildItem -LiteralPath $folder -Filter '*.nav64' -Recurse -File)
+    if (!$files.Count) { return $true }
+    $version = Get-NavigationVersion
+    foreach ($file in $files) {
+        $head = New-Object byte[] 16
+        $stream = [IO.File]::OpenRead($file.FullName)
+        try { $read = $stream.Read($head, 0, 16) } finally { $stream.Dispose() }
+        if ($read -lt 16 -or [BitConverter]::ToUInt32($head, 12) -ne $version) { return $true }
+    }
+    $false
+}
+
+function Update-Navigation([string]$root, [string]$engine, [string]$modFolder, [string]$work, [string]$marker) {
+    if (!(Test-File $bakerExe)) { throw 'Нет запекателя навигации. Запустите команду без -NoBuild.' }
+    $current = Join-Path $modFolder 'Maps/Nav64'
+    $previous = Join-Path $modFolder 'Maps/Nav64.previous'
+    [IO.Directory]::CreateDirectory($work) | Out-Null
+    # Метка живёт до успешного конца: прерванный пересчёт продолжится при следующем запуске.
+    Write-Lines $marker @((Get-Date).ToString('s'))
+    if ((Test-Folder $current) -and !(Test-Folder $previous)) { [IO.Directory]::Move($current, $previous) }
+    # Запекателю нужны библиотеки движка, поэтому он запускается из Engine64.
+    $exe = Join-Path $engine 'EIRebuild64NavBake.exe'
+    [IO.File]::Copy($bakerExe, $exe, $true)
+    $log = Join-Path $work 'navbake.log'
+    Write-Host "Это надолго, компьютер будет занят. Можно прервать: следующий запуск продолжит. Журнал: $log"
+    $started = Get-Date; $script:navDone = 0; $script:navFinished = $false
+    $writer = New-Object IO.StreamWriter($log, $false, (New-Object Text.UTF8Encoding($false)))
+    try {
+        & $exe --game-root $root --mod $modFolder --all --output-root $modFolder --report-root $work | ForEach-Object {
+            $writer.WriteLine($_)
+            if ($_ -match '^MAP_DONE mpr=(\S+)( mob=\S+ variant=ice)?') { $script:navDone++; Write-Host "  $($script:navDone). $($Matches[1])$(if ($Matches[2]) { ', замёрзшее озеро' })" }
+            elseif ($_ -match '^BAKE_(BEGIN|DONE)') { Write-Host "  $_"; $script:navFinished = $Matches[1] -eq 'DONE' }
+        }
+        $code = $LASTEXITCODE
+    } finally { $writer.Dispose() }
+    # 5: в списке карт мода есть карта без файлов. Играть это не мешает.
+    if ($code -eq 5) { Warn 'у части карт из списка мода нет файлов, они пропущены (строки MAP_MISSING выше).' }
+    elseif ($code -eq 4 -and $script:navFinished) {
+        # Остальные карты готовы. Метка остаётся, и следующий запуск повторит только неудачные.
+        Warn 'часть карт не пересчиталась (строки MAP_ERROR выше). Зайти в них нельзя, на остальных играть можно. Пришлите эти строки.'
+        return
+    }
+    elseif ($code -ne 0) { throw "Навигация не пересчитана (код $code, причина в строке BAKE_ERROR выше). Прежние движок и навигацию вернёт tools\test-game.cmd -Rollback" }
+    [IO.File]::Delete($marker)
+    Write-Host ('Навигация пересчитана за {0:0.0} мин.' -f ((Get-Date) - $started).TotalMinutes)
+}
+
+function Restore-Navigation([string]$modFolder, [string]$marker) {
+    $current = Join-Path $modFolder 'Maps/Nav64'
+    $previous = Join-Path $modFolder 'Maps/Nav64.previous'
+    if (!(Test-Folder $previous)) { return }
+    $swap = Join-Path $modFolder 'Maps/Nav64.swap'
+    # Недосчитанный набор не храним: его нельзя отличить от целого.
+    if (Test-File $marker) { Remove-OwnFolder $current }
+    if (Test-Folder $current) { [IO.Directory]::Move($current, $swap) }
+    [IO.Directory]::Move($previous, $current)
+    if (Test-Folder $swap) { [IO.Directory]::Move($swap, $previous) }
+    if (Test-File $marker) { [IO.File]::Delete($marker) }
+    Write-Host 'Возвращена и навигация карт этой версии.'
 }
 
 function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
@@ -292,15 +366,21 @@ try {
     }
     Assert-NotRunning $engine
 
+    $navWork = Join-Path $root 'NavBake64'
+    $navMarker = Join-Path $navWork 'incomplete.txt'
     if ($Rollback) {
         Say 'Возврат прежней версии'
         Restore-Previous $engine $incoming $backup
+        Restore-Navigation $modFolder $navMarker
     } else {
+        $navStale = Test-NavigationStale (Join-Path $modFolder 'Maps/Nav64') $navMarker
+        if ($navStale) { Write-Host 'Навигация карт сделана для другой версии движка или не досчитана. После сборки она будет пересчитана.' }
         if (!$NoBuild) {
             $label = Get-SourceLabel
             Say "Сборка: $label"
             $options = @()
             if ($Tracy) { $options += '-Tracy' }
+            if ($navStale) { $options += '-NavBake' }
             if ($Check) { $options += '-Check' }
             $began = Get-Date
             & (Join-Path $PSScriptRoot 'build-local.cmd') @options
@@ -317,7 +397,15 @@ try {
         if ($Check) { Say 'Всё готово к сборке и запуску. Файлы игры не менялись.'; exit 0 }
         Say 'Установка в игру'
         Assert-NotRunning $engine
+        if ($navStale -and !(Test-File $bakerExe)) { throw 'Нет запекателя навигации. Запустите команду без -NoBuild.' }
+        $script:engineChanged = $false
         Install-Build $engine $incoming $backup
+        # Nav64.previous всегда парная к Engine64.previous. Прежняя пара больше не нужна.
+        if ($script:engineChanged -and !(Test-File $navMarker)) { Remove-OwnFolder (Join-Path $modFolder 'Maps/Nav64.previous') }
+        if ($navStale) {
+            Say 'Пересчёт навигации карт'
+            Update-Navigation $root $engine $modFolder $navWork $navMarker
+        }
     }
     if ($NoRun) { Say 'Готово. Игра не запускалась.'; exit 0 }
     Say 'Запуск'
