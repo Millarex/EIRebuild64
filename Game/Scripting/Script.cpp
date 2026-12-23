@@ -534,6 +534,16 @@ void CScriptObjectGroup::AddList(CMapObjectPtrList &list)
 
 void CScriptObjectGroup::MakeList(CMapObjectPtrList &list)
 {
+    // Обычно список уже такой: группа трупов меняется редко, а запрашивается каждый тик.
+    if (list.GetCount() == members.GetSize())
+    {
+        int i = 0;
+        for (POSITION pos = list.GetHeadPosition(); pos; i++)
+            if (list.GetNext(pos) != members[i].GetObject())
+                break;
+        if (i == members.GetSize())
+            return;
+    }
     list.RemoveAll();
     for (int i = 0; i < members.GetSize(); i++)
         list.AddTail(members[i].GetObject());
