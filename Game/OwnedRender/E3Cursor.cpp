@@ -53,7 +53,7 @@ struct CursorOwner {
             owned::CursorPresentation prepared;
             try {
                 owned::CursorInput input;
-                input.window = target; input.canvas_width = cw; input.canvas_height = ch;
+                input.window = target; input.canvas_width = static_cast<float>(cw); input.canvas_height = static_cast<float>(ch);
                 input.scale_percent = percent;
                 input.visible = enabled && snapshot.visible && snapshot.strip &&
                     target && GetForegroundWindow() == target && !IsIconic(target) && IsWindowVisible(target);
@@ -71,7 +71,7 @@ struct CursorOwner {
                     if (!snapshot.locked && GetCursorPos(&point)) {
                         RECT client{};
                         if (ScreenToClient(target, &point) && GetClientRect(target, &client))
-                            point = owned::cursor_output_to_native(point, cw, ch, client.right, client.bottom);
+                            point = owned::cursor_output_to_native(point, static_cast<float>(cw), static_cast<float>(ch), client.right, client.bottom);
                         else point = snapshot.position;
                     }
                     point.x = std::clamp(point.x, 0L, LONG(cw));

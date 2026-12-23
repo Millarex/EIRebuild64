@@ -189,7 +189,7 @@ void CRandomGenerator::FillRandRsl()
     for (i = 0; i < nSize;)
     {
         char *pDrive = buf + i;
-        i += strlen(pDrive) + 1;
+        i = static_cast<int>(i + (strlen(pDrive) + 1));
         if (GetDriveType(pDrive) == DRIVE_FIXED || GetDriveType(pDrive) == DRIVE_REMOTE)
         {
             strcpy(pszMaskToFindFiles, pDrive);

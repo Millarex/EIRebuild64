@@ -1478,7 +1478,7 @@ float CUnit::GetItemsWeight(DWORD spellSlots) const
             fItemsWeight += lpQItems[i]->GetWeight();
     }
     // spells
-    for (i = 0; i < spellSlots && static_cast<DWORD>(i) < QI_MAX_SPELLS; ++i)
+    for (i = 0; static_cast<DWORD>(i) < spellSlots && static_cast<DWORD>(i) < QI_MAX_SPELLS; ++i)
     {
         if (lpQSpells[i])
             fItemsWeight += lpQSpells[i]->GetWeight();

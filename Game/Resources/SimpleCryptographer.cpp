@@ -46,6 +46,6 @@ void CSimpleCryptographer::SetString(CString &szText)
 void CSimpleCryptographer::GetString(CString &szText)
 {
     Decode();
-    memmove(szText.GetBufferSetLength(m_aData.size()), &m_aData[0], m_aData.size());
+    memmove(szText.GetBufferSetLength(static_cast<int>(m_aData.size())), &m_aData[0], m_aData.size());
     szText.ReleaseBuffer();
 }

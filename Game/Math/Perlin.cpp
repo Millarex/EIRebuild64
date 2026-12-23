@@ -327,7 +327,7 @@ void CFOWGenerator::SetParams(int nDensity, int nSharpness, float fAnimSpeed, DW
         int y = x - nDensity;
         if (y < 0)
             y = 0;
-        float d = pow(fSharpness, y);
+        float d = static_cast<float>(pow(fSharpness, y));
         float d_inv = 1 - d;
         // Format 565
         BYTE r = MINT((r1 * d_inv + r2 * d) * 31.f);

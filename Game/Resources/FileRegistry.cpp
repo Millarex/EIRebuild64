@@ -341,7 +341,7 @@ void CFileRegistry::GetString(LPCSTR pszSection, LPCSTR pszEntry, LPSTR pBuf, in
     else
     {
         strncpy(pBuf, pszDefault, nBufLen);
-        nBufLen = strlen(pBuf);
+        nBufLen = static_cast<int>(strlen(pBuf));
     }
 }
 // -------------------- complex array data read functions -------------------------------------

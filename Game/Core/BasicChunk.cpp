@@ -212,7 +212,8 @@ void CStructureSaver::DataChunkString(const chunk_id idChunk, stdString &str)
             str = "";
     }
     else
-        WriteShortChunk(last, idChunk, str.c_str(), strlen(str.c_str()) + 1);
+        WriteShortChunk(last, idChunk, str.c_str(),
+                        static_cast<int>(strlen(str.c_str()) + 1));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CStructureSaver::DataChunkBLOB(const chunk_id idChunk, CMemorySave &file)

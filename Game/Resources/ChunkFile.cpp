@@ -36,14 +36,14 @@ CFile *CChunkTag::GetFile()
 void CChunkTag::BeginChunk(DWORD dwID)
 {
     GetFile()->Write(&dwID, sizeof(DWORD));
-    m_dwHeadPos = GetFile()->GetPosition();
+    m_dwHeadPos = static_cast<DWORD>(GetFile()->GetPosition());
     GetFile()->Write(&m_dwDataLenght, sizeof(DWORD));
     m_dwLenght = 0;
     AddLenght(sizeof(DWORD) * 2);
 }
 void CChunkTag::EndChunk()
 {
-    DWORD dwCurPos = GetFile()->GetPosition();
+    DWORD dwCurPos = static_cast<DWORD>(GetFile()->GetPosition());
     GetFile()->Seek(m_dwHeadPos, CFile::begin);
     GetFile()->Write(&m_dwLenght, sizeof(DWORD));
     GetFile()->Seek(dwCurPos, CFile::begin);
@@ -193,8 +193,8 @@ void CChunkTag::WriteStringArray(DWORD dwID, CStringArray &data)
     DWORD dwTotalLenght = 0;
     for (int i = 0; i < data.GetSize(); i++)
         dwTotalLenght += data[i].GetLength();
-    WriteHeader(dwID, dwTotalLenght + 8 * data.GetSize() + sizeof(DWORD));
-    dwTotalLenght = data.GetSize();
+    WriteHeader(dwID, static_cast<DWORD>(dwTotalLenght + 8 * data.GetSize() + sizeof(DWORD)));
+    dwTotalLenght = static_cast<DWORD>(data.GetSize());
     GetFile()->Write(&dwTotalLenght, sizeof(DWORD));
     for (int i = 0; i < data.GetSize(); i++)
     {

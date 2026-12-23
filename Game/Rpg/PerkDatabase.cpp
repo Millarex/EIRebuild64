@@ -38,7 +38,7 @@ int CPerkDatabase::GetSkillIndex(const SPDBSkill *pSkill) const
     for (auto it = skills.begin(); it != skills.end(); ++it)
     {
         if (&*it == pSkill)
-            return it - skills.begin();
+            return static_cast<int>(it - skills.begin());
     }
     return -1;
 }
@@ -71,7 +71,7 @@ int CPerkDatabase::GetPerkIndex(const SPDBPerk *pPerk) const
     for (auto it = perks.begin(); it != perks.end(); ++it)
     {
         if (&*it == pPerk)
-            return it - perks.begin();
+            return static_cast<int>(it - perks.begin());
     }
     return -1;
 }

@@ -17,7 +17,7 @@ void SplitStringWithBrackets(const std::string &szString, std::vector<std::strin
 /////////////////////////////////////////////////////////////////////////////////////
 void SaveString(const std::string &szString, FILE *file)
 {
-    DWORD num = szString.size() + 1;
+    DWORD num = static_cast<DWORD>(szString.size() + 1);
     fwrite(&num, sizeof(num), 1, file);
     fwrite(szString.c_str(), 1, num, file);
 }
@@ -38,7 +38,7 @@ void LoadString(std::string &szString, LPBYTE &pData)
 /////////////////////////////////////////////////////////////////////////////////////
 void SaveStringArray(const std::vector<std::string> &szStrings, FILE *file)
 {
-    DWORD num = szStrings.size();
+    DWORD num = static_cast<DWORD>(szStrings.size());
     fwrite(&num, sizeof(num), 1, file);
     for (auto iter = szStrings.begin(); iter != szStrings.end(); ++iter)
         SaveString(*iter, file);
@@ -81,7 +81,7 @@ void LoadString(CString &szString, LPBYTE &lpData)
 /////////////////////////////////////////////////////////////////////////////////////
 void SaveStringArray(CStringArray &szStrings, CFile &file)
 {
-    DWORD num = szStrings.GetSize();
+    DWORD num = static_cast<DWORD>(szStrings.GetSize());
     file.Write(&num, sizeof(num));
     for (int i = 0; i < szStrings.GetSize(); i++)
         SaveString(szStrings[i], file);
@@ -164,7 +164,7 @@ BOOL NStrProc::SplitStringBrackets(LPCSTR pszString, CStringArray &szStrings, co
     {
         if (iChar == cSeparator && nCount == 0)
         {
-            pos2 = ptr - (LPCTSTR)szStr;
+            pos2 = static_cast<int>(ptr - (LPCTSTR)szStr);
             szValue = szStr.Mid(pos1, pos2 - pos1);
             szValue.TrimLeft();
             szValue.TrimRight();
@@ -292,14 +292,14 @@ void NStrProc::SplitStringWithBrackets(const std::string &szString,
     do
     {
         // find open bracket or separator
-        nPos = szString.find_first_of(szBrackets, nPos);
+        nPos = static_cast<int>(szString.find_first_of(szBrackets, nPos));
         // check for open bracket
         if (nPos != std::string::npos)
         {
             // if this is an open bracket, then search for close one
             if (szString[nPos] != cSeparator)
             {
-                nPos = szString.find(brackets[szString[nPos]], nPos + 1);
+                nPos = static_cast<int>(szString.find(brackets[szString[nPos]], nPos + 1));
                 continue;
             }
         }

@@ -31,7 +31,7 @@ LPCSTR EStringIterator::NextLexem()
     else
     {
         m_szLexem = m_szString.Mid(m_nPos, nPos - m_nPos);
-        m_nPos = nPos + strlen(m_pszSeparator);
+        m_nPos = static_cast<int>(nPos + strlen(m_pszSeparator));
     }
     return *this;
 }
@@ -48,8 +48,8 @@ void EString::ReplaceAll(const char *pszEpxr, const char *pszReplace)
         nPos = Find(pszEpxr, nPos);
         if (nPos != -1)
         {
-            operator()(nPos, nPos + strlen(pszEpxr)) = pszReplace;
-            nPos += strlen(pszReplace);
+            operator()(nPos, static_cast<int>(nPos + strlen(pszEpxr))) = pszReplace;
+            nPos = static_cast<int>(nPos + strlen(pszReplace));
         }
     }
 }
@@ -81,7 +81,7 @@ ESubString EString::GetFindSubString(const char *pszFirstFind, const char *pszSe
         if (nFirst == -1)
             return ESubString(*this, nStartPos, nStartPos);
         else
-            nFirst += strlen(pszFirstFind);
+            nFirst = static_cast<int>(nFirst + strlen(pszFirstFind));
     }
     else
         nFirst = nStartPos;
@@ -101,7 +101,8 @@ ESubString EString::GetFindSubString(const char *pszFirstFind, const char *pszSe
 void EString::LoadFromFile(CFile &file)
 {
     file.SeekToBegin();
-    file.Read(GetBufferSetLength(file.GetLength()), file.GetLength());
+    file.Read(GetBufferSetLength(static_cast<int>(file.GetLength())),
+              static_cast<UINT>(file.GetLength()));
     ReleaseBuffer();
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////
