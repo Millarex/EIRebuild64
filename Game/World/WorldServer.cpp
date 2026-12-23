@@ -772,8 +772,9 @@ void CWorldServer::RecalcNightPower()
         fpVisionBonus = 1;
     else
         fpVisionBonus = 0.9f;
-    // Clear update flags
-    pMO = mapobjIter.GetFirst(&mapObjects);
+    // Время суток меняет только зрение юнитов. Все они динамические,
+    // поэтому деревья и постройки не обходим.
+    pMO = mapobjIter.GetFirst(&dynamicObjs);
     while (!mapobjIter.IsReachEnd())
     {
         pMO->TimeOfDayChanged();
