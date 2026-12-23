@@ -4490,7 +4490,7 @@ private:
     ComPtr<ID3D11Texture2D> face_color_,face_height_;ComPtr<ID3D11ShaderResourceView> face_color_srv_,face_height_srv_;
     std::vector<ComPtr<ID3D11RenderTargetView>> face_color_rtvs_,face_height_rtvs_;
     std::uint32_t face_slices_=0; // pool slices (either backend)
-    std::unordered_map<std::string,std::uint32_t> face_map_peaks_; // the face page pool's largest size per map set (active map): its next visit's first pool (#289 sizing audit)
+    bool face_grow_held_=false; // the pool may not grow (budget or allocation) until the map changes
     // D3D12: the pool as storage arrays (the compute bake), the same tables as buffers, the feedback depth and readback tickets.
     D3D12TextureRef face_color12_,face_height12_,face_fb_depth12_;
     D3D12BufferRef face_grid12_,face_cells12_,face_data12_,face_pages12_,face_jobs12_,face_depth12_,face_tris12_,face_fb_patches12_,face_fb_bits12_;
@@ -4517,6 +4517,7 @@ private:
     // copies the last read took from this epoch.
     std::array<float,16> face_still_clip_{};std::uint64_t face_page_generation_=0,face_still_generation_=UINT64_MAX,face_still_epoch_=1;
     float face_still_bias_=0.f;UINT face_still_width_=0,face_still_height_=0;std::uint32_t face_still_cover_=0,face_fb_read_cover_=0;bool face_still_=false;
+    std::uint64_t face_still_since_=0; // native_frame_index_ when the current still view began
     std::array<std::uint8_t,3> face_fb_jitter_{};std::array<std::uint64_t,3> face_fb_epoch_{};
     std::vector<std::uint32_t> face_fb_cpu_;
     // The baked/live check (option terrain_face_cache_check; nativeFaceCheckVS/PS).
