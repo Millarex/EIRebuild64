@@ -14,6 +14,7 @@ class CI3DTetxRTF : public CI3DSurface
     float m_fLastTime;
     CPoint m_ptOffset;
     float m_fScrollSpeed;
+    float m_fScrollRemainder; // доля twip, не вошедшая в m_ptOffset
     int m_nTextLenght;
     int m_nAddScroll;
     //
