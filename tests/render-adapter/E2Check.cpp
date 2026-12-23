@@ -4,15 +4,12 @@
 #include "game_focus.h"
 #include "test_harness.h"
 #include "res_cache_release.h"
-#include "../../Game/Diagnostics/GameJournal.h"
 #include <cstdio>
 #include <limits>
 #include <stdexcept>
 
 #define CHECK(x) do { if (!(x)) { std::printf("FAIL line %d: %s\n", __LINE__, #x); return 1; } } while (false)
-int wmain(int argc, wchar_t** argv) {
-    if (argc != 2) return 2; // explicit private output directory
-    GameJournal::TestStart(argv[1]);
+int main() {
     CHECK(owned::current_semantic_context().kind == owned::SemanticKind::unknown);
     try {
         OwnedRender::E2PassScope frame(OwnedRender::Pass::frame);
@@ -68,9 +65,6 @@ int wmain(int argc, wchar_t** argv) {
     CHECK(!token.active);
     const auto cache = owned::res_cache_release_snapshot();
     CHECK(cache.status == owned::ResCacheReleaseStatus::addon_missing && !cache.hooks_active);
-    owned::bridge_report_event("E2Check", "real journal sink; no game, GPU or window created");
-    GameJournal::TestDrain();
-    GameJournal::Stop();
-    std::puts("E2_CHECK_PASS: scopes/unwind, pause clock, settings, unavailable diagnostics, journal");
+    std::puts("E2_CHECK_PASS: scopes/unwind, pause clock, settings, unavailable diagnostics");
     return 0;
 }

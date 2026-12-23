@@ -1,0 +1,27 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Links one check with the real game code. The renderer calls back into the game, so OwnedRenderer.lib is not enough.
+       run-host-check.ps1 injects this file into EI_Rebuild.vcxproj and passes RenderCheck, RenderCheckEntry. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">
+    <OutDir>$(MSBuildThisFileDirectory)..\..\out\x64\Release\checks\</OutDir>
+    <TargetName>$(RenderCheck)</TargetName>
+    <TargetFileName>$(RenderCheck).exe</TargetFileName>
+    <TargetPath>$(OutDir)$(RenderCheck).exe</TargetPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">
+    <!-- E3InputCheck includes these sources as text to replace the USER32 calls. -->
+    <ClCompile Remove="Game\OwnedRender\E3Input.cpp;Game\OwnedRender\E3Cursor.cpp;Game\OwnedRender\E3Scale.cpp" Condition="'$(RenderCheck)'=='E3InputCheck'" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)$(RenderCheck).cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ObjectFileName>$(IntDir)$(RenderCheck).host.obj</ObjectFileName>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\external\owned-renderer\Source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemGroup>
+  <ItemDefinitionGroup Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EntryPointSymbol>$(RenderCheckEntry)</EntryPointSymbol>
+      <OutputFile>$(TargetPath)</OutputFile>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>

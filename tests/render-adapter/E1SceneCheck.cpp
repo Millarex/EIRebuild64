@@ -102,10 +102,11 @@ int main() {
     check(host.Identity(8).positive_world_epoch > unaffected.positive_world_epoch &&
         host.Identity(8).generation > unaffected.generation, "bulk reset changes both identity domains");
     const auto oldFrame = host.Scene().visual_frame_value(0);
-    const auto oldResource = host.Scene().visual_begin_resource(8);
+    const auto oldResource = host.BeginResource(&worldA, &worldB, 8);
     check(oldResource.serial != 0, "resource publication has separate lifetime");
     host.Begin(&worldA, 2);
-    check(count() == 0 && !host.Scene().visual_resource(8).serial, "zone change retires membership and resource");
+    check(count() == 0, "zone change retires membership");
+    check(!host.Scene().visual_resource(8).serial, "zone change retires resource");
     check(!host.Scene().visual_finish_resource(oldResource, true), "late resource completion cannot revive old world");
     check(oldFrame->diagnostic.live_members == 1, "previous immutable frame survives retirement");
     check(!host.Added(&worldA, 1, 9), "old generation cannot repopulate new scene");

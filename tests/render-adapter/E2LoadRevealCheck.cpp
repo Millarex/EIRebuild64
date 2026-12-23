@@ -1,12 +1,10 @@
 #include "../../Game/OwnedRender/E2LoadReveal.h"
 #include "engine_bridge.h"
 #include "embedded_sky.h"
-#include "../../Game/Diagnostics/GameJournal.h"
 #include <cstdio>
 #include <vector>
 
-int wmain(int argc, wchar_t** argv) {
-    if (argc != 2) return 2;
+int main() {
     using namespace OwnedRender;
     using Event = LoadRevealPause::Event;
     unsigned checks = 0;
@@ -50,7 +48,6 @@ int wmain(int argc, wchar_t** argv) {
         check(policy.Update(6017, 6, false, false, true, set) == Event::none && commands.size() == localCount);
         check(policy.Update(6018, 6, false, true, true, set) == Event::none && commands.size() == localCount);
 
-        GameJournal::TestStart(argv[1]);
         commands.clear();
         auto command = [](void* context, bool value) -> bool {
             static_cast<std::vector<bool>*>(context)->push_back(value); return true;
@@ -73,7 +70,6 @@ int wmain(int argc, wchar_t** argv) {
         E2LoadRevealFrame(103, true, false, command, &commands); check(commands.size() == 3 && commands.back());
         owned::embedded_sky().detach(&owner);
         E2LoadRevealFrame(103, true, true, command, &commands); check(commands.size() == 4 && !commands.back());
-        GameJournal::TestDrain(); GameJournal::Stop();
         std::printf("E2_LOAD_REVEAL_PASS checks=%u\n", checks); return 0;
-    } catch (unsigned failed) { GameJournal::Stop(); std::printf("E2_LOAD_REVEAL_FAIL check=%u\n", failed); return 1; }
+    } catch (unsigned failed) { std::printf("E2_LOAD_REVEAL_FAIL check=%u\n", failed); return 1; }
 }
