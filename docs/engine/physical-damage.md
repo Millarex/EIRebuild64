@@ -4,7 +4,7 @@
 через `CUnit::ProcessAttackPortion` к `CUnitServer::ProcessAttackPortionOwned`.
 При попадании сервер передаёт порцию в `SRPGUnitStats::ProcessAttackPortion`. Маршрут относится
 к штатной обработке порции. Модовая замена и другие получатели требуют отдельной проверки.
-[UnitServer.cpp](../../Game/UnitServer.cpp) · [Unit.h](../../Game/Unit.h)
+[UnitServer.cpp](../../Game/Units/UnitServer.cpp) · [Unit.h](../../Game/Units/Unit.h)
 
 | Этап                     | Что меняется                                                                                                                                                                                                                                        |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -15,7 +15,7 @@
 
 `SRPGGeneralAttack::CalcDamage` возвращает AI-оценку `WORD`. Фактическое применение урона
 проверяется по двум записям HP и состоянию брони.
-[RPGSystem.cpp](../../Game/RPGSystem.cpp) · [RPGSystem.h](../../Game/RPGSystem.h) · [aiUnitLogic.cpp](../../Game/aiUnitLogic.cpp)
+[RPGSystem.cpp](../../Game/Rpg/RPGSystem.cpp) · [RPGSystem.h](../../Game/Rpg/RPGSystem.h) · [aiUnitLogic.cpp](../../Game/AI/aiUnitLogic.cpp)
 
 Для сравнения зафиксировать данные, сложность, попадание в одну локацию, компоненты порции,
 общие и послойные поглощения, прочность, HP и жизнеспособность всех локаций. Снимать значения

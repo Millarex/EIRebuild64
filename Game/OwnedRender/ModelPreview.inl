@@ -3,8 +3,8 @@
 #include "model_preview_presentation.h"
 #include "model_preview_producer.h"
 #include "ModelPreviewLighting.h"
-#include "../ModRuntime.h"
-#include "../ModPackage.h"
+#include "../Modding/ModRuntime.h"
+#include "../Modding/ModPackage.h"
 // Read-only adapter over the same source rate used by SetExactPosition.
 struct OwnedPreviewSourceAccess {
     static double Rate(const CUnit* unit) noexcept {

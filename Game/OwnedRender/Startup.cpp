@@ -1,10 +1,10 @@
 #include "StdAfx.h"
 #include "Startup.h"
 #include "StartupPaths.h"
-#include "../GeneralSettings.h"
-#include "../ModRuntime.h"
-#include "../ModPackage.h"
-#include "../GameJournal.h"
+#include "../Core/GeneralSettings.h"
+#include "../Modding/ModRuntime.h"
+#include "../Modding/ModPackage.h"
+#include "../Diagnostics/GameJournal.h"
 #include <owned_resource_runtime.h>
 
 namespace OwnedRender {

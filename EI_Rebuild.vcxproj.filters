@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Game" />
+    <Filter Include="Game\AI" />
+    <Filter Include="Game\Core" />
+    <Filter Include="Game\Diagnostics" />
+    <Filter Include="Game\Effects" />
+    <Filter Include="Game\Formats" />
+    <Filter Include="Game\Graphics" />
+    <Filter Include="Game\Input" />
+    <Filter Include="Game\Items" />
+    <Filter Include="Game\Magic" />
+    <Filter Include="Game\Math" />
+    <Filter Include="Game\Media" />
+    <Filter Include="Game\Net" />
+    <Filter Include="Game\OwnedRender" />
+    <Filter Include="Game\Players" />
+    <Filter Include="Game\Resources" />
+    <Filter Include="Game\Rpg" />
+    <Filter Include="Game\Save" />
+    <Filter Include="Game\Scripting" />
+    <Filter Include="Game\UI" />
+    <Filter Include="Game\Units" />
+    <Filter Include="Game\World" />
+    <Filter Include="Game\dx11" />
+  </ItemGroup>
+  <ItemGroup>
     <Filter Include="Header Files">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
@@ -29,1262 +54,1262 @@
     <ClCompile Include="stdafx.cpp">
       <Filter>Aux</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ZoneExit.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\ZoneExit.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SaveLoader.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Save\SaveLoader.cpp">
+      <Filter>Game\Save</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SimpleCryptographer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\SimpleCryptographer.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SpellEffect.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Magic\SpellEffect.cpp">
+      <Filter>Game\Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Basic.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\Basic.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\qdbFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\qdbFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\tpFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\tpFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\BasicChunk.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\BasicChunk.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ackFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\ackFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Cruncher.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\Cruncher.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\idbFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\idbFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ldbFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\ldbFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Plot.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\Plot.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\RandomGen.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\RandomGen.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Streams.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\Streams.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\CMappedResource.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\CMappedResource.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\CMMIOResource.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\CMMIOResource.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Collision.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Collision.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\CResourceBase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\CResourceBase.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\IniFile.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\IniFile.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Polygon.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\Polygon.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\sdbFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\sdbFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\udbFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\udbFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Win32Classes.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\Win32Classes.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Notification.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Diagnostics\Notification.cpp">
+      <Filter>Game\Diagnostics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GameBase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\GameBase.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiRoute.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiRoute.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\NetUpdate.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Net\NetUpdate.cpp">
+      <Filter>Game\Net</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiPathFinder.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiPathFinder.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiMap.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiMap.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Base3D.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Base3D.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Base2D.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Base2D.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Quaternion.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\Quaternion.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Object.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiGraph.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiGraph.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiObjects.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiObjects.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\FileRegistry.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\FileRegistry.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Figure.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Figure.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\FigureManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\FigureManager.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\BaseManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\BaseManager.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ResourceManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\ResourceManager.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GeometryManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\GeometryManager.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GeometryContainer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\GeometryContainer.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Camera.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Camera.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\AnimationSystem2.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\AnimationSystem2.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\AnimationSystem.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\AnimationSystem.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ParticleManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\ParticleManager.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Particle.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\Particle.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\sky.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\sky.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MapObject.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\MapObject.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MapObjectManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\MapObjectManager.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\StuffMapObjects.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\StuffMapObjects.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiScanUnits.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiScanUnits.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\RPGSystem.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Rpg\RPGSystem.cpp">
+      <Filter>Game\Rpg</Filter>
     </ClCompile>
-    <ClCompile Include="Game\WorldServer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\WorldServer.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\WorldInterface.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\WorldInterface.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GSVars.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Scripting\GSVars.cpp">
+      <Filter>Game\Scripting</Filter>
     </ClCompile>
-    <ClCompile Include="Game\WorldClient.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\WorldClient.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\TerrainPrints.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\TerrainPrints.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Console.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\Console.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\World.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\World.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\PlayerServer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Players\PlayerServer.cpp">
+      <Filter>Game\Players</Filter>
     </ClCompile>
-    <ClCompile Include="Game\PlayerClient.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Players\PlayerClient.cpp">
+      <Filter>Game\Players</Filter>
     </ClCompile>
-    <ClCompile Include="Game\PlayerManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Players\PlayerManager.cpp">
+      <Filter>Game\Players</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Player.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Players\Player.cpp">
+      <Filter>Game\Players</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SoundManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Media\SoundManager.cpp">
+      <Filter>Game\Media</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Terrain.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Terrain.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Sector.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Sector.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Texture.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Texture.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\TextureManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\TextureManager.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\WaterLevels.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\WaterLevels.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\weather.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\weather.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Unit.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Units\Unit.cpp">
+      <Filter>Game\Units</Filter>
     </ClCompile>
-    <ClCompile Include="Game\EffectSpell.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Magic\EffectSpell.cpp">
+      <Filter>Game\Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Game\TextManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\TextManager.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Effect.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\Effect.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\EffectManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\EffectManager.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\UnitClientSpecific.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Units\UnitClientSpecific.cpp">
+      <Filter>Game\Units</Filter>
     </ClCompile>
-    <ClCompile Include="Game\UnitServer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Units\UnitServer.cpp">
+      <Filter>Game\Units</Filter>
     </ClCompile>
-    <ClCompile Include="Game\UnitStatisticsDriver.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Units\UnitStatisticsDriver.cpp">
+      <Filter>Game\Units</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Shadow.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Shadow.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiUnitLogic.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiUnitLogic.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiAck.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiAck.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Light.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Light.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\LightManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\LightManager.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Lightning.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\Lightning.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Hoover.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Hoover.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MEUnitStats.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Units\MEUnitStats.cpp">
+      <Filter>Game\Units</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MapEditObject.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\MapEditObject.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Party.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Players\Party.cpp">
+      <Filter>Game\Players</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Perlin.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\Perlin.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\VisFog.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Effects\VisFog.cpp">
+      <Filter>Game\Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Game\DXGeometryProcessor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\DXGeometryProcessor.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\aiSettings.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\aiSettings.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DObject.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DObject.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\2DScreenWait.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\2DScreenWait.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\AckDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\AckDatabase.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ChunkFile.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Resources\ChunkFile.cpp">
+      <Filter>Game\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ClientSpecificManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\ClientSpecificManager.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\FlyingHitPoints.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\FlyingHitPoints.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\FOFSystem.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Players\FOFSystem.cpp">
+      <Filter>Game\Players</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GeneralSettings.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\GeneralSettings.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\FigureClientSpecific.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\FigureClientSpecific.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Geometry.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Geometry.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GeneralUnitLogic.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\AI\GeneralUnitLogic.cpp">
+      <Filter>Game\AI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GlobalMap.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\GlobalMap.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\LeverDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\LeverDatabase.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Material.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Material.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MaterialManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\MaterialManager.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ObjectDBReader.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\ObjectDBReader.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\PerkDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Rpg\PerkDatabase.cpp">
+      <Filter>Game\Rpg</Filter>
     </ClCompile>
-    <ClCompile Include="Game\QuestDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Rpg\QuestDatabase.cpp">
+      <Filter>Game\Rpg</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SpellDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Magic\SpellDatabase.cpp">
+      <Filter>Game\Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Game\UnitDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Units\UnitDatabase.cpp">
+      <Filter>Game\Units</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ItemDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Items\ItemDatabase.cpp">
+      <Filter>Game\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Game\TerrainPrintsDatabase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\TerrainPrintsDatabase.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Item.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Items\Item.cpp">
+      <Filter>Game\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ItemManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Items\ItemManager.cpp">
+      <Filter>Game\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ScenarioTracker.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Rpg\ScenarioTracker.cpp">
+      <Filter>Game\Rpg</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Script.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Scripting\Script.cpp">
+      <Filter>Game\Scripting</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ItemConstructor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Items\ItemConstructor.cpp">
+      <Filter>Game\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SpellConstructor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Magic\SpellConstructor.cpp">
+      <Filter>Game\Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ScriptText.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Scripting\ScriptText.cpp">
+      <Filter>Game\Scripting</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SpellSystem.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Magic\SpellSystem.cpp">
+      <Filter>Game\Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Game\SpellManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Magic\SpellManager.cpp">
+      <Filter>Game\Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Game\AssortmentGenerator.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Items\AssortmentGenerator.cpp">
+      <Filter>Game\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Game\WinRegistry.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\WinRegistry.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object3DClientSpecific.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Object3DClientSpecific.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\ServerSpecificManager.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\ServerSpecificManager.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MusicSystem.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Media\MusicSystem.cpp">
+      <Filter>Game\Media</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Object3DServer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\Object3DServer.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MapObjectClientSpecific.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\MapObjectClientSpecific.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\StringProcessing.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\StringProcessing.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DEffects.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DEffects.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DFigure.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DFigure.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DHandler.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DHandler.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreen.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreen.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DToolTip.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DToolTip.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DMain.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DMain.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\StuffMOClientSpec.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\StuffMOClientSpec.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Net.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Net\Net.cpp">
+      <Filter>Game\Net</Filter>
     </ClCompile>
-    <ClCompile Include="Game\NetProtocol.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Net\NetProtocol.cpp">
+      <Filter>Game\Net</Filter>
     </ClCompile>
-    <ClCompile Include="Game\pdbFormat.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Formats\pdbFormat.cpp">
+      <Filter>Game\Formats</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScrollText.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScrollText.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenBase.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenBase.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DConsole.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DConsole.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\DebugInfoSystem.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Diagnostics\DebugInfoSystem.cpp">
+      <Filter>Game\Diagnostics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenCamp.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenCamp.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DInventory.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DInventory.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DMapObjTranslation.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DMapObjTranslation.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScrollBar.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScrollBar.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenConstructor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenConstructor.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenDebug.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenDebug.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenEcsapeMenu.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenEcsapeMenu.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenEndGame.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenEndGame.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenGlobalMap.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenGlobalMap.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenMainMenu.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenMainMenu.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenMessageBox.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenMessageBox.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenMission.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenMission.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenObjectives.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenObjectives.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenOptions.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenOptions.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenSaveLoad.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenSaveLoad.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DScreenTutorial.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DScreenTutorial.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\DebugAlloc.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Diagnostics\DebugAlloc.cpp">
+      <Filter>Game\Diagnostics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\EString.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Core\EString.cpp">
+      <Filter>Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Inventory.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Items\Inventory.cpp">
+      <Filter>Game\Items</Filter>
     </ClCompile>
-    <ClCompile Include="Game\KeyMap.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Input\KeyMap.cpp">
+      <Filter>Game\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MapObjectServer.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\World\MapObjectServer.cpp">
+      <Filter>Game\World</Filter>
     </ClCompile>
-    <ClCompile Include="Game\PolyLine.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\PolyLine.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Quantizator.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\Quantizator.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\RTFText.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\RTFText.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Spline.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Math\Spline.cpp">
+      <Filter>Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Game\I3DCursor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\I3DCursor.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\A3Cursor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\UI\A3Cursor.cpp">
+      <Filter>Game\UI</Filter>
     </ClCompile>
     <ClCompile Include="Game\GameMain.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
-    <ClCompile Include="Game\TLPipelineFPU.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\TLPipelineFPU.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\GraphicsProcessorMMX.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\GraphicsProcessorMMX.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Game\dx11\RendererDX11.cpp">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClCompile>
-    <ClCompile Include="Game\MoviePlayback.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Media\MoviePlayback.cpp">
+      <Filter>Game\Media</Filter>
     </ClCompile>
     <ClCompile Include="Game\dx11\Utils.cpp">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClCompile>
     <ClCompile Include="Game\dx11\ConstantBuffer.cpp">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClCompile>
     <ClCompile Include="Game\dx11\Surface.cpp">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClCompile>
     <ClCompile Include="shared\Common.cpp">
       <Filter>Sources\shared</Filter>
     </ClCompile>
     <ClCompile Include="Game\dx11\FakeDX7.cpp">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClCompile>
-    <ClCompile Include="Game\Renderer.cpp">
-      <Filter>Sources\dx11</Filter>
+    <ClCompile Include="Game\Graphics\Renderer.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\TextureDescriptor.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Game\Graphics\TextureDescriptor.cpp">
+      <Filter>Game\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Game\OwnedRender\CampSubmission.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Game\OwnedRender\CampSubmission.cpp"><Filter>Game\OwnedRender</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h">
       <Filter>Aux</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ackFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\ackFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Basic.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\Basic.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\BasicChunk.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\BasicChunk.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\BasicFactory.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\BasicFactory.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Cruncher.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\Cruncher.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GameBase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\GameBase.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\idbFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\idbFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ldbFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\ldbFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Plot.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\Plot.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\qdbFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\qdbFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\RandomGen.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\RandomGen.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SaveLoader.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Save\SaveLoader.h">
+      <Filter>Game\Save</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SimpleCryptographer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\SimpleCryptographer.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SpellEffect.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Magic\SpellEffect.h">
+      <Filter>Game\Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Tools.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\Tools.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Streams.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\Streams.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\tpFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\tpFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ZoneExit.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\ZoneExit.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\2DScreenWait.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\2DScreenWait.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\A3Cursor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\A3Cursor.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AckDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\AckDatabase.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\adFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\adFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiAck.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiAck.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AIGraph.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\AIGraph.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiMap.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiMap.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiObjects.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiObjects.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiPathFinder.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiPathFinder.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiRoute.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiRoute.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiScanUnits.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiScanUnits.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiSensesConst.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiSensesConst.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiSettings.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiSettings.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\aiUnitLogic.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\aiUnitLogic.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AnimationSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\AnimationSystem.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AnimationSystem2.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\AnimationSystem2.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AreaMap.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\AreaMap.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AssortmentGenerator.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Items\AssortmentGenerator.h">
+      <Filter>Game\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Base2D.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Base2D.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Base3D.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Base3D.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\BaseManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\BaseManager.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\BasicM.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\BasicM.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\BoundCube.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\BoundCube.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Camera.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Camera.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ChunkFile.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\ChunkFile.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ClassIDs.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\ClassIDs.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ClientSpecificManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\ClientSpecificManager.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\CMappedResource.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\CMappedResource.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\CMMIOResource.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\CMMIOResource.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Collision.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Collision.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Console.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\Console.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\CResourceBase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\CResourceBase.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Database.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\Database.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\DebugAlloc.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Diagnostics\DebugAlloc.h">
+      <Filter>Game\Diagnostics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\DebugInfoSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Diagnostics\DebugInfoSystem.h">
+      <Filter>Game\Diagnostics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\DirElement.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\DirElement.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\DXGeometryProcessor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\DXGeometryProcessor.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Effect.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\Effect.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\EffectManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\EffectManager.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\EffectSpell.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Magic\EffectSpell.h">
+      <Filter>Game\Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Game\EString.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\EString.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Events.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\Events.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\figFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\figFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Figure.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Figure.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\FigureClientSpecific.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\FigureClientSpecific.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\FigureManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\FigureManager.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\FileRegistry.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\FileRegistry.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\FlyingHitPoints.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\FlyingHitPoints.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\FofSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Players\FofSystem.h">
+      <Filter>Game\Players</Filter>
     </ClInclude>
     <ClInclude Include="Game\GameMain.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GeneralSettings.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\GeneralSettings.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GeneralUnitLogic.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\AI\GeneralUnitLogic.h">
+      <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Geometry.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Geometry.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GeometryContainer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\GeometryContainer.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GeometryInterfaces.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\GeometryInterfaces.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GeometryManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\GeometryManager.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GlobalMap.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\GlobalMap.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GraphicsProcessor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\GraphicsProcessor.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GSVars.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Scripting\GSVars.h">
+      <Filter>Game\Scripting</Filter>
     </ClInclude>
-    <ClInclude Include="Game\HashMap.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\HashMap.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Hoover.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Hoover.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DConsole.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DConsole.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DCursor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DCursor.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DEffects.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DEffects.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DFigure.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DFigure.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DHandler.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DHandler.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DInventory.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DInventory.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DMain.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DMain.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DMapObjTranslation.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DMapObjTranslation.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DMenuRects.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DMenuRects.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DObject.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DObject.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreen.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreen.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenBase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenBase.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenCamp.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenCamp.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenConstructor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenConstructor.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenDebug.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenDebug.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenEcsapeMenu.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenEcsapeMenu.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenEndGame.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenEndGame.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenGlobalMap.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenGlobalMap.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenMainMenu.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenMainMenu.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenMessageBox.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenMessageBox.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenMission.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenMission.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenObjectives.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenObjectives.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenOptions.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenOptions.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenSaveLoad.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenSaveLoad.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScreenTutorial.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScreenTutorial.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScrollBar.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScrollBar.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DScrollText.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DScrollText.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\I3DToolTip.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\I3DToolTip.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\IDebugInfoSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Diagnostics\IDebugInfoSystem.h">
+      <Filter>Game\Diagnostics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\IniFile.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\IniFile.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Inventory.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Items\Inventory.h">
+      <Filter>Game\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Item.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Items\Item.h">
+      <Filter>Game\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ItemConstructor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Items\ItemConstructor.h">
+      <Filter>Game\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ItemDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Items\ItemDatabase.h">
+      <Filter>Game\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ItemManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Items\ItemManager.h">
+      <Filter>Game\Items</Filter>
     </ClInclude>
-    <ClInclude Include="Game\KeyMap.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Input\KeyMap.h">
+      <Filter>Game\Input</Filter>
     </ClInclude>
-    <ClInclude Include="Game\LeverDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\LeverDatabase.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Light.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Light.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\LightManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\LightManager.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Lightning.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\Lightning.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\LRUStorage.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\LRUStorage.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MapEditObject.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\MapEditObject.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MapEditorChunkIDs.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\MapEditorChunkIDs.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\mapFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\mapFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MapObject.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\MapObject.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MapObjectClientSpecific.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\MapObjectClientSpecific.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MapObjectManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\MapObjectManager.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MapObjectServer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\MapObjectServer.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Material.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Material.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MaterialManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\MaterialManager.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\METraps.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\METraps.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MEUnitStats.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Units\MEUnitStats.h">
+      <Filter>Game\Units</Filter>
     </ClInclude>
-    <ClInclude Include="Game\mm_malloc.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\mm_malloc.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\mmpFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\mmpFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MusicSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Media\MusicSystem.h">
+      <Filter>Game\Media</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Net.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Net\Net.h">
+      <Filter>Game\Net</Filter>
     </ClInclude>
-    <ClInclude Include="Game\NetProtocol.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Net\NetProtocol.h">
+      <Filter>Game\Net</Filter>
     </ClInclude>
-    <ClInclude Include="Game\NetUpdate.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Net\NetUpdate.h">
+      <Filter>Game\Net</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Notification.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Diagnostics\Notification.h">
+      <Filter>Game\Diagnostics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Object.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object3DClientSpecific.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Object3DClientSpecific.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Object3DServer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Object3DServer.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ObjectDBReader.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\ObjectDBReader.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\OldStdAfx.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\OldStdAfx.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PacketIDs.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Net\PacketIDs.h">
+      <Filter>Game\Net</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Particle.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\Particle.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ParticleManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\ParticleManager.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Party.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Players\Party.h">
+      <Filter>Game\Players</Filter>
     </ClInclude>
-    <ClInclude Include="Game\pdbFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\pdbFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PerkDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Rpg\PerkDatabase.h">
+      <Filter>Game\Rpg</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Perlin.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\Perlin.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Player.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Players\Player.h">
+      <Filter>Game\Players</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PlayerClient.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Players\PlayerClient.h">
+      <Filter>Game\Players</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PlayerManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Players\PlayerManager.h">
+      <Filter>Game\Players</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PlayerServer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Players\PlayerServer.h">
+      <Filter>Game\Players</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Polygon.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\Polygon.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PolyLine.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\PolyLine.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\PtrList.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\PtrList.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Quantizator.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Quantizator.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Quaternion.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\Quaternion.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\QuestDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Rpg\QuestDatabase.h">
+      <Filter>Game\Rpg</Filter>
     </ClInclude>
-    <ClInclude Include="Game\regFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\regFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\resFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\resFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
     <ClInclude Include="Game\Resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ResourceManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Resources\ResourceManager.h">
+      <Filter>Game\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Game\RPGSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Rpg\RPGSystem.h">
+      <Filter>Game\Rpg</Filter>
     </ClInclude>
-    <ClInclude Include="Game\RPGSystemConsts.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Rpg\RPGSystemConsts.h">
+      <Filter>Game\Rpg</Filter>
     </ClInclude>
-    <ClInclude Include="Game\RTFText.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\RTFText.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\sArray.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\sArray.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SavePrimitives.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Save\SavePrimitives.h">
+      <Filter>Game\Save</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ScenarioTracker.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Rpg\ScenarioTracker.h">
+      <Filter>Game\Rpg</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Script.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Scripting\Script.h">
+      <Filter>Game\Scripting</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ScriptErrors.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Scripting\ScriptErrors.h">
+      <Filter>Game\Scripting</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ScriptParser.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Scripting\ScriptParser.h">
+      <Filter>Game\Scripting</Filter>
     </ClInclude>
-    <ClInclude Include="Game\sdbFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\sdbFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Sector.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Sector.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ServerConsts.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\ServerConsts.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\ServerSpecificManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\ServerSpecificManager.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Shadow.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Shadow.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Shared.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\Shared.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SimplyArray.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\SimplyArray.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\sky.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\sky.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SmartPtr.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\SmartPtr.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SoundManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Media\SoundManager.h">
+      <Filter>Game\Media</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SoundTypes.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Media\SoundTypes.h">
+      <Filter>Game\Media</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SpellConstructor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Magic\SpellConstructor.h">
+      <Filter>Game\Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SpellDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Magic\SpellDatabase.h">
+      <Filter>Game\Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SpellManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Magic\SpellManager.h">
+      <Filter>Game\Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Game\SpellSystem.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Magic\SpellSystem.h">
+      <Filter>Game\Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Spline.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Math\Spline.h">
+      <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\stl_user_config.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\stl_user_config.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\StringProcessing.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\StringProcessing.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\StuffMapObjects.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\StuffMapObjects.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\StuffMOClientSpec.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\StuffMOClientSpec.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Terrain.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\Terrain.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TerrainPrints.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\TerrainPrints.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TerrainPrintsDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\TerrainPrintsDatabase.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TextManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\UI\TextManager.h">
+      <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Texture.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\Texture.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TextureManager.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\TextureManager.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TLPipeline.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\TLPipeline.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\typedefs.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\typedefs.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TypeIDs.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\TypeIDs.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\udbFormat.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Formats\udbFormat.h">
+      <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Unit.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Units\Unit.h">
+      <Filter>Game\Units</Filter>
     </ClInclude>
-    <ClInclude Include="Game\UnitClientSpecific.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Units\UnitClientSpecific.h">
+      <Filter>Game\Units</Filter>
     </ClInclude>
-    <ClInclude Include="Game\UnitDatabase.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Units\UnitDatabase.h">
+      <Filter>Game\Units</Filter>
     </ClInclude>
-    <ClInclude Include="Game\UnitServer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Units\UnitServer.h">
+      <Filter>Game\Units</Filter>
     </ClInclude>
-    <ClInclude Include="Game\UnitStatisticsDriver.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Units\UnitStatisticsDriver.h">
+      <Filter>Game\Units</Filter>
     </ClInclude>
-    <ClInclude Include="Game\VisFog.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Effects\VisFog.h">
+      <Filter>Game\Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Game\WaterLevels.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\WaterLevels.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\weather.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\weather.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Win32Classes.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\Win32Classes.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\WinRegistry.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\WinRegistry.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\World.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\World.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\WorldClient.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\WorldClient.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\WorldInterface.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\WorldInterface.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\WorldServer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\World\WorldServer.h">
+      <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Time32.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Core\Time32.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TLPipelineFPU.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\TLPipelineFPU.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\GraphicsProcessorMMX.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\GraphicsProcessorMMX.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\RendererDX11.h">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\Vertex.h">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\ConstantBuffer.h">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClInclude>
-    <ClInclude Include="Game\MoviePlayback.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Media\MoviePlayback.h">
+      <Filter>Game\Media</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\Utils.h">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\Surface.h">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClInclude>
     <ClInclude Include="shared\Common.h">
       <Filter>Sources\shared</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\FakeDX7.h">
-      <Filter>Sources\dx11</Filter>
+      <Filter>Game\dx11</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Renderer.h">
-      <Filter>Sources\dx11</Filter>
+    <ClInclude Include="Game\Graphics\Renderer.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\TextureDescriptor.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Game\Graphics\TextureDescriptor.h">
+      <Filter>Game\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Internal.h">
-      <Filter>Sources</Filter>
+    <ClInclude Include="Game\Core\Internal.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

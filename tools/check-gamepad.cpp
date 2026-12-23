@@ -1,6 +1,6 @@
-#include "../Game/GamepadState64.h"
-#include "../Game/GamepadGestures64.h"
-#include "../Game/GamepadWheel64.h"
+#include "../Game/Input/GamepadState64.h"
+#include "../Game/Input/GamepadGestures64.h"
+#include "../Game/Input/GamepadWheel64.h"
 #include "../external/owned-renderer/Source/controller_input_state.h"
 #include <cstdio>
 #include <cstdlib>

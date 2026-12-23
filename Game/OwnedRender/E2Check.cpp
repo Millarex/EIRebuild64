@@ -4,7 +4,7 @@
 #include "game_focus.h"
 #include "test_harness.h"
 #include "res_cache_release.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include <cstdio>
 #include <limits>
 #include <stdexcept>

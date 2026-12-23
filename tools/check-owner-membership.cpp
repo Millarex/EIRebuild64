@@ -1,11 +1,11 @@
 // Native regression for inventory refresh followed by a purchase. No game,
 // renderer, databases, user saves or UI are initialized by this executable.
 #include "stdafx.h"
-#include "Game/Party.h"
-#include "Game/GameSave.h"
-#include "Game/Item.h"
-#include "Game/ItemManager.h"
-#include "Game/SpellManager.h"
+#include "Game/Players/Party.h"
+#include "Game/Save/GameSave.h"
+#include "Game/Items/Item.h"
+#include "Game/Items/ItemManager.h"
+#include "Game/Magic/SpellManager.h"
 #include <cstdio>
 #include <stdexcept>
 

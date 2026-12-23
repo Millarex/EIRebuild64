@@ -7,7 +7,7 @@ static HWND TestForeground()
 // The private desktop cannot own the input desktop's foreground. A second run
 // substitutes only that query to exercise continuation/restore with real USER32.
 #define GetForegroundWindow TestForeground
-#include "../Game/ErrorDialog.h"
+#include "../Game/Diagnostics/ErrorDialog.h"
 #undef GetForegroundWindow
 #include <cstdio>
 #include <string>

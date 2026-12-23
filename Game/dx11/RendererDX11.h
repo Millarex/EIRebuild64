@@ -1,5 +1,5 @@
 #pragma once
-#include "../RuntimeFrame.h"
+#include "../Core/RuntimeFrame.h"
 namespace owned {struct EmbeddedArenaInput;struct EmbeddedGolemInput;struct EmbeddedCurseInput;}
 namespace owned {struct HudPublishedVisual; struct EmbeddedHudVisualInput; struct EmbeddedHudPortraitInput;}
 #include <CommonStates.h>
@@ -10,7 +10,7 @@ namespace owned {struct HudPublishedVisual; struct EmbeddedHudVisualInput; struc
 #include "../OwnedRender/E1RendererFacade.h"
 namespace OwnedRender { struct E1VisualInputs; }
 #include "FakeDX7.h"
-#include "../MoviePlayback.h"
+#include "../Media/MoviePlayback.h"
 #include "DirectXHelpers.h"
 
 namespace owned { struct NativeGeometryView; struct ScreenRectangleRequest; }

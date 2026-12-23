@@ -6,7 +6,7 @@
 #include "cursor_confinement.h"
 #include "game_focus.h"
 #include "widescreen.h"
-#include "../ErrorDialog.h"
+#include "../Diagnostics/ErrorDialog.h"
 
 namespace check {
 HWND host = reinterpret_cast<HWND>(1), foreground = host;

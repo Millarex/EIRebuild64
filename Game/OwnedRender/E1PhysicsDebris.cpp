@@ -1,7 +1,7 @@
 #define NOMINMAX
 #include "E1PhysicsDebris.h"
 #include "E1VisualFrame.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include "renderer.h"
 #include <algorithm>
 

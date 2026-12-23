@@ -1,5 +1,5 @@
 #pragma once
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include "../OwnedRender/ei_renderer_api.h"
 #include <cstring>
 

@@ -1,7 +1,7 @@
 #include "E2LoadReveal.h"
 #include "engine_bridge.h"
 #include "embedded_sky.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include <cstdio>
 #include <vector>
 

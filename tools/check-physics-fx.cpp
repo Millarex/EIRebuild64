@@ -1,6 +1,6 @@
-#include "../Game/PhysicsFxCore.h"
-#include "../Game/PhysicsFxPlayback.h"
-#include "../Game/PhysicsFxTerrain.h"
+#include "../Game/Effects/PhysicsFxCore.h"
+#include "../Game/Effects/PhysicsFxPlayback.h"
+#include "../Game/Effects/PhysicsFxTerrain.h"
 #include "../Game/OwnedRender/E1PhysicsDebris.h"
 #include <xmmintrin.h>
 #include <algorithm>

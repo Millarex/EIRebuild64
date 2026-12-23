@@ -11,7 +11,7 @@
 #include "embedded_host.h"
 #include "embedded_sky.h"
 #include "hud_layout_context.h"
-#include "../../../Game/CorePerf.h"
+#include "../../../Game/Diagnostics/CorePerf.h"
 #endif
 #include "renderer.h"
 #include "engine_bridge.h"

@@ -1,6 +1,6 @@
 #include "StdAfx.h"
-#include "SaveLoader.h"
-#include "BasicChunk.h"
+#include "Save/SaveLoader.h"
+#include "Core/BasicChunk.h"
 #include <iostream>
 #include <stdexcept>
 

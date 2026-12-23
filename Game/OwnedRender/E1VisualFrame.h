@@ -1,6 +1,6 @@
 #pragma once
 #include <array>
-#include "../PhysicsFxCore.h"
+#include "../Effects/PhysicsFxCore.h"
 #include "E1AmbientEffects.h"
 #include "engine_bridge.h"
 #include "neighbour_maps.h"

@@ -8,7 +8,7 @@
 | Композиция direct FIG      | `FrameCache` сопоставляет упорядоченные ID, поколения, фактические размеры, форматы и число mip-уровней обоих входов и сравнивает сами `D3D12TextureRef`.                              | Одна запись в кадре D3D12. На промахе заменяется после `S_OK`, при границе кадра и разборке устройства очищается.                                         |
 | Композиция records         | `queue_embedded_records` хранит `embedded_figure_layers_` по паре ID, проверяя поколения и наличие результата для нужного API.                                                         | Переиспользуется между вызовами, при успешной композиции новой версии обновляется, при `Renderer::release` очищается.                                     |
 
-[TextureDescriptor.cpp](../../Game/TextureDescriptor.cpp) · [TextureManager.cpp](../../Game/TextureManager.cpp) · [ModSpellTextures.inl](../../Game/ModSpellTextures.inl) · [E1Surface.cpp](../../Game/OwnedRender/E1Surface.cpp) · [embedded_figure_material.inl](../../external/owned-renderer/Source/embedded_figure_material.inl) · [renderer_native_d3d12.cpp](../../external/owned-renderer/Source/renderer_native_d3d12.cpp)
+[TextureDescriptor.cpp](../../Game/Graphics/TextureDescriptor.cpp) · [TextureManager.cpp](../../Game/Graphics/TextureManager.cpp) · [ModSpellTextures.inl](../../Game/Magic/ModSpellTextures.inl) · [E1Surface.cpp](../../Game/OwnedRender/E1Surface.cpp) · [embedded_figure_material.inl](../../external/owned-renderer/Source/embedded_figure_material.inl) · [renderer_native_d3d12.cpp](../../external/owned-renderer/Source/renderer_native_d3d12.cpp)
 
 ## Повторное применение заклинания
 
@@ -22,7 +22,7 @@
 вытеснения. Сопоставлять обращения к BMP/MMP с `MEMORY snapshot`, в котором есть число и объём
 LRU-текстур. Эти агрегаты не дают число попаданий конкретного ключа. Для разделения файлового
 прогрева, компиляции GPU-конвейера и стоимости самого эффекта нужны отдельные метки.
-[WorldClient.cpp](../../Game/WorldClient.cpp) · [GameJournal.cpp](../../Game/GameJournal.cpp)
+[WorldClient.cpp](../../Game/World/WorldClient.cpp) · [GameJournal.cpp](../../Game/Diagnostics/GameJournal.cpp)
 
 ## Direct FIG и владение результатом
 
@@ -31,7 +31,7 @@ LRU-текстур. Эти агрегаты не дают число попад�
 выше. Однослойные FIG и SKN-композиция материалов идут своим путём. Выход двухслойного прохода
 имеет фиксированный RGBA8 и полную mip-цепочку от размеров primary. Поза и свет используются
 при отрисовке модели после композиции. Без надёжного ключа выполняется штатный вызов.
-[I3DScreenMission.cpp](../../Game/I3DScreenMission.cpp) · [portrait_composition_diagnostics.h](../../external/owned-renderer/Source/portrait_composition_diagnostics.h)
+[I3DScreenMission.cpp](../../Game/UI/I3DScreenMission.cpp) · [portrait_composition_diagnostics.h](../../external/owned-renderer/Source/portrait_composition_diagnostics.h)
 
 Кэш держит сильные ссылки на входы и выход. `queue_native_impl` передаёт собственную ссылку
 записи draw, материал также может держать её. При сбросе кэша живые команды сохраняют

@@ -1,42 +1,42 @@
 #include "StdAfx.h"
 #include "../external/owned-renderer/Source/render_resources.h"
-#include "RuntimePaths64.h"
-#include "SaveSlot.h"
-#include "CorePerf.h"
+#include "Resources/RuntimePaths64.h"
+#include "Save/SaveSlot.h"
+#include "Diagnostics/CorePerf.h"
 #ifdef TRACY_ENABLE
 #include <tracy/Tracy.hpp>
 #endif
-#include "RuntimeFrame.h"
-#include "LiveObserver.h"
-#include "AgentBackground.h"
-#include "AgentTime.h"
+#include "Core/RuntimeFrame.h"
+#include "LiveObserver/LiveObserver.h"
+#include "LiveObserver/AgentBackground.h"
+#include "LiveObserver/AgentTime.h"
 #include <chrono>
 #include "../external/owned-renderer/Source/engine_bridge.h"
 #include "OwnedRender/E4Camp.h"
 #include "OwnedRender/E3Input.h"
 #include <game_focus.h>
 #include <cursor_confinement.h>
-#include "GameJournal.h"
+#include "Diagnostics/GameJournal.h"
 #if defined(__SANITIZE_ADDRESS__)
-#include "ASanReporting64.inl"
+#include "Diagnostics/ASanReporting64.inl"
 #endif
-#include "ErrorDialog.h"
+#include "Diagnostics/ErrorDialog.h"
 #include <cursor_image.h>
-#include "SettingsProfile.h"
-#include "ModRandomOwnershipCheck.inl"
-#include "ModMobFlagArgumentsCheck.inl"
-#include "ModItemSpellPolicyCheck.inl"
-#include "ModStealingPolicyCheck.inl"
-#include "ModNpcEquipmentCheck.inl"
-#include "ModHitHistoryCheck.inl"
-#include "ModItemUiCheck.inl"
-#include "ModSettingsCheck.inl"
-#include "ModDiagnosticsCheck.inl"
+#include "Core/SettingsProfile.h"
+#include "Modding/ModRandomOwnershipCheck.inl"
+#include "Scripting/ModMobFlagArgumentsCheck.inl"
+#include "Items/ModItemSpellPolicyCheck.inl"
+#include "AI/ModStealingPolicyCheck.inl"
+#include "Items/ModNpcEquipmentCheck.inl"
+#include "Combat/ModHitHistoryCheck.inl"
+#include "Items/ModItemUiCheck.inl"
+#include "Modding/ModSettingsCheck.inl"
+#include "Modding/ModDiagnosticsCheck.inl"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "EngineDiagnostics.h"
-#include "FrameDiagnostics.h"
-#include "ModShadowSchedule.h"
+#include "Diagnostics/EngineDiagnostics.h"
+#include "Diagnostics/FrameDiagnostics.h"
+#include "Graphics/ModShadowSchedule.h"
 #include "ModWorldBackground/Native.h"
 #include <stdexcept>
 #include <io.h>
@@ -48,37 +48,37 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "OwnedRender/E2Host.h"
 #include "OwnedRender/E1WorldLifecycle.h"
 #include "OwnedRender/E1TextLifetime.h"
-#include "StringProcessing.h"
-#include "WorldClient.h"
-#include "WorldServer.h"
-#include "WorldInterface.h"
-#include "ScenarioTracker.h"
-#include "Camera.h"
-#include "CameraTerrainCollision.h"
-#include "Renderer.h"
-#include "PerkDatabase.h"
-#include "QuestDatabase.h"
-#include "UnitDatabase.h"
-#include "SpellDatabase.h"
-#include "ItemDatabase.h"
-#include "LeverDatabase.h"
-#include "AckDatabase.h"
-#include "TerrainPrintsDatabase.h"
-#include "I3DMain.h"
-#include "A3Cursor.h"
-#include "MoviePlayback.h"
-#include "aiSettings.h"
-#include "Console.h"
-#include "DXGeometryProcessor.h"
-#include "TextureManager.h"
-#include "PlayerClient.h"
-#include "IniFile.h"
-#include "2DScreenWait.h"
-#include "DebugAlloc.h"
-#include "ModPackage.h"
-#include "ModRuntime.h"
-#include "ModCli.inl"
-#include "SettingsProfileCheck.inl"
+#include "Core/StringProcessing.h"
+#include "World/WorldClient.h"
+#include "World/WorldServer.h"
+#include "World/WorldInterface.h"
+#include "Rpg/ScenarioTracker.h"
+#include "World/Camera.h"
+#include "World/CameraTerrainCollision.h"
+#include "Graphics/Renderer.h"
+#include "Rpg/PerkDatabase.h"
+#include "Rpg/QuestDatabase.h"
+#include "Units/UnitDatabase.h"
+#include "Magic/SpellDatabase.h"
+#include "Items/ItemDatabase.h"
+#include "World/LeverDatabase.h"
+#include "AI/AckDatabase.h"
+#include "World/TerrainPrintsDatabase.h"
+#include "UI/I3DMain.h"
+#include "UI/A3Cursor.h"
+#include "Media/MoviePlayback.h"
+#include "AI/aiSettings.h"
+#include "UI/Console.h"
+#include "Graphics/DXGeometryProcessor.h"
+#include "Graphics/TextureManager.h"
+#include "Players/PlayerClient.h"
+#include "Resources/IniFile.h"
+#include "UI/2DScreenWait.h"
+#include "Diagnostics/DebugAlloc.h"
+#include "Modding/ModPackage.h"
+#include "Modding/ModRuntime.h"
+#include "Modding/ModCli.inl"
+#include "Core/SettingsProfileCheck.inl"
 /////////////////////////////////////////////////////////////////////////////////////
 // __DEMO__,__SINGLEONLY__,NODEBUGINFO,DONT_DISPLAY_DEBUG_IDS
 // ,NOGETDC,NOBLIT,SURFACE_BACKUP
@@ -714,7 +714,7 @@ public:
     ~NativeSimulationScope() { if (ownsPhase) renderer->FinishSimulation(); }
 };
 }
-#include "Gamepad64.inl"
+#include "Input/Gamepad64.inl"
 
 static bool NGame::ProcessMessages()
 {
@@ -790,7 +790,7 @@ static bool NGame::ProcessMessages()
     return true;
 }
 
-#include "AgentTime.inl"
+#include "LiveObserver/AgentTime.inl"
 
 const int BAD_RESULT = 0xDEAD;
 

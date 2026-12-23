@@ -1,10 +1,10 @@
 #include "stdafx.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include "surface.h"
 #include <io.h>
 #include "RendererDX11.h"
-#include "../FrameDiagnostics.h"
-#include "../CorePerf.h"
+#include "../Diagnostics/FrameDiagnostics.h"
+#include "../Diagnostics/CorePerf.h"
 #include "PostProcess.h"
 #include "RetailModalFade.h"
 #ifdef min

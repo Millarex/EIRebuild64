@@ -1,9 +1,9 @@
 #pragma once
 #include "OwnedRendererClient.h"
-#include "../Figure.h"
-#include "../MapObject.h"
-#include "../Material.h"
-#include "../Texture.h"
+#include "../Graphics/Figure.h"
+#include "../World/MapObject.h"
+#include "../Graphics/Material.h"
+#include "../Graphics/Texture.h"
 
 namespace OwnedFigureInputs {
 // This scope contains copied material/identity values in the EXE. Figure and

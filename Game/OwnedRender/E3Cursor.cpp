@@ -1,9 +1,9 @@
 #include "E3Cursor.h"
-#include "../AgentBackground.h"
-#include "../LiveObserver.h"
-#include "../CorePerf.h"
+#include "../LiveObserver/AgentBackground.h"
+#include "../LiveObserver/LiveObserver.h"
+#include "../Diagnostics/CorePerf.h"
 #include "cursor_confinement.h"
-#include "../ErrorDialog.h"
+#include "../Diagnostics/ErrorDialog.h"
 #include <engine_bridge.h>
 #include <mmsystem.h>
 #include <algorithm>

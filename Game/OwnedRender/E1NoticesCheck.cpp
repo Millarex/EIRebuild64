@@ -1,10 +1,10 @@
 #include "E1Notices.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include <cstdio>
 #include <limits>
 #include <functional>
 #include <windows.h>
-#include "../HashMap.h"
+#include "../Core/HashMap.h"
 
 namespace owned {
 const char* bridge_save_id_clash_notice() noexcept;

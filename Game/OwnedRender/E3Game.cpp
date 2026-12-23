@@ -1,12 +1,12 @@
 #include "StdAfx.h"
-#include "../CorePerf.h"
+#include "../Diagnostics/CorePerf.h"
 #include "E3Input.h"
 #include "E3Hud.h"
 #include "E3HudVisual.h"
-#include "../I3DScreenMission.h"
+#include "../UI/I3DScreenMission.h"
 #include "../GameMain.h"
-#include "../I3DMain.h"
-#include "../I3DScreen.h"
+#include "../UI/I3DMain.h"
+#include "../UI/I3DScreen.h"
 
 namespace {
 const void* missionOwner = nullptr;

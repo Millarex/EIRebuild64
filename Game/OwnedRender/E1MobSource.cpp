@@ -1,7 +1,7 @@
 #include "E1MobSource.h"
 #include "owned_resource_runtime.h"
 #include "retained_static_scene.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include <string>
 
 namespace {

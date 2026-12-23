@@ -30,8 +30,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ScriptCheck.cpp" />
-    <ClCompile Include="..\Game\SaveLoader.cpp" />
-    <ClCompile Include="..\Game\SimpleCryptographer.cpp" />
+    <ClCompile Include="..\Game\Save\SaveLoader.cpp" />
+    <ClCompile Include="..\Game\Resources\SimpleCryptographer.cpp" />
     <ClInclude Include="StdAfx.h" />
     <None Include="README.md" />
     <ProjectReference Include="ScriptCheckCore.vcxproj">

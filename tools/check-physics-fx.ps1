@@ -22,7 +22,7 @@ try {
     Push-Location $out
     try {
         $libs=@(Get-ChildItem "$physx/lib" -Filter '*.lib' -File | ForEach-Object FullName)
-        & "$vc/bin/Hostx64/x64/cl.exe" /nologo /std:c++17 /EHsc /MT /O2 /DNDEBUG /DNOMINMAX /DPX_PHYSX_STATIC_LIB "/Fe$exe" "$repo/tools/check-physics-fx.cpp" "$repo/Game/PhysicsFxPhysX.cpp" @libs /link user32.lib advapi32.lib *> "$out/compile.txt"
+        & "$vc/bin/Hostx64/x64/cl.exe" /nologo /std:c++17 /EHsc /MT /O2 /DNDEBUG /DNOMINMAX /DPX_PHYSX_STATIC_LIB "/Fe$exe" "$repo/tools/check-physics-fx.cpp" "$repo/Game/Effects/PhysicsFxPhysX.cpp" @libs /link user32.lib advapi32.lib *> "$out/compile.txt"
         if($LASTEXITCODE -ne 0){Get-Content "$out/compile.txt";throw 'Physics check compile failed'}
         Copy-Item "$physx/bin/PhysXGpu_64.dll" $out -Force
         $checkArgs=@("$out/trajectory.csv");if($SourceCases){$checkArgs+=[IO.Path]::GetFullPath($SourceCases)}

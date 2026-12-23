@@ -28,12 +28,12 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\ScriptCompiler.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\ScriptParser.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\ScriptLanguage.cpp" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\ScriptCompiler.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\ScriptLanguage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\ModMobRegistry.h" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptCompiler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptParser.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptLanguage.cpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptCompiler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ScriptLanguage.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\Game\Scripting\ModMobRegistry.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

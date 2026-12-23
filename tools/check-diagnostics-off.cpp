@@ -1,6 +1,6 @@
 #define NOMINMAX
-#include "../Game/RuntimeFrame.h"
-#include "../Game/CorePerf.h"
+#include "../Game/Core/RuntimeFrame.h"
+#include "../Game/Diagnostics/CorePerf.h"
 #include "../Game/OwnedRender/E1PerfDiagnostics.h"
 #include <d3d.h>
 #define D3DCOLORVALUE_DEFINED

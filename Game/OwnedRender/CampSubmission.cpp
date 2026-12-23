@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 #include "../dx11/RendererDX11.h"
 #include "../dx11/ConstantBuffer.h"
-#include "../GameJournal.h"
+#include "../Diagnostics/GameJournal.h"
 #include "E1SurfaceBridge.h"
 #include "E4Camp.h"
 

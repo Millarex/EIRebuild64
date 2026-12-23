@@ -10,7 +10,7 @@ $out=[IO.Path]::GetFullPath($OutputDirectory)
 if($out.StartsWith($cache,[StringComparison]::OrdinalIgnoreCase)){throw 'Check output must be outside the prepared build'}
 $buildLock=[IO.File]::Open((Join-Path (Split-Path $cache) '.build.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
 trap { if($buildLock){$buildLock.Dispose()}; throw }
-foreach($relative in 'Game/GameSave.cpp','Game/GameSave.h','Game/SaveSchema.cpp','Game/SaveSchema.h','Game/BaseManager.h','Game/Party.cpp','Game/Party.h','Game/Item.cpp','Game/Item.h','Game/GameBase.h','Game/SpellSystem.cpp'){
+foreach($relative in 'Game/Save/GameSave.cpp','Game/Save/GameSave.h','Game/Save/SaveSchema.cpp','Game/Save/SaveSchema.h','Game/Core/BaseManager.h','Game/Players/Party.cpp','Game/Players/Party.h','Game/Items/Item.cpp','Game/Items/Item.h','Game/Core/GameBase.h','Game/Magic/SpellSystem.cpp'){
     if((Get-FileHash (Join-Path $repo $relative)).Hash -ne (Get-FileHash (Join-Path $cache $relative)).Hash){throw "Prepared core differs: $relative; prepare the matching build first"}
 }
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -33,7 +33,7 @@ $argsText=[regex]::Replace($argsText,'/IMPLIB:"[^"]+"',('/IMPLIB:"'+$out+'/check
 $argsText=[regex]::Replace($argsText,'/LTCGOUT:"[^"]+"','')
 $argsText=$argsText.Replace('/LTCG:incremental','/LTCG').Replace('/SUBSYSTEM:WINDOWS','/SUBSYSTEM:CONSOLE')
 $argsText+=' "'+$out+'/check-owner-membership.obj"'
-    & "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/BaseManager.obj" "$repo/Game/BaseManager.cpp" *> "$out/base-compile.txt"
+    & "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/BaseManager.obj" "$repo/Game/Core/BaseManager.cpp" *> "$out/base-compile.txt"
     if($LASTEXITCODE -ne 0){Get-Content "$out/base-compile.txt" -Tail 12;throw 'BaseManager compile failed'}
     $argsText=$argsText.Replace(($cache+'/out/obj/x64/Release/EI_Rebuild/BaseManager.obj').Replace('/','\').ToUpperInvariant(),('"'+$out+'/BaseManager.obj"'))
 [IO.File]::WriteAllText("$out/link.rsp",$argsText)

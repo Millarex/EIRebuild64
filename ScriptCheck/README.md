@@ -13,7 +13,7 @@ ScriptCheck.exe --stdin < unsaved-buffer.txt
 Text and stdin are raw Windows-1251. Filenames use Unicode Windows APIs.
 Input is limited to 256 MiB. Embedded NUL is rejected; MOB Script chunks
 may have a single trailing terminator. MOB extraction uses the existing
-Game/SaveLoader.cpp and Game/SimpleCryptographer.cpp.
+Game/Save/SaveLoader.cpp and Game/Resources/SimpleCryptographer.cpp.
 
 One UTF-8 JSON line without BOM is written to stdout, as in MAL18:
 

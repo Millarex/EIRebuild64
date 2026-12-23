@@ -1,4 +1,4 @@
-#include "../Game/GameMemorySnapshot.h"
+#include "../Game/Diagnostics/GameMemorySnapshot.h"
 #include <limits>
 
 int main()

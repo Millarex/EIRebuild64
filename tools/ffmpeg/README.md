@@ -4,4 +4,4 @@
 
 Рецепт сверяет SHA-256 архива из [source.lock](../../third_party/ffmpeg/source.lock). Используется собственный AVIO, демультиплексор Bink и декодеры Bink video, RDFT и DCT. Пять shared DLL собраны с MSVC, без CLI, сети и внешних кодеков. Выход — dependencies/ffmpeg/9.0.2/x64 плюс исходный архив в downloads. Для штатной сборки движка скопируйте x64 и downloads в deps/ffmpeg/9.0.2 проекта.
 
-Сборка движка добавляет в комплект исходный архив, лицензию и точный рецепт. Программа проверки может передавать Bink через AVIO так же, как Game/VideoPlayer.cpp. Полная информация об архиве — в [PROVENANCE](../../third_party/ffmpeg/PROVENANCE.md).
+Сборка движка добавляет в комплект исходный архив, лицензию и точный рецепт. Программа проверки может передавать Bink через AVIO так же, как Game/Media/VideoPlayer.cpp. Полная информация об архиве — в [PROVENANCE](../../third_party/ffmpeg/PROVENANCE.md).

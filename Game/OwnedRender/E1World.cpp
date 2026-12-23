@@ -8,7 +8,7 @@
 #include "E1Terrain.h"
 #include "character_pane_owned_text.h"
 #include "E1VisualFrame.h"
-#include "../LiveObserver.h"
+#include "../LiveObserver/LiveObserver.h"
 #include "precipitation.h"
 #include "weather_wind.h"
 #include <mutex>

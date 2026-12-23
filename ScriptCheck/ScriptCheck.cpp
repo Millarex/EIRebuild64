@@ -1,8 +1,8 @@
 #include "StdAfx.h"
-#include "ScriptCompiler.h"
-#include "SaveLoader.h"
-#include "SimpleCryptographer.h"
-#include "MapEditorChunkIDs.h"
+#include "Scripting/ScriptCompiler.h"
+#include "Save/SaveLoader.h"
+#include "Resources/SimpleCryptographer.h"
+#include "World/MapEditorChunkIDs.h"
 #include "CompilerVersion.h"
 #include <nlohmann/json.hpp>
 #include <cstdio>

@@ -1,5 +1,5 @@
 // Offline envelope validation. Uses precisely the checked production reader.
-#include "../Game/CheckedSave.h"
+#include "../Game/Save/CheckedSave.h"
 #include <fstream>
 #include <iterator>
 #include <iostream>
