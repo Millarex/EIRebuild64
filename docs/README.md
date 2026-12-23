@@ -11,6 +11,8 @@
 
 ## Разработка
 
+- [Общие правила](../AGENTS.md) · [План](../specs/roadmap.md) · [Очередь задач](../specs/README.md) · [Исследования](../research/README.md)
+
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
 - [Захват F11 и сравнение кадров](testing/f11-capture.md)
