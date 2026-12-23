@@ -1358,7 +1358,7 @@ bool CUnitServer::CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes, bool *pP
     int bestCost = 0x7fffffff;
     float bestDistance = 1e30f;
     bool found = false, pending = false, ring = false;
-    CPlot3D bestPoint;
+    CPlot3D bestPoint(0, 0, 0);
     const float tolerance = lever ? 0.5f : FP_MINIMAL_DISTANCE_TO_POU;
     auto consider = [&](CPlot3D place) {
         SAIPath route;
