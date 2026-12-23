@@ -19,6 +19,7 @@ float SectorBackgroundInverseDepth();
 #include "ServerConsts.h"
 
 namespace owned { struct ObjectBorderFogInputs; }
+class CRenderer;
 class CMaterial;
 class CTexture;
 class CShadowBuilder;

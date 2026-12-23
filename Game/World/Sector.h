@@ -18,6 +18,7 @@
 #include "../Formats/mapFormat.h"
 #include "../Core/typedefs.h"
 
+class CRenderer;
 class CTerrain;
 class CDXGeometryProcessor;
 //-------------------------- Mapping coordinates of tile -------------------------------------
