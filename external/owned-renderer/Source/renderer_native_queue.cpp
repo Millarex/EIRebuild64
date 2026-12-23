@@ -4645,6 +4645,7 @@ void Renderer::discard_native_unqueued_work() noexcept{
 
 void Renderer::discard_native() noexcept{
  if(scene_queue()){scene_post_command(scene_cmd::DiscardNative{});return;}
+ embedded_figure_run_.clear(); // every flush ends here: no figure waits any more
  for(UINT group:native_active_groups_)native_state_buckets_[group].selected.clear();
  native_active_groups_.clear();
  for(UINT index:native_instance_dirty_)if(index<native_instance_records_.size()){

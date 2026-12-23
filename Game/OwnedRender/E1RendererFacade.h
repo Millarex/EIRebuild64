@@ -111,6 +111,7 @@ public:
             const owned::frame_waits::Scope record(owned::frame_waits::record);
             HRESULT work = FinishSceneWork();
             if constexpr (std::is_same_v<Backend, owned::Renderer>) {
+                renderer.finish_embedded_figure_run();
                 if (SUCCEEDED(work)) work=renderer.finish_embedded_blit_run();
             }
             renderer.end_scene();
@@ -141,8 +142,10 @@ public:
     UINT Width() const noexcept { return outputWidth; }
     UINT Height() const noexcept { return outputHeight; }
 
+    // Leaves queued UI blits and interface figures waiting. Only for the next
+    // interface figure and for reads that draw nothing.
     template<class Visitor>
-    HRESULT VisitKeepingBlits(Visitor&& visitor) {
+    HRESULT VisitKeepingFigures(Visitor&& visitor) {
         if (!initialized) return E_UNEXPECTED;
         try {
             const owned::frame_waits::Scope record(owned::frame_waits::record);
@@ -152,6 +155,15 @@ public:
         } catch (...) {
             return E_FAIL;
         }
+    }
+
+    template<class Visitor>
+    HRESULT VisitKeepingBlits(Visitor&& visitor) {
+        return VisitKeepingFigures([&](Backend& backend) -> HRESULT {
+            if constexpr (std::is_same_v<Backend, owned::Renderer>)
+                backend.finish_embedded_figure_run();
+            return visitor(backend);
+        });
     }
 
     template<class Visitor>

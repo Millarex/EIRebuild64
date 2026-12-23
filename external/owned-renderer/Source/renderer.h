@@ -83,6 +83,7 @@
 #include "neighbour_fog.h"
 #include "shader_cache.h"
 #include "scene_thread.h"
+#include "embedded_figure_run.h"
 #include "test_harness_command.h"
 #include "constant_ring.h"
 
@@ -1200,7 +1201,7 @@ public:
         ID3D11ShaderResourceView* primary, ID3D11ShaderResourceView* secondary,
         const NativeWorldLighting* lighting, const std::vector<RetainedWorldPointLight>& lights,
         const OwnedVisualSurface* primarySurface = nullptr,
-        const OwnedVisualSurface* secondarySurface = nullptr);
+        const OwnedVisualSurface* secondarySurface = nullptr, bool may_batch = false);
     HRESULT queue_embedded_wound(const NativeGeometryView& view, const FixedState& state,
         const OwnedVisualSurface& surface, NativeGeometryResult* result);
 #endif
@@ -1611,6 +1612,9 @@ public:
     HRESULT flush_ui();
     HRESULT blit_embedded_snapshot(const SurfaceImage&,const RECT&,const RECT*,const DDCOLORKEY*,bool interfaceSpace,bool nativeCanvas);
     HRESULT finish_embedded_blit_run() { return embedded_blit_run_ ? flush_ui() : S_OK; }
+    // Draws the interface figures still waiting (EmbeddedFigureRun). A failure
+    // is reported here: the caller that ends the run did not submit them.
+    void finish_embedded_figure_run();
     // Scene mode, game thread: whether UI work the game thread queued may still
     // be pending on the scene thread (it cannot read the scene's queues).
     bool has_pending_ui() const noexcept { return scene_queue() ? scene_ui_pending_ : (!pending_blits_.empty() || cursor_pending_); }
@@ -5032,6 +5036,7 @@ private:
     bool ao_ambient_written_=false,ao_pipeline_failed_=false; // a world batch wrote the ambient share this frame
     std::vector<PendingBlit> pending_blits_;
     bool embedded_blit_run_=false;
+    EmbeddedFigureRun embedded_figure_run_;
     PendingBlit pending_cursor_;
     bool cursor_pending_ = false;
     ComPtr<ID3D11Texture2D> camp_art_texture_;

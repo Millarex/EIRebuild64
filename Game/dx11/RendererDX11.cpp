@@ -217,9 +217,11 @@ owned::FixedState CDX11::CaptureC56MaterialState(const D3DVIEWPORT7* viewport)
             state.render[item.first] = item.second;
     if (viewport) state.viewport = *viewport;
     else if (D3D12Selected() && ownedWorldActive && c56WorldPassRan) state.viewport = c56WorldViewport;
-    else IfFailedThrowHR(rendererFacade->Visit([&](owned::Renderer& renderer) {
-        return renderer.read_embedded_viewport(state.viewport);
-    }));
+    else {
+        const auto read = [&](owned::Renderer& renderer) { return renderer.read_embedded_viewport(state.viewport); };
+        // D3D12 only reports the target size: waiting interface figures stay queued.
+        IfFailedThrowHR(D3D12Selected() ? rendererFacade->VisitKeepingFigures(read) : rendererFacade->Visit(read));
+    }
     const auto& pixel = GetConstantBuffers()->cb_ps_pixelshader.data;
     const bool textured = bool(boundFigureTextures[0]) || boundParticleSurface != 0;
     state.stage[0][D3DTSS_COLOROP] = textured ? D3DTOP_MODULATE : D3DTOP_SELECTARG2;
@@ -403,7 +405,7 @@ bool CDX11::SubmitC74Figure(const owned::NativeGeometryView& view,
     auto* primary = ownedRenderer.FigureActive() ? ownedRenderer.FigurePrimaryTexture() : boundFigureTextures[0].Get();
     auto* secondary = ownedRenderer.FigureActive() ? ownedRenderer.FigureSecondaryTexture() : boundFigureTextures[1].Get();
     bool nativeD3D12 = false;
-    if (FAILED(rendererFacade->Visit([&](owned::Renderer& renderer) {
+    if (FAILED(rendererFacade->VisitKeepingFigures([&](owned::Renderer& renderer) {
         nativeD3D12 = renderer.d3d12_backend();
         return S_OK;
     }))) return false;
@@ -427,7 +429,8 @@ bool CDX11::SubmitC74Figure(const owned::NativeGeometryView& view,
     const auto byte = [](float v) {return DWORD((std::max)(0.f, (std::min)(1.f, v))*255.f+.5f);};
     state.render[D3DRENDERSTATE_FOGCOLOR] = (byte(pixel.fogColor.x)<<16) |
         (byte(pixel.fogColor.y)<<8) | byte(pixel.fogColor.z);
-    const HRESULT hr = rendererFacade->Visit([&](owned::Renderer& renderer) {
+    const bool mayBatch = nativeD3D12 && !camp && !owned::model_draw_is_preview();
+    const auto submit = [&](owned::Renderer& renderer) {
         if (camp && !model.skn_material.identity && !lighting && !secondary && !nativeD3D12) {
             const HRESULT flushed = renderer.has_pending_ui() ? renderer.flush_ui() : S_OK;
             if (FAILED(flushed)) return flushed;
@@ -438,8 +441,9 @@ bool CDX11::SubmitC74Figure(const owned::NativeGeometryView& view,
             return queued;
         }
         return renderer.queue_embedded_figure(model, state, primary, secondary, lighting, lights,
-            primarySurface.get(), secondarySurface.get());
-    });
+            primarySurface.get(), secondarySurface.get(), mayBatch);
+    };
+    const HRESULT hr = mayBatch ? rendererFacade->VisitKeepingFigures(submit) : rendererFacade->Visit(submit);
     RestoreHostBindings();
     if (SUCCEEDED(hr)) {++c56WorldFigurePrimitives; return true;}
     if (camp) campPopupFailed = true;

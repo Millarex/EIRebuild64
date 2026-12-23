@@ -177,7 +177,7 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
  const FixedState& state, ID3D11ShaderResourceView* primary,
  ID3D11ShaderResourceView* secondary, const NativeWorldLighting* lighting,
  const std::vector<RetainedWorldPointLight>& lights,
- const OwnedVisualSurface* primarySurface, const OwnedVisualSurface* secondarySurface) {
+ const OwnedVisualSurface* primarySurface, const OwnedVisualSurface* secondarySurface, bool may_batch) {
  if(d3d12_ && (primary || secondary))return E_INVALIDARG;
  const bool registryPreview = view.skn_material.identity && view.owned_texture.identity;
  portrait_composition::Request request(d3d12_ && primarySurface && secondarySurface &&
@@ -185,9 +185,31 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
                                            ? portrait_composition_sample_.get()
                                            : nullptr,
                                        portrait_composition::Path::figure, view.interface_preview);
- HRESULT hr = has_pending_ui() ? flush_ui() : S_OK;
- if (SUCCEEDED(hr)) hr = flush_native();
+ EmbeddedFigureRun::Figure figure;
+ figure.interface_space = d3d12_ && scene_composited_ && !hit_test_active_ && !native_shadow_collecting_;
+ figure.ordered = view.ordering == NativeOrdering::preserve;
+ figure.lit = lighting || view.lighting.enabled;
+ figure.preview = view.interface_preview || map_preview_marker_collecting_;
+ figure.world = view.world.enabled || view.world.record_revision;
+ figure.second_texture = secondarySurface != nullptr;
+ figure.registry_material = view.skn_material.identity || view.owned_texture.identity;
+ const std::uint64_t surfaceId = primarySurface ? primarySurface->id : 0;
+ const std::uint64_t surfaceGeneration = primarySurface ? primarySurface->generation : 0;
+ const bool batched = may_batch && embedded_render_thread_active() && EmbeddedFigureRun::may_wait(figure) &&
+     configured_boolean(debug_overlay_.config(), "batch_interface_figures", true);
+ // Waiting figures were submitted before any UI pending now.
+ if (!batched || has_pending_ui() || !embedded_figure_run_.accepts(surfaceId, surfaceGeneration))
+  finish_embedded_figure_run();
+ HRESULT hr = S_OK;
+ if (!embedded_figure_run_.active()) {
+  if (has_pending_ui()) hr = flush_ui();
+  if (SUCCEEDED(hr)) hr = flush_native();
+ }
  if (FAILED(hr)) return hr;
+ if (batched) embedded_figure_run_.reserve();
+ NativeQueueCheckpoint checkpoint;
+ if (batched && !checkpoint_native(checkpoint)) return E_FAIL;
+ frame_waits::interface_figures.fetch_add(1, std::memory_order_relaxed);
  const auto savedLighting=native_world_lighting_;
  const bool savedValid=native_world_lighting_valid_;
  const bool softFigure = view.interface_preview && lighting && lighting->soft_figure();
@@ -286,6 +308,13 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
       std::uint64_t(reinterpret_cast<std::uintptr_t>(texture.get())),1,false,0,nullptr,&texture);
   else hr=queue_native_direct(view,state,nullptr);
  } else hr=queue_native_direct(view,state,primary);
+ if (batched) {
+  // The next figure, or whatever other work follows, draws this one.
+  if (SUCCEEDED(hr)) embedded_figure_run_.append(surfaceId, surfaceGeneration);
+  else rollback_native(checkpoint);
+  return hr;
+ }
+ frame_waits::interface_figure_flushes.fetch_add(1, std::memory_order_relaxed);
  if (SUCCEEDED(hr)) hr=flush_native();
  if (FAILED(hr)) discard_native();
  return hr;

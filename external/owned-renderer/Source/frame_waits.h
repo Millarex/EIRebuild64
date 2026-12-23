@@ -83,6 +83,9 @@ public:
     }
 };
 
+// queue_embedded_figure calls and the flushes that drew them, since the last report.
+inline std::atomic<unsigned long long> interface_figures{0}, interface_figure_flushes{0};
+
 struct Frame {
     bool active = false, presented = false;
     Category category = logic;
@@ -172,6 +175,10 @@ inline std::string take_cpu_report() {
         "scene_present_slot", "scene_lock_frame", "scene_input_wait", "scene_present", "scene_reflex"};
     std::lock_guard<std::mutex> lock(render_mutex);
     for (size_t i = 0; i < count; ++i) render[i].append(text, render_names[i]);
+    char figures[96];
+    std::snprintf(figures, sizeof(figures), " interface_figures=%llu interface_figure_flushes=%llu",
+        interface_figures.exchange(0), interface_figure_flushes.exchange(0));
+    text += figures;
     return text;
 }
 } // namespace owned::frame_waits
