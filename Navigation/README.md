@@ -39,7 +39,10 @@ boxes rasterized as non-walkable prisms; they never supply walkable BV tops.
 Recast uses 0.1 m cells, 0.05 m vertical cells, climb 0.35 m, slope 40 degrees,
 levitation slope 60 degrees. Six profiles retain four clearance tiers each.
 MPR material/water class areas only restrict traversal. The 40/60 degree
-slope filter applies to ground and levitation, not flying. All profiles bake the losslessly decoded
+slope filter applies to ground and levitation, not flying. Since algorithm 31
+the Recast ledge filter applies to ground profiles only: it limits the height
+range across two cells to one climb, which cut levitation at about 41 degrees
+once its cells grew to 0.2 m. All profiles bake the losslessly decoded
 imported source geometry, exactly as runtime support and tile rebuilds do. Ready files
 are decoded by the runtime loader before baker quality queries.
 
@@ -188,6 +191,15 @@ separate from this baker contract.
 - bodies.navbody: BODY version 1, algorithm 26, resource-derived models and
   full morph grids, including non-un* models actually used by MOB creatures.
   Runtime never measures bodies. Save field sizes and movement speeds remain.
+
+## Frozen zone6 set
+
+The lake event replaces zone6 navigation with a second set in
+Maps/Nav64/variants/zone6/ice. It keeps the zone6/zone6 identity and adds the
+19 static objects of zone6_ice.mob. When --all, --map zone6 or an affected
+--model bakes zone6 and the mod has zone6_ice.mob, the baker writes this set
+last and checks it through the runtime loader. Its cache and reports carry the
+suffix -ice. bodies.navbody stays in the Nav64 root and is shared.
 
 ## Acceptance
 

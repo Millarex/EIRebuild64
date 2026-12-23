@@ -43,8 +43,5 @@
 после развёртывания партии, а `MoveToPoint` и `MoveToObject` передают цель в `StartMove`.
 [WorldInterface.cpp](../../Game/World/WorldInterface.cpp) · [MapEditObject.cpp](../../Game/World/MapEditObject.cpp) · [WorldServer.cpp](../../Game/World/WorldServer.cpp) · [Script.cpp](../../Game/Scripting/Script.cpp)
 
-Для DragonGreenM5 в zone1 остаются неизвестными исходная запись MOB, первый авторский приказ и
-причина смещения или задержки старта. В одном историческом запуске отчёт зафиксировал успешный
-`air_query` для юнита 37 и принятый шаг. Для локализации в новой игре сопоставить ID и координаты
-создания, активацию, тик допуска скрипта, цель приказа, `air_query` и первый `air_step accepted=1`.
-[NavigationWorld.cpp](../../Game/AI/NavigationWorld.cpp) · [UnitServerMotion.cpp](../../Game/Units/UnitServerMotion.cpp)
+Дракон DragonGreenM5 (юнит 37) в `zone1.mob` исходного мода облетает 13 точек вдоль берега. Скрипт карты им не управляет.
+До пачки 4 движок вёл его к первой точке через долину. Причина и расчёт в [карточке 014](../specs/014-navigation.md).

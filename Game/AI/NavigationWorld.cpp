@@ -94,7 +94,7 @@ bool NavigationWorld::Load(const std::filesystem::path& inputDirectory, bool syn
     try {
         const auto* mod=ModRuntime::Resources();if(!mod)throw std::runtime_error("Nav64: no loaded mod");
         const auto root=inputDirectory.empty()?std::filesystem::path(mod->Directory())/"Maps"/"Nav64":inputDirectory;
-        const auto directory=iceVariant?root/"variants"/"zone6"/"ice":root;
+        const auto directory=VariantDirectory(root);
         meshDirectory=directory;
         auto bodiesPending=std::async(std::launch::async,[&] {
             const auto begin=std::chrono::steady_clock::now();
@@ -199,11 +199,17 @@ std::unique_ptr<NavigationWorld> NavigationWorld::PrepareVariant(bool ice) {
     candidate->flyingUnits=flyingUnits;candidate->owner=owner;candidate->sourceTransforms=sourceTransforms;candidate->detachedObjects=detachedObjects;
     if(ice&&owner)candidate->SourceMob("zone6_ice.mob",owner->aiMap);
     if(!candidate->Load({},false))throw std::runtime_error(candidate->Error());
-    for(int id=600001;id<=600019;++id) {
-        if(candidate->bakedStatic.count(id)!=size_t(ice))throw std::runtime_error("Nav64: ice variant static catalogue mismatch");
-        if(ice && !candidate->sources->objectTiles.count(id))throw std::runtime_error("Nav64: ice walkable source is missing");
-    }
+    candidate->CheckVariant();
     return candidate;
+}
+std::filesystem::path NavigationWorld::VariantDirectory(const std::filesystem::path& root) const {
+    return iceVariant?root/"variants"/"zone6"/"ice":root;
+}
+void NavigationWorld::CheckVariant() const {
+    for(int id=600001;id<=600019;++id) {
+        if(bakedStatic.count(id)!=size_t(iceVariant))throw std::runtime_error("Nav64: ice variant static catalogue mismatch");
+        if(iceVariant && !sources->objectTiles.count(id))throw std::runtime_error("Nav64: ice walkable source is missing");
+    }
 }
 void NavigationWorld::CommitVariant(std::unique_ptr<NavigationWorld> candidate, CWorldServer& world) {
     // Finish the worker before retiring any source meshes. The candidate owns
@@ -316,18 +322,21 @@ void NavigationWorld::TransformObject(int id,Navigation::Point position,const st
     object->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
     GameJournal::Event("NAV","object_transform","NID=%d position=(%.3f,%.3f,%.3f) present=%d",id,position.x,position.y,position.z,int(present));
 }
-std::uint64_t NavigationWorld::Bake(const std::filesystem::path& directory,Navigation::Bytes& table,CWorldServer& world) {
+std::uint64_t NavigationWorld::Bake(const std::filesystem::path& directory,Navigation::Bytes& table,CWorldServer& world,bool ice) {
     if(!baker)throw std::runtime_error("Nav64: baking requires NavBake tool");
+    if(ice&&(mapName!="zone6.mpr"||mobName!="zone6.mob"))throw std::runtime_error("Nav64: ice variant requires zone6/zone6");
+    iceVariant=ice;
     auto path=std::filesystem::path(ModRuntime::MapPath(mapName.c_str()));path.replace_extension(".navsrc");
     const auto authored=std::filesystem::exists(path)?Read(path):Navigation::Bytes{};
     baker->Bind(world,world.aiMap);
-    const auto bytes=baker->Bake(mapName,mobName,directory,table,authored);
+    const auto bytes=baker->Bake(mapName,mobName,VariantDirectory(directory),table,authored,ice?"-ice":"");
     // Validate release loading through the same loader and live-object diff
     // used by the game, without running a game tick or any scripts.
     auto importer=std::move(baker);
     for(const auto& entry:world.mapObjects)Object(entry.second,false,world.aiMap);
     const auto start=std::chrono::steady_clock::now();
     if(!Load(directory))throw std::runtime_error(error);
+    if(ice)CheckVariant();
     printf("LOAD_RELEASE mpr=%s mob=%s ms=%.3f pending=%zu\n",mapName.c_str(),mobName.c_str(),std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(),sourceDirty.size());fflush(stdout);
     if(!NavigationBake::replayInput.empty()) {
         const auto input=Read(NavigationBake::replayInput);

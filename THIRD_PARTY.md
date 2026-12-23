@@ -217,3 +217,9 @@ Offline build and packaging: tools/physx/build.ps1; details: tools/physx/README.
 Static x64 /MT host libraries and PhysXGpu_64.dll, built together from source.
 CUDA libraries retain NVIDIA license terms; kit licenses include original SDK notices.
 GPU dynamics/broadphase for client-only stone debris; no authoritative combat changes.
+
+## doctest
+
+Single header, official tag v2.5.3, unmodified. Used only by tests/unit, not part of the game.
+Source: https://github.com/doctest/doctest/releases/tag/v2.5.3 .
+MIT license: tests/unit/doctest/LICENSE.txt.

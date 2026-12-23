@@ -1,6 +1,8 @@
 ﻿# Локальная сборка Release x64. Описание: BUILD.md. Файл хранится в UTF-8 с BOM, иначе Windows PowerShell 5.1 испортит русские сообщения.
+# CmdletBinding нужен, чтобы неизвестный ключ был ошибкой, а не пропускался молча. Ключи проверяются только здесь, не в build-local.cmd.
 # Selected ставит сам сценарий, когда уже перезапустил себя в выбранном PowerShell.
-param([switch]$Check,[switch]$Tracy,[switch]$Selected)
+[CmdletBinding()]
+param([switch]$Check,[switch]$Tracy,[switch]$NavBake,[switch]$Selected)
 $ErrorActionPreference='Stop'
 function Get-PowerShellVersion([string]$path) {
     try {
@@ -38,6 +40,7 @@ if (!$Selected) {
     $arguments = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$PSCommandPath,'-Selected')
     if ($Check) { $arguments += '-Check' }
     if ($Tracy) { $arguments += '-Tracy' }
+    if ($NavBake) { $arguments += '-NavBake' }
     # Версии 5.1 и 7 не должны наследовать пути модулей друг друга.
     $modulePath = $env:PSModulePath
     $env:PSModulePath = $null
@@ -70,6 +73,8 @@ if (!$vc) {throw "В $vs нет набора MSVC 14.44"}
 $env:EIPowerShell = Join-Path $PSHOME $(if ($PSVersionTable.PSEdition -eq 'Core') {'pwsh.exe'} else {'powershell.exe'})
 foreach ($key in 'CL','_CL_','LINK','_LINK_') {[Environment]::SetEnvironmentVariable($key,$null,'Process')}
 $options = @('/nologo','/nr:false','/p:Configuration=Release','/p:Platform=x64','/p:PreferredToolArchitecture=x64',"/p:VCToolsVersion=$vc")
+# Список объектных файлов движка: из них собирается запекатель навигации.
+if ($NavBake) { $options += '/p:EIExportNavBakeObjects=true' }
 if ($Tracy) { $options += '/p:EITracy=true'; Write-Host 'Tracy 0.15.0 enabled (localhost, on demand)' }
 Write-Host "Release x64 | MSVC $vc | PowerShell $($PSVersionTable.PSVersion) ($env:EIPowerShell)"
 Write-Host "MSVC: $vs\VC\Tools\MSVC\$vc"
@@ -99,6 +104,11 @@ try {
     if ($LASTEXITCODE) {throw "MSBuild failed ($LASTEXITCODE)"}
     if (!(Test-Path -LiteralPath $meta.Properties.TargetPath)) {throw 'Missing executable'}
     Write-Host "Built: $($meta.Properties.TargetPath)"
+    if ($NavBake) {
+        & $msbuild "$repo/EIRebuild64NavBake.vcxproj" @options /p:BuildProjectReferences=false /t:Build /m:4 /v:minimal "/flp:logfile=$prefix.navbake.msbuild.log;verbosity=normal;encoding=UTF-8"
+        if ($LASTEXITCODE) {throw "NavBake build failed ($LASTEXITCODE)"}
+        Write-Host "Built: $repo/out/x64/Release/EIRebuild64NavBake/EIRebuild64NavBake.exe"
+    }
 } finally {
     Write-Host "Elapsed: $($timer.Elapsed)"
     Stop-Transcript | Out-Null

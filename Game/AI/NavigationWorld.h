@@ -114,6 +114,8 @@ class NavigationWorld {
     bool Pending(int profile,Navigation::Point from,Navigation::Point to) const;
     void PublishSources();
     void SourceMob(const char* name,CAIMap& map);
+    std::filesystem::path VariantDirectory(const std::filesystem::path& root) const;
+    void CheckVariant() const;
     const Navigation::BodySize& Body(CUnit* unit);
     int Type(CUnit* unit,int aiClass);
     float Height(CUnit* unit,int aiClass=3);
@@ -135,7 +137,8 @@ public:
     bool ObjectPresent(int id) const { return !detachedObjects.count(id); }
     void ForgetObject(int id) { detachedObjects.erase(id); }
     void Object(CMapObject* object,bool remove,CAIMap& map);
-    std::uint64_t Bake(const std::filesystem::path& directory,Navigation::Bytes& table,CWorldServer& world);
+    // directory is always the Nav64 root; ice selects the frozen zone6 set below it.
+    std::uint64_t Bake(const std::filesystem::path& directory,Navigation::Bytes& table,CWorldServer& world,bool ice=false);
     bool Load();
     void Advance();
     std::uint64_t Generation() const { return generation; }

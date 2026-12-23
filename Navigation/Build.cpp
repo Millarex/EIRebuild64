@@ -556,7 +556,8 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
                         if(span->area||std::abs(int(span->smax)-current.anchor)>cfg.walkableClimb)continue;
                         const int ceiling=span->next?span->next->smin:RC_SPAN_MAX_HEIGHT;
                         const int otherCeiling=current.span->next?current.span->next->smin:RC_SPAN_MAX_HEIGHT;
-                        if(std::min(ceiling,otherCeiling)-std::max(span->smax,current.span->smax)<cfg.walkableHeight)continue;
+                        // Recast spans are unsigned: without the casts a negative gap passed as a huge one.
+                        if(std::min(ceiling,otherCeiling)-std::max(int(span->smax),int(current.span->smax))<cfg.walkableHeight)continue;
                         for(auto* permitted=steps->spans[ix+iz*cfg.width];permitted;permitted=permitted->next)
                             if(permitted->area&&permitted->smax==span->smax&&
                                 int(permitted->smax)-int(permitted->smin)<=cfg.walkableClimb) {
@@ -568,7 +569,9 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
         }
         // Flight clearance is already in the upper envelope. Ground ledge and
         // footprint erosion would remove valid sky beside the map boundary.
-        if(!Flies(p))rcFilterLedgeSpans(&context,cfg.walkableHeight,cfg.walkableClimb,*r.height);
+        // Levitation keeps its own 60 degree triangle limit, and the climb
+        // limit between compact neighbours still closes real cliffs.
+        if(FiltersLedges(p))rcFilterLedgeSpans(&context,cfg.walkableHeight,cfg.walkableClimb,*r.height);
         rcFilterWalkableLowHeightSpans(&context,cfg.walkableHeight,*r.height);
         r.compact=rcAllocCompactHeightfield();Require(r.compact&&rcBuildCompactHeightfield(&context,cfg.walkableHeight,cfg.walkableClimb,*r.height,*r.compact),"Nav64: compact heightfield failed");
         rasterUs.fetch_add(micros(begin));begin=std::chrono::steady_clock::now();
