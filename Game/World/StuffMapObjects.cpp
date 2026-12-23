@@ -17,6 +17,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "METraps.h"
 #include "../Magic/SpellManager.h"
 #include "LeverDatabase.h"
+#include "UseRing.h"
 #include "../Units/UnitServer.h"
 /////////////////////////////////////////////////////////////////////////////////////
 // радиус, в котором срабатывает механическая ловушка
@@ -665,35 +666,44 @@ DWORD CLeverObject::GetScienceKeyNumber()
 }
 /////////////////////////////////////////////////////////////////////////////////////
 bool CLeverObject::UsesAuthoredInteraction() const { return theLeverDatabase.levers.GetEntry(GetMaskName())!=nullptr; }
-static void LeverFallback(CLeverObject&lever,CArray<CPlot3D,CPlot3D&>&points,float radius){
- const auto&p=lever.GetCP();if(!std::isfinite(radius)||radius<=0||!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z))return;
- points.SetSize(16);for(int i=0;i<16;i++){double angle=i*(6.2831853071795864769/16);points[i]=CPlot3D(p.x+radius*float(cos(angle)),p.y+radius*float(sin(angle)),p.z);}
+float CLeverObject::FallbackReach(CUnit *who)
+{
+    return UseRing::Reach(who->GetAttackDistance(), GetAttackDistance());
 }
-void CLeverObject::GetFallbackUsePoints(CArray<CPlot3D,CPlot3D&>& points,float radius){
- LeverFallback(*this,points,radius);
-}
-bool CLeverObject::ScriptActivationAllowed(CUnit*who){
- if(!who)return true;
- auto*server=dynamic_cast<CUnitServer*>(who->GetUnitSpecific());
- const bool authored=UsesAuthoredInteraction();
- if(authored&&(!server||!server->HasLeverRingChoice(server->GetScriptCommand()))){
-  if(server){
-   const auto& cmd=server->GetScriptCommand();
-   if(cmd.IsScience()&&cmd.pTarget==this&&cmd.HasPointOfUse()){
-    CArray<CPlot3D,CPlot3D&> points;GetUsePoints(points,who->GetAttackDistance());
-    bool matches=false;
-    for(int i=0;i<points.GetSize();++i){auto d=cmd.ptTarget-points[i];if(d.x==0&&d.y==0&&d.z==0)matches=true;}
-    if(!matches)return false;
-   }
-  }
-  return true;
- }
- if(!server)return false;
- float radius=who->GetAttackDistance();CArray<CPlot3D,CPlot3D&> points;LeverFallback(*this,points,radius);const auto&cmd=server->GetScriptCommand();bool current=false;
- for(int i=0;i<points.GetSize();i++){auto d=cmd.ptTarget-points[i];if(d.x==0&&d.y==0&&d.z==0)current=true;}
- float dx=who->GetCP().x-cmd.ptTarget.x,dy=who->GetCP().y-cmd.ptTarget.y,ox=who->GetCP().x-GetCP().x,oy=who->GetCP().y-GetCP().y;
- float distance=dx*dx+dy*dy,objectDistance=ox*ox+oy*oy,reach=radius+.5f;
- return cmd.IsScience()&&cmd.pTarget==this&&cmd.HasPointOfUse()&&current&&std::isfinite(distance)&&distance<=.5f*.5f&&std::isfinite(objectDistance)&&std::isfinite(reach)&&radius>0&&objectDistance<=reach*reach;
+bool CLeverObject::ScriptActivationAllowed(CUnit *who)
+{
+    if (!who)
+        return true;
+    auto *server = dynamic_cast<CUnitServer *>(who->GetUnitSpecific());
+    const bool authored = UsesAuthoredInteraction();
+    if (!server)
+        return authored;
+    const auto &cmd = server->GetScriptCommand();
+    const bool toPoint = cmd.IsScience() && cmd.pTarget == this && cmd.HasPointOfUse();
+    if (authored && !server->HasLeverRingChoice(cmd))
+    {
+        if (!toPoint)
+            return true;
+        CArray<CPlot3D, CPlot3D &> points;
+        GetUsePoints(points, who->GetAttackDistance());
+        for (int i = 0; i < points.GetSize(); ++i)
+        {
+            const auto d = cmd.ptTarget - points[i];
+            if (d.x == 0 && d.y == 0 && d.z == 0)
+                return true;
+        }
+        if (!points.IsEmpty())
+            return false;
+        // No authored points: the order was given to a place around the object, e.g. before a save.
+    }
+    if (!toPoint)
+        return false;
+    // CalcAttackDest chose the place. Here only the distances are checked, so an order restored from a save works too.
+    constexpr float arrival = .5f;
+    const float reach = FallbackReach(who);
+    const float toPlace = distanceXY2(who->GetCP(), cmd.ptTarget), placeToObject = distanceXY2(cmd.ptTarget, GetCP());
+    return std::isfinite(toPlace) && std::isfinite(placeToObject) && std::isfinite(reach) && toPlace <= arrival * arrival &&
+           placeToObject <= (reach + .01f) * (reach + .01f);
 }
 void CLeverObject::GetUsePoints(CArray<CPlot3D, CPlot3D &> &points, float fpUnitRadius)
 {
@@ -729,7 +739,6 @@ void CLeverObject::GetUsePoints(CArray<CPlot3D, CPlot3D &> &points, float fpUnit
         for (DWORD i = 0; i < pLever->dwNumValidPlaces; ++i) points[i] = result[i];
         return;
     }
-    if(ModRuntime::Current() && !pLever){LeverFallback(*this,points,fpUnitRadius);return;}
     if (pLever && pLever->dwNumValidPlaces > 0)
     {
         CPlot3D ptUsePoint;

@@ -611,7 +611,7 @@ private:
                        float fpShowLeng = 1e6f);
     void ShowFoundMovePath(SAIPath &move, bool bFound);
     // returns true if attack is feasible
-    bool CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes);
+    bool CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes, bool *pPending = nullptr);
 
     // ATTACK EXECUTION
     // bBackstab в данном случае показывает, что взаимное положение юнитов допускает

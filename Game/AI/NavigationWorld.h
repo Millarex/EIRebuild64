@@ -168,6 +168,10 @@ public:
     bool YieldFor(CUnit* stronger,CUnit* weaker,Navigation::Point next);
     bool Reachable(CUnit* unit,CUnit* target,float maxLength,float reach);
     bool AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result);
+    // Free walkable places to use an object from, best first. The object stays on the map.
+    std::vector<Navigation::Location> UsePositions(CUnit* unit,CMapObject* object,float inner,float reach);
+    // Walkable and on the unit's connected surface. Ignores the path budget, so it answers at once.
+    bool Accessible(CUnit* unit,Navigation::Point point,float horizontal,Navigation::Location& result);
     bool CanPlace(CUnit* unit,Navigation::Point point,int aiClass=3);
     bool Support(CUnit* unit,Navigation::Point point,Navigation::Location& result);
     std::vector<CPlot3D> PathMarkers(CUnit*,CAIFullRoute&,float limit);

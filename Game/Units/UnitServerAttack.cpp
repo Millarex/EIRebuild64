@@ -1042,7 +1042,8 @@ void CUnitServer::MoveToTarget()
         if (bFound)
         {
             // а туда ли путь-то нашли? :)
-            if (distanceXY2(path.GetFinalPoint(), ptDest) > sqr(0.3f))
+            // A pending search has no endpoint yet, it is not a refusal.
+            if (!(path.navigationPending && curCommand.IsScience()) && distanceXY2(path.GetFinalPoint(), ptDest) > sqr(0.3f))
             {
                 if (!CanAttackFrom(curCommand, path.GetFinalPoint()))
                     bFound = false;
@@ -1325,52 +1326,98 @@ void CUnitServer::ExecAttack()
     StartAttack();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-bool CUnitServer::CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes)
+bool CUnitServer::CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes, bool *pPending)
 {
     CWorldServer *pWS = (CWorldServer *)GetWorldBase();
     CMapObject *pTarget = cmd.pTarget;
 
     cmd.ptTarget.z = -1;
-    if (cmd.cmd == UC_SKILL && !cmd.pTarget.IsEmpty())
+    if (cmd.cmd != UC_SKILL || cmd.pTarget.IsEmpty() || cmd.nQSpellNum != RPGMSKL_SCIENCE)
+        return true;
+    auto *lever = ModRuntime::Current() && pTarget->WhoAmI() == HPC_LEVER ? static_cast<CLeverObject *>(pTarget) : nullptr;
+    if (lever)
     {
-        switch (cmd.nQSpellNum)
+        cmd.bUsePoint = false;
+        modLeverTarget = nullptr;
+        modLeverId = 0;
+        modLeverRing = false;
+    }
+    CArray<CPlot3D, CPlot3D &> points;
+    pTarget->GetUsePoints(points, lpUnit->GetAttackDistance());
+    if (points.IsEmpty())
+    {
+        if (!lever)
+            return true;
+        // Already close enough and standing: use the object from here.
+        if (lever->UsesAuthoredInteraction() && !L1IsMoving() && CanAttack(cmd))
+            return true;
+    }
+
+    // A long search may span several frames. The order is then accepted: movement owns the same
+    // search and reports the refusal itself if the place turns out to be unreachable.
+    int bestCost = 0x7fffffff;
+    float bestDistance = 1e30f;
+    bool found = false, pending = false, ring = false;
+    CPlot3D bestPoint(0, 0, 0);
+    const float tolerance = lever ? 0.5f : FP_MINIMAL_DISTANCE_TO_POU;
+    auto consider = [&](CPlot3D place) {
+        SAIPath route;
+        if (!pWS->aiMap.NewPath(lpUnit, place, route))
+            return;
+        if (route.navigationPending)
         {
-        case RPGMSKL_SCIENCE: {
-            auto* lever=ModRuntime::Current()&&pTarget->WhoAmI()==HPC_LEVER?static_cast<CLeverObject*>(pTarget):nullptr;
-            const bool missingPoints=lever&&!lever->UsesAuthoredInteraction();
-            bool ring=missingPoints;
-            if(lever){cmd.bUsePoint=false;modLeverTarget=nullptr;modLeverId=0;modLeverRing=false;}
-            CArray<CPlot3D, CPlot3D &> points;
-            pTarget->GetUsePoints(points,lpUnit->GetAttackDistance());
-            if(missingPoints&&points.IsEmpty())return false;
-            if(!points.IsEmpty()){
-                SAIPath pathFake;
-                int bestCost=0x7fffffff;CPlot3D bestPoint;
-                for(int attempt=0;attempt<2;++attempt){
-                    for(int i=0;i<points.GetSize();++i){
-                        CPlot3D destination=points[i];pathFake.Clear();
-                        bool found=pWS->aiMap.NewPath(lpUnit,destination,pathFake);
-                        const float tolerance=lever?0.5f:FP_MINIMAL_DISTANCE_TO_POU;
-                        if(found)found=distanceXY2(pathFake.GetFinalPoint(),destination)<sqr(tolerance);
-                        if(found&&pathFake.nPathCost<bestCost){
-                            bestCost=pathFake.nPathCost;bestPoint=destination;
-                            if(pRes)pathFake.GetWholeRoute(*pRes);
-                        }
-                    }
-                    if(bestCost!=0x7fffffff||!lever||ring)break;
-                    // Retry rejected authored/world-XY points on the close ring.
-                    points.SetSize(0);lever->GetFallbackUsePoints(points,lpUnit->GetAttackDistance());ring=true;
-                }
-                static unsigned leverPathSamples=0;
-                if(ModRuntime::Current()&&leverPathSamples++<24)EngineDiagnostics::Event("Lever route object=%d candidates=%d fallback=%d found=%d radius=%g",pTarget->GetID(),points.GetSize(),ring,bestCost!=0x7fffffff,lpUnit->GetAttackDistance());
-                if(bestCost==0x7fffffff){if(lever)cmd.bUsePoint=false;return false;}
-                cmd.ptTarget=bestPoint;cmd.bUsePoint=true;
-                if(lever){modLeverTarget=lever;modLeverId=lever->GetRTID();modLeverPoint=bestPoint;modLeverRing=ring;}
-            }
+            Navigation::Location support;
+            const auto from = pWS->aiMap.Navigation().Position(lpUnit, pWS->aiMap);
+            const float distance = distanceXY2(lpUnit->GetCP(), place);
+            if (!lever || found || distance >= bestDistance ||
+                !pWS->aiMap.Navigation().Accessible(lpUnit, {place.x, place.y, from.z}, tolerance, support))
+                return;
+            pending = true;
+            bestDistance = distance;
+            bestPoint = place;
+            return;
         }
-        break;
+        if (distanceXY2(route.GetFinalPoint(), place) >= sqr(tolerance) || route.nPathCost >= bestCost)
+            return;
+        found = true;
+        pending = false;
+        bestCost = route.nPathCost;
+        bestPoint = place;
+        if (pRes)
+            route.GetWholeRoute(*pRes);
+    };
+    for (int i = 0; i < points.GetSize(); ++i)
+        consider(points[i]);
+    size_t places = 0;
+    if (lever && !found && !pending)
+    {
+        ring = true;
+        const auto around = pWS->aiMap.Navigation().UsePositions(lpUnit, lever, lpUnit->GetAttackDistance(), lever->FallbackReach(lpUnit));
+        places = around.size();
+        for (const auto &place : around)
+        {
+            consider(CPlot3D(place.position.x, place.position.y, lever->GetCP().z));
+            if (found || pending)
+                break;
         }
     }
+    if (lever && lpUnit->IsHero())
+        GameJournal::Event("NAV", "use_place", "unit=%d object=%d result=%s authored=%d ring=%d places=%zu at=(%.3f,%.3f) object_at=(%.3f,%.3f) reach=%.3f",
+                           lpUnit->GetID(), lever->GetID(), found ? "found" : pending ? "pending" : "none", int(points.GetSize()), int(ring), places,
+                           bestPoint.x, bestPoint.y, lever->GetCP().x, lever->GetCP().y, lever->FallbackReach(lpUnit));
+    if (!found && !pending)
+        return false;
+    cmd.ptTarget = bestPoint;
+    cmd.bUsePoint = true;
+    if (lever)
+    {
+        modLeverTarget = lever;
+        modLeverId = lever->GetRTID();
+        modLeverPoint = bestPoint;
+        modLeverRing = ring;
+    }
+    if (pPending)
+        *pPending = pending;
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1432,7 +1479,8 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
     CPlayerServer *pPS = (CPlayerServer *)(lpUnit->GetOwner()->GetPlayerSpecific());
     CPlot3D ptTargetCP = cmd.GetTargetCP();
 
-    if (CalcAttackDest(cmd, &showPath))
+    bool pending = false;
+    if (CalcAttackDest(cmd, &showPath, &pending))
     {
         if (!pPlayer)
             return true;
@@ -1481,7 +1529,7 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
                 fpPathLeng = CalcAttackPathLeng(cmd, showPath);
         }
         else
-            bCanAttack = CanAttackFrom(cmd, showPath.GetFinalPoint());
+            bCanAttack = pending || CanAttackFrom(cmd, showPath.GetFinalPoint());
         // visualize found info
         CPlayer::EPathResult res = bCanAttack ? CPlayer::PPR_OK : CPlayer::PPR_FAILED;
         ShowFoundPath(showPath, ptTargetCP, type, res, fpPathLeng);

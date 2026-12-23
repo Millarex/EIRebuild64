@@ -573,6 +573,7 @@
     <ClInclude Include="Game\Resources\Streams.h" />
     <ClInclude Include="Game\Core\StringProcessing.h" />
     <ClInclude Include="Game\World\StuffMapObjects.h" />
+    <ClInclude Include="Game\World\UseRing.h" />
     <ClInclude Include="Game\World\StuffMOClientSpec.h" />
     <ClInclude Include="Game\World\Terrain.h" />
     <ClInclude Include="Game\World\TerrainPrints.h" />
