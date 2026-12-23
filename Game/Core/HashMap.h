@@ -58,7 +58,7 @@ public:
     // size changing and querying functions
     void SetHashTableSize(int nNewSize);
     int GetHashTableSize() const { return hashmap.bucket_count(); }
-    int GetCount() const { return hashmap.size(); }
+    int GetCount() const { return static_cast<int>(hashmap.size()); }
     // Observers use bucket iterators only during the current game frame.
     size_t ObserverBucketCount() const noexcept { return hashmap.bucket_count(); }
     auto ObserverBucketBegin(size_t bucket) const { return hashmap.cbegin(bucket); }

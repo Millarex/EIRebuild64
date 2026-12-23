@@ -181,7 +181,7 @@ bool ArenaStage(Job& job,Clock::time_point deadline) {
             ArenaSet("EFC.Stage",6);ArenaSet("EFC.EntryWait",0);
             if(hard){ArenaSet("HG.Stage",4);ArenaSet("HG.EntryLeg",0);ArenaFragment("Run("+boss+") UMSentry("+boss+",37.2556,64)");}
         } else if(erfar) {
-            ArenaSet("EFC.Stage",stage=="dialogue"?2:stage=="erfar"?2:4);
+            ArenaSet("EFC.Stage",static_cast<float>(stage=="dialogue"?2:stage=="erfar"?2:4));
         }
         if(!job.filterName.empty())script.McpArenaThread(job.filterName.c_str(),job.captureName.empty()?nullptr:job.captureName.c_str(),float(job.filterRadius),job.renderDetails,false);
         if(stage=="aftermath"||stage=="exit"||stage=="finale") {

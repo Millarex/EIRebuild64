@@ -156,7 +156,7 @@ void CI3DScreenObjectives::OnActivate()
     for (int i = 0; i < OBJ_NUM_VIS; i++)
     {
         pFig = AddFigure();
-        pFig->MakeBar(2.8f, 100, 62, 31 + i * 24, 79, 53 + i * 24, 4, 164, 72, 252);
+        pFig->MakeBar(2.8f, 100, 62, static_cast<float>(31 + i * 24), 79, static_cast<float>(53 + i * 24), 4, 164, 72, 252);
         pFig->SetTexture(textures[1]);
         pFig->Show(FALSE);
     }
@@ -293,7 +293,7 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
     for (int nE = 0; nE < pZ->exits.GetSize(); nE++)
         if (pZ->exits[nE].szZone.CompareNoCase("none") != 0)
         {
-            int n = descEntrances.GetSize();
+            int n = static_cast<int>(descEntrances.GetSize());
             descEntrances.Add(desc);
             descEntrances[n].nE = nE;
             descEntrances[n].fX = (pZ->exits[nE].x1 + pZ->exits[nE].x2) / 2; // center of deploy
@@ -325,8 +325,8 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
                     descEntrances[n].bValid = true;
             }
 
-            float fXSize = pZ->nSizeX * 32;
-            float fYSize = pZ->nSizeY * 32;
+            float fXSize = static_cast<float>(pZ->nSizeX * 32);
+            float fYSize = static_cast<float>(pZ->nSizeY * 32);
             float fMaxSize = Max(fXSize, fYSize);
             float fXScr = descEntrances[n].fX - fXSize / 2;
             float fYScr = descEntrances[n].fY - fYSize / 2;
@@ -412,15 +412,15 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
         {
             szObjectives.Add(*it);
             if (!bFromBase && szCurrentQuest.CompareNoCase(*it) == 0)
-                nCurObj = szObjectives.GetSize() - 1;
+                nCurObj = static_cast<int>(szObjectives.GetSize() - 1);
             if (bFromBase && pI3D->szLastReceivedQuest.CompareNoCase(*it) == 0)
-                nCurObj = szObjectives.GetSize() - 1;
+                nCurObj = static_cast<int>(szObjectives.GetSize() - 1);
         }
         szCurrentQuest = szObjectives[nCurObj];
     }
 
     if (szObjectives.GetSize() > OBJ_NUM_VIS)
-        pScroll->SetRange(szObjectives.GetSize() - OBJ_NUM_VIS);
+        pScroll->SetRange(static_cast<int>(szObjectives.GetSize() - OBJ_NUM_VIS));
     else
         pScroll->SetRange(0);
 
@@ -504,7 +504,7 @@ void CI3DScreenObjectives::RedrawObjectivesList()
         }
         if (n == nCurObj)
         {
-            figures[2]->SetRelativeToScreen(215, 42 + i * 24, 3);
+            figures[2]->SetRelativeToScreen(215, static_cast<float>(42 + i * 24), 3);
             figures[2]->Show(TRUE);
         }
         pSurf->DrawText(szTmp, CRect(36, 13 + i * 24, 320, 34 + i * 24), 1, OBJ_COLOR_TEXT,
@@ -607,13 +607,13 @@ void CI3DScreenObjectives::RedrawObjective()
         return;
     ReloadObjPos(szObjectives[nCurObj]);
     while (figures.GetSize() > OBJ_NF + OBJ_NUM_VIS + descEntrances.GetSize())
-        RemoveFigure(OBJ_NF + OBJ_NUM_VIS + descEntrances.GetSize());
+        RemoveFigure(static_cast<int>(OBJ_NF + OBJ_NUM_VIS + descEntrances.GetSize()));
     while (areas.GetSize() > NUM_AREAS + OBJ_NUM_VIS + descEntrances.GetSize())
-        RemoveArea(NUM_AREAS + OBJ_NUM_VIS + descEntrances.GetSize());
+        RemoveArea(static_cast<int>(NUM_AREAS + OBJ_NUM_VIS + descEntrances.GetSize()));
     for (int i = 0; i < crosses.size(); i++)
     {
-        float fXSize = pZ->nSizeX * 32;
-        float fYSize = pZ->nSizeY * 32;
+        float fXSize = static_cast<float>(pZ->nSizeX * 32);
+        float fYSize = static_cast<float>(pZ->nSizeY * 32);
         float fMaxSize = Max(fXSize, fYSize);
         float fXScr = crosses[i].x - fXSize / 2;
         float fYScr = crosses[i].y - fYSize / 2;
@@ -625,7 +625,7 @@ void CI3DScreenObjectives::RedrawObjective()
         pFig->SetTexture(textures[1]);
         pFig->SetAmbient(1, 0, 0);
         CI3DPolyArea *pArea = AddArea();
-        pArea->MakeRect(fXScr - 10, fYScr - 10, fXScr + 10, fYScr + 10);
+        pArea->MakeRect(static_cast<int>(fXScr - 10), static_cast<int>(fYScr - 10), static_cast<int>(fXScr + 10), static_cast<int>(fYScr + 10));
         pArea->SetToolTip(80112);
     }
 }
@@ -657,7 +657,7 @@ void CI3DScreenObjectives::OnLButtonDown(UINT nFlags, CPoint point)
         {
             nCurZone--;
             if (nCurZone < 0)
-                nCurZone = szAllZones.size() - 1;
+                nCurZone = static_cast<int>(szAllZones.size() - 1);
             ChangeZone(szAllZones[nCurZone]);
         }
         break;
@@ -774,7 +774,7 @@ void CI3DScreenObjectives::OnIdle()
     fAmb = .6f + (float)cos(fTime * 5) * .4f;
     int nFast = (int)(fAmb * 255);
 
-    for (int i = OBJ_NF + OBJ_NUM_VIS + descEntrances.GetSize(); i < figures.GetSize(); i++)
+    for (int i = static_cast<int>(OBJ_NF + OBJ_NUM_VIS + descEntrances.GetSize()); i < figures.GetSize(); i++)
     {
         figures[i]->UseDefaultColors(TRUE);
         figures[i]->SetDefaultColor(RGBA_MAKE(255, 0, 0, nFast));
@@ -796,7 +796,7 @@ void CI3DScreenObjectives::MoveScrollToSelection()
     if (nCurObj < 0)
         nCurObj = 0;
     if (nCurObj >= szObjectives.GetSize())
-        nCurObj = szObjectives.GetSize() - 1;
+        nCurObj = static_cast<int>(szObjectives.GetSize() - 1);
     if (nPos + OBJ_NUM_VIS <= nCurObj)
         nPos = nCurObj - OBJ_NUM_VIS + 1;
     if (nPos > nCurObj)

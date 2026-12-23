@@ -177,7 +177,7 @@ void Quanizate(CPlot3DVector &plots, CPlot3DVector &palette, const int nDivision
         for (i = 1; i < nDivisionDepth; ++i)
         {
             auto iter = result.begin();
-            int nSize = result.size();
+            int nSize = static_cast<int>(result.size());
             for (j = 0; j < nSize; ++iter, ++j)
                 QuanizateLayer(*iter, result);
             auto enditer = result.begin();

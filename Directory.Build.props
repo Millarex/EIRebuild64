@@ -1,5 +1,5 @@
 <Project>
   <PropertyGroup>
-    <EIPowerShell Condition="'$(EIPowerShell)' == ''">pwsh.exe</EIPowerShell>
+    <EIPowerShell Condition="'$(EIPowerShell)' == ''">$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe</EIPowerShell>
   </PropertyGroup>
 </Project>

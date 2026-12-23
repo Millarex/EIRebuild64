@@ -1,5 +1,4 @@
-#requires -Version 7.6.10
-#requires -PSEdition Core
+#requires -Version 5.1
 param(
     [string]$VSInstallDir,
     [string]$FFmpegSource,

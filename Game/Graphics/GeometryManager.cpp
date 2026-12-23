@@ -247,7 +247,7 @@ CGeometryContainer *CGeometryManager::CreateNewGeometryContainer(const std::stri
     pData += sizeof(DWORD);
     // read node names and read figures from this node names
     std::string szNodeName, szParentNodeName;
-    for (int i = 0; i < num; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < num; ++i)
     {
         // read node name
         LoadString(szNodeName, pData);
@@ -543,7 +543,7 @@ void CGeometryManager::LoadNewFigureData(CGeometryContainer *pGC, const std::str
 
     // calculate bounding volume
     if (plots4.GetSize())
-        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), plots4.GetSize());
+        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), static_cast<int>(plots4.GetSize()));
     // process norms4
     SXYZW4 *norms4 = ptr_cast<SXYZW4>(pData);
     pData += hdr.dwNumNormales * sizeof(SXYZW4);
@@ -687,7 +687,7 @@ void CGeometryManager::LoadOldFigureData(CGeometryContainer *pGC, const std::str
     }
     // calculate bounding volume
     if (plots4.GetSize())
-        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), plots4.GetSize());
+        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), static_cast<int>(plots4.GetSize()));
     // process norms4
     DWORD dwNumNormales = num = *((DWORD *)pData);
     pData += sizeof(DWORD);
@@ -1051,7 +1051,7 @@ void CGeometryManager::LoadNewGeometryData(CGeometryContainer *pGC, const std::s
     }
     // calculate bounding volume
     if (plots4.GetSize())
-        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), plots4.GetSize());
+        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), static_cast<int>(plots4.GetSize()));
     //
     pGC->ChangeRangeGeometry(szFigureName, plots4.GetData(), hdr.dwNumVertices);
 }
@@ -1176,7 +1176,7 @@ void CGeometryManager::LoadOldGeometryData(CGeometryContainer *pGC, const std::s
     }
     // calculate bounding volume
     if (plots4.GetSize())
-        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), plots4.GetSize());
+        pGPU->CalculateBoundingVolume(&ext.bv, plots4.GetData(), static_cast<int>(plots4.GetSize()));
     //
     pGC->ChangeRangeGeometry(szFigureName, plots4.GetData(), dwNumVertices);
 }

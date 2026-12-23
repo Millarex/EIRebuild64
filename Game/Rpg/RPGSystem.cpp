@@ -229,7 +229,7 @@ void SRPGUnitStats::Export(const CUnit *pUnit, SRPGUserUnitStats *lpStats) const
     memcpy(lpStats->cManualSkills, cManualSkills, sizeof(cManualSkills));
     memcpy(lpStats->cAutoSkills, cAutoSkills, sizeof(cAutoSkills));
     memcpy(lpStats->cPerks, cPerks, sizeof(cPerks));
-    lpStats->bFlags = bFlags;
+    lpStats->bFlags = static_cast<BYTE>(bFlags);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // export unit absorbs for different attack types
@@ -1545,7 +1545,7 @@ float SRPGUnitStats::GetAutoSkillLevel(ERPGAutoSkills skill, CUnit *pUnit) const
     const CItemWeapon *pWeapon = pUnit->GetCurrentQWeapon();
     float fWeaponSkillModifier = 0;
     if (pWeapon)
-        fWeaponSkillModifier = pWeapon->GetSkillModifier(skill);
+        fWeaponSkillModifier = static_cast<float>(pWeapon->GetSkillModifier(skill));
 
     return GetAutoSkill(skill) + fWeaponSkillModifier;
 }
@@ -1938,7 +1938,7 @@ float SRPGUserUnitStats::GetAutoSkillLevel(ERPGAutoSkills rpgAutoSkill, CUnit *p
     const CItemWeapon *pWeapon = pUnit->GetCurrentQWeapon();
     float fWeaponSkillModifier = 0;
     if (pWeapon)
-        fWeaponSkillModifier = pWeapon->GetSkillModifier(rpgAutoSkill);
+        fWeaponSkillModifier = static_cast<float>(pWeapon->GetSkillModifier(rpgAutoSkill));
 
     return GetAutoSkill(rpgAutoSkill) + fWeaponSkillModifier;
 }
@@ -1984,8 +1984,8 @@ float SRPGUnitStats::GetMagicSkill(ERPGMagicSubtypes subtype) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUnitStats::GetSkillPrice(int nSkillLevel)
 {
-    return theAIGeneralSettings.fSkillVal1 *
-           pow(1.61, float(nSkillLevel) / theAIGeneralSettings.fSkillVal2);
+    return static_cast<float>(theAIGeneralSettings.fSkillVal1 *
+           pow(1.61, float(nSkillLevel) / theAIGeneralSettings.fSkillVal2));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 int SRPGUnitStats::GetSkillPrice(int nFrom, int nTo)
@@ -2004,28 +2004,28 @@ int SRPGUnitStats::GetPerkPrice(const SPDBPerk *pPerk)
     if (nFraction > 0)
     {
         const SPDBPerk *pPrevPerk = thePerkDatabase.GetPerk(nBase * 3 + nFraction - 1);
-        fBasePrice = GetSkillPrice(pPrevPerk->dwCost, pPerk->dwCost);
+        fBasePrice = static_cast<float>(GetSkillPrice(pPrevPerk->dwCost, pPerk->dwCost));
     }
     else
-        fBasePrice = GetSkillPrice(0, pPerk->dwCost);
+        fBasePrice = static_cast<float>(GetSkillPrice(0, pPerk->dwCost));
     // now we must count all active perks and recalc price with the next formula
     // fBasePrice * pow( theAIGeneralSettings.fPerkPowerBase, nTotalPerkCount );
     int nTotalPerkCount = std::accumulate(&(cPerks[0]), &(cPerks[RPG_NUM_PERKS]), BYTE(0));
-    fBasePrice *= pow(theAIGeneralSettings.fPerkPowerBase, nTotalPerkCount);
+    fBasePrice = static_cast<float>(fBasePrice * pow(theAIGeneralSettings.fPerkPowerBase, nTotalPerkCount));
     float fDecBase = floor(log10(fBasePrice));
-    fDecBase = pow(10, fDecBase);
+    fDecBase = static_cast<float>(pow(10, fDecBase));
     if (fBasePrice / fDecBase < 4)
     {
         if (fDecBase <= 10)
-            return ceil(fBasePrice);
+            return static_cast<int>(ceil(fBasePrice));
         else
         {
             fDecBase *= 0.1f;
-            return floor(fBasePrice / fDecBase + 0.5f) * fDecBase;
+            return static_cast<int>(floor(fBasePrice / fDecBase + 0.5f) * fDecBase);
         }
     }
     else
-        return floor(fBasePrice / fDecBase + 0.5f) * fDecBase;
+        return static_cast<int>(floor(fBasePrice / fDecBase + 0.5f) * fDecBase);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 const SPDBPerk *SRPGUnitStats::GetPerk(int nPerk) const
@@ -2039,7 +2039,7 @@ float SRPGUnitStats::GetPerkModifier(int nPerk) const
 {
     const SPDBPerk *pPerk = GetPerk(nPerk);
     if (pPerk)
-        return pPerk->dwModifier;
+        return static_cast<float>(pPerk->dwModifier);
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -2054,7 +2054,7 @@ float SRPGUserUnitStats::GetPerkModifier(int nPerk) const
 {
     const SPDBPerk *pPerk = GetPerk(nPerk);
     if (pPerk)
-        return pPerk->dwModifier;
+        return static_cast<float>(pPerk->dwModifier);
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////

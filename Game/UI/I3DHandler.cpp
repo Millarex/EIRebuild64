@@ -326,8 +326,8 @@ void CI3DHandlerNewCamera::OnMouseMove(UINT nFlags, CPoint point)
             theCamera.ApplyMouseYaw(theSettings.fCameraXAxisDir * pt.x * 10.0f *
                                      theSettings.cctCameraRotate.GetMouseValue());
             // we can start pitch only in the case of vertical increment greater then horizontal!
-            float fValueX = abs(ptIncrement.x); // * theSettings.cctCameraRotate.GetMouseValue();
-            float fValueY = abs(ptIncrement.y); // * theSettings.cctCameraPitch.GetMouseValue();
+            float fValueX = static_cast<float>(abs(ptIncrement.x)); // * theSettings.cctCameraRotate.GetMouseValue();
+            float fValueY = static_cast<float>(abs(ptIncrement.y)); // * theSettings.cctCameraPitch.GetMouseValue();
             if (mousePitching || theCamera.IsPitching() || (fValueY > fValueX)) {
                 mousePitching = ptIncrement.y != 0;
                 theCamera.ApplyMousePitch(theSettings.fCameraYAxisDir * pt.y * 500.0f *

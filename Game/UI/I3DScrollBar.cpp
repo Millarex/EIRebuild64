@@ -203,20 +203,20 @@ void CI3DScrollBar::SetRect(CRect rectMake)
     m_rectView.bottom = rectMake.bottom - 26;
 
     CI3DFigure *pFig = GetFigure(0);
-    pFig->MakeBar(m_fDepth, 100, rectMake.right - 8, rectMake.top + 4, rectMake.right - 2,
-                  rectMake.bottom - 4, 8, 4, 32, 252);
+    pFig->MakeBar(m_fDepth, 100, static_cast<float>(rectMake.right - 8), static_cast<float>(rectMake.top + 4), static_cast<float>(rectMake.right - 2),
+                  static_cast<float>(rectMake.bottom - 4), 8, 4, 32, 252);
 
     pFig = GetFigure(1);
-    pFig->MakeBar(m_fDepth - 0.1f, 100, rectMake.right - 10, rectMake.top, rectMake.right,
-                  rectMake.top + 28, 40, 8, 80, 120);
+    pFig->MakeBar(m_fDepth - 0.1f, 100, static_cast<float>(rectMake.right - 10), static_cast<float>(rectMake.top), static_cast<float>(rectMake.right),
+                  static_cast<float>(rectMake.top + 28), 40, 8, 80, 120);
 
     pFig = GetFigure(2);
-    pFig->MakeBar(m_fDepth, 100, rectMake.right - 10, rectMake.top, rectMake.right,
-                  rectMake.top + 12, 40, 176, 80, 128);
+    pFig->MakeBar(m_fDepth, 100, static_cast<float>(rectMake.right - 10), static_cast<float>(rectMake.top), static_cast<float>(rectMake.right),
+                  static_cast<float>(rectMake.top + 12), 40, 176, 80, 128);
 
     pFig = GetFigure(3);
-    pFig->MakeBar(m_fDepth, 100, rectMake.right - 10, rectMake.bottom - 12, rectMake.right,
-                  rectMake.bottom, 40, 128, 80, 176);
+    pFig->MakeBar(m_fDepth, 100, static_cast<float>(rectMake.right - 10), static_cast<float>(rectMake.bottom - 12), static_cast<float>(rectMake.right),
+                  static_cast<float>(rectMake.bottom), 40, 128, 80, 176);
 
     GetArea(0)->MakeRect(rectMake.right - 10, rectMake.top, rectMake.right, rectMake.top + 12);
     GetArea(1)->MakeRect(rectMake.right - 10, rectMake.bottom - 12, rectMake.right,
@@ -285,8 +285,8 @@ void CI3DHScrollBar::SetRect(CRect rectMake)
     m_rectView.right = rectMake.right - 26;
 
     CI3DFigure *pFig = GetFigure(0);
-    pFig->MakeBar(m_fDepth, 100, 0, 0, 6, rectMake.Width() - 8, 8, 4, 32, 252);
-    pFig->SetRelativeToScreen((rectMake.left + rectMake.right) / 2.f, rectMake.bottom - 5,
+    pFig->MakeBar(m_fDepth, 100, 0, 0, 6, static_cast<float>(rectMake.Width() - 8), 8, 4, 32, 252);
+    pFig->SetRelativeToScreen((static_cast<float>(rectMake.left + rectMake.right)) / 2.f, static_cast<float>(rectMake.bottom - 5),
                               m_fDepth);
     pFig->SetOrientation(CQuaternion(CPlot3D(0, 0, 1), FP_PI2));
 
@@ -296,12 +296,12 @@ void CI3DHScrollBar::SetRect(CRect rectMake)
 
     pFig = GetFigure(2);
     pFig->MakeBar(m_fDepth, 100, 0, 0, 10, 12, 40, 176, 80, 128);
-    pFig->SetRelativeToScreen(rectMake.right - 6, rectMake.bottom - 5, m_fDepth);
+    pFig->SetRelativeToScreen(static_cast<float>(rectMake.right - 6), static_cast<float>(rectMake.bottom - 5), m_fDepth);
     pFig->SetOrientation(CQuaternion(CPlot3D(0, 0, 1), FP_PI2));
 
     pFig = GetFigure(3);
     pFig->MakeBar(m_fDepth, 100, 0, 0, 10, 12, 40, 128, 80, 176);
-    pFig->SetRelativeToScreen(rectMake.left + 6, rectMake.bottom - 5, m_fDepth);
+    pFig->SetRelativeToScreen(static_cast<float>(rectMake.left + 6), static_cast<float>(rectMake.bottom - 5), m_fDepth);
     pFig->SetOrientation(CQuaternion(CPlot3D(0, 0, 1), FP_PI2));
 
     GetArea(0)->MakeRect(rectMake.left, rectMake.bottom - 10, rectMake.left + 12, rectMake.bottom);

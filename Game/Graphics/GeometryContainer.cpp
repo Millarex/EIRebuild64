@@ -119,34 +119,34 @@ bool CGeometryContainer::AddRange(const std::string &szRangeName, SXYZW4 *rangeP
     SGeometryRangeSW range;
     range.ownedIdentity = NextOwnedGeometryIdentity();
     // fill data and range structure
-    range.dwPlotsStart = plots4.GetSize();
+    range.dwPlotsStart = static_cast<DWORD>(plots4.GetSize());
     range.dwNumPlots = dwNumPlots;
     plots4.SetSize(range.dwPlotsStart + dwNumPlots);
     memcpy(plots4.GetData() + range.dwPlotsStart, rangePlots4, dwNumPlots * sizeof(SXYZW4));
 
-    range.dwNormsStart = norms4.GetSize();
+    range.dwNormsStart = static_cast<DWORD>(norms4.GetSize());
     range.dwNumNorms = dwNumNorms;
     norms4.SetSize(range.dwNormsStart + dwNumNorms);
     memcpy(norms4.GetData() + range.dwNormsStart, rangeNorms4, dwNumNorms * sizeof(SXYZW4));
 
-    range.dwMapsStart = maps.GetSize();
+    range.dwMapsStart = static_cast<DWORD>(maps.GetSize());
     range.dwNumMaps = dwNumMaps;
     maps.SetSize(range.dwMapsStart + dwNumMaps);
     memcpy(maps.GetData() + range.dwMapsStart, rangeMaps, dwNumMaps * sizeof(CPlot2D));
 
-    range.dwComponentsStart = components.GetSize();
+    range.dwComponentsStart = static_cast<DWORD>(components.GetSize());
     range.dwNumComponents = dwNumComponents;
     components.SetSize(range.dwComponentsStart + dwNumComponents);
     memcpy(components.GetData() + range.dwComponentsStart, rangeComponents,
            dwNumComponents * sizeof(SVertexComponents));
 
-    range.dwLightComponentsStart = lightcomponents.GetSize();
+    range.dwLightComponentsStart = static_cast<DWORD>(lightcomponents.GetSize());
     range.dwNumLightComponents = dwNumLightComponents;
     lightcomponents.SetSize(range.dwLightComponentsStart + dwNumLightComponents);
     memcpy(lightcomponents.GetData() + range.dwLightComponentsStart, rangeLightComponents,
            dwNumLightComponents * sizeof(SGvNvComponents));
 
-    range.dwIndicesStart = indices.GetSize();
+    range.dwIndicesStart = static_cast<DWORD>(indices.GetSize());
     range.dwNumIndices = dwNumIndices;
     indices.SetSize(range.dwIndicesStart + dwNumIndices);
     memcpy(indices.GetData() + range.dwIndicesStart, rangeIndices, dwNumIndices * sizeof(WORD));
@@ -301,7 +301,7 @@ int CGeometryContainer::Render(const std::string &szRangeName, DWORD dwRenderFla
         norms4.GetData()+range.dwNormsStart,range.dwNumNorms,colors.GetData(),speculars.GetData(),
         maps.GetData()+range.dwMapsStart,range.dwNumMaps,components.GetData()+range.dwComponentsStart,
         range.dwNumComponents,indices.GetData()+range.dwIndicesStart,range.dwNumIndices,
-        fUShift,fVShift,255,dwRenderFlags,morphs.GetData(),morphs.GetSize());
+        fUShift,fVShift,255,dwRenderFlags,morphs.GetData(),static_cast<int>(morphs.GetSize()));
     if(dwRenderFlags & DXD3D_USE_SPECULAR)sourceRenderer->SetRenderState(D3DRENDERSTATE_SPECULARENABLE,FALSE);
     return TRV_VISIBLE_NOCLIP;
 }
@@ -381,7 +381,7 @@ DWORD CGeometryContainer::RenderShadow(const std::string &szRangeName, CPoint *s
 
     maps255.SetSize(range.dwNumMaps); // ARRAY BOUNDS CHECK
     // convert maps to range [0...255]
-    for (i = 0; i < range.dwNumMaps; ++i)
+    for (i = 0; static_cast<DWORD>(i) < range.dwNumMaps; ++i)
     {
         maps255[i].x = MINT(maps[range.dwMapsStart + i].x * 255);
         maps255[i].y = MINT(maps[range.dwMapsStart + i].y * 255);
@@ -389,7 +389,7 @@ DWORD CGeometryContainer::RenderShadow(const std::string &szRangeName, CPoint *s
     // rasterize
     SVertexComponents *pComponents = components.GetData() + range.dwComponentsStart;
     WORD *pIndices = indices.GetData() + range.dwIndicesStart;
-    for (i = 0; i < range.dwNumIndices; i += 3)
+    for (i = 0; static_cast<DWORD>(i) < range.dwNumIndices; i += 3)
     {
         Copy8Bytes(&(rp.x1), &(shadowpoints[pComponents[pIndices[i + 0]].gv].x));
         Copy8Bytes(&(rp.tu1), &(maps255[pComponents[pIndices[i + 0]].tv].x));
@@ -411,13 +411,13 @@ DWORD CGeometryContainer::RenderShadow(const std::string &szRangeName, CPoint *s
 int CGeometryContainer::GetMemoryCount() const
 {
     int nMemoryCount = sizeof(*this);
-    nMemoryCount += plots4.GetSize() * sizeof(SXYZW4);
-    nMemoryCount += norms4.GetSize() * sizeof(SXYZW4);
-    nMemoryCount += maps.GetSize() * sizeof(CPlot2D);
-    nMemoryCount += components.GetSize() * sizeof(SVertexComponents);
-    nMemoryCount += lightcomponents.GetSize() * sizeof(SGvNvComponents);
-    nMemoryCount += indices.GetSize() * sizeof(WORD);
-    nMemoryCount += ranges.size() * sizeof(SGeometryRangeSW);
+    nMemoryCount += static_cast<int>(plots4.GetSize() * sizeof(SXYZW4));
+    nMemoryCount += static_cast<int>(norms4.GetSize() * sizeof(SXYZW4));
+    nMemoryCount += static_cast<int>(maps.GetSize() * sizeof(CPlot2D));
+    nMemoryCount += static_cast<int>(components.GetSize() * sizeof(SVertexComponents));
+    nMemoryCount += static_cast<int>(lightcomponents.GetSize() * sizeof(SGvNvComponents));
+    nMemoryCount += static_cast<int>(indices.GetSize() * sizeof(WORD));
+    nMemoryCount += static_cast<int>(ranges.size() * sizeof(SGeometryRangeSW));
     return nMemoryCount;
 }
 /////////////////////////////////////////////////////////////////////////////////////

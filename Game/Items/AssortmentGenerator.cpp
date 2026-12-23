@@ -413,7 +413,7 @@ void CAssortmentGenerator::CreateSpells(CSpellsList &readySpells, float *fLocalM
         for (auto spell = spells.begin(); spell != spells.end(); ++spell)
         {
             // random for spell
-            if (random.Get(100) < nRandomVal)
+            if (random.Get(100) < static_cast<unsigned int>(nRandomVal))
                 continue;
             //
             addrunes.clear();
@@ -578,8 +578,8 @@ void CAssortmentGenerator::GenerateItems(std::vector<const SIDBItemGeneralShape 
             int nHighProbability = 10;
             if (IsValInRange<BOOL>((*iter3)->pMaterial->fpPrice,
                                    2.0f * fMaterialPrice1 - fMaterialPrice2, fMaterialPrice2))
-                nHighProbability = 110.0f - fabs(((*iter3)->pMaterial->fpPrice - fMaterialPrice1) /
-                                                 (fMaterialPrice1 - fMaterialPrice2) * 100.0f);
+                nHighProbability = static_cast<int>(110.0f - fabs(((*iter3)->pMaterial->fpPrice - fMaterialPrice1) /
+                                                 (fMaterialPrice1 - fMaterialPrice2) * 100.0f));
             if (Dice(100) < nHighProbability)
             {
                 pMaterialAmount = *iter3;
@@ -621,7 +621,7 @@ void CAssortmentGenerator::GenerateItems(std::vector<const SIDBItemGeneralShape 
                 for (int i = 0; i < RPG_NUM_MAGIC_SUBTYPES; ++i)
                     fLocalMaxSkills[i] = fComplexity;
                 CreateSpells(readySpells, fLocalMaxSkills, 0);
-                int nNumSpells = readySpells.size();
+                int nNumSpells = static_cast<int>(readySpells.size());
                 if (nNumSpells)
                 {
                     int nSpellIndex = nNumSpells > 1 ? random.Get(nNumSpells - 1) : 0;
@@ -674,7 +674,7 @@ void CAssortmentGenerator::Load(CSave &file)
     int i, nAmount, nMin, nMax;
     // read and restore pointers for armor shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -682,7 +682,7 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for weapon shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -690,7 +690,7 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for quick item shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -698,7 +698,7 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for material shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -710,13 +710,13 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for spell prototypes and modifiers
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         AddSpellPrototype(theSpellDatabase.spells[szName]);
     }
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         AddSpellModifier(pSpellManager->GetModifier(szName));
@@ -727,20 +727,20 @@ void CAssortmentGenerator::Store(CSave &file)
 {
     // store item shape names
     std::vector<const SIDBItemGeneralShape *>::const_iterator iter1;
-    DWORD dwNumElements = armorShapes.size();
+    DWORD dwNumElements = static_cast<DWORD>(armorShapes.size());
     file.Write(dwNumElements);
     for (iter1 = armorShapes.begin(); iter1 != armorShapes.end(); ++iter1)
         file.Write((*iter1)->szName);
-    dwNumElements = weaponShapes.size();
+    dwNumElements = static_cast<DWORD>(weaponShapes.size());
     file.Write(dwNumElements);
     for (iter1 = weaponShapes.begin(); iter1 != weaponShapes.end(); ++iter1)
         file.Write((*iter1)->szName);
-    dwNumElements = quickitemShapes.size();
+    dwNumElements = static_cast<DWORD>(quickitemShapes.size());
     file.Write(dwNumElements);
     for (iter1 = quickitemShapes.begin(); iter1 != quickitemShapes.end(); ++iter1)
         file.Write((*iter1)->szName);
     // store material shape names
-    dwNumElements = materials.size();
+    dwNumElements = static_cast<DWORD>(materials.size());
     file.Write(dwNumElements);
     for (auto iter2 = materials.begin(); iter2 != materials.end(); ++iter2)
     {
@@ -750,11 +750,11 @@ void CAssortmentGenerator::Store(CSave &file)
         file.Write(iter2->nAmount);
     }
     // store spell prototype and modifier names
-    dwNumElements = spellPrototypes.size();
+    dwNumElements = static_cast<DWORD>(spellPrototypes.size());
     file.Write(dwNumElements);
     for (auto iter3 = spellPrototypes.begin(); iter3 != spellPrototypes.end(); ++iter3)
         file.Write((*iter3)->szCodeName);
-    dwNumElements = spellModifiers.size();
+    dwNumElements = static_cast<DWORD>(spellModifiers.size());
     file.Write(dwNumElements);
     for (auto iter4 = spellModifiers.begin(); iter4 != spellModifiers.end(); ++iter4)
     {

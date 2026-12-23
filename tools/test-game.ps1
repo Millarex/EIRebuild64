@@ -7,7 +7,8 @@ param(
     [switch]$NoBuild,
     [switch]$NoRun,
     [switch]$Rollback,
-    [switch]$Tracy
+    [switch]$Tracy,
+    [switch]$Diagnostics
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
@@ -209,10 +210,14 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
     $start.FileName = Join-Path $engine 'EIRebuild64.exe'
     $start.WorkingDirectory = $root
     $start.UseShellExecute = $false
-    if ($modArgument) { $start.Arguments = "--mod `"$modArgument`"" }
+    $arguments = @()
+    if ($modArgument) { $arguments += "--mod `"$modArgument`"" }
+    if ($Diagnostics) { $arguments += '--diagnostics' }
+    $start.Arguments = $arguments -join ' '
     $began = (Get-Date).AddSeconds(-1)
     $process = [Diagnostics.Process]::Start($start)
     Write-Host 'Игра запущена. Когда закончите, выйдите из неё, здесь появится итог по журналу.'
+    if ($Diagnostics) { Write-Host 'Диагностика включена: каждые 5 секунд в журнал пишутся замеры. За один запуск играйте не дольше часа.' }
     $process.WaitForExit()
     $code = $process.ExitCode
     $logs = Join-Path $root 'Logs64'
@@ -224,7 +229,10 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
     Say 'Итог'
     Write-Host ('Игра закрылась через {0:0.0} мин, код выхода {1}.' -f ((Get-Date) - $began).TotalMinutes, $code)
     if ($journal) {
-        $bad = @(Get-Content -LiteralPath $journal.FullName -Encoding UTF8 | Where-Object { $_ -cmatch '^\S+ g=\d+ (ERROR \S+|SAVE load_failed|SESSION (mod_required|render_resources_missing)) ' })
+        # Журнал с диагностикой занимает десятки мегабайт, конвейер Get-Content читал бы его слишком долго.
+        $bad = @(foreach ($line in [IO.File]::ReadLines($journal.FullName)) {
+            if ($line -cmatch '^\S+ g=\d+ (ERROR \S+|SAVE load_failed|SESSION (mod_required|render_resources_missing)) ') { $line }
+        })
         if ($bad.Count) {
             Warn "ошибок в журнале: $($bad.Count). Первые:"
             $bad | Select-Object -First 5 | ForEach-Object { Write-Host "  $($_.Substring(0, [Math]::Min(300, $_.Length)))" }
@@ -236,6 +244,7 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
 }
 
 try {
+    if ($Diagnostics -and ($Check -or $NoRun)) { throw 'Ключ -Diagnostics нужен для запуска игры, с -Check и -NoRun он не сочетается.' }
     if ($Rollback -and ($Check -or $NoBuild -or $Tracy)) { throw 'Ключ -Rollback нельзя сочетать с -Check, -NoBuild и -Tracy.' }
     $saved = @{ game = ''; mod = '' }
     if (Test-File $settingsPath) {

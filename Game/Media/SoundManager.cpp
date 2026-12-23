@@ -467,7 +467,7 @@ void CSoundManager::SegmentAmbient()
         // Play sound
         int nIndex = 0;
         if (ambients[i].szNames.GetSize() > 1)
-            nIndex = random.Get(ambients[i].szNames.GetSize() - 1);
+            nIndex = random.Get(static_cast<unsigned int>(ambients[i].szNames.GetSize() - 1));
         BeginFX(ambients[i].szNames[nIndex], ESNDPR_AMBIENT, random.Get(50, 100),
                 random.Get(0, 100));
     }
@@ -513,7 +513,7 @@ BOOL SFXListControl::StartNext(CSoundManager *pSndMng)
     if (nPlayCount == 0)
         return FALSE;
     if (bIsRandom)
-        nCurPlIndex = random.Get(0, szNames.GetSize() - 1);
+        nCurPlIndex = random.Get(0, static_cast<unsigned int>(szNames.GetSize() - 1));
     hPlayingSnd = pSndMng->BeginFX(szNames[nCurPlIndex], nPriority, sourceCP, fpMinDistance,
                                    fpMaxDistance, FALSE);
     if (hPlayingSnd == SND_EMPTY)

@@ -84,7 +84,7 @@ public:
     // add new range to the geometry (with current complection)
     bool AddGeometryRange(CGeometryContainer *pGC, const std::string &szRangeName);
     //
-    virtual int GetNumElements() const { return geometries.size(); }
+    virtual int GetNumElements() const { return static_cast<int>(geometries.size()); }
     virtual int GetUsedMemoryCount() const;
     void CloseFile(LPBYTE pFileImage);
     // get already existed geometry or create and load new one

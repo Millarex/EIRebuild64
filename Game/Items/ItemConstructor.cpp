@@ -279,12 +279,12 @@ bool CItemConstructor::EstimateComplexityAndMana(float *pfComplexity, float *pfM
     // recalc general
     if (lpMaterial) // recal shape with material
     {
-        *pfComplexity = lpShape->dwSpellSlots + lpMaterial->dwSpellSlots;
+        *pfComplexity = static_cast<float>(lpShape->dwSpellSlots + lpMaterial->dwSpellSlots);
         *pfMana = lpShape->fpManaCapacity + lpMaterial->fpManaCapacity;
     }
     else // take in account shape only
     {
-        *pfComplexity = lpShape->dwSpellSlots;
+        *pfComplexity = static_cast<float>(lpShape->dwSpellSlots);
         *pfMana = lpShape->fpManaCapacity;
     }
     return true;

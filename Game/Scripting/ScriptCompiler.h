@@ -95,7 +95,7 @@ public:
     void Add(CScriptObject &obj) { Add(obj.GetObject()); }
     void Remove(CScriptObject &obj);
     void Remove(CMapObject *pMO);
-    int GetSize() const { return members.GetSize(); }
+    int GetSize() const { return static_cast<int>(members.GetSize()); }
     void Add(CScriptObjectGroup &grpA,
              CScriptObjectGroup &grpB); // объединение групп *this = grpA + grpB
     void Sub(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB);   // вычитание групп
@@ -130,13 +130,13 @@ public:
     }
     BOOL AddVariable(const char *szName); // returns FALSE if variable with such name already exist
     int GetVariableIndex(const char *szName); // return -1 if no such variable found
-    int GetSize() { return vars.GetSize(); }
+    int GetSize() { return static_cast<int>(vars.GetSize()); }
     void SetAt(int i, VAR_TYPE &newVar) { vars[i] = newVar; }
     // получить имя i-й переменной
     const char *GetName(int nIdx) const { return varNames[nIdx]; }
     bool TryGetVarName(int index,const char*& name) const {
         name=nullptr;
-        if(!ModCampReferences::MetadataAvailable(index,vars.GetSize(),varNames.GetSize(),varNames.GetData()!=nullptr))return false;
+        if(!ModCampReferences::MetadataAvailable(index,static_cast<int>(vars.GetSize()),static_cast<int>(varNames.GetSize()),varNames.GetData()!=nullptr))return false;
         name=varNames[index];return true;
     }
     VAR_TYPE &operator[](int nIdx) { return vars[nIdx]; }

@@ -3,7 +3,7 @@
 #include <tracy/Tracy.hpp>
 #endif
 #include "../Resources/RuntimePaths64.h"
-#include <vector>;
+#include <vector>
 #include <SimpleMath.h>
 
 #include <wincodec.h> // Optional
@@ -1410,8 +1410,8 @@ bool CDX11::InitializeDX(HWND hWnd, DWORD dwWidth, DWORD dwHeight)
 
         viewport.TopLeftX = 0;
         viewport.TopLeftY = 0;
-        viewport.Width = dwWidth;
-        viewport.Height = dwHeight;
+        viewport.Width = static_cast<FLOAT>(dwWidth);
+        viewport.Height = static_cast<FLOAT>(dwHeight);
         viewport.MinDepth = 0.0f;
         viewport.MaxDepth = 1.0f;
 

@@ -158,7 +158,7 @@ public:
     void SelectionUpdate(int num);
     void CenterCamera(int num);
     CUnit *GetUnit(int i) const { return pUnits[i]; }
-    int GetNumUnits() const { return pUnits.GetSize(); }
+    int GetNumUnits() const { return static_cast<int>(pUnits.GetSize()); }
     bool IsOneOfUnits(CUnit *pU) const;
     ERPGHitLocations GetCShotState();
     void CastSpell(CUnit *pUnit, bool bWand = false, bool bRun = false);

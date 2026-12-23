@@ -1401,7 +1401,7 @@ Json CheckCampStatsG3(const std::string& directory){
  for(int i=0;i<8;++i){const auto& st=stats[i];const auto& us=shown[i];
   Json p={{"id",i},{"effective",effective[i]},{"partyDexterity",dexterity[i]},{"displayStrength",us.cStrength},{"displayDexterity",us.cDexterity},{"displayIntelligence",us.cIntelligence},{"experience",st.fpExperience},{"partyWeight",st.fpCurrEncumbrance},{"partyCapacity",st.fpMaxEncumbrance},{"magicModifier",st.GetPerkModifier(23)},{"rawSight",st.senses[RPGS_SIGHT].fpEffectiveValue},{"sightModifier",st.GetPerkModifier(11)},{"shownSight",us.cSenses[RPGS_SIGHT]},{"sight",ModCampStats::Sight(st)},{"baseMana",st.RecalcMP()},{"scienceBase",us.cManualSkills[RPGMSKL_SCIENCE]},{"science",ModCampStats::ScienceSkill(us)},{"primary",Json::array()},{"mana",Json::array()},{"schools",Json::array()},{"damage",Json::array()}};
   const float exp=package->InfoPerkBonus("GetExpMultiplier2",us.cIntelligence);p["experienceMultiplier"]=exp;
-  for(const auto& divisors:std::vector<std::pair<float,float>>{{25,25},{20,30}}){const auto primary=ModCampStats::PrimaryValues(us,divisors.first,divisors.second,exp);
+  for(const auto& divisors:std::vector<std::pair<float,float>>{{25.f,25.f},{20.f,30.f}}){const auto primary=ModCampStats::PrimaryValues(us,divisors.first,divisors.second,exp);
    p["primary"].push_back({{"hpDivisor",divisors.first},{"mpDivisor",divisors.second},{"health",primary.healthPercent},{"stamina",primary.staminaPercent},{"exp",primary.experiencePercent},{"mana",primary.manaPercent}});
   }
   for(int carried:{0,240,300,375,450,480})for(bool baseStats:{false,true})p["mana"].push_back({{"carried",carried},{"capacity",300},{"baseStats",baseStats},{"displayWeight",ModCampStats::Weight(carried,baseStats)},{"value",package->CampDisplayMana(st,carried,300,baseStats)}});
@@ -1683,8 +1683,8 @@ void CheckAttack(const SAttackParams&p){
 }
 void RawWeaponAttack(CUnit&unit,const SRPGUnitStats&stats,SAttackParams&p){
  auto*w=unit.GetCurrentQWeapon();
- if(w){p.fDamageMin=w->GetDamageMin();p.fDamageMax=w->GetDamageMax();p.rpgWeaponType=w->GetWeaponType();p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());p.fWeaponWeight=w->CItem::GetWeight();p.nAttack=stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetAtackBonus();p.nDefense=stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetDefenceBonus();}
- else {p.fDamageMin=stats.fpNAWDamageMin;p.fDamageMax=stats.fpNAWDamageMin+stats.fpNAWDamageRnd;p.nAttack=stats.fpNAWToHit;p.nDefense=stats.fpNAWParry;p.fWeaponWeight=stats.fpNAWWeight;p.rpgWeaponType=stats.rpgNAWWeaponType;const auto*race=unit.GetRaceModel();for(int i=0;i<RPG_NUM_ATTACK_TYPES;i++)if(race->attacks[i]!=0){p.rpgAttackType=ERPGAttackTypes(i);break;}}
+ if(w){p.fDamageMin=w->GetDamageMin();p.fDamageMax=w->GetDamageMax();p.rpgWeaponType=w->GetWeaponType();p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());p.fWeaponWeight=w->CItem::GetWeight();p.nAttack=static_cast<int>(stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetAtackBonus());p.nDefense=static_cast<int>(stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetDefenceBonus());}
+ else {p.fDamageMin=stats.fpNAWDamageMin;p.fDamageMax=stats.fpNAWDamageMin+stats.fpNAWDamageRnd;p.nAttack=static_cast<int>(stats.fpNAWToHit);p.nDefense=static_cast<int>(stats.fpNAWParry);p.fWeaponWeight=stats.fpNAWWeight;p.rpgWeaponType=stats.rpgNAWWeaponType;const auto*race=unit.GetRaceModel();for(int i=0;i<RPG_NUM_ATTACK_TYPES;i++)if(race->attacks[i]!=0){p.rpgAttackType=ERPGAttackTypes(i);break;}}
  p.fToHitRandom=stats.fpNAWToHitRandom;
 }
 }
@@ -1734,7 +1734,7 @@ void CModPackage::ConditionalAttackParams(SRPGUnitStats& stats,CUnit& unit,SAtta
  b.roll=[](){return float(ModNativeCrtRandom::Random(100));};
  b.retailSeed=[&](){
   auto*w=unit.GetCurrentQWeapon();
-  if(IsIDofPersonage(unit.GetID())&&w){p.fDamageMin=w->GetDamageMin();p.fDamageMax=w->GetDamageMax();p.rpgWeaponType=w->GetWeaponType();p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());p.fWeaponWeight=w->CItem::GetWeight();p.nAttack=stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetAtackBonus();p.nDefense=stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetDefenceBonus();}
+  if(IsIDofPersonage(unit.GetID())&&w){p.fDamageMin=w->GetDamageMin();p.fDamageMax=w->GetDamageMax();p.rpgWeaponType=w->GetWeaponType();p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());p.fWeaponWeight=w->CItem::GetWeight();p.nAttack=static_cast<int>(stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetAtackBonus());p.nDefense=static_cast<int>(stats.GetWeaponSkillLevel(p.rpgWeaponType,&unit)+w->GetDefenceBonus());}
   else {p.fDamageMin=stats.fpNAWDamageMin;p.fDamageMax=stats.fpNAWDamageMin+stats.fpNAWDamageRnd;p.nAttack=int(stats.fpNAWToHit);p.nDefense=int(stats.fpNAWParry);p.fWeaponWeight=stats.fpNAWWeight;p.rpgWeaponType=w?w->GetWeaponType():stats.rpgNAWWeaponType;if(w)p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());else raceAttack();}
   if(p.rpgWeaponType==RPGWST_BOW||p.rpgWeaponType==RPGWST_CROSSBOW)p.nDefense=0;
  };
@@ -1753,8 +1753,8 @@ void CModPackage::ConditionalAttackParams(SRPGUnitStats& stats,CUnit& unit,SAtta
 
 void CModPackage::AttackParams(const SRPGUserUnitStats&stats,CUnit&unit,SAttackParams&result){
  CallbackFrame frame(state);SAttackParams p={};auto*w=frame.scope->Weapon(unit,int(unit.GetCurrentWeaponSlotIndex()));bool hero=IsIDofPersonage(unit.GetID());
- if(hero&&w){p.fDamageMin=w->GetDamageMin();p.fDamageMax=w->GetDamageMax();p.rpgWeaponType=w->GetWeaponType();p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());p.fWeaponWeight=w->CItem::GetWeight();const auto*shape=static_cast<const SIDBWeaponShape*>(w->GetShapeEntry());p.nAttack=stats.GetWeaponSkillLevel(p.rpgWeaponType,shape)+w->GetAtackBonus();p.nDefense=stats.GetWeaponSkillLevel(p.rpgWeaponType,shape)+w->GetDefenceBonus();}
- else {p.fDamageMin=stats.cNAWDamageMin;p.fDamageMax=stats.cNAWDamageMin+stats.cNAWDamageRnd;p.nAttack=stats.cNAWToHit;p.nDefense=stats.cNAWParry;p.fWeaponWeight=stats.cNAWWeight;p.rpgWeaponType=w?w->GetWeaponType():RPGWST_HANDS;if(w)p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());else for(int i=0;i<RPG_NUM_ATTACK_TYPES;i++)if(unit.GetRaceModel()->attacks[i]!=0){p.rpgAttackType=ERPGAttackTypes(i);break;}}
+ if(hero&&w){p.fDamageMin=w->GetDamageMin();p.fDamageMax=w->GetDamageMax();p.rpgWeaponType=w->GetWeaponType();p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());p.fWeaponWeight=w->CItem::GetWeight();const auto*shape=static_cast<const SIDBWeaponShape*>(w->GetShapeEntry());p.nAttack=static_cast<int>(stats.GetWeaponSkillLevel(p.rpgWeaponType,shape)+w->GetAtackBonus());p.nDefense=static_cast<int>(stats.GetWeaponSkillLevel(p.rpgWeaponType,shape)+w->GetDefenceBonus());}
+ else {p.fDamageMin=stats.cNAWDamageMin;p.fDamageMax=static_cast<float>(stats.cNAWDamageMin+stats.cNAWDamageRnd);p.nAttack=stats.cNAWToHit;p.nDefense=stats.cNAWParry;p.fWeaponWeight=stats.cNAWWeight;p.rpgWeaponType=w?w->GetWeaponType():RPGWST_HANDS;if(w)p.rpgAttackType=CItemWeapon::GetAttackType(w->GetSubtypeID());else for(int i=0;i<RPG_NUM_ATTACK_TYPES;i++)if(unit.GetRaceModel()->attacks[i]!=0){p.rpgAttackType=ERPGAttackTypes(i);break;}}
  if(!CombatSetting("ArchersDefence")&&(p.rpgWeaponType==RPGWST_BOW||p.rpgWeaponType==RPGWST_CROSSBOW))p.nDefense=0;
  p.fDamageMax=ModifiedDamage(stats,unit,p.fDamageMax);p.fDamageMin=ModifiedDamage(stats,unit,p.fDamageMin);p.fToHitRandom=stats.cNAWToHitRandom;p.ApplyDifficultyLevel(hero);
  float effects[53]={};CombatEffects(unit,effects);BeginCallback("CalcAttackParamsOnClient");ModLua::Push(state,&stats,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::Push(state,&p,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);lua_pushinteger(state,frame.scope->LeftHand(unit));Call(5,0);

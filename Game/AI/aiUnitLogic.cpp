@@ -584,7 +584,7 @@ float CAISpellCaster::CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster,
     // (+) damage from spell by calcing it by specified rules
     // (+) for toHit - all magic attacks has bonus
     // (+) multitarget spells are preferred if multiple enemies exist
-    int nTargetsCount = units.GetCount() - 1;
+    int nTargetsCount = static_cast<int>(units.GetCount() - 1);
     switch (attack.type)
     {
     case AT_WEAPON:
@@ -647,7 +647,7 @@ float CAISpellCaster::CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster,
         fpCost += FP_C_MAGICATTACK;
         int nHits = pTarget->GetHP(), nMaxHits = pTarget->GetMaxHP();
         CUnitServer *pTUS = (CUnitServer *)pTarget->GetUnitSpecific();
-        nMaxHits = Float2Int(pTUS->GetRPGStats()->CollectMaxHPWithoutDeadHLs(nMaxHits));
+        nMaxHits = Float2Int(pTUS->GetRPGStats()->CollectMaxHPWithoutDeadHLs(static_cast<float>(nMaxHits)));
 
         if (nHits > nMaxHits - 2)
             return -1e30f;
@@ -985,7 +985,7 @@ void CUMPatrol::AddPatrolPoint(const CPlot3D &plot)
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPatrol::MirrorPatrolRoute()
 {
-    int nSize = patrol.GetSize();
+    int nSize = static_cast<int>(patrol.GetSize());
     // CRAP - problem with CArray, operator[] returns &, function Add takes &, and Add may change
     // array`s size
     patrol.SetSize(nSize * 2);
@@ -2444,11 +2444,11 @@ bool AddonCarryPlan(CPlayer *player, CUnit *corpse, CUnit *collector,
         {
             int commonMoney = MINT(common.fpPriceMin);
             if (common.fpPriceMax > common.fpPriceMin)
-                commonMoney = random.GetFloat(common.fpPriceMin, common.fpPriceMax);
+                commonMoney = static_cast<int>(random.GetFloat(common.fpPriceMin, common.fpPriceMax));
             if (float(ModNativeCrtRandom::Dice(100)) > common.fpProbability) commonMoney = 0;
             int rareMoney = MINT(rare.fpPriceMin);
             if (rare.fpPriceMax > rare.fpPriceMin)
-                rareMoney = random.GetFloat(rare.fpPriceMin, rare.fpPriceMax);
+                rareMoney = static_cast<int>(random.GetFloat(rare.fpPriceMin, rare.fpPriceMax));
             if (float(ModNativeCrtRandom::Dice(100)) > rare.fpProbability) rareMoney = 0;
             const long long combined = static_cast<long long>(commonMoney) + rareMoney;
             own.money = combined > (std::numeric_limits<int>::max)()

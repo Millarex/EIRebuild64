@@ -207,7 +207,7 @@ void CMapObject::UpdateTo()
     if (pPkt = update.GetHistory(VLD_MASK_SPELLEFFECTS))
     {
         const bool sendSpellEffectPower = SpellEffectPowerEnabled();
-        BYTE bNumber = spellEffects.GetSize();
+        BYTE bNumber = static_cast<BYTE>(spellEffects.GetSize());
         (*pPkt) << bNumber;
         for (int k = 0; k < spellEffects.GetSize(); k++)
         {
@@ -452,7 +452,7 @@ void CMapObject::AddSpellEffect(CSpellEffect &effect)
 void CMapObject::ChangeComplectionWithSpell()
 {
     RestoreComplection();
-    float fChange = HasSpellEffect(SPELL_ID_STRENGTHEN) - HasSpellEffect(SPELL_ID_WEAKEN);
+    float fChange = static_cast<float>(HasSpellEffect(SPELL_ID_STRENGTHEN) - HasSpellEffect(SPELL_ID_WEAKEN));
     auto *mod = ModRuntime::Current();
     const int mode = mod ? mod->SpellAddon().Feature24() : 0;
     // The native JMVParticles entry hook bypasses the retail body patched by f24.

@@ -241,6 +241,6 @@ public:
 
 inline BOOL CSector::IsHaveMaterial(int nMat)
 {
-    return txVertexes[0][nMat].GetSize() | txVertexes[1][nMat].GetSize() |
-           txVertexes[2][nMat].GetSize() | txVertexes[3][nMat].GetSize();
+    return static_cast<BOOL>(txVertexes[0][nMat].GetSize() | txVertexes[1][nMat].GetSize() |
+           txVertexes[2][nMat].GetSize() | txVertexes[3][nMat].GetSize());
 }

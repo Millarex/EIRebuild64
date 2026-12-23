@@ -17,7 +17,7 @@ bool E2AdvanceTerrainTiles(Tile* tiles, std::size_t count, int segment,
     for (std::size_t i = 0; i < count; ++i) {
         auto& tile = tiles[i];
         if (tile.nCurPhase == 0 && tile.nAnimProbability < 1000 &&
-            random() > tile.nAnimProbability) continue;
+            random() > static_cast<unsigned int>(tile.nAnimProbability)) continue;
         tile.nCurPhase = (tile.nCurPhase + 1) % tile.nPhasesTotal;
         changed();
     }

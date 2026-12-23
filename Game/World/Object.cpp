@@ -907,7 +907,7 @@ void CObject3D::GetAllAnimationEntries(CADEntryPtrArray &szArray) const
     //
     SADEntry *entries = reinterpret_cast<SADEntry *>(LPBYTE(pADFileHdr) +
                                                      pADFileHdr->ShiftToEntry(0));
-    for (int i = 0; i < pADFileHdr->dwCount; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < pADFileHdr->dwCount; ++i)
         szArray.Add(&entries[i]);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -919,7 +919,7 @@ const SADEntry *CObject3D::GetAnimationEntry(LPCSTR pszAnimationName) const
     //
     const SADEntry *entries = reinterpret_cast<const SADEntry *>(LPBYTE(pADFileHdr) +
                                                                  pADFileHdr->ShiftToEntry(0));
-    for (int i = 0; i < pADFileHdr->dwCount; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < pADFileHdr->dwCount; ++i)
     {
         if (strcmp(entries[i].pszAnimationName, pszAnimationName) == 0)
             return &entries[i];
@@ -970,7 +970,7 @@ const SADEntry *CObject3D::GetAnimationEntry(DWORD dwCaps) const
     //
     const SADEntry *entries = reinterpret_cast<const SADEntry *>(LPBYTE(pADFileHdr) +
                                                                  pADFileHdr->ShiftToEntry(0));
-    for (int i = 0; i < pADFileHdr->dwCount; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < pADFileHdr->dwCount; ++i)
     {
         if (entries[i].Match(dwCaps))
             return &entries[i];
@@ -997,7 +997,7 @@ const SADEntry *CObject3D::GetRandomAnimationEntry(DWORD dwCaps) const
     if (entryArray.GetSize() > 1)
     {
         DWORD dwProbability = Random(100);
-        const SADEntry *pReservedADEntry = entryArray[Random(entryArray.GetSize())];
+        const SADEntry *pReservedADEntry = entryArray[Random(static_cast<int>(entryArray.GetSize()))];
         // remove all entries with probability less, then random value
         for (int i = 0; i < entryArray.GetSize(); ++i)
         {
@@ -1008,7 +1008,7 @@ const SADEntry *CObject3D::GetRandomAnimationEntry(DWORD dwCaps) const
             }
         }
         if (entryArray.GetSize() > 0)
-            return entryArray[Random(entryArray.GetSize())];
+            return entryArray[Random(static_cast<int>(entryArray.GetSize()))];
         else
             return pReservedADEntry;
     }
@@ -1026,7 +1026,7 @@ const SADEntry *CObject3D::GetAnimationEntryNoWeapon(DWORD dwCaps) const
     //
     const SADEntry *entries = reinterpret_cast<const SADEntry *>(LPBYTE(pADFileHdr) +
                                                                  pADFileHdr->ShiftToEntry(0));
-    for (int i = 0; i < pADFileHdr->dwCount; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < pADFileHdr->dwCount; ++i)
     {
         if (entries[i].MatchNoWeapon(dwCaps))
             return &entries[i];
@@ -1051,7 +1051,7 @@ const SADEntry *CObject3D::GetRandomAnimationEntryNoWeapon(DWORD dwCaps) const
     }
     //
     if (entryArray.GetSize())
-        return entryArray[Random(entryArray.GetSize())];
+        return entryArray[Random(static_cast<int>(entryArray.GetSize()))];
 
     return 0;
 }

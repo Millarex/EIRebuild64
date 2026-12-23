@@ -395,7 +395,6 @@ void CUnitServer::L1ExecMove()
     float fpSpeed;
     bool bMoved, bSegmentFinished, bRotating;
     EAILock lock;
-    int nCheckTileX, nCheckTileY;
     bool bConvertLocks = false, bPathFound;
     int nTime = pWS->GetSegmentTimeCounter();
     CAIFullRoute &segment = path.curSegment;

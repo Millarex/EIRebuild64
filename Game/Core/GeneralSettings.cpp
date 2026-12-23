@@ -292,10 +292,10 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
                                    nCreateOutputFile);
     nNumberOfFrames = reg.GetInt(szStatisticsOutputSettings, "NumberOfFrames", nNumberOfFrames);
     // camera settings
-    fCameraXAxisDir = reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
-                                                                                             : 1;
-    fCameraYAxisDir = reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
-                                                                                             : 1;
+    fCameraXAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
+                                                                                             : 1);
+    fCameraYAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
+                                                                                             : 1);
     fpCameraMinHeight = reg.GetFloat(szCameraSettings, "CameraMinHeight", fpCameraMinHeight);
     fpCameraMaxHeight = reg.GetFloat(szCameraSettings, "CameraMaxHeight", fpCameraMaxHeight);
     fpCameraDefaultHeight = reg.GetFloat(szCameraSettings, "CameraDefaultHeight",
@@ -421,24 +421,24 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
     fObjectsLightingCoeff = reg.GetFloat(szGameSpecificSettings, "ObjectsLightingCoeff",
                                          fObjectsLightingCoeff);
 
-    fHeroLight[0] = reg.GetDWord(szGameSpecificSettings, "Hero Light R", fHeroLight[0] * 255.0f) /
+    fHeroLight[0] = reg.GetDWord(szGameSpecificSettings, "Hero Light R", static_cast<DWORD>(fHeroLight[0] * 255.0f)) /
                     255.0f;
-    fHeroLight[1] = reg.GetDWord(szGameSpecificSettings, "Hero Light G", fHeroLight[1] * 255.0f) /
+    fHeroLight[1] = reg.GetDWord(szGameSpecificSettings, "Hero Light G", static_cast<DWORD>(fHeroLight[1] * 255.0f)) /
                     255.0f;
-    fHeroLight[2] = reg.GetDWord(szGameSpecificSettings, "Hero Light B", fHeroLight[2] * 255.0f) /
+    fHeroLight[2] = reg.GetDWord(szGameSpecificSettings, "Hero Light B", static_cast<DWORD>(fHeroLight[2] * 255.0f)) /
                     255.0f;
-    fHeroLightRadius = reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius);
+    fHeroLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", static_cast<DWORD>(fHeroLightRadius)));
     fQuestLight[0] = reg.GetDWord(szGameSpecificSettings, "Quest Light R",
-                                  fQuestLight[0] * 255.0f) /
+                                  static_cast<DWORD>(fQuestLight[0] * 255.0f)) /
                      255.0f;
     fQuestLight[1] = reg.GetDWord(szGameSpecificSettings, "Quest Light G",
-                                  fQuestLight[1] * 255.0f) /
+                                  static_cast<DWORD>(fQuestLight[1] * 255.0f)) /
                      255.0f;
     fQuestLight[2] = reg.GetDWord(szGameSpecificSettings, "Quest Light B",
-                                  fQuestLight[2] * 255.0f) /
+                                  static_cast<DWORD>(fQuestLight[2] * 255.0f)) /
                      255.0f;
-    fQuestLightRadius = reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
-                                     fQuestLightRadius);
+    fQuestLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
+                                     static_cast<DWORD>(fQuestLightRadius)));
     nDifficultyLevel = nDifficultyLevel2 = reg.GetDWord(szGameSpecificSettings, "Difficulty Level",
                                                         nDifficultyLevel2);
     // some ambiguid settings, which will be removed
@@ -623,14 +623,14 @@ void SGeneralSettings::WriteSettingsToFile(LPCSTR szSettingsFileName)
     reg.SetDWord(szGameSpecificSettings, "Keyboard Layout", dwKeyboardLayout);
     reg.SetFloat(szGameSpecificSettings, "ObjectsLightingCoeff", fObjectsLightingCoeff);
 
-    reg.SetDWord(szGameSpecificSettings, "Hero Light R", fHeroLight[0] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Hero Light G", fHeroLight[1] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Hero Light B", fHeroLight[2] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light R", fQuestLight[0] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light G", fQuestLight[1] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light B", fQuestLight[2] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light Radius", fQuestLightRadius);
+    reg.SetDWord(szGameSpecificSettings, "Hero Light R", static_cast<DWORD>(fHeroLight[0] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Hero Light G", static_cast<DWORD>(fHeroLight[1] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Hero Light B", static_cast<DWORD>(fHeroLight[2] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Hero Light Radius", static_cast<DWORD>(fHeroLightRadius));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light R", static_cast<DWORD>(fQuestLight[0] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light G", static_cast<DWORD>(fQuestLight[1] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light B", static_cast<DWORD>(fQuestLight[2] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light Radius", static_cast<DWORD>(fQuestLightRadius));
     reg.SetDWord(szGameSpecificSettings, "Difficulty Level", nDifficultyLevel2);
     // some ambiguid settings, which will be removed
     reg.SetString(szGameSpecificSettings, "DefaultMapName", szDefaultMapName);
@@ -750,10 +750,10 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
                                    nCreateOutputFile);
     nNumberOfFrames = reg.GetInt(szStatisticsOutputSettings, "NumberOfFrames", nNumberOfFrames);
     // camera settings
-    fCameraXAxisDir = reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
-                                                                                             : 1;
-    fCameraYAxisDir = reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
-                                                                                             : 1;
+    fCameraXAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
+                                                                                             : 1);
+    fCameraYAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
+                                                                                             : 1);
     fpCameraMinHeight = reg.GetFloat(szCameraSettings, "CameraMinHeight", fpCameraMinHeight);
     fpCameraMaxHeight = reg.GetFloat(szCameraSettings, "CameraMaxHeight", fpCameraMaxHeight);
     fpCameraDefaultHeight = reg.GetFloat(szCameraSettings, "CameraDefaultHeight",
@@ -877,24 +877,24 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
     fObjectsLightingCoeff = reg.GetFloat(szGameSpecificSettings, "ObjectsLightingCoeff",
                                          fObjectsLightingCoeff);
 
-    fHeroLight[0] = reg.GetDWord(szGameSpecificSettings, "Hero Light R", fHeroLight[0] * 255.0f) /
+    fHeroLight[0] = reg.GetDWord(szGameSpecificSettings, "Hero Light R", static_cast<DWORD>(fHeroLight[0] * 255.0f)) /
                     255.0f;
-    fHeroLight[1] = reg.GetDWord(szGameSpecificSettings, "Hero Light G", fHeroLight[1] * 255.0f) /
+    fHeroLight[1] = reg.GetDWord(szGameSpecificSettings, "Hero Light G", static_cast<DWORD>(fHeroLight[1] * 255.0f)) /
                     255.0f;
-    fHeroLight[2] = reg.GetDWord(szGameSpecificSettings, "Hero Light B", fHeroLight[2] * 255.0f) /
+    fHeroLight[2] = reg.GetDWord(szGameSpecificSettings, "Hero Light B", static_cast<DWORD>(fHeroLight[2] * 255.0f)) /
                     255.0f;
-    fHeroLightRadius = reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius);
+    fHeroLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", static_cast<DWORD>(fHeroLightRadius)));
     fQuestLight[0] = reg.GetDWord(szGameSpecificSettings, "Quest Light R",
-                                  fQuestLight[0] * 255.0f) /
+                                  static_cast<DWORD>(fQuestLight[0] * 255.0f)) /
                      255.0f;
     fQuestLight[1] = reg.GetDWord(szGameSpecificSettings, "Quest Light G",
-                                  fQuestLight[1] * 255.0f) /
+                                  static_cast<DWORD>(fQuestLight[1] * 255.0f)) /
                      255.0f;
     fQuestLight[2] = reg.GetDWord(szGameSpecificSettings, "Quest Light B",
-                                  fQuestLight[2] * 255.0f) /
+                                  static_cast<DWORD>(fQuestLight[2] * 255.0f)) /
                      255.0f;
-    fQuestLightRadius = reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
-                                     fQuestLightRadius);
+    fQuestLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
+                                     static_cast<DWORD>(fQuestLightRadius)));
     nDifficultyLevel = nDifficultyLevel2 = reg.GetDWord(szGameSpecificSettings, "Difficulty Level",
                                                         nDifficultyLevel2);
     // some ambiguid settings, which will be removed
@@ -1080,14 +1080,14 @@ void SGeneralSettings::WriteSettingsToRegistry(LPCSTR pszRegistryKey)
     reg.SetDWord(szGameSpecificSettings, "Keyboard Layout", dwKeyboardLayout);
     reg.SetFloat(szGameSpecificSettings, "ObjectsLightingCoeff", fObjectsLightingCoeff);
 
-    reg.SetDWord(szGameSpecificSettings, "Hero Light R", fHeroLight[0] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Hero Light G", fHeroLight[1] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Hero Light B", fHeroLight[2] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light R", fQuestLight[0] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light G", fQuestLight[1] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light B", fQuestLight[2] * 255.0f);
-    reg.SetDWord(szGameSpecificSettings, "Quest Light Radius", fQuestLightRadius);
+    reg.SetDWord(szGameSpecificSettings, "Hero Light R", static_cast<DWORD>(fHeroLight[0] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Hero Light G", static_cast<DWORD>(fHeroLight[1] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Hero Light B", static_cast<DWORD>(fHeroLight[2] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Hero Light Radius", static_cast<DWORD>(fHeroLightRadius));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light R", static_cast<DWORD>(fQuestLight[0] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light G", static_cast<DWORD>(fQuestLight[1] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light B", static_cast<DWORD>(fQuestLight[2] * 255.0f));
+    reg.SetDWord(szGameSpecificSettings, "Quest Light Radius", static_cast<DWORD>(fQuestLightRadius));
     reg.SetDWord(szGameSpecificSettings, "Difficulty Level", nDifficultyLevel2);
     // some ambiguid settings, which will be removed
     reg.SetString(szGameSpecificSettings, "DefaultMapName", szDefaultMapName);

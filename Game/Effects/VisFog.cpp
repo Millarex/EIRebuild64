@@ -130,7 +130,7 @@ BOOL CVisibilityFog::Draw(CRenderer *pTarget)
     // Fill inCoords and set colors and texture coordinates
     SXYZW *pXYZW = inCoords.GetData();
     SParticleToDraw *pParticle = resParts.GetData();
-    int nSafeCounter = particles.size();
+    int nSafeCounter = static_cast<int>(particles.size());
     // Sequently fill and render arrays
     for (auto i = particles.begin(); i != particles.end(); ++i, pXYZW++, pParticle++)
     {

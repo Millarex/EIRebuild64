@@ -31,6 +31,7 @@ CI3DTetxRTF::CI3DTetxRTF(CInterface3D *pI3D, CRect rc)
     Init();
     colorKey = RGB(255, 255, 255);
     m_fScrollSpeed = 0;
+    m_fScrollRemainder = 0;
     m_ptOffset = CPoint(0, 0);
     m_nAddScroll = 0;
 }
@@ -61,11 +62,11 @@ bool CI3DTetxRTF::LoadFromFile(const char *pszFileName)
     EDITSTREAM es;
     es.dwCookie = reinterpret_cast<DWORD_PTR>(&cFile);
     es.pfnCallback = RTFStreamInCallback;
-    m_nTextLenght = ::SendMessage(m_hRichEditCtrl, // handle to destination window
+    m_nTextLenght = static_cast<int>(::SendMessage(m_hRichEditCtrl, // handle to destination window
                                   EM_STREAMIN,     // message to send
                                   (WPARAM)SF_RTF,  // format options
                                   (LPARAM)&es      // data (EDITSTREAM *)
-    );
+    ));
     m_ptOffset.y = 0;
     RenderToDC();
     return true;
@@ -88,11 +89,11 @@ bool CI3DTetxRTF::LoadFromMemory(BYTE *pData, int nLen)
     EDITSTREAM es;
     es.dwCookie = reinterpret_cast<DWORD_PTR>(&cFile);
     es.pfnCallback = RTFStreamInCallback;
-    m_nTextLenght = ::SendMessage(m_hRichEditCtrl, // handle to destination window
+    m_nTextLenght = static_cast<int>(::SendMessage(m_hRichEditCtrl, // handle to destination window
                                   EM_STREAMIN,     // message to send
                                   (WPARAM)SF_RTF,  // format options
                                   (LPARAM)&es      // data (EDITSTREAM *)
-    );
+    ));
     m_ptOffset.y = 0;
     RenderToDC();
     return true;
@@ -130,11 +131,11 @@ void CI3DTetxRTF::RenderToDC()
     fr.chrg.cpMin = 0;
     fr.chrg.cpMax = -1;
 
-    int nLastChar = OwnedRender::E2SendMessage(m_hRichEditCtrl, // handle to destination window
+    int nLastChar = static_cast<int>(OwnedRender::E2SendMessage(m_hRichEditCtrl, // handle to destination window
                                   EM_FORMATRANGE,  // message to send
                                   (WPARAM)TRUE,    // render option
                                   (LPARAM)&fr      // device data (FORMATRANGE *)
-    );
+    ));
 
     if (m_nAddScroll > 0)
     {
@@ -157,7 +158,11 @@ void CI3DTetxRTF::Draw()
     if (m_fScrollSpeed)
     {
         float fTime = IWorldClient.GetPreciseTime();
-        m_ptOffset.y += (fTime - m_fLastTime) * m_fScrollSpeed;
+        // Смещение целое. Дробную часть переносим на следующий кадр, иначе скорость титров зависит от FPS.
+        const float fShift = (fTime - m_fLastTime) * m_fScrollSpeed + m_fScrollRemainder;
+        const LONG nShift = static_cast<LONG>(fShift);
+        m_fScrollRemainder = fShift - static_cast<float>(nShift);
+        m_ptOffset.y += nShift;
         m_fLastTime = fTime;
         RenderToDC();
     }
@@ -181,5 +186,6 @@ void CI3DTetxRTF::SetScrollSpeed(float fSpeed, bool bHideStart)
         m_ptOffset.y = 0;
 
     m_fScrollSpeed = fSpeed;
+    m_fScrollRemainder = 0;
     m_fLastTime = IWorldClient.GetPreciseTime();
 }

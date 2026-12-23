@@ -102,10 +102,10 @@ public:
     const TYPE *GetEntry(const std::string &szCode) const;
     const TYPE *GetEntry(const char *pszCode) const;
     // relative information
-    int GetEntryIndex(const TYPE *pEntry) const { return std::distance(&data[0], pEntry); };
+    int GetEntryIndex(const TYPE *pEntry) const { return static_cast<int>(std::distance(&data[0], pEntry)); };
     int GetEntryIndex(const std::string &szCode) const;
     int GetEntryIndex(const char *pszCode) const;
-    int GetNumEntries() const { return data.size(); }
+    int GetNumEntries() const { return static_cast<int>(data.size()); }
     //
     void Load(CSave &file, int nID);
 };

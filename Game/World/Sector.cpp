@@ -223,7 +223,7 @@ BOOL CSector::Transform(CDXGeometryProcessor *pGPU)
             bLayerRequest = FALSE;
             goto ComposeLayer;
         }
-        int nVToTransform = pTr - xyzwVertexes.GetData();
+        int nVToTransform = static_cast<int>(pTr - xyzwVertexes.GetData());
         // Call transformation
         subPartClipFlags[nSubPart] = pGPU->TransformVertices2Projection(
             xyzwVertexes.GetData(), xyzwVertexesTransformed.GetData(), clips.GetData(),
@@ -350,7 +350,7 @@ BOOL CSector::Draw(CRenderer *pRend, CTerrain *pTerrain, int nMat, D3DMATRIX *pM
         BOOL bNeedClip = (subPartClipFlags[nSubPart] == TRV_VISIBLE_CLIP);
 
         // Calc sizes of arrays
-        int nTilesToDraw = txVertexes[nSubPart][nMat].GetSize() / N_VERT_PTILE;
+        int nTilesToDraw = static_cast<int>(txVertexes[nSubPart][nMat].GetSize() / N_VERT_PTILE);
         if (nTilesToDraw == 0)
             continue;
         int nVToDraw = nTilesToDraw * nVPerTile[nLOD];
@@ -1563,7 +1563,7 @@ void CSector::Segment(CTerrain *pTerrain, int nSegmentNumber)
         {
             if (pAInf->nCurPhase == 0)
                 if (pAInf->nAnimProbability < 1000)
-                    if (random.Get(1, 1000) > pAInf->nAnimProbability)
+                    if (random.Get(1, 1000) > static_cast<unsigned int>(pAInf->nAnimProbability))
                         continue;
             pAInf->nCurPhase = (pAInf->nCurPhase + 1) % pAInf->nPhasesTotal;
             rendererPhaseRevision=NextTerrainPhaseRevision();

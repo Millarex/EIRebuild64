@@ -817,7 +817,7 @@ void CFigureLoaded::LoadNewFigure(LPBYTE &lpData, float fpStrength, float fpGrac
     // calculate bounding volume
     if (plots4.GetSize())
         GetRenderer()->GetTransformPipeline()->CalculateBoundingVolume(&bv, plots4.GetData(),
-                                                                       plots4.GetSize());
+                                                                       static_cast<int>(plots4.GetSize()));
     // process norms4
     norms4.SetSize(hdr.dwNumNormales);
     colors.SetSize(hdr.dwNumNormales * 4);
@@ -857,12 +857,12 @@ void CFigureLoaded::LoadNewFigure(LPBYTE &lpData, float fpStrength, float fpGrac
         lpData += hdr.dwNumLightComponents * sizeof(SGvNvComponents);
     }
     // map data
-    MapPlots(plots4.GetData(), plots4.GetSize());
-    MapNorms(norms4.GetData(), norms4.GetSize());
-    MapMaps(maps.GetData(), maps.GetSize());
-    MapIndices(indices.GetData(), indices.GetSize());
-    MapComponents(components.GetData(), components.GetSize());
-    MapLightComponents(lightcomponents.GetData(), lightcomponents.GetSize());
+    MapPlots(plots4.GetData(), static_cast<int>(plots4.GetSize()));
+    MapNorms(norms4.GetData(), static_cast<int>(norms4.GetSize()));
+    MapMaps(maps.GetData(), static_cast<int>(maps.GetSize()));
+    MapIndices(indices.GetData(), static_cast<int>(indices.GetSize()));
+    MapComponents(components.GetData(), static_cast<int>(components.GetSize()));
+    MapLightComponents(lightcomponents.GetData(), static_cast<int>(lightcomponents.GetSize()));
     // set flag, that this figure loaded
     SetFlag(FIG_LOADED);
 }
@@ -873,7 +873,7 @@ void CFigureLoaded::RecalcBV()
     // calculate bounding volume
     if (plots4.GetSize())
         GetRenderer()->GetTransformPipeline()->CalculateBoundingVolume(&bv, plots4.GetData(),
-                                                                       plots4.GetSize());
+                                                                       static_cast<int>(plots4.GetSize()));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // load all data to the internal structures
@@ -1040,7 +1040,7 @@ void CFigureLoaded::LoadOldFigure(LPBYTE &lpData, float fpStrength, float fpGrac
     // calculate bounding volume
     if (plots4.GetSize())
         GetRenderer()->GetTransformPipeline()->CalculateBoundingVolume(&bv, plots4.GetData(),
-                                                                       plots4.GetSize());
+                                                                       static_cast<int>(plots4.GetSize()));
     // process norms4
     num = *((DWORD *)lpData);
     lpData += sizeof(DWORD);
@@ -1095,12 +1095,12 @@ void CFigureLoaded::LoadOldFigure(LPBYTE &lpData, float fpStrength, float fpGrac
         lpData += num * sizeof(WORD);
     }
     // map data
-    MapPlots(plots4.GetData(), plots4.GetSize());
-    MapNorms(norms4.GetData(), norms4.GetSize());
-    MapMaps(maps.GetData(), maps.GetSize());
-    MapComponents(components.GetData(), components.GetSize());
-    MapLightComponents(lightcomponents.GetData(), lightcomponents.GetSize());
-    MapIndices(indices.GetData(), indices.GetSize());
+    MapPlots(plots4.GetData(), static_cast<int>(plots4.GetSize()));
+    MapNorms(norms4.GetData(), static_cast<int>(norms4.GetSize()));
+    MapMaps(maps.GetData(), static_cast<int>(maps.GetSize()));
+    MapComponents(components.GetData(), static_cast<int>(components.GetSize()));
+    MapLightComponents(lightcomponents.GetData(), static_cast<int>(lightcomponents.GetSize()));
+    MapIndices(indices.GetData(), static_cast<int>(indices.GetSize()));
     // set flag, that this figure loaded
     SetFlag(FIG_LOADED);
 }
@@ -1337,7 +1337,7 @@ void CFigureMapLoaded::LoadOldFigure(LPBYTE &lpData, float fpStrength, float fpG
     // calculate bounding volume
     if (plots4.GetSize())
         GetRenderer()->GetTransformPipeline()->CalculateBoundingVolume(&bv, plots4.GetData(),
-                                                                       plots4.GetSize());
+                                                                       static_cast<int>(plots4.GetSize()));
     // process norms4
     num = *((DWORD *)lpData);
     lpData += sizeof(DWORD);
@@ -1376,8 +1376,8 @@ void CFigureMapLoaded::LoadOldFigure(LPBYTE &lpData, float fpStrength, float fpG
     MapIndices(reinterpret_cast<WORD *>(lpData), num);
     lpData += num * sizeof(WORD);
     // map data
-    MapPlots(plots4.GetData(), plots4.GetSize());
-    MapNorms(norms4.GetData(), norms4.GetSize());
+    MapPlots(plots4.GetData(), static_cast<int>(plots4.GetSize()));
+    MapNorms(norms4.GetData(), static_cast<int>(norms4.GetSize()));
     // set flag, that this figure loaded
     SetFlag(FIG_LOADED);
 }
@@ -1562,7 +1562,7 @@ void CFigureMapLoaded::LoadNewFigure(LPBYTE &lpData, float fpStrength, float fpG
     // calculate bounding volume
     if (plots4.GetSize())
         GetRenderer()->GetTransformPipeline()->CalculateBoundingVolume(&bv, plots4.GetData(),
-                                                                       plots4.GetSize());
+                                                                       static_cast<int>(plots4.GetSize()));
     // process norms4
     norms4.SetSize(hdr.dwNumNormales);
     colors.SetSize(hdr.dwNumNormales * 4);
@@ -1585,8 +1585,8 @@ void CFigureMapLoaded::LoadNewFigure(LPBYTE &lpData, float fpStrength, float fpG
     MapLightComponents(reinterpret_cast<SGvNvComponents *>(lpData), hdr.dwNumLightComponents);
     lpData += hdr.dwNumLightComponents * sizeof(SGvNvComponents);
     // map data
-    MapPlots(plots4.GetData(), plots4.GetSize());
-    MapNorms(norms4.GetData(), norms4.GetSize());
+    MapPlots(plots4.GetData(), static_cast<int>(plots4.GetSize()));
+    MapNorms(norms4.GetData(), static_cast<int>(norms4.GetSize()));
     // set flag, that this figure loaded
     SetFlag(FIG_LOADED);
 }
@@ -1610,12 +1610,12 @@ void CFigureLoaded::Destroy()
 // map all data pointers to 'CFigure'
 void CFigureLoaded::SetupDataPointers()
 {
-    MapPlots(plots4.GetData(), plots4.GetSize());
-    MapNorms(norms4.GetData(), norms4.GetSize());
-    MapMaps(maps.GetData(), maps.GetSize());
-    MapComponents(components.GetData(), components.GetSize());
-    MapLightComponents(lightcomponents.GetData(), lightcomponents.GetSize());
-    MapIndices(indices.GetData(), indices.GetSize());
+    MapPlots(plots4.GetData(), static_cast<int>(plots4.GetSize()));
+    MapNorms(norms4.GetData(), static_cast<int>(norms4.GetSize()));
+    MapMaps(maps.GetData(), static_cast<int>(maps.GetSize()));
+    MapComponents(components.GetData(), static_cast<int>(components.GetSize()));
+    MapLightComponents(lightcomponents.GetData(), static_cast<int>(lightcomponents.GetSize()));
+    MapIndices(indices.GetData(), static_cast<int>(indices.GetSize()));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CFigureMapLoaded::Create()

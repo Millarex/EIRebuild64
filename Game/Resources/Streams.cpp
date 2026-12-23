@@ -18,7 +18,7 @@ void CDataStream::ReadOverflow(void *pDest, unsigned int nSize)
     memset(pDest, 0, nSize);
     if (pCurrent < pFileEnd)
     {
-        int nRes = pFileEnd - pCurrent;
+        int nRes = static_cast<int>(pFileEnd - pCurrent);
         Read(pDest, nRes); // return Read( pDest, nRes );
     }
     pCurrent = pFileEnd;
@@ -43,7 +43,7 @@ void CDataStream::ReadString(string &res, int nMaxSize)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CDataStream::WriteString(const string &res)
 {
-    int nSize = res.size(), nVal;
+    int nSize = static_cast<int>(res.size()), nVal;
     if (nSize >= 128)
     {
         nVal = nSize * 2 + 1;
@@ -123,7 +123,7 @@ unsigned char *CMemoryStream::AllocBuffer(int nSize)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CMemoryStream::FreeBuffer()
 {
-    int nSize = pReservedEnd - pBuffer;
+    int nSize = static_cast<int>(pReservedEnd - pBuffer);
     if (nSize > 2 * 1024 * 1024)
     {
         BOOL bOk = VirtualFree(pBuffer, 0, MEM_RELEASE);
@@ -200,7 +200,7 @@ void CMemoryStream::SetSizeDiscard(int nSize)
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CMemoryStream::CopyMemoryStream(const CMemoryStream &src)
 {
-    int nBufSize = src.pReservedEnd - src.pBuffer;
+    int nBufSize = static_cast<int>(src.pReservedEnd - src.pBuffer);
     pBuffer = AllocBuffer(nBufSize);
     pReservedEnd = pBuffer + nBufSize;
     memcpy(pBuffer, src.pBuffer, nBufSize);
@@ -231,7 +231,7 @@ void CBufferedStream::FlushBuffer()
         ClearWasted();
         if (!pBuffer)
             return;
-        int nSize = pCurrent - pBuffer;
+        int nSize = static_cast<int>(pCurrent - pBuffer);
         if (DoWrite(nBufferStart, pBuffer, nSize) != nSize)
             throw SFileIOError("write error"); // SetFailed();
         FixupSize();
@@ -285,7 +285,7 @@ T __Min(const T &a, const T &b)
 void CBufferedStream::LoadBufferForced(int nPos)
 {
     FlushBuffer();
-    int nRead = __Min(pReservedEnd - pBuffer, pFileEnd - pCurrent);
+    int nRead = static_cast<int>(__Min(pReservedEnd - pBuffer, pFileEnd - pCurrent));
     if (DoRead(nPos, pBuffer, nRead) != nRead)
         throw SFileIOError("read error"); // SetFailed(); // throw
     pCurrent += nBufferStart - nPos;
@@ -380,7 +380,7 @@ unsigned int CFileStream::DoRead(unsigned int nPos, void *pDest, unsigned int nS
         return 0;
     if (fseek(pFile, nPos, SEEK_SET))
         return 0;
-    return fread(pDest, 1, nSize, pFile);
+    return static_cast<unsigned int>(fread(pDest, 1, nSize, pFile));
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 unsigned int CFileStream::DoWrite(unsigned int nPos, const void *pSrc, unsigned int nSize)
@@ -390,7 +390,7 @@ unsigned int CFileStream::DoWrite(unsigned int nPos, const void *pSrc, unsigned 
         return 0;
     if (fseek(pFile, nPos, SEEK_SET))
         return 0;
-    return fwrite(pSrc, 1, nSize, pFile);
+    return static_cast<unsigned int>(fwrite(pSrc, 1, nSize, pFile));
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CFileStream::CloseFile()

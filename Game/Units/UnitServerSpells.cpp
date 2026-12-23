@@ -408,8 +408,8 @@ void CUnitServer::UseSkill(CMapObject *pTarget)
                             pWS->pHoover->HooverAddon(
                                 pWS, pTargetUnit, allItems, newItems,
                                 newSpells, ignoredMoney,
-                                GetRPGStats()->GetManualSkillLevel(
-                                    RPGMSKL_SCIENCE, GetUnit()),
+                                static_cast<int>(GetRPGStats()->GetManualSkillLevel(
+                                    RPGMSKL_SCIENCE, GetUnit())),
                                 GetRPGStats()->psDexterity.fpEffectiveValue,
                                 true);
                             CList<CItem *, CItem *> questItems;
@@ -661,7 +661,7 @@ BOOL CUnitServer::CreateCustomAttackPortion0(SRPGAttackPortion& ap){
  auto*mod=ModRuntime::Current();if(!mod)return FALSE;
  ap.Clear();float roll=float(ModCustomLower::CrtRoll(100));int slot=int(lpUnit->GetCurrentWeaponSlotIndex());auto*w=slot>=0&&slot<4?lpUnit->GetQWeapon(slot):nullptr;
  if(!w){memcpy(ap.fpAttacks,rpgUnitStats.fpNAWAttacks,sizeof(ap.fpAttacks));ap.nSkill=0;ap.fpToHit=rpgUnitStats.fpNAWToHit*(IsIDofPersonage(lpUnit->GetID())?1.f:theAIGeneralSettings.fAttackLevels[theSettings.nDifficultyLevel]);float sample=rpgUnitStats.fpNAWDamageRnd?float(random.Get(MINT(rpgUnitStats.fpNAWDamageRnd*100.f)))*.01f:0.f;ap.fpDamage=mod->ModifiedDamage(rpgUnitStats,*lpUnit,rpgUnitStats.fpNAWDamageMin+sample,roll,-1,false);}
- else {w->GetDamageDistribution(ap.fpAttacks);ap.nSkill=w->GetProficiencyClass();ap.fpToHit=2*ModNativeCrtRandom::Dice(RPG_CONST_X)-(RPG_CONST_X+1);ap.fpDamage=w->GetRandomDamage();int left=mod->CustomLeft(*lpUnit);float lo=mod->ModifiedDamage(rpgUnitStats,*lpUnit,w->GetDamageMin(),roll,left,false),hi=mod->ModifiedDamage(rpgUnitStats,*lpUnit,w->GetDamageMax(),roll,left,false);ap.fpDamage=random.GetFloat(lo,hi);}
+ else {w->GetDamageDistribution(ap.fpAttacks);ap.nSkill=w->GetProficiencyClass();ap.fpToHit=2*ModNativeCrtRandom::Dice(static_cast<int>(RPG_CONST_X))-(RPG_CONST_X+1);ap.fpDamage=w->GetRandomDamage();int left=mod->CustomLeft(*lpUnit);float lo=mod->ModifiedDamage(rpgUnitStats,*lpUnit,w->GetDamageMin(),roll,left,false),hi=mod->ModifiedDamage(rpgUnitStats,*lpUnit,w->GetDamageMax(),roll,left,false);ap.fpDamage=random.GetFloat(lo,hi);}
  ap.hl=RPGHL_ALL;ap.bAreaEffect=FALSE;ap.fBackStabMultiplier=1;ap.bCalledShot=false;
  if(lpUnit->GetOwner()&&lpUnit->GetOwner()->bGod>=3)ap.MakeDeadlyAttack();
  mod->RememberCustomAttack0(rpgUnitStats,*lpUnit,ap,roll);return TRUE;

@@ -339,7 +339,7 @@ BOOL CDXGISurface::ExtractSurfaceParams()
     // extract surface params from tex2d and ddpf
     dwSurfaceWidth = tex2d.Width;
     dwSurfaceHeight = tex2d.Height;
-    dwSurfaceBPP = BitsPerPixel(tex2d.Format);
+    dwSurfaceBPP = static_cast<DWORD>(BitsPerPixel(tex2d.Format));
     tfFormat = tex2d.Format;
     return TRUE;
 }

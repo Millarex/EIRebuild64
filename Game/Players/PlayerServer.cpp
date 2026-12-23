@@ -145,11 +145,6 @@ void CPlayerServer::OnDisconnect()
     if (status == PSS_ACTIVE)
     {
         WantToRemoveParty(); // undeploy units of the player from server
-        switch (theWorldServer.GetServerMode())
-        {
-        default:
-            break;
-        }
     }
     if (status != PSS_LOGOUT)
     {
@@ -1005,7 +1000,7 @@ static void CalcOffsets(CArray<CUnit *, CUnit *> &units, CArray<CPlot3D, CPlot3D
     for (i = 0; i < units.GetSize(); i++)
         ptCenter += units[i]->GetCP();
     if (units.GetSize() > 0)
-        ptCenter /= units.GetSize();
+        ptCenter /= static_cast<float>(units.GetSize());
     offsets.SetSize(units.GetSize());
     for (i = 0; i < units.GetSize(); i++)
     {

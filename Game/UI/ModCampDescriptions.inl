@@ -26,17 +26,17 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
   else{weaponAttack=int(float(in.right.attack+in.left.attack)*.5f);weaponDefense=int(float(in.right.defense+in.left.defense)*.5f);if(strong&&(rightTwo||leftTwo))strongBonus=int(scalar("GetStrongMod",{}));masterBonus=int(scalar(master?"GetMasterMod":"GetMasterMod2",{}));}
  }
  out.attack=dex+skill+int(attackOverload)+weightBonus;out.defense=dex+skill+int(defenseOverload)+weightBonus;
- out.attack+=in.right.shapeSkill;out.defense+=in.right.shapeSkill;
+ out.attack = static_cast<int>(out.attack + in.right.shapeSkill);out.defense = static_cast<int>(out.defense + in.right.shapeSkill);
  out.attack+=weaponAttack+strongBonus+masterBonus+armorAttack;out.defense+=weaponDefense+(!dual&&duelist&&!rightTwo?3:0)+armorDefense;
  auto attackDetails=[&](bool defense,std::vector<Row>& rows){
-  add(rows,"$WSLDEXT",dex);add(rows,Ranged(in.right.type)?"infoitem_56":"infoitem_55",skill);
-  add(rows,"infoitem_54",defense?int(defenseOverload):int(attackOverload));add(rows,"infoitem_57",defense?armorDefense:armorAttack);
+  add(rows,"$WSLDEXT",static_cast<float>(dex));add(rows,Ranged(in.right.type)?"infoitem_56":"infoitem_55",static_cast<float>(skill));
+  add(rows,"infoitem_54",defense?static_cast<float>(int(defenseOverload)):static_cast<float>(int(attackOverload)));add(rows,"infoitem_57",defense?static_cast<float>(armorDefense):static_cast<float>(armorAttack));
   const char* label=duelist&&!rightTwo?"infoitem_61":in.right.weightClass==1?"infoskill_38":in.right.weightClass==2?"infoskill_37":in.right.weightClass==3?"infoskill_36":"$WSLPERK";
-  add(rows,label,weightBonus+(defense&&weightPerk>=0&&duelist&&!rightTwo?3:0));
-  if(dual&&shield){add(rows,"$WSLWEAPON",defense?in.right.defense:in.right.attack);add(rows,"infoskill_39",defense?in.left.defense:in.left.attack);}
-  else add(rows,dual?"infoskill_40":"$WSLWEAPON",defense?weaponDefense:weaponAttack);
-  if(!defense){if(dual&&!shield)add(rows,master?"infoskill_41":"infoskill_41_2",masterBonus);if(strongBonus)add(rows,"infoskill_42",strongBonus);}
-  int sum=0;for(const auto& row:rows)sum+=int(row.value);add(rows,"$WSLSUM",sum);
+  add(rows,label,static_cast<float>(weightBonus+(defense&&weightPerk>=0&&duelist&&!rightTwo?3:0)));
+  if(dual&&shield){add(rows,"$WSLWEAPON",defense?static_cast<float>(in.right.defense):static_cast<float>(in.right.attack));add(rows,"infoskill_39",defense?static_cast<float>(in.left.defense):static_cast<float>(in.left.attack));}
+  else add(rows,dual?"infoskill_40":"$WSLWEAPON",defense?static_cast<float>(weaponDefense):static_cast<float>(weaponAttack));
+  if(!defense){if(dual&&!shield)add(rows,master?"infoskill_41":"infoskill_41_2",static_cast<float>(masterBonus));if(strongBonus)add(rows,"infoskill_42",static_cast<float>(strongBonus));}
+  int sum=0;for(const auto& row:rows)sum+=int(row.value);add(rows,"$WSLSUM",static_cast<float>(sum));
  };
  if(in.right.present){attackDetails(false,out.attackRows);attackDetails(true,out.defenseRows);}
  const float shownBlock=in.block*blockOverload;
@@ -47,7 +47,7 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
  add(out.defenseRows,"infoitem_51",(1+in.armorHearing-stealth)*100,"%.0f%%");add(out.defenseRows,"infoitem_53",(1+in.armorSight-stealth)*100,"%.0f%%");
  auto critical=[&](const Weapon& weapon,int hand){heading(out.attackRows,hand==1?"infoitem_58":"infoitem_58#2");add(out.attackRows,"infoitem_48",(weapon.criticalChance+in.armorCritChance*in.armorCritMaterial+in.jewelryCritChance+shown.GetPerkModifier(12)*.01f)*100,"%.0f%%");add(out.attackRows,"infoitem_49",(weapon.criticalPower+in.jewelryCritPower+shown.GetPerkModifier(4)*.01f)*100,"%.0f%%");};
  if(in.right.present)critical(in.right,1);if(dual&&!shield)critical(in.left,2);
- add(out.overloadRows,"infoskill_1",float(in.carried),"%.0f/%.0f",float(in.capacity));add(out.overloadRows,"infoitem_39",int(defenseOverload));add(out.overloadRows,"infoitem_38",int(attackOverload));
+ add(out.overloadRows,"infoskill_1",float(in.carried),"%.0f/%.0f",float(in.capacity));add(out.overloadRows,"infoitem_39",static_cast<float>(int(defenseOverload)));add(out.overloadRows,"infoitem_38",static_cast<float>(int(attackOverload)));
  add(out.overloadRows,"infoitem_15",(damageOverload-1)*100,"%+.0f%%");add(out.overloadRows,"infoitem_45",shownBlock-in.block,"%+.0f%%");
  add(out.overloadRows,"infoitem_47",-OverloadParry(in.overloadParryRight,in.overloadParryLeft,parryOverload,dual),shownBlock-in.block>0?"%+.1f%%":"%.1f%%");
  out.mpRate=in.raceMP*(1+in.jewelryRestore+in.armorRestore+perk(18)*.01f)*MpOverload(in.carried,in.capacity);
@@ -71,7 +71,7 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
   for(const auto& d:out.damages)if(d.left==left)out.damageRows.push_back({"damage",d.rawMinimum,d.rawMaximum,"%.0f-%.0f",d.type,false});
   heading(out.damageRows,"infoitem_59");const auto it=std::find_if(out.damages.begin(),out.damages.end(),[&](const Damage& d){return d.left==left;});if(it==out.damages.end())return;const auto& d=*it;
   add(out.damageRows,"infoitem_62",d.skill,"%+.0f%%");add(out.damageRows,"infoitem_60",d.attribute,"%+.0f%%");add(out.damageRows,left?"PERK dexter0":"infoitem_61",left?attr(in.right.type,.25f*level(30)):d.perk,"%+.0f%%");add(out.damageRows,left?"infoitem_63":"infoitem_57",d.overload+(left?0:d.complex),"%+.0f%%");
-  add(out.damageRows,"infoitem_64",d.shownSum+in.difficulty*25,"%.0f%%");out.damageRows.back().format=d.shownSum>0?"%+.0f%%":"%.0f%%";if(in.difficulty>0&&!left){out.damageRows.back().label+="|difficulty";out.damageRows.back().second=in.difficulty==1?2:1;}
+  add(out.damageRows,"infoitem_64",d.shownSum+static_cast<float>(in.difficulty*25),"%.0f%%");out.damageRows.back().format=d.shownSum>0?"%+.0f%%":"%.0f%%";if(in.difficulty>0&&!left){out.damageRows.back().label+="|difficulty";out.damageRows.back().second=in.difficulty==1?2.f:1.f;}
   for(const auto& range:out.damages)if(range.left==left){float factor=(100+rightSum+wound)*.01f*(1+in.difficulty*.25f);out.damageRows.push_back({"damage",weapon.minimum*factor,weapon.maximum*factor,"%.0f-%.0f",range.type,false});}
  };
  detailedDamage(false);detailedDamage(true);return out;
@@ -88,7 +88,7 @@ ModCampDescriptions::Result CModPackage::CampDescriptions(CPersonage& pers,CUnit
   else if(result.type<=RPGWST_CROSSBOW||result.type==RPGWST_HANDS)result.shapeSkill=pers.stats.GetWSLWeaponModifier(w->GetSubtypeID());
  };
  int current=int(pers.dwCurrentWeapon),left=ModStats::LeftHand(unit,[&](int slot)->CItemWeapon*{return slot>=0&&slot<pers.weapons.GetSize()?pers.weapons[slot]:nullptr;});readWeapon(current,in.right);readWeapon(left,in.left);
- for(int i=0;i<pers.armors.GetSize();++i)if(auto* a=pers.armors[i]){const char* name=a->GetShapeEntry()->szName;in.armorDefense+=int(InfoProperty("GetArmorPropsInside",name,2));in.armorAttack+=InfoProperty("GetArmorPropsInside",name,3);in.armorRestore+=InfoProperty("GetMaterialPropsInside",a->GetMaterial()<unsigned(theItemDatabase.materials.GetNumEntries())?(LPCSTR)theItemDatabase.materials.GetEntry(a->GetMaterial())->szName:"",3)*.01f;}
+ for(int i=0;i<pers.armors.GetSize();++i)if(auto* a=pers.armors[i]){const char* name=a->GetShapeEntry()->szName;in.armorDefense+=int(InfoProperty("GetArmorPropsInside",name,2));in.armorAttack = static_cast<int>(in.armorAttack + InfoProperty("GetArmorPropsInside",name,3));in.armorRestore+=InfoProperty("GetMaterialPropsInside",a->GetMaterial()<unsigned(theItemDatabase.materials.GetNumEntries())?(LPCSTR)theItemDatabase.materials.GetEntry(a->GetMaterial())->szName:"",3)*.01f;}
  for(int i=0;i<RPG_NUM_ARMOR_TYPES;++i)if(auto* a=unit.GetQArmor(i)){const char* name=a->GetShapeEntry()->szName;in.armorHearing+=InfoProperty("GetArmorPropsInside",name,6);in.armorSight+=InfoProperty("GetArmorPropsInside",name,5);in.armorCritChance+=InfoProperty("GetArmorPropsInside",name,8)*.01f;in.armorCritMaterial+=InfoProperty("GetMaterialPropsInside",name,6);}
  for(int i=0;i<pers.items.GetSize();++i)if(auto* q=pers.items[i]){const char* name=q->GetShapeEntry()->szName;in.jewelryRestore+=InfoProperty("GetJewelryPropsInside",name,15)*.01f;in.jewelryCritChance+=InfoProperty("GetJewelryPropsInside",name,7)*.01f;in.jewelryCritPower+=InfoProperty("GetJewelryPropsInside",name,8)*.01f;}
  CallbackFrame frame(state);auto value=[&](const char* name,CUnit& actor,int slot){BeginCallback(name);ModLua::Push(state,actor.GetUserUnitStats(),frame.scope);ModLua::Push(state,&actor,frame.scope);if(slot>=0)lua_pushinteger(state,slot);Call(slot>=0?3:2,1);float v=float(Number(state,name));lua_pop(state,1);return v;};

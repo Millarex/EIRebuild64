@@ -391,7 +391,7 @@ BOOL CUnitClientSpecific::GetActionSound(const SADEntry *pADEntry, float fTime1,
     if (iter == pADEntry->dwSFXIndices)
         return FALSE;
 
-    DWORD dwIndex = pADEntry->dwSFXIndices[Random(iter - pADEntry->dwSFXIndices)];
+    DWORD dwIndex = pADEntry->dwSFXIndices[Random(static_cast<int>(iter - pADEntry->dwSFXIndices))];
     //
     CString szSFXPath(pRace->szSFXPath);
     if (pPrototype->szSFXPath.GetLength())
@@ -406,7 +406,7 @@ BOOL CUnitClientSpecific::GetActionSound(const SADEntry *pADEntry, float fTime1,
             szSFXName.Format("weapons\\%d.wav", dwIndex);
             return TRUE;
         }
-        else if (Random(100) < pRace->dwAttackProbability)
+        else if (static_cast<DWORD>(Random(100)) < pRace->dwAttackProbability)
             szSFXName.Format("%s\\attack\\%d.wav", static_cast<LPCSTR>(szSFXPath), dwIndex);
         break;
     case ADB_ACTION_SUFFER:
@@ -416,7 +416,7 @@ BOOL CUnitClientSpecific::GetActionSound(const SADEntry *pADEntry, float fTime1,
         szSFXName.Format("%s\\death\\%d.wav", static_cast<LPCSTR>(szSFXPath), dwIndex);
         break;
     case ADB_ACTION_IDLE:
-        if (Random(100) < pRace->dwIdleProbability)
+        if (static_cast<DWORD>(Random(100)) < pRace->dwIdleProbability)
             szSFXName.Format("%s\\idle\\%d.wav", static_cast<LPCSTR>(szSFXPath), dwIndex);
         break;
     case ADB_ACTION_SPECIAL: // tame, loot, steal and science animations
@@ -681,7 +681,7 @@ void CUnitClientSpecific::NewAnimationWasReceived(float fSegmentTimeCounter)
         pLastADEntry = lpUnit->lpAnimationSystem->GetCurrentAnimation();
     }
     else
-        fpPrevSetPosTime = lpUnit->nAnimationStartSegment;
+        fpPrevSetPosTime = static_cast<float>(lpUnit->nAnimationStartSegment);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 DWORD CUnitClientSpecific::GetAnimationWeaponMask()
@@ -965,7 +965,7 @@ void CUnitClientSpecific::SetExactPosition(float fpTime)
         return;
     }
     if (fpStep > 500)
-        fpStep = 500 + random.Get(0, 100);
+        fpStep = static_cast<float>(500 + random.Get(0, 100));
     fpPrevSetPosTime = fpTime;
     //
     if (lpUnit->IsInvisible())
@@ -1002,7 +1002,7 @@ void FormBodypartNames(const SUDBUnitPrototype *pPrototype, const std::vector<DW
     std::vector<DWORD>::const_iterator pos;
     for (pos = armors.begin(); pos != armors.end(); ++pos)
     {
-        if ((((*pos) >> 16) & 0xFFFF) >= theItemDatabase.armors.GetNumEntries())
+        if ((((*pos) >> 16) & 0xFFFF) >= static_cast<DWORD>(theItemDatabase.armors.GetNumEntries()))
             continue;
         const SIDBItemGeneralShape *pShape = theItemDatabase.armors[((*pos) >> 16) & 0xFFFF];
         char buff[1024];
@@ -1653,7 +1653,7 @@ void CUnitClientSpecific::Dead()
         else
         {
             const CPlot3D &ptMax = lpUnit->GetBoundingVolume().ptMax;
-            fBloodSize = Min(ptMax.x, ptMax.y) * 0.75;
+            fBloodSize = static_cast<float>(Min(ptMax.x, ptMax.y) * 0.75);
             plot = lpUnit->GetCP();
         }
         dwBloodType = ((dwBloodType - 1) << 16) | (Random(2) + 2);
@@ -1714,7 +1714,7 @@ void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cF
     CString szSFXName;
     BYTE cWeaponType = RPGWST_UNKNOWN;
     if (lpUnit->rpgUserUnitStats.wAttackerPrototype < RPGWST_MAGIC)
-        cWeaponType = lpUnit->rpgUserUnitStats.wAttackerPrototype;
+        cWeaponType = static_cast<BYTE>(lpUnit->rpgUserUnitStats.wAttackerPrototype);
     else
     {
         DWORD dwPrototype = lpUnit->rpgUserUnitStats.wAttackerPrototype - RPGWST_MAGIC;
@@ -2132,7 +2132,7 @@ bool CUnitClientSpecific::Wear(DWORD dwArmor)
     if ((dwShape == 0xFFFF) || (dwMaterial == 0xFFFF))
         return false;
     ERPGArmorTypes eArmorType = (ERPGArmorTypes)theItemDatabase.armors[dwShape]->dwTypeID;
-    if (eArmorType >= RPG_NUM_ARMOR_TYPES)
+    if (static_cast<DWORD>(eArmorType) >= RPG_NUM_ARMOR_TYPES)
         return false;
     if (armors[eArmorType] == dwArmor)
         return true;
@@ -2205,7 +2205,7 @@ bool CUnitClientSpecific::Wear(DWORD dwArmor)
 /////////////////////////////////////////////////////////////////////////////////////
 bool CUnitClientSpecific::Remove(ERPGArmorTypes eArmorType)
 {
-    if (eArmorType >= RPG_NUM_ARMOR_TYPES)
+    if (static_cast<DWORD>(eArmorType) >= RPG_NUM_ARMOR_TYPES)
         return false;
     DWORD dwArmor = armors[eArmorType];
     if (dwArmor == -1)
@@ -2333,8 +2333,8 @@ void CUnitClientSpecific::GetAttackParams(SAttackParams &params) const
         (weapons[lpUnit->dwCurrentWeapon] == -1))
     {
         params.fDamageMin = lpUnit->rpgUserUnitStats.cNAWDamageMin;
-        params.fDamageMax = lpUnit->rpgUserUnitStats.cNAWDamageMin +
-                            lpUnit->rpgUserUnitStats.cNAWDamageRnd;
+        params.fDamageMax = static_cast<float>(lpUnit->rpgUserUnitStats.cNAWDamageMin +
+                            lpUnit->rpgUserUnitStats.cNAWDamageRnd);
         params.nAttack = lpUnit->rpgUserUnitStats.cNAWToHit;
         params.nDefense = lpUnit->rpgUserUnitStats.cNAWParry;
         params.fWeaponWeight = lpUnit->rpgUserUnitStats.cNAWWeight;
@@ -2368,12 +2368,12 @@ void CUnitClientSpecific::GetAttackParams(SAttackParams &params) const
         params.rpgAttackType = CItemWeapon::GetAttackType(dwWeapon);
         params.fWeaponWeight = CItemWeapon::GetWeight(dwWeapon);
         const SIDBWeaponShape *pShape = theItemDatabase.weapons[CItem::GetShape(dwWeapon)];
-        params.nAttack = lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
+        params.nAttack = static_cast<int>(lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
                                                                       pShape) +
-                         CItemWeapon::GetAtackBonus(dwWeapon);
-        params.nDefense = lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
+                         CItemWeapon::GetAtackBonus(dwWeapon));
+        params.nDefense = static_cast<int>(lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
                                                                        pShape) +
-                          CItemWeapon::GetDefenceBonus(dwWeapon);
+                          CItemWeapon::GetDefenceBonus(dwWeapon));
     }
     // we can't defend with the bow class weapons
     if ((params.rpgWeaponType == RPGWST_BOW) || (params.rpgWeaponType == RPGWST_CROSSBOW))

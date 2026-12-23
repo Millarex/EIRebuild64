@@ -265,7 +265,7 @@ int CMusicSystem::Segment()
                     szLastCombatMusic = themes[nCurrentTheme].szCombatTheme[0];
                 else
                     szLastCombatMusic = themes[nCurrentTheme].szCombatTheme[random.Get(
-                        0, themes[nCurrentTheme].szCombatTheme.GetSize() - 1)];
+                        0, static_cast<unsigned int>(themes[nCurrentTheme].szCombatTheme.GetSize() - 1))];
                 szLastCombatMusic += PSZ_MP3EXT;
             }
             GameJournal::Event("music", "combat_track", "selector=%s dungeon=%d index=%d track=%s",
@@ -292,7 +292,7 @@ int CMusicSystem::Segment()
                             szPlayName = themes[nCurrentTheme].szCalmTheme[0];
                         else
                             szPlayName = themes[nCurrentTheme].szCalmTheme[random.Get(
-                                0, themes[nCurrentTheme].szCalmTheme.GetSize() - 1)];
+                                0, static_cast<unsigned int>(themes[nCurrentTheme].szCalmTheme.GetSize() - 1))];
                         szPlayName += PSZ_MP3EXT;
                         GameJournal::Event("music", "calm_track", "selector=%s dungeon=%d index=%d track=%s",
                                            GameJournal::Quote(themes[nCurrentTheme].szAllodName).c_str(),

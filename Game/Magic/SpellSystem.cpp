@@ -107,7 +107,7 @@ BOOL CSpell::Setup(const SSDBSpellPrototype *pPrototype)
     dwComplexity = pPrototype->dwComplexity;
     // setup spell effects
     effect.nVisStrength = 0x10;
-    effect.nSpellID = GetSubtypeID() >> 16;
+    effect.nSpellID = static_cast<BYTE>(GetSubtypeID() >> 16);
     effect.fpPower = pPrototype->fpEffect;
     effect.fpRadius = pPrototype->fpArea;
     effect.nDuration = pPrototype->dwDuration;

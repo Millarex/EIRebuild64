@@ -147,8 +147,8 @@ SAIGridInit::SAIGridInit()
         }
     }
     fpDistances.Add(1e30f);
-    aiGridNumbers.Add(aiGridPoints.GetSize());
-    aiGridDist2Number.BuildTable(fpDistances.GetData(), fpDistances.GetSize());
+    aiGridNumbers.Add(static_cast<int>(aiGridPoints.GetSize()));
+    aiGridDist2Number.BuildTable(fpDistances.GetData(), static_cast<int>(fpDistances.GetSize()));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////
@@ -208,7 +208,7 @@ int CAIObjectsCell::GetFreeTileIndex()
     else
     {
         objectTiles.SetSize(objectTiles.GetSize() + 1);
-        nRes = objectTiles.GetSize() - 1;
+        nRes = static_cast<int>(objectTiles.GetSize() - 1);
     }
     return nRes;
 }

@@ -500,7 +500,7 @@ void CScriptObjectGroup::Add(CMapObject *pMO)
         else
             nUp = nMid - 1;
     }
-    nSize = members.GetSize();
+    nSize = static_cast<int>(members.GetSize());
 
     members.SetSize(nSize + 1);
     pData = members.GetData();
@@ -762,13 +762,13 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         res = 0;
         pPlayer = theWorldServer.GetPlayer((int)params[0]);
         if (pPlayer)
-            res = pPlayer->items.GetCount();
+            res = static_cast<float>(pPlayer->items.GetCount());
         break;
     case SC_GETMONEY:
         res = 0;
         pPlayer = theWorldServer.GetPlayer((int)params[0]);
         if (pPlayer)
-            res = pPlayer->party.nMoney;
+            res = static_cast<float>(pPlayer->party.nMoney);
         break;
     case SC_WASLOOTED:
         res = 1;
@@ -796,7 +796,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         break;
     case SC_ISUNITINWATER:
         pMO = oParams[0]->GetObject();
-        res = pMO ? theWorldServer.aiMap.IsWater(pMO->GetCP()) : 0;
+        res = static_cast<float>(pMO ? theWorldServer.aiMap.IsWater(pMO->GetCP()) : 0);
         break;
     case SC_GROUPSIZE:
         res = (float)gParams[0]->GetSize();
@@ -849,7 +849,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         pMO = oParams[0]->GetObject();
         res = 0;
         if (pMO && pMO->WhoAmI() == HPC_LEVER)
-            res = ((CLeverObject *)pMO)->GetCurrentState();
+            res = static_cast<float>(((CLeverObject *)pMO)->GetCurrentState());
         break;
     case SC_GETOBJECTID:
         pMO = oParams[0]->GetObject();
@@ -858,7 +858,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
             res = (float)pMO->GetID();
         break;
     case SC_ISALARM:
-        res = theWorldServer.IsAlarm(Float2Int(params[0])) ? 1 : 0;
+        res = static_cast<float>(theWorldServer.IsAlarm(Float2Int(params[0])) ? 1 : 0);
         break;
     case SC_ALARMTIME:
         res = (float)theWorldServer.GetAlarm(Float2Int(params[0])).nTime;
@@ -972,7 +972,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
             res = 1;
         break;
     case SC_GETMERCSNUMBER:
-        res = theWorldServer.GetMercsNumber((int)params[0]);
+        res = static_cast<float>(theWorldServer.GetMercsNumber((int)params[0]));
         break;
     case SC_GSGETVAR:
         {
@@ -983,7 +983,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         }
         break;
     case SC_ISCAMERAPLAYING:
-        res = IWorldClient.IsCameraPlaying();
+        res = static_cast<float>(IWorldClient.IsCameraPlaying());
         break;
     case SC_ISNIGHT:
         res = theWorldServer.GetNightPower();
@@ -1014,8 +1014,8 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
             pPlayer = theWorldServer.GetPlayer(0);
             ASSERT(pPlayer);
             if (pPlayer)
-                res = ((CPlayerServer *)pPlayer->GetPlayerSpecific())
-                          ->currentVisible.HasMapObject(pMO);
+                res = static_cast<float>(((CPlayerServer *)pPlayer->GetPlayerSpecific())
+                          ->currentVisible.HasMapObject(pMO));
         }
         return;
     case SC_GETZVALUE:
@@ -1025,7 +1025,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         res = theWorldServer.GetBridgeSurfaceZValue(params[0], params[1]);
         break;
     case SC_ISINAREA:
-        res = pScript->GetArea(Float2Int(params[0])).IsInArea(params[1], params[2]) ? 1 : 0;
+        res = static_cast<float>(pScript->GetArea(Float2Int(params[0])).IsInArea(params[1], params[2]) ? 1 : 0);
         break;
     case SC_ISBLOCKED:
         pMO = oParams[0]->GetObject();
@@ -1063,7 +1063,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CScriptOb
         res[0]->SetObject(pMO);
         break;
     case SC_GETUNITOFPLAYER:
-        pPlayer = theWorldServer.GetPlayer(params[0]);
+        pPlayer = theWorldServer.GetPlayer(static_cast<int>(params[0]));
         pMO = 0;
         if (pPlayer)
         {
@@ -1139,7 +1139,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CScriptOb
         }
         break;
     case SC_PLAYERSEE:
-        pPlayer = theWorldServer.GetPlayer(params[0]);
+        pPlayer = theWorldServer.GetPlayer(static_cast<int>(params[0]));
         if (pPlayer)
         {
             *res[0] = ((CPlayerServer *)pPlayer->GetPlayerSpecific())->addToVisible;
@@ -1264,7 +1264,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
         SSCCmd *pCmd = &pThread->commands[nCurCommand];
         pCmd->CalcParameters(pScript, variables);
         bNextCommand = TRUE;
-        if(!ModMob::Void(*pCmd,&nCurCommand,pThread->commands.GetSize(),&nSleepStart,&bNextCommand,pScript->CanDeferCommand(),&script))switch (pCmd->command)
+        if(!ModMob::Void(*pCmd,&nCurCommand,static_cast<int>(pThread->commands.GetSize()),&nSleepStart,&bNextCommand,pScript->CanDeferCommand(),&script))switch (pCmd->command)
         {
         case SC_WAITSEGMENT:
             if (nSegment < Float2Int(pCmd->params[0]))
@@ -2016,62 +2016,62 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             {
                 if (pCmd->szParams[0].CompareNoCase("science") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGManualSkills(RPGMSKL_SCIENCE),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("melee") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_MELEE),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("archery") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_ARCHERY),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("backstab") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_BACKSTAB),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("elemental") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_ELEMENTAL),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("sense") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_SENSE),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("astral") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_ASTRAL),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("stealth") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_STEALTH),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
                 if (pCmd->szParams[0].CompareNoCase("awareness") == 0)
                     pUnitServer->GetRPGStats()->PresentSkill(ERPGAutoSkills(RPGASKL_AWARENESS),
-                                                             pCmd->params[0],
+                                                             static_cast<BYTE>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
             }
             break;
         case SC_GIVESTRENGTH:
             pUnitServer = pCmd->oParams[0]->GetUnitSpecific();
             if (pUnitServer)
-                pUnitServer->GetRPGStats()->PresentStrength(pCmd->params[0],
+                pUnitServer->GetRPGStats()->PresentStrength(static_cast<int>(pCmd->params[0]),
                                                             pUnitServer->GetUnit());
             break;
         case SC_GIVEDEXTERITY:
             pUnitServer = pCmd->oParams[0]->GetUnitSpecific();
             if (pUnitServer)
-                pUnitServer->GetRPGStats()->PresentDexterity(pCmd->params[0],
+                pUnitServer->GetRPGStats()->PresentDexterity(static_cast<int>(pCmd->params[0]),
                                                              pUnitServer->GetUnit());
             break;
         case SC_GIVEINTELLIGENCE:
             pUnitServer = pCmd->oParams[0]->GetUnitSpecific();
             if (pUnitServer)
-                pUnitServer->GetRPGStats()->PresentIntelligence(pCmd->params[0],
+                pUnitServer->GetRPGStats()->PresentIntelligence(static_cast<int>(pCmd->params[0]),
                                                                 pUnitServer->GetUnit());
             break;
         case SC_GIVEMONEY:
-            pPlayer = theWorldServer.GetPlayer(pCmd->params[0]);
+            pPlayer = theWorldServer.GetPlayer(static_cast<int>(pCmd->params[0]));
             if (pPlayer)
             {
                 CList<CItem *, CItem *> items;
@@ -2081,7 +2081,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             break;
         case SC_GIVEITEM:
         case SC_GIVEQUESTITEM:
-            pPlayer = theWorldServer.GetPlayer(pCmd->params[0]);
+            pPlayer = theWorldServer.GetPlayer(static_cast<int>(pCmd->params[0]));
             if (pPlayer)
             {
                 CList<CItem *, CItem *> items;
@@ -2115,16 +2115,16 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             }
             break;
         case SC_ERASEQUESTITEM:
-            pPlayer = theWorldServer.GetPlayer(pCmd->params[0]);
+            pPlayer = theWorldServer.GetPlayer(static_cast<int>(pCmd->params[0]));
             if (pPlayer)
-                pPlayer->RemoveQuestItem(pCmd->params[1]);
+                pPlayer->RemoveQuestItem(static_cast<DWORD>(pCmd->params[1]));
             break;
         case SC_REMOVEQUESTITEM:
             pUnit = pCmd->oParams[0]->GetUnit();
             if (pUnit)
             {
                 int nNum = pUnit->GetQuestItemsNum();
-                int nQuestID = pCmd->params[0];
+                int nQuestID = static_cast<int>(pCmd->params[0]);
                 for (int i = 0; i < nNum; i++)
                 {
                     if (pUnit->GetQuestItem(i)->GetScriptID() == nQuestID)
@@ -2144,7 +2144,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
         break;
         case SC_QUESTCOMPLETE:
             {
-                pPlayer = theWorldServer.GetPlayer(pCmd->params[0]);
+                pPlayer = theWorldServer.GetPlayer(static_cast<int>(pCmd->params[0]));
                 if (pPlayer)
                 {
                     const SQDBQuest *pQuest = theQuestDatabase.quests.GetEntry(pCmd->szParams[0]);
@@ -2191,7 +2191,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             theWorldServer.AddSecondaryMob(pCmd->szParams[0]);
             break;
         case SC_PLAYMUSIC:
-            pPlayer = theWorldServer.GetPlayer(pCmd->params[0]);
+            pPlayer = theWorldServer.GetPlayer(static_cast<int>(pCmd->params[0]));
             if (pPlayer)
                 ((CPlayerServer *)pPlayer->GetPlayerSpecific())->PlayMusic(pCmd->szParams[0]);
             break;
@@ -2200,7 +2200,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             theWorldServer.SetWorldTime(pCmd->params[0]);
             break;
         case SC_RUNWORLDTIME:
-            theWorldServer.SetWorldTimeScale(theSettings.nDefaultTimeScale);
+            theWorldServer.SetWorldTimeScale(static_cast<float>(theSettings.nDefaultTimeScale));
             theWorldServer.SetWorldTime(pCmd->params[0]);
             break;
         case SC_SETSPELLAGGRESSION:

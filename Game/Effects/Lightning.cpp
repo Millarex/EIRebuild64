@@ -191,7 +191,7 @@ void SLightningLeaf::CalcXYFunctions(float fpTime, SLightningFunc &funcX, SLight
     nIdx[7] = randHF.nIdx[1] + N_L_FUNCS_NUMBER;
     for (i = 0; i < 8; i++)
         fpKoefUse[i] *= fpKoef[i];
-    CalcFunction(funcX, nIdx, fpKoefUse, 8, points.GetSize());
+    CalcFunction(funcX, nIdx, fpKoefUse, 8, static_cast<int>(points.GetSize()));
 
     randHF.CreateRandom(fpAmpl);
     for (i = 0; i < 3; i++)
@@ -207,7 +207,7 @@ void SLightningLeaf::CalcXYFunctions(float fpTime, SLightningFunc &funcX, SLight
     nIdx[7] = randHF.nIdx[1] + N_L_FUNCS_NUMBER;
     for (i = 0; i < 8; i++)
         fpKoefUse[i] *= fpKoef[i];
-    CalcFunction(funcY, nIdx, fpKoefUse, 8, points.GetSize());
+    CalcFunction(funcY, nIdx, fpKoefUse, 8, static_cast<int>(points.GetSize()));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // функция для рассчета корректной длины функции ( кратной четырем и лежащей в пределах )
@@ -267,7 +267,7 @@ void SLightningLeaf::CreateLeaf(const CPlot3D &ptSrc, const CPlot3D &ptDst, floa
 /////////////////////////////////////////////////////////////////////////////////////
 void SLightningLeaf::CalcLeafPoints(float fpTime, float fpAmpl)
 {
-    int nLeng = points.GetSize();
+    int nLeng = static_cast<int>(points.GetSize());
     static SLightningFunc funcX, funcY;
     CalcXYFunctions(fpTime, funcX, funcY, fpAmpl);
     float fpStartX = funcX[0];
@@ -309,7 +309,7 @@ float CLightning::GetAmpl()
 {
     if (fpLWidth > 0)
         return 1.5f;
-    return fpLWidth == 0 ? 2 : 1;
+    return static_cast<float>(fpLWidth == 0 ? 2 : 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CLightning::AddLeafToBV(SLightningLeaf &lf)

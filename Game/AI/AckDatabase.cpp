@@ -24,7 +24,7 @@ static const SAckEntry *GetAckEntry(const SAckEntryVector *pAcks, DWORD dwAckTyp
             result.push_back(&*pos);
     }
     // get random entry from the selected vector
-    return result.size() ? result[Random(result.size())] : 0;
+    return result.size() ? result[Random(static_cast<int>(result.size()))] : 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 static const SAckEntry *GetAckEntryBored(const SAckEntryBoredVector *pAcks, DWORD dwAckType,
@@ -41,7 +41,7 @@ static const SAckEntry *GetAckEntryBored(const SAckEntryBoredVector *pAcks, DWOR
             result.push_back(&*pos);
     }
     // get random entry from the selected vector
-    return result.size() ? result[Random(result.size())] : 0;
+    return result.size() ? result[Random(static_cast<int>(result.size()))] : 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL SAckDatabase::Load(LPCSTR pszPath)

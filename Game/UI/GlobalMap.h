@@ -64,12 +64,12 @@ public:
 
     SScenarioAllod *GetAllod(int i) { return &allAllods[i]; }
     SScenarioAllod *GetAllodByName(LPCTSTR pszName);
-    int GetAllodNum() { return allAllods.GetSize(); }
+    int GetAllodNum() { return static_cast<int>(allAllods.GetSize()); }
 
     SScenarioZone *GetZone(int i) { return &allZones[i]; }
     SScenarioZone *GetZoneByName(LPCTSTR pszName);
     SScenarioZone *GetZoneByMPRName(LPCTSTR pszName);
-    int GetZoneNum() { return allZones.GetSize(); }
+    int GetZoneNum() { return static_cast<int>(allZones.GetSize()); }
 
     SScenarioAllod *GetAllodByMobName(LPCTSTR pszName);
 };

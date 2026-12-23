@@ -223,8 +223,8 @@ public:
     void MatchFigures(LPCSTR pszMatchName, CSimplyArray<CFigure *, CFigure *> &figs);
     CFigure *GetFigure(int i) { return figures[i]; }
     CPlot3D GetFigureWorldPosition(CFigure *pFigure) const;
-    int GetNumFigures() const { return figures.GetSize(); }
-    int GetTotalNumFigures() const { return figures.GetSize() + ufigures.GetSize(); }
+    int GetNumFigures() const { return static_cast<int>(figures.GetSize()); }
+    int GetTotalNumFigures() const { return static_cast<int>(figures.GetSize() + ufigures.GetSize()); }
     int GetFigureIndexByName(LPCSTR pszFigureName);
     LPCSTR GetFigureName(int i) { return figures[i]->GetName(); }
     BOOL LinkFigure(CFigure *lpFigure);

@@ -142,7 +142,7 @@ public:
     void SetScreensMustDie() { bScreensMustDie = true; }
     void CheckScreensMustDie();
     CI3DScreen *GetCurrentScreen();
-    int GetScreensNum() const { return pScreens.size(); }
+    int GetScreensNum() const { return static_cast<int>(pScreens.size()); }
 
     bool GetModalPause() { return bModalPause; }
     void SetModalPause(bool bPause) { bModalPause = bPause; }

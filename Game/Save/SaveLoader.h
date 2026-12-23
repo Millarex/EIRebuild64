@@ -158,7 +158,7 @@ public:
         return a;
     }
     void ReadString(char *pDst, int nMaxSize);
-    void WriteString(const char *psz) { Write(psz, strlen(psz) + 1); }
+    void WriteString(const char *psz) { Write(psz, static_cast<UINT>(strlen(psz) + 1)); }
 
     bool ReadChunk(DWORD &dwID, CMemorySave &chunk);
     bool WriteChunk(DWORD dwID, CMemorySave &chunk);
@@ -234,8 +234,8 @@ public:
         if (bStrictRead && bReading && nPos > GetSize()) { Fail("seek_out_of_bounds"); return; }
         file.Seek(nPos, CFile::begin);
     }
-    unsigned int GetSize() { return file.GetLength(); }
-    unsigned int GetPosition() { return file.GetPosition(); }
+    unsigned int GetSize() { return static_cast<unsigned int>(file.GetLength()); }
+    unsigned int GetPosition() { return static_cast<unsigned int>(file.GetPosition()); }
 };
 /////////////////////////////////////////////////////////////////////////////////////
 // file in memory, after writing bits make sure to make flushbits()||seek()
@@ -389,7 +389,7 @@ inline void StoreObject<CString>(CString &a, CSave &file)
 template <class TYPE, class ARG_TYPE>
 void StoreCArray(CArray<TYPE, ARG_TYPE> &arr, CSave &file)
 {
-    int i = arr.GetSize();
+    int i = static_cast<int>(arr.GetSize());
     file.Write(&i, sizeof(i));
     for (i = 0; i < arr.GetSize(); i++)
         StoreObject<TYPE>(arr[i], file);

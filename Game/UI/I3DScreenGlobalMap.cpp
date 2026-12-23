@@ -307,7 +307,7 @@ void CI3DScreenGlobalMap::OnActivate()
     pFig->MakeBar(3, 100, 15, 525, 107, 585, 2, 151, 94, 211);
     pFig->SetTexture(textures[3]);
 
-    nCampState = IWorldClient.GSGetVar("i.nocamp");
+    nCampState = static_cast<int>(IWorldClient.GSGetVar("i.nocamp"));
     if (nCampState == 1)
         pFig->Show(FALSE);
 
@@ -456,7 +456,7 @@ BOOL CI3DScreenGlobalMap::Draw(CRenderer *pRend)
 float g_rotan = 0;
 BOOL CI3DScreenGlobalMap::DrawWithCamera(CRenderer *pRend)
 {
-    g_rotan += 0.01;
+    g_rotan = static_cast<float>(g_rotan + 0.01);
     g_rotan = static_cast<float>(fmod(g_rotan, FP_2PI));
 
     CPlot3D islandPos = { 0, 0, 10 };

@@ -1540,7 +1540,7 @@ void CWorldServer::DeployPersonages(CPlayer *pPlayer, CPersonages &people, const
             ptShift.x = cos(fpAngle + FP_PI);
             ptShift.y = sin(fpAngle + FP_PI);
             me.p_ptPosition = ptPlace; // position of object or/and visualisation object
-            me.p_ptPosition += ptShift * i * 1.2f;
+            me.p_ptPosition += ptShift * static_cast<float>(i) * 1.2f;
             me.p_qRotation = rot;
         }
 
@@ -1946,7 +1946,7 @@ void CWorldServer::DeployPlayerParty(CPlayer *pPlayer, SDeployPlayerInfo *pInfo,
     CPlot3D ptPlace = CPlot3D(0, 0, 0);
     float fAngle = 0, fPersAngle;
     CQuaternion rot = QNULL;
-    CPlot3D ptMapCenter(AITile2Meter(aiMap.XSize()) / 2, AITile2Meter(aiMap.YSize()) / 2, 0);
+    CPlot3D ptMapCenter(AITile2Meter(static_cast<float>(aiMap.XSize())) / 2, AITile2Meter(static_cast<float>(aiMap.YSize())) / 2, 0);
 
     SScenarioZone *pZone = theMap.GetZoneByName(pPlayer->party.szCurrentZone);
     SZoneExit *pEx = 0;
@@ -2163,7 +2163,7 @@ void CWorldServer::GainExperience(CPlayer *pPlayer, float fpExp)
     ASSERT(dudes.GetSize() > 0);
     if (dudes.GetSize() < 1)
         return;
-    if(auto* mod=ModRuntime::Current())fpExp=mod->ChargeExperience(fpExp,dudes.GetSize());
+    if(auto* mod=ModRuntime::Current())fpExp=mod->ChargeExperience(fpExp,static_cast<int>(dudes.GetSize()));
     else fpExp /= dudes.GetSize();
     for (int i = 0; i < dudes.GetSize(); i++)
     {
@@ -3225,13 +3225,13 @@ bool CWorldServer::HooverUnitAddon(CUnit *victim,CPlayer *player,CUnitServer *un
  int money=0; POSITION pos; CList<CItem*,CItem*> items,newItems; CList<CSpell*,CSpell*> newSpells;
  if(loot&&!victim->CheckFlag(UNIT_ALREADY_HOOVER))
  {
-  pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,false);
+  pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,static_cast<int>(unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim)),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,false);
 
-  if(!victim->CheckFlag(UNIT_ALREADY_MHOOVER)){newItems.RemoveAll();pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);}pHoover->HooverCarriedLoot(this,victim,items,newItems,money);
+  if(!victim->CheckFlag(UNIT_ALREADY_MHOOVER)){newItems.RemoveAll();pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,static_cast<int>(unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim)),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);}pHoover->HooverCarriedLoot(this,victim,items,newItems,money);
   if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();victim->SetFlag(UNIT_ALREADY_HOOVER);return items.GetCount()>0||money>0;
  }
  if(!loot&&!victim->CheckFlag(UNIT_ALREADY_MHOOVER))
- {pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();return money>0;}
+ {pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,static_cast<int>(unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim)),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();return money>0;}
  return false;
 }
 

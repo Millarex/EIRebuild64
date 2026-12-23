@@ -134,10 +134,10 @@ void CI3DObjectInventory::Init(bool bUp)
 
     // left and right blocks
     CI3DFigure *pFig = AddFigure();
-    pFig->MakeBar(fDepth * .8f, 100, 0, nTopHeight, 50, 100.f + nTopHeight, 192, 14, 142, 114);
+    pFig->MakeBar(fDepth * .8f, 100, 0, static_cast<float>(nTopHeight), 50, 100.f + nTopHeight, 192, 14, 142, 114);
 
     pFig = AddFigure();
-    pFig->MakeBar(fDepth * .8f, 100, 750, nTopHeight, 800, 100.f + nTopHeight, 142, 14, 192, 114);
+    pFig->MakeBar(fDepth * .8f, 100, 750, static_cast<float>(nTopHeight), 800, 100.f + nTopHeight, 142, 14, 192, 114);
 
     // sort buttons
     // armors
@@ -170,13 +170,13 @@ void CI3DObjectInventory::Init(bool bUp)
     pFig->Show(FALSE);
 
     pFig = AddFigure();
-    pFig->MakeTilingBar(fDepth * 2, 100, 50, nTopHeight, 50 + NUM_VISIBLE_ITEMS * 100,
+    pFig->MakeTilingBar(fDepth * 2, 100, 50, static_cast<float>(nTopHeight), 50 + NUM_VISIBLE_ITEMS * 100,
                         100.f + nTopHeight, 14, 14, 114, 114, NUM_VISIBLE_ITEMS);
 
     for (int i = 0; i < NUM_VISIBLE_ITEMS; i++)
     {
         pFig = AddFigure();
-        pFig->MakeBarFrame2(fDepth, 100, 50.f + i * 100, nTopHeight, 150.f + i * 100,
+        pFig->MakeBarFrame2(fDepth, 100, 50.f + i * 100, static_cast<float>(nTopHeight), 150.f + i * 100,
                             100.f + nTopHeight, 15, 14, 14, 114, 114);
     }
 
@@ -454,7 +454,7 @@ void CI3DObjectInventoryItems::FormSortedList()
             if (GetItemSortMode((*pAllItems)[i]) == nSortMode)
                 pSortedItems.Add((*pAllItems)[i]);
     }
-    nSortedItems = pSortedItems.GetSize();
+    nSortedItems = static_cast<int>(pSortedItems.GetSize());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectInventoryItems::SetSortType(int nType)
@@ -526,7 +526,7 @@ void CI3DObjectInventoryItems::SetToItem(CItem *pItem)
         for (int i = 0; i < pAllItems->GetSize(); i++)
         {
             if (pItem->Compare((*pAllItems)[i]))
-                fNewCurPos = pSortedItems.GetSize();
+                fNewCurPos = static_cast<float>(pSortedItems.GetSize());
             pSortedItems.Add((*pAllItems)[i]);
         }
     }
@@ -537,7 +537,7 @@ void CI3DObjectInventoryItems::SetToItem(CItem *pItem)
             if (GetItemSortMode((*pAllItems)[i]) == nSortMode)
             {
                 if (pItem->Compare((*pAllItems)[i]))
-                    fNewCurPos = pSortedItems.GetSize();
+                    fNewCurPos = static_cast<float>(pSortedItems.GetSize());
                 pSortedItems.Add((*pAllItems)[i]);
             }
     }
@@ -850,7 +850,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     if (pPers->dwCurrentWeapon >= 0 && pPers->dwCurrentWeapon < pPers->weapons.GetSize())
     {
         figures[0]->Show(TRUE);
-        figures[0]->SetRelativeToScreen(50 + pPers->dwCurrentWeapon * 100, 50, 3);
+        figures[0]->SetRelativeToScreen(static_cast<float>(50 + pPers->dwCurrentWeapon * 100), 50, 3);
     }
     else
         figures[0]->Show(FALSE);
@@ -858,7 +858,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     if (nCurrentQItem >= 0 && nCurrentQItem < pPers->items.GetSize())
     {
         figures[1]->Show(TRUE);
-        figures[1]->SetRelativeToScreen(750 - nCurrentQItem * 100, 50, 3);
+        figures[1]->SetRelativeToScreen(static_cast<float>(750 - nCurrentQItem * 100), 50, 3);
     }
     else
         figures[1]->Show(FALSE);
@@ -870,7 +870,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     for (int i = 0; i < pPers->weapons.GetSize(); i++)
     {
         item.pItem = pPers->weapons[i];
-        item.fX = 50 + i * 100;
+        item.fX = static_cast<float>(50 + i * 100);
         item.fY = 50;
         item.fZ = 12;
         item.fPixSize = 100;
@@ -880,7 +880,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     for (int i = 0; i < pPers->items.GetSize(); i++)
     {
         item.pItem = pPers->items[i];
-        item.fX = 750 - i * 100;
+        item.fX = static_cast<float>(750 - i * 100);
         item.fY = 50;
         item.fZ = 12;
         item.fPixSize = 100;
@@ -917,8 +917,8 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
         {
             item.pItem = pPers->armors[i];
             int type = ((CItemArmor *)item.pItem)->GetArmorType();
-            item.fX = ARMOR_POS_XS[type];
-            item.fY = ARMOR_POS_YS[type];
+            item.fX = static_cast<float>(ARMOR_POS_XS[type]);
+            item.fY = static_cast<float>(ARMOR_POS_YS[type]);
             item.fZ = 6;
             item.fPixSize = 100;
             item.eFrom = ePartType;
@@ -1039,17 +1039,17 @@ void CI3DObjectSpellSlots::Init(bool bUp)
 
     pFig = AddFigure();
     pFig->MakeTilingBar(inventoryDepth * 2.f, 100,
-                        50, nTopHeight, 850, nTopHeight + 100,
+                        50, static_cast<float>(nTopHeight), 850, static_cast<float>(nTopHeight + 100),
                         14, 142, 114, 242, 8);
 
     // U04 legacy camp layout. Replace as a unit with c56 stage 3.
     LPTEXTURE endCaps = AddTexture("Inventory01");
     pFig = AddFigure();
-    pFig->MakeBar(3.2f, 100, 0, nTopHeight,
+    pFig->MakeBar(3.2f, 100, 0, static_cast<float>(nTopHeight),
                   50, 100.f + nTopHeight, 192, 14, 142, 114);
     pFig->SetTexture(endCaps);
     pFig = AddFigure();
-    pFig->MakeBar(3.2f, 100, 750, nTopHeight,
+    pFig->MakeBar(3.2f, 100, 750, static_cast<float>(nTopHeight),
                   800, 100.f + nTopHeight, 142, 14, 192, 114);
     pFig->SetTexture(endCaps);
 }
@@ -1066,8 +1066,8 @@ void CI3DObjectSpellSlots::SetCurrentSpell(CItem *pSpell)
         {
             nCurrentSpell = i;
             E4CampAccess::SpellCurrent(this, i);
-            const int maxFirst = max(0, min(pPers->spells.GetSize(),
-                static_cast<int>(QI_MAX_SPELLS)) - 7);
+            const int maxFirst = static_cast<int>(max(0, min(pPers->spells.GetSize(),
+                static_cast<int>(QI_MAX_SPELLS)) - 7));
             nFirstSpell = min(maxFirst, max(0, i - 6));
             fSpellPosition = static_cast<float>(nFirstSpell);
             fSpellToScroll = 0.f;
@@ -1083,8 +1083,8 @@ BOOL CI3DObjectSpellSlots::Draw(CRenderer *pRend)
     if (!pPers || figures.GetSize() < 4)
         return CI3DObject::Draw(pRend);
 
-    const int spellCount = min(pPers->spells.GetSize(),
-                               static_cast<int>(QI_MAX_SPELLS));
+    const int spellCount = static_cast<int>(min(pPers->spells.GetSize(),
+                               static_cast<int>(QI_MAX_SPELLS)));
     const int maxFirst = max(0, spellCount - 7);
     if (fSpellPosition < 0.f || fSpellPosition > static_cast<float>(maxFirst))
     {
@@ -1169,7 +1169,7 @@ BOOL CI3DObjectSpellSlots::Draw(CRenderer *pRend)
         SDrawItem item;
         item.pItem = pPers->spells[i];
         item.fX = 100.f + (i - nFirstSpell - shift) * 100.f;
-        item.fY = nTopHeight + 50;
+        item.fY = static_cast<float>(nTopHeight + 50);
         item.fZ = 12;
         item.fPixSize = 100;
         item.eFrom = ePartType;
@@ -1211,8 +1211,8 @@ void CI3DObjectSpellSlots::OnLButtonDown(UINT nFlags, CPoint point)
         CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
         if (!pPers)
             return;
-        const int spellCount = min(pPers->spells.GetSize(),
-                                   static_cast<int>(QI_MAX_SPELLS));
+        const int spellCount = static_cast<int>(min(pPers->spells.GetSize(),
+                                   static_cast<int>(QI_MAX_SPELLS)));
         const int maxFirst = max(0, spellCount - 7);
         const float destination = pI3D->IsShiftDown()
             ? (hit == 8 ? 0.f : static_cast<float>(maxFirst))
@@ -1236,8 +1236,8 @@ BOOL CI3DObjectSpellSlots::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     CPersonage *pPers = pScreen ? pScreen->GetCurrentPers() : 0;
     if (!pPers)
         return FALSE;
-    const int spellCount = min(pPers->spells.GetSize(),
-                               static_cast<int>(QI_MAX_SPELLS));
+    const int spellCount = static_cast<int>(min(pPers->spells.GetSize(),
+                               static_cast<int>(QI_MAX_SPELLS)));
     const int maxFirst = max(0, spellCount - 7);
     if (maxFirst == 0)
         return FALSE;
@@ -1504,7 +1504,7 @@ void CI3DObjectNameStats::UpdateModStats()
 					const SIDBItemGeneralShape* pNameShape = pPers->armors[i]->GetShapeEntry();
 					if (pNameShape) {
 						CString pName = pNameShape->szName;
-						atts += mod->InfoProperty("GetArmorPropsInside", pName.GetString(), 3);
+						atts = static_cast<int>(atts + mod->InfoProperty("GetArmorPropsInside", pName.GetString(), 3));
 					}
 				}
 			}
@@ -1513,7 +1513,7 @@ void CI3DObjectNameStats::UpdateModStats()
 				CItemWeapon* weap = pPers->weapons[pPers->dwCurrentWeapon];
 				if (weap) {
 					CString weaponProt = weap->GetShapeEntry()->szName;
-					nVal = mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 7);
+					nVal = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 7));
 				}
 			}
 			else
@@ -1543,53 +1543,53 @@ void CI3DObjectNameStats::UpdateModStats()
 					int strong_mod = 0;
 					bool ShieldLeft = ltID == RPGWST_HANDS1;
 					if (ShieldLeft) {
-						nSumAtt += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						nSumDef += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						nSumDef += pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-						nSumAtt += pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
-						nSumDef += pPers->weapons[left]->GetDefenceBonus();
-						nSumAtt += pPers->weapons[left]->GetAtackBonus();
+						nSumAtt = static_cast<int>(nSumAtt + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						nSumDef = static_cast<int>(nSumDef + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						nSumDef = static_cast<int>(nSumDef + pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus());
+						nSumAtt = static_cast<int>(nSumAtt + pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus());
+						nSumDef = static_cast<int>(nSumDef + pPers->weapons[left]->GetDefenceBonus());
+						nSumAtt = static_cast<int>(nSumAtt + pPers->weapons[left]->GetAtackBonus());
 						bool ShieldLeft = ltID == RPGWST_HANDS1;
 						bool twoHandedWeaponRight = (rtID == RPGWST_HANDS2 || rtID == RPGWST_HANDS4 || rtID == RPGWST_HANDS5 || rtID == RPGWST_HANDS6 || rtID == RPGWST_HANDS7);
 						if (strong && twoHandedWeaponRight && ShieldLeft)
-							strong_mod = mod->InfoDisplayScalar("GetStrongMod", {});
+							strong_mod = static_cast<int>(mod->InfoDisplayScalar("GetStrongMod", {}));
 						nSumAtt += strong_mod;
 					}
 					else {
-						nSumAtt += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						nSumDef += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						int def_curr_mod = pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-						int def_lefth_mod = pPers->weapons[left]->GetDefenceBonus();
-						int weaps_def = float(def_curr_mod + def_lefth_mod) * 0.5f;
+						nSumAtt = static_cast<int>(nSumAtt + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						nSumDef = static_cast<int>(nSumDef + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						int def_curr_mod = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus());
+						int def_lefth_mod = static_cast<int>(pPers->weapons[left]->GetDefenceBonus());
+						int weaps_def = static_cast<int>(float(def_curr_mod + def_lefth_mod) * 0.5f);
 						nSumDef += weaps_def;
-						int atk_curr_mod = pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
-						int atk_lefth_mod = pPers->weapons[left]->GetAtackBonus();
-						int weaps_att = float(atk_curr_mod + atk_lefth_mod) * 0.5f;
+						int atk_curr_mod = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus());
+						int atk_lefth_mod = static_cast<int>(pPers->weapons[left]->GetAtackBonus());
+						int weaps_att = static_cast<int>(float(atk_curr_mod + atk_lefth_mod) * 0.5f);
 						nSumAtt += weaps_att;
 						bool master = int(pStats->cPerks[26]);
 						int master_mod = 0;
 						bool twoHandedWeaponLeft = (ltID == RPGWST_HANDS2 || ltID == RPGWST_HANDS4 || ltID == RPGWST_HANDS5 || ltID == RPGWST_HANDS6 || ltID == RPGWST_HANDS7);
 						if (strong && (twoHandedWeaponRight || twoHandedWeaponLeft))
-							strong_mod = mod->InfoDisplayScalar("GetStrongMod", {});
-						if (master) master_mod = mod->InfoDisplayScalar("GetMasterMod", {});
-						else		master_mod = mod->InfoDisplayScalar("GetMasterMod2", {});
+							strong_mod = static_cast<int>(mod->InfoDisplayScalar("GetStrongMod", {}));
+						if (master) master_mod = static_cast<int>(mod->InfoDisplayScalar("GetMasterMod", {}));
+						else		master_mod = static_cast<int>(mod->InfoDisplayScalar("GetMasterMod2", {}));
 						nSumAtt += master_mod + strong_mod;
 					}
 				}
 				else
 				{
-					nSumAtt += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-					nSumDef += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-					nSumDef += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-					nSumAtt += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
+					nSumAtt = static_cast<int>(nSumAtt + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID())));
+					nSumDef = static_cast<int>(nSumDef + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID())));
+					nSumDef = static_cast<int>(nSumDef + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus()));
+					nSumAtt = static_cast<int>(nSumAtt + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus()));
 					bool duelist = int(pStats->cPerks[28]);
 					if (duelist && !twoHandedWeaponRight)
 						nSumDef += 3;
 				}
 			}
 			int armory = int(pStats->cPerks[5]);
-			int armorydef = mod->InfoDisplayScalar("GetArmoryDefenceDebuff", {float(armory)});
-			int armoryatt = mod->InfoDisplayScalar("GetArmoryAttackDebuff", {float(armory)});
+			int armorydef = static_cast<int>(mod->InfoDisplayScalar("GetArmoryDefenceDebuff", {float(armory)}));
+			int armoryatt = static_cast<int>(mod->InfoDisplayScalar("GetArmoryAttackDebuff", {float(armory)}));
 			nSumDef += def_armor_mod + max(0, min(-def_armor_mod, armorydef));
 			nSumAtt += att_armor_mod + max(0, min(-att_armor_mod, armoryatt));
 			szOut.Format("     %s", szStrings[ATTACK].GetString());
@@ -1626,9 +1626,9 @@ void CI3DObjectNameStats::UpdateModStats()
 								float skill_mod = 1;
 								int weapon_type = pWeapon->GetShapeEntry()->dwTypeID;
 								bool archery = (weapon_type == RPGWST_BOW || weapon_type == RPGWST_CROSSBOW || weapon_type == RPGWST_HANDS3 || weapon_type == RPGWST_HANDS7);
-								int curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]);
+								int curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]));
 								if (archery)
-									curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]);
+									curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]));
 								skill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(curSkill)});
 								skill_mod = skill_mod - 1;
 								skill_mod = skill_mod * 100;
@@ -1638,7 +1638,7 @@ void CI3DObjectNameStats::UpdateModStats()
 								attr_mod = attr_mod * 100;
 								float wperk_mod = 0;
 								if (mod->CombatSetting("JMV136")) {
-									int weightType = mod->InfoProperty("GetWeaponPropsInside", pWeapon->GetShapeEntry()->szName.GetString(), 7);
+									int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pWeapon->GetShapeEntry()->szName.GetString(), 7));
 									int perk = 24;
 									if (weightType == 1)
 										perk = 16;
@@ -1660,8 +1660,8 @@ void CI3DObjectNameStats::UpdateModStats()
 								float hitLocDecr = mod->InfoDisplayWound(*pStats);
 								float minDamage = pWeapon->GetDamageMin();
 								float maxDamage = pWeapon->GetDamageMax();
-								minDamage = minDamage * (100 + sum + hitLocDecr) * 0.01;
-								maxDamage = maxDamage * (100 + sum + hitLocDecr) * 0.01;
+								minDamage = static_cast<float>(minDamage * (100 + sum + hitLocDecr) * 0.01);
+								maxDamage = static_cast<float>(maxDamage * (100 + sum + hitLocDecr) * 0.01);
 								szOut.Format("%0.f-%0.f", minDamage* dificulty_mod, maxDamage* dificulty_mod);
 								pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
 								rc += shift;
@@ -1689,21 +1689,21 @@ void CI3DObjectNameStats::UpdateModStats()
 								float skill_mod = 0;
 								int weapon_type = pLeftWeapon->GetShapeEntry()->dwTypeID;
 								bool archery = (weapon_type == RPGWST_BOW || weapon_type == RPGWST_CROSSBOW || weapon_type == RPGWST_HANDS3 || weapon_type == RPGWST_HANDS7);
-								int curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]);
+								int curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]));
 								if (archery)
-									curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]);
+									curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]));
 								skill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(curSkill)});
 								skill_mod = skill_mod - 1;
 								skill_mod = skill_mod * 100;
 								float wskill_mod = 0;
 								if (mod->CombatSetting("JMV136")) {
-									int weightType = mod->InfoProperty("GetWeaponPropsInside", pLeftWeapon->GetShapeEntry()->szName.GetString(), 7);
+									int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pLeftWeapon->GetShapeEntry()->szName.GetString(), 7));
 									int skill = 6;
 									if (weightType == 1)
 										int skill = 16 * 3;
 									else if (weightType == 2)
 										int skill = 24;
-									wskill_mod = int(pStats->cPerks[skill]);
+									wskill_mod = static_cast<float>(int(pStats->cPerks[skill]));
 								}
 								const SPDBPerk * pPerk = thePerkDatabase.GetPerk(30);
 								float attr_mod = mod->InfoDisplayScalar("GetDamageModAttr", {float(weapon_type), float(int(pStats->psStrength.fpEffectiveValue)), float(int(pStats->psDexterity.fpEffectiveValue)), float(int(pStats->psIntelligence.fpEffectiveValue)), float(0.5f)});
@@ -1726,8 +1726,8 @@ void CI3DObjectNameStats::UpdateModStats()
 								float hitLocDecr = mod->InfoDisplayWound(*pStats);
 								float minDamageL = pLeftWeapon->GetDamageMin();
 								float maxDamageL = pLeftWeapon->GetDamageMax();
-								minDamageL = minDamageL * (100 + sum + hitLocDecr) * 0.01;
-								maxDamageL = maxDamageL * (100 + sum + hitLocDecr) * 0.01;
+								minDamageL = static_cast<float>(minDamageL * (100 + sum + hitLocDecr) * 0.01);
+								maxDamageL = static_cast<float>(maxDamageL * (100 + sum + hitLocDecr) * 0.01);
 								szOut.Format("%0.f-%0.f", minDamageL* dificulty_mod, maxDamageL* dificulty_mod);
 								pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
 							}
@@ -1766,8 +1766,8 @@ void CI3DObjectNameStats::UpdateModStats()
 			CAMP_COLOR_SKILLS_FIN = CAMP_COLOR_SKILLS_100;
 		pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS_FIN, DT_RIGHT);
 		rc += shift;
-		float actionsbase = 10 + pStats->psDexterity.fpEffectiveValue * 0.2;
-		float actions_perk_mod = (pStats->GetPerkModifier(14)) * 0.01;
+		float actionsbase = static_cast<float>(10 + pStats->psDexterity.fpEffectiveValue * 0.2);
+		float actions_perk_mod = static_cast<float>((pStats->GetPerkModifier(14)) * 0.01);
 		int lefHand = ModStats::LeftHand(*pUnit);
 		float actions_duelist_mod = 1.0f;
 		if (pUnit)
@@ -1791,13 +1791,13 @@ void CI3DObjectNameStats::UpdateModStats()
 				if (int(pUnit->GetCurrentWeaponSlotIndex()) >= 0 && int(pUnit->GetCurrentWeaponSlotIndex()) < 4 && pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))) {
 					int weightType = 8;
 					if(pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex())))
-						weightType = mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7);
+						weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7));
 					int perk = 0;
 					if (weightType == 3)
 						perk = 6;
 					else if (weightType == 2)
 						perk = 24;
-					perk = pStats->GetPerkModifier(perk);
+					perk = static_cast<int>(pStats->GetPerkModifier(perk));
 					if (weightType == 3)
 						perk = perk * 3;
 					wperk_mod = perk * 0.01f;
@@ -1813,7 +1813,7 @@ void CI3DObjectNameStats::UpdateModStats()
 				}
 			}
 		}
-		float actions_complex_mod = 1 + mod->InfoComplex(*pUnit, 18)* 0.01;
+		float actions_complex_mod = static_cast<float>(1 + mod->InfoComplex(*pUnit, 18)* 0.01);
 		float actionscurr =
 			actionsbase *
 			(1 + actions_perk_mod) *
@@ -1867,9 +1867,9 @@ void CI3DObjectNameStats::UpdateModStats()
 									actionPoints = (rightActions + leftActions) * 0.5f;
 									numAttacksInCycle = 2;
 								}
-								int WeightDiff = abs(
+								int WeightDiff = static_cast<int>(abs(
 									mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7) -
-									mod->InfoProperty("GetWeaponPropsInside", leftWeapon->GetShapeEntry()->szName.GetString(), 7));
+									mod->InfoProperty("GetWeaponPropsInside", leftWeapon->GetShapeEntry()->szName.GetString(), 7)));
 								if (WeightDiff > 0)
 								{
 									actionPoints = (rightActions + leftActions) * 0.5f;
@@ -1921,8 +1921,8 @@ void CI3DObjectNameStats::UpdateModStats()
 		val = pStats->RecalcMP() * ovrldManacost;
 		OutputSkill(rc, "Mana" , (int)val);
 		rc += shift;
-		float actionsbase = 10 + pStats->psDexterity.fpEffectiveValue * 0.2;
-		float actions_perk_mod = (pStats->GetPerkModifier(14)) * 0.01;
+		float actionsbase = static_cast<float>(10 + pStats->psDexterity.fpEffectiveValue * 0.2);
+		float actions_perk_mod = static_cast<float>((pStats->GetPerkModifier(14)) * 0.01);
 		int lefHand = ModStats::LeftHand(*pUnit);
 		float actions_duelist_mod = 1.0f;
 		if(pUnit)
@@ -1946,13 +1946,13 @@ void CI3DObjectNameStats::UpdateModStats()
 				if (int(pUnit->GetCurrentWeaponSlotIndex()) >= 0 && int(pUnit->GetCurrentWeaponSlotIndex()) < 4 && pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))) {
 					int weightType = 8;
 					if(pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex())))
-						weightType = mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7);
+						weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7));
 					int perk = 0;
 					if (weightType == 3)
 						perk = 6;
 					else if (weightType == 2)
 						perk = 24;
-					perk = pStats->GetPerkModifier(perk);
+					perk = static_cast<int>(pStats->GetPerkModifier(perk));
 					if (weightType == 3)
 						perk = perk * 3;
 					wperk_mod = perk * 0.01f;
@@ -1968,7 +1968,7 @@ void CI3DObjectNameStats::UpdateModStats()
 				}
 			}
 		}
-		float actions_complex_mod = 1 + mod->InfoComplex(*pUnit, 18) * 0.01;
+		float actions_complex_mod = static_cast<float>(1 + mod->InfoComplex(*pUnit, 18) * 0.01);
 		float actionscurr =
 			actionsbase *
 			(1 + actions_perk_mod) *
@@ -1998,7 +1998,7 @@ void CI3DObjectNameStats::UpdateModStats()
 		else
 			add = 0;
 		float sightModifier = pStats->GetPerkModifier(11);
-		nSight = nSight + sightModifier;
+		nSight = static_cast<int>(nSight + sightModifier);
 		if (pTxtMng->GetText("string infounit_6")) pTxtMng->GetLine(szTmp2);
 		if (pTxtMng->GetText("string infounit_13")) pTxtMng->GetLine(szTmp3);
 		szOut.Format("%s",szTmp2.GetString());
@@ -2149,7 +2149,7 @@ void CI3DObjectNameStats::UpdateStats()
             rc += shift;
 
             // DAMAGE
-            if (attackParams.rpgAttackType < RPG_NUM_ATTACK_TYPES)
+            if (static_cast<DWORD>(attackParams.rpgAttackType) < RPG_NUM_ATTACK_TYPES)
             {
                 szOut.Format("damage_%d", attackParams.rpgAttackType);
                 pTxtMng->GetSystemString(szOut, szTmp);
@@ -2931,14 +2931,14 @@ void CI3DObjectPerks::RedrawPerks()
     };
 
     while (figures.GetSize() > 4)
-        RemoveFigure(figures.GetSize() - 1);
+        RemoveFigure(static_cast<int>(figures.GetSize() - 1));
 
     pSurf->DrawText(szStrings[SKILLS], CRect(0, 10, 200, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
     pSurf->DrawText(szStrings[PERKS], CRect(0, E4CampAccess::LearnedRows(this) == 14 ? 145 : 205, 200, E4CampAccess::LearnedRows(this) == 14 ? 160 : 220), 0, CAMP_COLOR_HEADER, DT_CENTER);
     pSurf->DrawText(szStrings[PERKSAV], CRect(200, 10, 400, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
 
     CRect rc(15, 35, 180, 50);
-    for (i = 0; i < ((ModRuntime::Current()&&ModRuntime::Current()->CombatSetting("JMVPerks"))?4:RPG_NUM_ACTUAL_AUTO_SKILLS); i++)
+    for (i = 0; static_cast<DWORD>(i) < ((ModRuntime::Current()&&ModRuntime::Current()->CombatSetting("JMVPerks"))?4:RPG_NUM_ACTUAL_AUTO_SKILLS); i++)
     {
         if (i == 2)
         {
@@ -2957,7 +2957,7 @@ void CI3DObjectPerks::RedrawPerks()
             else
                 cr = CAMP_COLOR_SKILLS_DIS;
             pSurf->DrawText(szOut, rc, 0, cr, DT_RIGHT);
-            AddFigure()->MakeBar(6, 100, 350, rc.top + 100, 390, rc.bottom + 100, 124, 138, 164,
+            AddFigure()->MakeBar(6, 100, 350, static_cast<float>(rc.top + 100), 390, static_cast<float>(rc.bottom + 100), 124, 138, 164,
                                  153);
         }
         rc += shift;
@@ -2976,7 +2976,7 @@ void CI3DObjectPerks::RedrawPerks()
             else
                 cr = CAMP_COLOR_SKILLS_DIS;
             pSurf->DrawText(szOut, rc, 0, cr, DT_RIGHT);
-            AddFigure()->MakeBar(6, 100, 350, rc.top + 100, 390, rc.bottom + 100, 124, 138, 164,
+            AddFigure()->MakeBar(6, 100, 350, static_cast<float>(rc.top + 100), 390, static_cast<float>(rc.bottom + 100), 124, 138, 164,
                                  153);
         }
         rc += shift;
@@ -2996,7 +2996,7 @@ void CI3DObjectPerks::RedrawPerks()
 
             FormPerkPrice(perksReal[n].nPrice, szOut);
             pSurf->DrawText(szOut, rc, 0, cr, DT_RIGHT);
-            AddFigure()->MakeBar(6, 100, 350, rc.top + 100, 390, rc.bottom + 100, 124, 138, 164,
+            AddFigure()->MakeBar(6, 100, 350, static_cast<float>(rc.top + 100), 390, static_cast<float>(rc.bottom + 100), 124, 138, 164,
                                  153);
         }
         rc += shift;
@@ -3021,7 +3021,7 @@ void CI3DObjectPerks::RedrawPerks()
         pSurf->DrawText(perksAv[n].szName, rc, 0, perkColor(perksAv[n].szCode,cr), DT_LEFT);
         FormPerkPrice(perksAv[n].nPrice, szOut);
         pSurf->DrawText(szOut, rc, 0, cr2, DT_RIGHT);
-        AddFigure()->MakeBar(6, 100, 550, rc.top + 100, 590, rc.bottom + 100, 124, 138, 164, 153);
+        AddFigure()->MakeBar(6, 100, 550, static_cast<float>(rc.top + 100), 590, static_cast<float>(rc.bottom + 100), 124, 138, 164, 153);
         rc += shift;
     }
     pSurf->ReleaseDC();
@@ -3210,7 +3210,7 @@ void CI3DObjectPerks::CheckRanges()
 void CI3DObjectPerks::CopySkillsAndPerks()
 {
     if (!ModProgression::Index(nCurPers,int(backup.size())) ||
-        !ModProgression::Index(nCurPers,IWorldClient.GetParty().people.GetSize()))
+        !ModProgression::Index(nCurPers,static_cast<int>(IWorldClient.GetParty().people.GetSize())))
         return;
     SPerksBackup *pBackup = &backup[nCurPers];
     SRPGUnitStats *pStats = &IWorldClient.GetParty().people[nCurPers].stats;
@@ -3220,7 +3220,7 @@ void CI3DObjectPerks::CopySkillsAndPerks()
 void CI3DObjectPerks::RestoreSkillsAndPerks()
 {
     if (!ModProgression::Index(nCurPers,int(backup.size())) ||
-        !ModProgression::Index(nCurPers,IWorldClient.GetParty().people.GetSize()))
+        !ModProgression::Index(nCurPers,static_cast<int>(IWorldClient.GetParty().people.GetSize())))
         return;
     SPerksBackup *pBackup = &backup[nCurPers];
     SRPGUnitStats *pStats = &IWorldClient.GetParty().people[nCurPers].stats;
@@ -3278,13 +3278,13 @@ void CI3DTradeTable::Init(CItemsArray *pItBuy, CItemsArray *pItSell, bool bSpell
                 pTex = i > 1 ? textures[1] : textures[0];
 
             pFig = AddFigure();
-            pFig->MakeBar(fDepth * 2, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                          200 + j * 100, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBar(fDepth * 2, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                          static_cast<float>(200 + j * 100), nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             pFig = AddFigure();
-            pFig->MakeBarFrame2(fDepth, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                                200 + j * 100, 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBarFrame2(fDepth, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                                static_cast<float>(200 + j * 100), 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             AddArea()->MakeRect(200 + i * 100, 100 + j * 100, 300 + i * 100, 200 + j * 100);
@@ -3442,13 +3442,13 @@ void CI3DRepairTable::Init(CItemsArray *pItRepair)
                 pTex = i > 1 ? textures[1] : textures[0];
 
             pFig = AddFigure();
-            pFig->MakeBar(fDepth * 2, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                          200 + j * 100, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBar(fDepth * 2, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                          static_cast<float>(200 + j * 100), nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             pFig = AddFigure();
-            pFig->MakeBarFrame2(fDepth, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                                200 + j * 100, 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBarFrame2(fDepth, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                                static_cast<float>(200 + j * 100), 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             AddArea()->MakeRect(200 + i * 100, 100 + j * 100, 300 + i * 100, 200 + j * 100);
@@ -3757,7 +3757,7 @@ BOOL CI3DConstrSpell::Draw(CRenderer *pRend)
             for (y = 150; y < 550; y += 100)
             {
                 {
-                    figures[4]->SetRelativeToScreen(x, y, 3);
+                    figures[4]->SetRelativeToScreen(static_cast<float>(x), static_cast<float>(y), 3);
                     figures[4]->Draw(pRend);
                 }
                 n++;
@@ -3993,7 +3993,7 @@ BOOL CI3DConstrItem::Draw(CRenderer *pRend)
             for (y = 150; y < 550; y += 100)
                 if (++n > nMats && n <= nComp)
                 {
-                    figures[4]->SetRelativeToScreen(x, y, 3);
+                    figures[4]->SetRelativeToScreen(static_cast<float>(x), static_cast<float>(y), 3);
                     figures[4]->Draw(pRend);
                     bNoFreeSlots = false;
                 }
@@ -4079,7 +4079,7 @@ void CI3DObjectInventoryFaces::Init(std::vector<CString> *pFaces, bool bUp, bool
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectInventoryFaces::FormSortedList()
 {
-    nSortedItems = pPeople->size();
+    nSortedItems = static_cast<int>(pPeople->size());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CI3DObjectInventoryFaces::Draw(CRenderer *pRend)

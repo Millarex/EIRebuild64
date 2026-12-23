@@ -14,7 +14,7 @@ inline int Capacity(float strength,float lift,float jewelry,float complex,float 
 }
 inline int Sight(const SRPGUnitStats& stats) {
     int sight=MINT(stats.senses[RPGS_SIGHT].fpEffectiveValue);
-    sight+=stats.GetPerkModifier(11);
+    sight = static_cast<int>(sight + stats.GetPerkModifier(11));
     return sight;
 }
 struct Primary { int healthPercent,staminaPercent,experiencePercent,manaPercent; };

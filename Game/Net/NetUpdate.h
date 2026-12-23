@@ -245,7 +245,7 @@ public:
     void Clear();
     CUpdateMultiple() { Clear(); }
     void SetHistoriesNumber(int nNum) { histories.SetSize(nNum); }
-    int GetHistoriesNumber() const { return histories.GetSize(); }
+    int GetHistoriesNumber() const { return static_cast<int>(histories.GetSize()); }
     void RestoreState()
     {
         Clear();

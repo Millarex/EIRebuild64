@@ -75,8 +75,8 @@ bool SQuestDatabase::AddInfo(BYTE *pData)
         NStrProc::SplitString(szStrings[i], szVals, ';');
         if (szVals.GetSize() == 2)
         {
-            quest.places.push_back(atof(szVals[0]));
-            quest.places.push_back(atof(szVals[1]));
+            quest.places.push_back(static_cast<float>(atof(szVals[0])));
+            quest.places.push_back(static_cast<float>(atof(szVals[1])));
         }
     }
 

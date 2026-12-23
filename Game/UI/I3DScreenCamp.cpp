@@ -299,7 +299,7 @@ void CI3DScreenCamp::OnActivate()
     CPersonages personages;
     CParty &party = IWorldClient.GetParty();
     ASSERT(party.people.GetSize());
-    int nAllPeople = party.people.GetSize();
+    int nAllPeople = static_cast<int>(party.people.GetSize());
 
     int i;
     ETypeIDs tid;
@@ -329,7 +329,7 @@ void CI3DScreenCamp::OnActivate()
             const SADEntry *pEntry = pUnits[i]->GetSpecialAnimationEntry(33);
             if (pEntry)
                 pUnits[i]->LowStartAnimationExtended(0xffffffffu, pEntry->dwEntryIndex,
-                                             (timeGetTime() / 1024.0f) * 15 - random.Get(0, 50), 0);
+                                             static_cast<int>((timeGetTime() / 1024.0f) * 15 - random.Get(0, 50)), 0);
             pUnits[i]->ChangeWeapon(-1);
             pUnits[i]->GetUnitSpecific()->NotifyWeaponUpdated();
             pUnits[i]->GetUnitSpecific()->NewAnimationWasReceived((timeGetTime() / 1024.0f) * 15);
@@ -952,7 +952,7 @@ void CI3DScreenCamp::PrevPersonage()
         nNewPers--;
         nSteps++;
         if (nNewPers < 0)
-            nNewPers = party.people.GetSize() - 1;
+            nNewPers = static_cast<int>(party.people.GetSize() - 1);
         if (pMobMng->GetTypeIDFromPrototype(party.people[nNewPers].szPrototype) == MOTID_HUMAN)
             bHuman = true;
     }
@@ -1099,7 +1099,7 @@ void RefreshCampEquipmentPose(CUnit* unit,CPersonage* pers,bool allowEmpty)
     const int type=shape?int(shape->dwTypeID):-1;
     const auto* entry=unit->GetAnimationEntry(ModCampEquipment::IdlePose(type,shape&&ModStats::IsTwohandedWeapon(type,unit)));
     if(entry){unit->LowStartAnimationExtended(0xffffffffu,entry->dwEntryIndex,
-        (timeGetTime()/1024.0f)*15-random.Get(0,50),0);
+        static_cast<int>((timeGetTime()/1024.0f)*15-random.Get(0,50)),0);
         unit->GetUnitSpecific()->NewAnimationWasReceived((timeGetTime()/1024.0f)*15);}
 }
 void NotifyCampEquipment(CUnit* unit)
@@ -1212,11 +1212,11 @@ CItem *CI3DScreenCamp::PersToInventory(CItem *pItem)
                 nWeapon = i;
                 break;
             }
-        if (nWeapon >= 0 && nWeapon < pPers->dwCurrentWeapon)
+        if (nWeapon >= 0 && static_cast<DWORD>(nWeapon) < pPers->dwCurrentWeapon)
             pPers->dwCurrentWeapon--;
         pPers->RemoveWeapon((CItemWeapon *)pItem);
         if (pPers->dwCurrentWeapon >= pPers->weapons.GetSize())
-            pPers->dwCurrentWeapon = pPers->weapons.GetSize() - 1;
+            pPers->dwCurrentWeapon = static_cast<DWORD>(pPers->weapons.GetSize() - 1);
         UpdateWeapons();
         if(nativeEquipment){const EItemScreenModes oldMode=eScreenMode;SetScreenMode(ISM_SPELLS);SetScreenMode(oldMode);
             pNameStats->UpdateStats();RefreshCampEquipmentPose(equipmentUnit,pPers,true);}
@@ -1484,7 +1484,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                 const SIDBMaterial *pMatNew = pIM->GetMaterial(pLoot->GetMaterialIndex());
                 if (pMaterial)
                 {
-                    if (pMatNew == pMaterial && nMats < pShape->dwComponents)
+                    if (pMatNew == pMaterial && static_cast<DWORD>(nMats) < pShape->dwComponents)
                         return true;
                 }
                 else
@@ -1751,9 +1751,9 @@ void CI3DScreenCamp::TransactionOK()
         if (bIsItemConstr && !bCrapNoConstr)
         {
             CPersonage *pPers = GetCurrentPers();
-            ModCampRepair::RestoreItems(nativeRepair,ModCampRepair::Mode::Equipped,repairShop,pPers->weapons.GetSize(),
+            ModCampRepair::RestoreItems(nativeRepair,ModCampRepair::Mode::Equipped,repairShop,static_cast<int>(pPers->weapons.GetSize()),
                 [&](int i){return CampRepairMetal(pPers->weapons[i]);},[&](int i){pPers->weapons[i]->RestoreHP();});
-            ModCampRepair::RestoreItems(nativeRepair,ModCampRepair::Mode::Equipped,repairShop,pPers->armors.GetSize(),
+            ModCampRepair::RestoreItems(nativeRepair,ModCampRepair::Mode::Equipped,repairShop,static_cast<int>(pPers->armors.GetSize()),
                 [&](int i){return CampRepairMetal(pPers->armors[i]);},[&](int i){pPers->armors[i]->RestoreHP();});
         }
         break;
@@ -1765,7 +1765,7 @@ void CI3DScreenCamp::TransactionOK()
         return;
 
     case ISM_ITEMREPAIR: {
-        ModCampRepair::RestoreItems(nativeRepair,ModCampRepair::Mode::Selected,repairShop,pItemsRepair->allWagonItems.GetSize(),
+        ModCampRepair::RestoreItems(nativeRepair,ModCampRepair::Mode::Selected,repairShop,static_cast<int>(pItemsRepair->allWagonItems.GetSize()),
             [&](int i){return CampRepairMetal(pItemsRepair->allWagonItems[i]);},
             [&](int i){pItemsRepair->allWagonItems[i]->RestoreHP();});
         pWagon->SetToItem(MoveAllItems(&IWorldClient.GetParty(), pItemsRepair));
@@ -1832,7 +1832,7 @@ void CI3DScreenCamp::TransactionOK()
     case ISM_ITEMTRADE: {
         if(nativeRepair){
             auto* mod=ModRuntime::Current();
-            if(pShop)for(int i=pItemsSell->allWagonItems.GetSize()-1;i>=0;--i){
+            if(pShop)for(int i=static_cast<int>(pItemsSell->allWagonItems.GetSize()-1);i>=0;--i){
                 CItem* item=pItemsSell->allWagonItems[i];
                 const int shop=pShop->nID;
                 if(shop==2)continue;
@@ -1879,7 +1879,7 @@ void CI3DScreenCamp::TransactionOK()
         }else{
             CItemManager *pIM = pShop->itemAssort.GetItemManager();
             CItem *pItem;
-            for (int i = pItemsSell->allWagonItems.GetSize() - 1; i >= 0; i--)
+            for (int i = static_cast<int>(pItemsSell->allWagonItems.GetSize() - 1); i >= 0; i--)
             {
                 pItem = pItemsSell->allWagonItems[i];
                 pItem->RestoreHP();
@@ -2020,10 +2020,10 @@ void CI3DScreenCamp::CheckValidTransaction()
         if (bIsItemConstr && !bCrapNoConstr)
         {
             CPersonage *pPers = GetCurrentPers();
-            nPrice += ModCampRepair::Quote(nativeRepair,repairShop,pPers->weapons.GetSize(),
+            nPrice += ModCampRepair::Quote(nativeRepair,repairShop,static_cast<int>(pPers->weapons.GetSize()),
                 [&](int i){return CampRepairMetal(pPers->weapons[i]);},
                 [&](int i){return quotePrice(pPers->weapons[i],ISK_ITEM_REPAIR);});
-            nPrice += ModCampRepair::Quote(nativeRepair,repairShop,pPers->armors.GetSize(),
+            nPrice += ModCampRepair::Quote(nativeRepair,repairShop,static_cast<int>(pPers->armors.GetSize()),
                 [&](int i){return CampRepairMetal(pPers->armors[i]);},
                 [&](int i){return quotePrice(pPers->armors[i],ISK_ITEM_REPAIR);});
 
@@ -2147,10 +2147,10 @@ void CI3DScreenCamp::CheckValidTransaction()
         if (pItemsRepair->allWagonItems.GetSize() > 0)
         {
             if(!nativeRepair||pShop)
-                nPrice += ModCampRepair::Quote(nativeRepair,repairShop,pItemsRepair->allWagonItems.GetSize(),
+                nPrice += ModCampRepair::Quote(nativeRepair,repairShop,static_cast<int>(pItemsRepair->allWagonItems.GetSize()),
                     [&](int i){return CampRepairMetal(pItemsRepair->allWagonItems[i]);},
                     [&](int i){CItem* item=pItemsRepair->allWagonItems[i];return quotePrice(item,ISK_ITEM_REPAIR)*item->GetCount();});
-            const auto valid=ModCampRepair::SelectedValidity(nativeRepair,pItemsRepair->allWagonItems.GetSize(),nPrice);
+            const auto valid=ModCampRepair::SelectedValidity(nativeRepair,static_cast<int>(pItemsRepair->allWagonItems.GetSize()),nPrice);
             bValidOK=valid.confirm;bValidCancel=valid.cancel;
             if(bValidOK)szActionToDo = "camp_item_repair";
         }
@@ -2507,7 +2507,7 @@ bool CI3DScreenCamp::DeconstructItemIn(CParty* party,CItem*& result)
         pLoot->Release();
     }
 
-    for (int i = 0; i < result->GetMaterialAmount(); i++)
+    for (int i = 0; static_cast<DWORD>(i) < result->GetMaterialAmount(); i++)
     {
         CString szMaterialName = CString("material") + '.' +
                                  theItemDatabase.materials[result->GetMaterial()]->szName;

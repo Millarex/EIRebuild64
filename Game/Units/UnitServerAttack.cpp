@@ -174,7 +174,7 @@ void CUnitServer::L1ExecAttack()
         int nCheckTileX, nCheckTileY;
 
         pos = lpUnit->GetCP();
-        lpUnit->walker.GetPosition(pWS, segment, pWS->GetSegmentTimeCounter(), bRotating, pos, vec,
+        lpUnit->walker.GetPosition(pWS, segment, static_cast<float>(pWS->GetSegmentTimeCounter()), bRotating, pos, vec,
                                    fpSpeed, nCheckTileX, nCheckTileY);
         LowSetMoving(eL1State == UL1_MOVE);
         lpUnit->OrientInYDirection(vec, FALSE);
@@ -376,7 +376,7 @@ int CUnitServer::GetAttackCycleTime(EUnitCommand cmd, CItemWeapon *pWeapon)
         if (pWeapon)
             nActions = pWeapon->GetActionPoints();
         else
-            nActions = rpgUnitStats.fpNAWActionPoints;
+            nActions = static_cast<int>(rpgUnitStats.fpNAWActionPoints);
         nAttackCycle = Float2Int(nActions * fpAction);
     }
     return nAttackCycle;
@@ -414,7 +414,7 @@ void CUnitServer::GetSpellAttack(int nSpellNum, SRPGGeneralAttack &res)
     ASSERT(pSpell);
     memset(&res, 0, sizeof(res));
     if (pSpell && !(ModRuntime::Current()&&(pSpell->GetSubtypeID()>>16)==SPELL_ID_VAMP&&3+pSpell->GetMagicSubtype()>=int(RPG_NUM_ATTACK_TYPES)))
-        res.wAttacks[pSpell->GetAttackType()] = pSpell->GetPower();
+        res.wAttacks[pSpell->GetAttackType()] = static_cast<WORD>(pSpell->GetPower());
     res.wToHit = 0x7fff;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -925,7 +925,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
             float fpSpeed;
             CSpell *pSpell = GetSpell(atk);
             if (pSpell && pSpell->IsOnTile() && (fpSpeed = pSpell->GetSpeed()) > 0)
-                nPredictShift = 15 * sqrt(fpStartDist2) / fpSpeed - 3;
+                nPredictShift = static_cast<int>(15 * sqrt(fpStartDist2) / fpSpeed - 3);
         }
     }
     else
@@ -1699,7 +1699,7 @@ BOOL CUnitServer::CreateConditionalRetailAttackPortion(SRPGAttackPortion &ap, BO
     };
     b.weapon=[&](){
         weapon->GetDamageDistribution(ap.fpAttacks);ap.nSkill=weapon->GetProficiencyClass();
-        ap.fpToHit=ModConditionalCombat::WeaponToHit(Dice(RPG_CONST_X),RPG_CONST_X);
+        ap.fpToHit=ModConditionalCombat::WeaponToHit(Dice(static_cast<int>(RPG_CONST_X)),static_cast<int>(RPG_CONST_X));
         ap.fpDamage=weapon->GetRandomDamage();
     };
     b.modified=[&](){ap.fpDamage=mod->ConditionalRetailDamage(rpgUnitStats,*lpUnit,ap.fpDamage);};
@@ -1745,7 +1745,7 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
 
         lpWeapon->GetDamageDistribution(ap.fpAttacks);
         ap.nSkill = lpWeapon->GetProficiencyClass();
-        ap.fpToHit = 2 * (mod ? ModNativeCrtRandom::Dice(RPG_CONST_X) : Dice(RPG_CONST_X)) - (RPG_CONST_X + 1);
+        ap.fpToHit = 2 * (mod ? ModNativeCrtRandom::Dice(static_cast<int>(RPG_CONST_X)) : Dice(static_cast<int>(RPG_CONST_X))) - (RPG_CONST_X + 1);
         ap.fpDamage = lpWeapon->GetRandomDamage();
         if(mod){int leftSlot=mod->AttackSlot(*lpUnit,true);float lo=mod->ModifiedDamage(rpgUnitStats,*lpUnit,lpWeapon->GetDamageMin(),roll,leftSlot,leftHand);float hi=mod->ModifiedDamage(rpgUnitStats,*lpUnit,lpWeapon->GetDamageMax(),roll,leftSlot,leftHand);ap.fpDamage=random.GetFloat(lo,hi);}
     }
@@ -1801,7 +1801,7 @@ void CUnitServer::UseArmorSpells(bool bBeforeAttack)
         const int spellID = spell->GetSubtypeID() >> 16;
         const int filterID = shield ? spellID : BYTE(spellID);
         const bool suppressed = ModItemSpells::Suppressed(filterID, spell->GetPower(), shield,
-            lpUnit->spellEffects.GetSize(), [&](int i)->const CSpellEffect& { return lpUnit->spellEffects[i]; });
+            static_cast<int>(lpUnit->spellEffects.GetSize()), [&](int i)->const CSpellEffect& { return lpUnit->spellEffects[i]; });
         static unsigned suppressedNotes=0;
         if(suppressed&&suppressedNotes++<16)EngineDiagnostics::Event("P01 existing effect skips item=%d spell=%d shield=%d power=%g",item->GetID(),filterID,shield?1:0,spell->GetPower());
         if (!ModItemSpells::CanTrigger(true, item->GetMP(), spell->GetManaCost(), suppressed)) return;
@@ -1838,8 +1838,8 @@ void CUnitServer::GetAttackParams(SAttackParams &params) const
     {
         params.fDamageMin = rpgUnitStats.fpNAWDamageMin;
         params.fDamageMax = rpgUnitStats.fpNAWDamageMin + rpgUnitStats.fpNAWDamageRnd;
-        params.nAttack = rpgUnitStats.fpNAWToHit;
-        params.nDefense = rpgUnitStats.fpNAWParry;
+        params.nAttack = static_cast<int>(rpgUnitStats.fpNAWToHit);
+        params.nDefense = static_cast<int>(rpgUnitStats.fpNAWParry);
         params.fWeaponWeight = rpgUnitStats.fpNAWWeight;
         //
         if (pWeapon != 0) // get attack and weapon type from the weapon
@@ -1868,14 +1868,14 @@ void CUnitServer::GetAttackParams(SAttackParams &params) const
         params.rpgWeaponType = pWeapon->GetWeaponType();
         params.rpgAttackType = CItemWeapon::GetAttackType(pWeapon->GetSubtypeID());
         params.fWeaponWeight = pWeapon->CItem::GetWeight();
-        params.nAttack = rpgUnitStats.GetWeaponSkillLevel(
+        params.nAttack = static_cast<int>(rpgUnitStats.GetWeaponSkillLevel(
                              params.rpgWeaponType,
                              const_cast<CUnit *>(const_cast<CUnitServer *>(this)->GetUnit())) +
-                         pWeapon->GetAtackBonus();
-        params.nDefense = rpgUnitStats.GetWeaponSkillLevel(
+                         pWeapon->GetAtackBonus());
+        params.nDefense = static_cast<int>(rpgUnitStats.GetWeaponSkillLevel(
                               params.rpgWeaponType,
                               const_cast<CUnit *>(const_cast<CUnitServer *>(this)->GetUnit())) +
-                          pWeapon->GetDefenceBonus();
+                          pWeapon->GetDefenceBonus());
         //
         params.rpgAttackType = CItemWeapon::GetAttackType(pWeapon->GetSubtypeID());
     }

@@ -307,7 +307,7 @@ bool ReadFileFull(const wstring &filename, vector<char> &result)
     result.resize(size);
 
     DWORD bytesRead;
-    BOOL res = ReadFile(hFile, &result[0], size, &bytesRead, nullptr);
+    BOOL res = ReadFile(hFile, &result[0], static_cast<DWORD>(size), &bytesRead, nullptr);
     CloseHandle(hFile);
 
     if (!res || bytesRead != size)
@@ -332,7 +332,7 @@ bool WriteFileFull(const wstring &filename, const void *data, size_t size)
         return false;
 
     DWORD bytesWritten;
-    BOOL res = WriteFile(hFile, data, size, &bytesWritten, nullptr);
+    BOOL res = WriteFile(hFile, data, static_cast<DWORD>(size), &bytesWritten, nullptr);
     CloseHandle(hFile);
 
     if (!res || bytesWritten != size)
@@ -465,11 +465,11 @@ wstring GetUniqPath(wstring dir, const wstring &prefix, const wstring &suffix)
 bool GetFullPath(const std::string &path, std::string &result)
 {
     vector<char> buffer(16, L'\0');
-    size_t size = GetFullPathNameA(path.c_str(), buffer.size(), &buffer[0], nullptr);
+    size_t size = GetFullPathNameA(path.c_str(), static_cast<DWORD>(buffer.size()), &buffer[0], nullptr);
     if (size > buffer.size())
     {
         buffer.resize(size);
-        size = GetFullPathNameA(path.c_str(), buffer.size(), &buffer[0], nullptr);
+        size = GetFullPathNameA(path.c_str(), static_cast<DWORD>(buffer.size()), &buffer[0], nullptr);
     }
     if (size > 0)
     {
@@ -483,11 +483,11 @@ bool GetFullPath(const std::string &path, std::string &result)
 bool GetFullPath(const std::wstring &path, std::wstring &result)
 {
     vector<wchar_t> buffer(16, L'\0');
-    size_t size = GetFullPathNameW(path.c_str(), buffer.size(), &buffer[0], nullptr);
+    size_t size = GetFullPathNameW(path.c_str(), static_cast<DWORD>(buffer.size()), &buffer[0], nullptr);
     if (size > buffer.size())
     {
         buffer.resize(size);
-        size = GetFullPathNameW(path.c_str(), buffer.size(), &buffer[0], nullptr);
+        size = GetFullPathNameW(path.c_str(), static_cast<DWORD>(buffer.size()), &buffer[0], nullptr);
     }
     if (size > 0)
     {
@@ -613,7 +613,7 @@ uint32_t GetCrc32(const void *data, size_t size, uint32_t crc)
     if (!*table)
     {
         for (size_t i = 0; i < 256; i++)
-            table[i] = Crc32ForByte(i);
+            table[i] = Crc32ForByte(static_cast<uint32_t>(i));
     }
 
     for (size_t i = 0; i < size; i++)

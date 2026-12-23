@@ -99,12 +99,12 @@ bool CI3DCursor::UpdateCursorState()
             {
                 DWORD s_width = m_rectScreen.right;
                 DWORD s_height = m_rectScreen.bottom;
-                if (cursorPos.x >= s_width - 1)
+                if (static_cast<DWORD>(cursorPos.x) >= s_width - 1)
                     cursorPos.x = 1;
                 else if (cursorPos.x == 0)
                     cursorPos.x = s_width - 2;
 
-                if (cursorPos.y >= s_height - 1)
+                if (static_cast<DWORD>(cursorPos.y) >= s_height - 1)
                     cursorPos.y = 1;
                 else if (cursorPos.y == 0)
                     cursorPos.y = s_height - 2;

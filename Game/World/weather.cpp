@@ -342,7 +342,7 @@ BOOL CWeather::DrawRain(CRenderer *pTarget)
     clips.SetSize(srcVertexes.GetSize() * 4);
     nClipFlag = pGPU->GetGeometryProcessor()->TransformVertices(
         pGPU->GetMatrix(MAT_STACK_PROJSPACE), srcVertexes.GetData(), transCoords.GetData(),
-        clips.GetData(), srcVertexes.GetSize());
+        clips.GetData(), static_cast<int>(srcVertexes.GetSize()));
 
     nRes = 0;
     tlVertexes.SetSize(nCurrentVertice); // ARRAY BOUNDS CHECK
@@ -378,7 +378,7 @@ BOOL CWeather::DrawRain(CRenderer *pTarget)
     pTarget->SetProjectionMatrixOne();
 
     return pTarget->RenderTriangleSet(reinterpret_cast<STLVertex1 *>(tlVertexes.GetData()),
-                                      tlVertexes.GetSize(), tFaces.GetData(), nRes);
+                                      static_cast<DWORD>(tlVertexes.GetSize()), tFaces.GetData(), nRes);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CWeather::DrawSnow(CRenderer *pTarget)
@@ -444,7 +444,7 @@ BOOL CWeather::DrawSnow(CRenderer *pTarget)
     clips.SetSize(srcVertexes.GetSize() * 4);
     nClipFlag = pGPU->GetGeometryProcessor()->TransformVertices(
         pGPU->GetMatrix(MAT_STACK_PROJSPACE), srcVertexes.GetData(), transCoords.GetData(),
-        clips.GetData(), srcVertexes.GetSize());
+        clips.GetData(), static_cast<int>(srcVertexes.GetSize()));
     nRes = 0;
     tlVertexes.SetSize(nCurrentVertice * 3); // ARRAY BOUNDS CHECK
     BYTE *pKinds = kinds.GetData();
@@ -482,7 +482,7 @@ BOOL CWeather::DrawSnow(CRenderer *pTarget)
     pTarget->SetProjectionMatrixOne();
 
     return pTarget->RenderTriangleSet(reinterpret_cast<STLVertex1 *>(tlVertexes.GetData()),
-                                      tlVertexes.GetSize(), tFaces.GetData(), nRes);
+                                      static_cast<DWORD>(tlVertexes.GetSize()), tFaces.GetData(), nRes);
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

@@ -1,7 +1,7 @@
 // Source-derived variant parameter cases; source unreachable comparisons intentionally retained.
 bool CParticle::ConfigureExtendedSpell(ETypeIDs typeId,char*pszTexName)
 {
- int i;switch(typeId){
+ switch(typeId){
  case PTID_VAMP:
   bUseAddEffect=TRUE;SetFlag(PS_NEED_CARRIER_TO_GENERATE);nMinTrys=0x7FFFFFFF;nLifeSpan=8;nLifeOfPhase=1;fpSize=.5f;
   createFunc=&CParticle::HealingSingleCreate;segmentFunc=&CParticle::HealingSingleSegment;locSourceSegmentFunc=&CParticle::HealingLocSourceSegmentFunc;
@@ -255,7 +255,7 @@ void CParticle::InitializeExtendedSpellSources()
 			locSources[i].reserved.x = 0;
 			locSources[i].reserved.y = 0.4f;
 			locSources[i].reserved.z = 0.7f;
-			locSources[i].reserved2.x = random.Get(0, 5);
+			locSources[i].reserved2.x = static_cast<float>(random.Get(0, 5));
 			locSources[i].reserved2.y = random.GetFloat(0.7f, 1.4f);
 		}
 }

@@ -194,7 +194,7 @@ void CI3DConsole::Output(const char *pszText)
     for (int i = 1; i < szNewLines.GetSize(); i++)
         szLines.Add(szNewLines[i]);
     if (nCurrentLine)
-        nCurrentLine += szNewLines.GetSize();
+        nCurrentLine += static_cast<int>(szNewLines.GetSize());
     RemoveExcess();
     RedrawLines();
 }
@@ -428,7 +428,7 @@ void CI3DConsole::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
 void CI3DConsole::RedrawLines()
 {
     if (nCurrentLine > szLines.GetSize() - nVisibleLines)
-        nCurrentLine = szLines.GetSize() - nVisibleLines;
+        nCurrentLine = static_cast<int>(szLines.GetSize() - nVisibleLines);
     if (nCurrentLine < 0)
         nCurrentLine = 0;
 
@@ -450,7 +450,7 @@ void CI3DConsole::RedrawLines()
     pDC->SetBkMode(TRANSPARENT);
 
     int i, j;
-    for (i = 0, j = szLines.GetSize() - nCurrentLine - 1; i < nVisibleLines && j >= 0; i++, j--)
+    for (i = 0, j = static_cast<int>(szLines.GetSize() - nCurrentLine - 1); i < nVisibleLines && j >= 0; i++, j--)
     {
         pDC->DrawText(
             szLines[j],

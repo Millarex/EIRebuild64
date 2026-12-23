@@ -3414,7 +3414,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
                 (dwCurrentLightTime -
                      static_cast<CObject3DClientSpecific *>(pObject->GetObjectSpecific())
                          ->GetLastLightTime() >
-                 theSettings.nLightingFreq))
+                 static_cast<DWORD>(theSettings.nLightingFreq)))
             {
                 relights.push_back(pObject);
                 ++nRelightCounter;
@@ -3453,10 +3453,10 @@ BOOL CWorldClient::Prepare3DScene()
     // puck objects from the area map
     const float fPickRadius = OwnedRender::E3DrawRadius(NConsole::ObjectsDrawRadius(), theInterface.GetWidth(), theInterface.GetHeight());
     std::list<CSmartPtr<CMapObject>> *pObjects = areaObjects.GetFirstList(
-        Max(0.0f, Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x - fPickRadius)),
-        Max(0.0f, Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y - fPickRadius)),
-        Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x + fPickRadius),
-        Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y + fPickRadius));
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x - fPickRadius))),
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y - fPickRadius))),
+        static_cast<int>(Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x + fPickRadius)),
+        static_cast<int>(Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y + fPickRadius)));
     while (pObjects)
     {
         nRelightCounter += FormVisibilityLists(pObjects, matCamera, fpTime, dwCurrentLightTime,
@@ -3858,7 +3858,7 @@ void CWorldClient::CastShadowToTerrain(const CPlot3D &ptSunDir, const CPlot3D &p
                         reinterpret_cast<const D3DMATRIX &>(matTransposed),
                         const_cast<SXYZW4 *>(plots), result.GetData(), dwNumPlots);
                     builder.AllocForTriangles(dwNumIndices * 6);
-                    for (int k = 0; k < dwNumIndices; k += 3)
+                    for (int k = 0; static_cast<DWORD>(k) < dwNumIndices; k += 3)
                     {
                         SXYZW &a = result[comps[inds[k]].gv];
                         SXYZW &b = result[comps[inds[k + 1]].gv];
@@ -4133,10 +4133,10 @@ void CWorldClient::CollectObjectsInArea(const CPlot3D &ptPos, float fRadius,
                                         std::list<CMapObject *> &result)
 {
     std::list<CSmartPtr<CMapObject>> *pObjects = areaObjects.GetFirstList(
-        Max(0.0f, Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x - fRadius))),
-        Max(0.0f, Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y - fRadius))),
-        Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x + fRadius)),
-        Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y + fRadius)));
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x - fRadius)))),
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y - fRadius)))),
+        static_cast<int>(Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x + fRadius))),
+        static_cast<int>(Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y + fRadius))));
     while (pObjects)
     {
         for (auto pos = pObjects->begin(); pos != pObjects->end(); ++pos)

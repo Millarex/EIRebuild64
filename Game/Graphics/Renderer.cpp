@@ -721,7 +721,7 @@ BOOL CRenderer::Clear(DWORD dwCount, LPD3DRECT lpRects, DWORD dwFlags, DWORD dwC
         return SUCCEEDED(hr);
     }
     if ((dwFlags & D3DCLEAR_ZBUFFER))
-        pDX11->ClearZBuffer(dvZ);
+        pDX11->ClearZBuffer(static_cast<DWORD>(dvZ));
     /*..
         dwFlags |= D3DCLEAR_STENCIL;*/
     return TRUE;

@@ -415,7 +415,7 @@ public:
     CPlot3D GetWeaponCastPoint(const CItemWeapon*,bool left);
     // quest items
     void AddQuestItem(CItemQuest *pItem);
-    int GetQuestItemsNum() const { return questItems.GetSize(); }
+    int GetQuestItemsNum() const { return static_cast<int>(questItems.GetSize()); }
     CItemQuest *GetQuestItem(int i) { return questItems[i]; }
     void RemoveQuestItem(int i);
     //

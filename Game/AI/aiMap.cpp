@@ -93,7 +93,7 @@ void SAIPath::CreateStand(CUnit *pUnit)
 /////////////////////////////////////////////////////////////////////////////////////
 int SAIPath::GetSegmentLength()
 {
-    return toGo.route.GetCount() + curSegment.route.route.GetCount() - 2;
+    return static_cast<int>(toGo.route.GetCount() + curSegment.route.route.GetCount() - 2);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIPath::GetWholeRoute(CAIFullRoute &res)
@@ -211,7 +211,7 @@ void SAIObjectPlacement::AddMaxTile(int nX, int nY, int nH, int nPassability, in
     }
     tiles.Add(SAIOneTile(nX, nY, 0x7fffffff, nH, nPassability, nVisibility));
     tiles[tiles.GetSize() - 1].nNext = nHash[(nX + nY) & 15];
-    nHash[(nX + nY) & 15] = tiles.GetSize() - 1;
+    nHash[(nX + nY) & 15] = static_cast<int>(tiles.GetSize() - 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIObjectPlacement::AddMinTile(int nX, int nY, int nH, int nPassability, int nVisibility)
@@ -229,7 +229,7 @@ void SAIObjectPlacement::AddMinTile(int nX, int nY, int nH, int nPassability, in
     }
     tiles.Add(SAIOneTile(nX, nY, nH, 0, nPassability, nVisibility));
     tiles[tiles.GetSize() - 1].nNext = nHash[(nX + nY) & 15];
-    nHash[(nX + nY) & 15] = tiles.GetSize() - 1;
+    nHash[(nX + nY) & 15] = static_cast<int>(tiles.GetSize() - 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIObjectPlacement::SetEdge(int nX, int nY)
@@ -421,8 +421,8 @@ CLockMatrix::CLockMatrix(float _fpRadius)
     {
         for (x = 0; x < N_AI_LOCK_MATRIX_SIZE; x++)
         {
-            float fpR = sqrt(sqr(x - (N_AI_LOCK_MATRIX_SIZE / 2)) +
-                             sqr(y - (N_AI_LOCK_MATRIX_SIZE / 2)));
+            float fpR = static_cast<float>(sqrt(sqr(x - (N_AI_LOCK_MATRIX_SIZE / 2)) +
+                             sqr(y - (N_AI_LOCK_MATRIX_SIZE / 2))));
             fpR = AITile2Meter(fpR);
             float fpRes = 16 * (fpRadius + FP_AI_MAX_LOCK_RADIUS - fpR);
             int nRes = Float2Int(fpRes);
@@ -540,7 +540,7 @@ void CAILockManager::Unlock(void *_pOwner, int nX, int nY)
 void CAIStaticLockManager::ReplaceBlock(SAILockBlock &block)
 {
     int x, y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
     {
@@ -552,7 +552,7 @@ void CAIStaticLockManager::ReplaceBlock(SAILockBlock &block)
 void CAIStaticLockManager::AddBlock(SAILockBlock &block)
 {
     int x, y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
     {
@@ -567,7 +567,7 @@ void CAIStaticLockManager::AddBlock(SAILockBlock &block)
 void CAIDynamicLockManager::ReplaceBlock(SAILockBlock &block)
 {
     int y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
         *(DWORD *)&map.dLocks[y + nDy][nDx] = block.dwLocks[y];
@@ -576,7 +576,7 @@ void CAIDynamicLockManager::ReplaceBlock(SAILockBlock &block)
 void CAIDynamicLockManager::AddBlock(SAILockBlock &block)
 {
     int x, y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
     {
@@ -1708,14 +1708,14 @@ CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const N
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIMap::ConvertLocks(const CPlot3D &ptPlace, bool bLock)
 {
-    int nX = Meter2AITile(ptPlace.x), nLx, nHx;
-    int nY = Meter2AITile(ptPlace.y), nLy, nHy;
+    int nX = static_cast<int>(Meter2AITile(ptPlace.x)), nLx, nHx;
+    int nY = static_cast<int>(Meter2AITile(ptPlace.y)), nLy, nHy;
     void *pOwner;
     static CPtr<CLockMatrix> pMatrix;
     if (!pMatrix->IsValid())
         pMatrix = dbgnew CLockMatrix;
 
-    pOwner = (void *)(0x8000000 + nX + (nY << 16));
+    pOwner = reinterpret_cast<void *>(static_cast<INT_PTR>(0x8000000 + nX + (nY << 16)));
     nLx = Max(0, nX - 7);
     nLy = Max(0, nY - 7);
     nHx = Min(XSize() - 1, nX + 7);
@@ -2820,7 +2820,7 @@ void CAIMap::TraceVisionToArea(const CPlot3D &ptSrc, float fpSenseRadius,
             // NEED much faster code
             if (!TileInBounds(x, y))
                 continue;
-            CPlot3D ptTarget(AITile2Meter(x), AITile2Meter(y), 0);
+            CPlot3D ptTarget(AITile2Meter(static_cast<float>(x)), AITile2Meter(static_cast<float>(y)), 0);
             CPlot3D ptToTarget = ptTarget - ptSrc;
             float fpDist = (float)sqrt(sqr(ptToTarget.x) + sqr(ptToTarget.y));
             if (fpSenseRadius < fpDist)

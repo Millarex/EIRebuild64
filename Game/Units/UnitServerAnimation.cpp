@@ -50,7 +50,7 @@ void SL0AnimationSeq::EnsureIds()
 {
     while (startIds.GetSize() < animations.GetSize())
     {
-        const int index = startIds.GetSize();
+        const int index = static_cast<int>(startIds.GetSize());
         startIds.Add(animations[index].bStart == 0xff ? 0xffffffffu : animations[index].bStart);
         cycleIds.Add(animations[index].bCyclic == 0xff ? 0xffffffffu : animations[index].bCyclic);
     }
@@ -89,16 +89,16 @@ void SL0AnimationSeq::AddSimple(DWORD bStart, int nLength)
     SL0Animation animation;
     animation.nLength = nLength;
     Append(animation, bStart, 0xffffffffu);
-    SetStartId(animations.GetSize() - 1, bStart);
+    SetStartId(static_cast<int>(animations.GetSize() - 1), bStart);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void SL0AnimationSeq::AddCycle(DWORD bCycle)
 {
     if (animations.GetSize() == 0 ||
-        GetCycleId(animations.GetSize() - 1) != 0xffffffffu)
+        GetCycleId(static_cast<int>(animations.GetSize() - 1)) != 0xffffffffu)
         Append(SL0Animation(), 0xffffffffu, 0xffffffffu);
     SL0Animation &a = animations[animations.GetSize() - 1];
-    SetCycleId(animations.GetSize() - 1, bCycle);
+    SetCycleId(static_cast<int>(animations.GetSize() - 1), bCycle);
     a.nLength = -1;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -299,7 +299,7 @@ bool CUnitServer::L0IsPlayingSuffer()
         if (pEntry && (pEntry->dwFlags & ADB_ACTIONS) == ADB_ACTION_SUFFER)
         {
             if (level0Animation.nStartSegment + pEntry->dwAnimationLength >
-                GetWorldBase()->GetSegmentTimeCounter())
+                static_cast<DWORD>(GetWorldBase()->GetSegmentTimeCounter()))
                 return true;
         }
     }
@@ -1062,7 +1062,7 @@ int CUnitServer::GetAnimationLength(DWORD bAnim)
 {
     const SADEntry *pEntry = lpUnit->GetAnimationByIndex(bAnim);
     if (pEntry)
-        return pEntry->dwAnimationLength / lpUnit->GetAnimationCoeff(pEntry);
+        return static_cast<int>(pEntry->dwAnimationLength / lpUnit->GetAnimationCoeff(pEntry));
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1070,7 +1070,7 @@ int CUnitServer::GetAnimationHit(DWORD bAnim)
 {
     const SADEntry *pEntry = lpUnit->GetAnimationByIndex(bAnim);
     if (pEntry)
-        return pEntry->dwHit / lpUnit->GetAnimationCoeff(pEntry);
+        return static_cast<int>(pEntry->dwHit / lpUnit->GetAnimationCoeff(pEntry));
     return 0;
 }
 

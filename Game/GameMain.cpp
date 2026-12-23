@@ -501,6 +501,7 @@ static bool CountTime()
     static DWORD dwPassedTime = 0;
     static DWORD dwClientPassedTime = 0;
     static float fpClientTimeSpeed = 1;
+    static double clientTimeRemainder = 0; // part of a millisecond, always below 1
 
     DWORD dwTimeStep = OwnedRender::E2Clock(timeGetTime(), OwnedRender::E2BackgroundPaused(NGame::hWnd)) - dwLastTime;
     FrameDiagnostics::RawDelta(dwTimeStep);
@@ -534,7 +535,12 @@ static bool CountTime()
     // calc client timestep
     if (!theWorld.IsConnected())
         fpClientTimeSpeed = 1;
-    dwClientPassedTime += fpClientTimeSpeed * dwTimeStep;
+    // At high FPS a speed change adds less than 1 ms per frame. Dropping it
+    // would keep the client behind the server forever, so carry it over.
+    clientTimeRemainder += static_cast<double>(fpClientTimeSpeed) * dwTimeStep;
+    const DWORD clientTimeStep = static_cast<DWORD>(clientTimeRemainder);
+    clientTimeRemainder -= clientTimeStep;
+    dwClientPassedTime += clientTimeStep;
     ASSERT(dwClientPassedTime < 0x4000000);
     if (dwClientPassedTime > 0x4000000)
         dwClientPassedTime = 0;
@@ -1232,27 +1238,27 @@ LRESULT NGame::WndProc(UINT message, WPARAM wParam, LPARAM lParam)
         if (wParam == VK_F4 && (lParam & 0x20000000))
             NGame::QuitProgram(0);
         else
-            theInterface.OnKeyDown((UINT)wParam, lParam & 0xFFFF, lParam >> 16);
+            theInterface.OnKeyDown((UINT)wParam, lParam & 0xFFFF, static_cast<UINT>(lParam >> 16));
         break;
     case WM_SYSKEYUP:
         NConsole::game << wParam << ':' << lParam << endl;
         if (wParam == VK_TAB && (lParam & 0x20000000))
             ShortWndProc(NGame::hWnd, WM_ACTIVATE, (IsIconic(NGame::hWnd) << 16) | WA_INACTIVE, 0);
         else
-            theInterface.OnKeyUp((UINT)wParam, lParam & 0xFFFF, lParam >> 16);
+            theInterface.OnKeyUp((UINT)wParam, lParam & 0xFFFF, static_cast<UINT>(lParam >> 16));
         break;
     case WM_KEYDOWN:
-        theInterface.OnKeyDown((UINT)wParam, lParam & 0xFFFF, lParam >> 16);
+        theInterface.OnKeyDown((UINT)wParam, lParam & 0xFFFF, static_cast<UINT>(lParam >> 16));
         break;
     case WM_KEYUP:
-        theInterface.OnKeyUp((UINT)wParam, lParam & 0xFFFF, lParam >> 16);
+        theInterface.OnKeyUp((UINT)wParam, lParam & 0xFFFF, static_cast<UINT>(lParam >> 16));
         break;
     case WM_CHAR:
-        theInterface.OnChar((UINT)wParam, lParam & 0xFFFF, lParam >> 16);
+        theInterface.OnChar((UINT)wParam, lParam & 0xFFFF, static_cast<UINT>(lParam >> 16));
         break;
 
     case WM_MOUSEMOVE:
-        theInterface.OnMouseMove(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnMouseMove(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     case WM_MOUSEWHEEL:
         theInterface.OnMouseWheel(LOWORD(wParam), (short)HIWORD(wParam),
@@ -1268,22 +1274,22 @@ LRESULT NGame::WndProc(UINT message, WPARAM wParam, LPARAM lParam)
         // CRAP} parameters are also different from default
 
     case WM_LBUTTONDOWN:
-        theInterface.OnLButtonDown(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnLButtonDown(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     case WM_LBUTTONUP:
-        theInterface.OnLButtonUp(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnLButtonUp(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     case WM_LBUTTONDBLCLK:
-        theInterface.OnLButtonDblClk(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnLButtonDblClk(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     case WM_RBUTTONDOWN:
-        theInterface.OnRButtonDown(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnRButtonDown(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     case WM_RBUTTONUP:
-        theInterface.OnRButtonUp(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnRButtonUp(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     case WM_RBUTTONDBLCLK:
-        theInterface.OnRButtonDblClk(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
+        theInterface.OnRButtonDblClk(static_cast<UINT>(wParam), CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     default:
         return ShortWndProc(hWnd, message, wParam, lParam);

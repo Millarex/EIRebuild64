@@ -3033,7 +3033,7 @@ void CI3DObjectSpells::AddSpell(LPCTSTR pszFigureName, LPCTSTR pszTextureName)
     for (int i = 0; i < figures.GetSize(); i++)
     {
         const auto p=ModHudAssignment::SpellPlacement(i,newCount,extended,hdInterface);
-        figures[i]->SetRelativeToScreen(p.left+20,p.top+20,40);
+        figures[i]->SetRelativeToScreen(static_cast<float>(p.left+20),static_cast<float>(p.top+20),40);
     }
     const auto p=ModHudAssignment::SpellPlacement(nSpells,newCount,extended,hdInterface);
     AddArea()->MakeRect(p.left,p.top,p.left+40,p.top+40);
@@ -3047,7 +3047,7 @@ void CI3DObjectSpells::AddSpell(LPCTSTR pszFigureName, LPCTSTR pszTextureName)
     pFig->SetUShift(x / float(canvasSize));
     pFig->SetVShift((iconSize + y) / float(canvasSize));
     pFig->SetOrientation(CQuaternion(CPlot3D(0, 0, 1), FP_PI));
-    pFig->SetRelativeToScreen(p.left+20,p.top+20,40);
+    pFig->SetRelativeToScreen(static_cast<float>(p.left+20),static_cast<float>(p.top+20),40);
     pFig->SetDefaultColor(0xffffffff);
     pFig->UseDefaultColors(TRUE);
 
@@ -3859,7 +3859,7 @@ void CI3DObjectFaces::AddFace(LPCTSTR pszFigureName, LPCTSTR pszTextureName, boo
     else
     {
         pFig = AddFigure();
-        pFig->MakeBar(7, 100, l, t, r, b - 20, 0, 0, 128, 128);
+        pFig->MakeBar(7, 100, static_cast<float>(l), static_cast<float>(t), static_cast<float>(r), static_cast<float>(b - 20), 0, 0, 128, 128);
         faces[nFaces].qDef = QNULL;
     }
     faces[nFaces].qCur = faces[nFaces].qDef;
@@ -3872,22 +3872,22 @@ void CI3DObjectFaces::AddFace(LPCTSTR pszFigureName, LPCTSTR pszTextureName, boo
     pFig->SetTexture(NULL); // Selected logical face texture is submitted by E3Hud.
 
     pFig = AddFigure();
-    pFig->MakeBar(7, r - l - 6, l + 3, b - 13, r - 3, b - 8, 9, 9, 73, 22);
+    pFig->MakeBar(7, static_cast<float>(r - l - 6), static_cast<float>(l + 3), static_cast<float>(b - 13), static_cast<float>(r - 3), static_cast<float>(b - 8), 9, 9, 73, 22);
     pFig->SetTexture(textures[0]);
     if (bNotOnZone)
         pFig->Show(FALSE);
     pFig = AddFigure();
-    pFig->MakeBar(7, r - l - 6, l + 3, b - 8, r - 3, b - 3, 9, 35, 73, 48);
+    pFig->MakeBar(7, static_cast<float>(r - l - 6), static_cast<float>(l + 3), static_cast<float>(b - 8), static_cast<float>(r - 3), static_cast<float>(b - 3), 9, 35, 73, 48);
     pFig->SetTexture(textures[0]);
     if (bNotOnZone)
         pFig->Show(FALSE);
 
     pFig = AddFigure();
-    pFig->MakeBarFrame(20, 80, l, t, r, b, 3, 27, 96, 90, 101);
+    pFig->MakeBarFrame(20, 80, static_cast<float>(l), static_cast<float>(t), static_cast<float>(r), static_cast<float>(b), 3, 27, 96, 90, 101);
     pFig->SetTexture(textures[0]);
 
     pFig = AddFigure();
-    pFig->MakeBar(22, 80, l, t, r, b);
+    pFig->MakeBar(22, 80, static_cast<float>(l), static_cast<float>(t), static_cast<float>(r), static_cast<float>(b));
     pFig->SetTexture(NULL);
     pFig->UseDefaultColors(TRUE);
     pFig->Show(FALSE);
@@ -4264,8 +4264,8 @@ void CI3DObjectMap::Init(float fInitZoom, bool bClosed)
     slide_bIsSlide = TRUE;
     slide_nCurPixels = bClosed ? 180 : 0;
     slide_nTotalPixels = 180;
-    slide_fCurTime = bClosed ? 1 : 0;
-    slide_dir = bClosed ? 1 : -1;
+    slide_fCurTime = static_cast<float>(bClosed ? 1 : 0);
+    slide_dir = static_cast<float>(bClosed ? 1 : -1);
 
     // close arrow
     CI3DPolyArea *pArea = AddArea();
@@ -4517,7 +4517,7 @@ void CI3DObjectMap::ModifyMapFigure()
 
     pFig = figures[1];
     // fill temporary edges info due to original figure
-    num = orig_edges.GetSize();
+    num = static_cast<int>(orig_edges.GetSize());
     map_edges.SetSize(num);
     for (i = 0; i < num; i++)
         map_edges[i] = FromFigureToTerrain(orig_edges[i], TRUE);
@@ -4706,7 +4706,7 @@ void CI3DObjectMap::PlaceUnits()
     // alive units
     CPlayerClient *pPl = theWorld.GetPlayer();
     if (pPl)
-        num = pPl->visibleUnitIDs.GetSize();
+        num = static_cast<int>(pPl->visibleUnitIDs.GetSize());
 
     // quest markers
     CLightManager *pLightManager = static_cast<CLightManager *>(theWorld.GetLightManager());
@@ -5118,8 +5118,8 @@ void CI3DObjectInfo::Init(int iMode, bool bClosed)
     slide_bIsSlide = TRUE;
     slide_nCurPixels = bClosed ? 180 : 0;
     slide_nTotalPixels = 180;
-    slide_fCurTime = bClosed ? 1 : 0;
-    slide_dir = bClosed ? 1 : -1;
+    slide_fCurTime = static_cast<float>(bClosed ? 1 : 0);
+    slide_dir = static_cast<float>(bClosed ? 1 : -1);
 
     CI3DPolyArea *pArea;
     // close arrow
@@ -5197,16 +5197,16 @@ void CI3DObjectInfo::Init(int iMode, bool bClosed)
     for (int n = 0; n < 6; n++) // HL bars
     {
         pFig = AddFigure();
-        pFig->MakeBar(4, 50, 25 + HL_XS[n], 15 + HL_YS[n], 75 + HL_XS[n], 20 + HL_YS[n], 64, 126,
+        pFig->MakeBar(4, 50, static_cast<float>(25 + HL_XS[n]), static_cast<float>(15 + HL_YS[n]), static_cast<float>(75 + HL_XS[n]), static_cast<float>(20 + HL_YS[n]), 64, 126,
                       114, 131);
         pFig = AddFigure();
-        pFig->MakeBar(5, 50, 20 + HL_XS[n], 15 + HL_YS[n], 80 + HL_XS[n], 20 + HL_YS[n], 59, 119,
+        pFig->MakeBar(5, 50, static_cast<float>(20 + HL_XS[n]), static_cast<float>(15 + HL_YS[n]), static_cast<float>(80 + HL_XS[n]), static_cast<float>(20 + HL_YS[n]), 59, 119,
                       119, 124);
     }
     for (int n = 0; n < 6; n++)
     {
         pFig = AddFigure();
-        pFig->MakeBar(5, 30, 28, 38 + n * 30, 52, 62 + n * 30, 0, 0, 64, 64);
+        pFig->MakeBar(5, 30, 28, static_cast<float>(38 + n * 30), 52, static_cast<float>(62 + n * 30), 0, 0, 64, 64);
         pFig->SetTexture(textures[UseModInterfaceHD() ? 2 : 1]);
     }
 
@@ -5272,7 +5272,7 @@ void CI3DObjectInfo::ScrollFigures()
     }
     for (int n = 0; n < 6; n++)
         figures[N_HL_FIGURE + 12 + n]->SetRelativeToScreen(40 - (float)slide_nCurPixels,
-                                                           50 + n * 30, 5);
+                                                           static_cast<float>(50 + n * 30), 5);
 
     surfaces[0]->Move(CPoint(20 - slide_nCurPixels, 0));
 
@@ -5354,7 +5354,7 @@ BOOL CI3DObjectInfo::Draw(CRenderer *pRend)
 
             float fCurScale = RULER_UNIT_SCALE / fDistDrawUnit;
             figures[8]->SetYScale(fCurScale);
-            figures[8]->SetRelativeToScreen(20 - slide_nCurPixels, 220.f - fCurScale * 220.f, 4);
+            figures[8]->SetRelativeToScreen(static_cast<float>(20 - slide_nCurPixels), 220.f - fCurScale * 220.f, 4);
             figures[8]->Show(TRUE);
         }
         else if (nMode == 1)
@@ -5469,13 +5469,13 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             if(pUnit->GetTypeID()==MOTID_HUMAN){
                 auto*w=data.GetCurrentQWeapon();int slot=int(data.GetCurrentWeaponSlotIndex());
                 if(w)damage(slot,false,CItemWeapon::GetAttackType(w->GetSubtypeID()),w->GetDamageMin(),w->GetDamageMax());
-                else damage(-1,false,params.rpgAttackType,data.GetUserUnitStats()->cNAWDamageMin,data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd);
+                else damage(-1,false,params.rpgAttackType,data.GetUserUnitStats()->cNAWDamageMin,static_cast<float>(data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd));
                 int left=ModStats::LeftHand(data);auto*off=left>=0?data.GetQWeapon(left):nullptr;
                 if(off&&left!=slot&&off->GetWeaponType()!=RPGWST_HANDS1)damage(left,true,CItemWeapon::GetAttackType(off->GetSubtypeID()),off->GetDamageMin(),off->GetDamageMax());
             }else {
                 const auto*race=pUnit->GetRaceModel();
                 for(int i=0;i<RPG_NUM_ATTACK_TYPES;++i)if(race->attacks[i]!=0)
-                    damage(-1,false,i,data.GetUserUnitStats()->cNAWDamageMin,data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd);
+                    damage(-1,false,i,data.GetUserUnitStats()->cNAWDamageMin,static_cast<float>(data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd));
             }
             // Read effective authoritative actions, not a client byte or UI-only recalculation.
             float actions=server?server->GetRPGStats()->action.fpEffectiveValue:float(stats->cAction);
@@ -5519,7 +5519,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             }
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_51")),hearing*100);draw(value);
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_53")),sight*100);draw(value);
-            int count=0;if(auto*player=theWorldServer.GetPlayer(0))count=player->party.allWagonItems.GetSize()+player->items.GetCount();
+            int count=0;if(auto*player=theWorldServer.GetPlayer(0))count=static_cast<int>(player->party.allWagonItems.GetSize()+player->items.GetCount());
             value.Format("%s: %d",static_cast<LPCSTR>(raw("camphelp 22")),count);draw(value);
             float block=0,parry=0;mod->PanelDefense(data,weight,capacity,block,parry);
             if(block>0){value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_45")),block);draw(value);}
@@ -5604,7 +5604,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
     rc += shift;
 
     // DAMAGE
-    if (attackParams.rpgAttackType < RPG_NUM_ATTACK_TYPES)
+    if (static_cast<DWORD>(attackParams.rpgAttackType) < RPG_NUM_ATTACK_TYPES)
     {
         szOut.Format("dmg_%d", attackParams.rpgAttackType);
         pTxtMng->GetSystemString(szOut, szTmp);
@@ -6469,8 +6469,8 @@ void CI3DObjectOutput::Init(int iMode, bool bClosed)
     slide_bIsSlide = TRUE;
     slide_nCurPixels = bClosed ? 95 : 0;
     slide_nTotalPixels = 95;
-    slide_fCurTime = bClosed ? 1 : 0;
-    slide_dir = bClosed ? 1 : -1;
+    slide_fCurTime = static_cast<float>(bClosed ? 1 : 0);
+    slide_dir = static_cast<float>(bClosed ? 1 : -1);
 
     CI3DPolyArea *pArea;
     // close arrow

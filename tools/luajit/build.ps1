@@ -1,5 +1,4 @@
-#requires -Version 7.6.10
-#requires -PSEdition Core
+#requires -Version 5.1
 param([string]$VSInstallDir, [switch]$Force)
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -10,7 +9,7 @@ $library = Join-Path $output 'luajit.lib'
 $inputs = @(Get-ChildItem -LiteralPath $vendor -File -Recurse) +
           @(Get-ChildItem -LiteralPath $PSScriptRoot -File)
 if (!$Force -and (Test-Path -LiteralPath $library)) {
-    $newest = ($inputs | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+    $newest = ($inputs | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1).LastWriteTimeUtc
     if ((Get-Item -LiteralPath $library).LastWriteTimeUtc -ge $newest) {
         Write-Output "LuaJIT is up to date: $library"
         exit 0

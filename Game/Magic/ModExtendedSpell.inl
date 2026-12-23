@@ -261,7 +261,7 @@ switch(nKind){
 				if (!pWho.IsEmpty() && pWho->WhoAmI() == HPC_UNIT)
 				{
 					CUnitServer* pUS = (CUnitServer*)((CUnit*)pWho)->GetUnitSpecific();
-					pWS->aiMap.marks.ProduceSoundFootstep(pUS, 5, AI_MAGIC_EFFECT_SOUND, &ptTarget);
+					pWS->aiMap.marks.ProduceSoundFootstep(pUS, 5, static_cast<int>(AI_MAGIC_EFFECT_SOUND), &ptTarget);
 				}
 				nTimeLeft = 35;
 				castPhase = CP_ACTION;

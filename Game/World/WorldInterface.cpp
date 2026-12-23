@@ -708,7 +708,7 @@ BOOL CWorldConnector::LoadZoneState(CParty &party, CMemorySave *prepared)
                 int nSegments = 1000;
                 float fpCurTime = party.vars.GetVar(szPartyGlobalTimeVarName);
                 float fpZoneTime = party.vars.GetVar(CString("zt.") + szZone);
-                nSegments = (fpCurTime - fpZoneTime) * 100;
+                nSegments = static_cast<int>((fpCurTime - fpZoneTime) * 100);
                 float fpActivityRadius = 70.0f;
                 if (auto* mod = ModRuntime::Current(); mod && mod->SpellAddon().Feature43() == 1)
                 {
@@ -804,7 +804,7 @@ int CWorldConnector::GetSaveSize()
     while (bFind)
     {
         bFind = find.FindNextFile();
-        nRes += find.GetLength();
+        nRes += static_cast<int>(find.GetLength());
     }
     return nRes;
 }
@@ -904,7 +904,7 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
             iface = IFACE_MAINMENU;
         }
 
-        theWorldServer.SetWorldTimeScale(theSettings.nDefaultTimeScale);
+        theWorldServer.SetWorldTimeScale(static_cast<float>(theSettings.nDefaultTimeScale));
         coreOperation.Stage("create_world");
         switch (iface)
         {
@@ -933,7 +933,7 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
                 throw CSaveReadError{"zone_apply_failed", havePrepared ? prepared.payload.GetPosition() : 0};
             theHat.SetSinglePlayerParty(party);
             //
-            theWorldServer.SetWorldTime(fmod(party.vars.GetVar(szPartyGlobalTimeVarName), 24));
+            theWorldServer.SetWorldTime(static_cast<float>(fmod(party.vars.GetVar(szPartyGlobalTimeVarName), 24)));
             if (pZone)
             {
                 theWorldServer.SetWeatherChange(pZone->eWeatherType);

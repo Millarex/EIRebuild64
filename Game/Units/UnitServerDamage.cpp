@@ -462,8 +462,8 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
             if (pAttacker && !lpAttackPortion->IsMagicAttack())
             {
                 if (pAttacker->GetTypeID() != MOTID_HUMAN)
-                    lpUnit->rpgUserUnitStats.wAttackerPrototype = pAttacker->GetSubtypeID() +
-                                                                  RPGWST_MAGIC;
+                    lpUnit->rpgUserUnitStats.wAttackerPrototype = static_cast<WORD>(pAttacker->GetSubtypeID() +
+                                                                  RPGWST_MAGIC);
                 else
                     lpUnit->rpgUserUnitStats.wAttackerPrototype = static_cast<CUnitServer *>(
                                                                       pAttacker->GetUnitSpecific())
@@ -491,7 +491,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
                     !bHadOwner)
                 {
                     if(mod)
-                        pWS->GainExperience(pExpDest->GetOwner(),ModSpells::KillExperience(GetUnit()->GetPrototype()->fExp,mod->CombatSetting("JMVExpMult")));
+                        pWS->GainExperience(pExpDest->GetOwner(),static_cast<float>(ModSpells::KillExperience(GetUnit()->GetPrototype()->fExp,mod->CombatSetting("JMVExpMult"))));
                     else pWS->GainExperience(pExpDest->GetOwner(), GetUnit()->GetPrototype()->fExp);
                 }
             }

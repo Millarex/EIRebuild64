@@ -653,8 +653,10 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
             if (rpgUserUnitStats.bFlags & RPGSTAT_CRIT) dwFlags |= HLDAMAGE_CRIT;
             if (rpgUserUnitStats.bFlags & RPGSTAT_PARRY) dwFlags |= HLDAMAGE_PARRY;
             if (rpgUserUnitStats.bFlags & RPGSTAT_BLOCK) dwFlags |= HLDAMAGE_BLOCK;
-            GetMapObjectSpecific()->ReceiveDamage((fOldHP - fCurrHP) * rpgUserCommonStats.nMaxHP,
-                                                  dwFlags);
+            // The product of a fraction and nMaxHP can fall just below the whole
+            // number: 100 -> 99 HP gives 0.99999. Round, do not truncate.
+            GetMapObjectSpecific()->ReceiveDamage(
+                Float2Int((fOldHP - fCurrHP) * rpgUserCommonStats.nMaxHP), dwFlags);
             if (dwFlags & HLDAMAGE_ELECTRIC)
                 lpUnitSpecific->ElectricDamage(fOldHP - fCurrHP);
         }
@@ -810,7 +812,7 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
             }
             if (animationSpeed == UAS_FROZEN)
                 nAnimationStartSegment--;
-            lpUnitSpecific->NewAnimationWasReceived(GetWorldBase()->GetSegmentTimeCounter());
+            lpUnitSpecific->NewAnimationWasReceived(static_cast<float>(GetWorldBase()->GetSegmentTimeCounter()));
             pkt.FinishUpdate();
         }
     }
@@ -1096,7 +1098,7 @@ CPlot3D CUnit::GetFuturePosition(int nSegment)
     pos = GetCP();
     pos.x = Meter2AITile(pos.x);
     pos.y = Meter2AITile(pos.y);
-    walker.GetPosition(GetWorldBase(), route, nSegment, bRotate, pos, vec, fpSpeed, nCheckTileX,
+    walker.GetPosition(GetWorldBase(), route, static_cast<float>(nSegment), bRotate, pos, vec, fpSpeed, nCheckTileX,
                        nCheckTileY);
     pos.x = AITile2Meter(pos.x);
     pos.y = AITile2Meter(pos.y);
@@ -1320,7 +1322,7 @@ float CUnit::GetUnitHeadHeight() const
     if (bv.IsBox())
         fpH = bv.ptMax.z * 1.8f;
     else
-        fpH = bv.ptCenter.z + 0.7 * bv.fpRadius;
+        fpH = static_cast<float>(bv.ptCenter.z + 0.7 * bv.fpRadius);
     if (IsLaying() || IsDead())
         fpH *= 0.2f;
     else if (IsCrawling())
@@ -1334,7 +1336,7 @@ float CUnit::GetStandUnitHeadHeight() const
     if (bv.IsBox())
         fpH = bv.ptMax.z * 1.8f;
     else
-        fpH = bv.ptCenter.z + 0.7 * bv.fpRadius;
+        fpH = static_cast<float>(bv.ptCenter.z + 0.7 * bv.fpRadius);
     return fpH;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1476,7 +1478,7 @@ float CUnit::GetItemsWeight(DWORD spellSlots) const
             fItemsWeight += lpQItems[i]->GetWeight();
     }
     // spells
-    for (i = 0; i < spellSlots && i < QI_MAX_SPELLS; ++i)
+    for (i = 0; static_cast<DWORD>(i) < spellSlots && static_cast<DWORD>(i) < QI_MAX_SPELLS; ++i)
     {
         if (lpQSpells[i])
             fItemsWeight += lpQSpells[i]->GetWeight();
@@ -1625,7 +1627,7 @@ float CUnit::GetToHitProbability(CMapObject *pMO, ERPGHitLocations hl) const
     {
         SAttackParams apDefender;
         pTarget->GetAttackParams(apDefender);
-        fDefense = apDefender.nDefense;
+        fDefense = static_cast<float>(apDefender.nDefense);
     }
     //
     if (hl == RPGHL_HEAD)
@@ -1786,7 +1788,7 @@ CItem *CUnit::RemoveRandomItem()
     //
     if (items.GetSize() == 0)
         return NULL;
-    nIdx = items[random.Get(0, items.GetSize() - 1)];
+    nIdx = items[random.Get(0, static_cast<unsigned int>(items.GetSize() - 1))];
     CItemQuick *pRes = lpQItems[nIdx];
     lpQItems[nIdx] = NULL;
     SetUpdateMask(CMapObject::VLD_MASK_INVENTORY);
@@ -2107,8 +2109,8 @@ void CUnit::SetupCampUnitWithUnitStats(SRPGUnitStats *pUnitStats)
     pUnitStats->Export(this, &rpgUserUnitStats);
     RefreshBodyShape();
     float fMaxHP = pUnitStats->GetModifiedHealth(this, pUnitStats->RecalcHP());
-    rpgUserCommonStats.nMaxHP = fMaxHP;
-    rpgUserCommonStats.nHP = pUnitStats->CollectHP(fMaxHP);
+    rpgUserCommonStats.nMaxHP = static_cast<short>(fMaxHP);
+    rpgUserCommonStats.nHP = static_cast<short>(pUnitStats->CollectHP(fMaxHP));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnit::ChangeComplectionWithSpell()

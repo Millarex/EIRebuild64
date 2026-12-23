@@ -535,7 +535,7 @@ void CBaseManager::SetupKeyRange(int from, int to)
     for (auto pos = hash.begin(); pos != hash.end(); ++pos)
     {
         const DWORD &key = pos->first;
-        if ((key >= from) && (key <= to))
+        if ((key >= static_cast<DWORD>(from)) && (key <= static_cast<DWORD>(to)))
             dwLargestKey = Max(dwLargestKey, key);
     }
     //
