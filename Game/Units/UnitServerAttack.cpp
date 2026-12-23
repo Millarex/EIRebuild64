@@ -174,7 +174,7 @@ void CUnitServer::L1ExecAttack()
         int nCheckTileX, nCheckTileY;
 
         pos = lpUnit->GetCP();
-        lpUnit->walker.GetPosition(pWS, segment, pWS->GetSegmentTimeCounter(), bRotating, pos, vec,
+        lpUnit->walker.GetPosition(pWS, segment, static_cast<float>(pWS->GetSegmentTimeCounter()), bRotating, pos, vec,
                                    fpSpeed, nCheckTileX, nCheckTileY);
         LowSetMoving(eL1State == UL1_MOVE);
         lpUnit->OrientInYDirection(vec, FALSE);

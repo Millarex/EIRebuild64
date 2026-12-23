@@ -278,8 +278,8 @@ void CI3DScreenTutorial::RedrawPage()
             CI3DFigure *pFig = AddFigure();
             if(placedTarget) {
                 WideScreen::RawScope raw;
-                pFig->MakeBarFrame(3,100,l,t,r,b,5);
-            } else pFig->MakeBarFrame(3,100,l,t,r,b,5);
+                pFig->MakeBarFrame(3,100,static_cast<float>(l),static_cast<float>(t),static_cast<float>(r),static_cast<float>(b),5);
+            } else pFig->MakeBarFrame(3,100,static_cast<float>(l),static_cast<float>(t),static_cast<float>(r),static_cast<float>(b),5);
             pFig->SetTexture(0);
             pFig->UseDefaultColors(TRUE);
             pFig->SetDefaultColor(RGBA_MAKE(255, 0, 0, 130));
@@ -326,8 +326,8 @@ void CI3DScreenTutorial::RedrawPage()
                     pFig->MakeBar(3, 100, 0, 0, 64, 64, 0, 0, 64, 64);
                     pFig->SetUShift(x / 256.f);
                     pFig->SetVShift((64 + y) / 256.f);
-                    pFig->SetRelativeToScreen(rcWindow.left + 15 + 32,
-                                              rcWindow.top + nCurPos + 55 + 40, 3);
+                    pFig->SetRelativeToScreen(static_cast<float>(rcWindow.left + 15 + 32),
+                                              static_cast<float>(rcWindow.top + nCurPos + 55 + 40), 3);
                     pFig->SetTexture(textures[1]);
                     mpIcons.push_back(pFig);
                     nIcon++;
@@ -363,9 +363,9 @@ void CI3DScreenTutorial::RedrawPage()
         }
     }
 
-    figures[0]->MakeBar(3, 100, rcWindow.left, rcWindow.top, rcWindow.right, rcWindow.bottom);
-    figures[1]->MakeBarFrame(3, 100, rcWindow.left - 5, rcWindow.top - 5, rcWindow.right + 5,
-                             rcWindow.bottom + 5, 5, 2, 245, 180, 240);
+    figures[0]->MakeBar(3, 100, static_cast<float>(rcWindow.left), static_cast<float>(rcWindow.top), static_cast<float>(rcWindow.right), static_cast<float>(rcWindow.bottom));
+    figures[1]->MakeBarFrame(3, 100, static_cast<float>(rcWindow.left - 5), static_cast<float>(rcWindow.top - 5), static_cast<float>(rcWindow.right + 5),
+                             static_cast<float>(rcWindow.bottom + 5), 5, 2, 245, 180, 240);
 
     CRect rcButton(0, rcWindow.bottom - 30, 50, rcWindow.bottom - 10);
     int nBorder = (rcWindow.Width() - 3 * rcButton.Width()) / 6;
@@ -376,20 +376,20 @@ void CI3DScreenTutorial::RedrawPage()
     CI3DPolyArea *pArea;
     pArea = AddArea();
     pArea->MakeRect(rcButton);
-    figures[2]->MakeBar(3, 100, rcButton.left, rcButton.top, rcButton.right, rcButton.bottom, 2, 51,
+    figures[2]->MakeBar(3, 100, static_cast<float>(rcButton.left), static_cast<float>(rcButton.top), static_cast<float>(rcButton.right), static_cast<float>(rcButton.bottom), 2, 51,
                         52, 71);
     rcButton += shift;
 
     pArea = AddArea();
     pArea->MakeRect(rcButton);
     pArea->SetToolTip(30100);
-    figures[3]->MakeBar(3, 100, rcButton.left, rcButton.top, rcButton.right, rcButton.bottom, 2, 93,
+    figures[3]->MakeBar(3, 100, static_cast<float>(rcButton.left), static_cast<float>(rcButton.top), static_cast<float>(rcButton.right), static_cast<float>(rcButton.bottom), 2, 93,
                         52, 113);
     rcButton += shift;
 
     pArea = AddArea();
     pArea->MakeRect(rcButton);
-    figures[4]->MakeBar(3, 100, rcButton.left, rcButton.top, rcButton.right, rcButton.bottom, 2, 72,
+    figures[4]->MakeBar(3, 100, static_cast<float>(rcButton.left), static_cast<float>(rcButton.top), static_cast<float>(rcButton.right), static_cast<float>(rcButton.bottom), 2, 72,
                         52, 92);
 
     AddSurface(pSurf = dbgnew CI3DSurface(pI3D, rcWindow.left, rcWindow.bottom - 55, rcWindow.right,

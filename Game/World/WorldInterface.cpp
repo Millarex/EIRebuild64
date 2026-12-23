@@ -904,7 +904,7 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
             iface = IFACE_MAINMENU;
         }
 
-        theWorldServer.SetWorldTimeScale(theSettings.nDefaultTimeScale);
+        theWorldServer.SetWorldTimeScale(static_cast<float>(theSettings.nDefaultTimeScale));
         coreOperation.Stage("create_world");
         switch (iface)
         {
@@ -933,7 +933,7 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
                 throw CSaveReadError{"zone_apply_failed", havePrepared ? prepared.payload.GetPosition() : 0};
             theHat.SetSinglePlayerParty(party);
             //
-            theWorldServer.SetWorldTime(fmod(party.vars.GetVar(szPartyGlobalTimeVarName), 24));
+            theWorldServer.SetWorldTime(static_cast<float>(fmod(party.vars.GetVar(szPartyGlobalTimeVarName), 24)));
             if (pZone)
             {
                 theWorldServer.SetWeatherChange(pZone->eWeatherType);

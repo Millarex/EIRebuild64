@@ -681,7 +681,7 @@ void CUnitClientSpecific::NewAnimationWasReceived(float fSegmentTimeCounter)
         pLastADEntry = lpUnit->lpAnimationSystem->GetCurrentAnimation();
     }
     else
-        fpPrevSetPosTime = lpUnit->nAnimationStartSegment;
+        fpPrevSetPosTime = static_cast<float>(lpUnit->nAnimationStartSegment);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 DWORD CUnitClientSpecific::GetAnimationWeaponMask()
@@ -965,7 +965,7 @@ void CUnitClientSpecific::SetExactPosition(float fpTime)
         return;
     }
     if (fpStep > 500)
-        fpStep = 500 + random.Get(0, 100);
+        fpStep = static_cast<float>(500 + random.Get(0, 100));
     fpPrevSetPosTime = fpTime;
     //
     if (lpUnit->IsInvisible())
@@ -1653,7 +1653,7 @@ void CUnitClientSpecific::Dead()
         else
         {
             const CPlot3D &ptMax = lpUnit->GetBoundingVolume().ptMax;
-            fBloodSize = Min(ptMax.x, ptMax.y) * 0.75;
+            fBloodSize = static_cast<float>(Min(ptMax.x, ptMax.y) * 0.75);
             plot = lpUnit->GetCP();
         }
         dwBloodType = ((dwBloodType - 1) << 16) | (Random(2) + 2);

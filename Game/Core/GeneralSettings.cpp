@@ -427,7 +427,7 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
                     255.0f;
     fHeroLight[2] = reg.GetDWord(szGameSpecificSettings, "Hero Light B", fHeroLight[2] * 255.0f) /
                     255.0f;
-    fHeroLightRadius = reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius);
+    fHeroLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius));
     fQuestLight[0] = reg.GetDWord(szGameSpecificSettings, "Quest Light R",
                                   fQuestLight[0] * 255.0f) /
                      255.0f;
@@ -437,8 +437,8 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
     fQuestLight[2] = reg.GetDWord(szGameSpecificSettings, "Quest Light B",
                                   fQuestLight[2] * 255.0f) /
                      255.0f;
-    fQuestLightRadius = reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
-                                     fQuestLightRadius);
+    fQuestLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
+                                     fQuestLightRadius));
     nDifficultyLevel = nDifficultyLevel2 = reg.GetDWord(szGameSpecificSettings, "Difficulty Level",
                                                         nDifficultyLevel2);
     // some ambiguid settings, which will be removed
@@ -883,7 +883,7 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
                     255.0f;
     fHeroLight[2] = reg.GetDWord(szGameSpecificSettings, "Hero Light B", fHeroLight[2] * 255.0f) /
                     255.0f;
-    fHeroLightRadius = reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius);
+    fHeroLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Hero Light Radius", fHeroLightRadius));
     fQuestLight[0] = reg.GetDWord(szGameSpecificSettings, "Quest Light R",
                                   fQuestLight[0] * 255.0f) /
                      255.0f;
@@ -893,8 +893,8 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
     fQuestLight[2] = reg.GetDWord(szGameSpecificSettings, "Quest Light B",
                                   fQuestLight[2] * 255.0f) /
                      255.0f;
-    fQuestLightRadius = reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
-                                     fQuestLightRadius);
+    fQuestLightRadius = static_cast<float>(reg.GetDWord(szGameSpecificSettings, "Quest Light Radius",
+                                     fQuestLightRadius));
     nDifficultyLevel = nDifficultyLevel2 = reg.GetDWord(szGameSpecificSettings, "Difficulty Level",
                                                         nDifficultyLevel2);
     // some ambiguid settings, which will be removed

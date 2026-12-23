@@ -421,8 +421,8 @@ CLockMatrix::CLockMatrix(float _fpRadius)
     {
         for (x = 0; x < N_AI_LOCK_MATRIX_SIZE; x++)
         {
-            float fpR = sqrt(sqr(x - (N_AI_LOCK_MATRIX_SIZE / 2)) +
-                             sqr(y - (N_AI_LOCK_MATRIX_SIZE / 2)));
+            float fpR = static_cast<float>(sqrt(sqr(x - (N_AI_LOCK_MATRIX_SIZE / 2)) +
+                             sqr(y - (N_AI_LOCK_MATRIX_SIZE / 2))));
             fpR = AITile2Meter(fpR);
             float fpRes = 16 * (fpRadius + FP_AI_MAX_LOCK_RADIUS - fpR);
             int nRes = Float2Int(fpRes);
@@ -2820,7 +2820,7 @@ void CAIMap::TraceVisionToArea(const CPlot3D &ptSrc, float fpSenseRadius,
             // NEED much faster code
             if (!TileInBounds(x, y))
                 continue;
-            CPlot3D ptTarget(AITile2Meter(x), AITile2Meter(y), 0);
+            CPlot3D ptTarget(AITile2Meter(static_cast<float>(x)), AITile2Meter(static_cast<float>(y)), 0);
             CPlot3D ptToTarget = ptTarget - ptSrc;
             float fpDist = (float)sqrt(sqr(ptToTarget.x) + sqr(ptToTarget.y));
             if (fpSenseRadius < fpDist)

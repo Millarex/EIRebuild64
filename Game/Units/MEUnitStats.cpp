@@ -59,10 +59,10 @@ void CMEUnitSpecific::Import(CUnit *pUnit)
         SRPGUnitStats *pUnitStats = static_cast<CUnitServer *>(pUnit->GetUnitSpecific())
                                         ->GetRPGStats();
 
-        pCommonStats->ssHP.fpCurrent = stats.nHP;
-        pCommonStats->ssHP.fpMax = stats.nMaxHP;
-        pCommonStats->ssMP.fpCurrent = stats.nMP;
-        pCommonStats->ssMP.fpMax = stats.nMaxMP;
+        pCommonStats->ssHP.fpCurrent = static_cast<float>(stats.nHP);
+        pCommonStats->ssHP.fpMax = static_cast<float>(stats.nMaxHP);
+        pCommonStats->ssMP.fpCurrent = static_cast<float>(stats.nMP);
+        pCommonStats->ssMP.fpMax = static_cast<float>(stats.nMaxMP);
         // redistribute new HP to the hit locations and completelly heal it
         pUnitStats->DistributeHP(pCommonStats->ssHP.fpMax);
         pUnitStats->HealAll();

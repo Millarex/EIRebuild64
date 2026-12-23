@@ -85,22 +85,22 @@ void CI3DScreenMessageBox::OnActivate()
 #endif // NOGETDC
 
     CI3DFigure *pFig = AddFigure();
-    pFig->MakeBar(3, 100, 200, nTop, 600, nTop + nMBHeight);
+    pFig->MakeBar(3, 100, 200, static_cast<float>(nTop), 600, static_cast<float>(nTop + nMBHeight));
     pFig->SetTexture(NULL);
     pFig->UseDefaultColors(TRUE);
     pFig->SetDefaultColor(RGBA_MAKE(0, 0, 0, 160));
 
     pFig = AddFigure();
-    pFig->MakeBarFrame(3, 100, 195, nTop - 5, 605, nTop + nMBHeight + 5, 5, 2, 254, 180, 249);
+    pFig->MakeBarFrame(3, 100, 195, static_cast<float>(nTop - 5), 605, static_cast<float>(nTop + nMBHeight + 5), 5, 2, 254, 180, 249);
 
     if ((dwFlags & MBF_CANCEL) && (dwFlags & MBF_OK))
     {
         pFig = AddFigure(); // ok
-        pFig->MakeBar(3, 100, 263, nTop + nMBHeight + 26, 337, nTop + nMBHeight + 74, 81, 2, 155,
+        pFig->MakeBar(3, 100, 263, static_cast<float>(nTop + nMBHeight + 26), 337, static_cast<float>(nTop + nMBHeight + 74), 81, 2, 155,
                       50);
 
         pFig = AddFigure(); // cancel
-        pFig->MakeBar(3, 100, 463, nTop + nMBHeight + 26, 537, nTop + nMBHeight + 74, 160, 2, 234,
+        pFig->MakeBar(3, 100, 463, static_cast<float>(nTop + nMBHeight + 26), 537, static_cast<float>(nTop + nMBHeight + 74), 160, 2, 234,
                       50);
 
         CI3DPolyArea *pArea;
@@ -115,7 +115,7 @@ void CI3DScreenMessageBox::OnActivate()
     else if (dwFlags & MBF_OK)
     {
         pFig = AddFigure(); // ok
-        pFig->MakeBar(3, 100, 363, nTop + nMBHeight + 26, 437, nTop + nMBHeight + 74, 81, 2, 155,
+        pFig->MakeBar(3, 100, 363, static_cast<float>(nTop + nMBHeight + 26), 437, static_cast<float>(nTop + nMBHeight + 74), 81, 2, 155,
                       50);
 
         CI3DPolyArea *pArea;
@@ -126,7 +126,7 @@ void CI3DScreenMessageBox::OnActivate()
     else
     {
         pFig = AddFigure(); // cancel
-        pFig->MakeBar(3, 100, 363, nTop + nMBHeight + 26, 437, nTop + nMBHeight + 74, 160, 2, 234,
+        pFig->MakeBar(3, 100, 363, static_cast<float>(nTop + nMBHeight + 26), 437, static_cast<float>(nTop + nMBHeight + 74), 160, 2, 234,
                       50);
 
         CI3DPolyArea *pArea;

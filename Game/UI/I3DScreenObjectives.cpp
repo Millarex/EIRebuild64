@@ -156,7 +156,7 @@ void CI3DScreenObjectives::OnActivate()
     for (int i = 0; i < OBJ_NUM_VIS; i++)
     {
         pFig = AddFigure();
-        pFig->MakeBar(2.8f, 100, 62, 31 + i * 24, 79, 53 + i * 24, 4, 164, 72, 252);
+        pFig->MakeBar(2.8f, 100, 62, static_cast<float>(31 + i * 24), 79, static_cast<float>(53 + i * 24), 4, 164, 72, 252);
         pFig->SetTexture(textures[1]);
         pFig->Show(FALSE);
     }
@@ -325,8 +325,8 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
                     descEntrances[n].bValid = true;
             }
 
-            float fXSize = pZ->nSizeX * 32;
-            float fYSize = pZ->nSizeY * 32;
+            float fXSize = static_cast<float>(pZ->nSizeX * 32);
+            float fYSize = static_cast<float>(pZ->nSizeY * 32);
             float fMaxSize = Max(fXSize, fYSize);
             float fXScr = descEntrances[n].fX - fXSize / 2;
             float fYScr = descEntrances[n].fY - fYSize / 2;
@@ -504,7 +504,7 @@ void CI3DScreenObjectives::RedrawObjectivesList()
         }
         if (n == nCurObj)
         {
-            figures[2]->SetRelativeToScreen(215, 42 + i * 24, 3);
+            figures[2]->SetRelativeToScreen(215, static_cast<float>(42 + i * 24), 3);
             figures[2]->Show(TRUE);
         }
         pSurf->DrawText(szTmp, CRect(36, 13 + i * 24, 320, 34 + i * 24), 1, OBJ_COLOR_TEXT,
@@ -612,8 +612,8 @@ void CI3DScreenObjectives::RedrawObjective()
         RemoveArea(static_cast<int>(NUM_AREAS + OBJ_NUM_VIS + descEntrances.GetSize()));
     for (int i = 0; i < crosses.size(); i++)
     {
-        float fXSize = pZ->nSizeX * 32;
-        float fYSize = pZ->nSizeY * 32;
+        float fXSize = static_cast<float>(pZ->nSizeX * 32);
+        float fYSize = static_cast<float>(pZ->nSizeY * 32);
         float fMaxSize = Max(fXSize, fYSize);
         float fXScr = crosses[i].x - fXSize / 2;
         float fYScr = crosses[i].y - fYSize / 2;

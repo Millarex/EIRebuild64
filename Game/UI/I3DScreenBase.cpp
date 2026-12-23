@@ -1189,8 +1189,8 @@ void CI3DScreenBase::CommandShow(LPCTSTR pszWhat, int nSlot, bool bHideWeapon)
         CString szFigName, szTexName;
         CI3DFigure *pFig;
         SBriefingQuestItem item;
-        float x = BRIEFING_ITEM_XS[nSlot % 7];
-        float y = BRIEFING_ITEM_YS[nSlot % 7];
+        float x = static_cast<float>(BRIEFING_ITEM_XS[nSlot % 7]);
+        float y = static_cast<float>(BRIEFING_ITEM_YS[nSlot % 7]);
 
         if (nSlot < 7)
         {
@@ -1319,7 +1319,7 @@ void CI3DScreenBase::PlayBriefing(bool bForceBr, bool bNeedMemorizePos)
         int nShop = atoi(szBriefing.Mid(7));
         if (theHat.shops.GetShop(nShop))
         {
-            IWorldServer.SetConstructorNumber(nShop);
+            IWorldServer.SetConstructorNumber(static_cast<float>(nShop));
             IWorldClient.GoCamp();
         }
         eMode = BSM_MOVEMENT;

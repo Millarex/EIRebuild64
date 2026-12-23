@@ -1946,7 +1946,7 @@ void CWorldServer::DeployPlayerParty(CPlayer *pPlayer, SDeployPlayerInfo *pInfo,
     CPlot3D ptPlace = CPlot3D(0, 0, 0);
     float fAngle = 0, fPersAngle;
     CQuaternion rot = QNULL;
-    CPlot3D ptMapCenter(AITile2Meter(aiMap.XSize()) / 2, AITile2Meter(aiMap.YSize()) / 2, 0);
+    CPlot3D ptMapCenter(AITile2Meter(static_cast<float>(aiMap.XSize())) / 2, AITile2Meter(static_cast<float>(aiMap.YSize())) / 2, 0);
 
     SScenarioZone *pZone = theMap.GetZoneByName(pPlayer->party.szCurrentZone);
     SZoneExit *pEx = 0;

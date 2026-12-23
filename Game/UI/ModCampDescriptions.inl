@@ -29,14 +29,14 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
  out.attack+=in.right.shapeSkill;out.defense+=in.right.shapeSkill;
  out.attack+=weaponAttack+strongBonus+masterBonus+armorAttack;out.defense+=weaponDefense+(!dual&&duelist&&!rightTwo?3:0)+armorDefense;
  auto attackDetails=[&](bool defense,std::vector<Row>& rows){
-  add(rows,"$WSLDEXT",dex);add(rows,Ranged(in.right.type)?"infoitem_56":"infoitem_55",skill);
-  add(rows,"infoitem_54",defense?int(defenseOverload):int(attackOverload));add(rows,"infoitem_57",defense?armorDefense:armorAttack);
+  add(rows,"$WSLDEXT",static_cast<float>(dex));add(rows,Ranged(in.right.type)?"infoitem_56":"infoitem_55",static_cast<float>(skill));
+  add(rows,"infoitem_54",defense?static_cast<float>(int(defenseOverload)):static_cast<float>(int(attackOverload)));add(rows,"infoitem_57",defense?static_cast<float>(armorDefense):static_cast<float>(armorAttack));
   const char* label=duelist&&!rightTwo?"infoitem_61":in.right.weightClass==1?"infoskill_38":in.right.weightClass==2?"infoskill_37":in.right.weightClass==3?"infoskill_36":"$WSLPERK";
-  add(rows,label,weightBonus+(defense&&weightPerk>=0&&duelist&&!rightTwo?3:0));
-  if(dual&&shield){add(rows,"$WSLWEAPON",defense?in.right.defense:in.right.attack);add(rows,"infoskill_39",defense?in.left.defense:in.left.attack);}
-  else add(rows,dual?"infoskill_40":"$WSLWEAPON",defense?weaponDefense:weaponAttack);
-  if(!defense){if(dual&&!shield)add(rows,master?"infoskill_41":"infoskill_41_2",masterBonus);if(strongBonus)add(rows,"infoskill_42",strongBonus);}
-  int sum=0;for(const auto& row:rows)sum+=int(row.value);add(rows,"$WSLSUM",sum);
+  add(rows,label,static_cast<float>(weightBonus+(defense&&weightPerk>=0&&duelist&&!rightTwo?3:0)));
+  if(dual&&shield){add(rows,"$WSLWEAPON",defense?static_cast<float>(in.right.defense):static_cast<float>(in.right.attack));add(rows,"infoskill_39",defense?static_cast<float>(in.left.defense):static_cast<float>(in.left.attack));}
+  else add(rows,dual?"infoskill_40":"$WSLWEAPON",defense?static_cast<float>(weaponDefense):static_cast<float>(weaponAttack));
+  if(!defense){if(dual&&!shield)add(rows,master?"infoskill_41":"infoskill_41_2",static_cast<float>(masterBonus));if(strongBonus)add(rows,"infoskill_42",static_cast<float>(strongBonus));}
+  int sum=0;for(const auto& row:rows)sum+=int(row.value);add(rows,"$WSLSUM",static_cast<float>(sum));
  };
  if(in.right.present){attackDetails(false,out.attackRows);attackDetails(true,out.defenseRows);}
  const float shownBlock=in.block*blockOverload;
@@ -47,7 +47,7 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
  add(out.defenseRows,"infoitem_51",(1+in.armorHearing-stealth)*100,"%.0f%%");add(out.defenseRows,"infoitem_53",(1+in.armorSight-stealth)*100,"%.0f%%");
  auto critical=[&](const Weapon& weapon,int hand){heading(out.attackRows,hand==1?"infoitem_58":"infoitem_58#2");add(out.attackRows,"infoitem_48",(weapon.criticalChance+in.armorCritChance*in.armorCritMaterial+in.jewelryCritChance+shown.GetPerkModifier(12)*.01f)*100,"%.0f%%");add(out.attackRows,"infoitem_49",(weapon.criticalPower+in.jewelryCritPower+shown.GetPerkModifier(4)*.01f)*100,"%.0f%%");};
  if(in.right.present)critical(in.right,1);if(dual&&!shield)critical(in.left,2);
- add(out.overloadRows,"infoskill_1",float(in.carried),"%.0f/%.0f",float(in.capacity));add(out.overloadRows,"infoitem_39",int(defenseOverload));add(out.overloadRows,"infoitem_38",int(attackOverload));
+ add(out.overloadRows,"infoskill_1",float(in.carried),"%.0f/%.0f",float(in.capacity));add(out.overloadRows,"infoitem_39",static_cast<float>(int(defenseOverload)));add(out.overloadRows,"infoitem_38",static_cast<float>(int(attackOverload)));
  add(out.overloadRows,"infoitem_15",(damageOverload-1)*100,"%+.0f%%");add(out.overloadRows,"infoitem_45",shownBlock-in.block,"%+.0f%%");
  add(out.overloadRows,"infoitem_47",-OverloadParry(in.overloadParryRight,in.overloadParryLeft,parryOverload,dual),shownBlock-in.block>0?"%+.1f%%":"%.1f%%");
  out.mpRate=in.raceMP*(1+in.jewelryRestore+in.armorRestore+perk(18)*.01f)*MpOverload(in.carried,in.capacity);

@@ -491,7 +491,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
                     !bHadOwner)
                 {
                     if(mod)
-                        pWS->GainExperience(pExpDest->GetOwner(),ModSpells::KillExperience(GetUnit()->GetPrototype()->fExp,mod->CombatSetting("JMVExpMult")));
+                        pWS->GainExperience(pExpDest->GetOwner(),static_cast<float>(ModSpells::KillExperience(GetUnit()->GetPrototype()->fExp,mod->CombatSetting("JMVExpMult"))));
                     else pWS->GainExperience(pExpDest->GetOwner(), GetUnit()->GetPrototype()->fExp);
                 }
             }

@@ -812,7 +812,7 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
             }
             if (animationSpeed == UAS_FROZEN)
                 nAnimationStartSegment--;
-            lpUnitSpecific->NewAnimationWasReceived(GetWorldBase()->GetSegmentTimeCounter());
+            lpUnitSpecific->NewAnimationWasReceived(static_cast<float>(GetWorldBase()->GetSegmentTimeCounter()));
             pkt.FinishUpdate();
         }
     }
@@ -1098,7 +1098,7 @@ CPlot3D CUnit::GetFuturePosition(int nSegment)
     pos = GetCP();
     pos.x = Meter2AITile(pos.x);
     pos.y = Meter2AITile(pos.y);
-    walker.GetPosition(GetWorldBase(), route, nSegment, bRotate, pos, vec, fpSpeed, nCheckTileX,
+    walker.GetPosition(GetWorldBase(), route, static_cast<float>(nSegment), bRotate, pos, vec, fpSpeed, nCheckTileX,
                        nCheckTileY);
     pos.x = AITile2Meter(pos.x);
     pos.y = AITile2Meter(pos.y);
@@ -1322,7 +1322,7 @@ float CUnit::GetUnitHeadHeight() const
     if (bv.IsBox())
         fpH = bv.ptMax.z * 1.8f;
     else
-        fpH = bv.ptCenter.z + 0.7 * bv.fpRadius;
+        fpH = static_cast<float>(bv.ptCenter.z + 0.7 * bv.fpRadius);
     if (IsLaying() || IsDead())
         fpH *= 0.2f;
     else if (IsCrawling())
@@ -1336,7 +1336,7 @@ float CUnit::GetStandUnitHeadHeight() const
     if (bv.IsBox())
         fpH = bv.ptMax.z * 1.8f;
     else
-        fpH = bv.ptCenter.z + 0.7 * bv.fpRadius;
+        fpH = static_cast<float>(bv.ptCenter.z + 0.7 * bv.fpRadius);
     return fpH;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1627,7 +1627,7 @@ float CUnit::GetToHitProbability(CMapObject *pMO, ERPGHitLocations hl) const
     {
         SAttackParams apDefender;
         pTarget->GetAttackParams(apDefender);
-        fDefense = apDefender.nDefense;
+        fDefense = static_cast<float>(apDefender.nDefense);
     }
     //
     if (hl == RPGHL_HEAD)

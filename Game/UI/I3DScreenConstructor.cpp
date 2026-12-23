@@ -134,10 +134,10 @@ void CI3DObjectInventory::Init(bool bUp)
 
     // left and right blocks
     CI3DFigure *pFig = AddFigure();
-    pFig->MakeBar(fDepth * .8f, 100, 0, nTopHeight, 50, 100.f + nTopHeight, 192, 14, 142, 114);
+    pFig->MakeBar(fDepth * .8f, 100, 0, static_cast<float>(nTopHeight), 50, 100.f + nTopHeight, 192, 14, 142, 114);
 
     pFig = AddFigure();
-    pFig->MakeBar(fDepth * .8f, 100, 750, nTopHeight, 800, 100.f + nTopHeight, 142, 14, 192, 114);
+    pFig->MakeBar(fDepth * .8f, 100, 750, static_cast<float>(nTopHeight), 800, 100.f + nTopHeight, 142, 14, 192, 114);
 
     // sort buttons
     // armors
@@ -170,13 +170,13 @@ void CI3DObjectInventory::Init(bool bUp)
     pFig->Show(FALSE);
 
     pFig = AddFigure();
-    pFig->MakeTilingBar(fDepth * 2, 100, 50, nTopHeight, 50 + NUM_VISIBLE_ITEMS * 100,
+    pFig->MakeTilingBar(fDepth * 2, 100, 50, static_cast<float>(nTopHeight), 50 + NUM_VISIBLE_ITEMS * 100,
                         100.f + nTopHeight, 14, 14, 114, 114, NUM_VISIBLE_ITEMS);
 
     for (int i = 0; i < NUM_VISIBLE_ITEMS; i++)
     {
         pFig = AddFigure();
-        pFig->MakeBarFrame2(fDepth, 100, 50.f + i * 100, nTopHeight, 150.f + i * 100,
+        pFig->MakeBarFrame2(fDepth, 100, 50.f + i * 100, static_cast<float>(nTopHeight), 150.f + i * 100,
                             100.f + nTopHeight, 15, 14, 14, 114, 114);
     }
 
@@ -526,7 +526,7 @@ void CI3DObjectInventoryItems::SetToItem(CItem *pItem)
         for (int i = 0; i < pAllItems->GetSize(); i++)
         {
             if (pItem->Compare((*pAllItems)[i]))
-                fNewCurPos = pSortedItems.GetSize();
+                fNewCurPos = static_cast<float>(pSortedItems.GetSize());
             pSortedItems.Add((*pAllItems)[i]);
         }
     }
@@ -537,7 +537,7 @@ void CI3DObjectInventoryItems::SetToItem(CItem *pItem)
             if (GetItemSortMode((*pAllItems)[i]) == nSortMode)
             {
                 if (pItem->Compare((*pAllItems)[i]))
-                    fNewCurPos = pSortedItems.GetSize();
+                    fNewCurPos = static_cast<float>(pSortedItems.GetSize());
                 pSortedItems.Add((*pAllItems)[i]);
             }
     }
@@ -850,7 +850,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     if (pPers->dwCurrentWeapon >= 0 && pPers->dwCurrentWeapon < pPers->weapons.GetSize())
     {
         figures[0]->Show(TRUE);
-        figures[0]->SetRelativeToScreen(50 + pPers->dwCurrentWeapon * 100, 50, 3);
+        figures[0]->SetRelativeToScreen(static_cast<float>(50 + pPers->dwCurrentWeapon * 100), 50, 3);
     }
     else
         figures[0]->Show(FALSE);
@@ -858,7 +858,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     if (nCurrentQItem >= 0 && nCurrentQItem < pPers->items.GetSize())
     {
         figures[1]->Show(TRUE);
-        figures[1]->SetRelativeToScreen(750 - nCurrentQItem * 100, 50, 3);
+        figures[1]->SetRelativeToScreen(static_cast<float>(750 - nCurrentQItem * 100), 50, 3);
     }
     else
         figures[1]->Show(FALSE);
@@ -870,7 +870,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     for (int i = 0; i < pPers->weapons.GetSize(); i++)
     {
         item.pItem = pPers->weapons[i];
-        item.fX = 50 + i * 100;
+        item.fX = static_cast<float>(50 + i * 100);
         item.fY = 50;
         item.fZ = 12;
         item.fPixSize = 100;
@@ -880,7 +880,7 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
     for (int i = 0; i < pPers->items.GetSize(); i++)
     {
         item.pItem = pPers->items[i];
-        item.fX = 750 - i * 100;
+        item.fX = static_cast<float>(750 - i * 100);
         item.fY = 50;
         item.fZ = 12;
         item.fPixSize = 100;
@@ -917,8 +917,8 @@ BOOL CI3DObjectQuickSlots::Draw(CRenderer *pRend)
         {
             item.pItem = pPers->armors[i];
             int type = ((CItemArmor *)item.pItem)->GetArmorType();
-            item.fX = ARMOR_POS_XS[type];
-            item.fY = ARMOR_POS_YS[type];
+            item.fX = static_cast<float>(ARMOR_POS_XS[type]);
+            item.fY = static_cast<float>(ARMOR_POS_YS[type]);
             item.fZ = 6;
             item.fPixSize = 100;
             item.eFrom = ePartType;
@@ -1039,17 +1039,17 @@ void CI3DObjectSpellSlots::Init(bool bUp)
 
     pFig = AddFigure();
     pFig->MakeTilingBar(inventoryDepth * 2.f, 100,
-                        50, nTopHeight, 850, nTopHeight + 100,
+                        50, static_cast<float>(nTopHeight), 850, static_cast<float>(nTopHeight + 100),
                         14, 142, 114, 242, 8);
 
     // U04 legacy camp layout. Replace as a unit with c56 stage 3.
     LPTEXTURE endCaps = AddTexture("Inventory01");
     pFig = AddFigure();
-    pFig->MakeBar(3.2f, 100, 0, nTopHeight,
+    pFig->MakeBar(3.2f, 100, 0, static_cast<float>(nTopHeight),
                   50, 100.f + nTopHeight, 192, 14, 142, 114);
     pFig->SetTexture(endCaps);
     pFig = AddFigure();
-    pFig->MakeBar(3.2f, 100, 750, nTopHeight,
+    pFig->MakeBar(3.2f, 100, 750, static_cast<float>(nTopHeight),
                   800, 100.f + nTopHeight, 142, 14, 192, 114);
     pFig->SetTexture(endCaps);
 }
@@ -1169,7 +1169,7 @@ BOOL CI3DObjectSpellSlots::Draw(CRenderer *pRend)
         SDrawItem item;
         item.pItem = pPers->spells[i];
         item.fX = 100.f + (i - nFirstSpell - shift) * 100.f;
-        item.fY = nTopHeight + 50;
+        item.fY = static_cast<float>(nTopHeight + 50);
         item.fZ = 12;
         item.fPixSize = 100;
         item.eFrom = ePartType;
@@ -1660,8 +1660,8 @@ void CI3DObjectNameStats::UpdateModStats()
 								float hitLocDecr = mod->InfoDisplayWound(*pStats);
 								float minDamage = pWeapon->GetDamageMin();
 								float maxDamage = pWeapon->GetDamageMax();
-								minDamage = minDamage * (100 + sum + hitLocDecr) * 0.01;
-								maxDamage = maxDamage * (100 + sum + hitLocDecr) * 0.01;
+								minDamage = static_cast<float>(minDamage * (100 + sum + hitLocDecr) * 0.01);
+								maxDamage = static_cast<float>(maxDamage * (100 + sum + hitLocDecr) * 0.01);
 								szOut.Format("%0.f-%0.f", minDamage* dificulty_mod, maxDamage* dificulty_mod);
 								pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
 								rc += shift;
@@ -1703,7 +1703,7 @@ void CI3DObjectNameStats::UpdateModStats()
 										int skill = 16 * 3;
 									else if (weightType == 2)
 										int skill = 24;
-									wskill_mod = int(pStats->cPerks[skill]);
+									wskill_mod = static_cast<float>(int(pStats->cPerks[skill]));
 								}
 								const SPDBPerk * pPerk = thePerkDatabase.GetPerk(30);
 								float attr_mod = mod->InfoDisplayScalar("GetDamageModAttr", {float(weapon_type), float(int(pStats->psStrength.fpEffectiveValue)), float(int(pStats->psDexterity.fpEffectiveValue)), float(int(pStats->psIntelligence.fpEffectiveValue)), float(0.5f)});
@@ -1726,8 +1726,8 @@ void CI3DObjectNameStats::UpdateModStats()
 								float hitLocDecr = mod->InfoDisplayWound(*pStats);
 								float minDamageL = pLeftWeapon->GetDamageMin();
 								float maxDamageL = pLeftWeapon->GetDamageMax();
-								minDamageL = minDamageL * (100 + sum + hitLocDecr) * 0.01;
-								maxDamageL = maxDamageL * (100 + sum + hitLocDecr) * 0.01;
+								minDamageL = static_cast<float>(minDamageL * (100 + sum + hitLocDecr) * 0.01);
+								maxDamageL = static_cast<float>(maxDamageL * (100 + sum + hitLocDecr) * 0.01);
 								szOut.Format("%0.f-%0.f", minDamageL* dificulty_mod, maxDamageL* dificulty_mod);
 								pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
 							}
@@ -1766,8 +1766,8 @@ void CI3DObjectNameStats::UpdateModStats()
 			CAMP_COLOR_SKILLS_FIN = CAMP_COLOR_SKILLS_100;
 		pSurf->DrawText(szOut.GetString(), rc, 0, CAMP_COLOR_SKILLS_FIN, DT_RIGHT);
 		rc += shift;
-		float actionsbase = 10 + pStats->psDexterity.fpEffectiveValue * 0.2;
-		float actions_perk_mod = (pStats->GetPerkModifier(14)) * 0.01;
+		float actionsbase = static_cast<float>(10 + pStats->psDexterity.fpEffectiveValue * 0.2);
+		float actions_perk_mod = static_cast<float>((pStats->GetPerkModifier(14)) * 0.01);
 		int lefHand = ModStats::LeftHand(*pUnit);
 		float actions_duelist_mod = 1.0f;
 		if (pUnit)
@@ -1813,7 +1813,7 @@ void CI3DObjectNameStats::UpdateModStats()
 				}
 			}
 		}
-		float actions_complex_mod = 1 + mod->InfoComplex(*pUnit, 18)* 0.01;
+		float actions_complex_mod = static_cast<float>(1 + mod->InfoComplex(*pUnit, 18)* 0.01);
 		float actionscurr =
 			actionsbase *
 			(1 + actions_perk_mod) *
@@ -1921,8 +1921,8 @@ void CI3DObjectNameStats::UpdateModStats()
 		val = pStats->RecalcMP() * ovrldManacost;
 		OutputSkill(rc, "Mana" , (int)val);
 		rc += shift;
-		float actionsbase = 10 + pStats->psDexterity.fpEffectiveValue * 0.2;
-		float actions_perk_mod = (pStats->GetPerkModifier(14)) * 0.01;
+		float actionsbase = static_cast<float>(10 + pStats->psDexterity.fpEffectiveValue * 0.2);
+		float actions_perk_mod = static_cast<float>((pStats->GetPerkModifier(14)) * 0.01);
 		int lefHand = ModStats::LeftHand(*pUnit);
 		float actions_duelist_mod = 1.0f;
 		if(pUnit)
@@ -1968,7 +1968,7 @@ void CI3DObjectNameStats::UpdateModStats()
 				}
 			}
 		}
-		float actions_complex_mod = 1 + mod->InfoComplex(*pUnit, 18) * 0.01;
+		float actions_complex_mod = static_cast<float>(1 + mod->InfoComplex(*pUnit, 18) * 0.01);
 		float actionscurr =
 			actionsbase *
 			(1 + actions_perk_mod) *
@@ -2957,7 +2957,7 @@ void CI3DObjectPerks::RedrawPerks()
             else
                 cr = CAMP_COLOR_SKILLS_DIS;
             pSurf->DrawText(szOut, rc, 0, cr, DT_RIGHT);
-            AddFigure()->MakeBar(6, 100, 350, rc.top + 100, 390, rc.bottom + 100, 124, 138, 164,
+            AddFigure()->MakeBar(6, 100, 350, static_cast<float>(rc.top + 100), 390, static_cast<float>(rc.bottom + 100), 124, 138, 164,
                                  153);
         }
         rc += shift;
@@ -2976,7 +2976,7 @@ void CI3DObjectPerks::RedrawPerks()
             else
                 cr = CAMP_COLOR_SKILLS_DIS;
             pSurf->DrawText(szOut, rc, 0, cr, DT_RIGHT);
-            AddFigure()->MakeBar(6, 100, 350, rc.top + 100, 390, rc.bottom + 100, 124, 138, 164,
+            AddFigure()->MakeBar(6, 100, 350, static_cast<float>(rc.top + 100), 390, static_cast<float>(rc.bottom + 100), 124, 138, 164,
                                  153);
         }
         rc += shift;
@@ -2996,7 +2996,7 @@ void CI3DObjectPerks::RedrawPerks()
 
             FormPerkPrice(perksReal[n].nPrice, szOut);
             pSurf->DrawText(szOut, rc, 0, cr, DT_RIGHT);
-            AddFigure()->MakeBar(6, 100, 350, rc.top + 100, 390, rc.bottom + 100, 124, 138, 164,
+            AddFigure()->MakeBar(6, 100, 350, static_cast<float>(rc.top + 100), 390, static_cast<float>(rc.bottom + 100), 124, 138, 164,
                                  153);
         }
         rc += shift;
@@ -3021,7 +3021,7 @@ void CI3DObjectPerks::RedrawPerks()
         pSurf->DrawText(perksAv[n].szName, rc, 0, perkColor(perksAv[n].szCode,cr), DT_LEFT);
         FormPerkPrice(perksAv[n].nPrice, szOut);
         pSurf->DrawText(szOut, rc, 0, cr2, DT_RIGHT);
-        AddFigure()->MakeBar(6, 100, 550, rc.top + 100, 590, rc.bottom + 100, 124, 138, 164, 153);
+        AddFigure()->MakeBar(6, 100, 550, static_cast<float>(rc.top + 100), 590, static_cast<float>(rc.bottom + 100), 124, 138, 164, 153);
         rc += shift;
     }
     pSurf->ReleaseDC();
@@ -3278,13 +3278,13 @@ void CI3DTradeTable::Init(CItemsArray *pItBuy, CItemsArray *pItSell, bool bSpell
                 pTex = i > 1 ? textures[1] : textures[0];
 
             pFig = AddFigure();
-            pFig->MakeBar(fDepth * 2, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                          200 + j * 100, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBar(fDepth * 2, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                          static_cast<float>(200 + j * 100), nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             pFig = AddFigure();
-            pFig->MakeBarFrame2(fDepth, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                                200 + j * 100, 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBarFrame2(fDepth, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                                static_cast<float>(200 + j * 100), 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             AddArea()->MakeRect(200 + i * 100, 100 + j * 100, 300 + i * 100, 200 + j * 100);
@@ -3442,13 +3442,13 @@ void CI3DRepairTable::Init(CItemsArray *pItRepair)
                 pTex = i > 1 ? textures[1] : textures[0];
 
             pFig = AddFigure();
-            pFig->MakeBar(fDepth * 2, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                          200 + j * 100, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBar(fDepth * 2, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                          static_cast<float>(200 + j * 100), nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             pFig = AddFigure();
-            pFig->MakeBarFrame2(fDepth, 100, 200 + i * 100, 100 + j * 100, 300 + i * 100,
-                                200 + j * 100, 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
+            pFig->MakeBarFrame2(fDepth, 100, static_cast<float>(200 + i * 100), static_cast<float>(100 + j * 100), static_cast<float>(300 + i * 100),
+                                static_cast<float>(200 + j * 100), 15, nMapX, nMapY, nMapX + 100, nMapY + 100);
             pFig->SetTexture(pTex);
 
             AddArea()->MakeRect(200 + i * 100, 100 + j * 100, 300 + i * 100, 200 + j * 100);
@@ -3757,7 +3757,7 @@ BOOL CI3DConstrSpell::Draw(CRenderer *pRend)
             for (y = 150; y < 550; y += 100)
             {
                 {
-                    figures[4]->SetRelativeToScreen(x, y, 3);
+                    figures[4]->SetRelativeToScreen(static_cast<float>(x), static_cast<float>(y), 3);
                     figures[4]->Draw(pRend);
                 }
                 n++;
@@ -3993,7 +3993,7 @@ BOOL CI3DConstrItem::Draw(CRenderer *pRend)
             for (y = 150; y < 550; y += 100)
                 if (++n > nMats && n <= nComp)
                 {
-                    figures[4]->SetRelativeToScreen(x, y, 3);
+                    figures[4]->SetRelativeToScreen(static_cast<float>(x), static_cast<float>(y), 3);
                     figures[4]->Draw(pRend);
                     bNoFreeSlots = false;
                 }

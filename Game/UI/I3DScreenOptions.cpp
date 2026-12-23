@@ -100,7 +100,7 @@ void CI3DScreenOptions::OnActivate()
         pArea->MakeRect(100, 156 + i * 24, 250, 180 + i * 24);
 
         pFig = AddFigure();
-        pFig->MakeBar(3, 100, 110, 158 + i * 24, 240, 177 + i * 24, 122, 108, 252, 127);
+        pFig->MakeBar(3, 100, 110, static_cast<float>(158 + i * 24), 240, static_cast<float>(177 + i * 24), 122, 108, 252, 127);
 
         szTmp.Format("tip option_group_%s", pszOptionGroups[i]);
         if (theWorld.GetTextManager()->GetText(szTmp))
@@ -584,7 +584,7 @@ void CI3DScreenOptions::Redraw()
         if (i == nCurrentLine)
         {
             figures[2]->Show(TRUE);
-            figures[2]->SetRelativeToScreen(471, 168 + i * 24, 3);
+            figures[2]->SetRelativeToScreen(471, static_cast<float>(168 + i * 24), 3);
         }
         if (lines[i].pAction)
         {

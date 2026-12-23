@@ -3033,7 +3033,7 @@ void CI3DObjectSpells::AddSpell(LPCTSTR pszFigureName, LPCTSTR pszTextureName)
     for (int i = 0; i < figures.GetSize(); i++)
     {
         const auto p=ModHudAssignment::SpellPlacement(i,newCount,extended,hdInterface);
-        figures[i]->SetRelativeToScreen(p.left+20,p.top+20,40);
+        figures[i]->SetRelativeToScreen(static_cast<float>(p.left+20),static_cast<float>(p.top+20),40);
     }
     const auto p=ModHudAssignment::SpellPlacement(nSpells,newCount,extended,hdInterface);
     AddArea()->MakeRect(p.left,p.top,p.left+40,p.top+40);
@@ -3047,7 +3047,7 @@ void CI3DObjectSpells::AddSpell(LPCTSTR pszFigureName, LPCTSTR pszTextureName)
     pFig->SetUShift(x / float(canvasSize));
     pFig->SetVShift((iconSize + y) / float(canvasSize));
     pFig->SetOrientation(CQuaternion(CPlot3D(0, 0, 1), FP_PI));
-    pFig->SetRelativeToScreen(p.left+20,p.top+20,40);
+    pFig->SetRelativeToScreen(static_cast<float>(p.left+20),static_cast<float>(p.top+20),40);
     pFig->SetDefaultColor(0xffffffff);
     pFig->UseDefaultColors(TRUE);
 
@@ -3859,7 +3859,7 @@ void CI3DObjectFaces::AddFace(LPCTSTR pszFigureName, LPCTSTR pszTextureName, boo
     else
     {
         pFig = AddFigure();
-        pFig->MakeBar(7, 100, l, t, r, b - 20, 0, 0, 128, 128);
+        pFig->MakeBar(7, 100, static_cast<float>(l), static_cast<float>(t), static_cast<float>(r), static_cast<float>(b - 20), 0, 0, 128, 128);
         faces[nFaces].qDef = QNULL;
     }
     faces[nFaces].qCur = faces[nFaces].qDef;
@@ -3872,22 +3872,22 @@ void CI3DObjectFaces::AddFace(LPCTSTR pszFigureName, LPCTSTR pszTextureName, boo
     pFig->SetTexture(NULL); // Selected logical face texture is submitted by E3Hud.
 
     pFig = AddFigure();
-    pFig->MakeBar(7, r - l - 6, l + 3, b - 13, r - 3, b - 8, 9, 9, 73, 22);
+    pFig->MakeBar(7, static_cast<float>(r - l - 6), static_cast<float>(l + 3), static_cast<float>(b - 13), static_cast<float>(r - 3), static_cast<float>(b - 8), 9, 9, 73, 22);
     pFig->SetTexture(textures[0]);
     if (bNotOnZone)
         pFig->Show(FALSE);
     pFig = AddFigure();
-    pFig->MakeBar(7, r - l - 6, l + 3, b - 8, r - 3, b - 3, 9, 35, 73, 48);
+    pFig->MakeBar(7, static_cast<float>(r - l - 6), static_cast<float>(l + 3), static_cast<float>(b - 8), static_cast<float>(r - 3), static_cast<float>(b - 3), 9, 35, 73, 48);
     pFig->SetTexture(textures[0]);
     if (bNotOnZone)
         pFig->Show(FALSE);
 
     pFig = AddFigure();
-    pFig->MakeBarFrame(20, 80, l, t, r, b, 3, 27, 96, 90, 101);
+    pFig->MakeBarFrame(20, 80, static_cast<float>(l), static_cast<float>(t), static_cast<float>(r), static_cast<float>(b), 3, 27, 96, 90, 101);
     pFig->SetTexture(textures[0]);
 
     pFig = AddFigure();
-    pFig->MakeBar(22, 80, l, t, r, b);
+    pFig->MakeBar(22, 80, static_cast<float>(l), static_cast<float>(t), static_cast<float>(r), static_cast<float>(b));
     pFig->SetTexture(NULL);
     pFig->UseDefaultColors(TRUE);
     pFig->Show(FALSE);
@@ -5197,16 +5197,16 @@ void CI3DObjectInfo::Init(int iMode, bool bClosed)
     for (int n = 0; n < 6; n++) // HL bars
     {
         pFig = AddFigure();
-        pFig->MakeBar(4, 50, 25 + HL_XS[n], 15 + HL_YS[n], 75 + HL_XS[n], 20 + HL_YS[n], 64, 126,
+        pFig->MakeBar(4, 50, static_cast<float>(25 + HL_XS[n]), static_cast<float>(15 + HL_YS[n]), static_cast<float>(75 + HL_XS[n]), static_cast<float>(20 + HL_YS[n]), 64, 126,
                       114, 131);
         pFig = AddFigure();
-        pFig->MakeBar(5, 50, 20 + HL_XS[n], 15 + HL_YS[n], 80 + HL_XS[n], 20 + HL_YS[n], 59, 119,
+        pFig->MakeBar(5, 50, static_cast<float>(20 + HL_XS[n]), static_cast<float>(15 + HL_YS[n]), static_cast<float>(80 + HL_XS[n]), static_cast<float>(20 + HL_YS[n]), 59, 119,
                       119, 124);
     }
     for (int n = 0; n < 6; n++)
     {
         pFig = AddFigure();
-        pFig->MakeBar(5, 30, 28, 38 + n * 30, 52, 62 + n * 30, 0, 0, 64, 64);
+        pFig->MakeBar(5, 30, 28, static_cast<float>(38 + n * 30), 52, static_cast<float>(62 + n * 30), 0, 0, 64, 64);
         pFig->SetTexture(textures[UseModInterfaceHD() ? 2 : 1]);
     }
 
@@ -5272,7 +5272,7 @@ void CI3DObjectInfo::ScrollFigures()
     }
     for (int n = 0; n < 6; n++)
         figures[N_HL_FIGURE + 12 + n]->SetRelativeToScreen(40 - (float)slide_nCurPixels,
-                                                           50 + n * 30, 5);
+                                                           static_cast<float>(50 + n * 30), 5);
 
     surfaces[0]->Move(CPoint(20 - slide_nCurPixels, 0));
 
@@ -5354,7 +5354,7 @@ BOOL CI3DObjectInfo::Draw(CRenderer *pRend)
 
             float fCurScale = RULER_UNIT_SCALE / fDistDrawUnit;
             figures[8]->SetYScale(fCurScale);
-            figures[8]->SetRelativeToScreen(20 - slide_nCurPixels, 220.f - fCurScale * 220.f, 4);
+            figures[8]->SetRelativeToScreen(static_cast<float>(20 - slide_nCurPixels), 220.f - fCurScale * 220.f, 4);
             figures[8]->Show(TRUE);
         }
         else if (nMode == 1)

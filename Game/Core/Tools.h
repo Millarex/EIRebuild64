@@ -203,12 +203,12 @@ inline float FSqrt(float fpVal);
 // radian <=> degree conversion functions
 inline float ToRadian(const float angle)
 {
-    return angle * (pi / 180.0f);
+    return static_cast<float>(angle * (pi / 180.0f));
 }
 
 inline float ToDegree(const float angle)
 {
-    return angle * (180.0f / pi);
+    return static_cast<float>(angle * (180.0f / pi));
 }
 
 template <class TYPE>

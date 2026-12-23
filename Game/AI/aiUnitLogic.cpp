@@ -647,7 +647,7 @@ float CAISpellCaster::CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster,
         fpCost += FP_C_MAGICATTACK;
         int nHits = pTarget->GetHP(), nMaxHits = pTarget->GetMaxHP();
         CUnitServer *pTUS = (CUnitServer *)pTarget->GetUnitSpecific();
-        nMaxHits = Float2Int(pTUS->GetRPGStats()->CollectMaxHPWithoutDeadHLs(nMaxHits));
+        nMaxHits = Float2Int(pTUS->GetRPGStats()->CollectMaxHPWithoutDeadHLs(static_cast<float>(nMaxHits)));
 
         if (nHits > nMaxHits - 2)
             return -1e30f;

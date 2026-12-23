@@ -787,7 +787,7 @@ void CI3DScreenSaveLoad::RedrawSlots()
             }
 #endif // NOGETDC
             figures[4]->Show(TRUE);
-            figures[4]->SetRelativeToScreen(239, 120 + i * 24, 3);
+            figures[4]->SetRelativeToScreen(239, static_cast<float>(120 + i * 24), 3);
         }
 #ifndef NOGETDC
         else

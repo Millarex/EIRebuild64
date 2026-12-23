@@ -640,7 +640,7 @@ BOOL CParticle::Create()
             locSources[i].reserved.x = 0; // = //CPlot3D( 0.95f, 0, 0 );
             locSources[i].reserved.y = 0.4f;
             locSources[i].reserved.z = 0.7f;
-            locSources[i].reserved2.x = random.Get(0, 5);
+            locSources[i].reserved2.x = static_cast<float>(random.Get(0, 5));
             locSources[i].reserved2.y = random.GetFloat(0.7f, 1.4f);
         }
     }
@@ -904,7 +904,7 @@ BOOL CParticle::Create()
         locSources.SetSize(10);
         for (i = 0; i < locSources.GetSize(); i++)
         {
-            float fpAngle = 2 * 3.1416 * i / 10;
+            float fpAngle = static_cast<float>(2 * 3.1416 * i / 10);
             locSources[i].reserved = CPlot3D((float)sin(fpAngle), (float)cos(fpAngle), 0);
             locSources[i].vSpeed = locSources[i].respectCP = GetCP();
             locSources[i].nLifeTime = 14;
@@ -2418,14 +2418,14 @@ BOOL CParticle::FireBlastSingleCreate(SSingleParticle * pSPart, int)
 		{
 			pSPart->nPhase = 8;
 			pSPart->reserved2.x = fpSize * 0.6f * pLSrc->reserved.x * random.GetFloat(0.8f, 1.2f);
-			pSPart->reserved2.y = pSPart->nPhase;
+			pSPart->reserved2.y = static_cast<float>(pSPart->nPhase);
 			pSPart->reserved2.z = random.GetFloat(0.35f, 0.7f);
 		}
 		else
 		{
 			pSPart->nPhase = random.Get(0, 2);
 			pSPart->reserved2.x = fpSize * 0.6f * pLSrc->reserved.x * random.GetFloat(0.8f, 1.2f);
-			pSPart->reserved2.y = pSPart->nPhase;
+			pSPart->reserved2.y = static_cast<float>(pSPart->nPhase);
 			pSPart->reserved2.z = random.GetFloat(0.35f, 0.7f) * 0.5f + 0.35f * fpPSize / fpBorder; 
 		}
 	}
@@ -5333,7 +5333,7 @@ BOOL CParticle::StartTransSingleCreate(SSingleParticle *pSPart, int)
         pSPart->nPhase = random.Get(0, 11);
         pSPart->reserved = GetRandomSpherePoint() * fpSize;
         pSPart->coord = carrierCP + pSPart->reserved;
-        pSPart->vSpeed = -pSPart->reserved / (pSPart->nLifeTime + 3);
+        pSPart->vSpeed = -pSPart->reserved / (static_cast<float>(pSPart->nLifeTime + 3));
         pSPart->reserved2.x = fpSize * 0.05f;
     }
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0);

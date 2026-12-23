@@ -762,13 +762,13 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         res = 0;
         pPlayer = theWorldServer.GetPlayer((int)params[0]);
         if (pPlayer)
-            res = pPlayer->items.GetCount();
+            res = static_cast<float>(pPlayer->items.GetCount());
         break;
     case SC_GETMONEY:
         res = 0;
         pPlayer = theWorldServer.GetPlayer((int)params[0]);
         if (pPlayer)
-            res = pPlayer->party.nMoney;
+            res = static_cast<float>(pPlayer->party.nMoney);
         break;
     case SC_WASLOOTED:
         res = 1;
@@ -849,7 +849,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         pMO = oParams[0]->GetObject();
         res = 0;
         if (pMO && pMO->WhoAmI() == HPC_LEVER)
-            res = ((CLeverObject *)pMO)->GetCurrentState();
+            res = static_cast<float>(((CLeverObject *)pMO)->GetCurrentState());
         break;
     case SC_GETOBJECTID:
         pMO = oParams[0]->GetObject();
@@ -972,7 +972,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
             res = 1;
         break;
     case SC_GETMERCSNUMBER:
-        res = theWorldServer.GetMercsNumber((int)params[0]);
+        res = static_cast<float>(theWorldServer.GetMercsNumber((int)params[0]));
         break;
     case SC_GSGETVAR:
         {
@@ -983,7 +983,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         }
         break;
     case SC_ISCAMERAPLAYING:
-        res = IWorldClient.IsCameraPlaying();
+        res = static_cast<float>(IWorldClient.IsCameraPlaying());
         break;
     case SC_ISNIGHT:
         res = theWorldServer.GetNightPower();
@@ -1014,8 +1014,8 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
             pPlayer = theWorldServer.GetPlayer(0);
             ASSERT(pPlayer);
             if (pPlayer)
-                res = ((CPlayerServer *)pPlayer->GetPlayerSpecific())
-                          ->currentVisible.HasMapObject(pMO);
+                res = static_cast<float>(((CPlayerServer *)pPlayer->GetPlayerSpecific())
+                          ->currentVisible.HasMapObject(pMO));
         }
         return;
     case SC_GETZVALUE:
@@ -2200,7 +2200,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             theWorldServer.SetWorldTime(pCmd->params[0]);
             break;
         case SC_RUNWORLDTIME:
-            theWorldServer.SetWorldTimeScale(theSettings.nDefaultTimeScale);
+            theWorldServer.SetWorldTimeScale(static_cast<float>(theSettings.nDefaultTimeScale));
             theWorldServer.SetWorldTime(pCmd->params[0]);
             break;
         case SC_SETSPELLAGGRESSION:

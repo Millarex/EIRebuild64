@@ -543,7 +543,7 @@ void CLeverObject::SwitchState(int nState, float fpTime)
     {
         const SLDBPrototype *pLever = theLeverDatabase.levers.GetEntry(GetMaskName());
         if (pLever && pLever->dwSwitchTime >= 0)
-            fpTime = pLever->dwSwitchTime;
+            fpTime = static_cast<float>(pLever->dwSwitchTime);
         else
             fpTime = 10; // default switch state time
     }

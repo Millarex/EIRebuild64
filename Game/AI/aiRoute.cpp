@@ -387,7 +387,7 @@ bool CRouteWalker::GetPosition(CWorldBase *pWorld, CAIFullRoute &route, float fp
     vec.z = 0;
     bRotating = false;
     if (fpTime < route.nStartSegment)
-        fpTime = route.nStartSegment;
+        fpTime = static_cast<float>(route.nStartSegment);
     pos.x = route.start.x;
     pos.y = route.start.y;
     switch (route.GetMoveType())

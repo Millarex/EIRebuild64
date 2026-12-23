@@ -15,5 +15,5 @@ inline DirectX::XMFLOAT4 BGRAtoFloat4(DWORD value)
     int iR = (value >> 16) & 0xff;
     int iG = (value >> 8) & 0xff;
     int iB = (value) & 0xff;
-    return DirectX::XMFLOAT4(iR / 255., iG / 255., iB / 255., iA / 255.);
+    return DirectX::XMFLOAT4(static_cast<float>(iR / 255.), static_cast<float>(iG / 255.), static_cast<float>(iB / 255.), static_cast<float>(iA / 255.));
 };

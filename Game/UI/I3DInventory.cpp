@@ -3173,14 +3173,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			if (int(servUnit->GetCurrentWeaponSlotIndex()) != -1 && int(servUnit->GetCurrentWeaponSlotIndex()) >=0 && int(servUnit->GetCurrentWeaponSlotIndex()) < 4) {
 				int left = ModStats::LeftHand(*servUnit);
 				if (left == -1) {
-					float clrParry = mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01;
+					float clrParry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01);
 					float overload = mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
 					parry = clrParry;
 					parry = clrParry;
 				}
 				else {
-					parry = mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01;
-					parry2 = mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01;
+					parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+					parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
 					if (parry < 0.0001f) {
 						if (parry2 < 0.0001f)
 							parry2 = parry * 100;
@@ -3198,14 +3198,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			if (pUnit->GetQWeapon(pUnit->GetCurrentWeaponSlotIndex()) && pUnit->GetQWeapon(pUnit->GetCurrentWeaponSlotIndex())->GetShapeEntry()) {
 				int left = ModStats::LeftHand(*pUnit);
 				if (left == -1) {
-					float clrParry = mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01;
+					float clrParry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01);
 					float overload = mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
 					parry = clrParry;
 					parry = clrParry;
 				}
 				else {
-					parry = mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01;
-					parry2 = mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01;
+					parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+					parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
 					if (parry < 0.0001f) {
 						if (parry2 < 0.0001f)
 							parry2 = parry * 100;
@@ -4086,8 +4086,8 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						if (left == -1)
 							parry = mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
 						else {
-							parry = mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01;
-							parry2 = mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01;
+							parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+							parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
 							if (parry < 0.0001f) {
 								if (parry2 < 0.0001f)
 									parry2 = parry * 100;
@@ -4446,8 +4446,8 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								float hitLocDecr = mod->InfoDisplayWound(*pSkillInfo->pStats);
 								float minDamage = pWeapon->GetDamageMin();
 								float maxDamage = pWeapon->GetDamageMax();
-								minDamage = minDamage * (100 + sum + hitLocDecr) * 0.01;
-								maxDamage = maxDamage * (100 + sum + hitLocDecr) * 0.01;
+								minDamage = static_cast<float>(minDamage * (100 + sum + hitLocDecr) * 0.01);
+								maxDamage = static_cast<float>(maxDamage * (100 + sum + hitLocDecr) * 0.01);
 								szOut.Format("%0.f-%0.f", minDamage* dificulty_mod, maxDamage *dificulty_mod);
 								pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
 								rc += shift;
@@ -4594,8 +4594,8 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 												float hitLocDecr = mod->InfoDisplayWound(*pSkillInfo->pStats);
 												float minDamageL = leftWeaponItem->GetDamageMin();
 												float maxDamageL = leftWeaponItem->GetDamageMax();
-												minDamageL = minDamageL * (100 + sum + hitLocDecr) * 0.01;
-												maxDamageL = maxDamageL * (100 + sum + hitLocDecr) * 0.01;
+												minDamageL = static_cast<float>(minDamageL * (100 + sum + hitLocDecr) * 0.01);
+												maxDamageL = static_cast<float>(maxDamageL * (100 + sum + hitLocDecr) * 0.01);
 												szOut.Format("%0.f-%0.f", minDamageL* dificulty_mod, maxDamageL* dificulty_mod);
 												pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
 												rc += shift;
@@ -5306,20 +5306,20 @@ void CI3DObjectCampBG::Init()
     for (int i = 0; i < 4; i++)
     {
         pFig = AddFigure();
-        pFig->MakeTilingBar(7.9f, 100, i * 200, 100, i * 200 + 21.f, 500, 254, 76, 233, 176, 1, 4);
+        pFig->MakeTilingBar(7.9f, 100, static_cast<float>(i * 200), 100, i * 200 + 21.f, 500, 254, 76, 233, 176, 1, 4);
         pFig = AddFigure();
-        pFig->MakeTilingBar(7.9f, 100, i * 200 + 179.f, 100, (i + 1) * 200, 500, 233, 76, 254, 176,
+        pFig->MakeTilingBar(7.9f, 100, i * 200 + 179.f, 100, static_cast<float>((i + 1) * 200), 500, 233, 76, 254, 176,
                             1, 4);
 
         pFig = AddFigure();
-        pFig->MakeBar(7.8f, 100, i * 200, 100, i * 200 + 100.f, 130, 254, 2, 154, 32);
+        pFig->MakeBar(7.8f, 100, static_cast<float>(i * 200), 100, i * 200 + 100.f, 130, 254, 2, 154, 32);
         pFig = AddFigure();
-        pFig->MakeBar(7.8f, 100, i * 200, 470, i * 200 + 100.f, 500, 254, 32, 154, 2);
+        pFig->MakeBar(7.8f, 100, static_cast<float>(i * 200), 470, i * 200 + 100.f, 500, 254, 32, 154, 2);
 
         pFig = AddFigure();
-        pFig->MakeBar(7.8f, 100, i * 200 + 100, 100, (i + 1) * 200, 130, 154, 2, 254, 32);
+        pFig->MakeBar(7.8f, 100, static_cast<float>(i * 200 + 100), 100, static_cast<float>((i + 1) * 200), 130, 154, 2, 254, 32);
         pFig = AddFigure();
-        pFig->MakeBar(7.8f, 100, i * 200 + 100, 470, (i + 1) * 200, 500, 154, 32, 254, 2);
+        pFig->MakeBar(7.8f, 100, static_cast<float>(i * 200 + 100), 470, static_cast<float>((i + 1) * 200), 500, 154, 32, 254, 2);
     }
 
     pFig = AddFigure();
@@ -5339,7 +5339,7 @@ void CI3DObjectCampBG::Init()
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectCampBG::SetHeight(int nHeight)
 {
-    figures[25]->MakeBar(7.8f, 100, 0, nHeight - 20, 100, nHeight + 20, 254, 34, 154, 74);
-    figures[26]->MakeBar(7.8f, 100, 100, nHeight - 20, 200, nHeight + 20, 154, 34, 254, 74);
+    figures[25]->MakeBar(7.8f, 100, 0, static_cast<float>(nHeight - 20), 100, static_cast<float>(nHeight + 20), 254, 34, 154, 74);
+    figures[26]->MakeBar(7.8f, 100, 100, static_cast<float>(nHeight - 20), 200, static_cast<float>(nHeight + 20), 154, 34, 254, 74);
 }
 /////////////////////////////////////////////////////////////////////////////////////
