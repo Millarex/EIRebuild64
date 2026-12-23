@@ -3,9 +3,7 @@
 #include "../Resources/ResourceManager.h"
 #include "Figure.h"
 
-#ifndef _A4
 #include "../UI/I3DMenuRects.h"
-#endif
 
 #include <unordered_map>
 /////////////////////////////////////////////////////////////////////////////////////
@@ -15,10 +13,6 @@ class CAnimationNode;
 class CAnimationTrack;
 class CAnimationSystem2;
 struct SADEntry;
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-class CAnimationSystem3;
-class CAnimationNode3;
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
 /////////////////////////////////////////////////////////////////////////////////////
 class CModelResourceEntry : public CRefCount
 {
@@ -89,16 +83,7 @@ public:
     BOOL ResizeAnimationNode(SAnimationNode *lpNode, float strength, float grace, float tall);
     BOOL LoadSkeleton(CAnimationSystem *pAnimations, LPCSTR pszFile);
     BOOL LoadSkeleton(CAnimationSystem2 *pAnimationSystem, LPCSTR pszMaskName);
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-    BOOL LoadSkeleton(CAnimationSystem3 *pAnimationSystem, LPCSTR pszMaskName);
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
        //
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-    BOOL LoadAnimationTrack(CAnimationNode3 *pNode, LPCSTR pszAnimationName);
-    BOOL LoadAnimationNodeBone(CAnimationNode3 *pNode);
-    BOOL LoadAnimation(CAnimationSystem3 *pAnimationSystem, LPCSTR pszMaskName,
-                       const SADEntry *pADEntry);
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
     BOOL LoadAnimationTrack(CAnimationNode *lpNode, CAnimationTrack *lpTrack,
                             LPCSTR pszAnimationName);
     BOOL LoadAnimationNodeBone(CModelResourceEntry *pModel, CAnimationNode *lpNode);

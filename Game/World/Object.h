@@ -140,11 +140,7 @@ class CObject3D : public CBase3D
 
 protected:
     CObject3DSpecific *lpObjectSpecific; // specific (client/server)
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
     CAnimationSystem2 *lpAnimationSystem;
-#else
-    CAnimationSystem3 *lpAnimationSystem;
-#endif                         // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
     const SADEntry *lpADEntry; // current AD entry
     mutable const SADBFileHeader
         *pADFileHdr;    // file header of the animation database for this object
@@ -210,13 +206,8 @@ public:
     void SetObjectSpecific(LPGAMEBASE lpNewObjectSpecific);
     CObject3DSpecific *GetObjectSpecific() { return lpObjectSpecific; }
     // animation system
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
     void SetAnimationSystem2(CAnimationSystem2 *lpNewAnimationSystem);
     CAnimationSystem2 *GetAnimationSystem2() { return lpAnimationSystem; }
-#else
-    void SetAnimationSystem2(CAnimationSystem3 *lpNewAnimationSystem);
-    CAnimationSystem3 *GetAnimationSystem2() { return lpAnimationSystem; }
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
     // operator '='
     virtual void operator=(const CObject3D &A);
     // figures-in-object management
@@ -289,9 +280,6 @@ public:
     BOOL LoadAnimation(LPCSTR pszTemplate, const SADEntry *lpNewEntry = NULL);
     void InitAnimation();
     void AnimationStepFwd(float fpStep);
-#if (defined __MAP_EDITOR__) || (defined __OBJECT_CONVERTOR_ONLY__)
-    CSimplyArray<CFigure *, CFigure *> &GetFigures() { return figures; }
-#endif // (defined __MAP_EDITOR__) || (defined __OBJECT_CONVERTOR_ONLY__)
        // particles
     void AttachParticleSource(CParticle *pParticleSource);
     void DetachParticleSource(CParticle *pParticleSource);

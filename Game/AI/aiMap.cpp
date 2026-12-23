@@ -2044,10 +2044,6 @@ void CAIMap::RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, 
 
     for (i = 0; i < 8; i++)
     {
-#ifdef __FAST_PASSABILITIES__
-        if (i != 3)
-            continue;
-#endif
         int nUnitHeight = Float2Int(fpUnitsHeights[i] * fpZMult);
         for (y = nLowY; y <= nHighY; y++)
         {

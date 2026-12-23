@@ -86,17 +86,6 @@ static SLightningFunc lFunctions[N_L_FUNCS_NUMBER * 2];
 static BOOL InitializeLightningGenerator()
 {
     int i;
-#ifdef _CREATE_LIGHTNING_DAT_
-    for (i = 0; i < N_L_FUNCS_NUMBER; i++)
-        lFunctions[i].CreateLightning(FALSE);
-    for (i = 0; i < N_L_FUNCS_NUMBER; i++)
-        lFunctions[i + N_L_FUNCS_NUMBER].CreateLightning(TRUE);
-    CFileSave file;
-    file.StartSaving("lightning.dat");
-    for (i = 0; i < N_L_FUNCS_NUMBER * 2; i++)
-        lFunctions[i].Store(file);
-    file.CloseFile();
-#else
     CMappedResource mapRes;
     CMemorySave file;
     if (!mapRes.OpenResource(CString(CWorld::GetResourcePath()) + "gfx.res"))
@@ -112,7 +101,6 @@ static BOOL InitializeLightningGenerator()
     for (i = 0; i < N_L_FUNCS_NUMBER * 2; i++)
         lFunctions[i].Load(file);
     mapRes.CloseFile(pData);
-#endif
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -427,11 +415,7 @@ void CLightning::DrawBall(CRenderer *pTarget, const CPlot3D &ptWhere, int nPhase
     float fpLeng = fabs(ptLook);
     if (fpLeng)
         ptLook /= fpLeng;
-#ifndef _A4
     int nStartPhase = (Float2Int(ptWhere.x * 15) + GetWorldBase()->GetSegmentTimeCounter()) % 15;
-#else
-    int nStartPhase = (Float2Int(ptWhere.x * 15) + GetWorld()->GetSegmentTimeCounter()) % 15;
-#endif //_A4
     for (i = 0; i < 8; i++)
     {
         float fpKoef = i * (1 / 8.0f);
@@ -488,11 +472,7 @@ BOOL CLightning::Draw(CRenderer *pTarget)
     CPlot3D ptDst = leaf.GetDst();
     // CPlot3D ptDst = leaf.GetSrcCoord( 1 );
 
-#ifndef _A4
     int nPhase = (GetWorldBase()->GetSegmentTimeCounter() / 2) % 15;
-#else
-    int nPhase = (GetWorld()->GetSegmentTimeCounter() / 2) % 15;
-#endif //_A4
 
     float fpSize = fabs(ptSrc - ptDst) * 0.11f;
     if (fpLWidth > 0)

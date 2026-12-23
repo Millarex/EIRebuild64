@@ -1450,9 +1450,6 @@ void CUnit::RecalcAIParams()
             nAIClass = 3;
         fpAttackDistance = 0.75f;
     }
-#ifdef __FAST_PASSABILITIES__
-    nAIClass = 3;
-#endif
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // wear armor to appropriate slot

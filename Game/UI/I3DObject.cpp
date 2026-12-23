@@ -414,7 +414,6 @@ void CI3DSurface::Draw()
 {
     if (OwnedRender::E3HudBlit(this)) return;
     if (E4CampAccess::Blit(this)) return;
-#ifndef NOBLIT
     if (!pSurface || !HasFlag(BS_VISIBLE))
         return;
 
@@ -446,7 +445,6 @@ void CI3DSurface::Draw()
         if (dxrval != DD_OK)
             ReportWarning(dxrval, "Can't blit I3D surface to screen");
     }
-#endif // NOBLIT
 }
 /////////////////////////////////////////////////////////////////////////////////////
 CDC *CI3DSurface::GetDC()

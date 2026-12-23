@@ -45,9 +45,9 @@ protected:
         lpManager; // data manager, which creates this instant (or this instant was registered with)
 
     DWORD dwSubtypeID; // subtype id of this instant (loaded from table)
-#if defined(_DEBUG) && !defined(__NOMFC__)
+#if defined(_DEBUG)
     const char *pszGameClassName;
-#endif // defined(_DEBUG) && !defined(__NOMFC__)
+#endif // defined(_DEBUG)
 public:
     CGameBase();
     CGameBase(const CGameBase &base);
@@ -117,9 +117,7 @@ public:
     virtual void DiscardSave() {}
 };
 /////////////////////////////////////////////////////////////////////////////////////
-#if !defined(__NOMFC__)
 typedef CList<CGameBase *, CGameBase *> CGameBaseList;
-#endif // !defined(__NOMFC__)
 /////////////////////////////////////////////////////////////////////////////////////
 inline CGameBase::CGameBase()
 {
@@ -129,9 +127,9 @@ inline CGameBase::CGameBase()
     tidTypeID = TID_EMPTY;
     dwFlags = 0;
     lpManager = NULL;
-#if defined(_DEBUG) && !defined(__NOMFC__)
+#if defined(_DEBUG)
     pszGameClassName = "undefined";
-#endif // defined(_DEBUG) && !defined(__NOMFC__)
+#endif // defined(_DEBUG)
 }
 inline void CGameBase::operator=(const CGameBase &base)
 {
@@ -145,7 +143,7 @@ inline CGameBase::CGameBase(const CGameBase &base) : CGameBase()
     (*this) = base;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#if (!(defined _DEBUG) || (defined __3DFP_DLL__))
+#if !defined(_DEBUG)
 inline int CGameBase::AddRef()
 {
     return (++nRefCount);

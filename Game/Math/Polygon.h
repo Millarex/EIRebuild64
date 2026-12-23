@@ -21,11 +21,9 @@ public:
     // plane coeffs calculation: 'n' and 'd'
     void CalcPlane(const CXYZW4Array &plots);
     void CalcPlane(const CPlot3DArray &plots);
-#if !defined(__NOMFC__)
     // service : save/load
     void Save(CFile &file) const;
     void Load(CFile &file);
-#endif // !defined(__NOMFC__)
 };
 /////////////////////////////////////////////////////////////////////////////////////
 inline CFace::CFace()

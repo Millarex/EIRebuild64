@@ -37,9 +37,6 @@ public:
     // figure registration
     void RegisterFigure(CFigure *lpFigure);
     //
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-    virtual void SetScale(const CPlot3D &pt) {}
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
 };
 /////////////////////////////////////////////////////////////////////////////////////
 inline void CFigureSpecific::RegisterFigure(CFigure *lpNewFigure)

@@ -727,7 +727,6 @@ void CI3DScreenBase::OnIdle()
         }
     }
     case BSM_MOVEMENT: {
-#ifndef __DEMO__
         if (1 || fIdleTime > 0.5f)
         {
             // set "!" above the personages who has topics to discuss
@@ -782,7 +781,6 @@ void CI3DScreenBase::OnIdle()
                 }
             }
         }
-#endif // __DEMO__
 
         CParty &party = IWorldClient.GetParty();
         if (bDoCheckExit && party.people.GetSize() > 0)
@@ -857,9 +855,6 @@ void CI3DScreenBase::OnIdle()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#ifdef __DOUBLE_RESOURCES__
-static const char *pszDirNames[] = { "t", "s" };
-#endif // __DOUBLE_RESOURCES__
 void CI3DScreenBase::NextCommand(bool bSkip)
 {
     CStringArray szTmpArray;
@@ -958,12 +953,7 @@ void CI3DScreenBase::NextCommand(bool bSkip)
                     if (nPhrase > 0)
                     {
                         CString szSoundName;
-#ifdef __DOUBLE_RESOURCES__
-                        szSoundName.Format("%s\\briefing\\%s\\%d.mp3", pszDirNames[Random(2)],
-                                           szBriefing, nPhrase);
-#else
                         szSoundName.Format("briefing\\%s\\%d.mp3", szBriefing.GetString(), nPhrase);
-#endif // __DOUBLE_RESOURCES__
                         hPhraseSound = theWorld.GetSoundManager()->BeginMP3Dialog(szSoundName, 256,
                                                                                   100);
                     }

@@ -1,9 +1,7 @@
 #pragma once
 ////////////////////////////////////////////////////////////////////////////////////
-#ifndef __NO_MFC__
 #include "../Math/mm_malloc.h"
 #include "../Core/SimplyArray.h"
-#endif // __NO_MFC__
 ////////////////////////////////////////////////////////////////////////////////////
 // animation description DWORD format:
 // 1st WORD - completelly weapon flags! non-exclusive.
@@ -231,8 +229,6 @@ inline SADEntry *SADBFileHeader::GetEntry(DWORD dwNumber) const
     return (SADEntry *)((const BYTE *)this + ShiftToEntry(dwNumber));
 }
 ////////////////////////////////////////////////////////////////////////////////////
-#ifndef __NO_MFC__
 typedef SADEntry *LPADENTRY;
 typedef CSimplyArray<LPADENTRY, LPADENTRY> CADEntryPtrArray;
-#endif // __NO_MFC__
 ////////////////////////////////////////////////////////////////////////////////////

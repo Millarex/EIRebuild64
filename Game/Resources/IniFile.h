@@ -1,9 +1,7 @@
 #pragma once
 
-#ifndef __SIMPLE_INIFILE__
 #include "../Math/mm_malloc.h"
 #include "../Core/SimplyArray.h"
-#endif // __SIMPLE_INIFILE__
 
 // --------------------------------------------------------------------------------------------
 //
@@ -39,12 +37,10 @@ public:
     CString GetString(LPCSTR pszSection, LPCSTR pszEntry, LPCSTR pszDefault);
     // array functions
 
-#ifndef __SIMPLE_INIFILE__
     BOOL GetCharArray(LPCSTR pszSection, LPCSTR pszEntry, CCharArray &array);
     BOOL GetShortArray(LPCSTR pszSection, LPCSTR pszEntry, CShortArray &array);
     BOOL GetLongArray(LPCSTR pszSection, LPCSTR pszEntry, CLongArray &array);
     BOOL GetIntArray(LPCSTR pszSection, LPCSTR pszEntry, CIntArray &array);
-#endif //__SIMPLE_INIFILE__
 
     BOOL GetByteArray(LPCSTR pszSection, LPCSTR pszEntry, CByteArray &array);
     BOOL GetWordArray(LPCSTR pszSection, LPCSTR pszEntry, CWordArray &array);

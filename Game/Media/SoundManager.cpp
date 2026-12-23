@@ -21,9 +21,6 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Math/RandomGen.h"
 #include "../Core/GeneralSettings.h"
 
-#ifdef _A4
-#define dbgnew new
-#endif //_A4
 /////////////////////////////////////////////////////////////////////////////////////
 // ------------------------- Mixer setup constants -------------------------------------------
 

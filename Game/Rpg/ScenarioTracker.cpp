@@ -333,9 +333,6 @@ void SShopSet::NewGame()
         pShop->nID = 1;
         pShop->bItem = true;
         pShop->bSpell = false;
-#ifdef __DEMO__
-        pShop->bSpell = true;
-#endif // __DEMO__
         pShop->fKoeffs[0] = 1.f;
         pShop->fKoeffs[1] = 0.5f;
         pShop->fKoeffs[2] = 0.2f;

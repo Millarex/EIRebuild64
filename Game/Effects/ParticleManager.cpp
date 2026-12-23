@@ -9,10 +9,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../World/Camera.h"
 #include "../World/WorldClient.h"
 #include <algorithm>
-#ifndef _A4
 // for unit visibility check
 #include "../Units/Unit.h"
-#endif //_A4
 /**********************************************************************
  *<
         FILE: ParticleManager.CPP

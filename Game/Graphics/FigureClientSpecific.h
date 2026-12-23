@@ -45,13 +45,6 @@ public:
     // create/destroy functions
     virtual BOOL Create();
     virtual void Destroy();
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-    virtual void SetScale(const CPlot3D &pt) { scale = pt; }
-    const CPlot3D &GetScale() const { return scale; }
-    float GetScaleX() const { return scale.x; }
-    float GetScaleY() const { return scale.y; }
-    float GetScaleZ() const { return scale.z; }
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
        // for animated texture stepping
     void CalcAnimatedTextureFrame(float fpTime);
     // clipping rect functions

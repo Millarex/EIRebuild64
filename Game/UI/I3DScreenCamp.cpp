@@ -408,9 +408,7 @@ void CI3DScreenCamp::OnActivate()
         pShop->GenerateItems();
         if(pItemsAssort && bIsItemConstr) PreloadCampParty(*pItemsAssort);
         if(pSpellsAssort && bIsSpellConstr) PreloadCampParty(*pSpellsAssort);
-#ifndef __DEMO__
         pShop->bNeedUpdate = false;
-#endif // __DEMO__
     }
 
     if (auto *mod = ModRuntime::Current())

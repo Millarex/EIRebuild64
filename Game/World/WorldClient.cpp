@@ -487,9 +487,7 @@ BOOL CWorldClient::Create()
 
     pTextManager->Create();
     pTextManager->SelectResource(GetResourcePath() + "texts.res");
-#if !defined(__SINGLEONLY__)
     pTextManager->SelectResource(GetResourcePath() + "textsLmp.res");
-#endif // !defined( __SINGLEONLY__ )
        //
     pLightningManager = dbgnew CLightningManager;
     pLightningManager->Create(this);
@@ -1772,11 +1770,7 @@ void CWorldClient::SelectObject(LPGAMEBASE lpNewObject)
         return;
 
     CMapObject *lpObject = (CMapObject *)lpNewObject;
-#ifdef __MAP_EDITOR__
-    lpObject->RecalcBoundingVolumeFast();
-#else
     lpObject->RecalcBoundingVolume();
-#endif // __MAP_EDITOR__
     lpObject->Select(TRUE);
 
     if (std::find(selectedObjects.begin(), selectedObjects.end(), lpObject->GetID()) ==
@@ -2075,9 +2069,6 @@ void CWorldClient::CalculateShadowAlpha()
 /////////////////////////////////////////////////////////////////////////////////////
 void CWorldClient::ReceiveEvent(int nEventID)
 {
-#ifdef __MAP_EDITOR__
-    m_aReciveEvent.Add(nEventID);
-#endif // __MAP_EDITOR__
     nLastReceivedEvent = nEventID;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -2089,14 +2080,6 @@ void CWorldClient::CreateMoshka()
     pMoshka->Create(pPlayer->party.people[0].nID);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#ifdef __MAP_EDITOR__
-void CWorldClient::GetEventsAfter(CIntArray &aEvents, int nNumber)
-{
-    if (nNumber < m_aReciveEvent.GetSize())
-        for (int i = nNumber; i < m_aReciveEvent.GetSize(); i++)
-            aEvents.Add(m_aReciveEvent[i]);
-}
-#endif // __MAP_EDITOR__
 /////////////////////////////////////////////////////////////////////////////////////
 void CWorldClient::SetNewConnection(CConnection *pConnection)
 {
@@ -3144,8 +3127,6 @@ BOOL CWorldClient::Draw()
         }, this);
     pRend->GetD3D()->BeginWorld(ownedWorld);
     OwnedRender::E1ClaimSky(CheckFlag(WC_RENDER_SKY) && pSky);
-#ifndef _A4
-#endif // _A4
     coreParts.Stage(CorePerf::WorldTerrainBase);
        // render terrain's main part
     if (CheckFlag(WC_RENDER_TERRAIN) && pTerrain)

@@ -67,12 +67,10 @@ public:
     void RotateX(CPlot3D &result) const;
     void RotateY(CPlot3D &result) const;
     void RotateZ(CPlot3D &result) const;
-#if !defined(__NOMFC__)
     // save/load service
     void Save(CFile &file) const;
     void Load(CFile &file);
     void Load(LPBYTE &lpData);
-#endif // !defined(__NOMFC__)
 };
 /////////////////////////////////////////////////////////////////////////////////////
 #include "Quaternion.inl"

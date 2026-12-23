@@ -6,9 +6,6 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "FileRegistry.h"
 #include "../Modding/ModRuntime.h"
 #include "../Formats/regFormat.h"
-#ifdef _A4
-#include "../World/WorldClient.h"
-#endif //_A4
 
 /////////////////////////////////////////////////////////////////////////////////////
 // Вычисляет хэш-значение для ASCIIZ строки
@@ -65,10 +62,6 @@ void CFileRegistry::Close()
 {
     if (!bIsInRam)
         cMappedFile.Close();
-#ifdef _A4
-    else
-        theWorld.CloseReg(pBaseAddress);
-#endif //_A4
     bIsInRam = FALSE;
     pBaseAddress = NULL;
 }

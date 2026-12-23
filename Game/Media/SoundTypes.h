@@ -2,22 +2,12 @@
 // -------------------------- Priority constants ---------------------------------------------
 enum
 {
-#ifdef _A4
-    ESNDPR_AMBIENT = 1,
-    ESNDPR_STEPS = 2,
-    ESNDPR_BUILDINGS = 3,
-    ESNDPR_COMBAT = 4,
-    ESNDPR_MAGIC = 5,
-    ESNDPR_INTERFACE = 6,
-    ESNDPR_SPEECH = 7
-#else
     ESNDPR_AMBIENT = 1,
     ESNDPR_STEPS = 2,
     ESNDPR_INTERFACE = 3,
     ESNDPR_COMBAT = 4,
     ESNDPR_MAGIC = 5,
     ESNDPR_SPEECH = 6
-#endif //_A4
 };
 /////////////////////////////////////////////////////////////////////////////////////
 enum ESNDMARKERTYPE

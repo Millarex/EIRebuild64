@@ -5153,10 +5153,6 @@ int CUnitServer::Segment()
     if(auto*mod=ModRuntime::Current()){float factor=mod->CrippledSpeed(*lpUnit);if(factor!=lastCrippledFactor){lastCrippledFactor=factor;L1SpeedChanged();}}
     if (!lpUnit->bDead)
     {
-#ifdef __DEMO__
-        if (curCommand.cmd == UC_IDLE)
-        {
-#endif // __DEMO__
        // mana and health regeneration
             if (((CMapObjectServer *)lpUnit->GetMapObjectSpecific())
                     ->GetRPGStats()
@@ -5166,9 +5162,6 @@ int CUnitServer::Segment()
                 AddUpdateMask(CMapObject::VLD_MASK_STATS);
                 AddUpdateMask(CMapObject::VLD_MASK_UNIT_STATS);
             }
-#ifdef __DEMO__
-        }
-#endif // __DEMO__
        //
         if (!lpUnit->RiddenMount()) CreateFootstep();
         UseContinousSpells();

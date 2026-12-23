@@ -2069,11 +2069,7 @@ void CWorldServer::AddPersonage(int nID, const char *pszPrototype, const char *p
 const int N_MAX_MERC_NUMBER = 10;
 static const char *pszLocalMercZone[N_MAX_MERC_NUMBER] = {
     "bz1g", "bz1g",
-#ifdef __DEMO__
-    "bz1g",
-#else
     "bz2g",
-#endif
     "bz6g",
 
     "bz8k", // 5

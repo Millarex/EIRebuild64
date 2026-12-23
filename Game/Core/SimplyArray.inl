@@ -23,33 +23,21 @@ inline void CSimplyArray<TYPE, ARG_TYPE>::RemoveAll()
 template <class TYPE, class ARG_TYPE>
 inline const TYPE &CSimplyArray<TYPE, ARG_TYPE>::GetAt(int nIndex) const
 {
-#if defined(__NOMFC__)
-    assert((nIndex >= 0) && (nIndex < m_nSize));
-#else
     ASSERT((nIndex >= 0) && (nIndex < m_nSize));
-#endif // #if defined(__NOMFC__)
     return m_pData[nIndex];
 }
 /////////////////////////////////////////////////////////////////////////////////////
 template <class TYPE, class ARG_TYPE>
 inline void CSimplyArray<TYPE, ARG_TYPE>::SetAt(int nIndex, ARG_TYPE newElement)
 {
-#if defined(__NOMFC__)
-    assert((nIndex >= 0) && (nIndex < m_nSize));
-#else
     ASSERT((nIndex >= 0) && (nIndex < m_nSize));
-#endif // #if defined(__NOMFC__)
     m_pData[nIndex] = newElement;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 template <class TYPE, class ARG_TYPE>
 inline TYPE &CSimplyArray<TYPE, ARG_TYPE>::ElementAt(int nIndex)
 {
-#if defined(__NOMFC__)
-    assert((nIndex >= 0) && (nIndex < m_nSize));
-#else
     ASSERT((nIndex >= 0) && (nIndex < m_nSize));
-#endif // #if defined(__NOMFC__)
     return m_pData[nIndex];
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -103,11 +91,7 @@ CSimplyArray<TYPE, ARG_TYPE>::~CSimplyArray()
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::SetSize(int nNewSize, int nGrowBy)
 {
-#if defined(__NOMFC__)
-    assert(nNewSize >= 0);
-#else
     ASSERT(nNewSize >= 0);
-#endif // #if defined(__NOMFC__)
 
     if (nGrowBy != -1)
         m_nGrowBy = nGrowBy; // set new size
@@ -155,20 +139,12 @@ void CSimplyArray<TYPE, ARG_TYPE>::SetSize(int nNewSize, int nGrowBy)
         else
             nNewMax = nNewSize; // no slush
 
-#if defined(__NOMFC__)
-        assert(nNewMax >= m_nMaxSize); // no wrap around
-#else
         ASSERT(nNewMax >= m_nMaxSize); // no wrap around
-#endif                                             // #if defined(__NOMFC__)
         TYPE *pNewData = mm_malloc<TYPE>(nNewMax); // new TYPE[nNewMax];
         // copy new data from old
         memcpy(pNewData, m_pData, m_nSize * sizeof(TYPE));
         // construct remaining elements
-#if defined(__NOMFC__)
-        assert(nNewSize > m_nSize);
-#else
         ASSERT(nNewSize > m_nSize);
-#endif                    // #if defined(__NOMFC__)
                           //		memset( &pNewData[m_nSize], 0, nNewSize - m_nSize );
                           // get rid of old stuff
         mm_free(m_pData); // delete []m_pData;
@@ -181,11 +157,7 @@ void CSimplyArray<TYPE, ARG_TYPE>::SetSize(int nNewSize, int nGrowBy)
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::SetSizeNS(int nNewSize, int nGrowBy)
 {
-#if defined(__NOMFC__)
-    assert(nNewSize >= 0);
-#else
     ASSERT(nNewSize >= 0);
-#endif // #if defined(__NOMFC__)
 
     if (nGrowBy != -1)
         m_nGrowBy = nGrowBy; // set new size
@@ -223,18 +195,10 @@ void CSimplyArray<TYPE, ARG_TYPE>::SetSizeNS(int nNewSize, int nGrowBy)
         else
             nNewMax = nNewSize; // no slush
 
-#if defined(__NOMFC__)
-        assert(nNewMax >= m_nMaxSize); // no wrap around
-#else
         ASSERT(nNewMax >= m_nMaxSize); // no wrap around
-#endif                                             // #if defined(__NOMFC__)
         TYPE *pNewData = mm_malloc<TYPE>(nNewMax); // new TYPE[nNewMax];
                                                    // construct remaining elements
-#if defined(__NOMFC__)
-        assert(nNewSize > m_nSize);
-#else
         ASSERT(nNewSize > m_nSize);
-#endif                    // #if defined(__NOMFC__)
                           //		memset( &pNewData[m_nSize], 0, nNewSize - m_nSize );
                           // get rid of old stuff
         mm_free(m_pData); // delete []m_pData;
@@ -247,11 +211,7 @@ void CSimplyArray<TYPE, ARG_TYPE>::SetSizeNS(int nNewSize, int nGrowBy)
 template <class TYPE, class ARG_TYPE>
 int CSimplyArray<TYPE, ARG_TYPE>::Append(const CSimplyArray &src)
 {
-#if defined(__NOMFC__)
-    assert(this != &src); // cannot append to itself
-#else
     ASSERT(this != &src); // cannot append to itself
-#endif // #if defined(__NOMFC__)
 
     int nOldSize = m_nSize;
     SetSize(m_nSize + src.m_nSize);
@@ -262,11 +222,7 @@ int CSimplyArray<TYPE, ARG_TYPE>::Append(const CSimplyArray &src)
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::Copy(const CSimplyArray &src)
 {
-#if defined(__NOMFC__)
-    assert(this != &src); // cannot append to itself
-#else
     ASSERT(this != &src); // cannot append to itself
-#endif // #if defined(__NOMFC__)
 
     SetSize(src.m_nSize);
     memcpy(m_pData, src.m_pData, src.m_nSize * sizeof(TYPE));
@@ -296,11 +252,7 @@ void CSimplyArray<TYPE, ARG_TYPE>::FreeExtra()
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::SetAtGrow(int nIndex, ARG_TYPE newElement)
 {
-#if defined(__NOMFC__)
-    assert(nIndex >= 0);
-#else
     ASSERT(nIndex >= 0);
-#endif // #if defined(__NOMFC__)
 
     if (nIndex >= m_nSize)
         SetSize(nIndex + 1, -1);
@@ -310,13 +262,8 @@ void CSimplyArray<TYPE, ARG_TYPE>::SetAtGrow(int nIndex, ARG_TYPE newElement)
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::InsertAt(int nIndex, ARG_TYPE newElement, int nCount /*=1*/)
 {
-#if defined(__NOMFC__)
-    assert(nIndex >= 0); // will expand to meet need
-    assert(nCount > 0);  // zero or negative size not allowed
-#else
     ASSERT(nIndex >= 0); // will expand to meet need
     ASSERT(nCount > 0);  // zero or negative size not allowed
-#endif // #if defined(__NOMFC__)
 
     if (nIndex >= m_nSize)
     {
@@ -335,11 +282,7 @@ void CSimplyArray<TYPE, ARG_TYPE>::InsertAt(int nIndex, ARG_TYPE newElement, int
     }
 
     // insert new value in the gap
-#if defined(__NOMFC__)
-    assert(nIndex + nCount <= m_nSize);
-#else
     ASSERT(nIndex + nCount <= m_nSize);
-#endif // #if defined(__NOMFC__)
 
     while (nCount--)
         m_pData[nIndex++] = newElement;
@@ -348,15 +291,9 @@ void CSimplyArray<TYPE, ARG_TYPE>::InsertAt(int nIndex, ARG_TYPE newElement, int
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::RemoveAt(int nIndex, int nCount)
 {
-#if defined(__NOMFC__)
-    assert(nIndex >= 0);
-    assert(nCount >= 0);
-    assert(nIndex + nCount <= m_nSize);
-#else
     ASSERT(nIndex >= 0);
     ASSERT(nCount >= 0);
     ASSERT(nIndex + nCount <= m_nSize);
-#endif // #if defined(__NOMFC__)
 
     // just remove a range
     int nMoveCount = m_nSize - (nIndex + nCount);
@@ -369,13 +306,8 @@ void CSimplyArray<TYPE, ARG_TYPE>::RemoveAt(int nIndex, int nCount)
 template <class TYPE, class ARG_TYPE>
 void CSimplyArray<TYPE, ARG_TYPE>::InsertAt(int nStartIndex, CSimplyArray *pNewArray)
 {
-#if defined(__NOMFC__)
-    assert(pNewArray != NULL);
-    assert(nStartIndex >= 0);
-#else
     ASSERT(pNewArray != NULL);
     ASSERT(nStartIndex >= 0);
-#endif // #if defined(__NOMFC__)
 
     if (pNewArray->GetSize() > 0)
     {

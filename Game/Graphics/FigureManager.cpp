@@ -8,9 +8,6 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "AnimationSystem.h"
 #include "AnimationSystem2.h"
 #include "../Resources/FileRegistry.h"
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-#include "AnimationSystem3.h"
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
 #include "../World/World.h"
 #include <io.h>
 
@@ -266,14 +263,12 @@ LPGAMEBASE CFigureManager::CreateInstant(ETypeIDs tidTypeID)
     LPGAMEBASE pBase = NULL;
     switch (tidTypeID)
     {
-#if !defined(_A4) && !defined(__OBJECT_CONVERTOR__)
     case FTID_INTERFACE:
         pBase = dbgnew CI3DFigure();
         break;
     case FTID_SKY:
         pBase = dbgnew CSkyFigure;
         break;
-#endif // !defined(_A4) && !defined(__OBJECT_CONVERTOR__)
     case FTID_BODY:
         pBase = dbgnew CFigureMapLoaded();
         break;
@@ -289,14 +284,6 @@ LPGAMEBASE CFigureManager::CreateInstant(ETypeIDs tidTypeID)
     case ASTID_ANIMATION_SYSTEM2:
         pBase = dbgnew CAnimationSystem2();
         break;
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-    case ASTID_ANIMATION_NODE3:
-        pBase = dbgnew CAnimationNode3();
-        break;
-    case ASTID_ANIMATION_SYSTEM3:
-        pBase = dbgnew CAnimationSystem3();
-        break;
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
     }
     if (pBase == NULL)
         return NULL;
@@ -735,41 +722,6 @@ BOOL CFigureManager::LoadSkeleton(CAnimationSystem2 *pAnimationSystem, LPCSTR ps
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-// load skeleton and form animation nodes and links
-BOOL CFigureManager::LoadSkeleton(CAnimationSystem3 *pAnimationSystem, LPCSTR pszMaskName)
-{
-    CSmartPtr<CModelResourceEntry> pModel = GetModel(pszMaskName);
-    BYTE *pData;
-    if (pModel)
-        pData = pModel->GetModel()->GetFile(pszMaskName);
-    else
-        pData = GetFile(CString(pszMaskName) + ".lnk");
-    if (pData == 0)
-        return ReportError("Can't load skeleton file for \"%s\"\n", pszMaskName);
-    BYTE *pBaseData = pData;
-    // number of animation nodes
-    DWORD num = *((DWORD *)pData);
-    pData += sizeof(DWORD);
-    // read all nodes
-    CString szNodeName, szParentNodeName;
-    for (int i = 0; i < num; ++i)
-    {
-        // load name and parent name
-        LoadString(szNodeName, pData);
-        LoadString(szParentNodeName, pData);
-        // add new node
-        pAnimationSystem->AddNewNode(szNodeName);
-    }
-    //
-    if (pModel)
-        pModel->GetModel()->CloseFile(pBaseData);
-    else
-        CloseFile(pBaseData);
-    //
-    return TRUE;
-}
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
 /////////////////////////////////////////////////////////////////////////////////////
 // load animation track through it's own load function
 BOOL CFigureManager::LoadAnimationTrack(CAnimationNode *lpNode, CAnimationTrack *lpTrack,
@@ -826,60 +778,6 @@ BOOL CFigureManager::LoadAnimationNodeBone(CModelResourceEntry *pModel, CAnimati
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#if defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
-BOOL CFigureManager::LoadAnimationTrack(CAnimationNode3 *pNode, LPCSTR pszAnimationName)
-{
-    char szBuffer[512];
-
-    if (pszAnimationName)
-    {
-        strcpy(szBuffer, pNode->GetMaskName().c_str());
-        strcat(szBuffer, pNode->GetNodeName().c_str());
-        strcat(szBuffer, pszAnimationName);
-        strcat(szBuffer, ".ast");
-
-        LPBYTE pData = GetFile(szBuffer);
-        if (pData != 0)
-        {
-            pNode->Load(pData);
-            return TRUE;
-        }
-        else
-            return FALSE;
-    }
-    else
-        return FALSE;
-}
-/////////////////////////////////////////////////////////////////////////////////////
-BOOL CFigureManager::LoadAnimationNodeBone(CAnimationNode3 *pNode)
-{
-    return TRUE;
-}
-/////////////////////////////////////////////////////////////////////////////////////
-BOOL CFigureManager::LoadAnimation(CAnimationSystem3 *pAnimationSystem, LPCSTR pszMaskName,
-                                   const SADEntry *pADEntry)
-{
-    if (pADEntry == 0)
-        return pAnimationSystem->ClearCurrentAnimation();
-    //
-    CSmartPtr<CModelResourceEntry> pModel = GetModel(pszMaskName);
-    if (pModel == 0)
-    {
-        ReportWarning("Can't open model \"%s\"\n", pszMaskName);
-        return FALSE;
-    }
-    //
-    CMappedResource *pAnimation = pModel->GetAnimation(pADEntry->pszAnimationName);
-    if (pAnimation == 0)
-    {
-        ReportWarning("Can't open animation \"%s\" for model \"%s\"\n", pADEntry->pszAnimationName,
-                      pszMaskName);
-        return FALSE;
-    }
-    //
-    return pAnimationSystem->LoadAnimation(pAnimation, pADEntry, pModel);
-}
-#endif // defined(_A4) || defined(__OBJECT_CONVERTOR_A4__)
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CFigureManager::LoadAnimation(CAnimationSystem2 *pAnimationSystem, LPCSTR pszMaskName,
                                    const SADEntry *pADEntry)

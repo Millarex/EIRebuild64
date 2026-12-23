@@ -489,13 +489,6 @@ void CMEObject::ReadSubChunk()
 
 CMEObject::~CMEObject()
 {
-#ifdef __MAP_EDITOR__
-    if (p_lpMapObject)
-    {
-        theWorldServer.RemoveMapObject(p_nID);
-        p_lpMapObject = NULL;
-    }
-#endif //__MAP_EDITOR__
 }
 
 void CMEObject::RestateObject()
@@ -1109,14 +1102,6 @@ CMEEffect::CMEEffect()
 
 CMEEffect::~CMEEffect()
 {
-#ifdef __MAP_EDITOR__
-    if (p_lpMapObject)
-    {
-        p_lpMapObject->Release();
-        theWorld.RemoveObject(GetVisualisationID(p_nID));
-        theWorldServer.RemoveEffect(p_nID);
-    }
-#endif //__MAP_EDITOR__
 }
 
 LPMAPOBJECT CMEEffect::GetClientObject()
@@ -1145,37 +1130,11 @@ void CMEEffect::MoveOn(CPlot3D inc)
 LPMAPOBJECT CMEEffect::CreateClientObject(CString szTemplate, CString szTexture, CPlot3D ptPosition,
                                           int nID)
 {
-#ifdef __MAP_EDITOR__
-    LPMAPOBJECT lpMapObject;
-    lpMapObject = (LPUNIT)theWorld.GetMapObjectManager()->CreateData(MOTID_OBJECT, nID);
-    lpMapObject->AddRef();
-
-    CObject3DClientSpecific *lpObjectSpecific = (CObject3DClientSpecific *)
-                                                    lpMapObject->GetObjectSpecific();
-
-    lpMapObject->SetCP(ptPosition);
-
-    CStringArray szstrarr;
-    lpMapObject->LoadByTemplate(szTemplate, szstrarr);
-    lpObjectSpecific->SetMaterials();
-    lpMapObject->LoadAnimation(szTemplate);
-    lpMapObject->InitAnimation();
-    lpObjectSpecific->LoadTextures(szTexture, "");
-    lpMapObject->RecalcBoundingVolumeFast();
-
-    theWorld.AddObject(lpMapObject);
-    return lpMapObject;
-#else
     return NULL;
-#endif //__MAP_EDITOR__
 }
 
 void CMEEffect::CreateClientVisualisationObject(CString szTemplate, CString szTexture)
 {
-#ifdef __MAP_EDITOR__
-    p_lpMapObject = CreateClientObject(szTemplate, szTexture, p_ptPosition,
-                                       GetVisualisationID(p_nID));
-#endif //__MAP_EDITOR__
 }
 
 //---------------------------------------------------------------------------------
@@ -1494,48 +1453,14 @@ void CMESound::UpdateContur()
 
 void CMESound::CreateContur()
 {
-#ifdef __MAP_EDITOR__
-    if (p_lpContur)
-        RemoveContur();
-
-    if (m_isEffectEnable)
-    {
-        p_lpContur = dbgnew CPolyLine;
-        p_lpContur->MakeCircle(p_ptPosition, p_nR);
-        theWorld.AddPolyLine(p_lpContur);
-
-        p_lpContur2 = dbgnew CPolyLine;
-        p_lpContur->MakeCircle(p_ptPosition, p_nR2);
-        p_lpContur2->SetColor(RGBA_MAKE(180, 0, 0, 255));
-        theWorld.AddPolyLine(p_lpContur2);
-    }
-#endif
 }
 
 void CMESound::RemoveContur()
 {
-#ifdef __MAP_EDITOR__
-    if (p_lpContur)
-    {
-        theWorld.RemovePolyLine(p_lpContur->GetID());
-        FREE(p_lpContur);
-    }
-    if (p_lpContur2)
-    {
-        theWorld.RemovePolyLine(p_lpContur2->GetID());
-        FREE(p_lpContur2);
-    }
-#endif
 }
 
 void CMESound::MoveContur(CPlot3D inc)
 {
-#ifdef __MAP_EDITOR__
-    for (int i = 0; i < p_lpContur->GetNPlots(); i++)
-        p_lpContur->SetPlotAt(i, p_lpContur->GetPlot(i) + inc);
-    for (i = 0; i < p_lpContur2->GetNPlots(); i++)
-        p_lpContur2->SetPlotAt(i, p_lpContur2->GetPlot(i) + inc);
-#endif
 }
 
 //---------------------------------------------------------------------------------

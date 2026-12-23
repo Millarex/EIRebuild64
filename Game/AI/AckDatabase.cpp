@@ -201,11 +201,7 @@ const SAckEntry *PlayAck(CUnit *pUnit, DWORD dwType)
     const SAckEntryBoredVector *pBoredAcks = 0;
     //
     if ((dwType == ACK_HERO_NOTIFY_ARMOR_CRITICAL) || (dwType == ACK_HERO_NOTIFY_WEAPON_CRITICAL))
-#ifndef __DEMO__
         theWorld.GetSoundManager()->BeginFX("weapons\\timecrash.wav", 0, pUnit->GetCP(), 8, 20);
-#else
-        theWorld.GetSoundManager()->BeginFX("magic\\end1.wav", 0, pUnit->GetCP(), 8, 20);
-#endif                                 // __DEMO__
     else if (dwType <= ACK_HERO_BORED) // Hero Acks
     {
         // play 'armor/weapon crippled' directly in addition to main ack

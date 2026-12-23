@@ -191,7 +191,6 @@ BOOL CIniFile::GetStringArray(LPCSTR pszSection, LPCSTR pszEntry, CStringArray &
     return TRUE;
 }
 
-#ifndef __SIMPLE_INIFILE__
 
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CIniFile::GetLongArray(LPCSTR pszSection, LPCSTR pszEntry, CLongArray &array)
@@ -243,7 +242,6 @@ BOOL CIniFile::GetIntArray(LPCSTR pszSection, LPCSTR pszEntry, CIntArray &array)
 }
 /////////////////////////////////////////////////////////////////////////////////////
 
-#endif //__SIMPLE_INIFILE__
 
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CIniFile::GetByteArray(LPCSTR pszSection, LPCSTR pszEntry, CByteArray &array)

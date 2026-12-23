@@ -403,7 +403,6 @@ inline void CQuaternion::DecompReversedEulerMatrix(SMatrix &matrix) const
     matrix._33 = 1.0f - (txx + tyy);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#if !defined(__NOMFC__)
 // void CQuaternion::Save( CFile& file ) const
 // save quaternion's data: w, x,  y, z
 inline void CQuaternion::Save(CFile &file) const
@@ -425,7 +424,6 @@ inline void CQuaternion::Load(LPBYTE &lpData)
     Copy16Bytes(this, lpData);
     lpData += 4 * sizeof(float);
 }
-#endif // !defined(__NOMFC__)
 /////////////////////////////////////////////////////////////////////////////////////
 // void CQuaternion::MinimizeRotationAngle()
 // minimize rotatioon angle to fit in [0...pi]

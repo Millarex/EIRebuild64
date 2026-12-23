@@ -25,14 +25,6 @@ static const BYTE TRV_CLIP_ALL = TRV_CLIP_MINX | TRV_CLIP_MAXX | TRV_CLIP_MINY |
 // transformation and lit pipeline base abstract class
 class CTLPipeline
 {
-#ifdef _A4
-public:
-    enum ELightModel
-    {
-        ELM_ADVENTURE,
-        ELM_COMBAT
-    } curLM;
-#endif //_A4
 protected:
     CLight *lpSunlight;
 
@@ -150,10 +142,6 @@ public:
                             D3DTLVERTEX *pResultVertex) = 0;
 
     // ********************** LIGHTING PIPELINE FUNCTIONS ******************************
-#ifdef _A4
-    virtual void SetLightModel(ELightModel newLM);
-    virtual ELightModel GetLightModel() { return curLM; }
-#endif //_A4
        // general function to lit vertices with point lights (with diffuse and specular)
     virtual void LightVerticesGeneralPt(SXYZW4 *plots, SXYZW4 *norms, LPDWORD colors,
                                         LPDWORD speculars, SGvNvComponents *components,
@@ -192,9 +180,6 @@ inline CTLPipeline::CTLPipeline()
     lpSunlight = 0;
     nNewIndices = 0;
     clipindices.SetSize(32);
-#ifdef _A4
-    curLM = ELM_ADVENTURE;
-#endif //_A4
 }
 inline CTLPipeline::~CTLPipeline()
 {

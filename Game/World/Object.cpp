@@ -416,10 +416,8 @@ BOOL CObject3D::LoadByTemplate(LPCSTR pszTemplateName, CStringArray &szNames, BO
     // load geometry
     if (lpAnimationSystem)
     {
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
         lpAnimationSystem->SetComplection(complection.strength, complection.grace,
                                           complection.tall);
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
         lpAnimationSystem->LoadSkeleton(pszTemplateName);
     }
     if ((szNames.GetSize() == 0) && lpAnimationSystem)
@@ -628,7 +626,6 @@ int CObject3D::GetFigureIndexByName(LPCSTR pszFigureName)
 void CObject3D::LoadFigureBoundingVolumes(LPCSTR pszTemplate)
 {
     if (LoadEnvironment(pszTemplate, nullptr)) return;
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
     CFigureManager *pFigureManager = (CFigureManager *)((CWorld *)GetWorld())->GetFigureManager();
     float maxx = -FLT_MAX, maxy = -FLT_MAX, maxz = -FLT_MAX;
     float minx = FLT_MAX, miny = FLT_MAX, minz = FLT_MAX;
@@ -683,7 +680,6 @@ void CObject3D::LoadFigureBoundingVolumes(LPCSTR pszTemplate)
     bv.SetBox(CPlot3D(minx - plot.x, miny - plot.y, minz - plot.z),
               CPlot3D(maxx - plot.x, maxy - plot.y, maxz - plot.z));
     bv.SetRadius(fabs(bv.ptMax));
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
 }
 /////////////////////////////////////////////////////////////////////////////////////
 //	void CalculateBoundingVolume();
@@ -787,7 +783,6 @@ void CObject3D::SetNextAnimation(const SADEntry *lpNewEntry, BOOL bNow)
         lpAnimationSystem->SetAnimation(lpNewEntry);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
 // set animation system (with registration)
 void CObject3D::SetAnimationSystem2(CAnimationSystem2 *lpNewAnimationSystem)
 {
@@ -807,26 +802,6 @@ void CObject3D::SetAnimationSystem2(CAnimationSystem2 *lpNewAnimationSystem)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#else
-// set animation system (with registration)
-void CObject3D::SetAnimationSystem2(CAnimationSystem3 *lpNewAnimationSystem)
-{
-    // release old animation system
-    if (lpAnimationSystem)
-    {
-        lpAnimationSystem->SetObject3D(NULL);
-        lpAnimationSystem->Release();
-    }
-    // set new one
-    lpAnimationSystem = lpNewAnimationSystem;
-    // register new animation system
-    if (lpAnimationSystem)
-    {
-        lpAnimationSystem->AddRef();
-        lpAnimationSystem->SetObject3D(this);
-    }
-}
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CObject3D::LinkFigure(CFigure *lpFigure)
 {
@@ -851,11 +826,7 @@ void CObject3D::InitAnimation()
     if (lpAnimationSystem)
     {
         lpAnimationSystem->SetTime(0);
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
         lpAnimationSystem->RecalcSkeleton();
-#else
-        lpAnimationSystem->RecalcSkeletonWithCurrentTime();
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////

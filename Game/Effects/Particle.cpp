@@ -22,12 +22,10 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Math/RandomGen.h"
 #include "../Graphics/Renderer.h"
 #include "../Graphics/Light.h"
-#ifndef _A4
 #include "../World/ServerConsts.h"
 #include "../Units/Unit.h"
 #include "../Units/UnitClientSpecific.h"
 #include "../World/Camera.h"
-#endif
 /**********************************************************************
  *<
         FILE: Particle.CPP
@@ -244,7 +242,6 @@ CPlot3D CParticle::GetPosition()
     return GetCP();
 }
 
-#ifndef _A4
 CPlot3D CParticle::GetBodyPartCP(CUnit *pUnit, const char *pszName)
 {
     CFigure *pHead;
@@ -266,13 +263,11 @@ CPlot3D CParticle::GetBodyPartCP(CUnit *pUnit, const char *pszName)
     ptRes.z += pUnit->bv.ptMax.z;
     return ptRes;
 }
-#endif
 
 CPlot3D CParticle::GetCarrierCP(CObject3D *pOldCarrier)
 {
     if (!pOldCarrier)
         return CPlot3D(0, 0, 0);
-#ifndef _A4
     if (CheckFlag(PS_BIND_TO_BODYPART))
     {
         if (pOldCarrier->WhoAmI() == HPC_UNIT)
@@ -339,19 +334,6 @@ CPlot3D CParticle::GetCarrierCP(CObject3D *pOldCarrier)
         return CPlot3D(pOldCarrier->GetCP().x, pOldCarrier->GetCP().y,
                        pOldCarrier->GetCP().z + fpHeight);
     }
-#else
-#ifndef __A4_EDITOR__
-    if (CheckFlag(PS_BIND_TO_BODYPART) && pOldCarrier->WhoAmI() == HPC_UNIT)
-    {
-        CMobileObject3D *pUnit = (CMobileObject3D *)pOldCarrier;
-        switch (bindPlace)
-        {
-        case bpBody:
-            return pUnit->GetSoulPoint();
-        }
-    }
-#endif //__A4_EDITOR__
-#endif //_A4
     return pOldCarrier->GetCP();
 }
 
@@ -1593,13 +1575,11 @@ BOOL CParticle::MushroomSingleSegment(SSingleParticle *pSPart)
 
 void CParticle::MushroomLocSourceSegmentFunc(SLocalSource *pLSrc)
 {
-#ifndef _A4
     if (GetTypeID() == PTID_MUSHROOM)
     {
         if (pLSrc->nLifeTime == 0 && pLSrc == &locSources[0])
             theCamera.BeginEarthquake(carrierCP, 5, fpSize);
     }
-#endif
     /*	pLSrc->nLifeTime++;
     //	if ( nMinTrys > 22 ) nMinTrys /= 2; //-= 4;
             if ( pLSrc->nLifeTime == 10 )
@@ -4029,10 +4009,8 @@ BOOL CParticle::CastingFailedSingleCreate(SSingleParticle *pSPart, int)
         CPlot3D ptStart(0, 0, 0);
         ptStart.z = -ptCenter.z - fpHeight * 0.3f;
         fpRadius *= 0.8f; // 1.1f;
-#ifndef _A4
         if (pCarrier->WhoAmI() == HPC_UNIT)
             fpRadius = ((CMapObject *)pCarrier)->GetAttackDistance();
-#endif //_A4
         fpRadius *= 2;
 
         locSources.SetSize(1);
@@ -4103,10 +4081,8 @@ BOOL CParticle::CastingGatherSingleCreate(SSingleParticle * pSPart, int)
 		GetObjectBV(ptCenter, fpRadius);
 		fpHeight = fpRadius;
 		fpRadius *= 0.8f;
-#ifndef _A4
 		if (pCarrier->WhoAmI() == HPC_UNIT)
 			fpRadius = ((CMapObject*)pCarrier)->GetAttackDistance();
-#endif 
 		if (GetTypeID() == PTID_CASTINGDIVINATION)
 			fpRadius *= 2;
 		else
@@ -4470,7 +4446,6 @@ void CParticle::ZoneExitLocSourceSegmentFunc(SLocalSource *)
 // --------------------------------- Path ------------------------------------------------
 BOOL CParticle::PathSingleCreate(SSingleParticle *pSPart, int nNumber)
 {
-#ifndef _A4
     CPlot3D ptPos;
     if (locSources.GetSize() == 0)
     {
@@ -4491,9 +4466,6 @@ BOOL CParticle::PathSingleCreate(SSingleParticle *pSPart, int nNumber)
     // Navigation points follow the bottom; the marker follows the visible
     // water surface. Keep the physical route and renderer unchanged.
     ptPos.z = Max(ptPos.z,theWorld.GetSurfaceValue(ptPos.x,ptPos.y)) + 0.15f;
-#else
-    CPlot3D ptPos(-1, -1, -1);
-#endif
     pSPart->coord = ptPos;
     pSPart->coord.w = 0.07f;
     pSPart->nPhase = 15;
@@ -5408,7 +5380,6 @@ BOOL CParticle::FeetCloudSingleSegment(SSingleParticle *pSPart)
 
 void CParticle::FeetCloudLocSourceSegmentFunc(SLocalSource * pLSrc)
 {
-#ifndef _A4
 	if (GetCarrier() && GetCarrier()->WhoAmI() == HPC_UNIT)
 	{
 		CUnit* pUnit = (CUnit*)GetCarrier();
@@ -5418,7 +5389,6 @@ void CParticle::FeetCloudLocSourceSegmentFunc(SLocalSource * pLSrc)
 			pLSrc->respectCP = GetBodyPartCP(pUnit, "rl3");
 	}
 	else
-#endif
 		pLSrc->respectCP = carrierCP;
 	CPlot3D ptTemp;
 	GetObjectBV(ptTemp, pLSrc->reserved.x);
@@ -5437,7 +5407,6 @@ BOOL CParticle::BallStarsSingleCreate(SSingleParticle *pSPart, int)
     pSPart->coord.w = 0;
     pSPart->reserved.x = random.GetFloat(0.7f, 1.3f);
     pSPart->nLifeTime = 20;
-#ifndef _A4
     CUnit *pUnit = (CUnit *)GetCarrier();
     if (pUnit)
     {
@@ -5456,7 +5425,6 @@ BOOL CParticle::BallStarsSingleCreate(SSingleParticle *pSPart, int)
         FinishEffect();
         return FALSE;
     }
-#endif
     return TRUE;
 }
 
@@ -5472,8 +5440,6 @@ BOOL CParticle::BallStarsSingleSegment(SSingleParticle *pSPart)
     pSPart->coord.w = random.GetFloat(0.8f, 1.2f) * fpSize * pSPart->reserved.x;
     if (!GetCarrier())
         FinishEffect();
-#ifndef _A4
-#endif
     return TRUE;
 }
 
@@ -5712,10 +5678,8 @@ int CParticle::Segment()
     if (nInvisibleCounter > N_FRAMES_TO_PAUSE && CheckFlag(PS_PAUSE_INVISIBLE))
         return TRUE;
     CPlot3D newEffectPos;
-#ifndef _A4
     // update wind
     theWorld.GetWind(windDir, fpWindForce);
-#endif
     // clear bounding volume
     ClearBV();
     // Update carrier speed

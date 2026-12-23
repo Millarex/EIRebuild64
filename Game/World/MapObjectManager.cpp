@@ -109,15 +109,9 @@ LPGAMEBASE CMapObjectManager::CreateData(ETypeIDs tidTypeID, int nNewID)
     if (lpMapObject)
     {
         // create and set animation system for object
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
         CAnimationSystem2 *lpAnimationSystem = (CAnimationSystem2 *)GetWorld()
                                                    ->GetFigureManager()
                                                    ->CreateData(ASTID_ANIMATION_SYSTEM2);
-#else
-        CAnimationSystem3 *lpAnimationSystem = (CAnimationSystem3 *)GetWorld()
-                                                   ->GetFigureManager()
-                                                   ->CreateData(ASTID_ANIMATION_SYSTEM3);
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
         lpMapObject->SetAnimationSystem2(lpAnimationSystem);
         // create and set common specifics for all CMapObject derived classes: CObjectSpecific and
         // CMapObjectSpecific

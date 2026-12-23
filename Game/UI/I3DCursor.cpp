@@ -9,11 +9,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../dx11/RendererDX11.h"
 #include "../dx11/Surface.h"
 
-#ifdef _A4
-const int N_STREAMING_CURSOR_UPDATE = 1000 / 36;
-#else
 const int N_STREAMING_CURSOR_UPDATE = 1000 / 24; // Курсор перерисовывается 36 раз в секунду
-#endif                                       //_A4
 const int N_ANIMATION_TIME_PHASE = 1000 / 8; // Время между сменами фаз курсора
 CSize sizeBackBuffer(48, 48);
 ///////////////////////////////////////////////////////////////////////////////////

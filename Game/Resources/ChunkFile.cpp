@@ -85,11 +85,6 @@ void CChunkTag::ReadAllSubChunks()
         ReadSubChunk();
         if (SkipLostData())
         {
-#if defined(_DEBUG) && defined(__MAP_EDITOR__)
-            CString szText;
-            szText.Format("Skiped unkown propites data with tag ID:%X", GetID());
-            AfxMessageBox(szText);
-#endif // _DEBUG
         }
         if (m_pParentChunk->IsAllData())
             break;

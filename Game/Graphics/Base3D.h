@@ -66,11 +66,9 @@ public:
     // drawing
     virtual void PrepareForDraw(const CQuaternion &q, const CPlot3D &sp);
     virtual void PrepareForDraw(const CQuaternion &q);
-#if !defined(__NOMFC__)
     // service : save/load
     virtual void Save(CFile &file) const;
     virtual void Load(CFile &file);
-#endif // !defined(__NOMFC__)
 };
 /////////////////////////////////////////////////////////////////////////////////////
 typedef CBase3D *LPBASE3D;

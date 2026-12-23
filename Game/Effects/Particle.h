@@ -166,9 +166,7 @@ private:
     void AddNewParticle(SSingleParticle *pPart);
     CPlot3D GetCarrierCP(CObject3D *pOldCarrier);
     void GetObjectBV(CPlot3D &ptCenter, float &fpRadius);
-#ifndef _A4
     CPlot3D GetBodyPartCP(CUnit *pUnit, const char *pszName);
-#endif
 
 public:
     // const/destr

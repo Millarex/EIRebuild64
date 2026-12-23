@@ -46,15 +46,11 @@ static const char LOCAL_FILE[] = __FILE__;
 #include <map>
 #include <atomic>
 
-#ifndef _A4
 #include "../Units/UnitClientSpecific.h"
 #include "WorldServer.h"
 #include "../Players/PlayerClient.h"
 #include "WorldInterface.h"
 #include "Terrain.h"
-#else
-#include "ViewObject.h"
-#endif //_A4
 
 #include "../Graphics/LightManager.h"
 #include "../Graphics/Light.h"
@@ -776,13 +772,11 @@ std::shared_ptr<const owned::VisualAssemblyAsset> CObject3DClientSpecific::Build
     const char* mask = object->GetMaskName();
     assembly->ground_contact = !dynamic_cast<CTorchObject*>(object) &&
         !(dynamic_cast<CLeverObject*>(object) && mask && owned::loot_lever_model(mask));
-#ifndef _A4
     if (auto* unit = dynamic_cast<CUnit*>(object)) {
         auto* client = IWorldClient.GetPlayer();
         auto* player = client ? client->GetPlayer() : nullptr;
         assembly->main_hero_visual = ownedPreviewVisualRole.Resolve(player && player->IsMainHero(unit));
     }
-#endif
     if (++revision == 0) ++revision;
     assembly->revision = revision;
 
@@ -895,11 +889,9 @@ std::shared_ptr<const owned::VisualAssemblyAsset> CObject3DClientSpecific::Build
         part.explicitly_hidden = figure->CheckFlag(FIG_HIDDEN) || part.geometry->indices.empty();
         assembly->parts.push_back(std::move(part));
     }
-#ifndef _A4
     if(auto* unit=dynamic_cast<CUnit*>(object))
         if(auto* client=dynamic_cast<CUnitClientSpecific*>(unit->GetUnitSpecific()))
             client->PopulateOwnedEquipment(*assembly);
-#endif
     owned::add_astral_clumps(*assembly);
     // Match the retail bridge's tree classification before publication.
     if (object->WhoAmI() == HPC_TREE) owned::sway_tree_assembly(*assembly);
@@ -999,7 +991,6 @@ bool CObject3DClientSpecific::PublishOwnedPose() noexcept try
     owned::VisualObjectPose pose;
     pose.position = {{position.x, position.y, position.z}};
     pose.object_flags = object->GetFlags();
-#ifndef _A4
     // Completed host poses use the object animation path. Encode the game's
     // unit detection policy in the render copy, not in the live object's flags.
     if (object->WhoAmI() == HPC_UNIT) {
@@ -1011,7 +1002,6 @@ bool CObject3DClientSpecific::PublishOwnedPose() noexcept try
         if (!drawUndetected && !(pose.object_flags & UNIT_VISIBLE))
             pose.object_flags |= OBJ_HIDDEN;
     }
-#endif
     // Keep the authored OBJ_NOSHADOW bit. Legacy software-shadow settings
     // do not govern the owned renderer's sun and point shadow admission.
     float qw = 1.0f, qx = 0.0f, qy = 0.0f, qz = 0.0f;
@@ -1094,7 +1084,6 @@ bool CObject3DClientSpecific::PrepareOwnedResources(bool publishAppearance)
                 clip=name;seconds=named->second*(std::clamp)(animation->GetTime()/float(action->dwAnimationLength),0.f,1.f);
             }
         }
-#ifndef _A4
         if (object->WhoAmI()==HPC_UNIT && GetWorld()==&theWorld && theWorldServer.GetMapObjectManager()) {
             const auto* horse=theWorldServer.GetUnit(object->GetID());
             const auto* rider=horse && horse->ridingPassenger>=0 ? theWorldServer.GetUnit(horse->ridingPassenger) : nullptr;
@@ -1143,7 +1132,6 @@ bool CObject3DClientSpecific::PrepareOwnedResources(bool publishAppearance)
                 if (base->clip_lengths.count(rest)) { clip=rest; seconds=idle.time; }
             }
         }
-#endif
         const auto duration=base->clip_lengths.find(clip);
         if(duration!=base->clip_lengths.end() && duration->second>0){
             if (!pairedTransfer && !distanceTimed) {
@@ -1883,7 +1871,6 @@ void CObject3DClientSpecific::SetUnstun()
 /////////////////////////////////////////////////////////////////////////////////////
 bool CObject3DClientSpecific::IsNeedShadow() const
 {
-#ifndef _A4
     if (theSettings.nShadowQuality <= 0)
         return false;
     switch (lpObject->WhoAmI())
@@ -1895,9 +1882,6 @@ bool CObject3DClientSpecific::IsNeedShadow() const
     default:
         return theSettings.nBuildingShadow != 0;
     }
-#else
-    return (theSettings.nShadowQuality > 0);
-#endif //_A4
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // check for shadow RECALCULATION necessarility

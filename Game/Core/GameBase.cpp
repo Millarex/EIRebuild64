@@ -10,13 +10,11 @@ CGameBase::~CGameBase()
 {
     SetManager(NULL);
 #ifdef _DEBUG
-#ifndef __MATERIAL_CONVERTOR__
     if (IsReferenced())
     {
         ReportError("Deallocating object \"%s\", id = %d, typeID = %d with nRefCount = %d.\n",
                     pszGameClassName, GetID(), int(GetTypeID()), nRefCount);
     }
-#endif // __MATERIAL_CONVERTOR__
 #endif // _DEBUG
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -53,7 +51,7 @@ void CGameBase::Release()
         lpManager->Release(this);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-#if ((defined _DEBUG) && !(defined __3DFP_DLL__))
+#if defined(_DEBUG)
 int CGameBase::AddRef()
 {
     if (nRefCount < 0)
@@ -71,5 +69,5 @@ int CGameBase::DecRefCount()
                     pszGameClassName, GetID());
     return (--nRefCount);
 }
-#endif // ( (defined _DEBUG) && !(defined __3DFP_DLL__) )
+#endif // defined(_DEBUG)
 /////////////////////////////////////////////////////////////////////////////////////

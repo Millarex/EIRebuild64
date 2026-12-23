@@ -989,14 +989,7 @@ int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, i
         theWorld.GetSoundManager()->SelectFXResource(szResourcesPath + "sfx.res");
         {
             CString szSpeechRes = szCDPath + "res\\speech.res";
-#ifdef __DEMO__
-            CFileFind find;
-            if (find.FindFile(szSpeechRes) != FALSE)
-                theWorld.GetSoundManager()->AddFXResource(szCDPath + "res\\speech.res");
-            find.Close();
-#else
             theWorld.GetSoundManager()->AddFXResource(szCDPath + "res\\speech.res");
-#endif // __DEMO__
         }
         // set sound volumes
         theWorld.GetSoundManager()->SetFXMasterVolume(theSettings.nAudioSFX);

@@ -864,7 +864,6 @@ BOOL CUnitClientSpecific::ChangeWeapon(DWORD dwToWeapon)
 /////////////////////////////////////////////////////////////////////////////////////
 bool CUnitClientSpecific::GetCastPointPosition(CPlot3D &position)
 {
-#if !(defined(_A4) || defined(__OBJECT_CONVERTOR_A4__))
     CString szCastPointName;
     if (CItemWeapon::GetCastPointName(GetCurrentWeapon(), szCastPointName) == false)
         szCastPointName = "baserh3";
@@ -873,7 +872,6 @@ bool CUnitClientSpecific::GetCastPointPosition(CPlot3D &position)
     if (pNode == 0)
         return false;
     position = pNode->GetPosition();
-#endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
