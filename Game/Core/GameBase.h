@@ -15,7 +15,7 @@ class CWorld;
 class CWorldBase;
 class CSave;
 /////////////////////////////////////////////////////////////////////////////////////
-#define MAKE_FLAG(base, add) (1 << static_cast<DWORD>((base) + (add)))
+constexpr DWORD MAKE_FLAG(DWORD base, DWORD add) { const DWORD bit = base + add; return 1u << bit; }
 #define MAKE_LAST_BIT(base, num_bits_used)         \
     (static_cast<DWORD>(static_cast<DWORD>(base) + \
                         static_cast<DWORD>(static_cast<int>(num_bits_used) + 1)))
