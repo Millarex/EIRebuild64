@@ -385,7 +385,7 @@ void CSoundManager::UpdateAmbient(HSNDAMBIENT hAmb, const CPlot3D &sourceCP, flo
                                   float fpMaxDistance, int nMsToReplayMin, int nMsToReplayMax)
 {
     int nInd = int(hAmb);
-    if (nInd < 0 || nInd > N_SND_NUM_AMBIENTS || ambients[nInd].bIsUsed == FALSE)
+    if (nInd < 0 || nInd >= N_SND_NUM_AMBIENTS || ambients[nInd].bIsUsed == FALSE)
         return;
     ambients[nInd].sourceCP = sourceCP;
     ambients[nInd].fpMinDistance = fpMinDistance;
