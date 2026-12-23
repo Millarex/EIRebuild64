@@ -568,7 +568,9 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
         }
         // Flight clearance is already in the upper envelope. Ground ledge and
         // footprint erosion would remove valid sky beside the map boundary.
-        if(!Flies(p))rcFilterLedgeSpans(&context,cfg.walkableHeight,cfg.walkableClimb,*r.height);
+        // Levitation keeps its own 60 degree triangle limit, and the climb
+        // limit between compact neighbours still closes real cliffs.
+        if(FiltersLedges(p))rcFilterLedgeSpans(&context,cfg.walkableHeight,cfg.walkableClimb,*r.height);
         rcFilterWalkableLowHeightSpans(&context,cfg.walkableHeight,*r.height);
         r.compact=rcAllocCompactHeightfield();Require(r.compact&&rcBuildCompactHeightfield(&context,cfg.walkableHeight,cfg.walkableClimb,*r.height,*r.compact),"Nav64: compact heightfield failed");
         rasterUs.fetch_add(micros(begin));begin=std::chrono::steady_clock::now();
