@@ -1458,6 +1458,15 @@
     <ClCompile Include="Game\Media\VideoPlayer.cpp">
       <Filter>Game\Media</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Media\LoadingLayer.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClInclude Include="Game\Media\LoadingLayer.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\LoadingProgress.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
     <ClCompile Include="Game\Media\VideoAudio.cpp">
       <Filter>Game\Media</Filter>
     </ClCompile>

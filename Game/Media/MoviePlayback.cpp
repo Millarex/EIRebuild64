@@ -3,6 +3,7 @@
 #include "../LiveObserver/AgentBackground.h"
 #include "../Input/GamepadMovie64.h"
 #include "../UI/I3DMain.h"
+#include "../UI/2DScreenWait.h"
 #include "../LiveObserver/LiveObserver.h"
 #include "MiniaudioOneShotSfx.h"
 #include <atomic>
@@ -27,6 +28,13 @@ void SetMovieRenderer(MovieRenderer* value) {
     if (renderer) for (auto* movie = firstMovie; movie; movie = movie->next) renderer->ClearMovie(movie);
     renderer = value;
 }
+static const char loadingStill = 0; // only its address, as the owner
+bool SubmitLoadingStill(std::shared_ptr<const Frame> frame) {
+    Presentation picture;
+    picture.loading = true;
+    return renderer && renderer->SubmitMovie(&loadingStill, std::move(frame), picture);
+}
+void ClearLoadingStill() { if (renderer) renderer->ClearMovie(&loadingStill); }
 void StopMovies() { for (auto* movie = firstMovie; movie; movie = movie->next) movie->StopPlaying(); }
 Movie::Movie() : next(firstMovie) { static uint64_t serial=0;liveSerial=++serial;firstMovie = this; }
 Movie::~Movie() {
@@ -102,6 +110,7 @@ bool Movie::Play(const char* name, unsigned long framePause, bool skipMovie,
                  bool skipFrame, bool clearSurface, bool stopSounds, bool useOverlays) {
     // These two legacy arguments were unused by the previous implementation.
     (void)clearSurface; (void)useOverlays;
+    C2DScreenWait::Cancel(); // the loading layer would lie over this movie
     Movie video;
     if (!video.BeginPlay(name, stopSounds)) return false;
     bool done = false, interrupted = false, holding = false;

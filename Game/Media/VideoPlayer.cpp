@@ -37,7 +37,7 @@ struct Player::Impl {
     std::string error;
     State state = State::Closed;
     double origin = 0, nextVideo = 0, nextAudio = 0, clock = 0, end = 0;
-    double tick = MiniaudioOneShotSfx::VideoTimeSeconds();
+    double tick = 0; // Play sets it, so frames alone never touch the sound module
     ~Impl() {
         Halt();
         sws_freeContext(scale);
@@ -176,7 +176,9 @@ struct Player::Impl {
 };
 Player::Player() : p(new Impl) {}
 Player::~Player() = default;
-bool Player::Open(std::vector<uint8_t> bytes, bool loop) {
+bool Player::Open(std::vector<uint8_t> bytes, bool loop) { return Open(std::move(bytes), loop, true); }
+bool Player::OpenFrames(std::vector<uint8_t> bytes) { return Open(std::move(bytes), false, false); }
+bool Player::Open(std::vector<uint8_t> bytes, bool loop, bool sound) {
     p.reset(new Impl);
     p->bytes = std::move(bytes); p->loop = loop;
     if (p->bytes.empty() || p->bytes.size() > size_t(INT64_MAX)) { p->Fail("empty/oversized resource"); p->state = State::Failed; return false; }
@@ -203,7 +205,7 @@ bool Player::Open(std::vector<uint8_t> bytes, bool loop) {
     }
     auto* stream = p->format->streams[p->videoIndex];
     p->origin = stream->start_time == AV_NOPTS_VALUE ? 0 : stream->start_time * av_q2d(stream->time_base);
-    p->hasAudio = p->audioIndex >= 0 && MiniaudioOneShotSfx::VideoAudioEnabled();
+    p->hasAudio = sound && p->audioIndex >= 0 && MiniaudioOneShotSfx::VideoAudioEnabled();
     if (p->hasAudio && (!p->Codec(p->audioIndex, p->audioCodec) || !p->audio.Open())) {
         if (!p->failed) p->Fail("miniaudio device unavailable");
         p->state = State::Failed; return false;
@@ -222,6 +224,28 @@ bool Player::OpenResource(CMappedResource& resource, const char* name, bool loop
     catch (...) { resource.CloseFile(data); throw; }
     resource.CloseFile(data);
     return Open(std::move(bytes), loop);
+}
+Info Player::Describe() const {
+    if (!p->format || p->videoIndex < 0) return {};
+    const auto* stream = p->format->streams[p->videoIndex];
+    // Bink counts time in frames, so its duration is the number of frames.
+    const int64_t frames = stream->nb_frames > 0 ? stream->nb_frames : stream->duration;
+    return {frames > 0 && frames < INT32_MAX ? unsigned(frames) : 0u, p->audioIndex >= 0};
+}
+std::shared_ptr<const Frame> Player::TakeFrame() {
+    std::shared_ptr<const Frame> frame;
+    {
+        std::lock_guard<std::mutex> lock(p->mutex);
+        if (p->frames.empty()) return nullptr;
+        frame = std::move(p->frames.front()); p->frames.pop_front();
+    }
+    p->space.notify_one();
+    return frame;
+}
+bool Player::FramesOver() const {
+    if (!p->done) return false;
+    std::lock_guard<std::mutex> lock(p->mutex);
+    return p->frames.empty();
 }
 void Player::Play() {
     if (p->state == State::Stopped || p->state == State::Ended) {

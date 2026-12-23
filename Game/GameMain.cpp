@@ -46,6 +46,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "GameMain.h"
 #include "OwnedRender/Startup.h"
 #include "OwnedRender/E2Host.h"
+#include "OwnedRender/E2LoadReveal.h"
 #include "OwnedRender/E1WorldLifecycle.h"
 #include "OwnedRender/E1TextLifetime.h"
 #include "Core/StringProcessing.h"
@@ -718,7 +719,7 @@ static bool Prepare()
     if (!renderer || !theInterface.GetCurrentScreen()) return waiting = false; // still loading
     waiting = renderer->PrepareStartGraphics(NGame::bEnableRender && !IsIconic(NGame::hWnd));
     finished = !waiting;
-    if (waiting) Sleep(15);
+    if (waiting) { C2DScreenWait::PreparingGraphics(); Sleep(15); }
     return waiting;
 }
 static bool SwallowsInput(const MSG& msg)
@@ -814,6 +815,10 @@ const int BAD_RESULT = 0xDEAD;
 static std::unique_ptr<OwnedRender::ResourceRuntimeLease> ownedResourceRuntime;
 int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
+    // A load keeps this thread busy for more than five seconds. Windows would
+    // then put a frozen white copy over the window, together with the loading
+    // picture that is still moving. Holds until the process ends.
+    DisableProcessWindowsGhosting();
     CStringArray szParams;
     CStringArray szSysMsgs;
     // load system messages
@@ -1019,6 +1024,7 @@ int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, i
         C2DScreenWait::pszProgressName = "Progres.bik";
         // The wait screen stays up through the database and main-menu zone
         // loads; CWorldClient::NewZone clears it when the menu zone is ready.
+        C2DScreenWait::Begin(Loading::Kind::Start);
         C2DScreenWait::Step(0);
     }
 #if !defined(NODEBUGINFO) && !defined(_DEBUG)
@@ -1101,7 +1107,7 @@ int RunGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
         bool active = true;
         void Finish() {
             if (!active) return;
-            C2DScreenWait::Clear();
+            C2DScreenWait::Stop();
             Video::StopMovies();
             Video::SetMovieRenderer(nullptr);
             active = false;
@@ -1467,6 +1473,9 @@ void NGame::DrawFrame(bool bFlip, bool bDraw2D)
 #endif
             pDX11->EndFrame(present);
         }
+        if (present)
+            C2DScreenWait::Presented(OwnedRender::E2LoadRevealHeld(owned::bridge_current_world_epoch()),
+                                     owned::bridge_world_draw_completion_counter());
 #ifdef TRACY_ENABLE
         if (present)
         {
