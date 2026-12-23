@@ -777,9 +777,6 @@
     <ClInclude Include="Game\Diagnostics\DebugInfoSystem.h">
       <Filter>Game\Diagnostics</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Formats\DirElement.h">
-      <Filter>Game\Formats</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Graphics\DXGeometryProcessor.h">
       <Filter>Game\Graphics</Filter>
     </ClInclude>
@@ -1044,9 +1041,6 @@
     <ClInclude Include="Game\World\ObjectDBReader.h">
       <Filter>Game\World</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Core\OldStdAfx.h">
-      <Filter>Game\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Net\PacketIDs.h">
       <Filter>Game\Net</Filter>
     </ClInclude>
@@ -1185,9 +1179,6 @@
     <ClInclude Include="Game\Math\Spline.h">
       <Filter>Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Core\stl_user_config.h">
-      <Filter>Game\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Core\StringProcessing.h">
       <Filter>Game\Core</Filter>
     </ClInclude>
@@ -1307,9 +1298,6 @@
     </ClInclude>
     <ClInclude Include="Game\Graphics\TextureDescriptor.h">
       <Filter>Game\Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Core\Internal.h">
-      <Filter>Game\Core</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1788,9 +1776,6 @@
     <None Include="Game\Diagnostics\Notification.inl">
       <Filter>Game\Diagnostics</Filter>
     </None>
-    <ClInclude Include="Game\Diagnostics\NotificationJournal.h">
-      <Filter>Game\Diagnostics</Filter>
-    </ClInclude>
     <None Include="Game\Effects\ModExtendedParticle.inl">
       <Filter>Game\Effects</Filter>
     </None>
@@ -1854,9 +1839,6 @@
     <ClInclude Include="Game\Formats\AssetCodec.h">
       <Filter>Game\Formats</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Formats\filesys.h">
-      <Filter>Game\Formats</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Graphics\FigureScreenBounds.h">
       <Filter>Game\Graphics</Filter>
     </ClInclude>
@@ -1888,12 +1870,6 @@
       <Filter>Game\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Game\Graphics\ModTerrainHorizon.h">
-      <Filter>Game\Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Graphics\ModTerrainShadow.h">
-      <Filter>Game\Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Graphics\ModTerrainUV.h">
       <Filter>Game\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Game\Graphics\ModTextureMemory.h">
@@ -2361,9 +2337,6 @@
     <ClInclude Include="Game\OwnedRender\E1RendererFacade.h">
       <Filter>Game\OwnedRender</Filter>
     </ClInclude>
-    <ClInclude Include="Game\OwnedRender\E1RendererFacadeCheck.h">
-      <Filter>Game\OwnedRender</Filter>
-    </ClInclude>
     <ClInclude Include="Game\OwnedRender\E1Scene.h">
       <Filter>Game\OwnedRender</Filter>
     </ClInclude>
@@ -2551,9 +2524,6 @@
       <Filter>Game\Save</Filter>
     </ClInclude>
     <ClInclude Include="Game\Save\SaveValueCodecs.h">
-      <Filter>Game\Save</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Save\SavedMapObject.h">
       <Filter>Game\Save</Filter>
     </ClInclude>
     <ClInclude Include="Game\Save\WorldLoadOrigin.h">

@@ -28,7 +28,7 @@ x86 ddraw.dll или addon.dll к x64 нельзя.
 
 ## Папки Game
 
-В корне `Game` остаются точки входа (`GameMain`, `NavBakeMain`), ресурсы (`Game.rc`, `Resource.h`) и старые файлы проектов.
+В корне `Game` остаются точки входа (`GameMain`, `NavBakeMain`) и ресурсы (`Game.rc`, `Resource.h`).
 Новый файл клади в папку его подсистемы и добавляй в `EI_Rebuild.vcxproj` и `EI_Rebuild.vcxproj.filters`.
 Свои заголовки подключай путём относительно текущего файла, например `"../World/World.h"`. `"StdAfx.h"` пиши без пути.
 

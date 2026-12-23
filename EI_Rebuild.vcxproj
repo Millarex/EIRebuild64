@@ -407,7 +407,6 @@
     <ClInclude Include="Game\Formats\Database.h" />
     <ClInclude Include="Game\Diagnostics\DebugAlloc.h" />
     <ClInclude Include="Game\Diagnostics\DebugInfoSystem.h" />
-    <ClInclude Include="Game\Formats\DirElement.h" />
     <ClInclude Include="Game\dx11\RendererDX11.h" />
     <ClInclude Include="Game\dx11\OwnedRendererClient.h" />
     <ClInclude Include="Game\dx11\ConstantBuffer.h" />
@@ -474,7 +473,6 @@
     <ClInclude Include="Game\Formats\idbFormat.h" />
     <ClInclude Include="Game\Diagnostics\IDebugInfoSystem.h" />
     <ClInclude Include="Game\Resources\IniFile.h" />
-    <ClInclude Include="Game\Core\Internal.h" />
     <ClInclude Include="Game\Items\Inventory.h" />
     <ClInclude Include="Game\Items\Item.h" />
     <ClInclude Include="Game\Items\ItemConstructor.h" />
@@ -509,7 +507,6 @@
     <ClInclude Include="Game\World\Object3DClientSpecific.h" />
     <ClInclude Include="Game\World\Object3DServer.h" />
     <ClInclude Include="Game\World\ObjectDBReader.h" />
-    <ClInclude Include="Game\Core\OldStdAfx.h" />
     <ClInclude Include="Game\Net\PacketIDs.h" />
     <ClInclude Include="Game\Effects\Particle.h" />
     <ClInclude Include="Game\Effects\ParticleManager.h" />
@@ -563,7 +560,6 @@
     <ClInclude Include="Game\Magic\SpellManager.h" />
     <ClInclude Include="Game\Magic\SpellSystem.h" />
     <ClInclude Include="Game\Math\Spline.h" />
-    <ClInclude Include="Game\Core\stl_user_config.h" />
     <ClInclude Include="Game\Resources\Streams.h" />
     <ClInclude Include="Game\Core\StringProcessing.h" />
     <ClInclude Include="Game\World\StuffMapObjects.h" />
@@ -646,7 +642,6 @@
     <ClInclude Include="Game\Diagnostics\FrameDiagnostics.h" />
     <ClInclude Include="Game\Diagnostics\GameMemorySnapshot.h" />
     <None Include="Game\Diagnostics\Notification.inl" />
-    <ClInclude Include="Game\Diagnostics\NotificationJournal.h" />
     <None Include="Game\Effects\ModExtendedParticle.inl" />
     <ClInclude Include="Game\Effects\PhysicsFxClient.h" />
     <ClInclude Include="Game\Effects\PhysicsFxCore.h" />
@@ -668,7 +663,6 @@
     <None Include="Game\Encounters\ModGolemParts.inl" />
     <ClInclude Include="Game\Encounters\ModGolemReflect.h" />
     <ClInclude Include="Game\Formats\AssetCodec.h" />
-    <ClInclude Include="Game\Formats\filesys.h" />
     <ClInclude Include="Game\Graphics\FigureScreenBounds.h" />
     <ClInclude Include="Game\Graphics\ModCustomLower.h" />
     <ClInclude Include="Game\Graphics\ModFalloutProjection.h" />
@@ -680,8 +674,6 @@
     <ClInclude Include="Game\Graphics\ModShadowRaster.h" />
     <ClInclude Include="Game\Graphics\ModShadowSchedule.h" />
     <ClInclude Include="Game\Graphics\ModTerrainHorizon.h" />
-    <ClInclude Include="Game\Graphics\ModTerrainShadow.h" />
-    <ClInclude Include="Game\Graphics\ModTerrainUV.h" />
     <ClInclude Include="Game\Graphics\ModTextureMemory.h" />
     <None Include="Game\Graphics\ModTextureMemoryCheck.inl" />
     <ClInclude Include="Game\Graphics\RenderFailure.h" />
@@ -837,7 +829,6 @@
     <ClInclude Include="Game\OwnedRender\E1PhysicsDebris.h" />
     <ClInclude Include="Game\OwnedRender\E1RenderGate.h" />
     <ClInclude Include="Game\OwnedRender\E1RendererFacade.h" />
-    <ClInclude Include="Game\OwnedRender\E1RendererFacadeCheck.h" />
     <ClInclude Include="Game\OwnedRender\E1Scene.h" />
     <ClInclude Include="Game\OwnedRender\E1SkeletonSources.h" />
     <ClInclude Include="Game\OwnedRender\E1Surface.h" />
@@ -901,7 +892,6 @@
     <ClInclude Include="Game\Save\SaveHistory.h" />
     <ClInclude Include="Game\Save\SaveModIdentity.h" />
     <ClInclude Include="Game\Save\SaveValueCodecs.h" />
-    <ClInclude Include="Game\Save\SavedMapObject.h" />
     <ClInclude Include="Game\Save\WorldLoadOrigin.h" />
     <ClInclude Include="Game\Scripting\ModMobCommands.h" />
     <ClInclude Include="Game\Scripting\ModMobFlagArguments.h" />
