@@ -556,7 +556,8 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
                         if(span->area||std::abs(int(span->smax)-current.anchor)>cfg.walkableClimb)continue;
                         const int ceiling=span->next?span->next->smin:RC_SPAN_MAX_HEIGHT;
                         const int otherCeiling=current.span->next?current.span->next->smin:RC_SPAN_MAX_HEIGHT;
-                        if(std::min(ceiling,otherCeiling)-std::max(span->smax,current.span->smax)<cfg.walkableHeight)continue;
+                        // Recast spans are unsigned: without the casts a negative gap passed as a huge one.
+                        if(std::min(ceiling,otherCeiling)-std::max(int(span->smax),int(current.span->smax))<cfg.walkableHeight)continue;
                         for(auto* permitted=steps->spans[ix+iz*cfg.width];permitted;permitted=permitted->next)
                             if(permitted->area&&permitted->smax==span->smax&&
                                 int(permitted->smax)-int(permitted->smin)<=cfg.walkableClimb) {
