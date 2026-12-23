@@ -688,6 +688,10 @@ public:
     {
         mapObjects.GetUnitsNear(pos, list, fpRadius);
     }
+    void AppendUnitsNear(const CPlot3D &pos, std::vector<CUnit *> &units, float fpRadius)
+    {
+        mapObjects.AppendUnitsNear(pos, units, fpRadius);
+    }
     bool IsTileOnBridge(int nX, int nY) const { return map[nY][nX].bBridge; };
     // get height of tile in meters
     float GetTileHeight(int nX, int nY) const { return float(map[nY][nX].nHeight) / fpZMult; }
