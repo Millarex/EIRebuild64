@@ -17,6 +17,7 @@
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
 - [Захват F11 и сравнение кадров](testing/f11-capture.md)
+- [Проверка кода через clang на Mac](testing/clang-check.md)
 - [Системные требования и методика измерений](build/system-requirements.md)
 
 | Задача                             | Документ                                                             |
