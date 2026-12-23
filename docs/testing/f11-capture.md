@@ -68,7 +68,7 @@ F11 сохраняет кадр в `captures\frame_*` под каталогом 
 производительность пиксельного шейдера DXIL.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Foout/MaskCheck.obj /Feout/MaskCheck.exe tools/ShadowMaskCheck.cpp d3d11.lib d3dcompiler.lib
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Foout/MaskCheck.obj /Feout/MaskCheck.exe tests/renderer/ShadowMaskCheck.cpp d3d11.lib d3dcompiler.lib
 .\out\MaskCheck.exe
 ```
 
@@ -138,7 +138,7 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Foout/MaskCheck.obj /Feout/MaskCheck.ex
 Растеризацию и реальные следы проверять в игре.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Foout/OrderSlim.obj /Feout/OrderSlim.exe tools/TerrainSlimOrderCheck.cpp d3d11.lib d3dcompiler.lib
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Foout/OrderSlim.obj /Feout/OrderSlim.exe tests/renderer/TerrainSlimOrderCheck.cpp d3d11.lib d3dcompiler.lib
 .\out\OrderSlim.exe
 ```
 
@@ -169,7 +169,7 @@ compact и маркировки, отдельно весь GPU-кадр и Prese
 Проверка буфера из корня форка в x64 Developer PowerShell.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/TerrainSlimCaptureCheck.obj /Feout/TerrainSlimCaptureCheck.exe tools/TerrainSlimCaptureCheck.cpp
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/TerrainSlimCaptureCheck.obj /Feout/TerrainSlimCaptureCheck.exe tests/renderer/TerrainSlimCaptureCheck.cpp
 .\out\TerrainSlimCaptureCheck.exe
 ```
 

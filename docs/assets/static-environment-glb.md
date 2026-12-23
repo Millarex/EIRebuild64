@@ -111,7 +111,7 @@ updates GLB, registry and catalog while preserving unrelated entries.
 `EIRebuild64ModelCheck --environment file.glb` validates the runtime contract.
 These commands do not deploy the installed game.
 
-`tools/environment-fixture.py` plus `tools/check-environment.ps1` cover malformed
+`tests/renderer/environment-fixture.py` plus `tests/renderer/check-environment.ps1` cover malformed
 input, transforms, logical selections, sharing, forms, wind metadata, materials,
 mips, editor CPU ABI and resource-wire roundtrip. Private runtime evidence stays
 in the task. `check-environment-renderer.py` verifies unchanged common shader

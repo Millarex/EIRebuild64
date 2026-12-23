@@ -77,11 +77,11 @@ on-demand. Сопоставлять варианты можно по коман�
 с моментами `periodic`, `zone_loaded` и `world_retired`.
 [CorePerf.h](../../Game/Diagnostics/CorePerf.h) · [GameJournal.cpp](../../Game/Diagnostics/GameJournal.cpp) · [GameMemorySnapshot.h](../../Game/Diagnostics/GameMemorySnapshot.h)
 
-Для проверки таймера собери `tools/MemoryTimerCheck.cpp` из корня форка в x64 Developer
+Для проверки таймера собери `tests/engine/MemoryTimerCheck.cpp` из корня форка в x64 Developer
 PowerShell. Тест проверяет оба режима на границе 300 секунд и переполнение счётчика DWORD.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/MemoryTimerCheck.exe tools/MemoryTimerCheck.cpp
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/MemoryTimerCheck.exe tests/engine/MemoryTimerCheck.cpp
 .\out\MemoryTimerCheck.exe
 ```
 
@@ -139,7 +139,7 @@ Navigation.ClosestReachable.Scan появляется, когда старт и 
 одинаковое определение в игре и статических библиотеках, включая OwnedRenderer, который собирается без TRACY_ENABLE.
 
 При HRESULT в инструментированных точках искать ERROR hresult_throw перед d3d12_failed. Сверить hr, thread, site, function, operation и стек. Для адресов внутри EXE
-вычесть image и сопоставить RVA с PDB той же сборки. tools/HResultCheck.cpp проверяет однократное вычисление, S_FALSE, E_PENDING и E_OUTOFMEMORY с тестовым приёмником
+вычесть image и сопоставить RVA с PDB той же сборки. tests/engine/HResultCheck.cpp проверяет однократное вычисление, S_FALSE, E_PENDING и E_OUTOFMEMORY с тестовым приёмником
 журнала. Обработчик GameMain по-прежнему завершает сессию. Не трактовать E_PENDING как разрешение повторить частично отправленный кадр.
 
 ## Композиция портрета D3D12
@@ -217,7 +217,7 @@ CSV. Сохраняй одинаковый порядок действий в п
 Проверку логики счётчиков можно собрать из корня форка в x64 Developer PowerShell.
 
 ```powershell
-cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /D_CRT_SECURE_NO_WARNINGS /Foout/PortraitCompositionCheck.obj /Feout/PortraitCompositionCheck.exe tools/PortraitCompositionCheck.cpp
+cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /D_CRT_SECURE_NO_WARNINGS /Foout/PortraitCompositionCheck.obj /Feout/PortraitCompositionCheck.exe tests/renderer/PortraitCompositionCheck.cpp
 .\out\PortraitCompositionCheck.exe
 ```
 

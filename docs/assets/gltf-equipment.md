@@ -135,8 +135,8 @@ runtime need to be delivered together.
 Checks:
 
 ```powershell
-tools/check-gltf-animation.ps1 -Equipment -OutputDirectory <task/check> -Glb <body.glb> -Profile <human.v1.json>
-tools/check-model-preview.ps1 -OutputDirectory <task/check-preview>
+tests/renderer/check-gltf-animation.ps1 -Equipment -OutputDirectory <task/check> -Glb <body.glb> -Profile <human.v1.json>
+tests/renderer/check-model-preview.ps1 -OutputDirectory <task/check-preview>
 EIRebuild64ModelCheck.exe <item.glb> --profile <human.v1.json>
 ```
 
@@ -162,7 +162,7 @@ reject the visual atomically. Removing a selection removes its groups. This does
 not claim general multilayer occlusion or arbitrary body-shape morph support.
 Bounds use the body's animation envelopes and each weighted vertex in joint space.
 
-`tools/check-gltf-animation.ps1 -Equipment -Glb ... -Profile ... -ClothingDirectory ...`
+`tests/renderer/check-gltf-animation.ps1 -Equipment -Glb ... -Profile ... -ClothingDirectory ...`
 checks saved garments, actual registry combinations, body/weapon preservation and
 shared D3D11/D3D12 poses. Surface-bound source clothes are cooked offline to four
 ordinary bone influences; their visual fit must be reviewed, not inferred from

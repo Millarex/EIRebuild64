@@ -212,7 +212,7 @@ try {
                 $oldProject=(& git -C $sourceRepo show "${base}:$relative") -join "`n"
                 if($LASTEXITCODE -ne 0){throw 'Accepted shader project is unavailable.'}
                 Assert-ShaderProjectReuse $oldProject ([IO.File]::ReadAllText((Join-Path $sourceRepo $relative)))
-            } elseif ($relative -cnotin @('tools/shader-build.ps1','tools/test-shader-build.ps1') -and
+            } elseif ($relative -cnotin @('tools/shader-build.ps1','tests/tooling/test-shader-build.ps1') -and
                 $relative -match '(?i)(^|/)(shader[^/]*|[^/]*\.(hlsl|fx|fxh|dxil|dxbc))$') { throw "Shader input changed: $relative" }
             $removed = $change.PSObject.Properties.Name -contains 'deleted' -and [bool]$change.deleted
             if ($removed) {
@@ -384,7 +384,7 @@ try {
     }
     Write-Utf8 (Join-Path $kit 'SHA256SUMS') (Manifest $kit)
     if ($PhysicsFxCheck) {
-        & (Join-Path $repo 'tools/check-physics-fx-render.ps1') -OutputDirectory (Join-Path $task 'checks/render') -Prepared -SkipBuild -KitDirectory $kit
+        & (Join-Path $repo 'tests/engine/check-physics-fx-render.ps1') -OutputDirectory (Join-Path $task 'checks/render') -Prepared -SkipBuild -KitDirectory $kit
     }
     $clock.Stop()
     Write-Utf8 (Join-Path $task 'build-result.txt') @("Seconds=$($clock.Elapsed.TotalSeconds)","MSBuildWorkers=$cores","CacheBytes=$bytes","CacheRoot=$CacheRoot")

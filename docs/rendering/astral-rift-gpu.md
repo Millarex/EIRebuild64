@@ -66,7 +66,7 @@ shadow policy. The model leaves the persistent static-color set; effect parts do
 Conservative object/part envelopes include the maximum displacement (0.5 for waves, 7 for clumps). Geometry and
 world-pose caches retain the resting data; color deformation runs after cached world vertices are read.
 
-Validation command: `tools/check-astral-rift.ps1 -OutputDirectory <task>/check -FigurePath <EMPTY_BoundaryVeils.fig>`.
+Validation command: `tests/renderer/check-astral-rift.ps1 -OutputDirectory <task>/check -FigurePath <EMPTY_BoundaryVeils.fig>`.
 Covers exact model/part selection, unrelated-model exclusion, preservation of source geometry and stone shadow policy,
 generated indices/finite coordinates, stable count/idempotence, initially-hidden inheritance, and atlas coordinate
 bounds. Full x64 build compiles the production shaders; this does not establish in-game visual acceptance. Review after

@@ -25,7 +25,7 @@
 1. Перейти на ветку, выполнить чистую сборку Release x64 по [BUILD.md](../../BUILD.md), затем NavBake.
    Старый кэш сборки не использовать: в нём прежние пути.
 2. Собрать `ScriptCheck`, `ScriptCompilerCore`, `E1NoticesCheck`, `E2LoadRevealCheck`.
-3. Запустить `tools/check-audit-fixes.ps1`, `check-owner-membership.ps1`, `check-physics-fx.ps1`.
+3. Запустить `tests/engine/check-audit-fixes.ps1`, `check-owner-membership.ps1`, `check-physics-fx.ps1`.
 4. В игре за 5–10 минут: меню, загрузка сейва x64, движение, бой, инвентарь, сохранение и повторная загрузка.
 
 Ожидание: сборка без новых предупреждений, поведение прежнее. Ошибка C1083 означает пропущенный путь, прислать её текст.

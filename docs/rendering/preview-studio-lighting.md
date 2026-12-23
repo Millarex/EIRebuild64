@@ -23,7 +23,7 @@ basis comes from the complete clip and figure centre, accounting for perspective
 and HUD placement. Portraits use the same policy rather than a separate frontal light. No time-of-day input, new
 setting, additional light/shadow pass, shader or GPU ABI change.
 
-`tools/check-preview-lighting.ps1 -OutputDirectory <task/check>` exercises production direction math across projection,
+`tests/renderer/check-preview-lighting.ps1 -OutputDirectory <task/check>` exercises production direction math across projection,
 rolled/rotated views, positive clip scaling, HUD scaling/translation, mirrored views and invalid matrices. It also
 verifies the native light-floor response on front/left/right/top/bottom/back-facing surfaces. `check-model-preview.ps1`
 covers existing glTF/FIG preview material and submission behaviour.

@@ -27,7 +27,7 @@ RES-загрузчики получают длину контейнера до �
 игровой мир, Lua VM, GPU и звук не запускаются.
 
 ```powershell
-.\tools\check-audit-fixes.ps1 `
+.\tests\engine\check-audit-fixes.ps1 `
   -OutputDirectory 'C:\Dev\EvilIslands\tasks\<ID>\checks' `
   -ModConfig 'C:\Dev\EvilIslands\content\mod\config.reg' `
   -ResourcePaths 'C:\Dev\EvilIslands\content\mod\res\sammodels.res'

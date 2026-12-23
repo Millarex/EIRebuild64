@@ -29,7 +29,7 @@ CPU work still includes terrain extraction/cooking, event handling, SDK scheduli
 and reading poses for the existing D3D11/D3D12 mesh renderer. The rigid-body solver,
 broadphase and GPU-compatible convex/triangle contacts run on CUDA.
 
-Correctness checks: `tools/check-physics-fx.ps1` exercises the actual GPU, including
+Correctness checks: `tests/engine/check-physics-fx.ps1` exercises the actual GPU, including
 contact-buffer/solver allocations, lifecycle and a separate missing-DLL process.
 `tools/build-task.ps1 -PhysicsFxCheck` builds and executes native render checks
 under the same build-cache lock. These are not comparative benchmarks.

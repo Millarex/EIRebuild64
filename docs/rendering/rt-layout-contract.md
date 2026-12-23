@@ -24,7 +24,7 @@ when the shader only consumes fields near the beginning of the record.
 Run from a rebuild64 checkout inside the Evil Islands project:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/check-raytracing-layout.ps1 -OutputDirectory <task-check-directory> -Hardware
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/renderer/check-raytracing-layout.ps1 -OutputDirectory <task-check-directory> -Hardware
 ```
 
 The script extracts the actual `rtRepackCS`/`rtProbeCS` shader strings and CPU

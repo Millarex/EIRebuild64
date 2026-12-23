@@ -62,7 +62,7 @@ PAK в CMappedResource. Исправлена комплектация консо
 
 ## Исполняемые проверки
 
-`tools/check-diagnostics-off.ps1 -OutputDirectory <task>/checks`:
+`tests/engine/check-diagnostics-off.ps1 -OutputDirectory <task>/checks`:
 
 - Без флагов: PASS, 38 проверок. Старый CorePerf clock действительно воспроизводит
   Updating на 8 последовательных попытках; новый путь завершается за 3 итерации.
@@ -73,7 +73,7 @@ PAK в CMappedResource. Исправлена комплектация консо
   бюджета, отсутствие повторного бюджета в одном кадре и отдельный прогресс второго юнита.
 - Выключенные CorePerf/E1/E2-измерения остаются выключенными.
 
-`tools/check-audit-fixes.ps1` без диагностики: PASS, 222 проверки, включая
+`tests/engine/check-audit-fixes.ps1` без диагностики: PASS, 222 проверки, включая
 чтение реального RES с 3167 записями, некорректные RES-заголовки/границы,
 PAK mount/decode/enumeration, идентичность мода и ключи отказов навигации.
 Повтор того же exe с --diagnostics: PASS, 222 проверки. Приватные данные,

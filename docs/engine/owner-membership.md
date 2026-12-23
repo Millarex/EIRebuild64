@@ -25,7 +25,7 @@ followed by ordinary release. It does not initialize or run the game.
 After preparing a matching Release build:
 
 ```powershell
-powershell -NoProfile -File tools/check-owner-membership.ps1 -OutputDirectory <task>/checks
+powershell -NoProfile -File tests/engine/check-owner-membership.ps1 -OutputDirectory <task>/checks
 ```
 
 `-PreparedRoot` can select another prepared build tree. The checker verifies its
