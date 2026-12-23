@@ -13,6 +13,7 @@
 #include "../World/MapObject.h"
 #include "../Formats/mapFormat.h"
 #include "aiGraph.inl"
+#include <vector>
 
 /////////////////////////////////////////////////////////////////////////////////////
 // Classes defined in other modules
@@ -104,6 +105,8 @@ public:
 class CAIObjects
 {
 private:
+    template <class VISIT>
+    void VisitUnitsNear(const CPlot3D &point, float fpRadius, VISIT visit);
     int nObjectsMapSizeX;
     int nObjectsMapSizeY;
     int nMapObjectsNumber;
@@ -133,6 +136,8 @@ public:
     CUnitList *GetUnitCellList(int nCellX, int nCellY);
     void GetObjectsNear(const CPlot3D &point, CMapObjectList &list, float fpRadius);
     void GetUnitsNear(const CPlot3D &point, CUnitList &list, float fpRadius);
+    // то же без выделения памяти на каждого юнита, найденные добавляются в конец
+    void AppendUnitsNear(const CPlot3D &point, std::vector<CUnit *> &units, float fpRadius);
 
     CAIObjectsCell *GetCellByTile(int nX, int nY)
     {

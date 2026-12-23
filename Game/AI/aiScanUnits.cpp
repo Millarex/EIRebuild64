@@ -355,18 +355,19 @@ void CAIMarkManager::RemoveFootSteps(CUnitServer *pUnitServer)
 void CAIMarkManager::ProduceSoundFootstep(CUnitServer *pUnitSrc, float fpStrength, int nDelay,
                                           const CPlot3D *pSoundPos)
 {
-    POSITION pos;
-    CUnitList heard;
+    // Нулевую громкость не слышит никто.
+    if (fpStrength == 0)
+        return;
+    // Бегущие юниты шумят каждый тик, поэтому память под список переиспользуется.
+    static thread_local std::vector<CUnit *> heard;
     float fpSense;
     CUnit *pSrc = pUnitSrc->GetUnit();
     const CPlot3D &soundPos = pSoundPos ? *pSoundPos : pSrc->GetCP();
 
-
-    pAIMap->GetUnitsNear(soundPos, heard, 50);
-    pos = heard.GetHeadPosition();
-    while (pos)
+    heard.clear();
+    pAIMap->AppendUnitsNear(soundPos, heard, 50);
+    for (CUnit *pUnit : heard)
     {
-        CUnit *pUnit = heard.GetNext(pos);
         if (pUnit->IsEnemy(pSrc))
         {
             int nMarkPower;

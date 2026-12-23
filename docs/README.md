@@ -13,6 +13,7 @@
 
 - [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
 
+- [Собрать, поставить в игру и запустить одной командой](testing/test-game.md)
 - [Где лежат проверки и как их запускать](../tests/README.md)
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
@@ -39,6 +40,7 @@
 - [Звук, музыка и паузы](engine/audio.md)
 - [Сохранения: формат, совместимость, свои механики](engine/saves.md)
 - [Карта экранов интерфейса](engine/ui-screens.md)
+- [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)

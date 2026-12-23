@@ -256,6 +256,6 @@ void CParticle::InitializeExtendedSpellSources()
 			locSources[i].reserved.y = 0.4f;
 			locSources[i].reserved.z = 0.7f;
 			locSources[i].reserved2.x = random.Get(0, 5);
-			locSources[i].reserved2.y = random.Get(0.7f, 1.4f);
+			locSources[i].reserved2.y = random.GetFloat(0.7f, 1.4f);
 		}
 }

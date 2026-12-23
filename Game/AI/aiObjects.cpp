@@ -364,12 +364,11 @@ void CAIObjects::GetObjectsNear(const CPlot3D &point, CMapObjectList &list, floa
 }
 
 /////////////////////////////////////////////////////////////////////////////////////
-void CAIObjects::GetUnitsNear(const CPlot3D &point, CUnitList &list, float fpRadius)
+template <class VISIT>
+void CAIObjects::VisitUnitsNear(const CPlot3D &point, float fpRadius, VISIT visit)
 {
     int nGridCount;
     SAIGridPoint *pGrid = GetGridPoints(fpRadius / GetCellSize(), nGridCount);
-
-    list.RemoveAll();
 
     int nUnitX = Float2AITile(point.x), nUnitY = Float2AITile(point.y);
 
@@ -396,10 +395,23 @@ void CAIObjects::GetUnitsNear(const CPlot3D &point, CUnitList &list, float fpRad
             // check if object is within desired circle
             if (fpDist < fpRadius)
             {
-                list.AddHead(pUnit);
+                visit(pUnit);
             }
         }
     }
+}
+
+/////////////////////////////////////////////////////////////////////////////////////
+void CAIObjects::GetUnitsNear(const CPlot3D &point, CUnitList &list, float fpRadius)
+{
+    list.RemoveAll();
+    VisitUnitsNear(point, fpRadius, [&list](CUnit *pUnit) { list.AddHead(pUnit); });
+}
+
+/////////////////////////////////////////////////////////////////////////////////////
+void CAIObjects::AppendUnitsNear(const CPlot3D &point, std::vector<CUnit *> &units, float fpRadius)
+{
+    VisitUnitsNear(point, fpRadius, [&units](CUnit *pUnit) { units.push_back(pUnit); });
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

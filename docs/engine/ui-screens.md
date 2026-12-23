@@ -115,7 +115,7 @@
 | `pWeapons` | `CI3DObjectWeapons` | Слева снизу | До 4 оружий | `SetUnit`, `ChangeWeapon`, `FormToolTipW` |
 | `pItems` | `CI3DObjectItems` | Справа снизу | Быстрые предметы | `SetUnit`, `ActivateQItem`, `SelfActivateQItem` |
 | `pSpells` | `CI3DObjectSpells` | Справа снизу | 8 заклинаний, 16 с настройкой `JMVExtendedSpellSlots` | `SetUnit`, `ChangeSpell`, `SelfCast` |
-| `pSkills` | `CI3DObjectSkills` | Слева снизу | Следование, умения, полевой лагерь, верховая езда | `SetUnit`, `ChangeSkill`, `ShowTacticsMenu` |
+| `pSkills` | `CI3DObjectSkills` | Слева снизу | Следование, умения, полевой лагерь. Кнопка верховой езды [выключена](unfinished-mechanics.md) | `SetUnit`, `ChangeSkill`, `ShowTacticsMenu` |
 | `pFaces` | `CI3DObjectFaces` | Снизу по центру | Портреты, здоровье, мана | `AddFaces`, `SelectFace`, `PlayAnim` |
 | `pInfo` | `CI3DObjectInfo` | Слева сверху | Сведения о юните, 4 вкладки | `SetUnit`, `SetTempUnit`, `DrawStats`, `DrawHLState` |
 | `pMap` | `CI3DObjectMap` | Справа сверху | Миникарта | `ModifyMapFigure`, `PlaceUnits` |
@@ -152,7 +152,7 @@ Esc и камеру, и последним назначенные действи
 
 В файле экрана есть и игровая логика, её легко пропустить при правках:
 
-- верховая езда: подход к лошади, посадка, `StoreRiding` и `RestoreRiding`;
+- верховая езда, [выключена](unfinished-mechanics.md): подход к лошади, посадка, `StoreRiding` и `RestoreRiding`;
 - возврат из полевого лагеря: музыка, камера и пауза в `OnIdle`, статические переменные, предел ожидания 30 секунд;
 - запись режима следования напарников в переменные партии в `CI3DObjectSkills::ChangeSkill`;
 - проверка, что вся партия стоит у выхода, в `OnIdle`.

@@ -1,0 +1,322 @@
+﻿# Собирает движок, ставит его в тестовую копию игры и запускает. Описание: docs/testing/test-game.md.
+# Работает в Windows PowerShell 5.1. Файл хранится в UTF-8 с BOM, иначе 5.1 испортит русские сообщения.
+param(
+    [string]$Game,
+    [string]$Mod,
+    [switch]$Check,
+    [switch]$NoBuild,
+    [switch]$NoRun,
+    [switch]$Rollback,
+    [switch]$Tracy
+)
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path $PSScriptRoot
+$settingsPath = Join-Path $PSScriptRoot 'test-game.user'
+$output = Join-Path $repo 'out/x64/Release/EI_Rebuild'
+$builtExe = Join-Path $output 'EIRebuild64.exe'
+$stampPath = Join-Path $repo 'out/test-game-build.txt'
+
+function Say([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
+function Warn([string]$text) { Write-Host "ВНИМАНИЕ: $text" -ForegroundColor Yellow }
+function Test-File([string]$path) { Test-Path -LiteralPath $path -PathType Leaf }
+function Test-Folder([string]$path) { Test-Path -LiteralPath $path -PathType Container }
+function Get-Sha([string]$path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash }
+function Write-Lines([string]$path, [string[]]$lines) { [IO.File]::WriteAllLines($path, $lines, (New-Object Text.UTF8Encoding($false))) }
+function Clean-Path([string]$text) { if ($text) { $text.Trim().Trim('"', "'").Trim() } else { '' } }
+function Ask([string]$question, [string]$option) {
+    $answer = $null
+    try { $answer = Read-Host $question } catch { Write-Verbose "$_" }
+    $answer = Clean-Path $answer
+    if (!$answer) { throw "Путь не указан. Повторите запуск или передайте его сразу: tools\test-game.cmd $option `"D:\путь`"" }
+    $answer
+}
+function Remove-OwnFolder([string]$path) {
+    if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+}
+function Move-One([string]$from, [string]$to) {
+    [IO.Directory]::CreateDirectory((Split-Path $to)) | Out-Null
+    [IO.File]::Move($from, $to)
+}
+
+# Папка игры: <игра>/Engine64/EIRebuild64.exe. Принимаем и путь к Engine64, и путь к EXE.
+function Resolve-Game([string]$path) {
+    $full = [IO.Path]::GetFullPath($path)
+    if (Test-File $full) { $full = Split-Path $full }
+    if (!(Test-Folder $full)) { throw "Папка игры не найдена: $full" }
+    $full = $full.TrimEnd('\', '/')
+    if ((Split-Path $full -Leaf) -ieq 'Engine64') { $full = Split-Path $full }
+    if (!(Test-Folder (Join-Path $full 'Engine64'))) {
+        throw "В папке $full нет Engine64. Нужна отдельная тестовая копия x64, не эталон Дежавю. Если это она, создайте в ней пустую папку Engine64."
+    }
+    $full
+}
+
+# Тот же порядок, что в SelectHost (Game/Modding/ModRuntime.cpp), кроме ключа --mod.
+function Find-SelectedMod([string]$root) {
+    $candidates = @()
+    foreach ($name in 'restarter64-settings.xml', 'restarter64-defaults.xml') {
+        $file = Join-Path $root $name
+        if (!(Test-File $file)) { continue }
+        $xml = New-Object Xml.XmlDocument
+        $xml.Load($file)
+        foreach ($section in 'Settings', '') {
+            foreach ($value in $xml.SelectNodes('/profile/value')) {
+                if ($value.GetAttribute('section') -ieq $section -and $value.GetAttribute('name') -ieq 'AddonPath' -and $value.InnerText) {
+                    $candidates += $value.InnerText
+                }
+            }
+        }
+        break
+    }
+    $config = Join-Path $root 'restarter.config'
+    if (Test-File $config) {
+        $line = Get-Content -LiteralPath $config | Where-Object { $_ -match '^\s*ModSel\s*=\s*(.+?)\s*$' } | Select-Object -First 1
+        if ($line -match '=\s*(.+?)\s*$') { $candidates += $Matches[1].Trim('"') }
+    }
+    foreach ($candidate in $candidates) {
+        $path = if ([IO.Path]::IsPathRooted($candidate)) { $candidate } else { Join-Path $root $candidate }
+        if (Test-File $path) { $path = Split-Path $path }
+        if (Test-File (Join-Path $path 'config.reg')) { return [IO.Path]::GetFullPath($path) }
+    }
+    ''
+}
+
+function Assert-NotRunning([string]$engine) {
+    foreach ($process in @(Get-Process -Name 'EIRebuild64' -ErrorAction SilentlyContinue)) {
+        $path = try { $process.Path } catch { '' }
+        if (!$path -or $path.StartsWith($engine, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'Игра ещё запущена. Закройте её и повторите команду.'
+        }
+    }
+}
+
+function Get-SourceLabel {
+    $label = 'ревизия неизвестна, git не найден'
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        try {
+            $sha = & git -C $repo rev-parse --short=8 HEAD
+            $branch = & git -C $repo rev-parse --abbrev-ref HEAD
+            $dirty = if (@(& git -C $repo status --porcelain --untracked-files=no).Count) { ', есть незакоммиченные правки' } else { '' }
+            if ($sha) { $label = "$branch $sha$dirty" }
+        } catch { Write-Verbose "$_" }
+    }
+    $label
+}
+
+function Show-BuildErrors([datetime]$since) {
+    $logs = Join-Path $repo 'out/logs'
+    if (!(Test-Folder $logs)) { return }
+    $log = Get-ChildItem -LiteralPath $logs -Filter '*.msbuild.log' | Where-Object { $_.LastWriteTime -ge $since } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (!$log) { return }
+    $found = @(Get-Content -LiteralPath $log.FullName -Encoding UTF8 | Where-Object { $_ -match '\berror [A-Z]+\d+' } |
+        ForEach-Object { ($_ -replace '^\s*(\d+>)?\s*', '') } | Select-Object -Unique -First 5)
+    if ($found.Count) { Write-Host 'Первые ошибки сборки:' -ForegroundColor Red; $found | ForEach-Object { Write-Host "  $_" } }
+    Write-Host "Полный журнал: $($log.FullName)"
+}
+
+# Что должно лежать в Engine64. Состав повторяет комплект tools/build-task.ps1.
+function Get-Payload {
+    $files = New-Object Collections.Specialized.OrderedDictionary
+    $files['EIRebuild64.exe'] = $builtExe
+    $files['EIRebuild64.pdb'] = Join-Path $output 'EI_Rebuild.pdb'
+    foreach ($name in 'EI.RenderResources.dll', 'EI.Renderer.dll', 'PhysXGpu_64.dll', 'nvngx_dlss.dll', 'nvngx_dlssg.dll', 'nvngx_dlssd.dll',
+        'amd_fidelityfx_loader_dx12.dll', 'amd_fidelityfx_framegeneration_dx12.dll', 'amd_fidelityfx_upscaler_dx12.dll', 'D3D12/D3D12Core.dll') {
+        $files[$name] = Join-Path $output $name
+    }
+    foreach ($name in 'avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll', 'swscale-10.dll', 'swresample-7.dll') {
+        $files[$name] = Join-Path $repo "dependencies/ffmpeg/9.0.2/x64/bin/$name"
+    }
+    foreach ($name in $files.Keys) {
+        if (!(Test-File $files[$name])) { throw "Нет файла сборки: $($files[$name]). Запустите команду без -NoBuild." }
+    }
+    $files
+}
+
+# Меняет файлы в Engine64 на файлы из $source, прежние складывает в $backup. При сбое возвращает всё как было.
+function Install-Files([string[]]$names, [string]$source, [string]$engine, [string]$backup) {
+    $saved = @(); $placed = @()
+    try {
+        foreach ($name in $names) {
+            $target = Join-Path $engine $name
+            if (Test-File $target) { Move-One $target (Join-Path $backup $name); $saved += $name }
+            Move-One (Join-Path $source $name) $target; $placed += $name
+        }
+    } catch {
+        $reason = $_.Exception.Message
+        foreach ($name in $placed) { Move-One (Join-Path $engine $name) (Join-Path $source $name) }
+        foreach ($name in $saved) { Move-One (Join-Path $backup $name) (Join-Path $engine $name) }
+        throw "Не удалось заменить файлы, прежняя версия возвращена. Закройте игру и программы, которые держат её файлы. Причина: $reason"
+    }
+}
+
+function Install-Build([string]$engine, [string]$incoming, [string]$backup) {
+    $payload = Get-Payload
+    Remove-OwnFolder $incoming
+    $names = @()
+    foreach ($name in $payload.Keys) {
+        $target = Join-Path $engine $name
+        if ((Test-File $target) -and (Get-Sha $target) -eq (Get-Sha $payload[$name])) { continue }
+        $copy = Join-Path $incoming $name
+        [IO.Directory]::CreateDirectory((Split-Path $copy)) | Out-Null
+        [IO.File]::Copy($payload[$name], $copy)
+        $names += $name
+    }
+    if (!$names.Count) { Write-Host 'В игре уже стоит эта сборка, файлы не менялись.'; return }
+    $label = 'ревизия неизвестна'
+    if (Test-File $stampPath) {
+        $stamp = @(Get-Content -LiteralPath $stampPath -Encoding UTF8)
+        if ($stamp.Count -ge 2 -and $stamp[0] -eq (Get-Sha $builtExe)) { $label = $stamp[1] }
+    }
+    Write-Lines (Join-Path $incoming 'build-info.txt') @($label)
+    $names += 'build-info.txt'
+    # Откат возвращает состояние перед последней заменой. Более старую копию удаляем только после успеха.
+    $older = "$backup.old"
+    Remove-OwnFolder $older
+    if (Test-Folder $backup) { [IO.Directory]::Move($backup, $older) }
+    try { Install-Files $names $incoming $engine $backup }
+    catch {
+        Remove-OwnFolder $backup
+        if (Test-Folder $older) { [IO.Directory]::Move($older, $backup) }
+        throw
+    }
+    Remove-OwnFolder $older
+    Remove-OwnFolder $incoming
+    Write-Host "Заменено файлов: $($names.Count). Сборка: $label"
+}
+
+function Restore-Previous([string]$engine, [string]$incoming, [string]$backup) {
+    if (!(Test-Folder $backup) -or !@(Get-ChildItem -LiteralPath $backup -Recurse -File).Count) { throw 'Прежней версии нет: команда ещё ни разу не заменяла движок в этой копии.' }
+    Remove-OwnFolder $incoming
+    [IO.Directory]::Move($backup, $incoming)
+    $prefix = (Get-Item -LiteralPath $incoming).FullName.Length + 1
+    $names = @(Get-ChildItem -LiteralPath $incoming -Recurse -File | ForEach-Object { $_.FullName.Substring($prefix) })
+    try { Install-Files $names $incoming $engine $backup }
+    catch { Remove-OwnFolder $backup; [IO.Directory]::Move($incoming, $backup); throw }
+    Remove-OwnFolder $incoming
+    $info = Join-Path $engine 'build-info.txt'
+    # У версии, которую ставили руками, описания нет.
+    if ($names -notcontains 'build-info.txt') {
+        if (Test-File $info) { Move-One $info (Join-Path $backup 'build-info.txt') }
+        Write-Lines $info @('версия, стоявшая до первого запуска test-game')
+    }
+    Write-Host "Возвращена версия: $(@(Get-Content -LiteralPath $info -Encoding UTF8)[0])"
+    Write-Host 'Повторный запуск с -Rollback вернёт новую.'
+}
+
+function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
+    $start = New-Object Diagnostics.ProcessStartInfo
+    $start.FileName = Join-Path $engine 'EIRebuild64.exe'
+    $start.WorkingDirectory = $root
+    $start.UseShellExecute = $false
+    if ($modArgument) { $start.Arguments = "--mod `"$modArgument`"" }
+    $began = (Get-Date).AddSeconds(-1)
+    $process = [Diagnostics.Process]::Start($start)
+    Write-Host 'Игра запущена. Когда закончите, выйдите из неё, здесь появится итог по журналу.'
+    $process.WaitForExit()
+    $code = $process.ExitCode
+    $logs = Join-Path $root 'Logs64'
+    $journal = $null
+    if (Test-Folder $logs) {
+        $journal = Get-ChildItem -LiteralPath $logs -Filter 'journal-*.log' | Where-Object { $_.LastWriteTime -ge $began } |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    }
+    Say 'Итог'
+    Write-Host ('Игра закрылась через {0:0.0} мин, код выхода {1}.' -f ((Get-Date) - $began).TotalMinutes, $code)
+    if ($journal) {
+        $bad = @(Get-Content -LiteralPath $journal.FullName -Encoding UTF8 | Where-Object { $_ -cmatch '^\S+ g=\d+ (ERROR \S+|SAVE load_failed|SESSION (mod_required|render_resources_missing)) ' })
+        if ($bad.Count) {
+            Warn "ошибок в журнале: $($bad.Count). Первые:"
+            $bad | Select-Object -First 5 | ForEach-Object { Write-Host "  $($_.Substring(0, [Math]::Min(300, $_.Length)))" }
+        } else { Write-Host 'Ошибок в журнале нет.' }
+        Write-Host "Журнал: $($journal.FullName)"
+    } else { Warn "новый журнал в $logs не появился, игра не дошла до запуска." }
+    if ($code -ne 0) { Warn 'игра завершилась с ошибкой. Вернуть прежнюю версию: tools\test-game.cmd -Rollback' }
+    $code
+}
+
+try {
+    if ($Rollback -and ($Check -or $NoBuild -or $Tracy)) { throw 'Ключ -Rollback нельзя сочетать с -Check, -NoBuild и -Tracy.' }
+    $saved = @{ game = ''; mod = '' }
+    if (Test-File $settingsPath) {
+        try {
+            $json = [IO.File]::ReadAllText($settingsPath) | ConvertFrom-Json
+            $saved.game = [string]$json.game; $saved.mod = [string]$json.mod
+        } catch { throw "Не читается файл настроек $settingsPath. Удалите его, команда спросит пути заново." }
+    }
+
+    Say 'Тестовая копия игры'
+    $wanted = Clean-Path $Game
+    if (!$wanted) { $wanted = $saved.game }
+    if (!$wanted) { $wanted = Ask 'Папка тестовой копии игры (в ней лежит Engine64)' '-Game' }
+    $root = Resolve-Game $wanted
+    $engine = Join-Path $root 'Engine64'
+    $incoming = Join-Path $root 'Engine64.new'
+    $backup = Join-Path $root 'Engine64.previous'
+    if ($saved.game -and $saved.game -ne $root -and !$Mod) { $saved.mod = '' }
+
+    # Сохранённый здесь мод важнее выбранного в ReStarter64: игра получит его ключом --mod.
+    $modArgument = Clean-Path $Mod
+    if (!$modArgument) { $modArgument = $saved.mod }
+    $modFolder = $modArgument
+    $modSource = 'выбран для test-game'
+    if (!$modFolder) { $modFolder = Find-SelectedMod $root; $modSource = 'выбран в ReStarter64' }
+    if (!$modFolder) {
+        Write-Host 'Мод в настройках игры не выбран.'
+        $modFolder = $modArgument = Ask 'Папка мода (в ней лежит config.reg)' '-Mod'
+        $modSource = 'выбран для test-game'
+    }
+    if (![IO.Path]::IsPathRooted($modFolder)) { $modFolder = Join-Path $root $modFolder }
+    $modFolder = [IO.Path]::GetFullPath($modFolder).TrimEnd('\', '/')
+    if (!(Test-File (Join-Path $modFolder 'config.reg'))) { throw "В папке мода нет config.reg: $modFolder" }
+    if ($modArgument) { $modArgument = $modFolder }
+    Write-Lines $settingsPath @(@{ game = $root; mod = $modArgument } | ConvertTo-Json)
+    Write-Host "Игра: $root"
+    Write-Host "Мод:  $modFolder ($modSource)"
+
+    $ini = Join-Path $modFolder 'config/ai.ini'; $reg = Join-Path $modFolder 'config/ai.reg'
+    if ((Test-File $ini) -and (Test-File $reg) -and (Get-Item -LiteralPath $ini).LastWriteTime -gt (Get-Item -LiteralPath $reg).LastWriteTime) {
+        Warn 'config\ai.ini мода новее, чем ai.reg. Игра читает только ai.reg: если меняли ai.ini, пересоберите его через ini2reg.exe.'
+    }
+    foreach ($name in 'eid3d_materials/classes.json', 'eid3d_hosted/hosted_plants.bin') {
+        if (!(Test-File (Join-Path $engine $name))) { Warn "нет Engine64/$name. Игра запустится, но картинка будет беднее. Возьмите папку из рабочей установки." }
+    }
+    Assert-NotRunning $engine
+
+    if ($Rollback) {
+        Say 'Возврат прежней версии'
+        Restore-Previous $engine $incoming $backup
+    } else {
+        if (!$NoBuild) {
+            $label = Get-SourceLabel
+            Say "Сборка: $label"
+            $options = @()
+            if ($Tracy) { $options += '-Tracy' }
+            if ($Check) { $options += '-Check' }
+            $began = Get-Date
+            & (Join-Path $PSScriptRoot 'build-local.cmd') @options
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host ''
+                Show-BuildErrors $began
+                throw "Сборка не прошла (код $LASTEXITCODE). Игра не изменена."
+            }
+            if (!$Check) {
+                if (!(Test-File $builtExe)) { throw "Сборка завершилась, но нет файла $builtExe" }
+                Write-Lines $stampPath @((Get-Sha $builtExe), "$label, собрано $(Get-Date -Format 'dd.MM.yyyy HH:mm')")
+            }
+        }
+        if ($Check) { Say 'Всё готово к сборке и запуску. Файлы игры не менялись.'; exit 0 }
+        Say 'Установка в игру'
+        Assert-NotRunning $engine
+        Install-Build $engine $incoming $backup
+    }
+    if ($NoRun) { Say 'Готово. Игра не запускалась.'; exit 0 }
+    Say 'Запуск'
+    if ((Start-Game $root $engine $modArgument) -ne 0) { exit 1 }
+    exit 0
+} catch {
+    Write-Host ''
+    Write-Host "ОШИБКА: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "(test-game.ps1, строка $($_.InvocationInfo.ScriptLineNumber))"
+    exit 1
+}

@@ -244,14 +244,15 @@ void CBufferedStream::SetNewBufferSize(unsigned int nSize)
     if (nNewSize < pReservedEnd - pBuffer)
         return;
     unsigned char *pNewBuf = new unsigned char[nNewSize];
+    const ptrdiff_t nCurrentOffset = pBuffer ? pCurrent - pBuffer : 0;
+    const ptrdiff_t nFileEndOffset = pBuffer ? pFileEnd - pBuffer : 0;
     if (pBuffer)
     {
         memcpy(pNewBuf, pBuffer, pReservedEnd - pBuffer);
         delete[] pBuffer;
     }
-    int nFixup = pNewBuf - pBuffer;
-    pCurrent += nFixup;
-    pFileEnd += nFixup;
+    pCurrent = pNewBuf + nCurrentOffset;
+    pFileEnd = pNewBuf + nFileEndOffset;
     pBuffer = pNewBuf;
     pReservedEnd = pNewBuf + nNewSize;
 }

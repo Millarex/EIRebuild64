@@ -41,7 +41,7 @@ inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
     if (stats.hls[0].state != RPGALS_NOTUSED && !stats.hls[0].wMaxHP)
         throw std::runtime_error("Invalid spell tooltip head HP");
     if (stats.hls[0].state != RPGALS_NOTUSED)
-        head = 0.6f + 0.4f * (stats.hls[0].wHP / stats.hls[0].wMaxHP);
+        head = 0.6f + 0.4f * (float(stats.hls[0].wHP) / stats.hls[0].wMaxHP);
     const float ticks = (spell.GetActionPoints() * action / head) * caster *
                         (difficulty > 0 ? 0.8f : 1.0f);
     const float mana = spell.GetManaCost() * (25.0f / manaIntelligence);

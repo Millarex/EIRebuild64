@@ -64,6 +64,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Resources/SimpleCryptographer.h"
 #include "../GameMain.h"
 #include "../Save/ModAnimationIdSave.h"
+#include <algorithm>
+#include <functional>
 #include <vector>
 #include <set>
 #include <cmath>
@@ -531,21 +533,24 @@ BOOL CWorldServer::UpdatePlayer(CPlayer *pPl)
                 CMapObjPtrHashIterator moIter;
                 for (pMO = moIter.GetFirst(&questMapObjs); pMO; pMO = moIter.GetNext())
                     *plpVis++ = pMO;
-                //
+                // Герои стоят рядом и видят одних и тех же соседей: каждый нужен один раз.
+                static thread_local std::vector<CUnit *> units;
+                units.clear();
                 CUnit *pUnit;
                 CUnitPtrHashIterator unitIter;
                 for (pUnit = unitIter.GetFirst(&pPl->unitsUnderControl); pUnit;
                      pUnit = unitIter.GetNext())
                 {
-                    CUnitList units;
                     float fpRadius = ((CUnitServer *)pUnit->GetUnitSpecific())
                                              ->GetMaxVisionRange() *
                                          AI_MAX_VISION_BONUS +
                                      5;
-                    aiMap.GetUnitsNear(pUnit->GetCP(), units, fpRadius);
-                    for (POSITION pos = units.GetHeadPosition(); pos;)
-                        *plpVis++ = units.GetNext(pos);
+                    aiMap.AppendUnitsNear(pUnit->GetCP(), units, fpRadius);
                 }
+                std::sort(units.begin(), units.end(), std::less<CUnit *>());
+                units.erase(std::unique(units.begin(), units.end()), units.end());
+                for (CUnit *pNear : units)
+                    *plpVis++ = pNear;
             }
         }
 
@@ -767,8 +772,9 @@ void CWorldServer::RecalcNightPower()
         fpVisionBonus = 1;
     else
         fpVisionBonus = 0.9f;
-    // Clear update flags
-    pMO = mapobjIter.GetFirst(&mapObjects);
+    // Время суток меняет только зрение юнитов. Все они динамические,
+    // поэтому деревья и постройки не обходим.
+    pMO = mapobjIter.GetFirst(&dynamicObjs);
     while (!mapobjIter.IsReachEnd())
     {
         pMO->TimeOfDayChanged();

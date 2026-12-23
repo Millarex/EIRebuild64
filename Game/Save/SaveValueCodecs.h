@@ -46,7 +46,7 @@ struct SAIRallyPoint;
 struct SCameraPlacement;
 struct SCameraShortcut;
 class CPlot2D;
-class CPlot3D;
+struct CPlot3D;
 class CScript;
 class CQuaternion;
 struct SComplection;

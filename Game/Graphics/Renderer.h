@@ -38,7 +38,7 @@ class CConstantBuffers;
 class CParticleArray;
 class CGraphicsProcessor;
 class CQuaternion;
-class CPlot3D;
+struct CPlot3D;
 class CMaterial;
 class CFigure;
 class CPolyLine;
@@ -72,7 +72,7 @@ typedef enum _ER_TEXTURING_ALPHA_MODE
     AM_VERTEX = 2
 } ER_TEXTURING_ALPHA_MODE;
 
-class SParticleToDraw;
+struct SParticleToDraw;
 typedef CArray<SParticleToDraw, SParticleToDraw &> CParticleToDrawArray;
 
 /////////////////////////////////////////////////////////////////////////////////////

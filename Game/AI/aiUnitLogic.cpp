@@ -1307,10 +1307,14 @@ void ModRetreatReset() {
     modRetreatLastTick = 0;
 }
 void ModRetreatSync() {
+    // Called for every thinking unit. One pass per tick is enough: users of a
+    // record compare its unit pointer themselves.
     const void *world = theWorldServer.GetSpecificManager();
-    const std::string zone = (LPCSTR)theWorldServer.szMobFileName;
+    const char *zone = (LPCSTR)theWorldServer.szMobFileName;
     const DWORD tick = DWORD(theWorldServer.GetSegmentTimeCounter());
-    if (world != modRetreatWorld || zone != modRetreatZone || tick < modRetreatLastTick) {
+    const bool sameWorld = world == modRetreatWorld && modRetreatZone == zone;
+    if (sameWorld && tick == modRetreatLastTick) return;
+    if (!sameWorld || tick < modRetreatLastTick) {
         ModRetreatReset();
         modRetreatWorld = world;
         modRetreatZone = zone;

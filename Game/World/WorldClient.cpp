@@ -668,6 +668,7 @@ void CWorldClient::Destroy()
     heroes.clear();
     std::for_each(objects.begin(), objects.end(), CReleasePointerFunctional<CMapObject>());
     objects.clear();
+    objectPlaces.clear();
     // delete player
     if (pPlayer)
     {
@@ -1149,18 +1150,13 @@ int CWorldClient::Segment()
 // check for ID
 BOOL CWorldClient::AddObject(CMapObject *lpObject)
 {
-    // iterate objects in order to find such object
-    for (auto pos = objects.begin(); pos != objects.end(); ++pos)
+    // check for such object existance
+    if (HasObject(lpObject->GetID()))
     {
-        CMapObject *pObject = *pos;
-        // check for such object existance
-        if (pObject->GetID() == lpObject->GetID())
-        {
-            ASSERT(0);
-            lpObject->AddRef();
-            lpObject->Release();
-            return TRUE;
-        }
+        ASSERT(0);
+        lpObject->AddRef();
+        lpObject->Release();
+        return TRUE;
     }
     //
     POSITION objpos = 0;
@@ -1178,6 +1174,7 @@ BOOL CWorldClient::AddObject(CMapObject *lpObject)
     // add object
     lpObject->AddRef();
     objects.push_back(lpObject);
+    objectPlaces.emplace(lpObject->GetID(), std::prev(objects.end()));
     if (!OwnedRender::E1Scene().Added(this, ownedRenderGeneration, lpObject->GetID()))
         GameJournal::Event("RENDER", "scene_membership_failed", "id=%d", lpObject->GetID());
     // add object to the area map, but first remove any copy...
@@ -1217,37 +1214,22 @@ void CWorldClient::RemoveObject(int nID)
         objMap.RemoveAt(nID);
     }
     //
-    for (auto pos = objects.begin(); pos != objects.end(); ++pos)
+    const auto place = objectPlaces.find(nID);
+    if (place == objectPlaces.end())
+        return;
+    CMapObject *pObject = *place->second;
+    if ((pObject->GetTypeID() == MOTID_HUMAN) && IsIDofPersonage(nID))
     {
-        CMapObject *pObject = *pos;
-        if (pObject->GetID() == nID)
-        {
-            if ((pObject->GetTypeID() == MOTID_HUMAN) && IsIDofPersonage(nID))
-            {
-                heroes.remove(pObject);
-                if (pPlayer->curInterface == IFACE_BASE)
-                    static_cast<CUnitClientSpecific *>(
-                        static_cast<CUnit *>(pObject)->GetUnitSpecific())
-                        ->ReleaseMouthMimicTexture();
-            }
-            areaObjects.Remove(pObject);
-            objects.erase(pos);
-            OwnedRender::E1Scene().Removed(this, ownedRenderGeneration, nID);
-            pObject->Release();
-            return;
-        }
+        heroes.remove(pObject);
+        if (pPlayer->curInterface == IFACE_BASE)
+            static_cast<CUnitClientSpecific *>(static_cast<CUnit *>(pObject)->GetUnitSpecific())
+                ->ReleaseMouthMimicTexture();
     }
-}
-/////////////////////////////////////////////////////////////////////////////////////
-BOOL CWorldClient::HasObject(int nID)
-{
-    for (auto pos = objects.begin(); pos != objects.end(); ++pos)
-    {
-        CMapObject *pObject = *pos;
-        if (pObject->GetID() == nID)
-            return TRUE;
-    }
-    return FALSE;
+    areaObjects.Remove(pObject);
+    objects.erase(place->second);
+    objectPlaces.erase(place);
+    OwnedRender::E1Scene().Removed(this, ownedRenderGeneration, nID);
+    pObject->Release();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // удаляет все объекты с положительными идентификаторами
@@ -1264,6 +1246,9 @@ void CWorldClient::RemoveAllObjects()
     heroes.clear();
     //
     objects.remove_if(CReleasePositiveFunctional<CMapObject>());
+    objectPlaces.clear();
+    for (auto pos = objects.begin(); pos != objects.end(); ++pos)
+        objectPlaces.emplace((*pos)->GetID(), pos);
     OwnedRender::E1Scene().ResetPositive(this, ownedRenderGeneration);
 
     pPlayer->RemoveAllObjects();

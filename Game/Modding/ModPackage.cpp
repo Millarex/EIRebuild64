@@ -193,6 +193,8 @@ bool CModPackage::ConfigureAddonSettings(CFileRegistry& settings){
   EngineDiagnostics::Event("SETTINGS P06 charge=%u factor=%g maxima=%u,%u,%u,%u,%u",settingsProfile.charge,settingsProfile.factor,settingsProfile.skills[0],settingsProfile.skills[1],settingsProfile.skills[3],settingsProfile.skills[4],settingsProfile.skills[5]);
  size_t count=0;const auto* rules=ModConfiguration::CombatRules(count);
  for(size_t i=0;i<count;++i)combatSettings[rules[i].key]=ModConfiguration::Bool(settings,"Addon",rules[i].key,rules[i].fallback)?1:0;
+ // Незаконченная верховая езда прежнего автора форка: docs/engine/unfinished-mechanics.md.
+ combatSettings["HorseRiding"]=int(ModConfiguration::Bool(settings,"Addon","HorseRiding",false));
  combatSettings["JMVExpMult"]=int(settings.GetDWord("Addon","JMVExpMult",1));
  registeredLoot=ModConfiguration::Bool(settings,"Addon","JMVRegisterLoot",false);
  npcStatRefresh=ModConfiguration::Bool(settings,"Addon","JMVNpcStatRefresh",true);
