@@ -501,6 +501,7 @@ static bool CountTime()
     static DWORD dwPassedTime = 0;
     static DWORD dwClientPassedTime = 0;
     static float fpClientTimeSpeed = 1;
+    static double clientTimeRemainder = 0; // part of a millisecond, always below 1
 
     DWORD dwTimeStep = OwnedRender::E2Clock(timeGetTime(), OwnedRender::E2BackgroundPaused(NGame::hWnd)) - dwLastTime;
     FrameDiagnostics::RawDelta(dwTimeStep);
@@ -534,7 +535,12 @@ static bool CountTime()
     // calc client timestep
     if (!theWorld.IsConnected())
         fpClientTimeSpeed = 1;
-    dwClientPassedTime += fpClientTimeSpeed * dwTimeStep;
+    // At high FPS a speed change adds less than 1 ms per frame. Dropping it
+    // would keep the client behind the server forever, so carry it over.
+    clientTimeRemainder += static_cast<double>(fpClientTimeSpeed) * dwTimeStep;
+    const DWORD clientTimeStep = static_cast<DWORD>(clientTimeRemainder);
+    clientTimeRemainder -= clientTimeStep;
+    dwClientPassedTime += clientTimeStep;
     ASSERT(dwClientPassedTime < 0x4000000);
     if (dwClientPassedTime > 0x4000000)
         dwClientPassedTime = 0;
