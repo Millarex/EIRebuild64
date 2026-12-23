@@ -35,6 +35,7 @@
 - [Геймпад и XInput](engine/GAMEPAD.md)
 - [Звук, музыка и паузы](engine/audio.md)
 - [Сохранения: формат, совместимость, свои механики](engine/saves.md)
+- [Карта экранов интерфейса](engine/ui-screens.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)
