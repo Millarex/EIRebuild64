@@ -25,6 +25,7 @@
 | Подготовить SDK и библиотеки       | [Зависимости](build/dependencies.md) · [Лицензии](../THIRD_PARTY.md) |
 | Найти код подсистемы               | [Карта кода](architecture/overview.md)                               |
 | Ускорить бой и кадр                | [Игровые циклы и цена боя](architecture/game-loops.md)               |
+| Найти расхождение мира и картинки  | [Обмен клиента и сервера](architecture/client-server.md)             |
 | Спланировать изменение структуры   | [План рефакторинга](architecture/refactoring.md)                     |
 | Описать изменение                  | [Правила разработки и документации](../CONTRIBUTING.md)              |
 
