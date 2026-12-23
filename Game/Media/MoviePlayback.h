@@ -15,6 +15,9 @@ public:
     virtual void ClearMovie(const void* owner) = 0;
 };
 void SetMovieRenderer(MovieRenderer*); // unregister before destroying renderer
+// The loading layer's picture, once: the renderer keeps it for its hold.
+bool SubmitLoadingStill(std::shared_ptr<const Frame>);
+void ClearLoadingStill();
 void StopMovies(); // host shutdown, before destroying the audio engine
 struct LiveMovieState {
     bool active=false,skippable=false,holding=false,loading=false;

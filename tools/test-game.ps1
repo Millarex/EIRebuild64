@@ -8,7 +8,8 @@ param(
     [switch]$NoRun,
     [switch]$Rollback,
     [switch]$Tracy,
-    [switch]$Diagnostics
+    [switch]$Diagnostics,
+    [switch]$OldLoading
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
@@ -287,6 +288,7 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
     $arguments = @()
     if ($modArgument) { $arguments += "--mod `"$modArgument`"" }
     if ($Diagnostics) { $arguments += '--diagnostics' }
+    if ($OldLoading) { $arguments += '--old-loading-screen' }
     $start.Arguments = $arguments -join ' '
     $began = (Get-Date).AddSeconds(-1)
     $process = [Diagnostics.Process]::Start($start)

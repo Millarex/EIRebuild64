@@ -43,6 +43,7 @@
 - [Сохранения: формат, совместимость, свои механики](engine/saves.md)
 - [Карта экранов интерфейса](engine/ui-screens.md)
 - [Подготовка кадра на процессоре: карта кода и замеры](engine/scene-prep.md)
+- [Экран загрузки](engine/loading-screen.md)
 - [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)

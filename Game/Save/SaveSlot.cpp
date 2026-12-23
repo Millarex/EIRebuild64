@@ -24,6 +24,7 @@
 #include "../World/Hoover.h"
 #include "../World/Camera.h"
 #include "../UI/I3DMain.h"
+#include "../UI/2DScreenWait.h"
 #include "../UI/I3DScreenSaveLoad.h"
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModPackage.h"
@@ -816,6 +817,7 @@ bool Slot::Load(const char *name)
             state->current=r.String();CheckedName(state->current.c_str());const auto content=r.UInt64();payload=r.Blob();
             if(Content(payload)!=content)Invalid("slot content mismatch");r.Blob();r.Blob();
         },SlotLimits());
+        theWorldServer.SetupScreenWait(state->current.c_str());C2DScreenWait::Begin(Loading::Kind::Save);
         CMemorySave contents;Buffer(contents,payload);Registry types;
         Bytes scenario;
         auto graph=SaveSchema::Load(contents,types,[&](Reader &r){state->next=r.UInt64();r.Value(state->random);state->uiState.Read(r);state->helmets=r.Bool();state->upper=r.Bool();
