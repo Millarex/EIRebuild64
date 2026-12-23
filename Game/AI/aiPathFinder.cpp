@@ -105,7 +105,6 @@ void CWavePathFinder::ClearWaveUnits(SPTWave *pTile)
 /////////////////////////////////////////////////////////////////////////////////////
 inline void CWavePathFinder::FindNewSrc()
 {
-    // pFst = pFirst;
     int nMin = N_INFINITE;
     pSrc = NULL;
 
@@ -136,7 +135,6 @@ inline void CWavePathFinder::AddActiveNode(SPTWave *pDst, int nCost)
         pDst->pPrev->pNext = pDst->pNext;
 
     ASSERT(pDead != pDst);
-    // if ( pDead == pDst) pDead = pDst;
     pDst->pNext = NULL;
     pDst->pPrev = NULL;
     // insert into list on new place, keeps list sorted
@@ -156,7 +154,6 @@ inline void CWavePathFinder::AddActiveNode(SPTWave *pDst, int nCost)
     else
     {
         SPTWave *pTry = pFirst;
-        // int count = 0;
         while (pTry->pNext && pTry->pNext->nCost < nCost)
             pTry = pTry->pNext;
         //{ pTry = pTry->pNext; count++;}
@@ -174,12 +171,6 @@ inline void CWavePathFinder::AddActiveNode(SPTWave *pDst, int nCost)
         ASSERT(pDst != pDst->pNext);
     }
 }
-/*inline int UnderEstimate( SPTWave *pSrc, SPTWave *pFinal ) // for alpha-star optimization
-{
-        return ManhDistance( pSrc->nX, pSrc->nY, pFinal->nX, pFinal->nY ) * 100;
-}*/
-
-// int avrgleng = 0, avrgcount = 0;
 
 /////////////////////////////////////////////////////////////////////////////////////
 void CWavePathFinder::TryStep(SPTWave *pDst, EAIDirection backDir, int nMult)
@@ -526,7 +517,6 @@ bool CWavePathFinder::RunHalfPath(int nDstX, int nDstY, int nFinishDist)
     ASSERT(bStarted);
     if (!bStarted)
         return false;
-    // int nDist = ManhattenDistance( pSrc->nX, pSrc->nY, nDstX, nDstY ) / 3;
     nDstX -= nXPos;
     nDstY -= nYPos;
     while (pSrc)
@@ -879,11 +869,6 @@ static void InitializeRouteOptimizer()
             src.Build(EAIDirection(nStart), false);
             dst.Build(EAIDirection(nFinish), true);
             SRouteUnit test(0, 0);
-            /*			if ( nStart != NULL_DIR )
-                                    {
-                                            test = test.Move( EAIDirection( nStart ) );
-                                            dst.Shift( test.nX, test.nY );
-                                    }*/
             if (nStart != NULL_DIR)
             {
                 test = test.Move(InvertDirection(EAIDirection(nStart)));

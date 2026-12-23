@@ -35,14 +35,6 @@ extern BOOL FileToCString(const char *pszFileName, CString &res);
 // ------------------------------- Helper structures
 // -------------------------------------------------------
 
-/*// camera activation structure
-struct SCameraActivate
-{
-        int nGroupToActivate;
-        CPlot3D pointToActivate;
-        float fpRadius2;
-};
-*/
 struct SScriptLightInfo
 {
     CEffectPointLight *pLight;

@@ -104,7 +104,6 @@ private:
     BOOL UpdatePlayer(CPlayer *pPl);
     BOOL SendNewZoneToPlayer(CPlayer *pPl);
     void GatherUnitStatistics(CMemorySave &packet);
-    // void SendAddedItemsToPlayer( CPlayer *pPlayer, CGameBaseList &items, CGameBaseList &spells );
     void RecalcNightPower();
     BOOL LoadAIGraph(LPCSTR pszMapName, LPCSTR pszMobName, CMemorySave &graphChunk);
     BOOL LoadMapObjects(LPCSTR pszMobName, bool bSkipScript, bool objectsOnly = false);

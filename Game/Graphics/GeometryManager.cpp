@@ -23,10 +23,6 @@ CGeometryManager::~CGeometryManager()
 {
     RemoveAllResources();
     //
-    /*
-for ( auto pos =  models.begin(); pos != models.end(); ++pos )
-delete pos->second;
-    */
     //
     pRend = 0;
 }

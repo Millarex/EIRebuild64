@@ -280,7 +280,6 @@ void CI3DScreenTutorial::RedrawPage()
                 WideScreen::RawScope raw;
                 pFig->MakeBarFrame(3,100,l,t,r,b,5);
             } else pFig->MakeBarFrame(3,100,l,t,r,b,5);
-            // pFig->MakeBar( 3, 100, l, t, r, b );
             pFig->SetTexture(0);
             pFig->UseDefaultColors(TRUE);
             pFig->SetDefaultColor(RGBA_MAKE(255, 0, 0, 130));

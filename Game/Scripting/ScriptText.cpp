@@ -17,14 +17,6 @@ BOOL CScript::Load(const char *pszFileName)
     CString file;
     if (FileToCString(pszFileName, file))
         return LoadText(file);
-    /*	{ // check for StoreText()
-                    if( LoadText( file ) )
-                    {
-                            StoreText( file );
-                            CStdioFile f1;
-                            f1.Open( "decompile.scr", CFile::modeCreate | CFile::modeWrite |
-       CFile::typeText ); f1.WriteString( file ); f1.Close(); return TRUE; } else return FALSE;
-            }*/
     return ScriptError(0, SC_CANT_READ_FILE, "Unable to read file \"%s\"", pszFileName);
 }
 

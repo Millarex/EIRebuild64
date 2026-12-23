@@ -321,7 +321,6 @@ bool CMappedResource::CloseFile(LPBYTE pFileImage)
     auto pos = recByData.find(pFileImage);
     if (pos == recByData.end())
     {
-        // ReportWarning("CMappedResource::CloseFile()\nFile already closed\n");
         return false;
     }
     SResourceFileRecord *pRec = pos->second;

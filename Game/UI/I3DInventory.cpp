@@ -1627,14 +1627,6 @@ void CI3DObjectItemInfo::FormTextInfo()
         szOut = szStrings[ABSORPARMOR] + " " + szResArray[0];
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
-        /*
-        if ( !szResArray[1].IsEmpty() )
-        {
-                szOut = szStrings[RESIST] + " " + szResArray[1];
-                pSurf->DrawText( szOut, rc, 0, color, DT_LEFT );
-                rc += shift;
-        }
-        */
         if (!szResArray[2].IsEmpty())
         {
             szOut = szStrings[VULNERABLE] + " " + szResArray[2];
@@ -2384,14 +2376,6 @@ void CI3DObjectItemInfo::FormMaterialInfo()
     szOut = szStrings[ABSORPTION] + " " + szResArray[0];
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
-    /*
-    if ( !szResArray[1].IsEmpty() )
-    {
-            szOut = szStrings[RESIST] + " " + szResArray[1];
-            pSurf->DrawText( szOut, rc, 0, color, DT_LEFT );
-            rc += shift;
-    }
-    */
     if (!szResArray[2].IsEmpty())
     {
         szOut = szStrings[VULNERABLE] + " " + szResArray[2];
@@ -2744,14 +2728,6 @@ void CI3DObjectItemInfo::FormInstructionInfo()
         szOut = szStrings[ABSORPTION] + " " + szResArray[0];
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
-        /*
-        if ( !szResArray[1].IsEmpty() )
-        {
-                szOut = szStrings[RESIST] + " " + szResArray[1];
-                pSurf->DrawText( szOut, rc, 0, color, DT_LEFT );
-                rc += shift;
-        }
-        */
         if (!szResArray[2].IsEmpty())
         {
             szOut = szStrings[VULNERABLE] + " " + szResArray[2];
@@ -5142,57 +5118,6 @@ switch (pSkillInfo->nType)
             rc.right -= 15;
             rc += shift;
         }
-        /*
-                        // REQUIRES
-                        int nVal = 0;
-                        szTmp = "none";
-                        if ( pPerk->fStrength > 0 )
-                        {
-                                szTmp = "Strength";
-                                nVal = (int)pPerk->fStrength;
-                        }
-                        else if ( pPerk->fDexterity > 0 )
-                        {
-                                szTmp = "Dexterity";
-                                nVal = (int)pPerk->fDexterity;
-                        }
-                        else if ( pPerk->fIntelligence > 0 )
-                        {
-                                szTmp = "Intelligence";
-                                nVal = (int)pPerk->fIntelligence;
-                        }
-                        if ( pTxtMng->GetText( CString("perk ") + szTmp ) )
-                                pTxtMng->GetLine( szTmp );
-                        szOut.Format( "     %s %d", szTmp, nVal );
-                        pSurf->DrawText( szSkillStr[REQUIRES], rc, 0, color, DT_LEFT );
-                        rc += shift;
-                        pSurf->DrawText( szOut, rc, 0, color, DT_LEFT );
-                        rc += shift;
-
-                        if ( !pPerk->szSkillRequired.IsEmpty() && pPerk->szSkillRequired != "none" )
-                        {
-                                CString szOut2;
-                                szTmp = "Unknown";
-                                if ( pTxtMng->GetText( CString("perk ") + pPerk->szSkillRequired ) )
-                                        pTxtMng->GetLine( szTmp );
-                                szOut2.Format( "     %s %d", szTmp, pPerk->dwSkillLevel );
-                                pSurf->DrawText( szOut2, rc, 0, color, DT_LEFT );
-                                rc += shift;
-                        }
-
-                        // DEPENDENT
-                        if ( !pPerk->szPerkRequired.IsEmpty() && pPerk->szPerkRequired != "none" )
-                        {
-                                pSurf->DrawText( szSkillStr[DEPENDENT], rc, 0, color, DT_LEFT );
-                                rc += shift;
-                                szTmp = "Unknown";
-                                if ( pTxtMng->GetText( CString("perk ") + pPerk->szPerkRequired ) )
-                                        pTxtMng->GetLine( szTmp );
-                                szOut.Format( "     %s", szTmp );
-                                pSurf->DrawText( szOut, rc, 0, color, DT_LEFT );
-                                rc += shift;
-                        }
-        */
         rc += shift;
         // DESCRIPTION
         pSurf->DrawMultiText(szDesc, rc, 6, 0, color, mod?(DT_LEFT | DT_WORDBREAK | DT_END_ELLIPSIS | DT_WORD_ELLIPSIS):(DT_CENTER | DT_WORDBREAK), TRUE, mod?0:12);
@@ -5358,7 +5283,6 @@ void CI3DObjectItemInfo::SetHelp(int nHelpID)
         pTxtMng->GetLine(szName);
         pTxtMng->GetLine(szDesc);
     }
-    // szName.Format( "Help #%d", nHelpID );
     pSurf->DrawMultiText(szName, rc, 2, 0, INV_COLOR_HEADER, DT_CENTER | DT_WORDBREAK, TRUE, lineHeight);
     rc += shift;
     rc += shift;
@@ -5411,17 +5335,6 @@ void CI3DObjectCampBG::Init()
     pFig->MakeBar(7.8f, 100, 200, 280, 300, 320, 254, 34, 154, 74);
     pFig = AddFigure();
     pFig->MakeBar(7.8f, 100, 300, 280, 400, 320, 154, 34, 254, 74);
-    /*
-    pFig = AddFigure();
-    pFig->MakeBar( 7.8f, 100, 400, 440, 500, 480, 254, 34, 154, 74 );
-    pFig = AddFigure();
-    pFig->MakeBar( 7.8f, 100, 500, 440, 600, 480, 154, 34, 254, 74 );
-
-    pFig = AddFigure();
-    pFig->MakeBar( 7, 100, 52, 436, 100, 484, 206, 206, 254, 254 );
-    pFig = AddFigure();
-    pFig->MakeBar( 7, 100, 100, 436, 148, 484, 254, 206, 206, 254 );
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectCampBG::SetHeight(int nHeight)

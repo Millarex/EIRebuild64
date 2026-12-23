@@ -32,11 +32,6 @@ void CPacket::Pack(CNetCompressor &pack, CPacket &dst)
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CPacket::Unpack(CNetCompressor &pack, CPacket &dst)
 {
-    /*	if ( GetSize() == 0 )
-            {
-                    dst.Clear();
-                    return;
-            }*/
     CMemoryStream fr;
     CFixedMemStream f(GetBuffer(), GetSize());
     pack.Unpack(f, fr);

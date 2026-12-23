@@ -82,49 +82,7 @@ void SUnitDatabase::SetupWithSounds(CSoundManager *pSoundManager)
                     ++pRace->dwNumSteps[j];
             }
         }
-        /*
-        // attacks
-        szFiles.RemoveAll();
-        pSoundManager->GetFileList( szFiles, pRace->szSFXPath + "\\attack\\*.wav" );
-        pRace->dwNumSFXAttack = szFiles.GetSize();
-        // deathes
-        szFiles.RemoveAll();
-        pSoundManager->GetFileList( szFiles, pRace->szSFXPath + "\\death\\*.wav" );
-        pRace->dwNumSFXDeath = szFiles.GetSize();
-        // hits
-        szFiles.RemoveAll();
-        pSoundManager->GetFileList( szFiles, pRace->szSFXPath + "\\hit\\*.wav" );
-        pRace->dwNumSFXHit = szFiles.GetSize();
-        // idles
-        szFiles.RemoveAll();
-        pSoundManager->GetFileList( szFiles, pRace->szSFXPath + "\\idle\\*.wav" );
-        pRace->dwNumSFXIdle = szFiles.GetSize();
-        */
     }
     // setup sounds in prototypes
-    /*
-    for ( i=0; i<prototypes.GetNumEntries(); ++i )
-    {
-            SUDBUnitPrototype* pPrototype = const_cast<SUDBUnitPrototype*>( prototypes[i] );
-            if ( pPrototype->szSFXPath.GetLength() == 0 )
-                    continue;
-            // attacks
-            szFiles.RemoveAll();
-            pSoundManager->GetFileList( szFiles, pPrototype->szSFXPath + "\\attack\\*.wav" );
-            pPrototype->dwNumSFXAttack = szFiles.GetSize();
-            // deathes
-            szFiles.RemoveAll();
-            pSoundManager->GetFileList( szFiles, pPrototype->szSFXPath + "\\death\\*.wav" );
-            pPrototype->dwNumSFXDeath = szFiles.GetSize();
-            // hits
-            szFiles.RemoveAll();
-            pSoundManager->GetFileList( szFiles, pPrototype->szSFXPath + "\\hit\\*.wav" );
-            pPrototype->dwNumSFXHit = szFiles.GetSize();
-            // idles
-            szFiles.RemoveAll();
-            pSoundManager->GetFileList( szFiles, pPrototype->szSFXPath + "\\idle\\*.wav" );
-            pPrototype->dwNumSFXIdle = szFiles.GetSize();
-    }
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////

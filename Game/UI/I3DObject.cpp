@@ -181,8 +181,6 @@ void CI3DPolyArea::Draw2D()
     // DWORD w, h, bpp;
     // int i;
 
-    // theRenderer.GetD3D()->GetCurrentMode( w, h, bpp );
-
     //// create red pen
     // hPen = CreatePen( PS_SOLID, 1, RGB(255,0,0) );
     //// get dc and select red pen
@@ -193,31 +191,6 @@ void CI3DPolyArea::Draw2D()
     // IDXGISurface1 *surf;
     // backbuffer->QueryInterface(IID_PPV_ARGS(&surf));
     // surf->AcquireDC(FALSE, &hDC);
-
-    // hOldPen = (HPEN)SelectObject( hDC, hPen );
-
-    // if ( bIsRect )
-    //{
-    //        rect += shift;
-    //        MoveToEx( hDC, rect.left*w/800, rect.top*h/600, NULL );
-    //        LineTo( hDC, rect.right*w/800, rect.top*h/600 );
-    //        LineTo( hDC, rect.right*w/800, rect.bottom*h/600 );
-    //        LineTo( hDC, rect.left*w/800, rect.bottom*h/600 );
-    //        LineTo( hDC, rect.left*w/800, rect.top*h/600 );
-    //        rect -= shift;
-    //}
-    // else if ( points.GetSize() > 0 )
-    //{
-    //        pt = points[ points.GetSize() - 1 ];
-    //        pt += shift;
-    //        MoveToEx( hDC, pt.x*w/800, pt.y*h/600, NULL );
-    //        for ( i=0; i<points.GetSize(); i++ )
-    //        {
-    //                pt = points[i];
-    //                pt += shift;
-    //                LineTo( hDC, pt.x*w/800, pt.y*h/600 );
-    //        }
-    //}
 
     //// select old pen and release dc
     // SelectObject( hDC, hOldPen );
@@ -300,13 +273,6 @@ DWORD CI3DSurface::GetPixel(int nX, int nY)
     }
     return pixelBuffer[size_t(nY) * width + nX];
 
-    //return pSurface->GetPixel(nX, nY);
-    /*HDC hDc;
-    pSurface->AcquireDC(&hDc);
-    GetPixel(hDc, 0, 0);
-    pSurface->ReleaseDC(hDc);*/
-
-    //GetPixel(hDc, nX, nY);
 #ifndef NOGETDC
     return 0;
 #else
@@ -626,7 +592,6 @@ void CI3DSurface::Clear()
 #ifdef DXGI_ENABLED
     if (!hDC)
         return;
-    // pSurface->Clear(0);
     CDC *pDC = CDC::FromHandle(hDC);
     OwnedRender::E2FillSolidRect(pDC,rect - rect.TopLeft(), colorKey);
     pSurface->RecordedSurfaceReset(rect - rect.TopLeft());
@@ -720,7 +685,6 @@ void CI3DObject::DrawTips(CRenderer *pRend)
         else if(E4CampAccess::TipInside(this,k,pI3D->GetMousePos(),hudInside))
             areas[k]->ProcessIdle(pt,hudInside);
         else areas[k]->ProcessIdle(pt);
-        // areas[k]->Draw( pRend );
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -734,8 +698,6 @@ void CI3DObject::Draw2D()
             surfaces[k]->Draw();
 
     if (auto* camp = dynamic_cast<CI3DScreenCamp*>(this)) E4CampAccess::CardText(camp);
-    // for (int k = 0; k < areas.GetSize(); k++ )
-    // areas[k]->Draw2D();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObject::Draw2DTips()

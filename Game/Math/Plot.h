@@ -444,8 +444,6 @@ inline DirectX::XMMATRIX sh_to_xm(SHMatrix &&mat)
     DirectX::XMMATRIX res;
     memmove(&res, &mat, sizeof(SHMatrix));
     return res;
-    // return reinterpret_cast<DirectX::XMMATRIX>(mat);
-    // return (DirectX::XMMATRIX*)(&mat);
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

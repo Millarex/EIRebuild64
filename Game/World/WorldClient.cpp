@@ -190,7 +190,6 @@ void CBridgeManager::AddBridge(int nID, SBoundingVolume &bv, const CPlot3D &pos,
     SHMatrix matrix;
     int j;
     SBridge *pRes = NULL;
-    // RemoveBridge( nID );
     CPlot3D ptFLD(bv.ptMax.x, bv.ptMin.y, bv.ptMin.z), ptFRD(bv.ptMax.x, bv.ptMax.y, bv.ptMin.z),
         ptBLD = bv.ptMin, ptBRD(bv.ptMin.x, bv.ptMax.y, bv.ptMin.z),
         ptFLU(bv.ptMax.x, bv.ptMin.y, bv.ptMax.z), ptFRU = bv.ptMax,
@@ -215,13 +214,11 @@ void CBridgeManager::AddBridge(int nID, SBoundingVolume &bv, const CPlot3D &pos,
     for (j = 0; j < 8; j++)
     {
         faces[j] = faces[j] + bv.ptBone + bv.ptCenter;
-        //		faces[j] = rot.RotateVector( faces[j] );
         faces[j] = matrix.RotateVector(faces[j]);
         faces[j] += pos;
     }
     for (j = 0; j < 6; j++)
         normals[j] = matrix.RotateVector(normals[j]);
-    //		normals[j] = rot.RotateVector( normals[j] );
 
     for (j = 1; j < 7; j++)
     {
@@ -231,7 +228,6 @@ void CBridgeManager::AddBridge(int nID, SBoundingVolume &bv, const CPlot3D &pos,
             ASSERT(pRes);
             pRes->nID = nID;
             pRes->ptCenter = matrix.RotateVector(bv.ptBone + bv.ptCenter) + pos;
-            //			pRes->ptCenter = rot.RotateVector( bv.ptBone + bv.ptCenter ) + pos;
             pRes->fpRadius = bv.fpRadius;
         }
     }
@@ -336,28 +332,6 @@ void CBridgeManager::GetBridgeSurface(float x, float y, CPlot3D &ptNormal, float
 float CWorldClient::GetFPSCoeff() const
 {
     float fpNewFPSCoeff = 25;
-    /*
-            if ( CheckFlag(WC_MAKE_MOVIE) )
-            {
-                    if ( lpD3DScene )
-                            fpNewFPSCoeff = 25.0f / lpD3DScene->GetFPSCounter();
-                    else
-                            fpNewFPSCoeff = 25;
-
-                    if ( fpNewFPSCoeff > 25 )
-                            fpNewFPSCoeff = 25;
-            }
-            else
-            {
-                    if ( lpD3DScene )
-                            fpNewFPSCoeff = 15.0f / lpD3DScene->GetFPSCounter();
-                    else
-                            fpNewFPSCoeff = 15;
-
-                    if ( fpNewFPSCoeff > 15 )
-                            fpNewFPSCoeff = 15;
-            }
-    */
     return fpNewFPSCoeff;
 }
 float CWorldClient::GetTimeStep() const
@@ -385,8 +359,6 @@ CWorldClient::CWorldClient()
     SetFlag(WC_RENDER_OBJECTS | WC_RENDER_TERRAIN | WC_RENDER_INTERFACE | WC_RENDER_EFFECTS |
             WC_RENDER_UNITS | WC_RENDER_SKY | WC_RENDER_FLYINGHP);
 
-    //	nCurrentSegmentCount = 0;
-    //
     nMouseScrollSensitiveArea = 10;
     // data managers
     pMaterialManager = NULL;
@@ -1074,8 +1046,6 @@ int CWorldClient::Segment()
                 if (pMO->Segment() == 0)
                     RemoveDynamicObject(pMO->GetID());
             }
-            //		for ( auto pos =  objects.begin(); pos != objects.end(); ++pos )
-            //			(*pos)->Segment();
             coreObjects.Finish();
         }
         {
@@ -1187,7 +1157,6 @@ BOOL CWorldClient::AddObject(CMapObject *lpObject)
         if (pObject->GetID() == lpObject->GetID())
         {
             ASSERT(0);
-            //			RemoveObject( pObject->GetID() );
             lpObject->AddRef();
             lpObject->Release();
             return TRUE;
@@ -1843,11 +1812,9 @@ BOOL CWorldClient::CenterOnLocation(const CPlot3D &plot)
 /////////////////////////////////////////////////////////////////////////////////////
 void CWorldClient::BeginWaitCursor()
 {
-    //	AfxGetMainWnd()->BeginWaitCursor();
 }
 void CWorldClient::EndWaitCursor()
 {
-    //	AfxGetMainWnd()->EndWaitCursor();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // set combat pause state
@@ -2047,15 +2014,6 @@ BOOL CWorldClient::AdjustLightingWithTime()
     if (pTerrain)
         pTerrain->SetSun(lpSunlight, dcvAmbient);
     // reset flag 'FIG_LIGHTED' from all figures in scene to relight it
-    /*
-    POSITION objpos = objects.GetHeadPosition();
-    while ( objpos )
-    {
-            LPGAMEBASE lpObject = objects.GetNext( objpos );
-            ((CObject3D*)lpObject)->ResetFlagsFromAllFigures( FIG_LIGHTED );
-            lpObject->ResetFlag( OBJ_LIGHTED );
-    }
-    */
 
     return TRUE;
 }
@@ -2420,8 +2378,6 @@ BOOL CWorldClient::NewZone(CMemorySave &packet)
 
     // turn all sound volumes off
     pSoundManager->SetFXMasterVolume(0);
-    //	pSoundManager->SetSpeechMasterVolume( 0 );
-    //	pSoundManager->SetMusicMasterVolume( 0 );
     pSoundManager->StopAllSounds(true);
     //
     dangerState = WDS_NORMAL;
@@ -2719,17 +2675,6 @@ void CWorldClient::PrecacheData(std::vector<SUnitStatistics> &statistics,
                 }
             }
             //
-            /*
-                                    for ( i=RPGAST_PLATE; i<=RPGAST_LEGGINGS; ++i )
-                                    {
-                                            if ( it->armors[i] == -1 )
-                                                    continue;                       // empty armor
-                                            // form texture name
-                                            char buff[256];
-                                            FormArmorTextureName( it->armors[i], pRace->szMaskName,
-               buff ); set.szTextures.Add( buff );
-                                    }
-            */
             // make primary texture
             CString szResultFileName;
             if (it->nID != -1)
@@ -2831,35 +2776,6 @@ void CWorldClient::ToggleWireframe()
 /////////////////////////////////////////////////////////////////////////////////////
 void CWorldClient::SetCameraScroll(CPoint point, int nFlags)
 {
-    /*
-          if ( nFlags & MK_RBUTTON )
-          {
-                  point.x -= lpD3DWindow->x_disp;
-                  point.y -= lpD3DWindow->y_disp;
-                  float x = float( point.x - int( lpD3DWindow->d3dViewport.dwWidth/2 ) ) / float(
-       lpD3DWindow->d3dViewport.dwWidth/2 ); float y = float( point.y - int(
-       lpD3DWindow->d3dViewport.dwHeight/2 ) ) / float( lpD3DWindow->d3dViewport.dwHeight/2 ); if (
-       CheckFlag(WC_HOLD_CTRL) )
-                  {
-                          pCamera->SetRotateValue( theSettings.fCameraXAxisDir * x *
-       theSettings.cctCameraRotate.GetMouseValue() ); pCamera->SetPitchValue(
-       theSettings.fCameraYAxisDir * y * theSettings.cctCameraPitch.GetMouseValue() );
-                  }
-                  else
-                          pCamera->SetScrollValue( CPlot2D(x, y) *
-       theSettings.cctCameraScroll.GetMouseValue() );
-          }
-          else
-          {
-                  if ( CheckFlag(WC_HOLD_CTRL) )
-                  {
-                          pCamera->SetRotateValue( 0 );
-                          pCamera->SetPitchValue( 0 );
-                  }
-                  else
-                          pCamera->SetScrollValue( CPlot2D(0, 0) );
-          }
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 CPlayerClient *CWorldClient::GetPlayer()
@@ -3354,7 +3270,6 @@ BOOL CWorldClient::Draw()
         pRend->SetRenderState(D3DRENDERSTATE_ZENABLE, D3DZB_FALSE);
         pRend->SetTexturingAlphaMode(AM_MULTIPLY);
         pRend->SetAddFogOff();
-        // for (int i=0; i<10; ++i)
         pFlyingHP->Draw(&theRenderer);
         pRend->SetAddFogOn();
         pRend->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
@@ -3909,8 +3824,6 @@ void CWorldClient::CastShadowToTerrain(const CPlot3D &ptSunDir, const CPlot3D &p
                                        CPlot2DArray &dstMaps, CWORDArray &dstIndices,
                                        bool bSmallPrint, bool bCastOnBridges, bool bCastOnTerrain)
 {
-    // void AddTriangle( const CPlot3D &ptA, const CPlot3D &ptB, const CPlot3D &ptC );
-    // void AllocForTriangles( int nTris );
     static CShadowBuilder builder;
     static CXYZWArray result;
     builder.Setup(dstGeoms, dstMaps, dstIndices, srcRect, ptSunDir, ptCenter, fpRadius);

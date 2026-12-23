@@ -50,7 +50,6 @@ const int CAMP_NUM_AV_PERKS_VISIBLE = 23;
 
 const COLORREF CAMP_COLOR_SKILLS = RGB(228, 215, 167);
 const COLORREF CAMP_COLOR_SKILLS_DIS = RGB(130, 130, 130);
-// const COLORREF CAMP_COLOR_NAME = RGB( 255, 255, 255 );
 const COLORREF CAMP_COLOR_HEADER = RGB(255, 255, 255);
 const int ARMOR_POS_XS[RPG_NUM_ARMOR_TYPES] = { 250, 250, 250, 550, 550, 550, 550 };
 const int ARMOR_POS_YS[RPG_NUM_ARMOR_TYPES] = { 150, 300, 450, 150, 350, 450, 250 };
@@ -207,7 +206,6 @@ void CI3DObjectInventory::SetSortMode(int nMode)
 void CI3DObjectInventory::OnIdle()
 {
     if (E4CampAccess::Idle(this)) return;
-    // bool bNeedCheckStopScroll = false;
     int nCurPos;
     float ftime = GetFrameTime();
 
@@ -237,7 +235,6 @@ void CI3DObjectInventory::OnIdle()
 
     if (fToScroll != 0)
     {
-        // bNeedCheckStopScroll = true;
         float offset;
         float spd;
 
@@ -314,13 +311,6 @@ void CI3DObjectInventory::OnIdle()
         fToScroll = 0;
         fSpeed = 0;
     }
-    /*
-    if ( fToScroll == 0 && hSnd != SND_EMPTY )
-    {
-            pI3D->StopFX( hSnd );
-            hSnd = SND_EMPTY;
-    }
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectInventory::OnLButtonDown(UINT nFlags, CPoint point)
@@ -337,8 +327,6 @@ void CI3DObjectInventory::OnLButtonDown(UINT nFlags, CPoint point)
         }
         else
         {
-            // if ( hSnd == SND_EMPTY )
-            //	hSnd = pI3D->BeginFX( "buttons\\camp\\scroll.wav", TRUE );
             pI3D->BeginFX("buttons\\camp\\scroll.wav");
             pI3D->SetCapture(this);
             nLock = 1;
@@ -354,8 +342,6 @@ void CI3DObjectInventory::OnLButtonDown(UINT nFlags, CPoint point)
         }
         else
         {
-            // if ( hSnd == SND_EMPTY )
-            //	hSnd = pI3D->BeginFX( "buttons\\camp\\scroll.wav", TRUE );
             pI3D->BeginFX("buttons\\camp\\scroll.wav");
             pI3D->SetCapture(this);
             nLock = 2;
@@ -421,8 +407,6 @@ BOOL CI3DObjectInventory::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     if (ht == 8)
     {
         fToScroll += zDelta / WHEEL_DELTA;
-        // if ( hSnd == SND_EMPTY )
-        //	hSnd = pI3D->BeginFX( "buttons\\camp\\scroll.wav", TRUE );
         pI3D->BeginFX("buttons\\camp\\scroll.wav");
     }
     return TRUE;
@@ -2243,11 +2227,9 @@ void CI3DObjectNameStats::UpdateStats()
         rc += shift;
         rc += shift;
         float val = pStats->RecalcHP();
-        // OutputSkill( rc, pszStatsNames[3], (int)pStats->CollectHP( val ), (int)val );
         OutputSkill(rc, pszStatsNames[3], (int)val);
         rc += shift;
         val = pStats->RecalcMP();
-        // OutputSkill( rc, pszStatsNames[4], (int)val, (int)val );
         OutputSkill(rc, pszStatsNames[4], (int)val);
         rc += shift;
         OutputSkill(rc, pszStatsNames[5], (int)pStats->action.fpEffectiveValue);
@@ -2979,10 +2961,7 @@ void CI3DObjectPerks::RedrawPerks()
                                  153);
         }
         rc += shift;
-        // if ( i == 2 )
-        // rc += shift;
     }
-    // rc += shift;
     rc = CRect(15, 65, 180, 80);
     for (i = 0; i < RPG_NUM_ACTUAL_MANUAL_SKILLS; i++)
     {
@@ -3777,7 +3756,6 @@ BOOL CI3DConstrSpell::Draw(CRenderer *pRend)
         for (x = 450; x < 650; x += 100)
             for (y = 150; y < 550; y += 100)
             {
-                //			if ( n >= nMods && n < nMods + nSlotsFree )
                 {
                     figures[4]->SetRelativeToScreen(x, y, 3);
                     figures[4]->Draw(pRend);

@@ -24,7 +24,6 @@ CI3DScrollText::CI3DScrollText(CInterface3D *pI, LPCSTR szText, CRect rect, floa
     SetText(szText);
     SetPos(0);
     p_eAlign = AT_JUSTIFY;
-    //	DrawCurrentTextPart(0);
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 CI3DScrollText::~CI3DScrollText()
@@ -359,13 +358,6 @@ void CI3DScrollText::RecalculateRange()
                     nFont = pWord->nFont;
                     ASSERT(nWidth); // Кто-то хочет вывести пустую строку
 
-                    /*							if ( nWidth == 0 )
-                                                                            {
-                                                                                    ASSERT(0); //
-                       Кто-то хочет вывести пустую строку
-                                                                                    m_aLines[m_aLines.GetUpperBound()]->nLexemIndex++;
-                                                                            }
-                                                                            else*/
                     goto EndFor;
                 }
             }

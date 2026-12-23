@@ -192,10 +192,6 @@ void CWeather::SetWeather(EWeather weather, float fpTransformTime)
         hSnd = theWorld.GetSoundManager()->BeginFX("nature\\rain\\circle.wav", 1000, 0, 0,
                                                    TRUE); // "nature\\rain\\start.wav"
     }
-    /*if ( weather == EW_CLEAR && curWeather == EW_RAIN && fpTransformTime != 0 )
-    {
-            theWorld.GetSoundManager()->BeginFX( "nature\\rain\\end.wav", 0, 100, 0, FALSE );
-    }*/
     nextWeather = weather;
     if (curWeather == EW_CLEAR)
         curWeather = nextWeather;
@@ -301,8 +297,6 @@ BOOL CWeather::DrawRain(CRenderer *pTarget)
                 fpZ -= 2 * FP_LIMIT_DISTANCE;
             while (fpZ < fpMinH)
                 fpZ += 2 * FP_LIMIT_DISTANCE;
-            /*		if ( fpZ < fpMinH || fpZ > fpMaxH )
-                                            continue;*/
             fpX = float(nX) * FP_DROP_DENSITY_1 + fpTimeStep * ptRainWind.x;
             fpY = float(nY) * FP_DROP_DENSITY_1 + fpTimeStep * ptRainWind.y;
             fpX += (((nStep * 197) & 255) - 128) / 128.0f * FP_DROP_DENSITY_1;

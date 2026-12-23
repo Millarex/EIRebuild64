@@ -880,10 +880,6 @@ void CTextureManager::RemoveAllLRUTextures()
     }
     nTotalLRUSize = 0;
     lru.RemoveAll();
-    /*
-            if ( pVis )
-                    pRend->EvictManagedTextures();
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // LPTEXTURE CTextureManager::FindInLRU( ETypeIDs tidTypeID )

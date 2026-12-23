@@ -106,7 +106,6 @@ public:
     void FormNewVisibleSet();
     BOOL SendVisibleUnitsList();
     BOOL SendNewZone(CMemorySave &packet);
-    // BOOL SendNewItems( CMemorySave &packet );
     BOOL SendAddItems(CMemorySave &packet);
     void SetPartyIsDeployed(bool bIsDeployed);
     bool IsPartyDeployed() const { return bPartyDeployed; }

@@ -485,359 +485,6 @@ void UpdateFrom(SRPGUserUnitStats &stats, CUpdateHistory &pkt)
 }
 /////////////////////////////////////////////////////////////////////////////////////
 
-/*static const WORD W_EXPERIENCE_MASK         = 0x0001;
-static const WORD W_CHARACTER_POINTS_MASK   = 0x0002;
-static const WORD W_PRIMARY_MASK            = 0x0004;
-static const WORD W_HP_MASK                 = 0x0008;
-static const WORD W_HPMAX_MASK              = 0x0010;
-static const WORD W_MP_MASK                 = 0x0020;
-static const WORD W_MPMAX_MASK              = 0x0040;
-static const WORD W_HITLOCATIONS_HP_MASK    = 0x0080;
-static const WORD W_HITLOCATIONS_STATE_MASK = 0x0100;
-static const WORD W_HITLOCATIONS_ARMOR_MASK = 0x0200;
-static const WORD W_MOVE_MASK               = 0x0400;
-static const WORD W_ACTIONS_MASK            = 0x0800;
-static const WORD W_ENCUMBRANCE_MASK        = 0x1000;
-static const WORD W_RESISTANCES_MASK        = 0x2000;
-static const WORD W_ARMOR_MASK              = 0x4000;
-static const WORD W_SENSES_MASK             = 0x8000;
-/////////////////////////////////////////////////////////////////////////////////////
-// void UpdateTo( SRPGUserCommonStats* pSrvStats, SRPGUserCommonStats* pClStats, BYTE cKnowLevel,
-LPVOID& pDstBuf )
-// write to destination buffer difference between two user common stats
-// store common stats only:
-// 	1. HP/MaxHP, MP/MaxMP
-// 	2. general absorbtions and resistances
-void UpdateTo( SRPGUserCommonStats* pSrvStats, SRPGUserCommonStats* pClStats, BYTE cKnowLevel,
-CPacket &pkt )
-{
-        // setup knowledge level
-        pkt << cKnowLevel;
-        if ( cKnowLevel == KNOW_NONE )
-                return;                             // return, if don't know anything
-        // Check for full update
-        SRPGUserCommonStats invalidStats;
-        if ( pClStats == NULL )
-        {
-                // This trick is used to avoid additional check in each pSrv<->pCl comparsion
-                memset( &invalidStats, 0xFE, sizeof( invalidStats ) );
-                pClStats = &invalidStats;
-        }
-        //
-        WORD wMask = 0;
-        LPVOID pDstOld = pDstBuf;             // pointer to store wMask here at the end of update
-        pDstBuf = LPBYTE( pDstBuf ) + sizeof( WORD );
-        // health/mana
-        if ( cKnowLevel >= KNOW_HPMP )
-        {
-                // HP
-                if ( pSrvStats->nHP != pClStats->nHP )
-                {
-                        wMask |= W_HP_MASK;
-                        pkt << pSrvStats->nHP;
-                }
-                // max HP
-                if ( pSrvStats->nMaxHP != pClStats->nMaxHP )
-                {
-                        wMask |= W_HPMAX_MASK;
-                        pkt << pSrvStats->nMaxHP;
-                }
-                // MP
-                if ( pSrvStats->wMP != pClStats->wMP )
-                {
-                        wMask |= W_MP_MASK;
-                        pkt << pSrvStats->wMP;
-                }
-                // max MP
-                if ( pSrvStats->wMaxMP != pClStats->wMaxMP )
-                {
-                        wMask |= W_MPMAX_MASK;
-                        pkt << pSrvStats->wMaxMP;
-                }
-        }
-        // update general resistances and absorbtions
-        if ( cKnowLevel >= KNOW_RESISTANCES )
-        {
-                if (
-                           memcmp( pSrvStats->wAbsorbtions, pClStats->wAbsorbtions,
-sizeof(pSrvStats->wAbsorbtions) ) ||
-                         )
-                {
-                        wMask |= W_RESISTANCES_MASK;
-                        pkt.Write( &pSrvStats->wAbsorbtions, sizeof(pSrvStats->wAbsorbtions) );
-                }
-        }
-        // store update mask
-        *((WORD*)pDstOld) = wMask;
-}
-/////////////////////////////////////////////////////////////////////////////////////
-// BOOL UpdateFrom( SRPGUserCommonStats* pStats, CBufferManager* pBM )
-// update user common stats from buffer manager
-// 	1. HP/maxHP, MP/maxMP
-// 	2. general absorbtions and resistances
-BOOL UpdateFrom( SRPGUserCommonStats* pStats, CPacket &pkt )
-{
-        BYTE cKnowLevel;
-        // get knowledge level
-        pkt >> cKnowLevel;
-        pStats->cKnowLevel = cKnowLevel;
-        // check for complete unknown stats
-        if ( cKnowLevel == KNOW_NONE )
-                return pkt.IsOk();                        // return with TRUE, if don't know
-anything
-        // mask
-        WORD wMask;
-        pkt >> wMask;
-        // get secondary state HP and MP
-        if ( wMask & W_HP_MASK )              // HP
-                pkt >> pStats->nHP;
-        if ( wMask & W_HPMAX_MASK )           // max HP
-                pkt >> pStats->nMaxHP;
-        if ( wMask & W_MP_MASK )              // MP
-                pkt >> pStats->nMP;
-        if ( wMask & W_MPMAX_MASK )           // max MP
-                pkt >> pStats->nMaxMP;
-        // Get resistances and absorbtions
-        if ( wMask & W_RESISTANCES_MASK )
-        {
-                pkt.Read( &pStats->wAbsorbtions, sizeof(pStats->wAbsorbtions) );
-        }
-        //
-        return pkt.IsOk();
-}
-/////////////////////////////////////////////////////////////////////////////////////
-// void UpdateTo( SRPGUserUnitStats* pSrvStats, SRPGUserUnitStats* pClStats, BYTE cKnowLevel,
-LPVOID& pDstBuf )
-// update differencies between two sets of user unit stats
-// 	1. exp + char pts
-// 	2. primary attributes
-// 	3. secondary attributes
-// 	4. senses and percepts
-// 	5. hit locations: HP/maxHP, state, cripple mask, absorbtions and protections
-void UpdateTo( SRPGUserUnitStats* pSrvStats, SRPGUserUnitStats* pClStats, BYTE cKnowLevel, CPacket
-&pkt )
-{
-        DWORD i;
-        //
-        pkt << cKnowLevel;
-        if ( cKnowLevel == KNOW_NONE )
-                return;                             // return, if don't know anything
-        // Check for full update
-        SRPGUserUnitStats invalidStats;
-        if ( pClStats == NULL )
-        {
-                // This trick is used to avoid additional check in each pSrv<->pCl comparsion
-                memset( &invalidStats, 0x00, sizeof( invalidStats ) );
-                pClStats = &invalidStats;
-        }
-        // setup pointers
-        WORD wMask = 0;
-        LPVOID pDstOld = pDstBuf;             // here 'wMask' will be stored
-        pDstBuf = LPBYTE( pDstBuf ) + sizeof( WORD );
-        // store expirience
-        if (
-                         ( cKnowLevel >= KNOW_EXPIRIENCE ) &&
-                   ( pSrvStats->dwExperience != pClStats->dwExperience )
-                 )
-        {
-                wMask |= W_EXPERIENCE_MASK;
-                pkt << pSrvStats->dwExperience;
-        }
-        // store character points
-        if (
-                         ( cKnowLevel >= KNOW_CHAR_POINTS ) &&
-                   ( pSrvStats->cCharacterPoints != pClStats->cCharacterPoints )
-                 )
-        {
-                wMask |= W_CHARACTER_POINTS_MASK;
-                pkt << pSrvStats->cCharacterPoints;
-        }
-        // primary attributes
-        if (
-                   ( cKnowLevel >= KNOW_PRIMARY ) &&
-                         ( ( pSrvStats->cStrength != pClStats->cStrength )         ||
-                           ( pSrvStats->cDexterity != pClStats->cDexterity )       ||
-                           ( pSrvStats->cIntelligence != pClStats->cIntelligence ) ||
-                           ( pSrvStats->cLocomotion != pClStats->cLocomotion ) )
-                 )
-        {
-                wMask |= W_PRIMARY_MASK;
-                pkt << pSrvStats->cStrength <<pSrvStats->cDexterity << pSrvStats->cIntelligence;
-        }
-        // secondary attributes: move points, action points and encumbrance
-        if ( cKnowLevel >= KNOW_SECONDARY )
-        {
-                // move points
-                if ( pSrvStats->cMove != pClStats->cMove )
-                {
-                        wMask |= W_MOVE_MASK;
-                        pkt << pSrvStats->cMove;
-                }
-                // action points
-                if ( pSrvStats->cAction != pClStats->cAction )
-                {
-                        wMask |= W_ACTIONS_MASK;
-                        pkt << pSrvStats->cAction;
-                }
-                // encimbrance
-                if ( pSrvStats->wEncumbrance != pClStats->wEncumbrance )
-                {
-                        wMask |= W_ENCUMBRANCE_MASK;
-                        pkt << pSrvStats->wEncumbrance;
-                }
-        }
-        // senses and percepts
-        if (
-                   ( cKnowLevel >= KNOW_SENSES ) &&
-                         ( memcmp( pSrvStats->cSenses, pClStats->cSenses, sizeof(pSrvStats->cSenses)
-) || memcmp( pSrvStats->cPercepts, pClStats->cPercepts, sizeof(pSrvStats->cPercepts) ) )
-                 )
-        {
-                wMask |= W_SENSES_MASK;
-                pkt.Write( &pSrvStats->cSenses, sizeof(pSrvStats->cSenses) );
-                pkt.Write( &pSrvStats->cPercepts, sizeof(pSrvStats->cPercepts) );
-        }
-        // Update hit locations
-        if ( cKnowLevel >= KNOW_HL )
-        {
-                // first, set update flags
-                for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                {
-                        if ( pSrvStats->hls[i].wHP != pClStats->hls[i].wHP )
-                                wMask |= W_HITLOCATIONS_HP_MASK;  // HP update
-                        if (
-                                   ( pSrvStats->hls[i].wMaxHP != pClStats->hls[i].wMaxHP ) ||
-                                   ( pSrvStats->hls[i].state != pClStats->hls[i].state ) ||
-                                   ( pSrvStats->hls[i].cCrippleMask != pClStats->hls[i].cCrippleMask
-)
-                                 )
-                                wMask |= W_HITLOCATIONS_STATE_MASK;  // state update: maxHP, state
-and cripple mask if ( ( cKnowLevel >= KNOW_ARMORS ) && ( memcmp( pSrvStats->hls[i].wAbsorbtions,
-pClStats->hls[i].wAbsorbtions, sizeof(pSrvStats->hls[i].wAbsorbtions) ) ||
-                                 )
-                                wMask |= W_HITLOCATIONS_ARMOR_MASK;  // absorbtions/resistances
-update
-                }
-                // then, perform update in accordance with flags
-                // HP
-                if ( wMask & W_HITLOCATIONS_HP_MASK )
-                {
-                        for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                                pkt << pSrvStats->hls[i].wHP;
-                }
-                // state: state, maxHP, cripple mask
-                if ( wMask & W_HITLOCATIONS_STATE_MASK )
-                {
-                        for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                        {
-                                pkt << pSrvStats->hls[i].state;
-                                pkt << pSrvStats->hls[i].wMaxHP;
-                                pkt << pSrvStats->hls[i].cCrippleMask;
-                        }
-                }
-                // armor characteristics: absorbtions and resistances
-                if ( wMask & W_HITLOCATIONS_ARMOR_MASK )
-                {
-                        for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                        {
-                                pkt.Write( &pSrvStats->hls[i].wAbsorbtions,
-sizeof(pSrvStats->hls[i].wAbsorbtions) );
-                        }
-                }
-        }
-        // Update skills
-        if ( cKnowLevel >= KNOW_SKILLS )
-        {
-
-        }
-        // set valid mask
-        *((WORD*)pDstOld) = wMask;
-}
-/////////////////////////////////////////////////////////////////////////////////////
-// BOOL UpdateFrom( SRPGUserUnitStats* pStats, CBufferManager* pBM )
-// Update user unit stats from buffer manager
-// 	1. exp + char pts
-// 	2. primary attributes
-// 	3. secondary attributes
-// 	4. senses and percepts
-// 	5. hit locations: HP/maxHP, state, cripple mask, absorbtions and protections
-BOOL UpdateFrom( SRPGUserUnitStats* pStats, CPacket &pkt )
-{
-        BYTE cKnowLevel;
-        DWORD i;
-        //
-        pkt >> cKnowLevel;
-        pStats->cKnowLevel = cKnowLevel;
-        if ( cKnowLevel == KNOW_NONE )
-                return TRUE;                        // don't know anything - exit with TRUE
-        // mask
-        WORD wMask;
-        pkt >> wMask;
-        // get expirience
-        if ( wMask & W_EXPERIENCE_MASK )
-                pkt >> pStats->dwExperience;
-        // get character points
-        if ( wMask & W_CHARACTER_POINTS_MASK )
-                pkt >> pStats->cCharacterPoints;
-        // primary attibutes
-        if ( wMask & W_PRIMARY_MASK )
-        {
-                pkt >> pStats->cStrength >> pStats->cDexterity >> pStats->cIntelligence;
-        }
-        // secondary attributes: move points, action points and encumbrance
-        if ( cKnowLevel >= KNOW_SECONDARY )
-        {
-                // move points
-                if ( wMask & W_MOVE_MASK )
-                {
-                        pkt >> pStats->cMove;
-                }
-                // action points
-                if ( wMask & W_ACTIONS_MASK )
-                        pkt >> pStats->cAction;
-                // encimbrance
-                if ( wMask & W_ENCUMBRANCE_MASK )
-                        pkt >> pStats->wEncumbrance;
-        }
-        // senses and percepts
-        if ( wMask & W_SENSES_MASK )
-        {
-                pkt.Read( &pStats->cSenses, sizeof(pStats->cSenses) );
-                pkt.Read( &pStats->cPercepts, sizeof(pStats->cPercepts) );
-        }
-        // hit locations
-        // HP
-        if ( wMask & W_HITLOCATIONS_HP_MASK )
-        {
-                for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                        pkt >> pStats->hls[i].wHP;
-        }
-        // state: state, maxHP, cripple mask
-        if ( wMask & W_HITLOCATIONS_STATE_MASK )
-        {
-                for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                {
-                        pkt >> pStats->hls[i].state;
-                        pkt >> pStats->hls[i].wMaxHP;
-                        pkt >> pStats->hls[i].cCrippleMask;
-                }
-        }
-        // armor characteristics: absorbtions and resistances
-        if ( wMask & W_HITLOCATIONS_ARMOR_MASK )
-        {
-                for ( i=0; i<RPG_NUM_HIT_LOCATIONS; i++ )
-                {
-                        pkt.Read( &pStats->hls[i].wAbsorbtions, sizeof(pStats->hls[i].wAbsorbtions)
-);
-                }
-        }
-        // Get skills
-        if ( cKnowLevel >= KNOW_SKILLS )
-        {
-        }
-        return bRv;
-}
-*/
 /////////////////////////////////////////////////////////////////////////////////////
 bool SRPGCommonStats::Regenerate(SRPGUnitStats &rpgUnitStats, CUnit *pUnit, bool bHPOnly)
 {
@@ -1170,17 +817,6 @@ void SRPGUnitStats::RecalcStats(SRPGCommonStats *lpCommonStats, CUnit *pUnit)
     psStrength.fpEffectiveValue += GetStrengthModifier();
     psDexterity.fpEffectiveValue += GetDexterityModifier();
     psIntelligence.fpEffectiveValue += GetIntelligenceModifier();
-    /*
-    // take in account auto skills
-    float fSenseValue = float( cAutoSkills[RPGASKL_AWARENESS] ) * 0.01f;
-    float fPerceptValue = float( cAutoSkills[RPGASKL_STEALTH] ) * 0.01f;
-    for ( i=0; i<RPG_NUM_SENSES; i++ )
-    {
-            senses[i].fpEffectiveValue += senses[i].fpEffectiveValue * fSenseValue;
-            percepts[i].fpEffectiveValue = Max( 0.0f, percepts[i].fpEffectiveValue * ( 1.0f - 0.5f *
-    fPerceptValue ) );
-    }
-    */
     // add spells....
     for (i = 0; i < RPG_NUM_ATTACK_TYPES; ++i)
         lpCommonStats->psAbsorbtions[i].fpEffectiveValue = lpCommonStats->psAbsorbtions[i]
@@ -1262,10 +898,6 @@ void SRPGUnitStats::RecalcStats(SRPGCommonStats *lpCommonStats, CUnit *pUnit)
     float fpEncumbrance = 0, fpEncumbranceModifier = 1;
     if (bHero)
     {
-        /*
-        fpEncumbrance = pUnit->GetItemsWeight() / fpMaxEncumbrance;
-        fpEncumbranceModifier = static_cast<float>( pow( 0.7, fpEncumbrance ) );
-        */
         fpEncumbranceModifier = 1;
     }
     fpCurrEncumbrance = pUnit->GetItemsWeight();
@@ -1309,17 +941,6 @@ void SRPGUnitStats::RecalcInternalHeroStats(float fHeroItemsWeight)
     psStrength.fpEffectiveValue += GetStrengthModifier();
     psDexterity.fpEffectiveValue += GetDexterityModifier();
     psIntelligence.fpEffectiveValue += GetIntelligenceModifier();
-    /*
-    // take in account auto skills
-    float fSenseValue = float( cAutoSkills[RPGASKL_AWARENESS] ) * 0.01f;
-    float fPerceptValue = float( cAutoSkills[RPGASKL_STEALTH] ) * 0.01f;
-    for ( i=0; i<RPG_NUM_SENSES; i++ )
-    {
-            senses[i].fpEffectiveValue += senses[i].fpEffectiveValue * fSenseValue;
-            percepts[i].fpEffectiveValue = Max( 0.0f, percepts[i].fpEffectiveValue * ( 1.0f - 0.5f *
-    fPerceptValue ) );
-    }
-    */
     // set circular vision arc for Hero
     fpVisionArc = -2; // circular vision!
     // hit locations HP distribution
@@ -1866,8 +1487,6 @@ ERPGHitLocations SRPGUnitStats::GetNearestHitLocation(ERPGHitLocations hl) const
 float SRPGUnitStats::GetBaseBackstabDamageMultiplier() const
 {
     float fBackStabMultiplier = theAIGeneralSettings.fpBackstabAdd;
-    //	fBackStabMultiplier += theAIGeneralSettings.fpBackstabMult * Max( 0.0001f, GetAutoSkill(
-    // RPGASKL_BACKSTAB ) );
     fBackStabMultiplier += GetPerkModifier(RPGPRK_BACKSTAB) * 0.01f;
     return fBackStabMultiplier;
 }
@@ -2496,8 +2115,6 @@ void SRPGUnitStats::RecalcComplectionFromPrimaryStats(float &fStrength, float &f
 {
     // primary stat changing range = [15..35]
 
-    // fStrength = ( psStrength.fpEffectiveValue - PS_MIN_STAT_VALUE ) / PS_DIF_STAT_VALUE;
-    // fGrace = 1.0f - ( psDexterity.fpEffectiveValue - PS_MIN_STAT_VALUE ) / PS_DIF_STAT_VALUE;
     float s = (psStrength.fpEffectiveValue - PS_MIN_STAT_VALUE) / PS_DIF_STAT_VALUE;
     float d = (psDexterity.fpEffectiveValue - PS_MIN_STAT_VALUE) / PS_DIF_STAT_VALUE;
     float str = s * 0.7f + (1 - d) * 0.3f;

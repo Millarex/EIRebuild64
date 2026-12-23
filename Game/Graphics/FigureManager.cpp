@@ -47,7 +47,6 @@ CModelResourceEntry::CModelResourceEntry(class CGeometryManager *_pManager)
 /////////////////////////////////////////////////////////////////////////////////////
 CModelResourceEntry::~CModelResourceEntry()
 {
-    //	ASSERT( (pResModel == 0) && (pBonesFile == 0) && (pAnimsFile == 0) );
     for (auto pos = resAnimations.begin(); pos != resAnimations.end(); ++pos)
         delete pos->second;
     resAnimations.clear();
@@ -168,10 +167,6 @@ CFigureManager::CFigureManager()
 /////////////////////////////////////////////////////////////////////////////////////
 CFigureManager::~CFigureManager()
 {
-    /*
-for ( auto pos =  models.begin(); pos != models.end(); ++pos )
-delete pos->second;
-            */
     Destroy();
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -633,8 +628,6 @@ BOOL CFigureManager::LoadAnimation(SAnimationNode *lpNode)
         lpNode->LoadComplex(lpData);
         return TRUE;
     }
-    //	else
-    //		ReportWarning( "Can't load animation node \"%s\".\n", szFileName );
 
     return FALSE;
 }

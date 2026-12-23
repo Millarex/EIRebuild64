@@ -69,8 +69,6 @@ struct SNetCompressorInit
                 nBitsNum = 6 + 4;
                 nBits += (nLeng - 19) << 6;
             }
-            /*else if ( nLeng <= 34+64 )
-            else if ( nLeng <= 34+64+128 )*/
         }
         // initialize shift codes
         for (i = 0; i < 34; i++)
@@ -126,16 +124,12 @@ CNetCompressor::CNetCompressor()
     cBuffer[N_COMPRESS_HISTORY - 1] = 0;
     cBuffer[2 * N_COMPRESS_HISTORY - 1] = 0;
 
-    /*memset( nBlocks, 0, sizeof( nBlocks ) );
-    memset( nLengths, 0, sizeof( nLengths ) );
-    nCSize = 0;*/
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CNetCompressor::EmitBlock(int nStart)
 {
     int nShift = nCurrent - nStart - nBlockLength - 1;
     nShift &= N_COMPRESS_HISTORY - 1;
-    // cout << "Block, shift = " << nShift << "   length = " << nBlockLength << endl;
     nBlockStart = -1;
 
     if (nBlockLength <= 34)
@@ -226,11 +220,9 @@ void CNetCompressor::EmitBlock(int nStart)
 /////////////////////////////////////////////////////////////////////////////////////
 void CNetCompressor::EmitChar()
 {
-    // cout << "Char = " << cPrevLetter << endl;
     nBlockStart = -1;
     data.WriteBit(0);
     data.Write(&cPrevLetter, 1);
-    // nBlocks[0]++; nCSize += 1 + 8;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CNetCompressor::FinishPack()

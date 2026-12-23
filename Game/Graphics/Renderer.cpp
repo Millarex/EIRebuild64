@@ -376,16 +376,6 @@ BOOL CRenderer::EndDrawFrame()
     CDebugInfoSystemInterface *pDIS = GetDebugInfoSystem();
 #ifndef NODEBUGINFO
     CString szString;
-    /*sztring.Format("%d", dwLastFrameTime);
-    pDIS->Set("frm last", szString);
-    szString.Format("%d", dwMinFrameTime);
-    pDIS->Set("frm min", szString);
-    szString.Format("%d", dwMaxFrameTime);
-    pDIS->Set("frm max", szString);
-    szString.Format("%d", dwAverageFrameTimeLastSec);
-    pDIS->Set("frm avg. ls", szString);
-    szString.Format("%d", ((dwMaxFrameTime + dwMinFrameTime) >> 1));
-    pDIS->Set("frm avg.", szString);*/
     szString.Format("%g", 1000.0f / static_cast<float>(dwLastFrameTime));
     pDIS->Set("FPS", szString);
     szString.Format("%d", dwAverageFrameTimeLastSec);

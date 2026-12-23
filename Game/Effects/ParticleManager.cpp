@@ -160,11 +160,6 @@ struct SParticleSort
 
 static CArray<SParticleSort> sources;
 
-/*static int __cdecl CmpParticleDepth( const void *a, const void *b )
-{
-        const float *fpA = (const float*)a, *fpB = (const float*)b;
-        return fpA[0] < fpB[0];
-}*/
 struct CmpParticleDepth
 {
     bool operator()(const SParticleSort &a, const SParticleSort &b) { return a.fpZ > b.fpZ; }

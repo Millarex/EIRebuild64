@@ -118,7 +118,6 @@ static void DeleteEffect(CParticlePtr &pParticle)
 /////////////////////////////////////////////////////////////////////////////////////
 CUnitClientSpecific::CUnitClientSpecific()
 {
-    // bNeedUpdateRoute = FALSE;
     fFadeOutAlpha = 1;
     bWoundTextureDataCached = false;
 }
@@ -891,7 +890,6 @@ void CUnitClientSpecific::SetUnitPosition(float fpTime, float fpStep)
     const bool supported=route.IsMoving() && route.route.route.GetCount()>=2;
     bMoved = lpUnit->walker.GetPosition(GetWorldBase(), route, fpTime, bRotating, pos, vec, fpSpeed,
                                         nX, nY, supported?&supportZ:nullptr);
-    // ASSERT( bMoved );
     pos.x = AITile2Meter(pos.x);
     pos.y = AITile2Meter(pos.y);
     // The single-player server owns the mesh. Resolve the interpolated XY on
@@ -964,7 +962,6 @@ void CUnitClientSpecific::SetExactPosition(float fpTime)
         // Airborne CalcZ already includes its database-relative altitude once.
     pos.z = lpUnit->CalcZ(pos.x, pos.y) + (lpUnit->GetUserUnitStats()->cLocomotion>=2&&lpUnit->GetUserUnitStats()->cLocomotion<=3?0.f:lpUnit->fpBaseZ);
         GetWorldBase()->MoveObject(lpUnit, pos);
-        // ASSERT(0&&"Wrong time counting");
         return;
     }
     if (fpStep > 500)

@@ -150,7 +150,6 @@ void CPlayerServer::OnDisconnect()
         default:
             break;
         }
-        // SendServerChangeCmd( pszZone );
     }
     if (status != PSS_LOGOUT)
     {
@@ -167,7 +166,6 @@ void CPlayerServer::PrepareNewSegment()
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CPlayerServer::UnitHasChangedOwner(CUnit *pUnit)
 {
-    // RemoveMapObjectRefs( pUnit );
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 BOOL CPlayerServer::SendUpdate()
@@ -176,10 +174,6 @@ BOOL CPlayerServer::SendUpdate()
     CConnection *pConnection = pPlayer->GetConnection();
     if (!pConnection)
         return FALSE;
-    /*	CString szTemp;
-            szTemp.Format( "Send packet of size %i\n", wpkt.GetSize() );
-            OutputDebugString( szTemp );*/
-    // NConsole::game << "update size = " << wpkt.GetSize() << endl;
     CPacket packed;
     wpkt.Pack(packerSend, packed);
     if (pPlayer->bShowTraffic)
@@ -212,11 +206,6 @@ BOOL CPlayerServer::ParseIncomingPackets()
 {
     if (status == PSS_LOGOUT)
     {
-        /*while ( pConnection->HasPacket() )
-        {
-                CPacket packed;
-                pConnection->Recv( packed );
-        }*/
         return FALSE;
     }
     PACKET_ID packetID, prevPacketID;
@@ -384,7 +373,6 @@ BOOL CPlayerServer::RemoveMapObjects(CGameBasePtrArray &toRemove)
         SCP_REMOVE_MAPOBJ unitRem;
         unitRem.mapobjID = pMO->GetID();
 
-        // ASSERT( pPlayer->unitsUnderControl.Seek( pMO->GetID() ) == NULL );
         assert(pPlayer->visibleObjects.Seek(pMO->GetID()));
         pPlayer->visibleObjects.RemoveAt(pMO->GetID());
         pMO->Release();
@@ -421,7 +409,6 @@ BOOL CPlayerServer::RemoveMapObjectRefs(CMapObject *pObject)
     SCP_REMOVE_MAPOBJ unitRem;
     if (pPlayer->visibleObjects.Seek(pObject->GetID()))
     {
-        // ASSERT( pPlayer->unitsUnderControl.Seek( pObject->GetID() ) == NULL );
         pPlayer->visibleObjects.RemoveAt(pObject->GetID());
         pObject->Release();
         for (int i = 0; i < visibleObjects.GetSize(); i++)
@@ -508,22 +495,6 @@ BOOL CPlayerServer::UpdateEffects(CGameBasePtrArray &toUpdate)
 bool CPlayerServer::IsUnitVisibleToParty(CUnit *pTarget)
 {
     return currentVisible.HasMapObject(pTarget) != FALSE;
-    /*
-            if ( addToVisible.HasMapObject( pTarget ) )
-                    return true;
-            CUnitPtrHashIterator unitIter;
-            CUnit *pUnit = unitIter.GetFirst( &pPlayer->unitsUnderControl );
-            while ( pUnit )
-            {
-                    if ( pTarget == pUnit )
-                            return true;
-                    if ( ((CUnitServer*)pUnit->GetUnitSpecific())->logic.GetVisibleList()->Find(
-       pTarget ) ) return true; if (
-       ((CUnitServer*)pUnit->GetUnitSpecific())->logic.environment.seenCorpses.Find( pTarget ) )
-                            return true;
-                    pUnit = unitIter.GetNext();
-            }
-            return false;*/
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // -------------------------------- Visible units list
@@ -627,14 +598,6 @@ BOOL CPlayerServer::SendVisibleUnitsList()
     return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-/*BOOL CPlayerServer::SendNewItems( CMemorySave &packet )
-{
-        wpkt.Write( PID_NEWSPELLITEMS );
-        wpkt.WritePacket( packet );
-        // transmit current hoover state
-        AddItemsToHoover( pPlayer->items );
-        return TRUE;
-}*/
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 BOOL CPlayerServer::SendAddItems(CMemorySave &packet)
 {
@@ -879,12 +842,6 @@ void CPlayerServer::LeaveToZone(const char *pszZone, int nZoneEntrance)
     }
     WantToRemoveParty();
     // store server state to disk if its a single player case
-    /*
-    if ( (pPlayer->curInterface == IFACE_MISSION ||
-         pPlayer->curInterface == IFACE_BASE) &&
-         theWorldServer.GetServerMode() == SERV_MODE_LOCAL )
-            IWorld.StoreZoneState( pPlayer->party );
-            */
     status = PSS_LOGOUT;
     pPlayer->party.nEntrance = nZoneEntrance;
     pPlayer->party.szCurrentZone = pszZone;
@@ -988,8 +945,6 @@ BOOL CPlayerServer::PrsReconnect()
 {
     pPlayer->ResendEverything();
     SendParty();
-    // status = PSS_ACTIVE;
-    // status = SPS_NONE;
     return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1298,8 +1253,6 @@ BOOL CPlayerServer::PrsUnitCommandPose()
         LiveObserver::PlayerOrderResult(cmd.mapobjID, PID_CMD_POSE, "unit_not_found_on_server");
         return TRUE;
     }
-    // if ( pUnit && pUnit->CheckFlag( UNIT_BLOCKED ) )
-    // return TRUE;
     if (pUnit && !pUnit->IsDead())
         ((CUnitServer *)pUnit->GetUnitSpecific())->CmdNewPose((EUnitPose)cmd.bPose);
     LiveObserver::PlayerOrderResult(cmd.mapobjID, PID_CMD_POSE);
@@ -1317,11 +1270,6 @@ BOOL CPlayerServer::PrsUnitCommandTrap()
     if (pUnit && pUnit->CheckFlag(UNIT_BLOCKED))
         return TRUE;
     ASSERT(0);
-    /*if ( pUnit && !pUnit->IsDead() )
-    {
-            ((CUnitServer*)pUnit->GetUnitSpecific())->logic.PlayerStopSwarm();
-            ((CUnitServer*) pUnit->GetUnitSpecific() )->CmdUseTrap( nQItemNum );
-    }*/
     return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1406,8 +1354,6 @@ BOOL CPlayerServer::PrsFinishCamp()
     pPlayer->curInterface = GetWorldServer()->curInterface;
     theWorldServer.DeployPlayerParty(pPlayer, &partyPlace); // Items( pPlayer );
     pPlayer->SetChanged(DW_PCHANGED_INTERFACE);
-    // SendNewInterface();
-    // pPlayer->ResendEverything();
     return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -340,8 +340,6 @@ void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
             CI3DFigure *pFig = AddFigure();
             pFig->MakeTriangle(5, 100, fXScr, fYScr, fXScr - 10, fYScr + 20, fXScr + 10, fYScr + 20,
                                240, 226, 227, 254, 253, 254);
-            // pFig->MakeBar( 5, 100, fXScr - 10, fYScr - 10, fXScr + 10, fYScr + 10 );
-            // pFig->BindTexture(0);
             fArrowScale = pFig->GetXScale();
             CRect click(int(fXScr - 15), int(fYScr - 15), int(fXScr + 15), int(fYScr + 15));
             CI3DPolyArea *pArea = AddArea();
@@ -827,7 +825,6 @@ void CI3DScreenObjectives::SetCurrentEntrance(int num)
         if (i == num)
         {
             figures[OBJ_NF + OBJ_NUM_VIS + i]->SetScale(fArrowScale * 1.2f);
-            // figures[ OBJ_NF + OBJ_NUM_VIS + i ]->SetAmbient( 1, 1, 1 );
             figures[OBJ_NF + OBJ_NUM_VIS + i]->SetUShift(0);
             fTime = 0;
         }
@@ -836,12 +833,10 @@ void CI3DScreenObjectives::SetCurrentEntrance(int num)
             figures[OBJ_NF + OBJ_NUM_VIS + i]->SetScale(fArrowScale);
             if (descEntrances[i].bValid)
             {
-                // figures[ OBJ_NF + OBJ_NUM_VIS + i ]->SetAmbient( .9f, .9f, .9f );
                 figures[OBJ_NF + OBJ_NUM_VIS + i]->SetUShift(0);
             }
             else
             {
-                // figures[ OBJ_NF + OBJ_NUM_VIS + i ]->SetAmbient( .9f, .9f, .9f );
                 figures[OBJ_NF + OBJ_NUM_VIS + i]->SetUShift(-.125f);
             }
         }

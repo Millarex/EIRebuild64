@@ -27,55 +27,6 @@ BOOL CheckSymbString(LPCSTR pszName, int nLen, int nMinLen)
     }
     return TRUE;
 }
-/*
-// -------------------------- Get/Set data functions
--------------------------------------------------------
-
-BOOL GetBASCII( LPSTR pszDstBuf, int nDstBufLen, CBufferManager* pBufMng, int nMinLen )
-{
-        BYTE cStrSize;
-        if ( !pBufMng->ReadData(&cStrSize, sizeof(cStrSize)) )
-                return FALSE;
-        int nStrSize = int( cStrSize );
-        if ( nStrSize > nDstBufLen-1 )
-                return FALSE;
-        if ( !pBufMng->ReadData(pszDstBuf, nStrSize) )
-                return FALSE;
-        pszDstBuf[ nStrSize ] = 0;
-        if ( nMinLen >= 0 )
-                return CheckSymbString( pszDstBuf, nStrSize, nMinLen );
-        return TRUE;
-}
-
-BOOL GetBASCII( CString& szDstBuf, CBufferManager* pBufMng, int nMinLen )
-{
-        BYTE buffer[1024];
-        BYTE cStrSize;
-
-        if ( !pBufMng->ReadData(&cStrSize, sizeof(cStrSize)) )
-                return FALSE;
-        int nStrSize = int( cStrSize );
-        if ( nStrSize > 1024 )
-                return FALSE;
-        if ( !pBufMng->ReadData(buffer, nStrSize) )
-                return FALSE;
-        szDstBuf = buffer;
-        if ( nMinLen >= 0 )
-                return CheckSymbString( LPCSTR(buffer), nStrSize, nMinLen );
-
-        return TRUE;
-}
-
-void SetBASCII( LPVOID& pDstBuf, LPCSTR pszBuf )
-{
-        LPBYTE pDst = LPBYTE( pDstBuf ) + 1;
-        for ( int i = 0; *pszBuf; i++ )
-                *pDst++ = *pszBuf++;
-        assert( i < 0x100 );
-        *( (BYTE*)pDstBuf ) = i;
-        pDstBuf = LPBYTE( pDstBuf ) + 1 + i;
-}
-*/
 
 /////////////////////////////////////////////////////////////////////////////////////
 // ------------------------ RADIX sort of LPGAMEBASE array by ID
@@ -177,16 +128,6 @@ void SelectIDs(CGameBasePtrArray &previousIDs, CGameBasePtrArray &newIDs, CGameB
         }
         else
         {
-            /*			if ( (*pNew)->IsJustCreated() )
-                                    {
-                                            toRemove[ nRemoved++ ] = *pPrev;
-                                            (*pPrev)->Release();
-                                            toAdd[ nAdded++ ] = *pNew;
-                                            (*pNew)->AddRef();
-                                            bAddOrRem = TRUE;
-                                    }
-                                    else
-                                            if ( (*pNew)->IsUpdated() )*/
             toUpdate[nUpdated++] = *pNew;
             pPrev++;
             nPrevLeft--;

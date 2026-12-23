@@ -262,13 +262,6 @@ void CChunkTag::WriteQuaternion(DWORD dwID, CQuaternion data)
     WriteHeader(dwID, sizeof(float) * 4);
     data.Save(*GetFile());
 }
-/*void CChunkTag::WriteComplection( DWORD dwID, SComplection data)
-{
-        WriteHeader( dwID,  sizeof(float) * 3);
-        GetFile()->Write( &data.grace, sizeof(float) );
-        GetFile()->Write( &data.strength, sizeof(float) );
-        GetFile()->Write( &data.tall, sizeof(float) );
-}*/
 //------------------------------------------------------------------------------
 BOOL CChunkFile::Open(CString szName, WORD flags)
 {

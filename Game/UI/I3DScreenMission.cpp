@@ -331,12 +331,6 @@ void CI3DScreenMission::NewHooveredItems(CList<CItem *, CItem *> &newItems, int 
     pOutput->AddHoover(nArrivedBucks);
     pOutput->UpdateHoover();
     UpdateAllObjects();
-    /*
-            int nSelected = 0, nIndex = -1;
-            CUnit* pUnit = GetSelection( nSelected, nIndex );
-            if ( pUnit && nSelected == 1 && nIndex == 0 )
-                    pItems->SetUnit( pUnit );
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMission::AddControlUnit(CUnit *pUnit)
@@ -864,7 +858,6 @@ void CI3DScreenMission::SelectionUpdate(int num)
                 n++;
                 bStates[i] = FALSE;
             }
-        // if ( n != 1 || j != num )
         bStates[num] = TRUE;
     }
 
@@ -2080,26 +2073,6 @@ void CI3DScreenMission::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         if (pI3D->IsCtrlDown() || pI3D->IsAltDown())
             CenterCamera(2);
         break;
-        /*
-                case KA_SELECT4:
-                        pI3D->BeginFX( "buttons\\battle\\on_off.wav" );
-                        SelectionUpdate(3);
-                        if ( pI3D->IsCtrlDown() || pI3D->IsAltDown() )
-                                CenterCamera(3);
-                        break;
-                case KA_SELECT5:
-                        pI3D->BeginFX( "buttons\\battle\\on_off.wav" );
-                        SelectionUpdate(4);
-                        if ( pI3D->IsCtrlDown() || pI3D->IsAltDown() )
-                                CenterCamera(4);
-                        break;
-                case KA_SELECT6:
-                        pI3D->BeginFX( "buttons\\battle\\on_off.wav" );
-                        SelectionUpdate(5);
-                        if ( pI3D->IsCtrlDown() || pI3D->IsAltDown() )
-                                CenterCamera(5);
-                        break;
-        */
     case KA_SELECTALL:
         {
             pI3D->BeginFX("buttons\\battle\\on_off.wav");
@@ -2130,18 +2103,6 @@ void CI3DScreenMission::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
     }
     break;
 
-        /*
-case KA_CAMERA_CENTER:
-        {
-                for ( int i=0; i<pUnits.GetSize(); i++ )
-                        if ( pUnits[i]->CheckFlag( OBJ_SELECTED ) )
-                        {
-                                CenterCamera( i );
-                                break;
-                        }
-        }
-        break;
-        */
     case KA_CAMERA_NORM:
         pMap->NormalizeCamera();
         break;
@@ -2652,7 +2613,6 @@ void CI3DObjectItems::AddItem(LPCTSTR pszFigureName, LPCTSTR pszTextureName)
     pFig->UseDefaultColors(TRUE);
 
     nItems++;
-    //	ShowSelectItem( nItems-1, FALSE );
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectItems::RemoveAllItems()
@@ -2878,35 +2838,6 @@ void CI3DObjectItems::OnIdle()
             FormToolTip(j, szTip);
             GetArea(j)->UpdateToolTip(szTip);
         }
-        /*
-        if ( pQuick->GetTTIndex() == 2 ) // crap sensor of danger :)
-        {
-                float fR, fG, fB;
-                SUnitVisibilityInfo &senses = pUnit->sensesDetection;
-                float minSence = AI_MAX_VISIBILITY_INFO_MULT;
-                minSence = Min( minSence, senses.fpTracking );
-                minSence = Min( minSence, senses.fpSound );
-                minSence = Min( minSence, senses.fpSmell );
-                minSence = Min( minSence, senses.fpSight );
-                float val = 1 - ( minSence / AI_MAX_VISIBILITY_INFO_MULT );
-                if ( val < .5f )
-                {
-                        val *= 2;
-                        fR = f00R * (1-val) + f05R * val;
-                        fG = f00G * (1-val) + f05G * val;
-                        fB = f00B * (1-val) + f05B * val;
-                }
-                else
-                {
-                        val = (val - .5f) * 2;
-                        fR = f05R * (1-val) + f10R * val;
-                        fG = f05G * (1-val) + f10G * val;
-                        fB = f05B * (1-val) + f10B * val;
-                }
-                //if ( j < figures.GetSize() && GetFigure(j) )
-                //	GetFigure(j)->SetAmbient( fR, fG, fB );
-        }
-        */
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -2983,22 +2914,6 @@ void CI3DObjectItems::ActivateQItem(int nItem)
     {
         switch (pQuick->GetQuickItemType())
         {
-            /*
-                            case IDB_TRAP:
-                                    for ( j=0; j<pScreen->GetNumUnits(); j++ )
-                                    {
-                                            CUnit *pU = pScreen->GetUnit(j);
-                                            if ( pU && pU->CheckFlag( OBJ_SELECTED ) )
-                                                    theWorld.GetPlayer()->UnitCommandTrap( pU, i );
-                                    }
-                                    break;
-
-                            case IDB_PICKLOCK:
-                            case IDB_CROWBAR:
-                                    if ( pQuick->IsTool() )
-                                            pScreen->SetInputMode( MODE_ITEM_TARGET_OBJECT, i,
-               items[i].nID ); break;
-            */
         case IDB_SCROLL:
         case IDB_WAND: {
             int nMode = MODE_SIMPLE;
@@ -3608,7 +3523,6 @@ void CI3DObjectSkills::SetUnit(CUnit *pNewUnit, bool bIsSomeone)
         CTextManager *pTxtMng = theWorld.GetTextManager();
         const SRPGUserUnitStats *pStats = pUnit->GetUserUnitStats();
         for (i = 0; i < RPG_NUM_ACTUAL_MANUAL_SKILLS; i++)
-        // if ( pStats->cManualSkills[i] != 0 )
         {
             CString szSkill, szName, szDesc;
             switch (i)
@@ -3959,7 +3873,6 @@ void CI3DObjectFaces::AddFace(LPCTSTR pszFigureName, LPCTSTR pszTextureName, boo
     pFig = AddFigure();
     pFig->MakeBarFrame(20, 80, l, t, r, b, 3, 27, 96, 90, 101);
     pFig->SetTexture(textures[0]);
-    // pFig->Show( FALSE );
 
     pFig = AddFigure();
     pFig->MakeBar(22, 80, l, t, r, b);
@@ -4010,7 +3923,6 @@ void CI3DObjectFaces::AddFaces(bool bIsMainHero)
             szGrace = "th";
         else if (comp.grace > 0.8f)
             szGrace = "fa";
-        // szFigureName.Format( "infa%s%dface", pUnit->GetMaskName(), nProt );
         szFigureName.Format("infa%s%s%dface", pUnit->GetMaskName(), static_cast<LPCSTR>(szGrace),
                             pUnit->GetPrototype()->dwHair + 1);
         szTextureName.Format("face%s%02d", static_cast<LPCSTR>(szSex), nProt);
@@ -4051,18 +3963,6 @@ void CI3DObjectFaces::SelectFace(int numFace, BOOL bSelect)
 {
     CI3DFigure *pFig;
     pFig = GetFigure(numFace * 5 + 4);
-    /*
-    if ( bSelect )
-    {
-            pFig->SetUShift(0);
-            pFig->SetVShift(0);
-    }
-    else
-    {
-            pFig->SetUShift(160/256.f);
-            pFig->SetVShift(-51/256.f);
-    }
-    */
     pFig->Show(bSelect);
     faces[numFace].qSel = bSelect ? CQuaternion(CPlot3D(-1, 0, 0), FP_PI2 / 7) : QNULL;
 }
@@ -4431,9 +4331,6 @@ void CI3DObjectMap::Init(float fInitZoom, bool bClosed)
     // circle frame
     pFig = AddFigure();
     pFig->MakeCircleFrame(10, 60, 700, 80, 66, 16, 3, 27, 107, 91, 112);
-    /*
-    pFig->SetDefaultColor( RGBA_MAKE(209,144,79,255) );
-*/
     pFig = AddFigure();
     pFig->MakeBarFrame(10, 80, 615, -5, 805, 165, 5, 4, 55, 90, 60);
 
@@ -4824,58 +4721,6 @@ void CI3DObjectMap::PlaceUnits()
     // units
     for (i = 0; i < num; i++)
     {
-        /*
-                        pFig->SetIndex( nInd,     nComp     );
-                        pFig->SetIndex( nInd + 1, nComp + 2 );
-                        pFig->SetIndex( nInd + 2, nComp + 1 );
-                        pFig->SetIndex( nInd + 3, nComp + 1 );
-                        pFig->SetIndex( nInd + 4, nComp + 2 );
-                        pFig->SetIndex( nInd + 5, nComp + 3 );
-                        nInd += 6;
-
-                        nID = pPl->visibleUnitIDs[i];
-                        pUnit = (CUnit*)pMobMng->Find( nID );
-                        if ( !pUnit || pUnit->IsDead() )
-                        {
-                                pFig->SetComponent( nComp,     0, 0 );
-                                pFig->SetComponent( nComp + 1, 0, 0 );
-                                pFig->SetComponent( nComp + 2, 0, 0 );
-                                pFig->SetComponent( nComp + 3, 0, 0 );
-                                nComp += 4;
-                                continue;
-                        }
-
-                        pos.x = pUnit->GetCP().x;
-                        pos.y = pUnit->GetCP().y;
-
-
-                        CPlot2D pos2 = FromTerrainToFigure( pos, TRUE );
-                        if ( pos2.x * pos2.x + pos2.y * pos2.y > 0.6f )
-                        {
-                                pos2 = FromTerrainToFigure( pos, FALSE );
-                                if ( pos2.x * pos2.x + pos2.y * pos2.y < 0.68f || fabs( pos2.x ) >
-           0.97f || fabs( pos2.y ) > 0.97f )
-                                {
-                                        pFig->SetComponent( nComp,     0, 0 );
-                                        pFig->SetComponent( nComp + 1, 0, 0 );
-                                        pFig->SetComponent( nComp + 2, 0, 0 );
-                                        pFig->SetComponent( nComp + 3, 0, 0 );
-                                        nComp += 4;
-                                        continue;
-                                }
-                        }
-
-                        pFig->SetPlot( i, 0, pos2.x - 0.03f, pos2.y - 0.03f );
-                        pFig->SetPlot( i, 1, pos2.x + 0.03f, pos2.y - 0.03f );
-                        pFig->SetPlot( i, 2, pos2.x - 0.03f, pos2.y + 0.03f );
-                        pFig->SetPlot( i, 3, pos2.x + 0.03f, pos2.y + 0.03f );
-
-                        pFig->SetComponent( nComp,     nComp,     3 );
-                        pFig->SetComponent( nComp + 1, nComp + 1, 3 );
-                        pFig->SetComponent( nComp + 2, nComp + 2, 3 );
-                        pFig->SetComponent( nComp + 3, nComp + 3, 3 );
-                        nComp += 4;
-        */
         pFig->SetIndex(nInd, nComp + 1);
         pFig->SetIndex(nInd + 1, nComp + 2);
         pFig->SetIndex(nInd + 2, nComp + 3);
@@ -5232,33 +5077,6 @@ void CI3DObjectMap::OnLButtonUp(UINT nFlags, CPoint point)
 void CI3DObjectMap::OnMouseMove(UINT nFlags, CPoint point)
 {
     int ht = HitTest(point);
-    /*
-            if ( nMode > 0 )
-            {
-                    switch ( ht )
-                    {
-                    case 3:
-                            if ( nMode != 1 )
-                            {
-                                    nMode = 0;
-                                    pI3D->ReleaseCapture();
-                            }
-                            break;
-                    case 4:
-                            if ( nMode != 2 )
-                            {
-                                    nMode = 0;
-                                    pI3D->ReleaseCapture();
-                            }
-                            break;
-                    default:
-                            nMode = 0;
-                            pI3D->ReleaseCapture();
-                            break;
-                    }
-                    ShowCurrentMode();
-            }
-    */
     if (ht >= 0)
         SetProcessed();
 }
@@ -5793,8 +5611,6 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
     float absorbs[RPG_NUM_ATTACK_TYPES];
     pUnit->GetUserUnitStats()->GetAbsorbtions(&pUnit->GetUserCommonStats(), absorbs,
                                               IsIDofPersonage(pUnit->GetID()));
-    //	for ( i=0; i<RPG_NUM_ATTACK_TYPES; i++ )
-    //		absorbs[i] = pUnit->GetUserCommonStats().wAbsorbtions[i];
 
     CStringArray szResArray;
     CI3DObjectItemInfo::FormAbsorptionStrings(absorbs, szResArray);
@@ -6098,7 +5914,6 @@ void CI3DObjectInfo::ShowCurrentMode()
     WideScreen::Scope wideScope(owned::widescreen::kTopLeft);
     for (int i = 0; i < 4; i++)
     {
-        // figures[i+3]->SetRelativeToScreen( 10 - (float)slide_nCurPixels, 145.f + i * 30, 10 );
         if (nMode == i)
             figures[i + 3]->SetAmbient(1, 1, 1);
         else
@@ -6233,13 +6048,6 @@ void CI3DObjectClock::Init(int nInitSpeed)
 
     pFig = AddFigure(); // 1
     pFig->MakeTriangle(8.f, 100, 0, 0, 17, 11, 17, -11, 104, 19, 115, 2, 93, 2);
-    /*
-            pFig = AddFigure("in25arrow");
-            pFig->SetUShift( 57/256.f );
-            pFig->SetVShift( 36/256.f );
-            pFig->SetRelativeToScreen( 800, 600, 8.106086f );
-            pFig->SetScale( .95f );
-    */
     for (int i = 0; i < 4; i++) // 2 - 5
     {
         pFig = AddFigure("in25arrow");
@@ -6482,14 +6290,6 @@ void CI3DObjectCommands::Init()
 
     pFig = AddFigure();
     pFig->MakeTriangle(8.f, 100, 0, 0, 17, 11, 17, -11, 104, 19, 115, 2, 93, 2);
-    /*
-            pFig = AddFigure("in25arrow");
-            pFig->SetUShift( 57/256.f );
-            pFig->SetVShift( 36/256.f );
-            pFig->SetRelativeToScreen( 7, 593, 8.106086f );
-            pFig->SetScale( .95f );
-            pFig->SetOrientation( CQuaternion( CPlot3D(0,0,1), FP_PI ) );
-    */
     for (int i = 0; i < 4; i++)
     {
         pFig = AddFigure();
@@ -6504,19 +6304,6 @@ void CI3DObjectCommands::Init()
     }
     pFig = AddFigure(); // 5
     pFig->MakeCircle(8, 80, 0, 600, 32, 16, 2, 254, 32);
-    /*
-            for ( i=0; i<4; i++ )
-            {
-                    pFig = AddFigure();
-                    pFig->MakeTriangle( 8.f, 100,
-                            0, 600,
-                            (float)cos(i*FP_PI/8)*32, 600 - (float)sin(i*FP_PI/8)*32,
-                            (float)cos((i+1)*FP_PI/8)*32, 600 - (float)sin((i+1)*FP_PI/8)*32,
-                            2, 254,
-                            2 + (float)cos(i*FP_PI/8)*32, 254 - (float)sin(i*FP_PI/8)*32,
-                            2 + (float)cos((i+1)*FP_PI/8)*32, 254 - (float)sin((i+1)*FP_PI/8)*32 );
-            }
-    */
     SetMode(-1);
     SetAggr(-1);
 }
@@ -6595,8 +6382,6 @@ void CI3DObjectCommands::ChangePose(int nPose)
             if (pScreen->GetUnit(i)->CheckFlag(OBJ_SELECTED))
             {
                 theWorld.GetPlayer()->UnitCommandPose(pScreen->GetUnit(i), EUnitPose(nPose));
-                // pScreen->PlayAcknowlegment( pScreen->GetUnit(i)->GetID(),
-                // ACK_HERO_ACK_CHANGE_POSE, 0 );
             }
     }
     SetMode(nPose);
@@ -6725,10 +6510,6 @@ void CI3DObjectOutput::Init(int iMode, bool bClosed)
     ShowCurrentMode();
     // Like StockOutputMessages, bind only after native panel initialization.
     if (ModRuntime::Current()) ModMessages::queue.Bind(this);
-    /*
-            for ( int j=0; j<6; j++ )
-                    figures[j]->Show( FALSE );
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectOutput::ScrollFigures()

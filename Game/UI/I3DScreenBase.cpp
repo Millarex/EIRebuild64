@@ -39,9 +39,6 @@ const int BASE_NUM_BRIEFS_VISIBLE = 5;
 
 const COLORREF BASE_COLOR_TEXT = RGB(228, 215, 167);
 
-// const int HUMAN_TALK_ANIMS[4] = { 8, 9, 6, 7 };
-// const int HUMAN_IDLE_ANIMS[4] = { 12, 10, 11, 13 };
-
 const int HUMAN_TALK_ANIMS[4] = { 1, 6, 7, 8 };
 const int HUMAN_IDLE_ANIMS[4] = { 2, 10, 12, 13 };
 
@@ -212,7 +209,6 @@ void CI3DScreenBase::AddControlUnit(CUnit *pUnit)
             if (pU)
             {
                 CUnitServer *pUS = (CUnitServer *)pU->GetUnitSpecific();
-                //				pUS->ChangeWeapon( (*people)[i].dwCurrentWeapon );
             }
             break;
         }
@@ -325,15 +321,6 @@ void CI3DScreenBase::OnLButtonDown(UINT nFlags, CPoint point)
         plot = theWorld.GetTerrainXYZFromScreenXYWithBridge(point.x, point.y);
 
         // checking exits
-        /*
-        int nExit;
-        bDoCheckExit = false;
-        if ( IWorldClient.IsExitPoint( plot, &nExit ) )
-        {
-                nCheckExit = nExit;
-                bDoCheckExit = true;
-        }
-        */
         if (pMainHero)
         {
             CUnit *pU = theWorldServer.GetUnit(pMainHero->GetID());
@@ -389,15 +376,6 @@ void CI3DScreenBase::OnLButtonDblClk(UINT nFlags, CPoint point)
         plot = theWorld.GetTerrainXYZFromScreenXYWithBridge(point.x, point.y);
 
         // checking exits
-        /*
-        int nExit;
-        bDoCheckExit = false;
-        if ( IWorldClient.IsExitPoint( plot, &nExit ) )
-        {
-                nCheckExit = nExit;
-                bDoCheckExit = true;
-        }
-        */
         if (pMainHero)
         {
             CUnit *pU = theWorldServer.GetUnit(pMainHero->GetID());
@@ -501,12 +479,6 @@ void CI3DScreenBase::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
             theCamera.SetCarrier(pMainHero);
         SetProcessed();
         return;
-    /*
-    case KA_TUTORIAL_SCRIPT:
-            pI3D->CheckMissionTutorials( true );
-            SetProcessed();
-            break;
-    */
     case KA_OBJECTIVES: {
         SScenarioZone *pBZ = theMap.GetZoneByName(IWorldClient.GetCurrentZoneName());
         if (!pBZ)
@@ -645,17 +617,12 @@ void CI3DScreenBase::OnIdle()
 
     CI3DScreen::OnIdle();
 
-    // pI3D->CheckMissionTutorials();
-
     for (int i = 0; i < figures.GetSize(); i++)
         figures[i]->Show(FALSE);
     for (int i = 0; i < surfaces.GetSize(); i++)
         surfaces[i]->Show(FALSE);
     for (int i = 0; i < 2; i++)
         pObjects[i]->Show(FALSE);
-
-    // if ( pMainHero )
-    //	theCamera.SetCarrier( pMainHero );
 
     for (auto it = walks.begin(); it != walks.end(); ++it)
     {
@@ -766,7 +733,6 @@ void CI3DScreenBase::OnIdle()
                         if (pPS)
                             pPS->Select(PSEL_PRESELECT_TRUE, (*r));
                     }
-                    //						pU->Preselect( TRUE );
                 }
                 else
                 {
@@ -777,7 +743,6 @@ void CI3DScreenBase::OnIdle()
                         if (pPS)
                             pPS->Select(PSEL_PRESELECT_FALSE, (*r));
                     }
-                    //						pU->Preselect( FALSE );
                 }
             }
         }
@@ -1190,7 +1155,6 @@ void CI3DScreenBase::CommandShow(LPCTSTR pszWhat, int nSlot, bool bHideWeapon)
         CPlayerServer *pPS = ((CPlayerServer *)theWorldServer.GetPlayer(0)->GetPlayerSpecific());
         if (pPS)
             pPS->Select(PSEL_PRESELECT_TRUE, pUnit->GetID());
-        //		pUnit->Preselect( TRUE );
         CUnit *pU = theWorldServer.GetUnit(pUnit->GetID());
         if (pU)
         {
@@ -1198,8 +1162,6 @@ void CI3DScreenBase::CommandShow(LPCTSTR pszWhat, int nSlot, bool bHideWeapon)
                 pU->ShowHelmet(false);
             CUnitServer *pUS = (CUnitServer *)pU->GetUnitSpecific();
             pUS->SetAnimationSwitchCallback(SwitchCallback2);
-            //			if ( bHideWeapon )
-            //				pUS->ChangeWeapon(-1);
         }
     }
     else
@@ -1293,7 +1255,6 @@ void CI3DScreenBase::CommandHide(LPCTSTR pszWhat, bool bSkip, bool bRun)
                                           ->GetPlayerSpecific());
                 if (pPS)
                     pPS->Select(PSEL_PRESELECT_FALSE, pUnit->GetID());
-                //				pUnit->Preselect( FALSE );
                 ((CUnitClientSpecific *)pUnit->GetUnitSpecific())->MouthSpeak(false);
                 CUnit *pU = theWorldServer.GetUnit(pUnit->GetID());
                 if (pU)
@@ -1303,12 +1264,9 @@ void CI3DScreenBase::CommandHide(LPCTSTR pszWhat, bool bSkip, bool bRun)
                     CUnitServer *pUS = (CUnitServer *)pU->GetUnitSpecific();
                     pUS->SetAnimationSwitchCallback(0);
                     pUS->InterruptCommand();
-                    //					pUS->ChangeWeapon(0);
                     for (int k = 0; k < pUnits.GetSize(); k++)
                         if (pUnit == pUnits[k] && k < IWorldClient.GetParty().people.GetSize())
                         {
-                            //							pUS->ChangeWeapon(
-                            // IWorldClient.GetParty().people[k].dwCurrentWeapon );
                             break;
                         }
                 }
@@ -1813,7 +1771,6 @@ void CI3DScreenBase::BeginBriefing()
         CPlayerServer *pPS = ((CPlayerServer *)theWorldServer.GetPlayer(0)->GetPlayerSpecific());
         if (pPS)
             pPS->Select(PSEL_RESETALL, 0);
-        //		theWorld.ResetSelection();
         ptCameraFrom = theCamera.GetCP();
         ptCameraTo = theCamera.GetCP() + theCamera.GetZAxis();
         szAllTalk.Empty();
@@ -1855,7 +1812,6 @@ void CI3DScreenBase::EndBriefing()
         CPlayerServer *pPS = ((CPlayerServer *)theWorldServer.GetPlayer(0)->GetPlayerSpecific());
         if (pPS)
             pPS->Select(PSEL_PRESELECT_FALSE, parts[i].pUnit->GetID());
-        //		parts[i].pUnit->Preselect( FALSE );
         ((CUnitClientSpecific *)parts[i].pUnit->GetUnitSpecific())->MouthSpeak(false);
         CUnit *pU = theWorldServer.GetUnit(parts[i].pUnit->GetID());
         if (pU)
@@ -1865,7 +1821,6 @@ void CI3DScreenBase::EndBriefing()
             CUnitServer *pUS = (CUnitServer *)pU->GetUnitSpecific();
             pUS->SetAnimationSwitchCallback(0);
             pUS->InterruptCommand();
-            //			pUS->ChangeWeapon(0);
             for (int k = 0; k < pUnits.GetSize(); k++)
                 if (parts[i].pUnit == pUnits[k] && k < IWorldClient.GetParty().people.GetSize())
                 {
@@ -1893,8 +1848,6 @@ void CI3DScreenBase::EndBriefing()
     if (bCageBriefing && pPersonToTalk)
         AddWalkingUnit(pPersonToTalk, ptLeftPersOld, dirLeftPersOld, false, false);
 
-    // theCamera.LockCameraControl( false );
-
     // complete vars
     CGSVariableSet vars;
     CStringArray szVarParts;
@@ -1906,7 +1859,6 @@ void CI3DScreenBase::EndBriefing()
         if (szVarParts.GetSize() == 3 && szBriefing.CompareNoCase(szVarParts[2]) == 0)
         {
             theWorldServer.BriefingComplete(0, p->first.c_str());
-            // IWorldClient.GetPlayer()->BriefingComplete( p->first );
             break;
         }
     }
@@ -1916,7 +1868,6 @@ void CI3DScreenBase::EndBriefing()
     CPlayerServer *pPS = ((CPlayerServer *)theWorldServer.GetPlayer(0)->GetPlayerSpecific());
     if (pPS)
         pPS->Select(PSEL_SELECT, pMainHero->GetID());
-    //	theWorld.SelectObject( pMainHero );
 
     CPlot3D pt(pMainHero->GetCP());
     if (bWasForcedBriefing)
@@ -2017,14 +1968,6 @@ void CI3DScreenBase::GameOver(bool bVictory)
 /////////////////////////////////////////////////////////////////////////////////////
 bool CI3DScreenBase::Autosave()
 {
-    /*
-          if ( bNeedAutosave )
-          {
-                  CI3DScreenSaveLoad::QuickSave( "savea", true );
-                  bNeedAutosave = false;
-                  pI3D->CheckTutorial();
-          }
-    */
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////

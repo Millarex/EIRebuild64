@@ -807,16 +807,6 @@ void CMEUnit::UpdateObject()
         ASSERT(p_lpMapObject->WhoAmI() == HPC_UNIT);
         CUnitServer *pUnitServer = (CUnitServer *)((CUnit *)p_lpMapObject)->GetUnitSpecific();
         pUnitServer->InitializeUnit();
-        /*		switch ( p_eDefModel )
-                        {
-                                case UM_IDLE:
-                                        pUnitServer->logic.ClearMotivations();
-                                        break;
-                                case UM_GUARD:
-                                        pUnitServer->logic.SetGuard( p_lpMapObject->GetCP(),
-           float(p_nRArea) ); break;
-                        }*/
-        //		p_lpMapObject->SetUpdateMask( CMapObject::VLD_MASK_POSROT  );
         p_lpMapObject->SetUpdateMask(CMapObject::VLD_MASK_COMPLECTION);
     }
 }
@@ -898,9 +888,6 @@ void CGeneralLogicChunk::Save()
     WriteFloat(ID_UNIT_LOGIC_HELP, pLogic->fCallForHelpRadius);
     WriteByte(ID_UNIT_LOGIC_CYCLIC, pLogic->bCyclic);
 
-    /*	WriteByte( ID_UNIT_LOGIC_REVENGE,  pLogic->HasMotivation( GUM_REVENGE ) );
-            WriteByte( ID_UNIT_LOGIC_AGRESSIV, pLogic->HasMotivation( GUM_AGGRESSIVE ) );
-            WriteByte( ID_UNIT_LOGIC_FEAR, pLogic->HasMotivation( GUM_FEAR ) );*/
     WriteByte(ID_UNIT_LOGIC_AGRESSION_MODE, pLogic->aggressionMode);
 
     WriteByte(ID_UNIT_LOGIC_ALWAYS_ACTIVE, pLogic->HasMotivation(GUM_ALWAYS_ACTIVE));
@@ -944,19 +931,16 @@ void CGeneralLogicChunk::ReadSubChunk()
         break;
 
     case ID_UNIT_LOGIC_AGRESSIV:
-        //			pLogic->SetMotivation( GUM_AGGRESSIVE, ReadAsByte() );
         if (ReadAsByte() && pLogic->aggressionMode > UAM_AGGRESSIVE)
             pLogic->aggressionMode = UAM_AGGRESSIVE;
         break;
 
     case ID_UNIT_LOGIC_FEAR:
-        //			pLogic->SetMotivation( GUM_FEAR, ReadAsByte() );
         if (ReadAsByte() && pLogic->aggressionMode > UAM_FEAR)
             pLogic->aggressionMode = UAM_FEAR;
         break;
 
     case ID_UNIT_LOGIC_REVENGE:
-        //			pLogic->SetMotivation( GUM_REVENGE, ReadAsByte() );
         if (ReadAsByte() && pLogic->aggressionMode > UAM_REVENGE)
             pLogic->aggressionMode = UAM_REVENGE;
         break;

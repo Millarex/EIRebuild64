@@ -80,27 +80,8 @@ DWORD CFofTracker::GetEnemyMask(int nPlayer)
     return enemyMatrix[nPlayer];
 }
 
-/*
-void CFofTracker::DeclareWar( int nPlayer1, int nPlayer2 )
-{
-        if( IsPlayerWar( nPlayer1, nPlayer2 ) )
-                return;
-        PlayerWars.Add( SFofPlayerWar( nPlayer1, nPlayer2 ) );
-// сбросим флажки дружбы nPlayer2 для всех юнитов из nPlayer1
-        POSITION pos;
-        pos = units.GetHeadPosition();
-        while( pos )
-        {
-                SFofUnit &unit = units.GetNext( pos );
-                if( unit.nPlayer == nPlayer1 )
-                        unit.dwFriend &= ~( 1 << nPlayer2 );
-        }
-}
-*/
-
 void CFofTracker::MakeDamage(CUnit *pWho, CUnit *pWhom, int nDamage)
 {
-    // DWORD dwSaveFriend;
     if (!pWho || !pWhom)
         return;
     if (IsPlayerAlly(pWhom->GetPlayerNum(), pWho->GetPlayerNum()))
@@ -114,18 +95,6 @@ void CFofTracker::MakeDamage(CUnit *pWho, CUnit *pWhom, int nDamage)
              pUnit = unitIter.GetNext())
             pUnit->AddEnemy(pWho->GetPlayerNum());
     }
-    /*	SFofDamageCount &damage = pFofWhom->damages[ pFofWho->nPlayer ];
-            if( damage.nMaxDamage < 0 )
-                    return;
-            damage.nCurDamage += nDamage;
-            if( damage.nCurDamage > damage.nMaxDamage )
-            {
-                    dwSaveFriend = pFofWhom->dwFriend;
-                    pFofWhom->dwFriend &= ~( 1 << pFofWho->nPlayer );
-                    if( pFofWhom->dwFriend != dwSaveFriend )
-                            pFofWhom->nMoved = 1;
-                    damage.nMaxDamage = -1;
-            }*/
 }
 
 

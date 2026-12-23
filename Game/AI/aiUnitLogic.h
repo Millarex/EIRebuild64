@@ -395,7 +395,6 @@ private:
 
 public:
     virtual int GetPower(CAIUnitLogic &logic);
-    // virtual CPlot3D GetInterestPoint( CAIUnitLogic &logic );
     virtual void CommandUnit(CAIUnitLogic &logic);
     virtual void StartUsing(CAIUnitLogic &logic);
     virtual void FinishUsing(CAIUnitLogic &logic);

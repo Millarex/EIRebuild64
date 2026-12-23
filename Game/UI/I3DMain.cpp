@@ -303,7 +303,6 @@ BOOL CInterface3D::Draw()
     if (!pScreens.empty())
     {
         pScreens.back()->Draw(GetRenderer());
-        // pScreens.back()->DrawTips( GetRenderer() );
     }
     coreParts.Stage(CorePerf::InterfaceEffects);
 #ifdef TRACY_ENABLE

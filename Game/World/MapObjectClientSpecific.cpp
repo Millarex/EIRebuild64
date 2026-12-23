@@ -101,20 +101,6 @@ int CMapObjectClientSpecific::Segment()
                 int nSound = random.Get(1, 3);
                 switch (eff.nSpellID)
                 {
-                /*
-                case SPELL_ID_PROT_FIRE:
-                        szSound.Format( "magic\\Fireshield\\%i.wav", nSound );
-                        eff.nSoundTimeLeft = N_PROTECTION_SOUND_TIME;
-                        break;
-                case SPELL_ID_PROT_ELECTRIC:
-                        szSound.Format( "magic\\Lightshield\\%i.wav", nSound );
-                        eff.nSoundTimeLeft = N_PROTECTION_SOUND_TIME;
-                        break;
-                case SPELL_ID_ANTIMAGIC:
-                        nSound = random.Get( 1, 5 );
-                        szSound.Format( "magic\\Antimagic\\%i.wav", nSound );
-                        eff.nSoundTimeLeft = N_PROTECTION_SOUND_TIME;
-                        break;*/
                 case SPELL_ID_STENCH:
                     szSound.Format("magic\\Stench\\%i.wav", nSound);
                     eff.nSoundTimeLeft = N_STENCH_SOUND_TIME;
@@ -144,20 +130,12 @@ int CMapObjectClientSpecific::Segment()
         CPlot3D plot = pLight->GetCP();
         CPlot3D ptShift = (lpMapObject->bv.ptCenter + 2.0f * lpMapObject->bv.ptMax) * (2.0f / 3.0f);
         ptShift.y = -ptShift.y;
-        /*
-        if ( lpMapObject->WhoAmI() == HPC_UNIT )
-                plot -= lpMapObject->GetYAxis() * ptShift.y;
-        */
         plot.z -= LIT_MO_ADD_HEIGHT;
         if (fabs2(plot - lpMapObject->GetCP()) != 0)
         {
             plot = lpMapObject->GetCP() - plot;
             theWorld.GetTerrain()->MoveLight(pLight, &plot);
             plot = lpMapObject->GetCP();
-            /*
-            if ( lpMapObject->WhoAmI() == HPC_UNIT )
-                    plot += lpMapObject->GetYAxis() * ptShift.y;
-            */
             plot.z += LIT_MO_ADD_HEIGHT;
             pLight->SetCP(plot);
         }
@@ -435,9 +413,6 @@ static void PlaySpellSound(bool bPlaySingle, SMOSpellEffectSound &eff, const CPl
     case SPELL_ID_STENCH:
         eff.nSoundTimeLeft = 0;
         return;
-    /*case SPELL_ID_PROT_ELECTRIC:
-            PlayCycleProtection( eff, cp, "magic\\Lightsheild" );
-            return;*/
     case SPELL_ID_FEEBLEMIND:
         if (eff.hSndList == SND_EMPTY)
         {
@@ -543,8 +518,6 @@ void CMapObjectClientSpecific::UpdateEffectSounds(bool bStart)
     {
         bool bFound = false;
         CSpellEffect &eff = lpMapObject->spellEffects[k];
-        // if ( eff.bQuiet )
-        //	continue;
         if (HasContinousSound(eff.nSpellID))
         {
             for (i = 0; i < spellEffects.GetSize(); i++)
@@ -624,10 +597,6 @@ void CMapObjectClientSpecific::SetLight(const D3DCOLORVALUE &dcvColor, const flo
     CPlot3D plot = lpMapObject->GetCP();
     CPlot3D ptShift = (lpMapObject->bv.ptCenter + 2.0f * lpMapObject->bv.ptMax) * (2.0f / 3.0f);
     ptShift.y = -ptShift.y;
-    /*
-    if ( lpMapObject->WhoAmI() == HPC_UNIT )
-            plot += lpMapObject->GetYAxis() * ptShift.y;
-    */
     plot.z += LIT_MO_ADD_HEIGHT;
     pLight->SetCP(plot);
     pLight->SetRange(fpRange);

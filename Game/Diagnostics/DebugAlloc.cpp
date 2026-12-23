@@ -140,12 +140,6 @@ void AddMemAllocStat(const char *pszFileName, uint32_t uLineNumber, uint32_t uSi
     SDebugAllocStat &stat = (*pAllocInfoStats)[key];
     stat.uAllocatedMemory += uSize;
     stat.uNumAllocs++;
-    /*
-    //
-    uint32_t uAlloc = stat.uAllocatedMemory - stat.uFreedMemory;
-    if ( (strcmp("R:\\Soft\\Users\\Yuri\\Work\\Game\\BaseManager.cpp", pszFileName) == 0) &&
-    (uLargestAlloc < uAlloc) ) uLargestAlloc = uAlloc;
-            */
 }
 void AddMemFreeStat(const char *pszFileName, uint32_t uLineNumber, uint32_t uSize)
 {

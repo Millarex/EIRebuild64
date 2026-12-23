@@ -397,8 +397,6 @@ void CMapObject::AddSpellEffect(CSpellEffect &effect)
     if (spellEffects.GetSize() >= 20)
     {
         static int warnsCount = 0;
-        // if (warnsCount++ < 10)
-        //     LOGWARN("Too many spell effects on unit %d", target->id);
         return;
     }
 

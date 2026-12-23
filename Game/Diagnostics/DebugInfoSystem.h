@@ -28,7 +28,6 @@ private:
 public:
     virtual void Set(LPCSTR key, LPCSTR val);
     virtual void Remove(LPCSTR key);
-    // virtual void Draw( int x, int y, int xstep, int ystep, HDC hDC );
 
     void Init(CInterface3D *pI);
     void Fini();

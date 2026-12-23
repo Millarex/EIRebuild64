@@ -122,8 +122,6 @@ void CI3DScreenMainMenu::OnActivate()
 
     theWorld.GetMusicSystem()->SetMainMenuMode();
 
-    // AddHandler( dbgnew CI3DHandlerNewCamera(pI3D) );
-    // theCamera.ResetFlag( CAM_CANT_SCROLL );
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMainMenu::OnDeactivate()
@@ -149,12 +147,10 @@ void CI3DScreenMainMenu::OnExitFromModal(DWORD dwRetValue)
     case 0x00020001:
         Video::Movie::Play(IWorld.GetCDPath() + "Movies\\Intro.bik");
         NGame::bNeedRender = false;
-        //		IWorldClient.BeginStreaming();
         IWorldConnector.ReqNewGame();
         break;
 
     case 0xCCCCCCCC:
-        //		theWorld.GetMusicSystem()->SetMainMenuMode();
         IWorldClient.EnableAmbientSounds();
         LoadSurfaces();
         break;
@@ -194,8 +190,6 @@ void CI3DScreenMainMenu::OnIdle()
                 CPlot3D ptFrom;
                 CPlot3D ptTo;
 
-                // ptFrom.x = random.GetFloat( -15, 15 ) + 10;
-                // ptFrom.y = random.GetFloat( -15, 15 ) + 55;
                 ptFrom.x = random.GetFloat(0, 20);
                 ptFrom.y = random.GetFloat(0, 60);
                 ptFrom.z = 17.0f;
@@ -327,22 +321,6 @@ void CI3DScreenMainMenu::OnMouseMove(UINT nFlags, CPoint point)
             }
                 pI3D->BeginFX("buttons\\menu\\stone.wav");
                 break;
-                /*
-        case MMBT_CUTSCENES:
-                {
-                        const SADEntry *pEntry = lpUnit->GetSpecialAnimationEntry( 15 );
-                        lpUnit->SetNextAnimation( pEntry, TRUE );
-                }
-                pI3D->BeginFX( "buttons\\menu\\stone.wav" );
-                break;
-        case MMBT_HALLOFFAME:
-                {
-                        const SADEntry *pEntry = lpUnit->GetSpecialAnimationEntry( 11 );
-                        lpUnit->SetNextAnimation( pEntry, TRUE );
-                }
-                pI3D->BeginFX( "buttons\\menu\\stone.wav" );
-                break;
-                */
 
 
             default: {

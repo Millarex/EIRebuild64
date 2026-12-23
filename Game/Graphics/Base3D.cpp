@@ -161,17 +161,5 @@ void CBase3D::OrientInYDirection(const CPlot3D &direction, BOOL bSlow)
 void CBase3D::SetOrientationXY(const CPlot3D &direction)
 {
     SetOrientation(CQuaternion(CPlot3D(0, 0, 1), atan2(direction.y, direction.x) + FP_PI2));
-    /*
-    CPlot3D ptYAxis( 0, -1, 0 );
-    CPlot3D ptAxis = ptYAxis ^ direction;
-    if ( fabs2(ptAxis) < 0.001 )
-            SetOrientation( QNULL );
-    else
-    {
-            ptAxis *= 1.0f / fabs( ptAxis );
-            float fAngle = acos( CorrectCosAngle(ptYAxis * direction) );
-            SetOrientation( CQuaternion(ptAxis, fAngle) );
-    }
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////

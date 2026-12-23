@@ -109,7 +109,6 @@ void SAIPath::GetWholeRoute(CAIFullRoute &res)
 /////////////////////////////////////////////////////////////////////////////////////
 void SAIPath::Clear()
 {
-    // graphRoute.Clear();
     toGo.Clear();
     curSegment.Clear();
     ptFinish = CPlot2D(0, 0);
@@ -338,7 +337,6 @@ inline void STerrainTile::SetWater(int nDepth)
         }
         else
         {
-            // nCost += 3; // 15
             nSpeed = (nSpeed * 110) >> 7;
         }
     }
@@ -360,8 +358,6 @@ inline int STerrainTile::GetMapTerrainIndex()
         nCostIndex = nCost < 3 ? (nCost < 2 ? 0 : 1) : 2;
     else
         nCostIndex = nCost < 35 ? 3 : 4;
-    // if ( bDanger )
-    // nCostIndex = 4;
     return nTerrainIndexTable[nCostIndex][nSIndex];
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -689,12 +685,6 @@ BOOL CAIMap::Load(LPCSTR pszMapName)
     CString szResourceName = pszMapName;
     int nInd = szResourceName.ReverseFind('.');
 
-    /*	Old method
-            CString szBaseNameFull = nInd > 0 ? szResourceName.Left(nInd) : szResourceName;
-            nInd = szBaseNameFull.ReverseFind( '\\' );
-            CString szBaseName = nInd > 0 ? szBaseNameFull.Right( szBaseNameFull.GetLength() - nInd
-       - 1 ) : szBaseNameFull;
-    */
     // Open resource
     if (!mapRes.OpenResource(szResourceName))
         return false;
@@ -782,12 +772,6 @@ BOOL CAIMap::Load(LPCSTR pszMapName)
     CStringArray sections;
     aiReg.GetSections(sections);
     int nMax = 0;
-    /*	for ( i = 0; i < sections.GetSize(); i++ )
-            {
-                    int nNmb = atoi( sections[i].GetBuffer( 0 ) );
-                    if ( nNmb > nMax )
-                            nMax = nNmb;
-            }*/
     tilesInfo.SetSize(TERRTYPE_LAST);
     for (int i = 0; i < tilesInfo.GetSize(); i++)
     {
@@ -1338,7 +1322,6 @@ bool CAIMap::AddRemoveMapObject(SAIObjectPlacement &place, bool bRemove)
             if (!RemoveObjectTile(place.tiles[i]))
             {
                 ASSERT("Cant remove tile from aimap" && 0);
-                // return false;
             }
         }
     }
@@ -1382,7 +1365,6 @@ bool CAIMap::AddRemoveBridge(SAIObjectPlacement &place, bool bRemove)
             if (!RemoveObjectTile(tile))
             {
                 ASSERT("Cant remove bridge tile from aimap" && 0);
-                // return false;
             }
             else
             {
@@ -1485,7 +1467,6 @@ bool CAIMap::AddRemoveMOLowLevel(CMapObject *pObject, bool bRemove)
                                                 ->szNames;
         if (pszNeedParts->GetSize() == 0)
             pszNeedParts = &pObject->GetBodyPartNames();
-        // for( i = 0; i < pObject->fbvs.GetSize(); i++ )
         for (nBodyPart = 0; nBodyPart < pszNeedParts->GetSize(); nBodyPart++)
         {
             SAIObjectPlacement *pPlace;
@@ -1547,7 +1528,6 @@ bool CAIMap::AddRemoveMOLowLevel(CMapObject *pObject, bool bRemove)
             }
             for (j = 0; j < 6; j++)
                 normals[j] = pObject->RotateVector(normals[j]);
-            //				normals[j] = pObject->rotation.RotateVector( normals[j] );
 
             // 4) for every face
             for (j = 1; j < 7; j++)
@@ -2631,7 +2611,6 @@ void CAIMap::DrawMap(int nUnit, const char *lpszFileName)
 {
     char letters[] = " 123456789ABCDEF";
     char hletters[] = "\xE0\xE1\xE2\xE3\xE4\xE5\xE6\xE7\xE8\xE9\xEA\xEB\xEC\xED\xEE\xEF\xF0\xF1\xF2\xF3\xF4\xF5\xF6\xF7\xF8\xF9\xFC\xFB\xFA\xFD\xFE\xFF" /* абвгдежзийклмнопрстуфхцчшщьыъэюя */;
-    //	fstream f( lpszFileName );
     FILE *f = fopen(lpszFileName, "wb");
     if (!f)
         return;
@@ -2813,8 +2792,6 @@ float CAIMap::TraceReliefDH(const CPlot3D &src, const CPlot3D &dst)
         int nDH = int(tile.nHeight) - int(nPrevH);
         nRes = Max(nRes, abs(nDH));
         nPrevH = tile.nHeight;
-        // nMinH = Min( nMinH, tile.nHeight );
-        // nMaxH = Max( nMaxH, tile.nHeight );
         nX += nDX;
         nY += nDY;
     }

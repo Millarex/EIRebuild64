@@ -189,8 +189,6 @@ void SAnimationNode::LoadRecurse(LPCSTR pszMask, float strength, float grace, fl
 {
     ((CFigureManager *)((CWorld *)lpAnimationSystem->GetObject3D()->GetWorld())->GetFigureManager())
         ->MakeAnimationNode(this, pszMask, strength, grace, tall);
-    //	((CFigureManager*)theWorld.GetFigureManager())->MakeAnimationNode( this, pszMask, strength,
-    // grace, tall );
 
     for (int i = 0; i < children.GetSize(); i++)
     {
@@ -414,7 +412,6 @@ void SAnimationNode::MorphingIncrementStep(int nFrom, int nTo)
 void SAnimationNode::ResetMorphing()
 {
     morphing.Copy(initMorphing);
-    //	MemSetDWord( (DWORD*)morphing.GetData(), 0, morphing.GetSize()*3 );
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // void SAnimationNode::PrepareFPStep( double fpFrame )
@@ -685,7 +682,6 @@ void SAnimationNode::CountNodes(int &nNodes)
 void SAnimationNode::LoadNextAnimation()
 {
     SetAnimation(lpNextADEntry);
-    //	ResetNeedNextAnimation();
     ((CFigureManager *)((CWorld *)lpAnimationSystem->GetObject3D()->GetWorld())->GetFigureManager())
         ->LoadAnimation(this);
 }
@@ -855,7 +851,6 @@ BOOL CAnimationSystem::AnimationStepFwd(double dt)
 
     if (pHeadNode)
     {
-        //		pHeadNode->FPStep( 1.0f );
         if (time + dt <= fpFloorTime + 1)
             pHeadNode->FPStep(dt);
         else
@@ -1167,13 +1162,6 @@ void CAnimationSystem::GetLinkedNodeNames(CStringArray &szNames)
 void CAnimationSystem::InitAnimationChangedCounter()
 {
     nAnimationChangedCounter = nodes.GetSize();
-    /*
-    for ( int i=0; i<nodes.GetSize(); i++ )
-    {
-            if ( nodes[i]->nAnimationLength > 0 )
-                    nAnimationChangedCounter++;
-    }
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CAnimationSystem::SetAnimationForNode(SAnimationNode *lpNode)
@@ -1190,7 +1178,6 @@ BOOL CAnimationSystem::SetNextAnimationForNode(SAnimationNode *lpNode)
     {
         ((CObject3D *)lpObject3D)->SetCurrentAnimationEntry(adEntries[0]);
         lpNode->SetNextAnimation(adEntries[0]);
-        //		lpNode->SetNextAnimationName( szNextAnimations[0] );
         lpNode->SetNeedNextAnimation();
         nAnimationChangedCounter--;
     }
@@ -1199,7 +1186,6 @@ BOOL CAnimationSystem::SetNextAnimationForNode(SAnimationNode *lpNode)
     if (!nAnimationChangedCounter)
     {
         InitAnimationChangedCounter();
-        //		szNextAnimations.RemoveAt( 0 );
         adEntries.RemoveAt(0);
     }
 

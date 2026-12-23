@@ -24,10 +24,6 @@ const DWORD LIT_MAGICSHADOW = MAKE_FLAG(B3D_LAST_BIT, 8);
 
 const DWORD LIT_LAST_BIT = MAKE_LAST_BIT(B3D_LAST_BIT, 8);
 
-// const DWORD LIT_CHANGED = 0x00000001;
-// const DWORD LIT_IN_VIEW = 0x00000002;
-// const DWORD LIT_CREATED = 0x00000004;
-
 // const DWORD LIT_SPECULAR = 0x00000008;
 // const DWORD LIT_INACTIVE = 0x00000010;
 // --------------------------------------------------------------------------------------------

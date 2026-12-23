@@ -90,8 +90,6 @@ void SSaveSlotDesc::Load(CSave &file)
         file.Read(szName);
     }
 
-    // LoadCStringArray( szPersonages, file );
-    // LoadCStringArray( szQuests, file );
 }
 ////////////////////////////////////////////////////////////////////////////////
 void SSaveSlotDesc::Store(CSave &file)
@@ -107,8 +105,6 @@ void SSaveSlotDesc::Store(CSave &file)
     file.Write(time);
 
     file.Write(szName);
-    // StoreCStringArray( szPersonages, file );
-    // StoreCStringArray( szQuests, file );
 }
 ////////////////////////////////////////////////////////////////////////////////
 void SSaveSlotDesc::FormName(bool bDate)
@@ -124,13 +120,6 @@ void SSaveSlotDesc::FormName(bool bDate)
     } else {
         szName = GetZoneLocalName();
     }
-    /*
-    if ( bDate )
-    {
-            szName += " - ";
-            szName += time.Format( "%d/%m, %H:%M" );
-    }
-    */
 }
 ////////////////////////////////////////////////////////////////////////////////
 CString SSaveSlotDesc::GetZoneLocalName()
@@ -299,12 +288,6 @@ void CI3DScreenSaveLoad::OnExitFromModal(DWORD dwRetValue)
 /////////////////////////////////////////////////////////////////////////////////////
 LPCTSTR CI3DScreenSaveLoad::GetTutorialScreenName()
 {
-    /*
-    if ( bIsSaveScreen )
-            return "save";
-    else
-            return "load";
-    */
     return 0;
 }
 ////////////////////////////////////////////////////////////////////////////////
@@ -440,11 +423,6 @@ void CI3DScreenSaveLoad::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         ConfirmOK();
         SetProcessed();
         break;
-    /*
-    case VK_DELETE:
-            ConfirmDel();
-            break;
-    */
     case VK_ESCAPE:
         pI3D->BeginFX("buttons\\messbox\\cancel.wav");
         pI3D->ExitFromModal(0x00100001);
@@ -734,7 +712,6 @@ void CI3DScreenSaveLoad::FormSlotsList()
         if (pZone)
             pSlot->szAllodName = pZone->szAllodName;
         pSlot->FormName();
-        // IWorld.GetTextManager()->GetSystemString( "save_new", pSlot->szName );
         pSlot->bNoInfo = false;
 
         if (pCurrentShot)

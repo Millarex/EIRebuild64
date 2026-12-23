@@ -157,7 +157,6 @@ LPGAMEBASE CVisFogManager::CreateInstant(ETypeIDs tidTypeID)
     CVisibilityFog *pFog = dbgnew CVisibilityFog;
     if (pFog == NULL)
         return NULL;
-    // pLightning->SetTypeID( tidTypeID );
 
     return pFog;
 }

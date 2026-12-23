@@ -164,7 +164,6 @@ void CI3DHandlerNewCamera::OnRButtonDown(UINT nFlags, CPoint point)
     bRButDown = true;
     ptLastPos = point;
     pI3D->ScreenToVirtual(ptLastPos);
-    //	OnMouseMove( nFlags, point );
     theCursor.ResetIncrement();
     theCursor.LockPos(true);
     SetProcessed();

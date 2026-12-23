@@ -312,13 +312,6 @@ static void ShowAnimationName(SADEntry *pAD)
 }
 void CUnit::LowStartAnimation(BYTE start, BYTE cycle, int nStartSegment, BYTE nSoundSet)
 {
-    /*
-            if ( GetID() > 1000000 )
-            {
-                    ShowAnimationName( GetAnimationByIndex( start ) );
-                    ShowAnimationName( GetAnimationByIndex( cycle ) );
-            }
-            */
     nStartAnimation = start == 0xfe ? 0xff : start;
     nCycleAnimation = cycle;
     fullStartAnimation = NormalizeAnimationId(nStartAnimation);
@@ -506,37 +499,6 @@ void CUnit::UpdateTo()
             //
             for (i = 1; i < RPG_NUM_ARMOR_TYPES; i++)
                 pkt << items.dwArmorsID[i];
-            /*
-                            for ( i=0; i<QI_MAX_WEAPONS; i++ )
-                            {
-                                    if ( !lpQWeapons[i] )
-                                            pkt << (int) 0;
-                                    else
-                                            pkt << (int) lpQWeapons[i]->GetID();
-                            }
-                            for ( i=0; i<QI_MAX_ITEMS; i++ )
-                            {
-                                    if ( !lpQItems[i] )
-                                            pkt << (int) 0;
-                                    else
-                                            pkt << (int) lpQItems[i]->GetID();
-                            }
-                            // weared armor
-                            for ( i=0; i<RPG_NUM_ARMOR_TYPES; i++ )
-                            {
-                                    if ( lpArmors[i] )
-                                            pkt << (int) lpArmors[i]->GetID();
-                                    else
-                                            pkt << (int) 0;
-                            }
-                            // qspells armor
-                            for ( i=0; i<QI_MAX_SPELLS; i++ )
-                            {
-                                    if ( lpQSpells[i] )
-                                            pkt << (int) lpQSpells[i]->GetID();
-                                    else
-                                            pkt << (int) 0;
-                            }*/
             pkt.FinishUpdate();
             if (lpUnitSpecific->WhoAmI() == HPC_UNITSERVERSPECIFIC)
                 lpUnitSpecific->NotifyItemsUpdated();
@@ -870,7 +832,6 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
                               // StartSegment в этом случае
 
         LowNewRoute();
-        // if ( route.GetMoveType() == CAIFullRoute::Stand )
         lpUnitSpecific->NewRouteReceived();
 
         bRv &= pPkt->UpdateFromIsOk();
@@ -895,7 +856,6 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
                     CPlayer *pPlayer = pPC->GetPlayer();
                     if (pPlayer->GetID() == nOwner || pPC->IsIgnoreInterfaceChange())
                         SetOwner(pPlayer);
-                    // SetOwner( (CPlayer*)GetWorld()->GetPlayerManager()->Find( nOwner ) );
                 }
             }
             else
@@ -991,8 +951,6 @@ EUnitCastFailure CUnit::CheckIsCastPossible(DWORD dwQSpellIndex, CPlot3D &ptTarg
     if (HasSpellEffect(SPELL_ID_FEEBLEMIND))return UCS_FEEBLED;
     if (pSpell->GetManaCost() * rpgUserUnitStats.GetManaBonusMultiplier() > GetMP())
         return UCS_NOMANA;
-    // if ( fabs2( ptTarget - GetCP() ) > sqr( pSpell->GetRange() * 1.02f ) )
-    // return UCS_RANGE;
     return UCS_OK;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1011,8 +969,6 @@ EUnitCastFailure CUnit::CheckIsWandPossible(DWORD dwQItemIndex, CPlot3D &ptTarge
         if (ModItemSpells::WandLacksMana(true,pSpell!=nullptr,pSpell?pSpell->GetManaCost():0,pItem->GetMP()))
             return UCS_NOMANA;
     }
-    // if ( fabs2( ptTarget - GetCP() ) > sqr( pSpell->GetRange() * 1.02f ) )
-    // return UCS_RANGE;
     return UCS_OK;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1309,7 +1265,6 @@ const SADEntry *CUnit::GetAnimation(DWORD dwAnimationFlags, bool bWeapon, bool r
             else
                 ReportWarning("Can't find animation entry %s for \"%s\"",
                           AnimationFlagsToString(dwAnimationFlags), szMaskName.GetString());
-            // pEntry = GetAnimationEntryByIndex(0);
         }
 #endif
     }
@@ -1430,7 +1385,6 @@ void CUnit::RecalcAIParams()
             nAIClass = ((CUnitServer *)lpUnitSpecific)->rpgUnitStats.wAIClassStay;
             break;
         }
-        // fpAttackDistance = ((CUnitServer*)lpUnitSpecific)->rpgUnitStats.fpAttackDistance;
         fpCollisionDistance = Max(bv.ptMax.x, bv.ptMax.y); //(bv.ptMax.x + bv.ptMax.y) / 2;//sqrt(
                                                            // sqr(bv.ptMax.x) + sqr(bv.ptMax.y) );
         fpCollisionDistance *= 0.9f;
@@ -1463,7 +1417,6 @@ CItemArmor *CUnit::Wear(CItemArmor *lpArmor)
     //
     lpArmors[lpArmor->GetSlotIndex()] = lpArmor;
     lpArmor->AddRef();
-    //	lpUnitSpecific->Wear( lpArmor );
     lpUnitSpecific->Wear(lpArmor->GetSubtypeID());
     //
     if (lpOldArmor)
@@ -1552,7 +1505,6 @@ CItemArmor *CUnit::Remove(ERPGArmorTypes type)
     if (lpArmor)
     {
         lpUnitSpecific->Remove(lpArmor->GetArmorType());
-        //		lpUnitSpecific->Remove( type );
         lpArmor->Release();
     }
     SetUpdateMask(CMapObject::VLD_MASK_INVENTORY);
@@ -1780,9 +1732,6 @@ void CUnit::RemoveQItem(DWORD dwQItemIndex)
 
     CItemQuick *lpOldItem = lpQItems[dwQItemIndex];
     // shift items
-    /*for ( int i = dwQItemIndex; i < QI_MAX_ITEMS - 1; i++ )
-            lpQItems[i] = lpQItems[i+1];
-    lpQItems[ QI_MAX_ITEMS - 1 ] = NULL;*/
     lpQItems[dwQItemIndex] = NULL;
     if (lpOldItem)
         lpOldItem->Release();
@@ -2108,7 +2057,6 @@ float CUnit::GetAnimationCoeff(const SADEntry *pADEntry)
         return remember(fAnimationCoeffs[5]);
     else
         return remember(1);
-    // return 10;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 CPlot3D CUnit::GetWeaponCastPoint(const CItemWeapon*weapon,bool left)
@@ -2172,24 +2120,6 @@ void CUnit::ChangeComplectionWithSpell()
 void CUnit::RestoreComplection()
 {
     SetComplection(baseComplection);
-    /*
-    SComplection compl = baseComplection;
-    float fStrVal = 0, fDexVal = 0;
-    if ( GetUnitSpecific()->WhoAmI() == HPC_UNITSERVERSPECIFIC )
-    {
-            CUnitServer *pUS = static_cast<CUnitServer*>( GetUnitSpecific() );
-            fStrVal = pUS->GetRPGStats()->GetStrengthModifier();
-            fDexVal = pUS->GetRPGStats()->GetDexterityModifier();
-    }
-    else
-    {
-            fStrVal = rpgUserUnitStats.GetStrengthModifier();
-            fDexVal = rpgUserUnitStats.GetDexterityModifier();
-    }
-    compl.strength += fStrVal*0.2f;
-    compl.grace = Max( 0.0f, compl.grace - fDexVal*0.2f );
-    SetComplection( compl );
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnit::ChangeSpeedWithSpell()

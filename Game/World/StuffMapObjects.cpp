@@ -856,17 +856,8 @@ void CTorchObjectSpecific::UpdateFrom(CUpdateHistory &pkt)
     SetParticles(tidParticlesType, ptParticlesCenter, fpParticleScale);
     SetLight(ptLightCenter, fpLightRange, dcvLightColor);
     SetSFX(szSFXName);
-    /*
-    if ( ((CWorldClient*)GetWorld())->IsNightTime() )
-    {
-    */
     TurnOn();
     StartupEffect();
-    /*
-    }
-    else
-            TurnOff();
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 

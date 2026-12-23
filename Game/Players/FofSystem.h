@@ -50,7 +50,6 @@ private:
     DWORD enemyMatrix[32]; // на каждого плеера массив из битиков, если битик == 1, то эти
                            // плеера изначально находятся в состоянии войны
 
-    // int CanSee( SFofUnit &a, SFofUnit &b ) const ; // 0 or 1
 public:
     CFofTracker() { Clear(); }
     ~CFofTracker() { Clear(); }

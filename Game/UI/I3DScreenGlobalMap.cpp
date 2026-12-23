@@ -175,7 +175,6 @@ void CI3DScreenGlobalMap::OnActivate()
                     pFig->SetOrientation(qRot);
                     pFig->SetAmbient(1, 1, 1);
                     pFig->GetRelativeToScreen(x, y, z);
-                    // AddArea()->MakeRect(int(x-10),int(y-40),int(x+10),int(y));
 
                     nObjectives++;
                 }
@@ -223,8 +222,6 @@ void CI3DScreenGlobalMap::OnActivate()
     pFig->SetTexture(textures[4]);
     pFig->SetOrientation(qRot);
     SetFigurePos(pFig, CPlot3D(0, 0, -.5f));
-    //	pFig->SetDefaultColor( RGBA_MAKE( 0, 80, 255, 160 ) );
-    //	pFig->SetDefaultColor( RGBA_MAKE( 175, 195, 218, 160 ) );
     pFig->SetDefaultColor(RGBA_MAKE(130, 0, 200, 160));
     pFig->UseDefaultColors(TRUE);
     pFig->SetVShift(.3f);
@@ -235,8 +232,6 @@ void CI3DScreenGlobalMap::OnActivate()
     pFig->SetTexture(textures[4]);
     pFig->SetOrientation(qRot);
     SetFigurePos(pFig, CPlot3D(0, 0, .7f));
-    //	pFig->SetDefaultColor( RGBA_MAKE( 0, 160, 255, 240 ) );
-    //	pFig->SetDefaultColor( RGBA_MAKE( 201, 215, 230, 240 ) );
     pFig->SetDefaultColor(RGBA_MAKE(180, 0, 255, 240));
     pFig->UseDefaultColors(TRUE);
     pFig->SetVShift(.6f);
@@ -261,7 +256,6 @@ void CI3DScreenGlobalMap::OnActivate()
     // are already physical pixels; do not apply the virtual 800x600 transform.
     pHitTestDDS = std::make_unique<CI3DSurface>(pI3D, 0, 0, pI3D->GetWidth(), pI3D->GetHeight(),
                                                 EBlitStyleFlag(BS_VISIBLE | BS_COLOR_KEY), false);
-    // pHitTestDDS->SetRect(CRect(0, 0, 800, 600));
 
     // info about quests
     pFig = AddFigure();
@@ -456,8 +450,6 @@ BOOL CI3DScreenGlobalMap::Draw(CRenderer *pRend)
     pI3D->GetRenderer()->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
     pI3D->GetRenderer()->SetRenderState(D3DRENDERSTATE_ALPHAREF, 1);
     CI3DScreen::Draw(pRend);
-    // pHitTestDDS->Draw();
-    // DrawWithCamera(pRend);
     return TRUE;
 }
 
@@ -479,7 +471,6 @@ BOOL CI3DScreenGlobalMap::DrawWithCamera(CRenderer *pRend)
     CPlot3D rotatedPos = rot.Rotate(
         islandPos); // rotate point along Y axis, getting +-i.z, 0, +-i.z
     CPlot3D newPos = rotatedPos + islandPos;
-    // newPos = { 0, 0, 0 };
 
     auto pGPU = theRenderer.GetGeometryProcessor();
     SHMatrix camMatrix; // look at island from newPos
@@ -499,12 +490,6 @@ BOOL CI3DScreenGlobalMap::DrawWithCamera(CRenderer *pRend)
     CI3DScreen::Draw(pRend);
     pGPU->PopMatrix(MAT_STACK_PROJSPACE);
 
-    // auto pDBI = GetDebugInfoSystem();
-
-    // CString szPos;
-    // cameraPos = newPos;
-    // szPos.Format("%.1f %.1f %.1f", cameraPos.x, cameraPos.y, cameraPos.z);
-    // pDBI->Set("cameraPos", szPos);
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -549,7 +534,6 @@ void CI3DScreenGlobalMap::OnIdle()
         {
             SetFigurePos(figures[GM_NF + i + nZones], objs[i].loc);
             figures[GM_NF + i + nZones]->SetOrientation(qRot);
-            // figures[GM_NF + i + nZones]->GetRelativeToScreen(x, y, z);
         }
 
         for (i = 0; i < nBases; i++)
@@ -623,7 +607,6 @@ int CI3DScreenGlobalMap::HitTestFiguresForCurrentZone(const CPoint point)
         const SBoundingVolume &bv = figures[zone_figure_idx]->GetBV();
         const CPlot3D &pos = figures[zone_figure_idx]->GetCP() + bv.ptCenter;
         SBoundingVolume bv2 = bv;
-        // bv2.dwFlags |= BV_SPHERE;
         bv2.dwFlags |= BV_BOX;
         if (picker.CheckBV(pos, bv2))
             return zone_idx;
@@ -773,7 +756,6 @@ void CI3DScreenGlobalMap::OnMouseMove(UINT nFlags, CPoint point)
         fRotAngle = static_cast<float>(fmod(fRotAngle, FP_2PI));
         qRot = CQuaternion(CPlot3D(1, 0, 0), FP_PI * .8f) *
                CQuaternion(fRotAngle, CPlot3D(0, 0, 1));
-        //		qRot.MinimizeRotationAngle();
         theCursor.ResetIncrement();
 
         return;

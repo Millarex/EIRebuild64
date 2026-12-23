@@ -70,17 +70,6 @@ BOOL CLightManager::SetSunLight(LPLIGHT lpNewSunLight)
     // set new sunlight
     lpSunLight = lpNewSunLight;
 
-    /*
-    if ( lpSunLight )
-    {
-            // set sun light to d3d scene
-            ((CWorldClient*)lpWorld)->GetTerrain()->SetSun( lpSunLight, dcvAmbientLight );
-            //
-            return ((CWorldClient*)lpWorld)->lpD3DScene->SetSunLight( lpSunLight );
-    }
-    else
-            return TRUE;
-     */
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -90,20 +79,6 @@ BOOL CLightManager::SetLight(LPLIGHT lpNewSunLight, const D3DCOLORVALUE &dcvNewA
     // store new ambient light params
     dcvAmbientLight = dcvNewAmbientLight;
 
-    /*
-    if ( lpSunLight )
-    {
-            // set sun light to d3d scene
-            ((CWorldClient*)lpWorld)->GetTerrain()->SetSun( lpSunLight, dcvAmbientLight );
-            //
-            ((CWorldClient*)lpWorld)->lpD3DScene->SetSunLight( lpSunLight );
-            ((CWorldClient*)lpWorld)->lpD3DScene->SetAmbientLight( dcvAmbientLight );
-
-            return TRUE;
-    }
-    else
-            return TRUE;
-     */
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////

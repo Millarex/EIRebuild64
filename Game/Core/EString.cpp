@@ -114,11 +114,5 @@ void EString::SaveToFile(CFile &file)
 void EString::DeleteSlashR()
 {
     Remove('\r');
-    /*	for( int i = 0; i < GetLength(); )
-                    if ( GetAt(i) == '\r' )
-                            Delete(i);
-                    else
-                            ++i;
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////

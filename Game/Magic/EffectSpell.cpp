@@ -97,7 +97,6 @@ BOOL CEffectSpell::Segment()
 // возвращает силу эффекта в диапазоне 0.8-1.8
 float CEffectSpell::GetShowPower()
 {
-    // return 1.8f;
     float fpS1 = spell.GetPrototype()->fpEffect;
     if (fpS1 == 0)
         return 1;
@@ -989,7 +988,6 @@ void CEffectSpell::DeliverSpell(int nKind)
                 ptExplosion = ptTarget;
                 ptExplosion.z = ((CUnit *)pTarget)->GetUnitHeadHeight();
                 ptExplosion.z += pWS->GetZValue(ptTarget.x, ptTarget.y);
-                // CreateParticles( FALSE, PTID_FIREBLAST, ptExplosion, 0.2f, CPlot3D( 0, 0, 0 ) );
                 CreateParticles(FALSE, PTID_FIRESTAR, CPlot3D(0, 0, 0), GetShowPower() * 0.7f, 1,
                                 CPlot3D(0, 0, 0), pTarget);
                 CreateSound(FALSE, "magic\\Firearrow\\end.wav", ptExplosion, CPlot3D(0, 0, 0));
@@ -1045,7 +1043,6 @@ void CEffectSpell::DeliverSpell(int nKind)
             InflictDamageInRadius();
             RemoveEffect();
             ptExplosion = ptTarget;
-            // ptExplosion.z += 1;//1.5f;
             CEffectParticle *pP;
             pP = CreateParticles(FALSE, PTID_FIREBLAST, ptExplosion,
                                  1 * Max(GetAreaPower(), GetShowPower()), 1,

@@ -140,7 +140,6 @@ void SRouteSegmentCache::CalcPolys()
 void SRouteSegmentCache::GetPos(float fpTime, CPlot3D &pos, CPlot3D &vec, float &fpSpeed)
 {
     fpSpeed = segment.fpAlphaInc;
-    // float fpAlpha = segment.fpAlpha - ( fpTime - fpStartTime ) * segment.fpAlphaInc;
     float fpAlpha = (fpTime - fpStartTime) * segment.fpAlphaInc;
     pos.x = polyX.Calc(fpAlpha);
     vec.x = polyX.CalcDer(fpAlpha);
@@ -208,10 +207,6 @@ void CRouteWalker::MakeSegment(CPlot2D &start, CPlot2D &finish, int nCount, floa
     for (i = 0; i < nCount; i++)
     {
         float fpPart = 0.5f + i + fpStartMargin;
-        // if ( i == 0 )
-        // fpPart += fpStartMargin;
-        // if ( i == nCount - 1 )
-        // fpPart += fpFinishMargin;
         fpPart *= fpLen1;
         a.point.x = start.x * (1 - fpPart) + finish.x * fpPart;
         a.point.y = start.y * (1 - fpPart) + finish.y * fpPart;
@@ -454,7 +449,6 @@ bool CRouteWalker::GetPosition(CWorldBase *pWorld, CAIFullRoute &route, float fp
         }
         else
         {
-            // ASSERT(0&&"Happen to execute attacking motion without target" );
             vec.x = float(cos(route.fpStartAngle));
             vec.y = float(sin(route.fpStartAngle));
         }

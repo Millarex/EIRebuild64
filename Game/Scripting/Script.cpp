@@ -280,15 +280,8 @@ void CScriptObject::SetObject(CMapObject *pObj)
     releaseObject = [](CMapObject *object) { object->Release(); };
 }
 
-/*CMapObject* CScriptObject::GetObject()
-{
-        CheckObjectRefsValid();
-        return pObject;
-}*/
-
 CMapObjectServer *CScriptObject::GetSpecific()
 {
-    // CheckObjectRefsValid();
     if (pObject)
         return (CMapObjectServer *)pObject->GetMapObjectSpecific();
     return NULL;
@@ -338,8 +331,6 @@ static ObjectId ScriptObjectId(const CMapObject *object)
 //------------------------ CScriptObjectGroup ----------------------------------------------
 void CScriptObjectGroup::Add(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB)
 {
-    // grpA.Sort();
-    // grpB.Sort();
     int nA, nB, nRes;
     int nASize, nBSize, nResSize;
     nASize = grpA.GetSize();
@@ -381,8 +372,6 @@ void CScriptObjectGroup::Add(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB)
 
 void CScriptObjectGroup::Sub(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB)
 {
-    // grpA.Sort();
-    // grpB.Sort();
     int nA, nB, nRes;
     int nASize, nBSize, nResSize;
     nASize = grpA.GetSize();
@@ -420,8 +409,6 @@ void CScriptObjectGroup::Sub(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB)
 
 void CScriptObjectGroup::Cross(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB)
 {
-    // grpA.Sort();
-    // grpB.Sort();
     int nA, nB, nRes;
     int nASize, nBSize, nResSize;
     nASize = grpA.GetSize();
@@ -497,9 +484,6 @@ void CScriptObjectGroup::Remove(CMapObject *pMO)
 
 void CScriptObjectGroup::Add(CMapObject *pMO)
 {
-    /*	if( GetIndex( obj ) >= 0 )
-                    return;
-            members.Add( obj );*/
     CScriptObject *pData;
     int nDown = 0, nUp = GetSize() - 1, nSize;
     CMapObject *pMOMid;
@@ -1049,12 +1033,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CString &
 {
     CalcParameters(pScript, vars);
     if(ModMob::String(*this,res))return;
-    /*switch( command )
-            {
-                    default:*/
     ReportError("Function does not return string at SSCCmd::CalcFunction");
-    /*			break;
-            }*/
 }
 
 void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CScriptObject **res)
@@ -1408,10 +1387,6 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
                 pPlayer->bGod = (int)pCmd->params[1];
             break;
         case SC_SETPLAYERAGGRESSION:
-            /*pPlayer = theWorldServer.GetPlayer( (int)pCmd->params[0] );
-            if ( pPlayer )
-                    //pPlayer->aggression = pCmd->params[1] != 0 ? PAS_AGGRESSIVE : PAS_STEALTH;
-                    */
             break;
         case SC_SENDSTRINGEVENT:
             ((CPlayerManager *)theWorldServer.GetPlayerManager())
@@ -1497,7 +1472,6 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             {
                 objectPos = pMO->GetCP();
                 pUnitServer->logic.StartMove(CPlot3D(objectPos.x, objectPos.y, 0));
-                // pUnitServer->CmdMoveTo( CPlot3D( objectPos.x, objectPos.y, 0 ) );
             }
             break;
         case SC_BLOCKUNIT:
@@ -1565,12 +1539,10 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             pUnitServer = pCmd->oParams[0]->GetUnitSpecific();
             if (pUnitServer)
             {
-                // pUnitServer->logic.SetIdle();
                 x = pCmd->params[0];
                 y = pCmd->params[1];
                 z = theWorldServer.GetZValue(x, y);
                 pUnitServer->logic.StartCast(0, CPlot3D(x, y, z), false);
-                // pUnitServer->CmdCast( SLTID_FIREBALL, CPlot3D( x, y, z ) );
             }
             break;
         }
@@ -2223,45 +2195,9 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             break;
         case SC_SETSPELLAGGRESSION:
             pMOServer = pCmd->oParams[0]->GetSpecific();
-            //				if( pMOServer )
-            //					pMOServer->spellEffects.SetSpellEffect(
-            // PTID_AGGRESSIONFOG, int( pCmd->params[0] ) );
             break;
-            /*		case SC_STARTANIMATION:
-                                            pUnit->animations.SetNextAnimation(
-               pCmd->stringParameters[0], TRUE ); break;*/
             // some client commands
-            /*			case SC_SETSUNLIGHT:
-                                            CLightManager* pLightManager;
-                                            CLight* pSunLight;
 
-                                            pLightManager = ( CLightManager*
-               )theWorld.GetLightManager(); pSunLight = pLightManager->GetSunLight();
-
-                                            pSunLight->SetDirectionalLight(
-                                                    D3DVECTOR( pCmd->params[3]/255,
-               pCmd->params[4]/255, pCmd->params[5]/255 ), D3DVECTOR( pCmd->params[0],
-               pCmd->params[1], pCmd->params[2] ) );
-
-                                            D3DCOLORVALUE amb;
-                                            amb.r = pCmd->params[6]/255;
-                                            amb.g = pCmd->params[7]/255;
-                                            amb.b = pCmd->params[8]/255;
-                                            amb.a = 1;
-                                            pLightManager->SetAmbientLight( amb );
-                                            pLightManager->SetSunLight( pSunLight );
-
-                                            break;*/
-
-            /*			case SC_SETCAMERA:
-                                            theWorld.GetCamera()->SetCP( CPlot3D( pCmd->params[0],
-               pCmd->params[1], pCmd->params[2] ) ); break;*/
-
-            /*		case SC_SCRIPTGROUPCAMERAACTIVATE:
-                                            ca.nGroupToActivate = int( pCmd->parameters[0] );
-                                            ca.pointToActivate = CPlot3D( pCmd->parameters[1],
-               pCmd->parameters[2], pCmd->parameters[3] ); ca.fpRadius2 = pCmd->parameters[4] *
-               pCmd->parameters[4]; cameraActivateList.AddTail( ca ); break;*/
         case SC_SETWIND:
             theWorldServer.SetServerWind(CPlot3D(pCmd->params[0], pCmd->params[1], pCmd->params[2]),
                                          pCmd->params[3]);
@@ -2309,30 +2245,12 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
         case SC_SHOWCREDITS:
             // CRAP to do
             break;
-            /*		case SC_RESTARTZONE:
-                                            if ( pPl )
-                                                    ((CPlayerClient*)pPl->GetPlayerSpecific())->RestartZoneRequest();
-                                            break;*/
             /*			case SC_SHOWBMP:
             #ifdef __INTERFACE2D__
                                             theWorld.GetMainWindow()->ShowBMP( pCmd->szParams[0] );
             #endif // __INTERFACE2D__
                                             Sleep( Float2Int( pCmd->params[0] * 1000.f ) );
                                             break;*/
-            /*		case SC_LOADSCRIPTS:
-                                            LoadCameraPlacements( theWorld.GetWorkPath() +
-            pCmd->stringParameters[0] ); int nTemp; nTemp = nStartSegment; szScriptToLoad =
-            theWorld.GetWorkPath() + pCmd->stringParameters[1]; Load( szScriptToLoad );
-
-                                            nStartSegment = nSegmentNum + nTemp + 1;
-                                            return;
-                                    case SC_SETCAMERAORIENTATION:
-                                            SetCameraOrientation( pCmd );
-                                            break;
-                                    case SC_PLAYSFX:
-                                            theWorld.GetSoundManager()->BeginFX(
-            pCmd->stringParameters[0], 2, CPlot3D( pCmd->parameters[0], pCmd->parameters[1],
-            pCmd->parameters[2] ), pCmd->parameters[3], FALSE ); break;*/
         default:
             assert("Wrong command");
         }
@@ -2437,19 +2355,12 @@ void CScript::RunScript(SSCCmd *pCmd)
     POSITION pos;
     SOneScript *pNewScript;
     CString &szRunName = pCmd->szParams[0];
-    /*	for( i=0; i<scripts.GetSize(); i++ )
-            {
-                    if( scripts[i].szScriptName == szRunName )
-                    {*/
     i = (int)pCmd->params[0];
     pos = runningScripts.AddHead(scripts[i]);
     pNewScript = &runningScripts.GetAt(pos);
     pNewScript->SetParameters(*pCmd);
     pNewScript->RunScript();
     return;
-    /*}
-}
-ReportWarning( "Unknown script %s", (const char*) szRunName );*/
 }
 
 BOOL CScript::IsScriptRunning(const char *pszName)
@@ -2705,8 +2616,6 @@ void CScript::CreatePointLight(SSCCmd *pCmd)
                                       pCmd->params[7] / 255);
     lights[i].pLight->SetCP(CPlot3D(pCmd->params[1], pCmd->params[2], pCmd->params[3]));
 
-    // lights[i].pLight->SetAttenuation( D3DVECTOR( pCmd->parameters[8], pCmd->parameters[9],
-    // pCmd->parameters[10] ) );
     lights[i].pLight->fpRange = pCmd->params[4];
     theWorldServer.AddEffect(lights[i].pLight);
 
@@ -2862,7 +2771,6 @@ void CScript::CreateParticleSource(SSCCmd *pCmd)
     pParticle->SetCP(CPlot3D(pCmd->params[1], pCmd->params[2], pCmd->params[3]));
     pParticle->AddRef();
     pParticle->fpScale = pCmd->params[4];
-    // pParticle->AttachCarrier( NULL );
     theWorldServer.AddEffect(pParticle);
     pNewInfo->pParticle = pParticle;
     pNewInfo->bIsMoving = FALSE;
@@ -3166,14 +3074,6 @@ void CScript::Segment()
             ASSERT(FX.szSoundName.GetLength() < 255);
             strcpy(FX.pSound->szSoundName, FX.szSoundName);
             theWorldServer.AddEffect(FX.pSound);
-            /*		if ( theWorld.GetSoundManager()->IsFXValid( pFX->hSnd ) == FALSE )
-                                    {
-                                            CPlot3D cp = CPlot3D(
-                                                    pFX->cp.x + random.GetFloat( -pFX->fpRandRadius,
-               pFX->fpRandRadius ), pFX->cp.y + random.GetFloat( -pFX->fpRandRadius,
-               pFX->fpRandRadius ), pFX->cp.z ); pFX->hSnd = theWorld.GetSoundManager()->BeginFX(
-               pFX->szSoundName, 0, cp, pFX->fpHearingRadius, FALSE );
-                                    }*/
         }
     }
     // Process lights

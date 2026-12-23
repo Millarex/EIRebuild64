@@ -229,13 +229,6 @@ CSpell *CSpellManager::CreateSpell(const SSDBSpellPrototype *pPrototype,
 // register spell in spell database
 BOOL CSpellManager::RegisterSpell(const CSpellContainer *pContainer)
 {
-    //	DWORD dwSubtype = lpSpell->GetSubtypeID();
-
-    //	DWORD dwKey = spells[dwSubtype & 0xFFFF0000]->spells.FindFirstFreeKey();
-    //	spells[dwSubtype & 0xFFFF0000]->spells[dwKey] = lpSpell;
-    //	lpSpell->SetSubtypeID( dwSubtype | dwKey );
-    //	lpSpell->SetSpellSubtypeID( lpSpell->GetSubtypeID() );
-    //	lpSpell->AddRef();
 
     return TRUE;
 }

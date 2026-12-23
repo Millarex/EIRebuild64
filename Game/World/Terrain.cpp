@@ -167,9 +167,7 @@ void CTerrain::CreateWindNoise()
                 if (fpDist2 < fpRadius2)
                 {
                     float fpDist = float(sqrt(fpDist2));
-                    //*pNoise += ( 1.f - fpDist / fpRadius ) * FP_PI/2.f;
                     *pNoise += (1.f - fpDist2 / fpRadius2) * FP_PI / 2.f;
-                    //*pNoise += FP_PI/2.f;
                 }
                 pNoise++;
             }

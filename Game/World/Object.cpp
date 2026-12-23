@@ -445,9 +445,7 @@ BOOL CObject3D::LoadByTemplate(LPCSTR pszTemplateName, CStringArray &szNames, BO
     if (((WhoAmI() == HPC_BUILDING) || (WhoAmI() == HPC_UNIT)) && lpAnimationSystem)
     {
         lpAnimationSystem->SetAnimation(0);
-        // #if !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
         lpAnimationSystem->RecalcSkeletonWithCurrentTime();
-        // #endif // !( defined(_A4) || defined(__OBJECT_CONVERTOR_A4__) )
     }
     // fast recalculate of bounding volume (approximate values)
     RecalcBoundingVolumeFast();
@@ -536,12 +534,6 @@ BOOL CObject3D::FinalDataLoading()
         AddFigure(ufigures[i]);
     }
     ufigures.RemoveAll();
-    //	animations.LinkWithFigures( figures );
-    //	if ( lpAnimationSystem )
-    //	{
-    //		lpAnimationSystem->LinkWithFigures( figures );
-    //		lpAnimationSystem->RecalcSkeletonWithCurrentTime();
-    //	}
     if (WhoAmI() != HPC_UNIT)
     {
         SetFlagsToAllFigures(FIG_STATIC);
@@ -571,8 +563,6 @@ void CObject3D::SetComplection(SComplection &newcomplection)
                                                                             complection.strength,
                                                                             complection.grace,
                                                                             complection.tall);
-            //			pGeometry->ChangeComplection( complection.strength,
-            // complection.grace, complection.tall );
             for (i = 0; i < figures.GetSize(); ++i)
             {
                 const SBoundingVolume &fbv = pGeometry->GetRangeExternals(figures[i]->GetName()).bv;
@@ -778,7 +768,6 @@ void CObject3D::RecalcBoundingVolumeFast()
 /////////////////////////////////////////////////////////////////////////////////////
 void CObject3D::SetNextAnimation(const SADEntry *lpNewEntry, BOOL bNow)
 {
-    //	animations.SetNextAnimation( lpNewEntry, bNow );
     if (lpAnimationSystem)
         lpAnimationSystem->SetAnimation(lpNewEntry);
 }

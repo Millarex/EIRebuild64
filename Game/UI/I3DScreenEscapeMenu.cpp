@@ -94,7 +94,6 @@ void CI3DScreenEscapeMenu::OnMouseMove(UINT nFlags, CPoint point)
 #ifdef _DEBUG
     CString szText;
     szText.Format("Mouse position(%i,%i)\n", point.x, point.y);
-//	TRACE0( szText );
 #endif
     CI3DMapObjTranslation *pObj = GetMapObjTranslation(0);
     switch (HitTest(point))
@@ -140,9 +139,6 @@ void CI3DScreenEscapeMenu::OnMouseMove(UINT nFlags, CPoint point)
         m_nLastButton = 4;
         break;
 
-        /*		case 5:
-                                pObj->PlaySpecialAnmation(6);
-                                break;*/
     default:
         if (m_nLastButton != -1)
             pObj->PlayIdleAnmation();

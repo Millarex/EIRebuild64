@@ -563,7 +563,6 @@ BOOL CScriptCompiler::LoadCommandsList(SScriptThread &res, POSITION &pos, CLexem
     SScriptVariablesSet &vars = *pVars;
 
     res.ClearCommands();
-    //	res.Link( this );
     while (1)
     {
         if (!pos)

@@ -123,8 +123,6 @@ public:
     void Set(int nMapSizeX, int nMapSizeY, CAIMap *pTileMap);
     virtual ~CAIObjects() {};
 
-    // bool RetrieveMapObjectStruct( int nX, int nY, SAIMapObject *pObjectStruct );
-
     //////////// Functions used by AI map ////////////
     bool AddObject(CMapObject *);
     bool RemoveObject(CMapObject *);

@@ -289,7 +289,6 @@ void CAISpellCaster::Initialize(CUnit *pUnit)
                 EAttackType type = GetSpellType(pSpell);
                 if (type != AT_USELESS)
                 {
-                    // float fpMinDistance = GetMinimalDistance( type, pUnit, pSpell );
                     float fpRange = pSpell->GetRange();
                     if (pUS->GetNativeWeaponType() == RPGWST_MAGIC)
                         fpRange = pUS->GetNativeWeaponRange();
@@ -331,7 +330,6 @@ void CAISpellCaster::Initialize(CUnit *pUnit)
                         AddAttack(type, i, fpRange, nTargets, fpDamageRadius, nDuration);
                         break;
                     case AT_COMBAT_BONUS:
-                        // AddAttack( type, i, fpRange, nTargets, fpDamageRadius, nDuration );
                         AddHeal(type, i, fpRange, nTargets, fpDamageRadius, nDuration);
                         break;
                     case AT_PIECEFUL_BONUS:
@@ -367,8 +365,6 @@ void CAISpellCaster::AttackEnemy(CAIUnitLogic &logic, const CEnemy &target)
         bool ready=server->CanRequestAISkill(target.nAttackNumber,target.pEnemy);logic.StartAttack(target.pEnemy);
         if(ready)server->TagAISkill(target.nAttackNumber,target.pEnemy);return;
     }
-    // if ( pEnemy->WhoAmI() == HPC_UNIT && !logic.environment.IsUnitVisible( logic.GetUnit(),
-    // (CUnit*) pEnemy ) ) return;
     ASSERT(target.pEnemy);
     if (!target.pEnemy)
         return;
@@ -1208,12 +1204,6 @@ int CUMAggression::GetPower(CAIUnitLogic &logic)
         tempEnemy = CAISpellCaster::CEnemy((CUnit *)pTarget);
         logic.caster.SelectRevengeSpell(logic,tempEnemy);
         // if target is not in range add it to ignored list with some timing
-        /*if ( !logic.IsInAttackRange( pTarget->GetCP(), this ) )
-        {
-                logic.AddIgnoredTarget( pTarget, random.Get( 20, 50 ) );
-                pTarget = 0;
-                return AI_NO_MOTIVATION_POWER;
-        }*/
     }
     else
     {
@@ -1228,13 +1218,6 @@ int CUMAggression::GetPower(CAIUnitLogic &logic)
         // if ( IsEngaging( enemy ) )
         // return 10000;
         // if target is not in range add it to ignored list with some timing
-        /*if ( !pTarget.IsEmpty() && !logic.IsInAttackRange( pTarget->GetCP(), this ) )
-        {
-                logic.AddIgnoredTarget( pTarget, 30 );
-                pTarget = pOldTarget;
-        }*/
-        /*if ( pTarget.IsEmpty() )
-                pTarget = pOldTarget;*/
     }
     // any target was found ?
     if (tempEnemy.IsEmpty())
@@ -1250,57 +1233,19 @@ void CUMAggression::CommandUnit(CAIUnitLogic &logic)
     // ack
     if (random.Get(0, 1000) == 1)
         logic.GetUnitServer()->acknowledgements.SayAck(AI_ACK_DURING_ATTACK);
-    //
-    // ASSERT( ((CUnit*)pTarget) == tempEnemy );
-    // pTarget = tempEnemy;
-    /*	if ( logic.IsIdling() )
-            {
-                    // if failed to attack unit ignore this target for awhile
-                    if ( logic.GetUnitServer()->IsCmdFailed() && !pTarget.IsEmpty() )
-                    {
-                            logic.AddIgnoredTarget( pTarget, 5 );
-                            pTarget = 0;
-                    }
-                    else
-                    {
-                            if ( !pTarget.IsEmpty() && pTarget->IsDead() )
-                                    pTarget = 0;
-                            else
-                            {
-                                    ASSERT( !pTarget.IsEmpty() );
-                                    if ( pTarget.IsEmpty() )
-                                            return;
-                    //logic.caster.AttackEnemy( logic, tempEnemy );
-                            //}
-                    //}
-            }*/
     if (!tempEnemy.IsEmpty()) //! pTarget.IsEmpty() )
     {
         logic.CallForHelp(((CUnit *)tempEnemy)->GetCP()); // should not make this every frame
         if (!logic.caster.IsEngaging(logic, tempEnemy))
             logic.caster.AttackEnemy(logic, tempEnemy);
     }
-    /* // some not neccessary code crafted to avoid frequent target switching
-            if ( --nRelaxation < 0 && !logic.GetUnit()->IsAttacking() )
-            {
-                    pTarg = logic.environment.GetTarget( logic.GetUnit() );
-                    if ( pTarg != pTarget )
-                    {
-                            pTarget = pTarg;
-                            logic.AttackEnemy( pTarget );
-                            nRelaxation = nCurrentRelaxStart;
-                            nCurrentRelaxStart *= 2;
-                    }
-            }*/
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMAggression::StartUsing(CAIUnitLogic &logic)
 {
     logic.GetUnitServer()->SetAggression(true);
-    // ASSERT( !pTarget.IsEmpty() );
     logic.StartIdle();
     logic.GetUnitServer()->acknowledgements.SayAck(AI_ACK_TO_AGGRESSION);
-    // nRelaxation = nCurrentRelaxStart;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMAggression::FinishUsing(CAIUnitLogic &logic)
@@ -1310,7 +1255,6 @@ void CUMAggression::FinishUsing(CAIUnitLogic &logic)
     pTarget = 0;
     logic.GetUnitServer()->SetAggression(false);
     logic.GetUnitServer()->acknowledgements.SayAck(AI_ACK_FROM_AGGRESSION);
-    // nCurrentRelaxStart = 5;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 
@@ -2253,21 +2197,11 @@ bool CAIUnitLogic::IsInHealCastRange(const CPlot3D &ptPlace)
 bool CAIUnitLogic::IsInSuspectionRange(const CPlot3D &ptPlace, CAIUnitMotivation *pWhoAsk)
 {
     return true;
-    /*
-            float fpRadius = fpSuspectRadius * fpRadiusKoef;
-            if ( pControl == pWhoAsk )
-                    fpRadius += FP_GETAWAY_ACTION_BONUS_RADIUS;
-            return IsInArea( ptPlace, fpRadius );*/
 }
 /////////////////////////////////////////////////////////////////////////////////////
 bool CAIUnitLogic::IsInAttackRange(const CPlot3D &ptPlace, CAIUnitMotivation *pWhoAsk)
 {
     return true;
-    /*
-            float fpRadius = fpAttackRadius * fpRadiusKoef;
-            if ( pControl == pWhoAsk )
-                    fpRadius += FP_GETAWAY_ACTION_BONUS_RADIUS;
-            return IsInArea( ptPlace, fpRadius );*/
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIUnitLogic::SetNewRandomRadiusKoef()

@@ -24,26 +24,6 @@ void CI3DScreenEndGame::OnActivate()
         theWorld.GetSoundManager()->StopAllSounds(true);
         theWorld.GetMusicSystem()->SetMuteMode();
     }
-    /*
-    if ( bFromMainMenu )
-    {
-            CI3DSurface* pSurface;
-            pSurface = dbgnew CI3DSurface( pI3D, "logo" );
-            pSurface->SetRect( CRect( 540, 10, 790, 90 ) );
-            pSurface->SetFlag( BS_STRETCH, TRUE );
-            pSurface->Show( TRUE );
-            AddSurface( pSurface );
-
-            pSurface = dbgnew CI3DSurface( pI3D, 100, 550, 780, 580 );
-            pSurface->Clear();
-            pSurface->AcquireDC();
-            CString szVersion;
-            theWorld.GetTextManager()->GetSystemString( "version_name", szVersion );
-            pSurface->DrawText( szVersion, CRect( 0, 0, 675, 30 ), 2, RGB( 228, 215, 167 ), DT_RIGHT
-    ); pSurface->ReleaseDC(); AddSurface( pSurface );
-    }
-    else
-    */
     theCursor.Show(FALSE);
     NGame::PlayMoviesSequence(mszMovieName + "fin", true, false, false, false);
 
@@ -95,7 +75,6 @@ void CI3DScreenEndGame::OnActivate()
     dwOldBGColor = GetRenderer()->GetBGColor();
     GetRenderer()->SetBGColor(0);
 
-    //	if ( !bFromMainMenu )
     {
         movie.BeginPlay(IWorld.GetCDPath() + "Movies\\" + mszMovieName + ".bik", false);
     }
@@ -147,15 +126,9 @@ BOOL CI3DScreenEndGame::Draw(CRenderer *pRend)
         }
         else
         {
-            //			if ( bFromMainMenu )
-            //				pI3D->ExitFromModal( 0xCCCCCCCC );
-            //			else
             bCreditsDone = true;
         }
     }
-    //	if ( bFromMainMenu )
-    //		IWorldClient.Draw();
-    //	else
     {
         if (!movie.PlayNextFrame(NGame::IsFlipEnable() != true) && bCreditsDone)
         {

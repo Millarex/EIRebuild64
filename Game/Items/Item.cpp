@@ -207,22 +207,6 @@ const SIDBItemGeneralShape *CItem::GetShapeEntry() const
 //{
 //	SCP_UPDATE_ITEM pkt;
 
-//	pkt.packetID = PID_UPDATE_ITEM;
-//	pkt.itemID = GetID();
-
-//	pkt.cUpdateMask = cUpdateMask;
-//	pkt.cDeskType = cDeskType;
-
-//	LPVOID pUpdateInfo = &pkt.updateInfo;
-//	if ( cUpdateMask & CItem::VLD_MASK_UNIT )
-//		SetInt( pUpdateInfo, pUnit ? pUnit->GetID() : -1 );
-//	if ( cUpdateMask & CItem::VLD_MASK_COST )
-//		SetInt( pUpdateInfo, nCost );
-//	if ( cUpdateMask & CItem::VLD_MASK_NUMBER )
-//		SetInt( pUpdateInfo, nNumber );
-//	if ( cUpdateMask & CItem::VLD_MASK_NAME )
-//		SetBASCII( pUpdateInfo, szName );
-
 //	if ( !pBufMng->WriteData( &pkt, sizeof( pkt )-sizeof( pkt.updateInfo )+GetWrittenSize(
 // pUpdateInfo, &pkt.updateInfo ) ) ) 		return FALSE; 	return TRUE;
 //}
@@ -234,8 +218,6 @@ const SIDBItemGeneralShape *CItem::GetShapeEntry() const
 //		return FALSE;
 //	assert( pkt.packetID == PID_UPDATE_ITEM );
 //	assert( pkt.itemID == GetID() );
-
-//	cValidMask |= pkt.cUpdateMask;
 
 //	BOOL bRv = TRUE;
 //	if ( pkt.cUpdateMask & CItem::VLD_MASK_UNIT )

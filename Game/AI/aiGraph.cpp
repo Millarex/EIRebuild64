@@ -77,7 +77,6 @@ void CAIGraphPathFinder::AddVertice(SAIGraphNode *pNode)
         pNode->pPrev->pNext = pNode->pNext;
 
     ASSERT(pDead != pNode);
-    // if ( pDead == pNode) pDead = pNode;
     pNode->pNext = NULL;
     pNode->pPrev = NULL;
     // insert into list on new place, keeps list sorted
@@ -112,11 +111,6 @@ void CAIGraphPathFinder::AddVertice(SAIGraphNode *pNode)
         ASSERT(pNode != pNode->pNext);
     }
 }
-
-/*inline int UnderEstimate( SPTWave *pSrc, SPTWave *pFinal ) // for alpha-star optimization
-{
-        return ManhDistance( pSrc->nX, pSrc->nY, pFinal->nX, pFinal->nY ) * 100;
-}*/
 
 /////////////////////////////////////////////////////////////////////////////////////
 static int nDX[9] = { 0, 0, -1, -1, -1, 0, 1, 1, 1 };
@@ -1143,7 +1137,6 @@ fpFaceAngle )
                 // determine the closest tile
                 if( GetDirection( wCurX, wCurY, wNextX, wNextY ) == NULL_DIR )
                 {
-//			nNextIndex = GetNextClosest( wCurX, wCurY, wNextY, wNextY );
 
 
                 // tiles are not the closest
@@ -1384,8 +1377,6 @@ nGlblRouteUsed ++;
         tempRoute.Clear();
 
 
-//		bool bDiagonal = ( wCurX != wNextX && wCurY != wNextY )? true: false;
-
 //*** must set height in aiMap
                 // if path wCur->wNext is passable
 //		if( pMap->GetPassTimeCoord( wCurX, wCurY, wNextX, wNextY, bDiagonal ) > 0 )
@@ -1523,18 +1514,12 @@ all dirs
                         // if we can't pass the next tile, then rotate direction
                         if( pMap->TilesCanPass( nCurTile, MoveTile( nCurTile, dirTravel ) ) == false
 )
-//			if( tileMap[ nCurTile + 1 ].bClosed )
                                 dirTravel = Rotate( dirTravel, dirRotate );
                         else {
                         // if we can pass the next tile, move current tile to it
                                 nCurTile = MoveTile( nCurTile, dirTravel );
                                 bFoundDirection = true;
                         }
-
-                        //if( bFoundDirection ) {
-                        //	nNewCurTile = nCurTile;
-                        //	pCurTile = &(tileMap[nCurTile]);
-                        //}
 
                 } while ( !bFoundDirection );
 
@@ -1548,7 +1533,6 @@ nGlblRouteUsed ++;
                 pRU->wX = GetX( nCurTile );
                 pRU->wY = GetY( nCurTile );
                 localRoute.route.AddHead( pRU );
-                //nPrevTile = nCurTile;
 
                 // try to turn direction
                 // not depending went we down or right we can pass by the obstacle

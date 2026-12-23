@@ -90,7 +90,6 @@ void CPlayer::RemoveAllObjects()
     items.RemoveAll();
     ReleaseHashMap((GameBaseHashMap &)visibleEffects);
     ReleaseHashMap((GameBaseHashMap &)visibleObjects);
-    // ReleaseHashMap( (GameBaseHashMap&)unitsUnderControl );
     while (1)
     {
         CUnitPtrHashIterator unitIter;
@@ -248,13 +247,6 @@ void CPlayer::Disconnect()
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CPlayer::SetPlayerNumber(int nNewNumber)
 {
-    /*	CPlayerManager *pManager = ( CPlayerManager* ) lpManager;
-            if( pManager )
-            {
-                    if( pManager->FindByNumber( nPlayerNum ) == this )
-                            pManager->SetPlayer( NULL, nPlayerNum );
-                    pManager->SetPlayer( this, nNewNumber );
-            }*/
     nPlayerNum = nNewNumber;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////

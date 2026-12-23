@@ -13,7 +13,6 @@ const DWORD MAPOBJ_DYNAMIC = MAKE_FLAG(OBJ_LAST_BIT, 2);
 const DWORD MAPOBJ_STUNED = MAKE_FLAG(OBJ_LAST_BIT, 3);
 
 const DWORD MAPOBJ_LAST_BIT = MAKE_LAST_BIT(OBJ_LAST_BIT, 3);
-// const DWORD MAPOBJ_MOVED  = 0x1000;
 
 // --------------------------------------------------------------------------------------------
 // quest states

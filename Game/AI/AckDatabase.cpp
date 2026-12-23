@@ -184,12 +184,6 @@ const SAckEntry *PlayAck(CUnit *pUnit, DWORD dwType)
         return 0;
     }
     //
-    /*
-  #ifdef __DEMO__
-    if ( (dwType == ACK_HERO_NOTIFY_ATTACKED_IN_DEFENCE) || (dwType ==
-  ACK_HERO_NOTIFY_WAITING_FOLLOWERS) ) return 0; #endif // __DEMO__
-    */
-    //
     if (IsIDofPersonage(pUnit->GetID()) && (pUnit->GetCurrentPose() < UP_STAND))
         dwType = GetWhisperType(dwType);
     //

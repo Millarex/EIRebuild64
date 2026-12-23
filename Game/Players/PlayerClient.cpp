@@ -136,8 +136,6 @@ void CPlayerClient::NewConnection()
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 void CPlayerClient::OnDisconnect()
 {
-    // wpkt.Write( PID_LOGOUT );
-    // SendUpdate();
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ------------------------------------- Segment
@@ -279,7 +277,6 @@ BOOL CPlayerClient::PrsMoveCamera()
     bRv = pkt.Read(&plot, sizeof(plot));
     bRv = pkt.Read(&fAngle, sizeof(fAngle));
     bRv = pkt.Read(&eIFace, sizeof(eIFace));
-    // if ( !theWorld.CheckFlag( WC_CANT_SCROLL_CAMERA ) )
     theWorld.CenterOnLocation(plot);
     if (pPlayer->party.szCurrentZone == "gz20g")
     {
@@ -813,9 +810,6 @@ void CPlayerClient::StartTrafficStoring(const char *pszFilename)
     if (!pConnection)
         return;
     wpkt.Write(PID_RECONNECT);
-    /*	pConnection->Send( wpkt );
-            wpkt.SetSize( 0 );*/
-    // status = SPS_NONE;
     pConnection->StartTrafficSaving(pszFilename);
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////

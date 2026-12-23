@@ -503,7 +503,6 @@ bool CAIObjects::MoveObject(CMapObject *pObject, const CPlot3D &newPlot)
     // 2.5) calculate new object map coordinates
     int nObjectMapNewX = nNewObjectX / AI_N_OM_CELL_SIZE,
         nObjectMapNewY = nNewObjectY / AI_N_OM_CELL_SIZE;
-    //	ASSERT( nObjectMapNewX < nObjectsMapSizeX && nObjectMapNewY < nObjectsMapSizeY );
     if (nObjectMapNewX < 0 || nObjectMapNewY < 0 || nObjectMapNewX >= nObjectsMapSizeX || nObjectMapNewY >= nObjectsMapSizeY)
         return false;
 

@@ -131,7 +131,6 @@ void CI3DConsole::SetRect(CRect rc)
         nHeight = h;
 
     nVisibleLines = (nHeight - 3 * nBorder) / nLineHeight - 1;
-    // nHeight = (nVisibleLines + 1) * nLineHeight + 3 * nBorder;
 
     rcReal = CRect(0, 0, nWidth, nHeight);
 

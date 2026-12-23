@@ -377,11 +377,9 @@ void CUnitServer::Clear()
     bLcCommandFail = false;
     bLcCompletelyDead = false;
     train.Clear();
-    // oldPose = UP_STAND;
     bLcChangingPoseToAttack = false;
     // general data clear
     logic.Clear();
-    // logic.SetPlayer();
     acknowledgements.Clear();
     lastFootstep = NULL;
     fpModSound = 1;
@@ -1218,7 +1216,6 @@ void CUnitServer::L1CheckRun()
             if (nL1RunFailCounter > 5 || !wishPose.WantRun())
             {
                 currentPose.SetRun(0);
-                // currentPose.bRun = 0;
                 LowNewPose(currentPose.Get());
                 lpUnit->RecalcAIParams();
                 L1SpeedChanged();
@@ -1237,7 +1234,6 @@ void CUnitServer::L1CheckRun()
         {
             nL1RunFailCounter = 0;
             currentPose.SetRun(1);
-            // currentPose.bRun = 1;
             LowNewPose(currentPose.Get());
             lpUnit->RecalcAIParams();
             L1SpeedChanged();
@@ -1253,8 +1249,6 @@ bool CUnitServer::L1StartMove(const CPlot3D &ptTarget, float fpMaxPathLength, co
     CWorldServer *pWS = (CWorldServer *)GetWorld();
 
     L1CheckRun();
-    // if ( eL1State != UL1_MOVE )
-    // bL1MoveAnimationSet = false;
     bL1SpeedChanged = false;
     bL1MovementFailed = false;
     path.Clear();
@@ -1542,7 +1536,6 @@ void CUnitServer::L1StartAttack(bool bPredictTarget, BYTE nSoundSet)
                                level1Command.nHitTime, level1Command.nTimeStrikeMoment);
         lpUnit->LowNewRoute();
         LowSetMoving(FALSE);
-        // L1StandStill();
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -2019,8 +2012,6 @@ void CUnitServer::LcStartNextCommand()
 void CUnitServer::LcCancelCommand()
 {
     if(auto*mod=ModRuntime::Current())mod->ForgetAttack(level1AP);
-    // if ( curCommand.cmd == UC_SKILL )
-    // LowNewWishPose( oldPose );
     curCommand.Clear();
     if (nextCommand.cmd == UC_NONE)
         CmdWait();
@@ -2679,14 +2670,6 @@ bool CUnitServer::IsCastPossible(const SUnitBasicCmd &cmd)
         }
     }
     // range checking is disabled
-    /*if ( fabs2( ptTarget - lpUnit->GetCP() ) > sqr( pSpell->GetRange() * 0.98f ) )
-    {
-            if ( !bFixTarget )
-                    return false;
-            ptTarget = ptTarget - lpUnit->GetCP();
-            ptTarget *= pSpell->GetRange() / fabs( ptTarget );
-            ptTarget = lpUnit->GetCP() + ptTarget;
-    }*/
     return nativeResult;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -2767,7 +2750,6 @@ float CUnitServer::GetCloseAttackDist(const SUnitBasicCmd &cmd)
         // насколько монстр выпрыгивает во время атаки в единицах собственной длины ( 1 - монстр
         // выпрыгивает на половину собственной длины)
         float fpAttackKoef = rpgUnitStats.fpAttackDistance;
-        // fpAttackKoef = ( 1 - complection.tall ) + complection.tall * fpAttackKoef;
         const bool bodyMelee = !HasRangedAttack() && GetCurrentWeaponType() != RPGWST_MAGIC;
         auto& navigation = ((CWorldServer *)GetWorld())->aiMap.Navigation();
         if (bodyMelee) fpAttackDistance = navigation.Radius(lpUnit) + 0.05f;
@@ -3284,15 +3266,6 @@ void CUnitServer::StartAttack()
     } else L1ChangeWeapon();
     if (CreateAttackPlan(curCommand, level1Command))
     {
-        /*
-        if ( curCommand.cmd == UC_SKILL && pTarget && pTarget->IsMoving() )
-        {
-                InformFailure( UAF_CANT_USE_SKILL_ON_MOVE );
-                bLcCommandFail = true;
-                if ( nextCommand.cmd != UC_IDLE )
-                        CmdWait();
-                return;
-        }*/
         // если кто-то уже начал лутить этого товарища, то мы не успели
         if (curCommand.IsLoot() && IsLootLocked(curCommand.pTarget))
         {
@@ -3303,11 +3276,6 @@ void CUnitServer::StartAttack()
         bool bNeedPose = false;
         if (curCommand.IsSkill())
         {
-            /*if ( currentPose.pose != UP_CRAWL )
-            {
-                    LowNewWishPose( UP_CRAWL );
-                    bNeedPose = true;
-            }*/
         }
         else if (curCommand.IsCast() && lpUnit->GetTypeID() == MOTID_HUMAN)
         {
@@ -3405,14 +3373,6 @@ void CUnitServer::StartAttack()
     else
     {
         // атака не удалась - сообщим об этом
-        /*
-        if ( curCommand.cmd == UC_CASTUNIT && lpUnit->GetOwner() )
-        {
-                InformFailure( UAF_CANT_CAST );
-                bLcCommandFail = true;
-                LcCancelCommand();
-                return;
-        }*/
         MoveToTarget();
     }
 }
@@ -4220,7 +4180,6 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
         if (rpgUnitStats.fpNAWDamageRnd)
             fpDamageRandom = float(random.Get(MINT(rpgUnitStats.fpNAWDamageRnd * 100.0f))) * 0.01f;
         ap.fpDamage = rpgUnitStats.fpNAWDamageMin + fpDamageRandom;
-        // ap.hl = ERPGHitLocations( Random(RPG_NUM_HIT_LOCATIONS) );
     }
     else
     {
@@ -4231,7 +4190,6 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
         ap.fpToHit = 2 * (mod ? ModNativeCrtRandom::Dice(RPG_CONST_X) : Dice(RPG_CONST_X)) - (RPG_CONST_X + 1);
         ap.fpDamage = lpWeapon->GetRandomDamage();
         if(mod){int leftSlot=mod->AttackSlot(*lpUnit,true);float lo=mod->ModifiedDamage(rpgUnitStats,*lpUnit,lpWeapon->GetDamageMin(),roll,leftSlot,leftHand);float hi=mod->ModifiedDamage(rpgUnitStats,*lpUnit,lpWeapon->GetDamageMax(),roll,leftSlot,leftHand);ap.fpDamage=random.GetFloat(lo,hi);}
-        // ap.hl = ERPGHitLocations( Random(RPG_NUM_HIT_LOCATIONS) );
     }
     //
     if(mod){if(!selectedWeapon)ap.fpDamage=mod->ModifiedDamage(rpgUnitStats,*lpUnit,ap.fpDamage,roll);}
@@ -4453,27 +4411,6 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
     ASSERT(cmd.eAttackLocation < RPGHL_UNKNOWN);
     //
     GetAttackAnimation(res, nHit, UC_ATTACK, dwAttackFlags);
-    /*
-    if ( IsCurrentWeaponABow() && !res.IsEmpty() )
-    {
-            int nCycle = GetAttackCycleTime( UC_ATTACK, lpUnit->GetCurrentQWeapon() );
-            nCycle -= 10;
-            if ( nCycle > res.animations[0].nLength )
-            {
-                    SL0Animation anim = res.animations[0];
-                    res.Clear();
-                    // make animation with freezing at the middle
-                    int nPause = nCycle - anim.nLength;
-                    nHit = Max( 2, nHit );
-                    res.AddSimple( anim.bStart, nHit - 2 );
-                    res.AddSimple( 0xffffffffu, nPause );
-                    res.AddSimple( 0xffffffffu, anim.nLength - nHit + 2 );
-                    res.SetSpeed( UAS_NORMAL_ );
-                    res.animations[1].animationSpeed = UAS_FROZEN;
-                    nHit += nPause;
-            }
-    }
-    */
 
     return true;
 }
@@ -4567,10 +4504,6 @@ void CUnitServer::GetAttackAnimation(SL0AnimationSeq &res, int &nHit, EUnitComma
         dwAnimationFlags = dwAttackFlags | dwWeaponFlags | ADB_ACTION_ATTACK | ADB_STAGE_UNIQUE |
                            ADB_STATE_ATTACK;
     }
-    /*
-    if ( (dwAnimationFlags & ADB_ACTIONS) != ADB_ACTION_SPECIAL )
-            dwAnimationFlags |= ADB_MODIFIER_HDIRECTION1_MIDDLE | ADB_MODIFIER_VDIRECTION1_MIDDLE;
-    */
     const DWORD requestedFlags = dwAnimationFlags;
     const bool directedAttack = cmd == UC_ATTACK &&
         (dwAttackFlags & ADB_MODIFIERS) !=
@@ -4581,7 +4514,6 @@ void CUnitServer::GetAttackAnimation(SL0AnimationSeq &res, int &nHit, EUnitComma
     const bool missingDirection = directedAttack && !pEntry;
     if ((pEntry == 0 || (pEntry->dwFlags & dwWeaponFlags) != dwWeaponFlags) && cmd == UC_ATTACK)
     {
-        // OutputDebugString( "no attack animation found, using mm\n" );
         dwAttackFlags = ADB_MODIFIER_HDIRECTION1_MIDDLE | ADB_MODIFIER_VDIRECTION1_MIDDLE;
         dwAnimationFlags = dwAttackFlags | dwWeaponFlags | ADB_ACTION_ATTACK | ADB_STAGE_UNIQUE |
                            ADB_STATE_ATTACK;
@@ -5005,7 +4937,6 @@ bool CUnitServer::GetTransAnimation(SL0AnimationSeq &res, const SL1Pose &srcPose
         return false;
     }
     pEntry = lpUnit->GetAnimation(dwAnimationFlags);
-    // ASSERT( pEntry );
     if (pEntry)
     {
         res.AddSimple(pEntry->dwEntryIndex, GetAnimationLength(pEntry->dwEntryIndex));
@@ -5215,22 +5146,6 @@ int CUnitServer::Segment()
         {
             bLcCompletelyDead = true;
             // find suitable rot for corpse to be lootable
-            /*
-            for ( int nTry = 0; nTry < 10; nTry++ )
-            {
-                    if ( !pWS->aiMap.CanPutUnit( 3, lpUnit->GetTargetCP() ) )
-                    {
-                            CPlot3D ptDir(0,0,0);
-                            float fpAlpha = random.GetFloat( 0, 6.28f );
-                            ptDir.x = cos( fpAlpha );
-                            ptDir.y = sin( fpAlpha );
-                            lpUnit->OrientInYDirection( ptDir );
-                            path.curSegment.SetStartPos( lpUnit->GetCP(), ptDir,
-            pWS->GetSegmentTimeCounter() ); lpUnit->LowNewRoute();
-                    }
-                    else
-                            break;
-            }*/
             // inform everybody about this event
             pWS->InformAboutUnitDeath(lpUnit);
             // remove from owner, and maybe this is gameover
@@ -5653,7 +5568,6 @@ void CUnitServer::GainExperience(float fpExp)
     if (CPlayer *owner = lpUnit->GetOwner(); owner && owner->IsMainHero(lpUnit))
         static_cast<CWorldServer *>(GetWorld())->CreditBaseCompanions(*owner, fpExp);
     RecalcRPGStats();
-    //	rpgUnitStats.Heal( GetMapObjectServer()->GetRPGStats(), 10000 );
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CUnitServer::RecalcRPGStats(bool bStrengthChanged)
@@ -5937,7 +5851,6 @@ void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
     const bool wasDead = lpUnit->IsDead() != FALSE;
     CPlot3D ptDamageFrom;
     CWorldServer *pWS = (CWorldServer *)GetWorld();
-    // float fpForward, fpRight;
     switch (lpUnit->GetTypeID())
     {
     case MOTID_HUMAN:
@@ -6623,8 +6536,6 @@ void CUnitServer::CmdSkill(CMapObject *pTarget, int nSkill, DWORD dwParam, bool 
     nextCommand.nQSpellNum = nSkill;
     nextCommand.dwParam = dwParam;
     nextCommand.bDoItFast = bRun;
-    // if ( curCommand.cmd != UC_SKILL )
-    // oldPose = lpUnit->wishPose;
 
     if (!FindAttackPath(nextCommand, dwAck))
         nextCommand.Clear();

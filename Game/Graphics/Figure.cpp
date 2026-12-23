@@ -25,11 +25,6 @@ void CFigure::operator=(const CFigure &A)
     CBase3D::operator=(A);
 
     name = A.name;
-    /*
-            plots4.Copy( A.plots4 );
-            norms4.Copy( A.norms4 );
-            colors.Copy( A.colors );
-    */
     components = A.components;
     nComponents = A.nComponents;
     lightcomponents = A.lightcomponents;
@@ -170,8 +165,6 @@ void CFigure::PrepareD3DRotateMatrix(const CQuaternion &q)
 // preparation for drawing process : rotation matrix, shift, etc.
 void CFigure::PrepareForDraw(const CQuaternion &q, const CPlot3D &sp)
 {
-    //	PrepareQuaternion( q );
-    //	respectCP = q.Rotate( cp ) + sp;
     CBase3D::PrepareForDraw(q, sp);
     PrepareD3DRotateMatrix(rotation1);
 }
@@ -1366,7 +1359,6 @@ void CFigureMapLoaded::LoadOldFigure(LPBYTE &lpData, float fpStrength, float fpG
     // process faces
     num = *((DWORD *)lpData);
     lpData += sizeof(DWORD);
-    //	faces1 = (CFace*)lpData;
     lpData += num * sizeof(CFace);
     // process components
     num = *((DWORD *)lpData);

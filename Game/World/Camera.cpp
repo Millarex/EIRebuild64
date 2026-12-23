@@ -251,10 +251,6 @@ void CCamera::EstimateAverageHeight(const CPlot3D &ptPos, const CPlot3D &ptAxisX
     }
 
     fpAverageZ /= static_cast<float>(nCounter);
-    /*
-    float fSplineHeight = GetSplineHeight( ptPos, 8, 8 );
-    TRACE2( "Average = %g\t Spline = %g\n", fpAverageZ, fSplineHeight );
-    */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 float CCamera::GetSplineHeight(const CPlot3D &ptPos, float fpSemiaxisX, float fpSemiaxisY)
@@ -624,10 +620,6 @@ void CCamera::SetAnchorPoint(const CPlot3D &pt)
 {
     ptAnchorPoint = pt;
 
-    /*
-    float fAverageZ = GetSplineHeight( pt, 8, 8 );
-    */
-
     float fAverageZ, fMinZ, fMaxZ;
     EstimateAverageHeight(pt, VNULL, VNULL, theSettings.fCameraTerrainSensetiveArea * 2.0f / 4.0f,
                           theSettings.fCameraTerrainSensetiveArea,
@@ -756,9 +748,6 @@ void CCamera::Step(float fpStep)
     }
     {
         // подтянуть anchor point по координате Z
-        /*
-        float fAverageZ = GetSplineHeight( ptAnchorPoint, 8, 8 );
-        */
         float fAverageZ, fMinZ, fMaxZ;
         EstimateAverageHeight(ptAnchorPoint, VNULL, VNULL,
                               theSettings.fCameraTerrainSensetiveArea * 2.0f / 4.0f,
@@ -904,7 +893,6 @@ bool CCamera::ActivateShortcut(int nIndex)
 
     fDistance = shortcuts[nIndex].fDistance;
     fPitch = shortcuts[nIndex].fPitch;
-    // qRotate = shortcuts[nIndex].qRotate;
 
     scroll.desired = scroll.value = VNULL;
     rotate.desired = rotate.value = 0;
@@ -1168,16 +1156,6 @@ void CCamera::LockCameraControl(bool bLock)
     else
     {
         ResetFlag(CAM_CANT_SCROLL);
-        /*
-        // restore camera control params from the current
-        const RECT &rect = theRenderer.GetD3D()->GetWindowRect();
-        CPlot3D ptPoint = theWorld.GetTerrainXYZFromScreenXY( (rect.right - rect.left)/2,
-        (rect.bottom - rect.top)/2 ); CPlot3D ptRod = ptPoint - GetCP(); fDistance = fabs( ptRod );
-        ptRod *= 1.0f/fDistance;
-        fPitch = asin( ptRod.z );
-        float fRotateAngle = acos( ptRod.x );
-        qRotate.FromAxisAngle( CPlot3D(0, 0, 1), fRotateAngle );
-        */
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1262,7 +1240,6 @@ void CCamera::SetCameraAs(const SCameraShortcut &pos)
 {
     fDistance = pos.fDistance;
     fPitch = pos.fPitch;
-    // qRotate = pos.qRotate;
 
     scroll.desired = scroll.value = VNULL;
     rotate.desired = rotate.value = 0;

@@ -78,15 +78,6 @@ CI3DToolTip::CI3DToolTip(CInterface3D *pI, CI3DPolyArea *pArea, LPCTSTR pszText,
 
     m_sizeTip.cx += 12;
     m_sizeTip.cy += 8;
-    /*
-            CRect rect( CPoint(0,0), m_sizeTip );
-            CI3DFigure *pFigure = AddFigure();
-            pFigure->MakeBar( 2, 100, (float)rect.left, (float)rect.top, (float)rect.right,
-       (float)rect.bottom ); pFigure->SetDefaultColor( RGBA_MAKE(0,0,200,0) );
-            pFigure->UseDefaultColors( TRUE );
-
-            AddSurface( dbgnew CI3DSurface( pI3D, rect ) );
-            */
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DToolTip::UpdateText(LPCTSTR pszText)
@@ -166,13 +157,6 @@ void CI3DToolTip::Process(CPoint point)
             AddSurface(pSurf = dbgnew CI3DSurface(pI3D, rect));
             // TT_INC is drawable this frame; finish GDI writes and publish now.
             Update();
-            /*
-                                            CI3DFigure *pFig;
-                                            pFig = AddFigure();
-                                            pFig->MakeBar( 2.2f, 100, (float)rect.left,
-               (float)rect.top, (float)rect.right, (float)rect.bottom ); pFig->UseDefaultColors(
-               TRUE ); pFig->SetDefaultColor( RGBA_MAKE( 0, 0, 0, 0 ) );
-            */
         }
         else
             m_fIdleTime += GetFrameTime();
@@ -211,19 +195,7 @@ void CI3DToolTip::Process(CPoint point)
 void CI3DToolTip::Update()
 {
     ++ownedTextRevision;
-    /*
-            float fPart = m_fIdleTime / TOOLTIP_ACTIVATE_TIME;
-            if ( fPart < 0 )
-                    fPart = 0;
-            if ( fPart > 1 )
-                    fPart = 1;
-    */
     float fPart = 1;
-    /*
-            if ( figures.GetSize() )
-                    GetFigure(0)->SetDefaultColor( RGBA_MAKE( 16, 16, 16, static_cast<int>(fPart *
-       TOOLTIP_ALPHA) ) );
-    */
 
     CI3DSurface *pSurface = GetSurface(0);
     if (pSurface)
@@ -241,23 +213,6 @@ void CI3DToolTip::Update()
         CPoint shift(0, nStringHeight);
         for (int i = 0; i < szStrings.GetSize(); i++)
         {
-            /*
-            int r, g, b;
-            if ( i < nHeaderLines )
-            {
-                    r = Min( 255, static_cast<int>(fPart * N_TEXT_HDR_R + (1 - fPart) *
-            N_TEXT_R_FROM) ); g = Min( 255, static_cast<int>(fPart * N_TEXT_HDR_G + (1 - fPart) *
-            N_TEXT_G_FROM) ); b = Min( 255, static_cast<int>(fPart * N_TEXT_HDR_B + (1 - fPart) *
-            N_TEXT_B_FROM) );
-            }
-            else
-            {
-                    r = Min( 255, static_cast<int>(fPart * N_TEXT_R + (1 - fPart) * N_TEXT_R_FROM)
-            ); g = Min( 255, static_cast<int>(fPart * N_TEXT_G + (1 - fPart) * N_TEXT_G_FROM) ); b =
-            Min( 255, static_cast<int>(fPart * N_TEXT_B + (1 - fPart) * N_TEXT_B_FROM) );
-            }
-            COLORREF cr = RGB( r, g, b );
-            */
             COLORREF cr;
             if (i < nHeaderLines)
                 cr = RGB(N_TEXT_HDR_R, N_TEXT_HDR_G, N_TEXT_HDR_B);

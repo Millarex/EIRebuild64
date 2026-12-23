@@ -323,12 +323,10 @@ CPlot3D CParticle::GetCarrierCP(CObject3D *pOldCarrier)
         float fpHeight; // fpRadius,
         if (cbv.IsSphere())
         {
-            // fpRadius = cbv.fpRadius;
             fpHeight = cbv.fpRadius * 2 * 0.8f;
         }
         else
         {
-            // fpRadius = Max( cbv.ptMax.x - cbv.ptMin.x, cbv.ptMax.y - cbv.ptMin.y ) * 0.5f;
             fpHeight = (cbv.ptMax.z - cbv.ptMin.z);
         }
         return CPlot3D(pOldCarrier->GetCP().x, pOldCarrier->GetCP().y,
@@ -350,14 +348,12 @@ void CParticle::GetObjectBV(CPlot3D &ptCenter, float &fpRadius)
     if (cbv.IsSphere())
     {
         fpRadius = cbv.fpRadius;
-        // ptStart.z -= cbv.fpRadius;
     }
     else
     {
         fpRadius = sqrt(sqr(cbv.ptMax.z - cbv.ptMin.z) + sqr(cbv.ptMax.x - cbv.ptMin.x) +
                         sqr(cbv.ptMax.y - cbv.ptMin.y)) *
                    0.5f;
-        // ptStart.z = cbv.ptCenter.z + cbv.ptMin.z * 1.5f;
     }
     ptCenter = CPlot3D(0, 0, cbv.ptCenter.z);
 }
@@ -366,7 +362,6 @@ void CParticle::FinishEffect()
 {
     ResetFlag(PS_GENERATE_PARTICLES);
     ResetFlag(PS_KEEP_ALIVE);
-    // nGenerateParticles = 0;
     AttachCarrier(NULL);
 }
 
@@ -376,7 +371,6 @@ void CParticle::DeleteEffect()
         ((CParticleManager *)lpManager)->deleteParticle(particles.RemoveHead());
     ResetFlag(PS_GENERATE_PARTICLES);
     ResetFlag(PS_KEEP_ALIVE);
-    // nGenerateParticles = 0;
     AttachCarrier(NULL);
 }
 
@@ -437,25 +431,6 @@ void CParticle::Scale(float fpScaleFactor)
     fpLenToSingleDice *= fpScaleFactor;
 
     // That is crooked piece, but i have no time to get it right
-    /*if ( GetTypeID() != PTID_FIREBLAST )
-            return;
-    for ( int i = 0; i < locSources.GetSize(); i++ )
-    {
-            locSources[i].respectCP = CPlot3D( 0, 0, 0 );
-
-            CPlot3D vec;
-            vec.x = random.GetFloat( posRespectMinRnd.x, posRespectMaxRnd.x );
-            vec.y = random.GetFloat( posRespectMinRnd.y, posRespectMaxRnd.y );
-            vec.z = random.GetFloat( posRespectMinRnd.z, posRespectMaxRnd.z );
-
-            float fpMod = ( 1.f / FSqrt( vec.x*vec.x + vec.y*vec.y + vec.z*vec.z ) ) * fpSpeedFactor
-    * 0.5f;
-
-            locSources[i].vSpeed = vec * fpMod;
-            locSources[i].nPhase = 0;
-            locSources[i].reserved = CPlot3D( 0.95f, 0, 0 );
-    }
-    */
 }
 
 void CParticle::EmptyLocSourceSegmentFunc(SLocalSource *)
@@ -520,8 +495,6 @@ BOOL CParticle::Create()
         posRespectMinRnd = CPlot3D(-0.2f, -0.2f, -1.f);
         posRespectMaxRnd = CPlot3D(0.2f, 0.2f, -0.f);
         fpSize = 1;
-        // fpSizeFactor = 0.94f;
-        // ptWallDirection = CPlot3D( 0.5f, 0, 0 );
 
         createFunc = &CParticle::SphereSingleCreate;
         segmentFunc = &CParticle::SphereSingleSegment;
@@ -658,9 +631,6 @@ BOOL CParticle::Create()
 
             CPlot3D vec;
             vec = GetRandomSpherePoint(CPlot3D(0, 0, 0.7f));
-            // vec.x = random.GetFloat( posRespectMinRnd.x, posRespectMaxRnd.x );
-            // vec.y = random.GetFloat( posRespectMinRnd.y, posRespectMaxRnd.y );
-            // vec.z = random.GetFloat( posRespectMinRnd.z, posRespectMaxRnd.z );
 
             // float fpMod = ( 1.f / FSqrt( vec.x*vec.x + vec.y*vec.y + vec.z*vec.z ) ) *
             // fpSpeedFactor * 0.5f;
@@ -673,7 +643,6 @@ BOOL CParticle::Create()
             locSources[i].reserved2.x = random.Get(0, 5);
             locSources[i].reserved2.y = random.Get(0.7f, 1.4f);
         }
-        // bUseAddEffect = TRUE;
     }
     break;
     case PTID_VULCANSMOKE:
@@ -847,7 +816,6 @@ BOOL CParticle::Create()
     case PTID_MUSHROOM:
         // nMinTrys = 20;//0x7FFFFFFF;
         nMinTrys = 10;
-        // nParticlesMax = 400;
         nParticlesMax = 4000;
         nLifeSpan = -1;
         nLifeOfPhase = 1;
@@ -938,7 +906,6 @@ BOOL CParticle::Create()
         {
             float fpAngle = 2 * 3.1416 * i / 10;
             locSources[i].reserved = CPlot3D((float)sin(fpAngle), (float)cos(fpAngle), 0);
-            // locSources[i].reserved *= 1 / 15.0f;
             locSources[i].vSpeed = locSources[i].respectCP = GetCP();
             locSources[i].nLifeTime = 14;
         }
@@ -1104,8 +1071,6 @@ BOOL CParticle::Create()
         SetFlag(PS_UNPAUSABLE);
         nMinTrys = 2500;
         nParticlesMax = 2500;
-        // fpPower = 5;
-        // fpPower2 = 5;
 
         createFunc = &CParticle::PathSingleCreate;
         segmentFunc = &CParticle::PathSingleSegment;
@@ -1115,8 +1080,6 @@ BOOL CParticle::Create()
     case PTID_PATHFAILED:
     case PTID_PATHDESTINATION: {
         SetFlag(PS_UNPAUSABLE);
-        // fpPower = 5;
-        // fpPower2 = 5;
         locSources.SetSize(1);
         locSources[0].nLifeTime = 0;
         switch (GetTypeID())
@@ -1144,8 +1107,6 @@ BOOL CParticle::Create()
         // nLifeOfPhase = 1;
         nParticlesMax = 800; // 40 * 15;
 
-        // posRespectMinRnd = CPlot3D( -0.04f, -0.04f, -0.04f );
-        // posRespectMaxRnd = CPlot3D( 0.04f, 0.04f, 0.04f );
         createFunc = &CParticle::MoshkaSingleCreate;
         segmentFunc = &CParticle::MoshkaSingleSegment;
         locSourceSegmentFunc = &CParticle::MoshkaLocSourceSegmentFunc;
@@ -1173,7 +1134,6 @@ BOOL CParticle::Create()
         segmentFunc = &CParticle::PortalStarSingleSegment;
         locSourceSegmentFunc = &CParticle::PortalStarLocSourceSegmentFunc;
         strcpy(pszTexName, "Casting6");
-        // bUseAddEffect = TRUE;
         break;
     case PTID_CYLINDER1:
     case PTID_CYLINDER2:
@@ -1182,8 +1142,6 @@ BOOL CParticle::Create()
         nLifeOfPhase = 1;
         nParticlesMax = 40 * 15;
 
-        // posRespectMinRnd = CPlot3D( -0.04f, -0.04f, -0.04f );
-        // posRespectMaxRnd = CPlot3D( 0.04f, 0.04f, 0.04f );
         createFunc = &CParticle::CylinderSingleCreate;
         segmentFunc = &CParticle::CylinderSingleSegment;
         locSourceSegmentFunc = &CParticle::CylinderLocSourceSegmentFunc;
@@ -1405,26 +1363,6 @@ BOOL CParticle::Create()
 
 BOOL CParticle::MushroomSingleCreate(SSingleParticle *pSPart, int nTry)
 {
-    /*	if ( locSources.GetSize() == 0 )
-            {
-                    locSources.SetSize(1);
-                    locSources[0].nLifeTime = 0;			 // Remaining function time
-                    locSources[0].respectCP.x = 1 * fpSize;  // радиус тора, определяющего движение
-       частиц locSources[0].respectCP.z = 2 * fpSize;  // высота тора, определяющего движение частиц
-                    locSources[0].reserved = carrierCP;
-            }
-            float fpRadius, fpAngle;
-            fpRadius = random.GetFloat( 0.1f * fpSize, 1 * fpSize );//0.2f + locSources[0].nLifeTime
-       * 0.2f ); fpAngle = random.GetFloat( 0, float(2*pi) ); pSPart->vSpeed.x = (float) sin(
-       fpAngle ); pSPart->vSpeed.y = (float) cos( fpAngle ); pSPart->coord.x = carrierCP.x + float(
-       fpRadius * pSPart->vSpeed.x ); pSPart->coord.y = carrierCP.y + float( fpRadius *
-       pSPart->vSpeed.y ); pSPart->coord.z = carrierCP.z + random.GetFloat( 0, fpSize * 1.0f );
-            pSPart->coord.w = fpSize * random.GetFloat( 0.2f, 0.6f );
-            pSPart->nLifeTime = ( 35 - locSources[0].nLifeTime );
-            pSPart->nPhase = 0;
-            pSPart->nSpecial = random.Get( 0, 5 );
-            pSPart->dwColor = RGBA_MAKE( 0xFF, 0xFF, 0xFF, 0xFF ); //dwAlpha );
-            return TRUE;*/
     if (locSources.GetSize() == 0)
     {
         locSources.SetSize(1);
@@ -1509,68 +1447,11 @@ BOOL CParticle::MushroomSingleSegment(SSingleParticle *pSPart)
     fpRadius = float(sqrt(fx * fx + fy * fy));
     if (fz < fpCenterZ)
     {
-        // pSPart->vSpeed.z += 0.2f * ( fpCenterZ - fz ) / ( 1 + fpRadius );
         pSPart->vSpeed.x -= fx * fpSize * 0.02f / fpRadius;
         pSPart->vSpeed.y -= fy * fpSize * 0.02f / fpRadius;
     }
     return TRUE;
 
-    /*	DWORD dwAlpha;
-            float fpRadius, x, z, mn, xx, zz;
-            CPlot3D vSpeed;
-            SXYZW point = pSPart->coord;
-            CPlot3D &torcenter = locSources[0].respectCP;
-            CPlot3D &oldCarrier = locSources[0].reserved;
-
-            point.x -= oldCarrier.x;
-            point.y -= oldCarrier.y;
-            point.z -= oldCarrier.z;
-
-            if ( --( pSPart->nLifeTime ) == 0 )
-            {
-                    return FALSE;
-            }
-            if ( pSPart->nLifeTime < 8 )
-            {
-                    dwAlpha = RGBA_GETALPHA( pSPart->dwColor ) - 0x20;
-                    pSPart->dwColor = RGBA_MAKE( 0xFF, 0xFF, 0xFF, dwAlpha );
-            }
-    //	pSPart->nPhase = max( 0, 8 - ( pSPart->nLifeTime + pSPart->nSpecial ) / 4 );
-            if ( pSPart->nPhase < 15 && random.Get( 0, 16 ) < 10 ) pSPart->nPhase++;
-
-            fpRadius = (float) sqrt( point.x*point.x + point.y*point.y );
-    // составляющая скорости за счет тора
-            xx = point.z - torcenter.z;
-            zz = torcenter.x - fpRadius;
-            x = xx + zz * 0.2f;  // для того, чтобы точки стремились к центру тора
-            z = zz - xx * 0.2f;
-        mn = float( F_MUSHROOM_TOR_SPEED / sqrt( 0.001 + x*x + z*z ) );
-            x *= mn;
-            z *= mn;
-    // ускорение частиц к вершине гриба в зависимости от их высоты и расстояния до оси гриба
-            z += F_MUSHROOM_VERT_SPEED * ( ( torcenter.z+torcenter.x ) - point.z ) / ( 1 + fpRadius
-    );
-    // ускорение частиц в горизонтальной плоскости к оси гриба
-            x += F_MUSHROOM_HOR_SPEED  * ( -fpRadius ) / ( 1 + fabs(point.z) );
-    // keep particles from mushroom axis
-            if ( point.z < torcenter.z )
-                    x *= fpRadius / ( fpRadius + torcenter.x );
-            else
-                    x *= fpRadius / ( fpRadius + 0.5f );
-    // special check for convergence
-            if ( fpRadius + x < 0 )
-                    x = -fpRadius * 0.6f;
-
-            pSPart->coord.w = ( fpRadius + 1 ) * 0.3f;
-    //	if ( pSPart->nLifeTime < 15 )
-    //	{
-    //		pSPart->coord.w *= exp ( log( 1.08f ) * ( 15 - pSPart->nLifeTime ) );
-    //	}
-    // подвинем точку
-            pSPart->coord.x += pSPart->vSpeed.x * x;
-            pSPart->coord.y += pSPart->vSpeed.y * x;
-            pSPart->coord.z += z;//vSpeed.z;
-            return TRUE;*/
 }
 
 void CParticle::MushroomLocSourceSegmentFunc(SLocalSource *pLSrc)
@@ -1580,12 +1461,6 @@ void CParticle::MushroomLocSourceSegmentFunc(SLocalSource *pLSrc)
         if (pLSrc->nLifeTime == 0 && pLSrc == &locSources[0])
             theCamera.BeginEarthquake(carrierCP, 5, fpSize);
     }
-    /*	pLSrc->nLifeTime++;
-    //	if ( nMinTrys > 22 ) nMinTrys /= 2; //-= 4;
-            if ( pLSrc->nLifeTime == 10 )
-                    AttachCarrier( NULL );
-            pLSrc->respectCP.z += 0.06f;
-    //	pLSrc->respectCP.x *= 1.03f;*/
     pLSrc->nLifeTime++;
     pLSrc->respectCP.x = float(
         0.2 * fpSize * log(pLSrc->nLifeTime + 1)); // 2 - ( 2 - pLSrc->respectCP.x ) * 0.95f;
@@ -1616,7 +1491,6 @@ BOOL CParticle::NukeSingleCreate(SSingleParticle *pSPart, int nTry)
                        nGenPhasesLeft; // random.GetFloat( fpSize*0.1f*nGenPhasesLeft,
                                        // fpSize*0.15f*nGenPhasesLeft );
     pSPart->nPhase = locSources[0].nLifeTime / 3;
-    //	pSPart->nPhase = 0;
     pSPart->nLifeTime = 30 + nGenPhasesLeft;
     dwAlpha = (DWORD)(0x4 * exp(locSources[0].nLifeTime *
                                 log(F_NUKE_ALPHA_GROW))); // 0x0 + locSources[0].nLifeTime * 0x30;
@@ -1714,7 +1588,6 @@ BOOL CParticle::CastingSingleCreate(SSingleParticle *pSPart, int nTry)
             0; // float( ( 0.5f*pi*fpRadius/nMinTrys ) / float( N_CASTING_SOURCE_LIFETIME ) );
 
         float fpAngle = 0;
-        // ptStart -= carrierCP;
         for (int i = 0; i < nMinTrys; i++, fpAngle += fpAngleInc)
         {
             locSources[i].nPhase = 0;
@@ -1734,7 +1607,6 @@ BOOL CParticle::CastingSingleCreate(SSingleParticle *pSPart, int nTry)
         }
         dwPFlags = 0;
         nMinTrys *= N_CASTING_PT_PER_TAIL;
-        // nMinTrys = 1;
     }
     if (int(dwPFlags) <= locSources.GetSize())
     {
@@ -1772,7 +1644,6 @@ BOOL CParticle::CastingSingleCreate(SSingleParticle *pSPart, int nTry)
         fpWishRadius = fpSpeedFactor * N_CASTING_RING_SIZE;
         fpNextRadius = fpRadius + (fpRadius - fpWishRadius) * F_CASTING_RING_KOEF;
         fpRadius = random.GetFloat(fpNextRadius, fpRadius);
-        // fpRndBase = locSources[0].vSpeed.x * 0.10f;
         pSPart->coord.x = float(locSources[0].respectCP.x + carrierCP.x +
                                 fpRadius *
                                     sin(fpAngle)); // + random.GetFloat( -fpRndBase, fpRndBase );
@@ -1826,8 +1697,6 @@ BOOL CParticle::CastingSingleSegment(SSingleParticle *pSPart)
     }
     if (pSPart->nSpecial >= 0)
     {
-        //		if ( ++( pSPart->nPhase ) >= 8 )
-        //			pSPart->nPhase = 0;
         pSPart->nPhaseLifeTime = 1;
         if (pSPart->nLifeTime >= N_CASTING_SOURCE_LIFETIME)
         {
@@ -1903,7 +1772,6 @@ BOOL CParticle::BansheeCastingSingleCreate(SSingleParticle *pSPart, int nTry)
         CPlot3D ptStart;
         GetObjectBV(ptStart, fpRadius);
         fpHeight = fpRadius;
-        // fpRadius *= 1.5f;
         fpHeight *= 3;
         fpSpeedFactor = (fpRadius / float(N_CASTING_SOURCE_LIFETIME)) * 2.0f;
 
@@ -1980,8 +1848,6 @@ BOOL CParticle::TornadoSingleCreate(SSingleParticle *pSPart, int)
     pSPart->coord.x = carrierCP.x;
     pSPart->coord.y = carrierCP.y;
     pSPart->coord.z = carrierCP.z + locSources[0].respectCP.z;
-
-    // float fpBaseW = fpSize;// * 0.10f;
 
     pSPart->nLifeTime = 100 + random.Get(0, 8);
 
@@ -2121,19 +1987,7 @@ void CParticle::TornadoLocSourceSegmentFunc(SLocalSource *pLSrc)
 BOOL CParticle::GeyserSingleCreate(SSingleParticle *pSPart, int)
 {
     int nSrc;
-    /*
-    // Check for active sources
-    BOOL bIsHaveActiveSources = FALSE;
-    for ( int nSrc = 0; nSrc < locSources.GetSize(); nSrc++ )
-            if ( locSources[nSrc].nLifeTime > 0 )
-                    bIsHaveActiveSources = TRUE;
-    if ( bIsHaveActiveSources == FALSE )
-            return FALSE;
-    // Select source
-    */
-    // do
     nSrc = random.Get(0, locSources.GetSize() - 1);
-    // while( locSources[nSrc].nLifeTime <= 0 );
 
     // Set start values of color and lifetime
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2342,7 +2196,6 @@ BOOL CParticle::HealingSingleCreate(SSingleParticle *pSPart, int nTry)
         fpSizeFactor = (fpSize + 1.0f) * 0.25f / float(N_HEALING_SOURCE_LIFETIME);
 
         float fpAngle = 0;
-        // ptStart -= carrierCP;
         for (int i = 0; i < nMinTrys; i++, fpAngle += fpAngleInc)
         {
             locSources[i].nPhase = 0;
@@ -2736,9 +2589,6 @@ BOOL CParticle::FireballSingleSegment(SSingleParticle *pSPart)
 
     pSPart->reserved *= 0.95f;
     pSPart->coord += pSPart->reserved;
-    /*	if ( pSPart->nPhase < 2 )
-                    pSPart->coord += pSPart->reserved;
-            */
     return TRUE;
 }
 
@@ -2871,8 +2721,6 @@ BOOL CParticle::AcidRaySingleCreate(SSingleParticle *pSPart, int nNumber)
 
     float fpDir = random.GetFloat(-1, 0);
     pSPart->nSpecial = 0;
-    // if ( random.Get( 0, 99 ) > 70 )
-    // pSPart->nSpecial = 1;
     pSPart->nPhase = random.Get(0, 1);
 
     if (fpSpeedMod > 1e-5f)
@@ -3150,7 +2998,6 @@ BOOL CParticle::SphereSingleCreate(SSingleParticle *pSPart, int nNumber)
         }
         locSources[0].respectCP.z = fpStartZ * 0.1f + locSources[0].respectCP.z * 0.9f;
         locSources[0].reserved.x = fpRadius * 0.1f + locSources[0].reserved.x * 0.9f;
-        // locSources[0].reserved.z = fpHeight;
     }
 
     if (nNumber == 0)
@@ -3166,7 +3013,6 @@ BOOL CParticle::SphereSingleCreate(SSingleParticle *pSPart, int nNumber)
     }
 
     const float fpRadius = locSources[0].reserved.x;
-    // const float fpHeight = locSources[0].reserved.z;
     if (random.Get(0, 10) == 0)
     {
         if (GetTypeID() == PTID_ANTIMAGIC)
@@ -3180,7 +3026,6 @@ BOOL CParticle::SphereSingleCreate(SSingleParticle *pSPart, int nNumber)
         pSPart->vSpeed.x = random.GetFloat(0.7f, 1.3f);
 
     pSPart->reserved = GetRandomBallPoint();
-    // pSPart->reserved += ptWallDirection;
     pSPart->reserved *= 0.65f * fpRadius / fabs(pSPart->reserved);
     pSPart->dwColor = RGBA_MAKE(0xFF, 0xFF, 0xFF, 0xFF);
     pSPart->nPhase = random.Get(0, 10);
@@ -3782,8 +3627,6 @@ BOOL CParticle::ModifierSingleCreate(SSingleParticle *pSPart, int nNumber)
     pSPart->reserved = locSources[n].respectCP * fpPart + locSources[n].vSpeed * (1 - fpPart);
     pSPart->reserved2 = CPlot3D(random.GetFloat(-0.04f, 0.04f), random.GetFloat(-0.04f, 0.04f),
                                 random.GetFloat(-0.04f, 0.04f));
-    // CPlot3D ( random.GetFloat( -0.1f, 0.1f ), random.GetFloat( -0.1f, 0.1f ),random.GetFloat(
-    // -0.1f, 0.1f ) );
     pSPart->coord = locSources[n].vSpeed; // pSPart->reserved + pSPart->camera;
     pSPart->coord.w = 0.06f;              // 2f;////0.07f;
 
@@ -3835,7 +3678,6 @@ void CParticle::ModifierLocSourceSegmentFunc(SLocalSource *pLSrc)
         ResetFlag(PS_GENERATE_PARTICLES);
         return;
     }
-    // pLSrc->nLifeTime++;
     pLSrc->vSpeed = pLSrc->respectCP;
     float fpMn;
     if (fpSize < 0)
@@ -4027,7 +3869,6 @@ BOOL CParticle::CastingFailedSingleCreate(SSingleParticle *pSPart, int)
     pSPart->nLifeTime = 13;
     pSPart->nPhaseLifeTime = 1;
     pSPart->reserved2.z = 0.10f * locSources[0].reserved.z * random.GetFloat(0.7f, 1.3f);
-    // float fpAlpha = random.GetFloat( 0, 1 );
 
     float fpR = random.GetFloat(0.9f, 1.1f);
     float fpA = random.GetFloat(0, 2 * 3.14159f);
@@ -4201,7 +4042,6 @@ BOOL CParticle::CastingGatherSingleSegment(SSingleParticle *pSPart)
     float fpW = pSPart->coord.w;
     pSPart->reserved2.x -= pSPart->reserved2.y;
     pSPart->coord = carrierCP + pSPart->reserved * pSPart->reserved2.x;
-    // pSPart->coord.z += locSources[0].camera.z;
     pSPart->coord.w = fpW * pSPart->reserved2.z;
     return TRUE;
 }
@@ -4343,7 +4183,6 @@ BOOL CParticle::LightningBlastSingleSegment(SSingleParticle *pSPart)
             if (pSPart->coord.w == 0)
             {
                 nMinTrys = 50;
-                // pSPart->nPhase = random.Get(12,15);
                 pSPart->coord.w = pSPart->reserved2
                                       .x; // fpSize * 0.2f * random.GetFloat(0.2f, 1.2f);
                 return TRUE;
@@ -4360,8 +4199,6 @@ BOOL CParticle::LightningBlastSingleSegment(SSingleParticle *pSPart)
     if (pSPart->nPhaseLifeTime)
     {
         pSPart->nPhase++;
-        // if ( pSPart->nPhase == 12 )
-        // pSPart->nPhase = 8;
         pSPart->coord = pSPart->reserved;
         pSPart->coord.w = pSPart->reserved2.x;
         pSPart->reserved2.x *= 0.9f;
@@ -4393,7 +4230,6 @@ BOOL CParticle::ZoneExitSingleCreate(SSingleParticle *pSPart, int)
 {
     nMinTrys = (int)Min(40, Float2Int(fpPower * fpPower2));
 
-    // int nSrc = random.Get( 0, locSources.GetSize() - 1 );
     if (ptWallDirection.x)
         pSPart->dwColor = RGBA_MAKE(0xFF, 0x60, 0x60, 0);
     else
@@ -4402,7 +4238,6 @@ BOOL CParticle::ZoneExitSingleCreate(SSingleParticle *pSPart, int)
     pSPart->nLifeTime = 15;
     pSPart->nPhaseLifeTime = 1;
     pSPart->nSpecial = 0;
-    // float fpPart = random.GetFloat( 0, 1 );
     float fpX, r1 = random.GetFloat(-1, 1);
     float fpY, r2 = random.GetFloat(-1, 1);
     float fpSize = 1.9f - sqr(r1) - sqr(r2);
@@ -4432,7 +4267,6 @@ BOOL CParticle::ZoneExitSingleSegment(SSingleParticle *pSPart)
     if (--pSPart->nLifeTime < 0)
         return FALSE;
     pSPart->nPhase = ((pSPart->nPhase + 1) & 3) + (pSPart->nPhase & (~3));
-    // pSPart->coord = pSPart->reserved;
     pSPart->coord.w = pSPart->reserved.x; // 0.1f;//pSPart->camera.x;
     pSPart->coord.z += 0.05f;
     pSPart->reserved2.x *= 0.9f;
@@ -4667,8 +4501,6 @@ BOOL CParticle::MoshkaSingleSegment(SSingleParticle *pSPart)
     // prevent interpolation
     if (src.vSpeed.x == 0 && src.vSpeed.y == 0 && src.vSpeed.z == 0)
     {
-        // pSPart->dwColor = RGBA_MAKE( 0xFF, 0xFF, 0xFF, 0xFF );
-        // pSPart->coord.w = 0;
         pSPart->prevcoord = pSPart->coord;
         pSPart->dwPrevColor = pSPart->dwColor;
         pSPart->coord.w = fpSize * 0.15f;
@@ -4766,7 +4598,6 @@ BOOL CParticle::CylinderSingleCreate(SSingleParticle *pSPart, int)
                 locSources[i].reserved2.y = fpCircle;
             }
         }
-        // pSPart->nLifeTime = 15;
         pSPart->nPhase = 0;
         pSPart->nSpecial = nParticlesCount;
         pSPart->coord = carrierCP + locSources[nParticlesCount].respectCP;
@@ -4890,7 +4721,6 @@ BOOL CParticle::PortalSingleCreate(SSingleParticle *pSPart, int)
     fpY = fpR * fpXYR * cos(fpA);
 
     pSPart->coord = carrierCP + CPlot3D(fpX, fpY, 0);
-    // pSPart->coord.z += random.GetFloat( -0.4f, -0.2f ) * fpR;
     pSPart->coord.w = 0;
     pSPart->reserved2.z = 0.3f * (2 - fpXYR);
     pSPart->reserved2.x = fpX;
@@ -4916,7 +4746,6 @@ BOOL CParticle::PortalSingleSegment(SSingleParticle *pSPart)
     {
         if (!CheckFlag(PS_GENERATE_PARTICLES))
             return FALSE;
-        // pSPart->nPhase = ( pSPart->nPhase + 1 ) & 3;
         if (fpSize >= 1)
             pSPart->coord.w = random.GetFloat(0.8f, 1.2f) * 1.5f; // * fpSize;
         else
@@ -5211,7 +5040,6 @@ BOOL CParticle::SilenceSingleCreate(SSingleParticle *pSPart, int)
     pSPart->reserved2.y = 0.12f;
     pSPart->reserved2.z = 1;
     pSPart->nSpecial = 1;
-    // pSPart->reserved.x = particles.GetCount() ? 1 : -1;
     return TRUE;
 }
 
@@ -5287,8 +5115,6 @@ BOOL CParticle::FeebleMindSingleCreate(SSingleParticle *pSPart, int)
     pSPart->reserved.y = sin(fpAngle) * 0.05f;
     pSPart->reserved.z = 0;
     pSPart->coord += pSPart->reserved;
-    // pSPart->camera.x = 0;
-    // pSPart->camera.y = 0.1f;
     pSPart->reserved2.z = 0.035f * fpSize * random.GetFloat(0.9f, 1.1f);
     return TRUE;
 }
@@ -5312,8 +5138,6 @@ BOOL CParticle::FeebleMindSingleSegment(SSingleParticle *pSPart)
     pSPart->coord += pSPart->reserved;
     pSPart->coord.z += 0.05f;
     pSPart->coord.w = pSPart->reserved2.z;
-    // pSPart->camera.x += pSPart->camera.y;
-    // pSPart->camera.y += 0.03f;
     pSPart->reserved2.z *= 1.04f;
     pSPart->nPhase = (pSPart->nPhase + 1) & 15;
     return TRUE;

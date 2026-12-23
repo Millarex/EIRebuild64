@@ -185,10 +185,6 @@ BOOL CItemConstructor::RecalcItem()
         lpRecalcShape->dwComponents = lpShape->dwComponents;
     }
     //
-    /*
-    if ( pSpell )
-            lpRecalcShape->dwSpellSlots -= pSpell->GetNumSlots();
-    */
     // specific
     DWORD dwShapeIndex;
     switch (lpItem->WhoAmI())

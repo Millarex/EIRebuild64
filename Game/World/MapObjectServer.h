@@ -4,7 +4,6 @@ namespace SaveSchema { class Writer; class Reader; }
 #include "../Rpg/RPGSystem.h"
 #include "MapObject.h"
 
-// struct SMOScriptEvent;
 class CUnit;
 class CMapObjectServer : public CMapObjectSpecific
 {

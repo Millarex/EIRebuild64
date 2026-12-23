@@ -601,14 +601,6 @@ BOOL CMapObjectManager::SetupStats(SRPGCommonStats *pCommonStats, SRPGUnitStats 
         pUnitStats->hls[i].fpHPWeight = pRace->hls[i].fpWeight;
         pUnitStats->hls[i].fpVitality = pRace->hls[i].fpVitality;
         pUnitStats->hls[i].dwCrippleMask = pHLT->dwCrippleMask;
-        /*
-        for ( j=0; j<RPG_NUM_ATTACK_TYPES; ++j )
-        {
-                pUnitStats->hls[i].layers[0].fpAbsorbtions[j] =
-                        pHLT->fpAbsorbtions[j] + pPrototype->fpAbsorbtionMultiplier *
-        pHLT->fpResistances[j];
-        }
-        */
         pUnitStats->hls[i].layers[0].dwCrippleMask = 0;
         pUnitStats->hls[i].layers[0].state = RPGALS_NOTUSED;
         pUnitStats->hls[i].layers[1].state = RPGALS_NOTUSED;
@@ -788,14 +780,6 @@ BOOL CMapObjectManager::CreateNewHero(SRPGUnitStats *lpStats, LPCSTR pszPrototyp
         lpStats->hls[i].fpHPWeight = pRace->hls[i].fpWeight;
         lpStats->hls[i].fpVitality = pRace->hls[i].fpVitality;
         lpStats->hls[i].dwCrippleMask = pHLT->dwCrippleMask;
-        /*
-        for ( j=0; j<RPG_NUM_ATTACK_TYPES; ++j )
-        {
-                lpStats->hls[i].layers[0].fpAbsorbtions[j] =
-                        pHLT->fpAbsorbtions[j] + pPrototype->fpAbsorbtionMultiplier *
-        pHLT->fpResistances[j];
-        }
-        */
         lpStats->hls[i].layers[0].dwCrippleMask = 0;
         lpStats->hls[i].layers[0].state = RPGALS_NOTUSED;
         lpStats->hls[i].layers[1].state = RPGALS_NOTUSED;

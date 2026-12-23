@@ -216,7 +216,6 @@ void TypeMemoryUsage()
 #ifdef _DEBUG
     std::vector<SAllocInfo> info(1024, SAllocInfo{});
 
-    // FILE *f = fopen( "Strings.txt", "wt" );
     _CrtMemBlockHeader *pCur;
     _CrtMemState state;
     _CrtMemCheckpoint(&state);
@@ -240,17 +239,9 @@ void TypeMemoryUsage()
             info[i].nAllocNum = 0;
             info[i].nAllocSize = 0;
         }
-        /*
-        if ( strcmp( pszFileName + strlen(pszFileName) - 11, "strcore.cpp" ) == 0 )
-        {
-                const char *pStr = ((const char*)pCur)+44;
-                fwrite( pStr, strlen(pStr), 1, f );
-                fwrite( "\n", 1, 1, f );
-        }*/
         info[i].nAllocNum++;
         info[i].nAllocSize += pCur->nDataSize;
     }
-    // fclose( f );
 
     TRACE0("Current memory usage:\n");
     qsort(info.data(), nFileMax, sizeof(SAllocInfo), AllocInfoCompare);
@@ -471,7 +462,6 @@ BOOL NGame::LoadGame()
         // action on startup
         IWorldConnector.ReqGoMainMenu();
         IWorldConnector.DoGo();
-        // IWorld.NewGame();
     }
     else
     {
@@ -525,18 +515,12 @@ static bool CountTime()
         DW_SEGMENT_TIME, 1.0f / static_cast<float>(DW_DEFAULT_SEGMENT_TIME));
     if (OwnedRender::E3EditorPaused()) return true;
     // check if focus is in application
-    /*if (!GetRenderer()->IsActive())
-    {
-        IWorld.SetActiveState(false);
-        return false;
-    }*/
     IWorld.SetActiveState(true);
     //
     if (theWorld.IsFailedConnection())
     {
         {
             ASSERT(0);
-            // MessageBox( NULL, "Client side connection lost", "ERROR", MB_OK | MB_ICONERROR );
             IWorldConnector.ReqGoMainMenu();
         }
     }
@@ -546,8 +530,6 @@ static bool CountTime()
     // limit maximal passed time
     if (dwTimeStep > DW_SEGMENT_TIME * 5)
         dwTimeStep = DW_SEGMENT_TIME * 5;
-    /*if (b25fpsMode)
-        dwTimeStep = int(ceil(1000.0f / float(theSettings.nMovieCapturingFPS)));*/
     dwPassedTime += dwTimeStep;
     // calc client timestep
     if (!theWorld.IsConnected())
@@ -780,7 +762,6 @@ static bool NGame::ProcessMessages()
     if (auto* renderer = theRenderer.GetD3D()) renderer->BeginSimulation();
     FrameDiagnostics::Message();
     TranslateMessage(&msg);
-    // DispatchMessage( &msg );
     if (bActive)
         NGame::WndProc(msg.message, msg.wParam, msg.lParam);
     else
@@ -799,7 +780,6 @@ const int BAD_RESULT = 0xDEAD;
 static std::unique_ptr<OwnedRender::ResourceRuntimeLease> ownedResourceRuntime;
 int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
-    //_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
     CStringArray szParams;
     CStringArray szSysMsgs;
     // load system messages
@@ -1192,8 +1172,6 @@ int RunGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
     }
 
     DumpUnfreedMemory(AMTS_BYFILENAME);
-    //_CrtDumpMemoryLeaks();
-    // return msg.wParam;
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1280,7 +1258,6 @@ LRESULT NGame::WndProc(UINT message, WPARAM wParam, LPARAM lParam)
         theInterface.OnRButtonDblClk(wParam, CPoint(short(LOWORD(lParam)), short(HIWORD(lParam))));
         break;
     default:
-        // return DefWindowProc( hWnd, message, wParam, lParam );
         return ShortWndProc(hWnd, message, wParam, lParam);
         break;
         //
@@ -1315,7 +1292,6 @@ LRESULT CALLBACK NGame::ShortWndProc(HWND hWnd, UINT message, WPARAM wParam, LPA
     switch (message)
     {
     case WM_PAINT:
-        // DefWindowProc( NGame::hWnd, message, wParam, lParam );
         PAINTSTRUCT ps;
         RECT rect;
         if (GetUpdateRect(hWnd, &rect, FALSE))

@@ -46,16 +46,6 @@ void CMapObjectServer::Destroy()
 /////////////////////////////////////////////////////////////////////////////////////
 void CMapObjectServer::LeaveMap()
 {
-    /*	CUnitList list;
-            theWorldServer.aiMap.GetUnitsNear( ((CMapObject*)lpMapObject)->GetCP(), list, 1e30f );
-            POSITION pos;
-            pos = list.GetHeadPosition();
-            while ( pos )
-            {
-                    CUnit *pUnit = list.GetNext( pos );
-                    pUnit->SetFlag( MAPOBJ_MOVED );        // to rescan objects list for pUnit
-                    ((CUnitServer*)pUnit->GetUnitSpecific())->logic.ForceRescan();
-            }*/
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

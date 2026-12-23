@@ -852,8 +852,6 @@ ReadLayerGeometry:
                     {
                         pPlot->x = fpIOff;
                         pPlot->y = fpYOff;
-                        // pPlot->x = GetCoord( pVert2->sbXOff, fpIOff );
-                        // pPlot->y = GetCoord( pVert2->sbYOff, fpYOff );
                     }
                 }
                 else

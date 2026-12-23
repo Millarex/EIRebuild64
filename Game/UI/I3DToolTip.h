@@ -18,7 +18,6 @@ class CI3DToolTip : public CI3DObject
     int ownedClockMinute = -1;
 protected:
     void Update();
-    // CString m_szText;
     CStringArray szStrings; // for multi-line
     int nStringHeight;
     int nFirstLineWidth;

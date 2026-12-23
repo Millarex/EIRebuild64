@@ -1,6 +1,5 @@
 #pragma once
 /////////////////////////////////////////////////////////////////////////////////////
-// #if defined( __NOMFC__ )
 #include <string>
 #include <vector>
 /////////////////////////////////////////////////////////////////////////////////////
@@ -8,12 +7,10 @@ void SaveString(const std::string &szString, FILE *file);
 void LoadString(std::string &szString, LPBYTE &pData);
 void SaveStringArray(const std::vector<std::string> &szStrings, FILE *file);
 void LoadStringArray(std::vector<std::string> &szStrings, LPBYTE &pData);
-// #else
 void SaveString(CString &szString, CFile &file);
 void LoadString(CString &szString, LPBYTE &lpData);
 void SaveStringArray(CStringArray &szStrings, CFile &file);
 void LoadStringArray(CStringArray &szStrings, LPBYTE &lpData);
-// #endif // defined( __NOMFC__ )
 /////////////////////////////////////////////////////////////////////////////////////
 namespace NStrProc {
 // each separator means new string

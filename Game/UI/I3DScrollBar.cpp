@@ -197,12 +197,10 @@ BOOL CI3DScrollBar::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 void CI3DScrollBar::SetRect(CRect rectMake)
 {
     CI3DObject::SetRect(rectMake);
-    // m_rectView = rectMake;
     m_rectView.left = rectMake.right - 10;
     m_rectView.right = rectMake.right;
     m_rectView.top = rectMake.top + 26;
     m_rectView.bottom = rectMake.bottom - 26;
-    // m_rectView.left = m_rectView.right - N_SCROLL_WIDTH;
 
     CI3DFigure *pFig = GetFigure(0);
     pFig->MakeBar(m_fDepth, 100, rectMake.right - 8, rectMake.top + 4, rectMake.right - 2,

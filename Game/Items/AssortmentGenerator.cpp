@@ -138,11 +138,6 @@ void CAssortmentGenerator::GenerateArmorInstructions(int nAmount1, int nAmount2,
 {
     CItemConstructor *pItemConstructor = pWorld->GetItemConstructor();
     CItemManager *pItemManager = pWorld->GetItemManager();
-    /*
-            int nAmount = nAmount2;
-            if ( nAmount1 < nAmount2 )
-                    nAmount = nAmount1 + Random( nAmount2 - nAmount1 + 1 );
-    */
     //
     selectedShapes.clear();
     selectedShapes = armorShapes;
@@ -178,11 +173,6 @@ void CAssortmentGenerator::GenerateWeaponInstructions(int nAmount1, int nAmount2
 {
     CItemConstructor *pItemConstructor = pWorld->GetItemConstructor();
     CItemManager *pItemManager = pWorld->GetItemManager();
-    /*
-            int nAmount = nAmount2;
-            if ( nAmount1 < nAmount2 )
-                    nAmount = nAmount1 + Random( nAmount2 - nAmount1 + 1 );
-    */
     //
     selectedShapes.clear();
     selectedShapes = weaponShapes;
@@ -218,11 +208,6 @@ void CAssortmentGenerator::GenerateQuickItemInstructions(int nAmount1, int nAmou
 {
     CItemConstructor *pItemConstructor = pWorld->GetItemConstructor();
     CItemManager *pItemManager = pWorld->GetItemManager();
-    /*
-            int nAmount = nAmount2;
-            if ( nAmount1 < nAmount2 )
-                    nAmount = nAmount1 + Random( nAmount2 - nAmount1 + 1 );
-    */
     //
     selectedShapes.clear();
     selectedShapes = quickitemShapes;
@@ -261,11 +246,6 @@ void CAssortmentGenerator::GenerateSpellInstructions(int nAmount1, int nAmount2,
     CItemConstructor *pItemConstructor = pWorld->GetItemConstructor();
     CItemManager *pItemManager = pWorld->GetItemManager();
     CSpellManager *pSpellManager = pWorld->GetSpellManager();
-    /*
-            int nAmount = nAmount2;
-            if ( nAmount1 < nAmount2 )
-                    nAmount = nAmount1 + Random( nAmount2 - nAmount1 + 1 );
-    */
     //
     selectedSpellPrototypes.clear();
     selectedSpellPrototypes = spellPrototypes;
@@ -301,11 +281,6 @@ void CAssortmentGenerator::GenerateModifierInstructions(int nAmount1, int nAmoun
     CItemConstructor *pItemConstructor = pWorld->GetItemConstructor();
     CItemManager *pItemManager = pWorld->GetItemManager();
     CSpellManager *pSpellManager = pWorld->GetSpellManager();
-    /*
-            int nAmount = nAmount2;
-            if ( nAmount1 < nAmount2 )
-                    nAmount = nAmount1 + Random( nAmount2 - nAmount1 + 1 );
-    */
     //
     selectedSpellModifiers.clear();
     selectedSpellModifiers = spellModifiers;
@@ -363,12 +338,8 @@ void CAssortmentGenerator::GenerateMaterials(int nAmount1, int nAmount2, std::li
         pItemConstructor->SetShape(pInstructionShape);
         pItemConstructor->SetMaterial(iter2->pMaterial);
         pItemConstructor->SetAmount(iter2->nMin + Random(iter2->nMax - iter2->nMin + 1));
-        // pItemConstructor->SetMaterial( iter2->pMaterial );
         CItemLoot *pItem = static_cast<CItemLoot *>(pItemConstructor->EndConstructItem());
         pItemConstructor->SetItemManager(0);
-
-        //		pItem->SetInstructionItemIndex( iter2->pMaterial->dwTypeIndex );
-        //		pItem->SetCount( iter2->nMin + Random( iter2->nMax - iter2->nMin + 1 ) );
 
         pItem->AddRef();
         items.push_back(pItem);
@@ -408,7 +379,6 @@ void CAssortmentGenerator::BuildTables(const std::vector<SSDBComplexSpell> &spel
     {
         std::string szString = "";
         szString += (*pos)->pszCode[0];
-        //= (*pos)->szName.Left( 1 );
         switch ((*pos)->pszCode[0])
         {
         case 'r':

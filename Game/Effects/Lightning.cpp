@@ -185,16 +185,8 @@ void SLightningLeaf::CalcXYFunctions(float fpTime, SLightningFunc &funcX, SLight
         fpKoefUse[i * 2] = randX[i].fpKoef[0];
         fpKoefUse[i * 2 + 1] = randX[i].fpKoef[1];
     }
-    //	if ( fpTime > 0 )
-    //	{
     fpKoefUse[6] = randHF.fpKoef[0];
     fpKoefUse[7] = randHF.fpKoef[1];
-    //	}
-    //	else
-    //	{
-    //		fpKoefUse[6] = 0;
-    //		fpKoefUse[7] = 0;
-    //	}
     nIdx[6] = randHF.nIdx[0] + N_L_FUNCS_NUMBER;
     nIdx[7] = randHF.nIdx[1] + N_L_FUNCS_NUMBER;
     for (i = 0; i < 8; i++)
@@ -209,16 +201,8 @@ void SLightningLeaf::CalcXYFunctions(float fpTime, SLightningFunc &funcX, SLight
         fpKoefUse[i * 2] = randY[i].fpKoef[0];
         fpKoefUse[i * 2 + 1] = randY[i].fpKoef[1];
     }
-    //	if ( fpTime > 0 )
-    //	{
     fpKoefUse[6] = randHF.fpKoef[0];
     fpKoefUse[7] = randHF.fpKoef[1];
-    //	}
-    //	else
-    //	{
-    //		fpKoefUse[6] = 0;
-    //		fpKoefUse[7] = 0;
-    //	}
     nIdx[6] = randHF.nIdx[0] + N_L_FUNCS_NUMBER;
     nIdx[7] = randHF.nIdx[1] + N_L_FUNCS_NUMBER;
     for (i = 0; i < 8; i++)
@@ -470,7 +454,6 @@ BOOL CLightning::Draw(CRenderer *pTarget)
     // draw sphere(s) on the end
     CPlot3D ptSrc = leaf.src;
     CPlot3D ptDst = leaf.GetDst();
-    // CPlot3D ptDst = leaf.GetSrcCoord( 1 );
 
     int nPhase = (GetWorldBase()->GetSegmentTimeCounter() / 2) % 15;
 
@@ -598,19 +581,11 @@ LPGAMEBASE CLightningManager::CreateInstant(ETypeIDs tidTypeID)
     CLightning *pLightning = dbgnew CLightning;
     if (pLightning == NULL)
         return NULL;
-    // pLightning->SetTypeID( tidTypeID );
     return pLightning;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CLightningManager::Draw(CRenderer *lpTarget)
 {
-    /*	static int nCounter = 0;
-            if ( nCounter )
-            {
-                    nCounter--;
-                    return TRUE;
-            }
-            nCounter = random.Get(1,3 );*/
     POSITION pos = list.GetHeadPosition();
     while (pos)
     {

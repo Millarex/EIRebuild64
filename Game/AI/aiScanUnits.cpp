@@ -72,10 +72,6 @@ static float GetVisionProbability(float fpRadius, float fpVisionRadius)
         t = (float)pow(t, 0.2f);
     t = (t + 1) / 2;
     return t;
-    /*	int nGroup = Float2Int( fpRadius * 8 / fpVisionRadius );
-            if ( nGroup > 8 || nGroup < 0 )
-                    return 0;
-            return fpVisionProbability[ nGroup ];*/
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // SVisibilityMask
@@ -779,10 +775,8 @@ void CAIUnitEnvironment::Clear()
     visibleUnits.RemoveAll();
     seenCorpses.RemoveAll();
     freshCorpses.RemoveAll();
-    // objects.RemoveAll();
     ptPointOfInterest = CPlot2D(0, 0);
     nPoIPower = 0;
-    // bMoved = TRUE;
     nDelayListsUpdate = 0;
     ignoredList.Clear();
     delayedSounds.Clear();
@@ -918,7 +912,6 @@ void CAIUnitEnvironment::CalcNotability(CUnitServer *pHero, SUnitVisibilityInfo 
             CUnitServer *pUnitServer = (CUnitServer *)pUnit->GetUnitSpecific();
             fpDist = fabs(pUnit->GetCP() - pHero->GetUnit()->GetCP());
             fpVisionDist = pUnitServer->GetVisionSense() * pHero->GetVisionDetect();
-            // fpVisionDistI = pUnitServer->GetFSVisionSense() * pHero->GetFSVisionDetect();
             if (fpDist < fpVisionDist) //|| fpDist < fpVisionDistI )
             {
                 ptUnitHead = pUnit->GetUnitHeadPosition();

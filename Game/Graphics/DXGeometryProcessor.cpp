@@ -656,10 +656,6 @@ void CDXGeometryProcessor::PushMatrix(const SHMatrix &matrix, const DWORD dwMatr
 #ifdef _DEBUG
     ASSERT((dwMatrixStackID < MAT_NUM_STACKS) &&
            (mstacks[dwMatrixStackID].dwNumMatrices <= MAT_MAX_NUM_MATRICES));
-    /*if (mstack.dwNumMatrices > 16)
-    {
-        ASSERT(0);
-    }*/
 #endif // _DEBUG
     SMatrixStack &mstack = mstacks[dwMatrixStackID];
 

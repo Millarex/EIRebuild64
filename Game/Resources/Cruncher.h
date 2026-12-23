@@ -27,9 +27,6 @@ class CNetCompressor
     void FinishPack();
 
 public:
-    /*	int nBlocks[11];
-            int nLengths[11];
-            int nCSize;*/
 
     CNetCompressor();
     void Clear()

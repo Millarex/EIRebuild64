@@ -127,8 +127,6 @@ bool CGameMOBFile::Load(CWorldServer *pWorldServer, bool bSkipScript, bool objec
                 source ? std::uint32_t(source->p_tidTypeID) : 0u, admitted);
         }
         // чтобы колонна не ходила
-        /*if (pObject->p_nID != 2 || ((CMEObject *)pObject)->p_szTemplate != "unmoco2")
-        {*/
         if (pObject->m_eType == MEOT_UNIT && pObject->p_lpMapObject)
         {
             CUnitServer *pUnitServer = (CUnitServer *)((CUnit *)pObject->p_lpMapObject)
@@ -142,10 +140,6 @@ bool CGameMOBFile::Load(CWorldServer *pWorldServer, bool bSkipScript, bool objec
         if (++nLoadObjectCounter % nObjectNumbersInStep == 0)
             C2DScreenWait::Step(nLoadObjectCounter / nObjectNumbersInStep + 1);
     }
-    /*	if ( szScript.GetLength() < 100 )
-            {
-                    ErrorDialog::ShowA(GetActiveWindow(),  "CGameMOBFile::Load\nScript not found." , "EIRebuild", MB_OK | MB_ICONERROR);
-            }*/
     if (!bSkipScript && !objectsOnly){
         BOOL parsed=theWorldServer.script.LoadText(szScript);
         auto error=theWorldServer.script.GetLastError();

@@ -310,7 +310,6 @@ void CWorldServer::Destroy()
     script.Destroy();
     scriptTemp.Destroy();
     Clear();
-    //	aiMap.Destroy();
     messages.Close();
     exits.RemoveAll();
     CWorldBase::Destroy();
@@ -466,7 +465,6 @@ BOOL CWorldServer::UpdatePlayer(CPlayer *pPl)
         {
             pPlServ->SendWaterLevels(waterLevels);
         }
-        // pPlServ->FormNewVisibleSet();
 
         newVisible.SetSize(mapObjects.GetCount() * 7);
         CMapObjPtrHashIterator mapobjIter;
@@ -586,13 +584,6 @@ BOOL CWorldServer::UpdatePlayer(CPlayer *pPl)
 
 
         // send changed items mana
-        /*
-        CList<CItem*,CItem*> aItems;
-        for ( POSITION pos = activeItems.GetHeadPosition(); pos; )
-                aItems.AddTail( activeItems.GetNext( pos ) );
-        if ( aItems.GetCount() )
-                pPlServ->SendItemsMana( aItems );
-                */
     }
     //
     if ((pPlServ->GetStatus() == CPlayerServer::PSS_ACTIVE ||
@@ -635,14 +626,9 @@ BOOL CWorldServer::SendNewZoneToPlayer(CPlayer *pPl)
     CPlayerServer *pPlServ = (CPlayerServer *)pPl->GetPlayerSpecific();
     if (pPlServ->GetStatus() != CPlayerServer::PSS_ACTIVE)
     {
-        // ASSERT( 0 && "Trying to send new zone information to non connected client" );
         return TRUE; // FALSE;
     }
     // send new zone info
-    /*
-    if ( bCombatPause )
-            packet.Write( nSegmentTimeCounter );
-    else*/
     packet.Write(nSegmentTimeCounter - 1);
     packet.WriteString(szZoneFileName);
     packet.WriteString(szMobFileName);
@@ -661,13 +647,6 @@ BOOL CWorldServer::SendNewZoneToPlayer(CPlayer *pPl)
     // Queue inventory while still active, then await the client's acknowledgement.
     pPlServ->StartZoneLoading();
     return bRv;
-    /*
-                    // transmitting all items and spells from server to client, make it happen dude
-       :) packet.Clear(); pSpellManager->Store( packet ); pItemManager->Store( packet );
-            pSpellManager->StoreData( packet );
-            pItemManager->StoreData( packet );
-
-            return pPlServ->SendNewItems( packet );*/
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CWorldServer::CenterCameraOnSomeone(CPlayer *pPl)
@@ -1220,7 +1199,6 @@ void CWorldServer::AddEffect(CEffect *pEff)
 void CWorldServer::RemoveEffect(int nID)
 {
     CEffect **ppEff = effects.Seek(nID);
-    // ASSERT( ppEff );
     if (!ppEff)
         return;
     (*ppEff)->Invalidate();
@@ -1605,8 +1583,6 @@ void CWorldServer::DeployPersonages(CPlayer *pPlayer, CPersonages &people, const
             //
             szTemp.Format("AddObject( Heroes, GetObjectByID( \"%i\" ) )", pUnit->GetID());
             szAddToScript += szTemp;
-            //
-            // pUnit->LowSetPoses( UP_LAY, UP_LAY );
             if (curInterface == IFACE_MISSION)
             {
                 if (!bFirstDeploy)
@@ -2369,7 +2345,6 @@ void CWorldServer::RecalcMercBriefings()
                             pPS->SetVar(szRehire, 0);
                             pPS->SetVar(szRefuse, 0);
                             pPS->SetVar(szGoodbye, 0);
-                            // pPS->SetVar( szAvail, 0 );
                         }
                     }
                     else
@@ -2406,7 +2381,6 @@ void CWorldServer::OnBriefingCompleteMercs(CPlayer *pPlayer, const char *pszBrie
         if (szHi.CompareNoCase(pszBriefing) == 0)
         {
             pPS->SetVar(szHi, 0);
-            // pPS->SetVar( szAvail, 1 );
         }
         if (szGoodbye.CompareNoCase(pszBriefing) == 0)
         {
@@ -2597,9 +2571,7 @@ int CWorldServer::AddMapObject(CMEBasicObject *pMEObject,bool scriptSpawn)
         pObj->RestoreComplection();
         pObj->SetCP(pMapEditObj->p_ptPosition);
         pObj->SetOrientation(pMapEditObj->p_qRotation);
-        // pObj->SetUpdateMask( CMapObject::VLD_MASK_COMPLECTION );
         pObj->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
-        // pObj->SetUpdateMask( CMapObject::VLD_MASK_PHASE );
         pObj->SetUpdateMask(CMapObject::VLD_MASK_TORCH);
         if (pMapEditObj->p_isShadow == FALSE)
             pObj->SetFlag(OBJ_NOSHADOW);
@@ -2692,7 +2664,6 @@ int CWorldServer::AddMapObject(CMEBasicObject *pMEObject,bool scriptSpawn)
         case MEOT_UNIT: {
             CMEUnit *pMapEditUnit = (CMEUnit *)pMapEditObj;
             static_cast<CUnit *>(pObj)->SetOwner(NULL);
-            // CAIUnitLogic &logic = ((CUnitServer*)((CUnit*)pObj)->GetUnitSpecific())->logic;
             ((CUnit *)pObj)->SetPlayerNum(pMapEditObj->p_nPlayer);
             ((CUnit *)pObj)->SetEnemyMask(fof.GetEnemyMask(pMapEditObj->p_nPlayer));
             ((CMapObjectManager *)GetMapObjectManager())
@@ -2741,7 +2712,6 @@ int CWorldServer::AddMapObject(CMEBasicObject *pMEObject,bool scriptSpawn)
         pObj->RestoreComplection();
         pObj->SetCP(pMapEditObj->p_ptPosition);
         pObj->SetOrientation(pMapEditObj->p_qRotation);
-        // pObj->SetUpdateMask( CMapObject::VLD_MASK_COMPLECTION );
         pObj->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
         pObj->SetUpdateMask(CMapObject::VLD_MASK_POSE);
         pObj->SetUpdateMask(CMapObject::VLD_MASK_FFLAGS);
@@ -3330,22 +3300,10 @@ void CWorldServer::ReduceQItemCount(CUnit *pUnit, CItem *pItem)
             if (pSrc)
             {
                 pSrc->SetCount(pSrc->GetCount() - 1);
-                // if ( pItem->GetCount() == 0 )
-                // pPers->RemoveQuick( (CItemQuick*)pSrc );
             }
         }
     }
     pItem->SetCount(pItem->GetCount() - 1);
-    /*
-    if ( pItem->GetCount() == 0 )
-    {
-            int nIdx;
-            for ( int i = 0; i < QI_MAX_ITEMS; i++ )
-            {
-                    if ( pUnit->GetQItem(i) == pItem )
-                            pUnit->RemoveQItem( i );
-            }
-    }*/
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 // for screen wait
@@ -3360,15 +3318,6 @@ void CWorldServer::SetupScreenWait(const char *pszZoneName)
     if (pZone)
         szAllodName = pZone->szAllodName;
     // CRAP{
-    /*	CStringArray szTmpArray;
-            if ( pszMobName )
-                    NStrProc::SplitString( pszMobName, szTmpArray, '.' );
-            szTmpArray[0].MakeLower();
-            SScenarioAllod *pA = theMap.GetAllodByMobName( szTmpArray[0] );
-            CString szAllodName;
-            if ( pA )
-                    szAllodName = pA->szName;
-            SScenarioAllod *pA = theMap.GetAllodByName( pszZoneName );*/
 
     if (szAllodName == "gipat")
         C2DScreenWait::pszProgressName = "progres2.bik";

@@ -68,8 +68,6 @@ private:
     DWORD weapons[QI_MAX_WEAPONS];     // weapons. the same format...
     BYTE woundTextureData[RPG_NUM_HIT_LOCATIONS];
     bool bWoundTextureDataCached;
-    //
-    // std::unique_ptr<DWORD[]> pMouthMimicTexture;
     ITexturePtr pMouthMimicTexture;
     Microsoft::WRL::ComPtr<ID3D11Texture2D> pMouthMimicData;
     bool bMouthSpeakingMode;

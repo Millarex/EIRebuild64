@@ -90,7 +90,6 @@ void CCloudsGenerator::SetParams(int nDensity, int nSharpness, float fAnimSpeed)
         if (y < 0)
             y = 0;
         BYTE d = (BYTE)(255 - pow(fSharpness, y) * 255);
-        // d = x;
         d >>= 4;
         mpValTable[x] = (d << 12) | 0x0fff; // 4444 format
                                             // mpValTable[x] = 0x8000 | (d << 10) | (d << 5) | d;
@@ -101,9 +100,6 @@ void CCloudsGenerator::GenerateNoiseLevel(LPBYTE pMap)
 {
     int *pNoise = mpNoise;
     int s1 = random.Get(), s2 = random.Get(), s3 = random.Get();
-    //	int s1 = 15731;
-    //	int s2 = 789221;
-    //	int s3 = 1376312589;
 
     for (int i = 0; i < 32; i++)
         for (int j = 0; j < 32; j++)
@@ -211,7 +207,6 @@ void CItemMagicGenerator::SetParams(int nDensity, int nSharpness, float fAnimSpe
         if (y < 0)
             y = 0;
         BYTE d = (BYTE)(255 - pow(fSharpness, y) * 255);
-        // d = x;
         mpValTable[x] = ((d << 8) & 0xf800) | ((d << 3) & 0x07e0) | (d >> 3);
     }
 }

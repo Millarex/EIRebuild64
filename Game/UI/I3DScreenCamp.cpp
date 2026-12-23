@@ -211,8 +211,6 @@ void CI3DScreenCamp::OnActivate()
     AddSurface(dbgnew CI3DSurface(pI3D, 0, 400, 200, 500));
     AddSurface(dbgnew CI3DSurface(pI3D, 600, 400, 800, 430));
 
-    // pSpellsAssort = dbgnew CParty();
-    // pSpellsAssort->Create();
     pSpellsBuy = dbgnew CParty();
     pSpellsBuy->Create();
     pSpellsSell = dbgnew CParty();
@@ -220,8 +218,6 @@ void CI3DScreenCamp::OnActivate()
     pSpellsConstr = dbgnew CParty();
     pSpellsConstr->Create();
 
-    // pItemsAssort = dbgnew CParty();
-    // pItemsAssort->Create();
     pItemsBuy = dbgnew CParty();
     pItemsBuy->Create();
     pItemsSell = dbgnew CParty();
@@ -457,10 +453,6 @@ void CI3DScreenCamp::OnActivate()
                        GameJournal::Quote(szMusicSelector).c_str(), pZone != nullptr);
     theWorld.GetMusicSystem()->SetConstructorMode(szMusicSelector);
     // set antialiasing - artists want it!!!
-    /*theRenderer.GetD3D()->GetDeviceDesc(devdesc);
-    if (devdesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_ANTIALIASSORTINDEPENDENT)
-        theRenderer.SetRenderState(D3DRENDERSTATE_ANTIALIAS,
-                                                    D3DANTIALIAS_SORTINDEPENDENT);*/
     //
     // Current mod has no battle00.x2; use neutral black margins from the reference.
     LPTEXTURE wideTexture = AddTexture("battle00");
@@ -513,8 +505,6 @@ void CI3DScreenCamp::OnDeactivate()
     pConstrInfo->SetItem(0);
     pItemInfo->SetItem(0);
 
-    //	pSpellsAssort->Destroy();
-    //	delete pSpellsAssort;
     pSpellsBuy->Destroy();
     delete pSpellsBuy;
     pSpellsSell->Destroy();
@@ -522,8 +512,6 @@ void CI3DScreenCamp::OnDeactivate()
     pSpellsConstr->Destroy();
     delete pSpellsConstr;
 
-    //	pItemsAssort->Destroy();
-    //	delete pItemsAssort;
     pItemsBuy->Destroy();
     delete pItemsBuy;
     pItemsSell->Destroy();
@@ -653,7 +641,6 @@ void CI3DScreenCamp::SetScreenMode(EItemScreenModes eNewMode)
         }
         break;
     case ISM_ITEMREPAIR:
-        //		bCanSwitch = false;
         if (bCanSwitch = bIsItemConstr)
         {
             pConstrInfo->Show(TRUE);
@@ -1040,34 +1027,6 @@ CPersonage *CI3DScreenCamp::GetCurrentPers()
         return nullptr;
     return &party.people[nCurPers];
 }
-/*
-/////////////////////////////////////////////////////////////////////////////////////
-void CI3DScreenCamp::DismissPersonage()
-{
-        // remove
-        if ( nCurPers > 0 )
-        {
-                CPersonages personages;
-                CParty& party = IWorldClient.GetParty();
-
-                CString szName = party.people[nCurPers].szInternalName;
-                if ( szName.Left(4).CompareNoCase( "merc" ) == 0 )
-                {
-                        int nMerc = atoi( szName.Mid(4) );
-                        CString szVarName;
-                        szVarName.Format( "b.merc%d.n%d", nMerc, nMerc );
-                        party.vars.SetVar( szVarName, theAIGeneralSettings.nQuestsToRespawn + 1 );
-                }
-                party.people[nCurPers].nID += 100000000;
-                personages.Add( &party.people[nCurPers] );
-                IWorldClient.RemoveClientPersonages( personages );
-                party.people[nCurPers].nID -= 100000000;
-                party.people.RemoveAt( nCurPers );
-                pUnits.RemoveAt( nCurPers );
-                PrevPersonage();
-        }
-}
-*/
 /////////////////////////////////////////////////////////////////////////////////////
 int CI3DScreenCamp::GetItemPrice(CItem *pItem, EItemScreenKoeffs eKoeffType)
 {
@@ -1240,14 +1199,6 @@ CItem *CI3DScreenCamp::PersToInventory(CItem *pItem)
     }
 
     CPersonage *pPers = GetCurrentPers();
-    /*
-            if ( pItem->GetTypeID() == ITID_ITEM_WEAPON &&
-                 pPers->weapons.GetSize() == 1 )
-            {
-                    CI3DScreenMessageBox* pScr = dbgnew CI3DScreenMessageBox( pI3D, "last_weapon",
-       "last_weapon_msg", 0x00010000 ); pI3D->DoModal( pScr ); return 0;
-            }
-    */
     const bool nativeEquipment=CampEquipmentActive();
     CUnit* equipmentUnit=GetCurrentUnit();
     pItemRes = IWorldClient.GetParty().AddItemToWagon(pItem);

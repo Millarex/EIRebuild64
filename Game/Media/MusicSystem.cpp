@@ -246,15 +246,6 @@ int CMusicSystem::Segment()
 
     BOOL bNewCombatState = (theWorld.GetDangerState() == WDS_COMBAT);
 
-    /* TEST
-    bNewCombatState = TRUE;
-    static DWORD dwTime = timeGetTime();
-    if ( timeGetTime() - dwTime > 15*1000 )
-            bNewCombatState = random.Get(0,1);
-    if ( timeGetTime() - dwTime > 30*1000 )
-            bNewCombatState = FALSE;
-    */
-
     if (bCombatState)
     {
         if (bNewCombatState == FALSE)

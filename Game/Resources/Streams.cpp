@@ -15,7 +15,6 @@ unsigned int CBitStream::nBitsMask[32] = {
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 void CDataStream::ReadOverflow(void *pDest, unsigned int nSize)
 {
-    // SetFailed();
     memset(pDest, 0, nSize);
     if (pCurrent < pFileEnd)
     {
@@ -36,8 +35,6 @@ void CDataStream::ReadString(string &res, int nMaxSize)
     if (nMaxSize > 0 && nSize > nMaxSize)
     {
         throw SFileIOError("string read error");
-        // SetFailed();
-        // return false;
     }
     unsigned char *pData = ReserveR(nSize);
     res.assign((const char *)pData, nSize);
@@ -78,35 +75,6 @@ void CBitLocker::LockWrite(CDataStream &data, unsigned int nSize)
     Init(pBuffer, write, nSize);
 }
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-/*void CBitLocker::ReserveRead( unsigned int nSize )
-{
-        ASSERT(pData);
-        int nNewSize = pCurrent - pBuffer + nSize;
-        unsigned char *pNewBuf;
-        pNewBuf = pData->ReserveR( nNewSize );
-#ifdef _DEBUG
-        pReservedEnd = pNewBuf + nNewSize;
-#endif
-        int nFixup = pNewBuf - pBuffer;
-        pCurrent += nFixup;
-        pBitPtr += nFixup;
-        pBuffer = pNewBuf;
-}
-////////////////////////////////////////////////////////////////////////////////////////////////////
-void CBitLocker::ReserveWrite( unsigned int nSize )
-{
-        ASSERT(pData);
-        int nNewSize = pCurrent - pBuffer + nSize;
-        unsigned char *pNewBuf;
-        pNewBuf = pData->ReserveW( nNewSize );
-#ifdef _DEBUG
-        pReservedEnd = pNewBuf + nNewSize;
-#endif
-        int nFixup = pNewBuf - pBuffer;
-        pCurrent += nFixup;
-        pBitPtr += nFixup;
-        pBuffer = pNewBuf;
-}*/
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // CFixedMemStream
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -436,7 +404,6 @@ void CFileStream::CloseFile()
 void CFileStream::Open(const char *pszFName, const char *pszMode, int _nFlags)
 {
     CloseFile();
-    // SetOk();
     nFlags = _nFlags;
     pFile = fopen(pszFName, pszMode);
     if (pFile)

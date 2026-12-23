@@ -442,18 +442,6 @@ inline BOOL IsZero(float fpVar)
 {
     return FP_BITS(fpVar) == 0;
 }
-/*
-inline float fabs( const float fpValue )
-{
-        _asm
-        {
-                mov		eax, [fpValue]
-                and		eax, 7FFFFFFFh
-                mov		[fpValue], eax
-        }
-        return fpValue;
-}
-*/
 inline float fabs2(float x)
 {
     return x * x;

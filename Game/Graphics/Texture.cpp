@@ -26,12 +26,6 @@ void CTexture::SetupTextureFlags(D3D11_TEXTURE2D_DESC *tex2d)
     // Non-standard texture creation flags, in particular D3D11_CPU_ACCESS_WRITE / READ
     // DXGI-compatible swapchain flags?
     // Maybe DXGI surfaces? Actually this commit has some and they seem to work fine.
-    /*if (CheckFlag(TEX_STAGING))
-    {
-        tex2d.Usage = D3D11_USAGE::D3D11_USAGE_STAGING;
-        tex2d.BindFlags = 0;
-        tex2d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-    }*/
     // tex2d.CPUAccessFlags = D3D11_CPU_ACCESS_FLAG::D3D11_CPU_ACCESS_READ |
     //                       D3D11_CPU_ACCESS_FLAG::D3D11_CPU_ACCESS_WRITE;
     // if (CheckFlag(TEX_DYNAMIC) || CheckFlag(TEX_PAINT)) // DYNAMIC texture: procedural texture
@@ -42,7 +36,6 @@ void CTexture::SetupTextureFlags(D3D11_TEXTURE2D_DESC *tex2d)
     // tex2d.Usage = D3D11_USAGE::D3D11_USAGE_DYNAMIC;
     // create surface
 
-    // tex2d.Usage = D3D11_USAGE::D3D11_USAGE_DEFAULT;
     /*tex2d.CPUAccessFlags = D3D11_CPU_ACCESS_FLAG::D3D11_CPU_ACCESS_READ |
                            D3D11_CPU_ACCESS_FLAG::D3D11_CPU_ACCESS_WRITE;*/
     // if (CheckFlag(TEX_DYNAMIC) || CheckFlag(TEX_PAINT)) // DYNAMIC texture: procedural texture
@@ -198,8 +191,6 @@ BOOL CTexture::Load(CRenderer *pRend, SMMPFileHeader *pHdr, DWORD dwFromLevel)
 
     if (CheckFlag(TEX_LOADED))
         return TRUE;
-    // ASSERT(ddpfFormat.dwRGBBitCount == 16);
-    // formats.insert(pHdr->dwBitDepth);
     LPBYTE lpData = reinterpret_cast<LPBYTE>(pHdr->GetMipLevelData(dwFromLevel));
     DWORD dwNumMipLevels = pHdr->dwMipMapLevel - dwFromLevel;
     DWORD dwNewSizeX = pHdr->dwDimentionX >> dwFromLevel;

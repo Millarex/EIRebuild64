@@ -293,7 +293,6 @@ void CWorldBase::SetWorldTime(float fpCurrentTime)
 {
     // Offset is relative to the raw counter, not the old wrapped hour.
     fpTimeModifier = fpCurrentTime - float(nSegmentTimeCounter) * fpTimeScale;
-    // theSettings.nDefaultTimeScale = Float2Int( fpScale );
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CWorldBase::SetWorldTimeScale(float fpScale)

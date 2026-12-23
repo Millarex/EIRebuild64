@@ -127,7 +127,6 @@ void CWorldServerInterface::SetUnitZ(int nID, float fpZ)
     if (fpZ == fpOldZ)
         return;
     theWorldServer.aiMap.MoveObject(pUnit, CPlot3D(pUnit->GetCP().x, pUnit->GetCP().y, fpZ));
-    //	((CUnitServer*)pUnit->GetUnitSpecific())->InitializeUnit();
     pUnit->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -905,7 +904,6 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
             iface = IFACE_MAINMENU;
         }
 
-        // theWorldServer.SetWorldTimeScale(theSettings.nDefaultTimeScale);
         theWorldServer.SetWorldTimeScale(theSettings.nDefaultTimeScale);
         coreOperation.Stage("create_world");
         switch (iface)
@@ -923,7 +921,6 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
         }
         break;
         case IFACE_ENDGAME:
-            //			theWorldServer.NewZone( "zone20.mpr","Outro.mob" );
             servMode = SERV_MODE_LOCAL;
             break;
         default: {

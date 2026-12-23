@@ -76,7 +76,6 @@ CPlayer *CPlayerManager::CreatePlayer()
 
 void CPlayerManager::RemovePlayer(CPlayer *pPlayer)
 {
-    // pPlayer->SetPlayerNumber( -1 );
     pPlayer->Release();
 }
 
@@ -124,12 +123,3 @@ void CPlayerManager::SendStringEvent(int nPlayerNumber, const char *pszEvent)
             ->SendStringEvent((char)nPlayerNumber, pszEvent);
 }
 
-/*
-void CPlayerManager::SetPlayer( CPlayer *pPlayer, int nPlayerNum )
-{
-        if( nPlayerNum < 0 || nPlayerNum >= N_MAX_PLAYERS )
-                return;
-        if( pPlayer && players[ nPlayerNum ] )
-                ReportError( "CPlayerManager::SetPlayer, player %i already registered", nPlayerNum
-); players[ nPlayerNum ] = pPlayer;
-}*/

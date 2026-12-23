@@ -60,11 +60,3 @@ typedef CArray<CPlot3D *, CPlot3D *> CPlot3DPtrArray;
 
 #pragma pack()
 // -------------------- Inline functions implementations -------------------------------------
-/*
-template <class T> inline void swap( T& arg1, T& arg2 )
-{
-        T temp;
-        temp = arg1;
-        arg1 = arg2;
-        arg2 = temp;
-}*/

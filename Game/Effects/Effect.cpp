@@ -809,8 +809,6 @@ void CEffectParticle::AttachCarrierOnClient()
 /////////////////////////////////////////////////////////////////////////////////////
 int CEffectParticle::Segment()
 {
-    // CPlot3D ptNewPos;
-    // float fpZ;
     int nParticleEffectTime;
     nStartID = -1;
     if (bMoving)
@@ -819,7 +817,6 @@ int CEffectParticle::Segment()
         float fpZ;
         float fpSpeed = fabs(vecSpeed), fpDist;
         CPlot3D ptDif = ptDest - GetCP();
-        // ptDif.z = 0;
         fpDist = sqrt(sqr(ptDif.x) + sqr(ptDif.y));
         if (fpDist > 0)
         {
@@ -834,10 +831,6 @@ int CEffectParticle::Segment()
             if (pParticle)
                 pParticle->SetCP(ptNewPos);
         }
-        /*		ptNewPos = GetCP() + vecSpeed;
-                        fpZ = GetCP().z - GetWorldBase()->GetSurfaceValue( GetCP().x, GetCP().y );
-                        ptNewPos.z = fpZ + GetWorldBase()->GetSurfaceValue( ptNewPos.x, ptNewPos.y
-           ); SetCP( ptNewPos );*/
     }
     nParticleEffectTime = GetParticleEffectLength();
     // check up isnt it time to erase particle effect
@@ -1543,7 +1536,6 @@ void CEffectMoshka::SetTime(float fpTime)
     case Finish:
         if (fpStateTime < 0 || GetCP() == pMapObj->GetCP())
         {
-            // int nTemp = nUnitID;
             Clear();
             // Create( nTemp ); // create new moshka, for testing purposes only
             return;
@@ -1607,7 +1599,6 @@ void CEffectMoshka::Create(int nBindTo)
     // create particle effect
     pParticle = ((CParticleManager *)theWorld.GetParticleManager())
                     ->CreateParticleSystem(PTID_MOSHKA);
-    // pParticle->SetCP( GetCP() );
     pParticle->Scale(0.5f); // fpScale / pParticle->GetScale() );
     pParticle->AttachCarrier((CMapObject *)pMapObj);
     //
@@ -1617,18 +1608,15 @@ void CEffectMoshka::Create(int nBindTo)
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CEffectMoshka::UpdateFrom(EUpdateType tip, CUpdateHistory &pkt)
 {
-    // ASSERT(0);
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CEffectMoshka::UpdateTo(CUpdateHistory &pkt)
 {
-    // ASSERT(0);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CEffectMoshka::ApplyParams(EUpdateType tip)
 {
-    // ASSERT(0);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // CEffectTornado

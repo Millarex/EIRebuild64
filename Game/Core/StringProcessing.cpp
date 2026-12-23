@@ -306,8 +306,6 @@ void NStrProc::SplitStringWithBrackets(const std::string &szString,
         // add string
         szVector.push_back(szString.substr(nLastPos, nPos - nLastPos));
         nPos = nLastPos = nPos + 1;
-        //		nPos = nLastPos = szString.find_first_not_of( cSeparator, nPos );
-        //
     } while (nPos != std::string::npos);
 }
 /////////////////////////////////////////////////////////////////////////////////////
