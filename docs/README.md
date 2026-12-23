@@ -33,6 +33,7 @@
 
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)
+- [Звук, музыка и паузы](engine/audio.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)
