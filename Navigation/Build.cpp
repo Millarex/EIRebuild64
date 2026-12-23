@@ -1346,24 +1346,40 @@ void IndexConnectivity(Mesh& mesh) {
     }
     auto& parents=mesh.components;parents.clear();
     const dtNavMesh& data=*mesh.data;
+    // Union-find runs over dense polygon numbers (tile start + polygon). The
+    // published map is filled once, in tile order, with the finished roots.
+    constexpr auto missing=(std::numeric_limits<std::uint32_t>::max)();
+    std::vector<std::uint32_t> starts(size_t(data.getMaxTiles()),missing),links;
     for(int i=0;i<data.getMaxTiles();++i) {
         const auto* tile=data.getTile(i);if(!tile||!tile->header)continue;
-        const auto base=data.getPolyRefBase(tile);
-        for(int j=0;j<tile->header->polyCount;++j)parents.emplace(base|dtPolyRef(j),base|dtPolyRef(j));
+        starts[i]=std::uint32_t(links.size());
+        for(int j=0;j<tile->header->polyCount;++j)links.push_back(std::uint32_t(links.size()));
     }
-    auto root=[&](dtPolyRef ref) {
-        auto at=ref;while(parents.at(at)!=at)at=parents.at(at);
-        while(ref!=at){const auto next=parents.at(ref);parents.at(ref)=at;ref=next;}return at;
+    auto root=[&](std::uint32_t index) {
+        auto at=index;while(links[at]!=at)at=links[at];
+        while(index!=at){const auto next=links[index];links[index]=at;index=next;}return at;
     };
     for(int i=0;i<data.getMaxTiles();++i) {
-        const auto* tile=data.getTile(i);if(!tile||!tile->header)continue;
-        const auto base=data.getPolyRefBase(tile);
+        if(starts[i]==missing)continue;
+        const auto* tile=data.getTile(i);
         for(int j=0;j<tile->header->polyCount;++j)for(auto k=tile->polys[j].firstLink;k!=DT_NULL_LINK;k=tile->links[k].next) {
-            const auto other=tile->links[k].ref;if(!parents.count(other))continue;
-            const auto a=root(base|dtPolyRef(j)),b=root(other);if(a!=b)parents[a]=b;
+            const auto other=tile->links[k].ref;if(!data.isValidPolyRef(other))continue;
+            unsigned salt=0,otherTile=0,otherPoly=0;data.decodePolyId(other,salt,otherTile,otherPoly);
+            const auto a=root(starts[i]+std::uint32_t(j)),b=root(starts[otherTile]+otherPoly);if(a!=b)links[a]=b;
         }
     }
-    for(auto& entry:parents)entry.second=root(entry.first);
+    try {
+        std::vector<dtPolyRef> refs;refs.reserve(links.size());
+        for(int i=0;i<data.getMaxTiles();++i) {
+            if(starts[i]==missing)continue;
+            const auto* tile=data.getTile(i);const auto base=data.getPolyRefBase(tile);
+            for(int j=0;j<tile->header->polyCount;++j)refs.push_back(base|dtPolyRef(j));
+        }
+        for(size_t i=0;i<refs.size();++i)parents.emplace(refs[i],refs[root(std::uint32_t(i))]);
+    } catch(...) {
+        // An empty index means "possibly connected"; a partial one would lie.
+        parents.clear();throw;
+    }
 
 #ifdef TRACY_ENABLE
     ZoneNamedN(reverseIndex, "Navigation.IndexConnectivity.ComponentPolygons", true);
@@ -1424,7 +1440,7 @@ std::unique_ptr<Mesh> RebuildTile(const Geometry& g,const Profile& p,int x,int z
     result->query.reset();result->data.reset();
     return result;
 }
-void ReplaceTile(Mesh& mesh,Mesh& replacement,int x,int z) {
+void ReplaceTile(Mesh& mesh,Mesh& replacement,int x,int z,bool index) {
     // Stage the complete replacement in the reserved spare capacity first.
     // Tile hashes use XY; the temporary layer keeps the old address available
     // until addTile has validated and linked the new data. No query runs here.
@@ -1454,7 +1470,7 @@ void ReplaceTile(Mesh& mesh,Mesh& replacement,int x,int z) {
         if(std::get<0>(i->first)==x&&std::get<1>(i->first)==z)i=mesh.doorFlags.erase(i);else ++i;
     }
     ++mesh.generation;
-    IndexConnectivity(mesh);
+    if(index)IndexConnectivity(mesh);
 }
 void DoorState(Mesh& mesh,int object,bool open) {
     if(Flies(mesh.profile))return;

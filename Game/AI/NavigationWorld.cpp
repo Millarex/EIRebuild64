@@ -1421,15 +1421,24 @@ void NavigationWorld::PublishSources() {
     // Pending tiles stay inadmissible even if an apply fails partway through.
     // Already applied tiles must immediately use their matching source planes.
     for(auto& mesh:meshes)if(mesh){mesh->sources=sources;mesh->excludedObjects=absentStatic;}
-    for(auto i=preparedTiles.begin();i!=preparedTiles.end();) {
-        const auto [type,x,z]=i->first;
-        if(type==Flying&&flyingUnits.empty()){i=preparedTiles.erase(i);continue;}
-        auto& mesh=*meshes[type];ReplaceTile(mesh,*i->second,x,z);
-        for(const auto& door:sources->doors) {
-            auto state=mesh.doorOpen.find(door.object);if(state!=mesh.doorOpen.end())DoorState(mesh,door.object,state->second);
+    // Connectivity covers a whole mesh, so it is indexed once per changed mesh,
+    // also when an apply fails after other tiles were already replaced.
+    std::array<bool,AgentCount> replaced{};
+    auto indexReplaced=[&]{
+        for(int type=0;type<AgentCount;++type)if(replaced[type]){replaced[type]=false;IndexConnectivity(*meshes[type]);}
+    };
+    try {
+        for(auto i=preparedTiles.begin();i!=preparedTiles.end();) {
+            const auto [type,x,z]=i->first;
+            if(type==Flying&&flyingUnits.empty()){i=preparedTiles.erase(i);continue;}
+            auto& mesh=*meshes[type];replaced[type]=true;ReplaceTile(mesh,*i->second,x,z,false);
+            for(const auto& door:sources->doors) {
+                auto state=mesh.doorOpen.find(door.object);if(state!=mesh.doorOpen.end())DoorState(mesh,door.object,state->second);
+            }
+            sourceDirty.erase(i->first);sourceRetries.erase(i->first);i=preparedTiles.erase(i);++count;
         }
-        sourceDirty.erase(i->first);sourceRetries.erase(i->first);i=preparedTiles.erase(i);++count;
-    }
+    } catch(...) {indexReplaced();throw;}
+    indexReplaced();
     for(auto& mesh:meshes)if(mesh){mesh->sources=sources;mesh->excludedObjects=absentStatic;}
     GameJournal::Event("NAV","scene_published","generation=%llu profile_tiles=%zu pending=%zu apply_ms=%.3f",static_cast<unsigned long long>(generation),count,sourceDirty.size(),std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
 }
