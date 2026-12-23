@@ -1205,7 +1205,7 @@ prepare_start_pipelines, the embedded form of host_warm_d3d12. Host/ and the
 shader sources are unchanged. Details: docs/specs/010-hitches.md.
 
 HUD01 (2026-12-23), local: consecutive embedded HUD figures share one native
-flush (embedded_figure_run.h, queue_embedded_figure, option
-batch_interface_figures), and the HUD frame sink waits for the embedded scene
+flush (embedded_figure_run.h, queue_embedded_figure, command
+hudbatch), and the HUD frame sink waits for the embedded scene
 commands before it composites the world. No shader, SDK or Host/ change.
 Details: docs/specs/018-interface-speed.md.

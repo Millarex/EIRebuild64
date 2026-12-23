@@ -1,9 +1,14 @@
 #pragma once
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <vector>
 
 namespace owned {
+
+// Console command "hudbatch". Off: every interface figure draws on its own, as
+// before, to compare the speed and the image in one build. Not saved.
+inline std::atomic<bool> batch_interface_figures{true};
 
 // Interface figures (HUD meshes) submitted back to back wait in the native
 // queue and draw in one flush, in submission order, instead of one flush per

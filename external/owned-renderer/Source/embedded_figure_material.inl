@@ -196,7 +196,7 @@ HRESULT Renderer::queue_embedded_figure(const NativeGeometryView& view,
  const std::uint64_t surfaceId = primarySurface ? primarySurface->id : 0;
  const std::uint64_t surfaceGeneration = primarySurface ? primarySurface->generation : 0;
  const bool batched = may_batch && embedded_render_thread_active() && EmbeddedFigureRun::may_wait(figure) &&
-     configured_boolean(debug_overlay_.config(), "batch_interface_figures", true);
+     batch_interface_figures.load(std::memory_order_relaxed);
  // Waiting figures were submitted before any UI pending now.
  if (!batched || has_pending_ui() || !embedded_figure_run_.accepts(surfaceId, surfaceGeneration))
   finish_embedded_figure_run();
