@@ -12,6 +12,7 @@
 #include "TerrainPrints.h"
 
 #include <list>
+#include <unordered_map>
 #include <vector>
 /////////////////////////////////////////////////////////////////////////////////////
 const DWORD WC_USE_CAMERA_SCRIPT = MAKE_FLAG(WORLD_BASE_LAST_BIT, 0);
@@ -123,6 +124,8 @@ private:
     CArray<CSmartPtr<CParticle>, CParticle *> exitParticles;
     std::list<CSmartPtr<CMapObject>> heroes;
     CMapObjectPtrList objects; // objects, which are live in the world
+    // Место объекта в objects по его номеру. Номер живого объекта не меняется.
+    std::unordered_map<int, CMapObjectPtrList::iterator> objectPlaces;
     CMapObjectsList objList;
     CPositionMap objMap;
     CObjectScreenRectList lstScreenObjects;          // list of the object's rects from last render
@@ -238,7 +241,7 @@ public:
     bool RemoveDynamicObject(int nID);
     BOOL AddObject(CMapObject *pMapObject);
     void RemoveObject(int nID);
-    BOOL HasObject(int nID);
+    BOOL HasObject(int nID) const { return objectPlaces.count(nID) != 0; }
     virtual void MoveObject(CMapObject *pMO, const CPlot3D &newCP)
     {
         areaObjects.MoveTo(pMO, newCP);
