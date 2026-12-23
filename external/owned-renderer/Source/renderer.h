@@ -4002,6 +4002,7 @@ private:
     ComPtr<ID3D11Buffer> gc_hosted_,gc_hosted_vertices_,gc_hosted_indices_;
     ComPtr<ID3D11ShaderResourceView> gc_hosted_srv_,gc_hosted_vertex_srv_,gc_hosted_index_srv_;
     ground_cover::HostedPlantFrame gc_hosted_frame_;
+    std::uint64_t gc_warm_epoch_=UINT64_MAX; // D3D12: the world whose cover material pipelines were requested
     std::uint64_t gc_hosted_uploaded_=UINT64_MAX;UINT gc_hosted_count_=0;
     // This frame's host records (bridge_hosted_plants): uploads them when they
     // changed and grows each hosted mesh's pool to its host count. False: none.
