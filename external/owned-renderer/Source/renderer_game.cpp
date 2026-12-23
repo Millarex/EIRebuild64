@@ -96,6 +96,13 @@ void Renderer::begin_scene_game(){
   configured_boolean(debug_overlay_.config(),"portrait_helmet",false));
  widescreen_set_hud_frame_sink(this,[](void* owner) noexcept {
   auto& renderer=*static_cast<Renderer*>(owner);
+#ifdef EID3D11_EMBEDDED
+  // The world pass may still be drawing on the scene thread. A visible HUD has
+  // already waited for it; without one (nogui, a cutscene) this call was the
+  // first and composited an unfinished world from the game thread: the shadows,
+  // the ground cover and the water were lost.
+  if(FAILED(renderer.finish_embedded_scene_commands()))report_hud_frame_layer_failure("World pass failed before the HUD border.");
+#endif
   const auto layer=[&renderer](const std::vector<HudAssetFrame>* frames){
    HRESULT hr=renderer.flush_native();
    if(SUCCEEDED(hr))hr=renderer.composite_world();
