@@ -43,7 +43,7 @@
 
 `CI3DLevelMessageBox` выбора сложности лежит в файле главного меню. Общая часть лагеря, `CI3DItemScreen` и окно сведений о
 предмете, находится в [I3DInventory](../../Game/UI/I3DInventory.cpp), а панели лагеря в
-[I3DScreenConstructor](../../Game/UI/I3DScreenConstructor.cpp). В имени файла `I3DScreenEscapeMenu` опечатка, класс назван верно.
+[I3DScreenConstructor](../../Game/UI/I3DScreenConstructor.cpp).
 
 ## Переходы
 
