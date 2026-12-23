@@ -1365,6 +1365,7 @@ public:
     bool begin_native_point_shadow_batch(std::uint64_t& generation,bool* pressure=nullptr) noexcept;
     bool allocate_native_point_shadow(bool overlay,int& slot) noexcept;
     void release_native_point_shadow(std::uint64_t generation,int slot) noexcept;
+    void reserve_native_point_shadow_headroom() noexcept; // renderer_point_shadows.cpp
     void publish_native_point_shadows(const std::vector<NativePointShadowPublication>& lights,
         const NativePointShadowStats& stats) noexcept;
     // Bounce light volume (cave_irradiance.h): filled once per map and
