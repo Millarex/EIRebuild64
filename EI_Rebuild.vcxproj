@@ -331,6 +331,13 @@
     <ClCompile Include="Game\Units\UnitClientSpecific.cpp" />
     <ClCompile Include="Game\Units\UnitDatabase.cpp" />
     <ClCompile Include="Game\Units\UnitServer.cpp" />
+    <ClCompile Include="Game\Units\UnitServerAnimation.cpp" />
+    <ClCompile Include="Game\Units\UnitServerAttack.cpp" />
+    <ClCompile Include="Game\Units\UnitServerCommands.cpp" />
+    <ClCompile Include="Game\Units\UnitServerDamage.cpp" />
+    <ClCompile Include="Game\Units\UnitServerMotion.cpp" />
+    <ClCompile Include="Game\Units\UnitServerSpells.cpp" />
+    <ClCompile Include="Game\Units\UnitServerStats.cpp" />
     <ClCompile Include="Game\Units\UnitStatisticsDriver.cpp" />
     <ClCompile Include="Game\Effects\VisFog.cpp" />
     <ClCompile Include="Game\Graphics\Renderer.cpp" />

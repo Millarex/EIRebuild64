@@ -10,7 +10,7 @@ CRT и MFC. [Directory.Build.targets](../../Directory.Build.targets) задаё�
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Инициализация игры и состояние мира | [GameMain](../../Game/GameMain.cpp), [World](../../Game/World/World.cpp)                                            |
 | Игровая симуляция и клиент          | [WorldServer](../../Game/World/WorldServer.cpp), [WorldClient](../../Game/World/WorldClient.cpp)                          |
-| Юниты и расчёты урона               | [UnitServer](../../Game/Units/UnitServer.cpp), [RPGSystem](../../Game/Rpg/RPGSystem.cpp), SRPGGeneralAttack::CalcDamage |
+| Юниты и расчёты урона               | [UnitServer](refactoring.md#границы-unitservercpp), [RPGSystem](../../Game/Rpg/RPGSystem.cpp), SRPGGeneralAttack::CalcDamage |
 | Заклинания и инвентарь              | [SpellSystem](../../Game/Magic/SpellSystem.cpp), [Inventory](../../Game/Items/Inventory.cpp)                              |
 | AI и навигация                      | [aiUnitLogic](../../Game/AI/aiUnitLogic.cpp), [NavigationWorld](../../Game/AI/NavigationWorld.cpp)                  |
 | Загрузка модов и LuaJIT GC64        | [ModRuntime](../../Game/Modding/ModRuntime.cpp), [ModLuaBridge](../../Game/Modding/ModLuaBridge.cpp)                          |
@@ -170,7 +170,7 @@ embedded `Renderer::present` синхронизирует очередь scene �
    в `unit->navLocation`. [CAIMap::NavRoute](../../Game/AI/aiMap.cpp#L2197) вызывает
    [NavigationWorld::Find](../../Game/AI/NavigationWorld.cpp#L631), который в общей ветви выбирает сетку,
    готовит запрос и вызывает `Navigation::Find` (726). Только `Complete` проходит проверку в `NavRoute`.
-3. Исполнение движения проверять отдельно в [Game/Units/UnitServer.cpp:981–996](../../Game/Units/UnitServer.cpp#L981).
+3. Исполнение движения проверять отдельно в [UnitServerMotion.cpp](../../Game/Units/UnitServerMotion.cpp).
    `CUnitServer::L1ExecMove` передаёт путь и счётчик ожидания в `NavigationWorld::Move`.
 
 **Что измерить.** Сопоставить `world.new_zone`, загрузку Nav64, `NavigationPath` и `MoveCollisions` по зоне,

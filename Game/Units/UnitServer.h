@@ -872,3 +872,5 @@ private:
 // Terrain check for spell cast
 extern bool IsSpellCastingDirect(CWorldServer *pWS, CSpell *pSpell, CUnit *pWho,
                                  const CPlot3D &ptFrom, CUnit *pTarget, const CPlot3D &ptTarget);
+// Как искать точку назначения: точно или ближайшую доступную
+Navigation::GoalPolicy MoveGoalPolicy(CUnit* unit);
