@@ -950,6 +950,15 @@ const char* Renderer::load_reveal_world_wait() noexcept{
   // marker. Wait for a frame containing the rows, not just the finished job.
   // A completed attempt without rows remains a visible material failure.
   if(tile_blend_rows_&&!native_terrain_blend_uploaded_)return "terrain material frame";
+  // The material heights are baked in batches over several frames
+  // (bake_terrain2_heights_d3d12): finish the active map and the neighbours
+  // whose slices are here under the picture. The hold's cap bounds the wait.
+  const auto baking=[](const Terrain2Map& map,const ContactBlendMaps& contact){
+   return !map.failed&&(map.dirty||map.mips12||contact.ready!=map.seen_ready);};
+  if(load_reveal_holding_){
+   if(baking(terrain2_map_,contact_maps_))return "terrain material heights";
+   for(const auto& n:gc_neighbours_)if(baking(n.terrain2,n.contact))return "neighbour material heights";
+  }
  }
  return nullptr;
 }

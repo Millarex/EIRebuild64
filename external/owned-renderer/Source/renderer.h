@@ -4325,9 +4325,16 @@ private:
         D3D12TextureRef height12;bool mips12=false; // renderer_backend=d3d12: the same R8 array (a storage texture); its levels are due
         std::vector<Terrain2BakeCell> bake_cells;std::set<std::uint32_t> baked;
         std::uint64_t seen_ready=0;bool dirty=false,failed=false;
+        bool reported=false; // D3D12: its terrain2_heights line of this run of batches is due
         std::array<std::uint16_t,4096> styles{};std::uint64_t style_serial=0;
         std::uint64_t revision=0; // its height bakes (the material cache's per-map inputs)
     };
+    // D3D12: material cells the height bakes of one frame may take, every map
+    // together (about 35 compute dispatches a cell). The renderer's author
+    // measured a whole map in one frame at 57 000 dispatches: DEVICE_HUNG on an
+    // RX 580 and a 118 ms frame elsewhere.
+    static constexpr unsigned kTerrain2CellsPerFrame=32;
+    unsigned terrain2_bake_budget_=0;
     static constexpr unsigned kTerrain2TableMaps=9,kTerrain2Records=4,kTerrain2Pools=4;
     // D3D11 terrain 2.0 pools (terrain2_pool_range): the contact atlases of
     // one format, size and level count as slice ranges of one array, and
