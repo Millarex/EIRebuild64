@@ -1,0 +1,26 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Unit tests on Windows, started by tools/test-unit.cmd. The game does not reference this project. Mac uses Makefile. -->
+  <ItemGroup Label="ProjectConfigurations"><ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration></ItemGroup>
+  <PropertyGroup Label="Globals"><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v143</PlatformToolset></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup><Root>$(MSBuildThisFileDirectory)..\..\</Root></PropertyGroup>
+  <PropertyGroup><TargetName>unit-tests</TargetName><OutDir>$(Root)out\unit-tests\</OutDir><IntDir>$(Root)out\obj\x64\Release\UnitTests\</IntDir></PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard><RuntimeLibrary>MultiThreaded</RuntimeLibrary><PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization><ExceptionHandling>Sync</ExceptionHandling><MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <!-- The first two match EI_Rebuild.vcxproj. The third lets Query.cpp link when the compiler inlines passFilter. -->
+      <PreprocessorDefinitions>DT_POLYREF64;RC_MAX_LAYERS_DEF=255;DT_VIRTUAL_QUERYFILTER;NDEBUG;WIN32;_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(Root);$(MSBuildThisFileDirectory);$(Root)external\recastnavigation\Recast\Include;$(Root)external\recastnavigation\Detour\Include</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link><SubSystem>Console</SubSystem></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="*.cpp;$(Root)Navigation\*.cpp" />
+    <ClCompile Include="$(Root)external\recastnavigation\Recast\Source\*.cpp;$(Root)external\recastnavigation\Detour\Source\*.cpp"><WarningLevel>TurnOffAllWarnings</WarningLevel></ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
