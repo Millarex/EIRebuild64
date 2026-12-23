@@ -1321,9 +1321,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
-    <None Include="render.md">
-      <Filter>Sources\dx11</Filter>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <Natvis Include="images.natvis">
@@ -1334,5 +1331,1401 @@
     </Natvis>
   </ItemGroup>
   <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Game\Combat" />
+    <Filter Include="Game\Encounters" />
+    <Filter Include="Game\LiveObserver" />
+    <Filter Include="Game\ModGroupSearch" />
+    <Filter Include="Game\ModWorldBackground" />
+    <Filter Include="Game\ModWorldBackground\WorldBackgroundSdk" />
+    <Filter Include="Game\Modding" />
+    <Filter Include="Navigation" />
+    <Filter Include="Pak" />
+    <Filter Include="external" />
+    <Filter Include="external\recastnavigation" />
+    <Filter Include="external\recastnavigation\Detour" />
+    <Filter Include="external\recastnavigation\Detour\Source" />
+    <Filter Include="external\recastnavigation\Recast" />
+    <Filter Include="external\recastnavigation\Recast\Source" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Game\LiveObserver\AgentBackground.cpp">
+      <Filter>Game\LiveObserver</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\AI\NavigationWorld.cpp">
+      <Filter>Game\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\World\ZoneIce.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\AI\NavigationBake.cpp">
+      <Filter>Game\AI</Filter>
+    </ClCompile>
+    <ClCompile Include="Navigation\BodyTable.cpp">
+      <Filter>Navigation</Filter>
+    </ClCompile>
+    <ClCompile Include="Navigation\Geometry.cpp">
+      <Filter>Navigation</Filter>
+    </ClCompile>
+    <ClCompile Include="Navigation\Build.cpp">
+      <Filter>Navigation</Filter>
+    </ClCompile>
+    <ClCompile Include="Navigation\Query.cpp">
+      <Filter>Navigation</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\Recast.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastAlloc.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastArea.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastAssert.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastContour.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastFilter.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastLayers.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastMesh.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastMeshDetail.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastRasterization.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Recast\Source\RecastRegion.cpp">
+      <Filter>external\recastnavigation\Recast\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourAlloc.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourAssert.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourCommon.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourNavMesh.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourNavMeshBuilder.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourNavMeshQuery.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="external\recastnavigation\Detour\Source\DetourNode.cpp">
+      <Filter>external\recastnavigation\Detour\Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Save\SaveSchema.cpp">
+      <Filter>Game\Save</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Save\DynamicSave.cpp">
+      <Filter>Game\Save</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Save\GameSave.cpp">
+      <Filter>Game\Save</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Save\SaveSlot.cpp">
+      <Filter>Game\Save</Filter>
+    </ClCompile>
+    <ClInclude Include="Game\Save\SaveSlot.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClCompile Include="Game\Media\VideoPlayer.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Media\VideoAudio.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClInclude Include="Game\Media\VideoPlayer.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\VideoAudio.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClCompile Include="Game\World\CameraTerrainCollision.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Items\ItemApproachCatalog.cpp">
+      <Filter>Game\Items</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Core\SettingsProfile.cpp">
+      <Filter>Game\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Diagnostics\GameJournal.cpp">
+      <Filter>Game\Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\LiveObserver\LiveObserver.cpp">
+      <Filter>Game\LiveObserver</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E4Camp.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E4CampHost.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\GlobalMapPreview.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1Notices.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1TextLifetime.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1Surface.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1CompletedVisuals.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1SurfaceBridge.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1Terrain.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1AmbientEffects.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1World.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1RendererFacade.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1MobSource.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1Scene.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E2LoadReveal.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E2TerrainAnimation.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E2Host.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E2Diagnostics.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E2EffectDistance.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E2Input.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\Startup.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3Game.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3HudVisual.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3Combat.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3Hud.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3Scale.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3Input.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E3Cursor.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\NeighbourTerrain.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\ResourceMapping.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Diagnostics\CrashEvidence.cpp">
+      <Filter>Game\Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Diagnostics\EngineDiagnostics.cpp">
+      <Filter>Game\Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Modding\ModPackage.cpp">
+      <Filter>Game\Modding</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Modding\ModLuaBridge.cpp">
+      <Filter>Game\Modding</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Modding\ModRuntime.cpp">
+      <Filter>Game\Modding</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\World\ObjectIdentity.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Media\AudioResourceManager.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Media\MiniaudioOneShotSfx.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Media\ModAudioPolicy.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Media\ModAudioConfig.cpp">
+      <Filter>Game\Media</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\ModWorldBackground\WorldBackgroundData.cpp">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\ModWorldBackground\WorldBackgroundFiles.cpp">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\ModWorldBackground\WorldBackgroundPixels.cpp">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\ModWorldBackground\WorldBackgroundStreaming.cpp">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\ModWorldBackground\WorldBackgroundVisual.cpp">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\ModWorldBackground\Native.cpp">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModArenaVisual.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModFinalGolem.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModCurseEncounter.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModCurseVisual.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModGolemCollapse.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModGolemReflect.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Encounters\ModFinalGolemVisual.cpp">
+      <Filter>Game\Encounters</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Effects\PhysicsFxPhysX.cpp">
+      <Filter>Game\Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\Effects\PhysicsFxClient.cpp">
+      <Filter>Game\Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Game\OwnedRender\E1PhysicsDebris.cpp">
+      <Filter>Game\OwnedRender</Filter>
+    </ClCompile>
+    <ClInclude Include="Game\Save\SaveSchema.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\DynamicSave.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\CameraTerrainCollision.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ItemApproachCatalog.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\OwnedRendererClient.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\GameJournal.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\AudioResourceManager.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\BodyShape.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\BodyShapeSchema.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\BodyShapeData.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\BodyShapeResolver.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\ModChase.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\ModNpcActionUtility.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\ModStealingPolicy.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <None Include="Game\AI\ModStealingPolicyCheck.inl">
+      <Filter>Game\AI</Filter>
+    </None>
+    <ClInclude Include="Game\AI\NavigationBake.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\NavigationCanopy.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\NavigationObject.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\NavigationWorld.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\SocialStealthLua.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\AI\SocialStealthRules.h">
+      <Filter>Game\AI</Filter>
+    </ClInclude>
+    <None Include="Game\AI\aiGraph.inl">
+      <Filter>Game\AI</Filter>
+    </None>
+    <ClInclude Include="Game\Combat\ModAttackEvents.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModAttackTiming.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModCombat.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <None Include="Game\Combat\ModCombat.inl">
+      <Filter>Game\Combat</Filter>
+    </None>
+    <ClInclude Include="Game\Combat\ModConditionalCombat.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModCriticalLifecycle.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModHitHistory.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <None Include="Game\Combat\ModHitHistoryCheck.inl">
+      <Filter>Game\Combat</Filter>
+    </None>
+    <ClInclude Include="Game\Combat\ModInfoHitChance.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModInvincible.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModMeleeCooldownCodec.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModMonsterProjectiles.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModPhysicalHitChance.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModPreparedAttack.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\ModWeaponSkills.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <None Include="Game\Core\HashMap.inl">
+      <Filter>Game\Core</Filter>
+    </None>
+    <ClInclude Include="Game\Core\RuntimeFrame.h">
+      <Filter>Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Core\SettingsProfile.h">
+      <Filter>Game\Core</Filter>
+    </ClInclude>
+    <None Include="Game\Core\SettingsProfileCheck.inl">
+      <Filter>Game\Core</Filter>
+    </None>
+    <None Include="Game\Core\SimplyArray.inl">
+      <Filter>Game\Core</Filter>
+    </None>
+    <None Include="Game\Diagnostics\ASanReporting64.inl">
+      <Filter>Game\Diagnostics</Filter>
+    </None>
+    <ClInclude Include="Game\Diagnostics\CorePerf.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\CrashEvidence.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\EngineDiagnostics.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\ErrorDialog.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\FrameDiagnostics.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\GameMemorySnapshot.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <None Include="Game\Diagnostics\Notification.inl">
+      <Filter>Game\Diagnostics</Filter>
+    </None>
+    <ClInclude Include="Game\Diagnostics\NotificationJournal.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <None Include="Game\Effects\ModExtendedParticle.inl">
+      <Filter>Game\Effects</Filter>
+    </None>
+    <ClInclude Include="Game\Effects\PhysicsFxClient.h">
+      <Filter>Game\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Effects\PhysicsFxCore.h">
+      <Filter>Game\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Effects\PhysicsFxPlayback.h">
+      <Filter>Game\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Effects\PhysicsFxTerrain.h">
+      <Filter>Game\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModArena.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModArenaBoundary.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModArenaVisual.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModCurseEncounter.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModCurseState.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModEncounter.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Encounters\ModFinalGolem.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <None Include="Game\Encounters\ModFinalGolemHard.inl">
+      <Filter>Game\Encounters</Filter>
+    </None>
+    <None Include="Game\Encounters\ModFinalGolemStages.inl">
+      <Filter>Game\Encounters</Filter>
+    </None>
+    <ClInclude Include="Game\Encounters\ModFinalGolemState.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <None Include="Game\Encounters\ModGolemAppearance.inl">
+      <Filter>Game\Encounters</Filter>
+    </None>
+    <None Include="Game\Encounters\ModGolemCollapse.inl">
+      <Filter>Game\Encounters</Filter>
+    </None>
+    <None Include="Game\Encounters\ModGolemCollapseLayout.inl">
+      <Filter>Game\Encounters</Filter>
+    </None>
+    <None Include="Game\Encounters\ModGolemParts.inl">
+      <Filter>Game\Encounters</Filter>
+    </None>
+    <ClInclude Include="Game\Encounters\ModGolemReflect.h">
+      <Filter>Game\Encounters</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Formats\AssetCodec.h">
+      <Filter>Game\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Formats\filesys.h">
+      <Filter>Game\Formats</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\FigureScreenBounds.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModCustomLower.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModFalloutProjection.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModPnt3Texture.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModPrimaryAtlas.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <None Include="Game\Graphics\ModPrimaryAtlasCheck.inl">
+      <Filter>Game\Graphics</Filter>
+    </None>
+    <ClInclude Include="Game\Graphics\ModSecondaryAtlas.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <None Include="Game\Graphics\ModSecondaryAtlasCheck.inl">
+      <Filter>Game\Graphics</Filter>
+    </None>
+    <ClInclude Include="Game\Graphics\ModShadowRaster.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModShadowSchedule.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModTerrainHorizon.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModTerrainShadow.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModTerrainUV.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Graphics\ModTextureMemory.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <None Include="Game\Graphics\ModTextureMemoryCheck.inl">
+      <Filter>Game\Graphics</Filter>
+    </None>
+    <ClInclude Include="Game\Graphics\RenderFailure.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Input\Gamepad64.h">
+      <Filter>Game\Input</Filter>
+    </ClInclude>
+    <None Include="Game\Input\Gamepad64.inl">
+      <Filter>Game\Input</Filter>
+    </None>
+    <ClInclude Include="Game\Input\GamepadGestures64.h">
+      <Filter>Game\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Input\GamepadMission64.h">
+      <Filter>Game\Input</Filter>
+    </ClInclude>
+    <None Include="Game\Input\GamepadMission64.inl">
+      <Filter>Game\Input</Filter>
+    </None>
+    <ClInclude Include="Game\Input\GamepadMovie64.h">
+      <Filter>Game\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Input\GamepadState64.h">
+      <Filter>Game\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Input\GamepadWheel64.h">
+      <Filter>Game\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ItemApproachArchiveIndex.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ModAlchemy.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ModAlchemyItem.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ModAssortment.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModAssortmentCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModCampEquipment.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModCampEquipmentCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModCampItemPrice.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModCampItemPriceCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModCampRepair.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModCampRepairCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModCampSale.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModCampSaleCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModEquipmentSwitch.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModEquipmentSwitchCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModHDEquipmentLayer.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModHDEquipmentLayerCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModItemDetails.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ModItemInfo.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ModItemSpellPolicy.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModItemSpellPolicyCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <None Include="Game\Items\ModItemUiCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModItemUiPolicy.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Items\ModNpcConsumables.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModNpcConsumables.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModNpcEquipment.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModNpcEquipmentCheck.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\Items\ModRegisteredLoot.h">
+      <Filter>Game\Items</Filter>
+    </ClInclude>
+    <None Include="Game\Items\ModRegisteredLoot.inl">
+      <Filter>Game\Items</Filter>
+    </None>
+    <ClInclude Include="Game\LiveObserver\AgentBackground.h">
+      <Filter>Game\LiveObserver</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\LiveObserver\AgentTime.h">
+      <Filter>Game\LiveObserver</Filter>
+    </ClInclude>
+    <None Include="Game\LiveObserver\AgentTime.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveAudioHistory.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <ClInclude Include="Game\LiveObserver\LiveObserver.h">
+      <Filter>Game\LiveObserver</Filter>
+    </ClInclude>
+    <None Include="Game\LiveObserver\LiveObserverArena.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverAudio.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverCamera.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverFiles.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverMap.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverMovie.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverReadiness.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverRender.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverRenderReply.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveObserverUi.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveUiAccess.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveUnitCommands.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveUnitEquipment.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <None Include="Game\LiveObserver\LiveUnitServiceAccess.inl">
+      <Filter>Game\LiveObserver</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModCampSpellInfo.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModExtendedSpell.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <None Include="Game\Magic\ModLifeSpell.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellAddonConfig.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Magic\ModSpellDanger.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModSpellDangerCheck.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellIdentity.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModSpellMappingCheck.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellOwner.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModSpellOwnerCheck.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellPhase.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModSpellPhaseCheck.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellRules.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Magic\ModSpellTargeting.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModSpellTargetingCheck.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellTextures.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <None Include="Game\Magic\ModSpellTextures.inl">
+      <Filter>Game\Magic</Filter>
+    </None>
+    <ClInclude Include="Game\Magic\ModSpellTooltip.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Magic\ModTacticalSpells.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Math\NumericPolicy.h">
+      <Filter>Game\Math</Filter>
+    </ClInclude>
+    <None Include="Game\Math\Quaternion.inl">
+      <Filter>Game\Math</Filter>
+    </None>
+    <ClInclude Include="Game\Media\MiniaudioOneShotSfx.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\ModAudioConfig.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\ModAudioPolicy.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\ModVoiceCommands.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <None Include="Game\Media\MovieLiveInput.inl">
+      <Filter>Game\Media</Filter>
+    </None>
+    <ClInclude Include="Game\Media\ScenarioSpeechDucking.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\VoiceWaitState.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Media\WorldSfxPause.h">
+      <Filter>Game\Media</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchBodySave.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchExpedition.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchMovement.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchPolicy.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchRoster.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchSave.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\GroupSearchWitnessSave.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModGroupSearch\Native.h">
+      <Filter>Game\ModGroupSearch</Filter>
+    </ClInclude>
+    <None Include="Game\ModGroupSearch\Native.inl">
+      <Filter>Game\ModGroupSearch</Filter>
+    </None>
+    <None Include="Game\ModGroupSearch\Runtime.inl">
+      <Filter>Game\ModGroupSearch</Filter>
+    </None>
+    <ClInclude Include="Game\ModWorldBackground\Capacity.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\GroupPublication.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\Native.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\Pipeline.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\RenderTypes.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundCpuLighting.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundData.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundDecor.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundDecorWorker.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundEnvironment.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundFiles.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundLightingInputs.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundLightingPacket.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundLightingTransport.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundPixels.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundPrefetch.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundRetirement.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundSdk\world_background_api.h">
+      <Filter>Game\ModWorldBackground\WorldBackgroundSdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundSdk\world_background_api_v2.h">
+      <Filter>Game\ModWorldBackground\WorldBackgroundSdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundSdk\world_background_lighting.h">
+      <Filter>Game\ModWorldBackground\WorldBackgroundSdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundSdk\world_background_stream.h">
+      <Filter>Game\ModWorldBackground\WorldBackgroundSdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundShadowHeights.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundStreaming.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\ModWorldBackground\WorldBackgroundVisual.h">
+      <Filter>Game\ModWorldBackground</Filter>
+    </ClInclude>
+    <None Include="Game\Modding\ModCli.inl">
+      <Filter>Game\Modding</Filter>
+    </None>
+    <ClInclude Include="Game\Modding\ModCliTool.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModConfiguration.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModConstructorLifetime.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <None Include="Game\Modding\ModDiagnosticsCheck.inl">
+      <Filter>Game\Modding</Filter>
+    </None>
+    <ClInclude Include="Game\Modding\ModDiagnosticsPolicy.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModLuaBridge.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModMessages.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModNativeCrtRandom.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModPackage.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <None Include="Game\Modding\ModRandomOwnershipCheck.inl">
+      <Filter>Game\Modding</Filter>
+    </None>
+    <ClInclude Include="Game\Modding\ModRetailShuffle.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModRuntime.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModSafetyLookup.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <None Include="Game\Modding\ModSafetyLookupCheck.inl">
+      <Filter>Game\Modding</Filter>
+    </None>
+    <None Include="Game\Modding\ModSettingsCheck.inl">
+      <Filter>Game\Modding</Filter>
+    </None>
+    <ClInclude Include="Game\Modding\ModSettingsPolicy.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Modding\ModStaticLookupCache.h">
+      <Filter>Game\Modding</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\CampClothingFit.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\CampItemFit.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <None Include="Game\OwnedRender\CampItemModel.inl">
+      <Filter>Game\OwnedRender</Filter>
+    </None>
+    <ClInclude Include="Game\OwnedRender\CampPreviewCache.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\CampPreviewStorage.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\CampSleevePose.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1AmbientEffects.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1DeviceAccess.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1FigureSources.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1MobSource.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1Notices.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1PerfDiagnostics.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1PhysicsDebris.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1RenderGate.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1RendererFacade.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1RendererFacadeCheck.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1Scene.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1SkeletonSources.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1Surface.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1SurfaceBridge.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1SurfaceFacade.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1Terrain.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1TerrainPrint.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1TerrainState.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1TerrainSubmission.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1TextLifetime.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1VisualFrame.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1World.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E1WorldLifecycle.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E2EffectDistance.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E2FrameTiming.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E2Gdi.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E2Host.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E2LoadReveal.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E2TerrainAnimation.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E3Combat.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E3Cursor.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E3Hud.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <None Include="Game\OwnedRender\E3HudPortrait.inl">
+      <Filter>Game\OwnedRender</Filter>
+    </None>
+    <ClInclude Include="Game\OwnedRender\E3HudVisual.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E3Input.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E3Scale.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\E4Camp.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\EquipmentSelection.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\GlobalMapPreview.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <None Include="Game\OwnedRender\ModelPreview.inl">
+      <Filter>Game\OwnedRender</Filter>
+    </None>
+    <ClInclude Include="Game\OwnedRender\ModelPreviewCache.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\ModelPreviewContext.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\ModelPreviewLighting.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\ModelPreviewVisualRole.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\NeighbourTerrain.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\PreviewComposition.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\ResourceBootstrap.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\ResourceMapping.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\SinglePreview.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <None Include="Game\OwnedRender\SinglePreview.inl">
+      <Filter>Game\OwnedRender</Filter>
+    </None>
+    <ClInclude Include="Game\OwnedRender\Startup.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\StartupPaths.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\OwnedRender\ei_renderer_api.h">
+      <Filter>Game\OwnedRender</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Players\ModPlayerNumbers.h">
+      <Filter>Game\Players</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Resources\CheckedCruncher.h">
+      <Filter>Game\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Resources\InstalledGameRoot.h">
+      <Filter>Game\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Resources\RuntimePaths64.h">
+      <Filter>Game\Resources</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Rpg\ModCampStats.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Rpg\ModInfoStatsCache.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Rpg\ModOutOfCombatRegeneration.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <None Include="Game\Rpg\ModOutOfCombatRegeneration.inl">
+      <Filter>Game\Rpg</Filter>
+    </None>
+    <ClInclude Include="Game\Rpg\ModProgression.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <None Include="Game\Rpg\ModProgressionCheck.inl">
+      <Filter>Game\Rpg</Filter>
+    </None>
+    <ClInclude Include="Game\Rpg\ModStatInitialization.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Rpg\ModStatRules.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\CheckedSave.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\GameSave.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\ModAnimationIdSave.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <None Include="Game\Save\ModAnimationIdSave.inl">
+      <Filter>Game\Save</Filter>
+    </None>
+    <ClInclude Include="Game\Save\PreparedSave.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\SaveHistory.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\SaveModIdentity.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\SaveValueCodecs.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\SavedMapObject.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\WorldLoadOrigin.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ModMobCommands.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ModMobFlagArguments.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <None Include="Game\Scripting\ModMobFlagArgumentsCheck.inl">
+      <Filter>Game\Scripting</Filter>
+    </None>
+    <ClInclude Include="Game\Scripting\ModMobIfElse.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ModMobRegistry.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ModScriptMessageQueue.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ModScriptMotion.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ScriptCommandArguments.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ScriptCompiler.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ScriptLanguage.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Scripting\ScriptLanguageRuntime.h">
+      <Filter>Game\Scripting</Filter>
+    </ClInclude>
+    <None Include="Game\Scripting\ScriptMcpArena.inl">
+      <Filter>Game\Scripting</Filter>
+    </None>
+    <ClInclude Include="Game\UI\I3DScreenNewGameStats.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\InterfaceFont.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\ModCampDescriptions.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <None Include="Game\UI\ModCampDescriptions.inl">
+      <Filter>Game\UI</Filter>
+    </None>
+    <None Include="Game\UI\ModCampDescriptionsCheck.inl">
+      <Filter>Game\UI</Filter>
+    </None>
+    <ClInclude Include="Game\UI\ModCampReferences.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <None Include="Game\UI\ModCampReferences.inl">
+      <Filter>Game\UI</Filter>
+    </None>
+    <None Include="Game\UI\ModCampReferencesCheck.inl">
+      <Filter>Game\UI</Filter>
+    </None>
+    <ClInclude Include="Game\UI\ModDescriptionFont.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\ModHudAssignment.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <None Include="Game\UI\ModHudAssignmentCheck.inl">
+      <Filter>Game\UI</Filter>
+    </None>
+    <ClInclude Include="Game\UI\ModIdleTooltips.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <None Include="Game\UI\ModIdleTooltipsCheck.inl">
+      <Filter>Game\UI</Filter>
+    </None>
+    <ClInclude Include="Game\UI\ModStatsFont.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\WideScreen.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\ModAnimationLoop.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\ModAnimationRules.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <None Include="Game\Units\ModNpcMigration.inl">
+      <Filter>Game\Units</Filter>
+    </None>
+    <ClInclude Include="Game\Units\ModNpcRefresh.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\ModUnitSpawns.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <None Include="Game\World\AreaMap.inl">
+      <Filter>Game\World</Filter>
+    </None>
+    <ClInclude Include="Game\World\ObjectIdentity.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\ZoneIce.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\MmpRgbToBgra.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\OwnedFigureInputs.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <None Include="Game\dx11\OwnedTerrainInputs.inl">
+      <Filter>Game\dx11</Filter>
+    </None>
+    <ClInclude Include="Game\dx11\OwnedWorldInputs.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\RenderJournalState.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\RetailModalFade.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\UIColorKeyBlit.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Authoring.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\BodyTable.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Build.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Flight.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Geometry.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\LiveQuery.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <None Include="Navigation\LiveQuery.inl">
+      <Filter>Navigation</Filter>
+    </None>
+    <ClInclude Include="Navigation\PathWorkBudget.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Profiles.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Query.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\QueryFailure.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\SceneTransform.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Navigation\Types.h">
+      <Filter>Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="Pak\Pak.h">
+      <Filter>Pak</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
