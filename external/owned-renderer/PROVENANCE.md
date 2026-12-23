@@ -1196,3 +1196,10 @@ through the existing GGX/Schlick lighting. Authored discrete LOD uses camera
 error with persistent hysteresis and matching shadow levels. Joint influence
 spheres supply pose-conservative CPU/GPU culling envelopes. Resource-store
 paths, gameplay and upstream reference sources are unchanged.
+
+HITCH02 (2026-12-23): selected hitch fixes from the author's public release of
+2026-12-09 (5c62c2c), ported by hand onto this copy: terrain face cache growth,
+sliced terrain height baking, hosted plant record updates without a model
+reload, ground cover variants prepared at load, point shadow headroom. Local:
+prepare_start_pipelines, the embedded form of host_warm_d3d12. Host/ and the
+shader sources are unchanged. Details: docs/specs/010-hitches.md.
