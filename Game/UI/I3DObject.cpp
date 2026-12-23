@@ -249,7 +249,7 @@ CI3DSurface::CI3DSurface(CInterface3D *pI, CString szName)
 /////////////////////////////////////////////////////////////////////////////////////
 DWORD CI3DSurface::GetPixel(int nX, int nY)
 {
-    if (!pSurface || nX < 0 || nY < 0 || nX >= pSurface->GetWidth() || nY >= pSurface->GetHeight())
+    if (!pSurface || nX < 0 || nY < 0 || static_cast<DWORD>(nX) >= pSurface->GetWidth() || static_cast<DWORD>(nY) >= pSurface->GetHeight())
         return 0;
     const size_t width = pSurface->GetWidth();
     const size_t pixelCount = width * pSurface->GetHeight();

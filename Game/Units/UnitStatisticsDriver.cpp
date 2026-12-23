@@ -93,8 +93,8 @@ void CUnitStatisticsDriver::AddUnit(CUnit *pUnit)
             CItem *pItem = pUnit->GetQArmor(i);
             if (pItem)
             {
-                if ((pItem->GetShape() >= theItemDatabase.armors.GetNumEntries()) ||
-                    (pItem->GetMaterial() >= theItemDatabase.materials.GetNumEntries()))
+                if ((pItem->GetShape() >= static_cast<DWORD>(theItemDatabase.armors.GetNumEntries())) ||
+                    (pItem->GetMaterial() >= static_cast<DWORD>(theItemDatabase.materials.GetNumEntries())))
                 {
                     entry.armors.push_back(-1);
                     ASSERT(0);
@@ -111,8 +111,8 @@ void CUnitStatisticsDriver::AddUnit(CUnit *pUnit)
             CItem *pItem = pUnit->GetQWeapon(i);
             if (pItem)
             {
-                if ((pItem->GetShape() >= theItemDatabase.weapons.GetNumEntries()) ||
-                    (pItem->GetMaterial() >= theItemDatabase.materials.GetNumEntries()))
+                if ((pItem->GetShape() >= static_cast<DWORD>(theItemDatabase.weapons.GetNumEntries())) ||
+                    (pItem->GetMaterial() >= static_cast<DWORD>(theItemDatabase.materials.GetNumEntries())))
                 {
                     entry.weapons.push_back(-1);
                     ASSERT(0);

@@ -161,7 +161,7 @@ inline std::list<CSmartPtr<VAL>> *CAreaMap<VAL>::GetNextList()
 template <class VAL>
 inline bool CAreaMap<VAL>::CanPlace(DWORD dwX, DWORD dwY)
 {
-    return ((dwX < nSizeX) && (dwY < nSizeY));
+    return ((dwX < static_cast<DWORD>(nSizeX)) && (dwY < static_cast<DWORD>(nSizeY)));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 template <class VAL>

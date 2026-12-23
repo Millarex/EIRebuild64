@@ -194,7 +194,7 @@ void CI3DConsole::Output(const char *pszText)
     for (int i = 1; i < szNewLines.GetSize(); i++)
         szLines.Add(szNewLines[i]);
     if (nCurrentLine)
-        nCurrentLine += szNewLines.GetSize();
+        nCurrentLine += static_cast<int>(szNewLines.GetSize());
     RemoveExcess();
     RedrawLines();
 }

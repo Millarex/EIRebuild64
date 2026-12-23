@@ -413,7 +413,7 @@ void CAssortmentGenerator::CreateSpells(CSpellsList &readySpells, float *fLocalM
         for (auto spell = spells.begin(); spell != spells.end(); ++spell)
         {
             // random for spell
-            if (random.Get(100) < nRandomVal)
+            if (random.Get(100) < static_cast<unsigned int>(nRandomVal))
                 continue;
             //
             addrunes.clear();
@@ -674,7 +674,7 @@ void CAssortmentGenerator::Load(CSave &file)
     int i, nAmount, nMin, nMax;
     // read and restore pointers for armor shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -682,7 +682,7 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for weapon shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -690,7 +690,7 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for quick item shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -698,7 +698,7 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for material shapes
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         szName.MakeLower();
@@ -710,13 +710,13 @@ void CAssortmentGenerator::Load(CSave &file)
     }
     // read and restore pointers for spell prototypes and modifiers
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         AddSpellPrototype(theSpellDatabase.spells[szName]);
     }
     file.Read(dwNumElements);
-    for (i = 0; i < dwNumElements; ++i)
+    for (i = 0; static_cast<DWORD>(i) < dwNumElements; ++i)
     {
         file.Read(szName);
         AddSpellModifier(pSpellManager->GetModifier(szName));

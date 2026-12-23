@@ -299,7 +299,7 @@ bool CUnitServer::L0IsPlayingSuffer()
         if (pEntry && (pEntry->dwFlags & ADB_ACTIONS) == ADB_ACTION_SUFFER)
         {
             if (level0Animation.nStartSegment + pEntry->dwAnimationLength >
-                GetWorldBase()->GetSegmentTimeCounter())
+                static_cast<DWORD>(GetWorldBase()->GetSegmentTimeCounter()))
                 return true;
         }
     }

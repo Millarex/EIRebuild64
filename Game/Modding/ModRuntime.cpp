@@ -116,7 +116,7 @@ Session::Session(CModPackage &package) {
 Session::~Session() { if(current)current->ResetRuntimeState();current = nullptr; }
 void SpendRunningMana(SRPGUnitStats &stats, CUnit &unit, SRPGCommonStats &common) {
     if (current) current->CalcRunningManaCost(stats, unit, common);
-    else common.ssMP.fpCurrent -= common.ssMP.fpMax * (1 / 15.0 / 10.0);
+    else common.ssMP.fpCurrent = static_cast<float>(common.ssMP.fpCurrent - common.ssMP.fpMax * (1 / 15.0 / 10.0));
 }
 
 nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const std::string &perkArchive, const std::string &itemArchive,const std::string &unitArchive) {

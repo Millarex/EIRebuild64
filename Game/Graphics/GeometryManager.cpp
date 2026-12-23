@@ -247,7 +247,7 @@ CGeometryContainer *CGeometryManager::CreateNewGeometryContainer(const std::stri
     pData += sizeof(DWORD);
     // read node names and read figures from this node names
     std::string szNodeName, szParentNodeName;
-    for (int i = 0; i < num; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < num; ++i)
     {
         // read node name
         LoadString(szNodeName, pData);

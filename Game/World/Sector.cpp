@@ -1563,7 +1563,7 @@ void CSector::Segment(CTerrain *pTerrain, int nSegmentNumber)
         {
             if (pAInf->nCurPhase == 0)
                 if (pAInf->nAnimProbability < 1000)
-                    if (random.Get(1, 1000) > pAInf->nAnimProbability)
+                    if (random.Get(1, 1000) > static_cast<unsigned int>(pAInf->nAnimProbability))
                         continue;
             pAInf->nCurPhase = (pAInf->nCurPhase + 1) % pAInf->nPhasesTotal;
             rendererPhaseRevision=NextTerrainPhaseRevision();

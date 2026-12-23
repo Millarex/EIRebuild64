@@ -1212,7 +1212,7 @@ CItem *CI3DScreenCamp::PersToInventory(CItem *pItem)
                 nWeapon = i;
                 break;
             }
-        if (nWeapon >= 0 && nWeapon < pPers->dwCurrentWeapon)
+        if (nWeapon >= 0 && static_cast<DWORD>(nWeapon) < pPers->dwCurrentWeapon)
             pPers->dwCurrentWeapon--;
         pPers->RemoveWeapon((CItemWeapon *)pItem);
         if (pPers->dwCurrentWeapon >= pPers->weapons.GetSize())
@@ -1484,7 +1484,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                 const SIDBMaterial *pMatNew = pIM->GetMaterial(pLoot->GetMaterialIndex());
                 if (pMaterial)
                 {
-                    if (pMatNew == pMaterial && nMats < pShape->dwComponents)
+                    if (pMatNew == pMaterial && static_cast<DWORD>(nMats) < pShape->dwComponents)
                         return true;
                 }
                 else
@@ -2507,7 +2507,7 @@ bool CI3DScreenCamp::DeconstructItemIn(CParty* party,CItem*& result)
         pLoot->Release();
     }
 
-    for (int i = 0; i < result->GetMaterialAmount(); i++)
+    for (int i = 0; static_cast<DWORD>(i) < result->GetMaterialAmount(); i++)
     {
         CString szMaterialName = CString("material") + '.' +
                                  theItemDatabase.materials[result->GetMaterial()]->szName;

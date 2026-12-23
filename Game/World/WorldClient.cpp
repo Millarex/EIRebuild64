@@ -3414,7 +3414,7 @@ int CWorldClient::FormVisibilityLists(std::list<CSmartPtr<CMapObject>> *pObjects
                 (dwCurrentLightTime -
                      static_cast<CObject3DClientSpecific *>(pObject->GetObjectSpecific())
                          ->GetLastLightTime() >
-                 theSettings.nLightingFreq))
+                 static_cast<DWORD>(theSettings.nLightingFreq)))
             {
                 relights.push_back(pObject);
                 ++nRelightCounter;
@@ -3858,7 +3858,7 @@ void CWorldClient::CastShadowToTerrain(const CPlot3D &ptSunDir, const CPlot3D &p
                         reinterpret_cast<const D3DMATRIX &>(matTransposed),
                         const_cast<SXYZW4 *>(plots), result.GetData(), dwNumPlots);
                     builder.AllocForTriangles(dwNumIndices * 6);
-                    for (int k = 0; k < dwNumIndices; k += 3)
+                    for (int k = 0; static_cast<DWORD>(k) < dwNumIndices; k += 3)
                     {
                         SXYZW &a = result[comps[inds[k]].gv];
                         SXYZW &b = result[comps[inds[k + 1]].gv];

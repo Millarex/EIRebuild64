@@ -309,7 +309,7 @@ float CLightning::GetAmpl()
 {
     if (fpLWidth > 0)
         return 1.5f;
-    return fpLWidth == 0 ? 2 : 1;
+    return static_cast<float>(fpLWidth == 0 ? 2 : 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CLightning::AddLeafToBV(SLightningLeaf &lf)

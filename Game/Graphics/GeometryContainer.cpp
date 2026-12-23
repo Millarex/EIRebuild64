@@ -381,7 +381,7 @@ DWORD CGeometryContainer::RenderShadow(const std::string &szRangeName, CPoint *s
 
     maps255.SetSize(range.dwNumMaps); // ARRAY BOUNDS CHECK
     // convert maps to range [0...255]
-    for (i = 0; i < range.dwNumMaps; ++i)
+    for (i = 0; static_cast<DWORD>(i) < range.dwNumMaps; ++i)
     {
         maps255[i].x = MINT(maps[range.dwMapsStart + i].x * 255);
         maps255[i].y = MINT(maps[range.dwMapsStart + i].y * 255);
@@ -389,7 +389,7 @@ DWORD CGeometryContainer::RenderShadow(const std::string &szRangeName, CPoint *s
     // rasterize
     SVertexComponents *pComponents = components.GetData() + range.dwComponentsStart;
     WORD *pIndices = indices.GetData() + range.dwIndicesStart;
-    for (i = 0; i < range.dwNumIndices; i += 3)
+    for (i = 0; static_cast<DWORD>(i) < range.dwNumIndices; i += 3)
     {
         Copy8Bytes(&(rp.x1), &(shadowpoints[pComponents[pIndices[i + 0]].gv].x));
         Copy8Bytes(&(rp.tu1), &(maps255[pComponents[pIndices[i + 0]].tv].x));
@@ -411,13 +411,13 @@ DWORD CGeometryContainer::RenderShadow(const std::string &szRangeName, CPoint *s
 int CGeometryContainer::GetMemoryCount() const
 {
     int nMemoryCount = sizeof(*this);
-    nMemoryCount += plots4.GetSize() * sizeof(SXYZW4);
-    nMemoryCount += norms4.GetSize() * sizeof(SXYZW4);
-    nMemoryCount += maps.GetSize() * sizeof(CPlot2D);
-    nMemoryCount += components.GetSize() * sizeof(SVertexComponents);
-    nMemoryCount += lightcomponents.GetSize() * sizeof(SGvNvComponents);
-    nMemoryCount += indices.GetSize() * sizeof(WORD);
-    nMemoryCount += ranges.size() * sizeof(SGeometryRangeSW);
+    nMemoryCount += static_cast<int>(plots4.GetSize() * sizeof(SXYZW4));
+    nMemoryCount += static_cast<int>(norms4.GetSize() * sizeof(SXYZW4));
+    nMemoryCount += static_cast<int>(maps.GetSize() * sizeof(CPlot2D));
+    nMemoryCount += static_cast<int>(components.GetSize() * sizeof(SVertexComponents));
+    nMemoryCount += static_cast<int>(lightcomponents.GetSize() * sizeof(SGvNvComponents));
+    nMemoryCount += static_cast<int>(indices.GetSize() * sizeof(WORD));
+    nMemoryCount += static_cast<int>(ranges.size() * sizeof(SGeometryRangeSW));
     return nMemoryCount;
 }
 /////////////////////////////////////////////////////////////////////////////////////

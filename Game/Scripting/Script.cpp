@@ -796,7 +796,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         break;
     case SC_ISUNITINWATER:
         pMO = oParams[0]->GetObject();
-        res = pMO ? theWorldServer.aiMap.IsWater(pMO->GetCP()) : 0;
+        res = static_cast<float>(pMO ? theWorldServer.aiMap.IsWater(pMO->GetCP()) : 0);
         break;
     case SC_GROUPSIZE:
         res = (float)gParams[0]->GetSize();
@@ -858,7 +858,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
             res = (float)pMO->GetID();
         break;
     case SC_ISALARM:
-        res = theWorldServer.IsAlarm(Float2Int(params[0])) ? 1 : 0;
+        res = static_cast<float>(theWorldServer.IsAlarm(Float2Int(params[0])) ? 1 : 0);
         break;
     case SC_ALARMTIME:
         res = (float)theWorldServer.GetAlarm(Float2Int(params[0])).nTime;
@@ -1025,7 +1025,7 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
         res = theWorldServer.GetBridgeSurfaceZValue(params[0], params[1]);
         break;
     case SC_ISINAREA:
-        res = pScript->GetArea(Float2Int(params[0])).IsInArea(params[1], params[2]) ? 1 : 0;
+        res = static_cast<float>(pScript->GetArea(Float2Int(params[0])).IsInArea(params[1], params[2]) ? 1 : 0);
         break;
     case SC_ISBLOCKED:
         pMO = oParams[0]->GetObject();

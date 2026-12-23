@@ -560,7 +560,7 @@ void CItemWeapon::GetWeaponModelNames(CStringArray &szNames)
 /////////////////////////////////////////////////////////////////////////////////////
 void CItemWeapon::GetWeaponModelNames(DWORD dwWeapon, std::vector<std::string> &szNames)
 {
-    if (((dwWeapon >> 16) & 0xFFFF) >= theItemDatabase.weapons.GetNumEntries())
+    if (((dwWeapon >> 16) & 0xFFFF) >= static_cast<DWORD>(theItemDatabase.weapons.GetNumEntries()))
         return;
     const SIDBItemGeneralShape *pShape = theItemDatabase.weapons[(dwWeapon >> 16) & 0xFFFF];
     char szBuffer[64];

@@ -856,7 +856,7 @@ void NConsole::ProcessGenerateAcks(const CStringArray &szParams)
 void NConsole::ProcessDays(const CStringArray &szParams)
 {
     int i, nYear, nMonth, nDay;
-    __time32_t time1, time2, t;
+    __time32_t time1, time2;
 
     if (szParams.GetSize() < 2)
         goto wrongpar;

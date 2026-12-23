@@ -95,7 +95,7 @@ void SelectIDs(CGameBasePtrArray &previousIDs, CGameBasePtrArray &newIDs, CGameB
     SortGameBaseArrayByID(newIDs);
 
     // init arrays
-    int nMaxSize = Max(newIDs.GetSize(), previousIDs.GetSize());
+    int nMaxSize = static_cast<int>(Max(newIDs.GetSize(), previousIDs.GetSize()));
     toAdd.SetSize(nMaxSize);
     toRemove.SetSize(nMaxSize);
     toUpdate.SetSize(nMaxSize);

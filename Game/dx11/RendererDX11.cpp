@@ -3,7 +3,7 @@
 #include <tracy/Tracy.hpp>
 #endif
 #include "../Resources/RuntimePaths64.h"
-#include <vector>;
+#include <vector>
 #include <SimpleMath.h>
 
 #include <wincodec.h> // Optional

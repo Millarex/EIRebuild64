@@ -456,7 +456,7 @@ BOOL CI3DScreenGlobalMap::Draw(CRenderer *pRend)
 float g_rotan = 0;
 BOOL CI3DScreenGlobalMap::DrawWithCamera(CRenderer *pRend)
 {
-    g_rotan += 0.01;
+    g_rotan = static_cast<float>(g_rotan + 0.01);
     g_rotan = static_cast<float>(fmod(g_rotan, FP_2PI));
 
     CPlot3D islandPos = { 0, 0, 10 };

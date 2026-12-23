@@ -804,7 +804,7 @@ int CWorldConnector::GetSaveSize()
     while (bFind)
     {
         bFind = find.FindNextFile();
-        nRes += find.GetLength();
+        nRes += static_cast<int>(find.GetLength());
     }
     return nRes;
 }

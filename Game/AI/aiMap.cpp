@@ -540,7 +540,7 @@ void CAILockManager::Unlock(void *_pOwner, int nX, int nY)
 void CAIStaticLockManager::ReplaceBlock(SAILockBlock &block)
 {
     int x, y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
     {
@@ -552,7 +552,7 @@ void CAIStaticLockManager::ReplaceBlock(SAILockBlock &block)
 void CAIStaticLockManager::AddBlock(SAILockBlock &block)
 {
     int x, y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
     {
@@ -567,7 +567,7 @@ void CAIStaticLockManager::AddBlock(SAILockBlock &block)
 void CAIDynamicLockManager::ReplaceBlock(SAILockBlock &block)
 {
     int y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
         *(DWORD *)&map.dLocks[y + nDy][nDx] = block.dwLocks[y];
@@ -576,7 +576,7 @@ void CAIDynamicLockManager::ReplaceBlock(SAILockBlock &block)
 void CAIDynamicLockManager::AddBlock(SAILockBlock &block)
 {
     int x, y, nDx = int(block.nX) * 4, nDy = int(block.nY) * 4;
-    if (((unsigned)nDx >= map.XSize()) | ((unsigned)nDy >= map.YSize()))
+    if (((unsigned)nDx >= static_cast<unsigned int>(map.XSize())) | ((unsigned)nDy >= static_cast<unsigned int>(map.YSize())))
         return;
     for (y = 0; y < 4; y++)
     {
@@ -1715,7 +1715,7 @@ void CAIMap::ConvertLocks(const CPlot3D &ptPlace, bool bLock)
     if (!pMatrix->IsValid())
         pMatrix = dbgnew CLockMatrix;
 
-    pOwner = (void *)(0x8000000 + nX + (nY << 16));
+    pOwner = reinterpret_cast<void *>(static_cast<INT_PTR>(0x8000000 + nX + (nY << 16)));
     nLx = Max(0, nX - 7);
     nLy = Max(0, nY - 7);
     nHx = Min(XSize() - 1, nX + 7);

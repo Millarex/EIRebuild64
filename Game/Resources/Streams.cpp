@@ -285,7 +285,7 @@ T __Min(const T &a, const T &b)
 void CBufferedStream::LoadBufferForced(int nPos)
 {
     FlushBuffer();
-    int nRead = __Min(pReservedEnd - pBuffer, pFileEnd - pCurrent);
+    int nRead = static_cast<int>(__Min(pReservedEnd - pBuffer, pFileEnd - pCurrent));
     if (DoRead(nPos, pBuffer, nRead) != nRead)
         throw SFileIOError("read error"); // SetFailed(); // throw
     pCurrent += nBufferStart - nPos;

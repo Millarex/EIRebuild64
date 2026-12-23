@@ -1,7 +1,7 @@
 // Source-derived variant parameter cases; source unreachable comparisons intentionally retained.
 bool CParticle::ConfigureExtendedSpell(ETypeIDs typeId,char*pszTexName)
 {
- int i;switch(typeId){
+ switch(typeId){
  case PTID_VAMP:
   bUseAddEffect=TRUE;SetFlag(PS_NEED_CARRIER_TO_GENERATE);nMinTrys=0x7FFFFFFF;nLifeSpan=8;nLifeOfPhase=1;fpSize=.5f;
   createFunc=&CParticle::HealingSingleCreate;segmentFunc=&CParticle::HealingSingleSegment;locSourceSegmentFunc=&CParticle::HealingLocSourceSegmentFunc;

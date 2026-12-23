@@ -1230,7 +1230,7 @@ BOOL CTextureManager::ComposeTexture(CString &szResultName, const STextureSetDes
         file.Write(pResultMipLevel, sizeof(WORD) * dwNewSizeX * dwNewSizeY);
     }
     // generate 1st and 2nd mip levels
-    for (int i = 1; i < dwNumMipLevels; ++i)
+    for (int i = 1; static_cast<DWORD>(i) < dwNumMipLevels; ++i)
     {
         dwNewSizeX >>= 1;
         dwNewSizeY >>= 1;

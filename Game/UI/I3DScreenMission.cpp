@@ -4264,8 +4264,8 @@ void CI3DObjectMap::Init(float fInitZoom, bool bClosed)
     slide_bIsSlide = TRUE;
     slide_nCurPixels = bClosed ? 180 : 0;
     slide_nTotalPixels = 180;
-    slide_fCurTime = bClosed ? 1 : 0;
-    slide_dir = bClosed ? 1 : -1;
+    slide_fCurTime = static_cast<float>(bClosed ? 1 : 0);
+    slide_dir = static_cast<float>(bClosed ? 1 : -1);
 
     // close arrow
     CI3DPolyArea *pArea = AddArea();
@@ -5118,8 +5118,8 @@ void CI3DObjectInfo::Init(int iMode, bool bClosed)
     slide_bIsSlide = TRUE;
     slide_nCurPixels = bClosed ? 180 : 0;
     slide_nTotalPixels = 180;
-    slide_fCurTime = bClosed ? 1 : 0;
-    slide_dir = bClosed ? 1 : -1;
+    slide_fCurTime = static_cast<float>(bClosed ? 1 : 0);
+    slide_dir = static_cast<float>(bClosed ? 1 : -1);
 
     CI3DPolyArea *pArea;
     // close arrow
@@ -5469,13 +5469,13 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             if(pUnit->GetTypeID()==MOTID_HUMAN){
                 auto*w=data.GetCurrentQWeapon();int slot=int(data.GetCurrentWeaponSlotIndex());
                 if(w)damage(slot,false,CItemWeapon::GetAttackType(w->GetSubtypeID()),w->GetDamageMin(),w->GetDamageMax());
-                else damage(-1,false,params.rpgAttackType,data.GetUserUnitStats()->cNAWDamageMin,data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd);
+                else damage(-1,false,params.rpgAttackType,data.GetUserUnitStats()->cNAWDamageMin,static_cast<float>(data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd));
                 int left=ModStats::LeftHand(data);auto*off=left>=0?data.GetQWeapon(left):nullptr;
                 if(off&&left!=slot&&off->GetWeaponType()!=RPGWST_HANDS1)damage(left,true,CItemWeapon::GetAttackType(off->GetSubtypeID()),off->GetDamageMin(),off->GetDamageMax());
             }else {
                 const auto*race=pUnit->GetRaceModel();
                 for(int i=0;i<RPG_NUM_ATTACK_TYPES;++i)if(race->attacks[i]!=0)
-                    damage(-1,false,i,data.GetUserUnitStats()->cNAWDamageMin,data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd);
+                    damage(-1,false,i,data.GetUserUnitStats()->cNAWDamageMin,static_cast<float>(data.GetUserUnitStats()->cNAWDamageMin+data.GetUserUnitStats()->cNAWDamageRnd));
             }
             // Read effective authoritative actions, not a client byte or UI-only recalculation.
             float actions=server?server->GetRPGStats()->action.fpEffectiveValue:float(stats->cAction);
@@ -5604,7 +5604,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
     rc += shift;
 
     // DAMAGE
-    if (attackParams.rpgAttackType < RPG_NUM_ATTACK_TYPES)
+    if (static_cast<DWORD>(attackParams.rpgAttackType) < RPG_NUM_ATTACK_TYPES)
     {
         szOut.Format("dmg_%d", attackParams.rpgAttackType);
         pTxtMng->GetSystemString(szOut, szTmp);
@@ -6469,8 +6469,8 @@ void CI3DObjectOutput::Init(int iMode, bool bClosed)
     slide_bIsSlide = TRUE;
     slide_nCurPixels = bClosed ? 95 : 0;
     slide_nTotalPixels = 95;
-    slide_fCurTime = bClosed ? 1 : 0;
-    slide_dir = bClosed ? 1 : -1;
+    slide_fCurTime = static_cast<float>(bClosed ? 1 : 0);
+    slide_dir = static_cast<float>(bClosed ? 1 : -1);
 
     CI3DPolyArea *pArea;
     // close arrow

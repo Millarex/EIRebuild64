@@ -84,7 +84,7 @@ public:
     LPCSTR FirstLexem();
     void ReplaceLexem(const char *pszReplace);
 
-    float Value() { return atof(m_szLexem); }
+    float Value() { return static_cast<float>(atof(m_szLexem)); }
     int IntValue() { return atoi(m_szLexem); }
     operator LPCSTR() const
     {

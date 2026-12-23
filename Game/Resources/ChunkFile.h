@@ -42,7 +42,7 @@ public:
     {
         DWORD dwSize = ReadAsDWord();
         data.SetSize(dwSize);
-        for (int i = 0; i < dwSize; i++)
+        for (int i = 0; static_cast<DWORD>(i) < dwSize; i++)
         {
             GetFile()->Read(&data[i], sizeof(T));
             AddLenght(sizeof(T));
@@ -55,7 +55,7 @@ public:
         DWORD dwSize = static_cast<DWORD>(data.GetSize());
         WriteHeader(dwID, sizeof(T) * dwSize + sizeof(DWORD));
         GetFile()->Write(&dwSize, sizeof(DWORD));
-        for (int i = 0; i < dwSize; i++)
+        for (int i = 0; static_cast<DWORD>(i) < dwSize; i++)
             GetFile()->Write(&data[i], sizeof(T));
     }
 

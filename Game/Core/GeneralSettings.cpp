@@ -292,10 +292,10 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
                                    nCreateOutputFile);
     nNumberOfFrames = reg.GetInt(szStatisticsOutputSettings, "NumberOfFrames", nNumberOfFrames);
     // camera settings
-    fCameraXAxisDir = reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
-                                                                                             : 1;
-    fCameraYAxisDir = reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
-                                                                                             : 1;
+    fCameraXAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
+                                                                                             : 1);
+    fCameraYAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
+                                                                                             : 1);
     fpCameraMinHeight = reg.GetFloat(szCameraSettings, "CameraMinHeight", fpCameraMinHeight);
     fpCameraMaxHeight = reg.GetFloat(szCameraSettings, "CameraMaxHeight", fpCameraMaxHeight);
     fpCameraDefaultHeight = reg.GetFloat(szCameraSettings, "CameraDefaultHeight",
@@ -750,10 +750,10 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
                                    nCreateOutputFile);
     nNumberOfFrames = reg.GetInt(szStatisticsOutputSettings, "NumberOfFrames", nNumberOfFrames);
     // camera settings
-    fCameraXAxisDir = reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
-                                                                                             : 1;
-    fCameraYAxisDir = reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
-                                                                                             : 1;
+    fCameraXAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipXAxis", fCameraXAxisDir == -1) ? -1
+                                                                                             : 1);
+    fCameraYAxisDir = static_cast<float>(reg.GetInt(szCameraSettings, "CameraFlipYAxis", fCameraYAxisDir == -1) ? -1
+                                                                                             : 1);
     fpCameraMinHeight = reg.GetFloat(szCameraSettings, "CameraMinHeight", fpCameraMinHeight);
     fpCameraMaxHeight = reg.GetFloat(szCameraSettings, "CameraMaxHeight", fpCameraMaxHeight);
     fpCameraDefaultHeight = reg.GetFloat(szCameraSettings, "CameraDefaultHeight",

@@ -129,6 +129,7 @@ void ErrorMsgBoxWideNoExit(const wchar_t *format, ...);
 void __declspec(noreturn) ErrorMsgBox(uint32_t exitCode, const char *format, ...);
 void __declspec(noreturn) ErrorMsgBoxWide(uint32_t exitCode, const wchar_t *format, ...);
 std::wstring GetCurrentModulePath();
+#undef VERIFY // MFC
 #define VERIFY(cond) \
     if (!(cond))     \
     abort()

@@ -1540,7 +1540,7 @@ void CWorldServer::DeployPersonages(CPlayer *pPlayer, CPersonages &people, const
             ptShift.x = cos(fpAngle + FP_PI);
             ptShift.y = sin(fpAngle + FP_PI);
             me.p_ptPosition = ptPlace; // position of object or/and visualisation object
-            me.p_ptPosition += ptShift * i * 1.2f;
+            me.p_ptPosition += ptShift * static_cast<float>(i) * 1.2f;
             me.p_qRotation = rot;
         }
 

@@ -3853,7 +3853,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 							const SIDBItemGeneralShape* pNameShape = pPers->armors[i]->GetShapeEntry();
 							if (pNameShape) {
 								CString pName = pNameShape->szName;
-								atts += mod->InfoProperty("GetArmorPropsInside", pName.GetString(), 3);
+								atts = static_cast<int>(atts + mod->InfoProperty("GetArmorPropsInside", pName.GetString(), 3));
 							}
 						}
 					}

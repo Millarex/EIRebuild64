@@ -1504,7 +1504,7 @@ void CI3DObjectNameStats::UpdateModStats()
 					const SIDBItemGeneralShape* pNameShape = pPers->armors[i]->GetShapeEntry();
 					if (pNameShape) {
 						CString pName = pNameShape->szName;
-						atts += mod->InfoProperty("GetArmorPropsInside", pName.GetString(), 3);
+						atts = static_cast<int>(atts + mod->InfoProperty("GetArmorPropsInside", pName.GetString(), 3));
 					}
 				}
 			}
@@ -1543,12 +1543,12 @@ void CI3DObjectNameStats::UpdateModStats()
 					int strong_mod = 0;
 					bool ShieldLeft = ltID == RPGWST_HANDS1;
 					if (ShieldLeft) {
-						nSumAtt += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						nSumDef += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						nSumDef += pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-						nSumAtt += pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
-						nSumDef += pPers->weapons[left]->GetDefenceBonus();
-						nSumAtt += pPers->weapons[left]->GetAtackBonus();
+						nSumAtt = static_cast<int>(nSumAtt + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						nSumDef = static_cast<int>(nSumDef + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						nSumDef = static_cast<int>(nSumDef + pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus());
+						nSumAtt = static_cast<int>(nSumAtt + pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus());
+						nSumDef = static_cast<int>(nSumDef + pPers->weapons[left]->GetDefenceBonus());
+						nSumAtt = static_cast<int>(nSumAtt + pPers->weapons[left]->GetAtackBonus());
 						bool ShieldLeft = ltID == RPGWST_HANDS1;
 						bool twoHandedWeaponRight = (rtID == RPGWST_HANDS2 || rtID == RPGWST_HANDS4 || rtID == RPGWST_HANDS5 || rtID == RPGWST_HANDS6 || rtID == RPGWST_HANDS7);
 						if (strong && twoHandedWeaponRight && ShieldLeft)
@@ -1556,8 +1556,8 @@ void CI3DObjectNameStats::UpdateModStats()
 						nSumAtt += strong_mod;
 					}
 					else {
-						nSumAtt += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						nSumDef += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
+						nSumAtt = static_cast<int>(nSumAtt + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
+						nSumDef = static_cast<int>(nSumDef + pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID()));
 						int def_curr_mod = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus());
 						int def_lefth_mod = static_cast<int>(pPers->weapons[left]->GetDefenceBonus());
 						int weaps_def = static_cast<int>(float(def_curr_mod + def_lefth_mod) * 0.5f);
@@ -1578,10 +1578,10 @@ void CI3DObjectNameStats::UpdateModStats()
 				}
 				else
 				{
-					nSumAtt += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-					nSumDef += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-					nSumDef += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-					nSumAtt += pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
+					nSumAtt = static_cast<int>(nSumAtt + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID())));
+					nSumDef = static_cast<int>(nSumDef + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID())));
+					nSumDef = static_cast<int>(nSumDef + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus()));
+					nSumAtt = static_cast<int>(nSumAtt + (pPers->weapons[pPers->dwCurrentWeapon] == NULL ? 0 : pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus()));
 					bool duelist = int(pStats->cPerks[28]);
 					if (duelist && !twoHandedWeaponRight)
 						nSumDef += 3;
@@ -2149,7 +2149,7 @@ void CI3DObjectNameStats::UpdateStats()
             rc += shift;
 
             // DAMAGE
-            if (attackParams.rpgAttackType < RPG_NUM_ATTACK_TYPES)
+            if (static_cast<DWORD>(attackParams.rpgAttackType) < RPG_NUM_ATTACK_TYPES)
             {
                 szOut.Format("damage_%d", attackParams.rpgAttackType);
                 pTxtMng->GetSystemString(szOut, szTmp);
@@ -2938,7 +2938,7 @@ void CI3DObjectPerks::RedrawPerks()
     pSurf->DrawText(szStrings[PERKSAV], CRect(200, 10, 400, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
 
     CRect rc(15, 35, 180, 50);
-    for (i = 0; i < ((ModRuntime::Current()&&ModRuntime::Current()->CombatSetting("JMVPerks"))?4:RPG_NUM_ACTUAL_AUTO_SKILLS); i++)
+    for (i = 0; static_cast<DWORD>(i) < ((ModRuntime::Current()&&ModRuntime::Current()->CombatSetting("JMVPerks"))?4:RPG_NUM_ACTUAL_AUTO_SKILLS); i++)
     {
         if (i == 2)
         {

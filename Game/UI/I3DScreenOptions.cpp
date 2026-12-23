@@ -939,8 +939,8 @@ void CI3DScreenOptions::ApplyParameters()
     theSettings.cctCameraPitch.fpMousePower = fPowerMouse;
     theSettings.cctCameraZoom.fpMousePower = fPowerMouse;
     theSettings.cctCameraRotate.fpMousePower = fPowerMouse;
-    theSettings.fCameraXAxisDir = (controls[OPTION_REVERSE_CAMERA_X].nValue == 1 ? -1 : 1);
-    theSettings.fCameraYAxisDir = (controls[OPTION_REVERSE_CAMERA_Y].nValue == 1 ? -1 : 1);
+    theSettings.fCameraXAxisDir = static_cast<float>(controls[OPTION_REVERSE_CAMERA_X].nValue == 1 ? -1 : 1);
+    theSettings.fCameraYAxisDir = static_cast<float>(controls[OPTION_REVERSE_CAMERA_Y].nValue == 1 ? -1 : 1);
     theSettings.nCameraBorderScrollArea = controls[OPTION_SCROLL_BORDER].nValue;
     theSettings.nCameraFrameSelectionSensetiveArea = controls[OPTION_RUBBER_SELECT].nValue * 10;
     theSettings.fToolTipTime = controls[OPTION_TOOLTIP_TIME].nValue / 4.f;

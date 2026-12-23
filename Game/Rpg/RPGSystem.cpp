@@ -2011,7 +2011,7 @@ int SRPGUnitStats::GetPerkPrice(const SPDBPerk *pPerk)
     // now we must count all active perks and recalc price with the next formula
     // fBasePrice * pow( theAIGeneralSettings.fPerkPowerBase, nTotalPerkCount );
     int nTotalPerkCount = std::accumulate(&(cPerks[0]), &(cPerks[RPG_NUM_PERKS]), BYTE(0));
-    fBasePrice *= pow(theAIGeneralSettings.fPerkPowerBase, nTotalPerkCount);
+    fBasePrice = static_cast<float>(fBasePrice * pow(theAIGeneralSettings.fPerkPowerBase, nTotalPerkCount));
     float fDecBase = floor(log10(fBasePrice));
     fDecBase = static_cast<float>(pow(10, fDecBase));
     if (fBasePrice / fDecBase < 4)

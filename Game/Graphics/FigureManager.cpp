@@ -696,7 +696,7 @@ BOOL CFigureManager::LoadSkeleton(CAnimationSystem2 *pAnimationSystem, LPCSTR ps
     pData += sizeof(DWORD);
     // read all nodes
     CString szNodeName, szParentNodeName;
-    for (int i = 0; i < num; ++i)
+    for (int i = 0; static_cast<DWORD>(i) < num; ++i)
     {
         // load name and parent name
         LoadString(szNodeName, pData);

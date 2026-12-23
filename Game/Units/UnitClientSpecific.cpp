@@ -406,7 +406,7 @@ BOOL CUnitClientSpecific::GetActionSound(const SADEntry *pADEntry, float fTime1,
             szSFXName.Format("weapons\\%d.wav", dwIndex);
             return TRUE;
         }
-        else if (Random(100) < pRace->dwAttackProbability)
+        else if (static_cast<DWORD>(Random(100)) < pRace->dwAttackProbability)
             szSFXName.Format("%s\\attack\\%d.wav", static_cast<LPCSTR>(szSFXPath), dwIndex);
         break;
     case ADB_ACTION_SUFFER:
@@ -416,7 +416,7 @@ BOOL CUnitClientSpecific::GetActionSound(const SADEntry *pADEntry, float fTime1,
         szSFXName.Format("%s\\death\\%d.wav", static_cast<LPCSTR>(szSFXPath), dwIndex);
         break;
     case ADB_ACTION_IDLE:
-        if (Random(100) < pRace->dwIdleProbability)
+        if (static_cast<DWORD>(Random(100)) < pRace->dwIdleProbability)
             szSFXName.Format("%s\\idle\\%d.wav", static_cast<LPCSTR>(szSFXPath), dwIndex);
         break;
     case ADB_ACTION_SPECIAL: // tame, loot, steal and science animations
@@ -1002,7 +1002,7 @@ void FormBodypartNames(const SUDBUnitPrototype *pPrototype, const std::vector<DW
     std::vector<DWORD>::const_iterator pos;
     for (pos = armors.begin(); pos != armors.end(); ++pos)
     {
-        if ((((*pos) >> 16) & 0xFFFF) >= theItemDatabase.armors.GetNumEntries())
+        if ((((*pos) >> 16) & 0xFFFF) >= static_cast<DWORD>(theItemDatabase.armors.GetNumEntries()))
             continue;
         const SIDBItemGeneralShape *pShape = theItemDatabase.armors[((*pos) >> 16) & 0xFFFF];
         char buff[1024];
@@ -2132,7 +2132,7 @@ bool CUnitClientSpecific::Wear(DWORD dwArmor)
     if ((dwShape == 0xFFFF) || (dwMaterial == 0xFFFF))
         return false;
     ERPGArmorTypes eArmorType = (ERPGArmorTypes)theItemDatabase.armors[dwShape]->dwTypeID;
-    if (eArmorType >= RPG_NUM_ARMOR_TYPES)
+    if (static_cast<DWORD>(eArmorType) >= RPG_NUM_ARMOR_TYPES)
         return false;
     if (armors[eArmorType] == dwArmor)
         return true;
@@ -2205,7 +2205,7 @@ bool CUnitClientSpecific::Wear(DWORD dwArmor)
 /////////////////////////////////////////////////////////////////////////////////////
 bool CUnitClientSpecific::Remove(ERPGArmorTypes eArmorType)
 {
-    if (eArmorType >= RPG_NUM_ARMOR_TYPES)
+    if (static_cast<DWORD>(eArmorType) >= RPG_NUM_ARMOR_TYPES)
         return false;
     DWORD dwArmor = armors[eArmorType];
     if (dwArmor == -1)
@@ -2333,8 +2333,8 @@ void CUnitClientSpecific::GetAttackParams(SAttackParams &params) const
         (weapons[lpUnit->dwCurrentWeapon] == -1))
     {
         params.fDamageMin = lpUnit->rpgUserUnitStats.cNAWDamageMin;
-        params.fDamageMax = lpUnit->rpgUserUnitStats.cNAWDamageMin +
-                            lpUnit->rpgUserUnitStats.cNAWDamageRnd;
+        params.fDamageMax = static_cast<float>(lpUnit->rpgUserUnitStats.cNAWDamageMin +
+                            lpUnit->rpgUserUnitStats.cNAWDamageRnd);
         params.nAttack = lpUnit->rpgUserUnitStats.cNAWToHit;
         params.nDefense = lpUnit->rpgUserUnitStats.cNAWParry;
         params.fWeaponWeight = lpUnit->rpgUserUnitStats.cNAWWeight;
