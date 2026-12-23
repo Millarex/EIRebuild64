@@ -12,6 +12,12 @@
 Файлы `.cpp` без одноимённого `.ps1` собираются вручную. Команды для части из них есть в
 [стратегии тестирования](../docs/testing/strategy.md) и [описании захвата F11](../docs/testing/f11-capture.md).
 
+Для локальной Release x64 проверки `check-audit-fixes.ps1`, `check-owner-membership.ps1`,
+`check-diagnostics-off.ps1` и `check-physics-fx.ps1` принимают `-PreparedRoot <корень подготовленного клона>`.
+Используй каталог с выходами `tools\build-local.cmd` той же ревизии. Для аудита дополнительно
+обязателен `-ModConfig` с настоящим `config.reg` мода, а `-ResourcePaths` может указать
+архивы для проверки. `-SourceCases` у физики подключает дополнительные закрытые сравнения.
+
 ## Что лежит в других местах
 
 - `PhysicsFxRenderCheck.vcxproj` остаётся в корне. Он импортирует `EI_Rebuild.vcxproj`, а MSBuild считает пути

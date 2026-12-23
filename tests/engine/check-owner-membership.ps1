@@ -4,8 +4,10 @@ param([Parameter(Mandatory=$true)][string]$OutputDirectory, [string]$PreparedRoo
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $project=$repo
-while(!(Test-Path (Join-Path $project 'RULES.md'))){$project=Split-Path $project;if(!$project){throw 'Project root not found'}}
-$cache=if($PreparedRoot){[IO.Path]::GetFullPath($PreparedRoot)}else{Join-Path $project 'builds/rebuild64/cache/work'}
+$cache=if($PreparedRoot){[IO.Path]::GetFullPath($PreparedRoot)}else{
+    while(!(Test-Path (Join-Path $project 'RULES.md'))){$project=Split-Path $project;if(!$project){throw 'Project root not found'}}
+    Join-Path $project 'builds/rebuild64/cache/work'
+}
 $out=[IO.Path]::GetFullPath($OutputDirectory)
 if($out.StartsWith($cache,[StringComparison]::OrdinalIgnoreCase)){throw 'Check output must be outside the prepared build'}
 $buildLock=[IO.File]::Open((Join-Path (Split-Path $cache) '.build.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
@@ -15,8 +17,12 @@ foreach($relative in 'Game/Save/GameSave.cpp','Game/Save/GameSave.h','Game/Save/
 }
 New-Item -ItemType Directory -Force $out | Out-Null
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
-$vs=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-$version=(Get-Content "$vs/VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt" -Raw).Trim()
+$component=if($PreparedRoot){'Microsoft.VisualStudio.Component.VC.14.44.17.14.MFC'}else{'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'}
+$vs=& $vswhere -latest -products '*' -requires $component -property installationPath
+if(!$vs){throw 'MSVC x64 tools not found'}
+$version=if($PreparedRoot){
+    (Get-ChildItem "$vs/VC/Tools/MSVC/14.44.*" -Directory | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
+}else{(Get-Content "$vs/VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt" -Raw).Trim()}
 $vc="$vs/VC/Tools/MSVC/$version"
 $sdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10'
 $sv=(Get-ChildItem "$sdk/Include" -Directory | Where-Object {Test-Path "$($_.FullName)/um/Windows.h"} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
@@ -40,7 +46,8 @@ $argsText+=' "'+$out+'/check-owner-membership.obj"'
 Push-Location $cache
 try { & "$vc/bin/Hostx64/x64/link.exe" "@$out/link.rsp" *> "$out/link.txt" } finally { Pop-Location }
 if($LASTEXITCODE -ne 0){Get-Content "$out/link.txt" -Tail 20;throw 'link failed'}
-$env:PATH=(Join-Path $project 'builds/rebuild64/current')+';'+$env:PATH
+$runtime=if($PreparedRoot){Join-Path $cache 'out/x64/Release/EI_Rebuild'}else{Join-Path $project 'builds/rebuild64/current'}
+$env:PATH=$runtime+';'+$env:PATH
 & "$out/check-owner-membership.exe" *> "$out/result.txt"
 Get-Content "$out/result.txt"
 $result=$LASTEXITCODE

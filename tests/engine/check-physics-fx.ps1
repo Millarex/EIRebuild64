@@ -1,6 +1,6 @@
 #requires -Version 7.6.10
 #requires -PSEdition Core
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$SourceCases)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$SourceCases,[string]$PreparedRoot)
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $out=[IO.Path]::GetFullPath($OutputDirectory)
@@ -13,9 +13,14 @@ $sdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10'
 $sv=(Get-ChildItem "$sdk/Include" -Directory | Where-Object {Test-Path "$($_.FullName)/um/Windows.h"} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
 $savedInclude=$env:INCLUDE;$savedLib=$env:LIB
 try {
-    $project=$repo;while(!(Test-Path "$project/RULES.md")){$project=Split-Path $project;if(!$project){throw 'Project root missing'}}
-    & "$repo/tools/physx/build.ps1" -ProjectRoot $project
-    $physx="$project/deps/physx/5.13.0/sdk"
+    $physx=if($PreparedRoot){
+        Join-Path ([IO.Path]::GetFullPath($PreparedRoot)) 'dependencies/physx/5.13.0'
+    }else{
+        $project=$repo;while(!(Test-Path "$project/RULES.md")){$project=Split-Path $project;if(!$project){throw 'Project root missing; pass -PreparedRoot for local dependencies'}}
+        & "$repo/tools/physx/build.ps1" -ProjectRoot $project | Out-Host
+        "$project/deps/physx/5.13.0/sdk"
+    }
+    if(!(Test-Path -LiteralPath "$physx/include/PxPhysicsAPI.h")){throw 'Prepared PhysX SDK is missing'}
     $env:INCLUDE="$physx/include;$repo/external/owned-renderer/Source;$vc/include;$sdk/Include/$sv/ucrt;$sdk/Include/$sv/um;$sdk/Include/$sv/shared;$sdk/Include/$sv/winrt"
     $env:LIB="$vc/lib/x64;$sdk/Lib/$sv/ucrt/x64;$sdk/Lib/$sv/um/x64"
     $exe=Join-Path $out 'check-physics-fx.exe'
