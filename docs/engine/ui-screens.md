@@ -34,7 +34,7 @@
 | `CI3DScreenCamp` | [I3DScreenCamp](../../Game/UI/I3DScreenCamp.cpp) | Инвентарь, навыки, лавка, конструкторы, ремонт | `IFACE_CAMP` |
 | `CI3DScreenEndGame` | [I3DScreenEndGame](../../Game/UI/I3DScreenEndGame.cpp) | Титры и концовка | `IFACE_ENDGAME`, меню |
 | `CI3DScreenDebug` | [I3DScreenDebug](../../Game/UI/I3DScreenDebug.cpp) | Просмотр карты для отладки | `IFACE_DEBUG` |
-| `CI3DScreenEscapeMenu` | [I3DScreenEcsapeMenu](../../Game/UI/I3DScreenEcsapeMenu.cpp) | Меню по Esc | Модально |
+| `CI3DScreenEscapeMenu` | [I3DScreenEscapeMenu](../../Game/UI/I3DScreenEscapeMenu.cpp) | Меню по Esc | Модально |
 | `CI3DScreenSaveLoad` | [I3DScreenSaveLoad](../../Game/UI/I3DScreenSaveLoad.cpp) | Сохранение и загрузка | Модально |
 | `CI3DScreenOptions` | [I3DScreenOptions](../../Game/UI/I3DScreenOptions.cpp) | Настройки и клавиши | Модально |
 | `CI3DScreenObjectives` | [I3DScreenObjectives](../../Game/UI/I3DScreenObjectives.cpp) | Задания и выбор входа в зону | Модально |
@@ -43,7 +43,7 @@
 
 `CI3DLevelMessageBox` выбора сложности лежит в файле главного меню. Общая часть лагеря, `CI3DItemScreen` и окно сведений о
 предмете, находится в [I3DInventory](../../Game/UI/I3DInventory.cpp), а панели лагеря в
-[I3DScreenConstructor](../../Game/UI/I3DScreenConstructor.cpp). В имени файла `I3DScreenEcsapeMenu` опечатка, класс назван верно.
+[I3DScreenConstructor](../../Game/UI/I3DScreenConstructor.cpp). В имени файла `I3DScreenEscapeMenu` опечатка, класс назван верно.
 
 ## Переходы
 
