@@ -219,7 +219,7 @@
     <ClCompile Include="Game\UI\I3DScreenCamp.cpp" />
     <ClCompile Include="Game\UI\I3DScreenConstructor.cpp" />
     <ClCompile Include="Game\UI\I3DScreenDebug.cpp" />
-    <ClCompile Include="Game\UI\I3DScreenEcsapeMenu.cpp" />
+    <ClCompile Include="Game\UI\I3DScreenEscapeMenu.cpp" />
     <ClCompile Include="Game\UI\I3DScreenEndGame.cpp" />
     <ClCompile Include="Game\UI\I3DScreenGlobalMap.cpp" />
     <ClCompile Include="Game\UI\I3DScreenMainMenu.cpp" />
@@ -458,7 +458,7 @@
     <ClInclude Include="Game\UI\I3DScreenCamp.h" />
     <ClInclude Include="Game\UI\I3DScreenConstructor.h" />
     <ClInclude Include="Game\UI\I3DScreenDebug.h" />
-    <ClInclude Include="Game\UI\I3DScreenEcsapeMenu.h" />
+    <ClInclude Include="Game\UI\I3DScreenEscapeMenu.h" />
     <ClInclude Include="Game\UI\I3DScreenEndGame.h" />
     <ClInclude Include="Game\UI\I3DScreenGlobalMap.h" />
     <ClInclude Include="Game\UI\I3DScreenMainMenu.h" />

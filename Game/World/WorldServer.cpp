@@ -52,7 +52,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "WorldInterface.h"
 #include "Hoover.h"
 #include "../Math/RandomGen.h"
-#include "Weather.h"
+#include "weather.h"
 #include "../Units/UnitServer.h"
 #include "../Items/ItemManager.h"
 #include "../Rpg/QuestDatabase.h"

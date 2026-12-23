@@ -18,7 +18,7 @@ static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "aiMap.h"
 #include "aiRoute.h"
-#include "aiGraph.h"
+#include "AIGraph.h"
 #include "aiGraph.inl"
 #include "aiScanUnits.h"
 #include "../Resources/CMappedResource.h"

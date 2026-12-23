@@ -3,7 +3,7 @@
 #include "../Diagnostics/GameJournal.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "I3DScreenEcsapeMenu.h"
+#include "I3DScreenEscapeMenu.h"
 #include "I3DScreenMessageBox.h"
 #include "I3DScreenMainMenu.h"
 #include "I3DScreenSaveLoad.h"

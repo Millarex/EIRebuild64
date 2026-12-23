@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "../Diagnostics/GameJournal.h"
-#include "surface.h"
+#include "Surface.h"
 #include <io.h>
 #include "RendererDX11.h"
 #include "../Diagnostics/FrameDiagnostics.h"

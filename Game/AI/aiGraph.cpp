@@ -12,7 +12,7 @@
 #include "StdAfx.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "aiGraph.h"
+#include "AIGraph.h"
 #include "../Units/Unit.h"
 #include "aiMap.h"
 #include "../Modding/ModCliTool.h"

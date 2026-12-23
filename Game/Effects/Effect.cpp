@@ -24,7 +24,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../World/MapObjectManager.h"
 #include "../World/MapObject.h"
 #include "../World/WorldServer.h"
-#include "lightning.h"
+#include "Lightning.h"
 #include "../World/Terrain.h"
 #include "../Math/RandomGen.h"
 #include "../Units/UnitServer.h"

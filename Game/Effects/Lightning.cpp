@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "lightning.h"
+#include "Lightning.h"
 
 #include "../Math/RandomGen.h"
 #include "../Graphics/Texture.h"

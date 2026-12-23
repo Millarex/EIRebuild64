@@ -12,7 +12,7 @@ namespace SaveSchema { class Writer; class Reader; }
 #include "../Net/PacketIDs.h"
 #include "../Core/Basic.h"
 #include "../Net/Net.h"
-#include "party.h"
+#include "Party.h"
 #include "../World/ServerConsts.h"
 
 /////////////////////////////////////////////////////////////////////////////////////

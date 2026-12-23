@@ -17,7 +17,7 @@
 #include "aiRoute.h"
 #include "aiPathFinder.h"
 #include "aiObjects.h"
-#include "aiGraph.h"
+#include "AIGraph.h"
 #include "../Core/sArray.h"
 #include "../Core/Shared.h"
 #include <unordered_map>

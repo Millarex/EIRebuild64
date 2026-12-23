@@ -7,7 +7,7 @@
 #include "../OwnedRender/GlobalMapPreview.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "I3DScreenEcsapeMenu.h"
+#include "I3DScreenEscapeMenu.h"
 #include "I3DScreenCamp.h"
 #include "I3DScreenObjectives.h"
 #include "I3DScreenBase.h"

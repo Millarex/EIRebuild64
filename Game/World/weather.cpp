@@ -1,8 +1,8 @@
 #include "StdAfx.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
-#include "world.h"
-#include "worldClient.h"
+#include "World.h"
+#include "WorldClient.h"
 #include "Camera.h"
 #include "weather.h"
 #include "../Math/Spline.h"

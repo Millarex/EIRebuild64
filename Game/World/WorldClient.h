@@ -3,7 +3,7 @@
 #include "World.h"
 #include "../Effects/PhysicsFxClient.h"
 
-#include "Weather.h"
+#include "weather.h"
 #include "ZoneExit.h"
 #include "MapObject.h"
 #include "AreaMap.h"

@@ -56,7 +56,7 @@ typedef unsigned int uint;
 #ifdef _A4
 #include <AfxTempl.h>
 #include "SimplyArray.h"
-#include "TypeDefs.h"
+#include "typedefs.h"
 #import "msxml.dll"
 #endif
 #include "Tools.h"

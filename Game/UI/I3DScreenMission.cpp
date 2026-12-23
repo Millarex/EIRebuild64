@@ -37,14 +37,14 @@
 #include "../AI/aiUnitLogic.h"
 #include "WideScreen.h"
 static const char LOCAL_FILE[] = __FILE__;
-// Defined in I3DScreenEcsapeMenu.cpp; keep f44 limited to the ASI consumers.
+// Defined in I3DScreenEscapeMenu.cpp; keep f44 limited to the ASI consumers.
 bool ModSpellAddonAllowsSave();
 /////////////////////////////////////////////////////////////////////////////////////
 #include "I3DScreenMission.h"
 
 #include "I3DScreenMessageBox.h"
 #include "I3DScreenMainMenu.h"
-#include "I3DScreenEcsapeMenu.h"
+#include "I3DScreenEscapeMenu.h"
 #include "I3DScreenObjectives.h"
 #include "I3DScreenSaveLoad.h"
 #include "I3DInventory.h"

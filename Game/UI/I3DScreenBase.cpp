@@ -7,7 +7,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../OwnedRender/E2Host.h"
 #include "../OwnedRender/E1Scene.h"
 #include "I3DScreenGlobalMap.h"
-#include "I3DScreenEcsapeMenu.h"
+#include "I3DScreenEscapeMenu.h"
 #include "I3DScreenMessageBox.h"
 #include "I3DScreenSaveLoad.h"
 #include "I3DScrollText.h"

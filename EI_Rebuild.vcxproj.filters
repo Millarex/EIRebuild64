@@ -513,7 +513,7 @@
     <ClCompile Include="Game\UI\I3DScreenDebug.cpp">
       <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\UI\I3DScreenEcsapeMenu.cpp">
+    <ClCompile Include="Game\UI\I3DScreenEscapeMenu.cpp">
       <Filter>Game\UI</Filter>
     </ClCompile>
     <ClCompile Include="Game\UI\I3DScreenEndGame.cpp">
@@ -900,7 +900,7 @@
     <ClInclude Include="Game\UI\I3DScreenDebug.h">
       <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\UI\I3DScreenEcsapeMenu.h">
+    <ClInclude Include="Game\UI\I3DScreenEscapeMenu.h">
       <Filter>Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Game\UI\I3DScreenEndGame.h">

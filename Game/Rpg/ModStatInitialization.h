@@ -1,5 +1,5 @@
 #pragma once
-#include "RpgSystem.h"
+#include "RPGSystem.h"
 #include "../Units/Unit.h"
 #include "../Items/Item.h"
 #include <array>
