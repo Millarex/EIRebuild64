@@ -13,6 +13,7 @@
 
 - [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
 
+- [Собрать, поставить в игру и запустить одной командой](testing/test-game.md)
 - [Где лежат проверки и как их запускать](../tests/README.md)
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
