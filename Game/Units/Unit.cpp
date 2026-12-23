@@ -653,8 +653,10 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
             if (rpgUserUnitStats.bFlags & RPGSTAT_CRIT) dwFlags |= HLDAMAGE_CRIT;
             if (rpgUserUnitStats.bFlags & RPGSTAT_PARRY) dwFlags |= HLDAMAGE_PARRY;
             if (rpgUserUnitStats.bFlags & RPGSTAT_BLOCK) dwFlags |= HLDAMAGE_BLOCK;
-            GetMapObjectSpecific()->ReceiveDamage((fOldHP - fCurrHP) * rpgUserCommonStats.nMaxHP,
-                                                  dwFlags);
+            // The product of a fraction and nMaxHP can fall just below the whole
+            // number: 100 -> 99 HP gives 0.99999. Round, do not truncate.
+            GetMapObjectSpecific()->ReceiveDamage(
+                Float2Int((fOldHP - fCurrHP) * rpgUserCommonStats.nMaxHP), dwFlags);
             if (dwFlags & HLDAMAGE_ELECTRIC)
                 lpUnitSpecific->ElectricDamage(fOldHP - fCurrHP);
         }
