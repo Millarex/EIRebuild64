@@ -361,21 +361,25 @@ HRESULT Renderer::render_ground_cover_d3d12(const FixedState& frame,const std::a
     // Hosted plants: this frame's host records; their meshes' pools hold every host.
     const bool hosted=gc_prepare_hosted();
     if(hosted&&gc_hosted_uploaded_!=gc_hosted_frame_.revision){
-        g.hosted.reset();g.hosted_vertices.reset();g.hosted_indices.reset();gc_hosted_count_=0;
+        g.hosted.reset();gc_hosted_count_=0;
         // Tried once a revision: a failed upload stays omitted (named once) until the
         // records change, never rebuilt from the file every frame.
         gc_hosted_uploaded_=gc_hosted_frame_.revision;
         HostedUpload up;
-        if(!build_hosted_upload(gc_hosted_frame_,up)||up.records.empty())return fail("hosted plant upload",E_FAIL);
+        // The records alone when the map's vertex, index and texture buffers
+        // hold what they name (HostedKept); else the whole upload.
+        const bool built=build_hosted_upload(gc_hosted_frame_,up,g.hosted_vertices&&g.hosted_indices,g.hosted_art!=nullptr);
+        if(!built||!up.records_only){g.hosted_vertices.reset();g.hosted_indices.reset();g.hosted_art.reset();}
+        if(!built||up.records.empty())return fail("hosted plant upload",E_FAIL);
         D3D12BufferRef records,vertices,indices;
         if(FAILED(hr=d3d12_->create_buffer(UINT64(up.records.size())*sizeof(HostedPlantGpu),sizeof(HostedPlantGpu),0,records))||
-           FAILED(hr=d3d12_->write_buffer(*records,0,up.records.data(),up.records.size()*sizeof(HostedPlantGpu)))||
+           FAILED(hr=d3d12_->write_buffer(*records,0,up.records.data(),up.records.size()*sizeof(HostedPlantGpu))))return fail("hosted plant buffers",hr);
+        if(!up.records_only&&(
            FAILED(hr=d3d12_->create_buffer(UINT64(up.vertices.size())*sizeof(GcVertex),sizeof(GcVertex),0,vertices))||
            FAILED(hr=d3d12_->write_buffer(*vertices,0,up.vertices.data(),up.vertices.size()*sizeof(GcVertex)))||
            FAILED(hr=d3d12_->create_buffer(UINT64(up.indices.size())*4,4,0,indices))||
-           FAILED(hr=d3d12_->write_buffer(*indices,0,up.indices.data(),up.indices.size()*4)))return fail("hosted plant buffers",hr);
-        g.hosted_art.reset();
-        if(!up.textures.empty()){
+           FAILED(hr=d3d12_->write_buffer(*indices,0,up.indices.data(),up.indices.size()*4))))return fail("hosted plant buffers",hr);
+        if(!up.records_only&&!up.textures.empty()){
             std::vector<std::vector<std::uint8_t>> levels;UINT w=0,h=0,mips=0;
             if(!stack_hosted_textures(up.textures,levels,w,h,mips))return fail("hosted plant textures",E_FAIL);
             D3D12TextureRef art;
@@ -386,7 +390,8 @@ HRESULT Renderer::render_ground_cover_d3d12(const FixedState& frame,const std::a
             }
             g.hosted_art=std::move(art);
         }
-        g.hosted=std::move(records);g.hosted_vertices=std::move(vertices);g.hosted_indices=std::move(indices);
+        g.hosted=std::move(records);
+        if(!up.records_only){g.hosted_vertices=std::move(vertices);g.hosted_indices=std::move(indices);}
         gc_hosted_count_=UINT(up.records.size());gc_hosted_uploaded_=gc_hosted_frame_.revision;log_hosted_upload(up);
     }
     if(passes!=g.passes){

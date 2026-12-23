@@ -3375,7 +3375,35 @@ struct HostedUpload {
     std::vector<std::uint32_t> textures; // the used models' textures (HostedTextureRecord index), stacked top to bottom
     std::uint32_t rebound_records = 0, rebound_copies = 0; // placements with a rebound shape, and the vertex copies they share
     std::uint32_t mid_models = 0, far_models = 0; // models with a mid and a far LOD tier (issue #275)
+    // Records only: every model, texture and rebound shape of these
+    // records is in the buffers the map already has (HostedKept), so
+    // vertices, indices and textures are empty and those buffers stay.
+    bool records_only = false;
+    std::uint64_t vertex_count = 0, index_count = 0; std::uint32_t texture_rows = 0; // of the map's buffers
 };
+// What the map's hosted vertex, index and texture buffers hold, by the last
+// whole upload: per model its place, per rebound shape (its model, length and
+// a hash of its positions and normals) its vertex copy. A later change of
+// the records alone (a host moved, came or went, with models and shapes the
+// buffers hold) uploads the records and nothing else: the whole upload read
+// every model again, built 190 k vertices and restacked the textures for one
+// changed record, in play (a 53 ms upload, a 64 ms frame on the laptop soak).
+struct HostedKept {
+    bool valid = false;
+    struct Slot { std::uint32_t first_vertex = 0, first_index = 0; std::array<std::uint32_t, 3> chunks{}; std::array<std::uint32_t, 2> tier_base{}; };
+    std::unordered_map<std::uint32_t, Slot> models;
+    std::map<std::array<std::uint64_t, 2>, std::uint32_t> rebound;
+    std::uint64_t vertex_count = 0, index_count = 0; std::uint32_t texture_rows = 0, mid_models = 0, far_models = 0;
+};
+HostedKept g_hosted_kept;
+std::array<std::uint64_t, 2> hosted_rebound_key(std::uint32_t model, std::uint32_t vertices, const float* shape) noexcept {
+    std::uint64_t hash = 0x9e3779b97f4a7c15ull;
+    for (std::size_t i = 0; i < std::size_t(vertices) * 4; ++i) {   // two floats a step
+        std::uint64_t word; std::memcpy(&word, shape + i * 2, 8);
+        hash = (hash ^ word) * 0xff51afd7ed558ccdull; hash ^= hash >> 32;
+    }
+    return {std::uint64_t(model) << 32 | vertices, hash};
+}
 // The map's hosted textures as one DXT1 texture: the textures share a width
 // and mip count, each keeps its own height (moss atlases of large hosts are
 // taller: the same texel density). They fill columns top to bottom, a new
@@ -3433,7 +3461,7 @@ struct HostedTiers { std::vector<std::uint32_t> level[2]; float error[2]{}; };
 std::unordered_map<std::uint32_t, HostedTiers> g_hosted_tiers;
 struct HostedTierCost { double ms = 0; std::uint64_t bytes = 0; unsigned models = 0; };
 HostedTierCost g_hosted_tier_cost;
-void release_hosted_tiers() noexcept { g_hosted_tiers.clear(); g_hosted_tier_cost = {}; }
+void release_hosted_tiers() noexcept { g_hosted_tiers.clear(); g_hosted_tier_cost = {}; g_hosted_kept = {}; }
 const HostedTiers& hosted_tiers(std::uint32_t m, const HostedModelRecord& model, const GcVertex* vertices,
                                 const std::vector<std::uint32_t>& local) {
     auto [found, fresh] = g_hosted_tiers.try_emplace(m);
@@ -3501,10 +3529,11 @@ const HostedTiers& hosted_tiers(std::uint32_t m, const HostedModelRecord& model,
 void log_hosted_upload(const HostedUpload& up) {
     std::array<unsigned, gm_count - gm_first_hosted> kinds{};
     for (const auto& g : up.records) if (hosted_mesh(g.kind_mesh)) ++kinds[g.kind_mesh - gm_first_hosted];
-    std::string text = std::to_string(up.records.size()) + " records, " + std::to_string(up.vertices.size()) + " vertices, " +
-        std::to_string(up.textures.size()) + " texture rows, " + std::to_string(up.rebound_records) + " rebound placements in " +
+    std::string text = std::to_string(up.records.size()) + " records, " + std::to_string(up.vertex_count) + " vertices, " +
+        std::to_string(up.texture_rows) + " texture rows, " + std::to_string(up.rebound_records) + " rebound placements in " +
         std::to_string(up.rebound_copies) + " shared copies; per kind";
     for (unsigned k = 0; k < std::size(kHostedKinds); ++k) text += ' ' + std::to_string(kinds[k]);
+    text += up.records_only ? "; records only, the vertex, index and texture buffers kept" : "; whole upload";
     bridge_append_probe_event("hosted_plants_uploaded", text.c_str());
     // LOD tiers (issue #275): what building them cost this map so far (CPU
     // time, the kept tier lists) and this upload's index buffer (every level
@@ -3513,7 +3542,7 @@ void log_hosted_upload(const HostedUpload& up) {
     std::snprintf(lod, sizeof(lod), "tiers built for %u models in %.1f ms, %llu KB kept; this upload: %u models with a mid tier, "
                   "%u with a far tier, index buffer %llu KB",
                   g_hosted_tier_cost.models, g_hosted_tier_cost.ms, (unsigned long long)(g_hosted_tier_cost.bytes / 1024),
-                  up.mid_models, up.far_models, (unsigned long long)(up.indices.size() * 4 / 1024));
+                  up.mid_models, up.far_models, (unsigned long long)(up.index_count * 4 / 1024));
     bridge_append_probe_event("hosted_plants_lod", lod);
 }
 void log_hosted_demand(const std::uint32_t* demand) {
@@ -3528,7 +3557,9 @@ void log_hosted_demand(const std::uint32_t* demand) {
     for (unsigned k = 0; k < logged.size(); ++k) { logged[k] = demand[gm_first_hosted + k]; text += ' ' + std::to_string(logged[k]); }
     bridge_append_probe_event("hosted_plants_drawn", text.c_str());
 }
-bool build_hosted_upload(const HostedPlantFrame& frame, HostedUpload& out) {
+// buffers_live: the map's hosted vertex and index buffers exist; art_live: its
+// stacked texture does. Without them the upload is whole.
+bool build_hosted_upload(const HostedPlantFrame& frame, HostedUpload& out, bool buffers_live, bool art_live) {
     out = {};
     const HostedPlantData* data = hosted_plant_data();
     if (!data) return false;
@@ -3559,6 +3590,27 @@ bool build_hosted_upload(const HostedPlantFrame& frame, HostedUpload& out) {
     std::vector<std::uint32_t> first_vertex(data->models.size(), UINT32_MAX), first_index(data->models.size(), 0);
     std::vector<std::array<std::uint32_t, 2>> tier_base(data->models.size(), std::array<std::uint32_t, 2>{});
     std::vector<std::array<std::uint32_t, 3>> chunks(data->models.size(), std::array<std::uint32_t, 3>{}); // per level
+    auto& kept = g_hosted_kept;
+    std::unordered_map<std::uint32_t, std::array<std::uint64_t, 2>> rebound_key; // frame.rebound offset -> its shape's key
+    const auto key_of = [&](const HostedPlantRecord& record) -> const std::array<std::uint64_t, 2>* {
+        const auto& model = data->models[record.model];
+        if (std::size_t(record.rebound - 1) + model.vertices > frame.rebound.size() / 8) return nullptr;
+        auto [found, fresh] = rebound_key.try_emplace(record.rebound);
+        if (fresh) found->second = hosted_rebound_key(record.model, model.vertices, &frame.rebound[std::size_t(record.rebound - 1) * 8]);
+        return &found->second;
+    };
+    bool reuse = kept.valid && buffers_live && (art_live || !kept.texture_rows);
+    for (std::size_t r = 0; reuse && r < frame.records.size(); ++r) {
+        const auto& record = frame.records[r];
+        reuse = kept.models.count(record.model) != 0;
+        if (reuse && record.rebound) { const auto* key = key_of(record); reuse = key && kept.rebound.count(*key) != 0; }
+    }
+    if (reuse) {
+        for (const auto& [m, slot] : kept.models) {
+            first_vertex[m] = slot.first_vertex; first_index[m] = slot.first_index; chunks[m] = slot.chunks; tier_base[m] = slot.tier_base;
+        }
+        out.records_only = true; out.mid_models = kept.mid_models; out.far_models = kept.far_models;
+    } else kept = {};
     // The textures these hosts' models use: the stack's rows (models may share one:
     // the Gipat light moss draws its full moss's cards).
     std::uint32_t rows = 0;
@@ -3618,6 +3670,7 @@ bool build_hosted_upload(const HostedPlantFrame& frame, HostedUpload& out) {
             chunks[m][t + 1] = put(tiers.level[t].data(), tiers.level[t].size());
             ++(t ? out.far_models : out.mid_models);
         }
+        kept.models[m] = {first_vertex[m], first_index[m], chunks[m], tier_base[m]};
     }
     std::unordered_map<std::uint32_t, std::uint32_t> rebound_copy; // frame.rebound offset -> its vertex copy
     for (const auto& record : frame.records) {
@@ -3639,8 +3692,12 @@ bool build_hosted_upload(const HostedPlantFrame& frame, HostedUpload& out) {
         if (record.rebound) {
             // The rebound shape's copy: the model's vertices with the rebound positions and
             // normals, one copy for every record sharing that rebind (the same posed shape).
+            const auto* key = key_of(record);
+            if (!key) return false; // a rebound shape shorter than its model
             auto [found, fresh] = rebound_copy.emplace(record.rebound, std::uint32_t(out.vertices.size()));
-            if (fresh)
+            if (fresh && out.records_only) found->second = kept.rebound.at(*key);
+            else if (fresh && !kept.rebound.emplace(*key, found->second).second) found->second = kept.rebound.at(*key); // the same shape again: its copy
+            else if (fresh)
                 for (std::uint32_t v = 0; v < model.vertices; ++v) {
                     GcVertex vertex = out.vertices[first_vertex[record.model] + v];
                     const float* pn = &frame.rebound[(std::size_t(record.rebound - 1) + v) * 8];
@@ -3652,6 +3709,11 @@ bool build_hosted_upload(const HostedPlantFrame& frame, HostedUpload& out) {
         }
         out.records.push_back(g);
     }
+    if (!out.records_only) {
+        kept.vertex_count = out.vertices.size(); kept.index_count = out.indices.size(); kept.texture_rows = std::uint32_t(out.textures.size());
+        kept.mid_models = out.mid_models; kept.far_models = out.far_models; kept.valid = true;
+    }
+    out.vertex_count = kept.vertex_count; out.index_count = kept.index_count; out.texture_rows = kept.texture_rows;
     return true;
 }
 // The cave lichen colonies (kCaveColonyKind models, in order), in metres.
@@ -5608,22 +5670,26 @@ HRESULT Renderer::render_ground_cover(const FixedState& frame, const std::array<
     // Hosted plants: this frame's host records; their meshes' pools hold every host.
     const bool hosted = gc_prepare_hosted();
     if (hosted && gc_hosted_uploaded_ != gc_hosted_frame_.revision) {
-        gc_hosted_.Reset(); gc_hosted_srv_.Reset(); gc_hosted_vertices_.Reset(); gc_hosted_vertex_srv_.Reset();
-        gc_hosted_indices_.Reset(); gc_hosted_index_srv_.Reset(); gc_hosted_count_ = 0;
+        gc_hosted_.Reset(); gc_hosted_srv_.Reset(); gc_hosted_count_ = 0;
         gc_hosted_uploaded_ = gc_hosted_frame_.revision; // tried once a revision, never rebuilt every frame
         HostedUpload up;
-        HRESULT hr = build_hosted_upload(gc_hosted_frame_, up) && !up.records.empty() ? S_OK : E_FAIL;
+        // The records alone when the map's vertex, index and texture buffers
+        // hold what they name (HostedKept); else the whole upload.
+        const bool built = build_hosted_upload(gc_hosted_frame_, up, gc_hosted_vertex_srv_ && gc_hosted_index_srv_, gc_hosted_art_srv_ != nullptr);
+        if (!built || !up.records_only) {
+            gc_hosted_vertices_.Reset(); gc_hosted_vertex_srv_.Reset(); gc_hosted_indices_.Reset(); gc_hosted_index_srv_.Reset(); gc_hosted_art_srv_.Reset();
+        }
+        HRESULT hr = built && !up.records.empty() ? S_OK : E_FAIL;
         if (SUCCEEDED(hr)) hr = make_buffer(device_.Get(), UINT(up.records.size() * sizeof(HostedPlantGpu)), D3D11_BIND_SHADER_RESOURCE,
             D3D11_RESOURCE_MISC_BUFFER_STRUCTURED, sizeof(HostedPlantGpu), up.records.data(), gc_hosted_, D3D11_USAGE_IMMUTABLE);
         if (SUCCEEDED(hr)) hr = make_structured_srv(device_.Get(), gc_hosted_.Get(), UINT(up.records.size()), gc_hosted_srv_);
-        if (SUCCEEDED(hr)) hr = make_buffer(device_.Get(), UINT(up.vertices.size() * sizeof(GcVertex)), D3D11_BIND_SHADER_RESOURCE,
+        if (SUCCEEDED(hr) && !up.records_only) hr = make_buffer(device_.Get(), UINT(up.vertices.size() * sizeof(GcVertex)), D3D11_BIND_SHADER_RESOURCE,
             D3D11_RESOURCE_MISC_BUFFER_STRUCTURED, sizeof(GcVertex), up.vertices.data(), gc_hosted_vertices_, D3D11_USAGE_IMMUTABLE);
-        if (SUCCEEDED(hr)) hr = make_structured_srv(device_.Get(), gc_hosted_vertices_.Get(), UINT(up.vertices.size()), gc_hosted_vertex_srv_);
-        if (SUCCEEDED(hr)) hr = make_buffer(device_.Get(), UINT(up.indices.size() * 4), D3D11_BIND_SHADER_RESOURCE,
+        if (SUCCEEDED(hr) && !up.records_only) hr = make_structured_srv(device_.Get(), gc_hosted_vertices_.Get(), UINT(up.vertices.size()), gc_hosted_vertex_srv_);
+        if (SUCCEEDED(hr) && !up.records_only) hr = make_buffer(device_.Get(), UINT(up.indices.size() * 4), D3D11_BIND_SHADER_RESOURCE,
             D3D11_RESOURCE_MISC_BUFFER_STRUCTURED, 4, up.indices.data(), gc_hosted_indices_, D3D11_USAGE_IMMUTABLE);
-        if (SUCCEEDED(hr)) hr = make_structured_srv(device_.Get(), gc_hosted_indices_.Get(), UINT(up.indices.size()), gc_hosted_index_srv_);
-        gc_hosted_art_srv_.Reset();
-        if (SUCCEEDED(hr) && !up.textures.empty()) {
+        if (SUCCEEDED(hr) && !up.records_only) hr = make_structured_srv(device_.Get(), gc_hosted_indices_.Get(), UINT(up.indices.size()), gc_hosted_index_srv_);
+        if (SUCCEEDED(hr) && !up.records_only && !up.textures.empty()) {
             std::vector<std::vector<std::uint8_t>> levels; std::vector<D3D11_SUBRESOURCE_DATA> initial; D3D11_TEXTURE2D_DESC d{};
             hr = stack_hosted_textures(up.textures, levels, d.Width, d.Height, d.MipLevels) ? S_OK : E_FAIL;
             for (const auto& level : levels) initial.push_back({level.data(), std::max(1u, (d.Width >> UINT(initial.size())) / 4) * 8, 0});
