@@ -1203,6 +1203,9 @@
     <ClInclude Include="Game\Core\StringProcessing.h">
       <Filter>Game\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Game\World\UseRing.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\StuffMapObjects.h">
       <Filter>Game\World</Filter>
     </ClInclude>

@@ -1,4 +1,5 @@
 #include "doctest/doctest.h"
+#include "Game/World/UseRing.h"
 #include "Navigation/Build.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
@@ -123,6 +124,38 @@ TEST_CASE("Ступенька под плитой без просвета неп
                 ++walkable;
         }
     CHECK(walkable == 0);
+}
+
+// Bug found on 2026-12-23: a chest without authored use points was approached through its blocked center.
+TEST_CASE("К закрытому центру объекта пути нет, а место вокруг него находится")
+{
+    for (float half : {.4f, .9f, 1.6f})
+    {
+        CAPTURE(half);
+        Geometry geometry;
+        AddQuad(geometry, {0, 0}, {20, 20}, 0, 0, true);
+        const Point center{10, 10, 0}, hero{4, 6, 0};
+        AddSlab(geometry, {center.x - half, center.y - half, 0}, {center.x + half, center.y + half, 1.2f});
+        const auto& profile = Agents[Human].profile;
+        const auto mesh = Bake(geometry, profile);
+        Request request;
+        request.source = hero, request.goal = center, request.height = profile.height;
+        CHECK(std::string(StatusName(Find(*mesh, request).status)) == "no_goal");
+
+        const float reach = UseRing::Reach(.5f, half * 1.42f + .1f);
+        bool reached = false;
+        for (const auto& point : UseRing::Points(center, hero, .5f, reach))
+        {
+            Location place;
+            if (!NearestSupport(*mesh, point, .25f, 1.5f, place, profile.height, 0) ||
+                std::hypot(place.position.x - center.x, place.position.y - center.y) > reach)
+                continue;
+            request.goal = place.position;
+            reached = std::string(StatusName(Find(*mesh, request).status)) == "complete";
+            break;
+        }
+        CHECK(reached);
+    }
 }
 
 TEST_SUITE_END();

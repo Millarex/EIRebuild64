@@ -9,6 +9,7 @@
 #include "../Units/Unit.h"
 #include "../Units/UnitServer.h"
 #include "../World/StuffMapObjects.h"
+#include "../World/UseRing.h"
 #include "../World/WorldServer.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Diagnostics/CorePerf.h"
@@ -951,6 +952,27 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     failures.push_back({center,from,inner,outer,targetId,mesh->generation,now+1500});
     GameJournal::Event("NAV","free_position_failed","unit=%d reason=no_candidate center=(%.3f,%.3f,%.3f) inner=%.3f outer=%.3f candidates=%zu support_rejected=%u occupied=%u unreachable=%u",unit->GetID(),center.x,center.y,center.z,inner,outer,candidates.size(),supportRejected,occupied,unreachable);
     return false;
+}
+bool NavigationWorld::Accessible(CUnit* unit,Point point,float horizontal,Location& result) {
+    auto* mesh=ForUnit(unit);if(!mesh)return false;
+    const auto flags=Navigation::ExcludeClass(unit->GetAIClass());const float height=Height(unit);
+    Location origin;
+    return StartLocation(*mesh,Position(unit,static_cast<CWorldServer*>(unit->GetWorld())->aiMap),origin,height,flags)&&
+           Navigation::NearestSupport(*mesh,point,horizontal,1.5f,result,height,flags)&&
+           Connected(*mesh,origin.polygon,result.polygon);
+}
+std::vector<Navigation::Location> NavigationWorld::UsePositions(CUnit* unit,CMapObject* object,float inner,float reach) {
+    auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
+    auto center=object->GetCP();center.z+=map.GetOriginalTileHeight(center);
+    std::vector<Location> places;
+    for(const auto point:UseRing::Points({center.x,center.y,center.z},Position(unit,map),inner,reach)) {
+        Location place;
+        if(!Accessible(unit,point,.25f,place)||std::hypot(place.position.x-center.x,place.position.y-center.y)>reach||
+           map.CheckCircleCollision(unit,CPlot3D(place.position.x,place.position.y,unit->GetCP().z),&place,false,nullptr,true))continue;
+        places.push_back(place);
+        if(places.size()==4)break;
+    }
+    return places;
 }
 void NavigationWorld::YieldAlong(CUnit* unit,Point from,Point next) {
     if(!unit)return;

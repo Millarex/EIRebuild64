@@ -165,7 +165,8 @@ private:
 public:
     bool UsesAuthoredInteraction() const;
     bool ScriptActivationAllowed(CUnit* who);
-    void GetFallbackUsePoints(CArray<CPlot3D, CPlot3D &>& points, float radius);
+    // Allowed distance from the center when the model has no usable authored point.
+    float FallbackReach(CUnit* who);
     CLeverObject();
     virtual ~CLeverObject();
     void SetParams(SMELever &data);
