@@ -96,6 +96,13 @@ void Renderer::begin_scene_game(){
   configured_boolean(debug_overlay_.config(),"portrait_helmet",false));
  widescreen_set_hud_frame_sink(this,[](void* owner) noexcept {
   auto& renderer=*static_cast<Renderer*>(owner);
+#ifdef EID3D11_EMBEDDED
+  // The world pass may still be drawing on the scene thread. A visible HUD has
+  // already waited for it; without one (nogui, a cutscene) this call was the
+  // first and composited an unfinished world from the game thread: the shadows,
+  // the ground cover and the water were lost.
+  if(FAILED(renderer.finish_embedded_scene_commands()))report_hud_frame_layer_failure("World pass failed before the HUD border.");
+#endif
   const auto layer=[&renderer](const std::vector<HudAssetFrame>* frames){
    HRESULT hr=renderer.flush_native();
    if(SUCCEEDED(hr))hr=renderer.composite_world();
@@ -203,6 +210,21 @@ HRESULT Renderer::finish_embedded_scene_commands() noexcept {
  return result;
 }
 
+void Renderer::finish_embedded_figure_run() {
+ if (!embedded_figure_run_.active()) return;
+ embedded_figure_run_.clear();
+ frame_waits::interface_figure_flushes.fetch_add(1, std::memory_order_relaxed);
+ const HRESULT hr = flush_native();
+ if (SUCCEEDED(hr)) return;
+ discard_native();
+ static std::uint64_t failures = 0;
+ if ((++failures & (failures - 1)) != 0) return; // 1, 2, 4, 8, ...
+ char detail[80];
+ std::snprintf(detail, sizeof(detail), "hr=%08lx failures=%llu", static_cast<unsigned long>(hr),
+     static_cast<unsigned long long>(failures));
+ bridge_report_event("interface_figures_failed", detail);
+}
+
 // Captured world and effect payloads stay in FIFO order. Frame values are
 // installed once before the opaque pass; effect commands inherit that context.
 HRESULT Renderer::queue_embedded_draw(EmbeddedDraw draw,bool startWorld) {
@@ -220,6 +242,7 @@ HRESULT Renderer::queue_embedded_draw(EmbeddedDraw draw,bool startWorld) {
   if(FAILED(embedded_scene_result_))return;
   try {
    if(values)bridge_install_frame_values(*values);
+   finish_embedded_figure_run();
    embedded_scene_result_=finish_embedded_blit_run();
    if(SUCCEEDED(embedded_scene_result_))embedded_scene_result_=draw(*this);
   } catch(const std::bad_alloc&){embedded_scene_result_=E_OUTOFMEMORY;}
@@ -235,6 +258,7 @@ HRESULT Renderer::queue_embedded_draw(EmbeddedDraw draw,bool startWorld) {
 // used to build it have already been resolved; no caller stack is captured.
 HRESULT Renderer::queue_embedded_batch(EmbeddedBatch batch){
  const auto record=[this,batch]() -> HRESULT {
+  finish_embedded_figure_run();
   if(batch!=EmbeddedBatch::end_scene){
    const HRESULT flushed=finish_embedded_blit_run();if(FAILED(flushed))return flushed;
   }

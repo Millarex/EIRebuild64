@@ -36,6 +36,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../AI/AckDatabase.h"
 
 #include "../GameMain.h"
+#include "../../external/owned-renderer/Source/embedded_figure_run.h"
 // end of CRAP
 /////////////////////////////////////////////////////////////////////////////////////
 #include <map>
@@ -221,6 +222,11 @@ void ProcessNoGui(const CStringArray& args){
  if(!gui.Set(input)){game<<"nogui 0 - show all\nnogui 1 - hide GUI, show cursor\nnogui 2 - hide GUI and cursor"<<endl;return;}
  theCursor.Show(gui.cursor);game<<"GUI: "<<(gui.controls?"show":"hide")<<", cursor: "<<(gui.cursor?"show":"hide")<<endl;
 }
+void ProcessHudBatch(const CStringArray& args){
+ if(args.GetSize()==1&&(args[0]=="0"||args[0]=="1"))owned::batch_interface_figures=args[0]=="1";
+ else game<<"hudbatch 0 - draw HUD figures one by one, as before\nhudbatch 1 - draw HUD figures in one batch"<<endl;
+ game<<"HUD batching: "<<(owned::batch_interface_figures?"on":"off")<<endl;
+}
 }
 bool NConsole::ApplyNoGui(bool& show){return gui.Apply(show);}
 float NConsole::ObjectsDrawRadius(){return ModRuntime::Resources()?float(StarterSettings().objects):100.f;}
@@ -262,6 +268,7 @@ void NConsole::Process(const char *pszCommand)
     commands["generateacks"] = ProcessGenerateAcks;
     commands["days"] = ProcessDays;
     commandsCommon["fps"] = ProcessFPS;
+    commandsCommon["hudbatch"] = ProcessHudBatch;
 
     // parse input string
     CString szCmd;
@@ -728,7 +735,7 @@ void NConsole::ProcessLootAll(const CStringArray &szParams)
 void NConsole::ProcessHelp(const CStringArray &szParams)
 {
     game << "Commands are:" << endl;
-    game << "ADDON [info|debug], EXECS [script file], LISTGVAR, NOGUI [0|1|2]" << endl;
+    game << "ADDON [info|debug], EXECS [script file], LISTGVAR, NOGUI [0|1|2], HUDBATCH [0|1]" << endl;
 
     game << "HELP" << endl;
     game << "  show this screen" << endl;
