@@ -23,6 +23,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Rpg/ScenarioTracker.h"
 #include "../Math/RandomGen.h"
 #include "../UI/I3DMain.h"
+#include "../UI/2DScreenWait.h"
 #include "../UI/Console.h"
 #include "../Units/UnitServer.h"
 #include "../Players/PlayerServer.h"
@@ -966,6 +967,11 @@ BOOL CWorldConnector::MoveToZone(const char *pszZoneName, EInterface iface)
 /////////////////////////////////////////////////////////////////////////////////////
 // main state transition place
 /////////////////////////////////////////////////////////////////////////////////////
+static void BeginLoading(Loading::Kind kind, const char *zone)
+{
+    theWorldServer.SetupScreenWait(zone);
+    C2DScreenWait::Begin(kind);
+}
 void CWorldConnector::DoGo()
 {
     if (action == CD_NONE)
@@ -973,7 +979,8 @@ void CWorldConnector::DoGo()
     if (action == CD_LOADGAME)
     {
         LiveObserver::OperationExecuting("load_save");
-        const BOOL loaded = LoadGame(szConnectDest);
+        const BOOL loaded = LoadGame(szConnectDest); // begins the loading screen itself
+        if (!loaded) C2DScreenWait::Cancel();
         LiveObserver::OperationApplied("load_save", loaded != FALSE);
         action = CD_NONE;
         return;
@@ -981,7 +988,11 @@ void CWorldConnector::DoGo()
     if (action == CD_MOVETOZONE)
     {
         LiveObserver::OperationExecuting("enter_zone");
+        // The global map and the credits have no terrain and open at once.
+        const SScenarioZone *target = theMap.GetZoneByName(szConnectDest);
+        if (target && target->szTerrainName != "") BeginLoading(Loading::Kind::Zone, szConnectDest);
         const BOOL entered = MoveToZone(szConnectDest);
+        if (!entered) C2DScreenWait::Cancel();
         LiveObserver::OperationApplied("enter_zone", entered != FALSE);
         action = CD_NONE;
         return;
@@ -1010,6 +1021,14 @@ void CWorldConnector::DoGo()
         }
         GameJournal::Event("NEWGAME", "attributes_skipped", "reason=no_connected_fresh_party");
     }
+    if (action == CD_STARTPREPAREDNEWGAME)
+    {
+        CParty party;
+        theHat.GetSinglePlayerParty(party);
+        BeginLoading(Loading::Kind::NewGame, party.szCurrentZone);
+    }
+    else
+        BeginLoading(Loading::Kind::Menu, nullptr);
     theInterface.DestroyScreens();
     // clear current server
     theWorldServer.RemoveEverythingDynamic();
@@ -1024,6 +1043,7 @@ void CWorldConnector::DoGo()
     case CD_STARTPREPAREDNEWGAME: {
         LiveObserver::OperationExecuting("new_game");
         const BOOL started = NewGame();
+        if (!started) C2DScreenWait::Cancel();
         LiveObserver::OperationApplied("new_game", started != FALSE);
         break;
     }

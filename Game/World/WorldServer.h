@@ -130,7 +130,6 @@ private:
     void DeployHooverItems(CPlayer *pPlayer, CList<CItem *, CItem *> &items);
     void RemovePersonages(CPersonages &people, CWorld *pParty, SDeployPlayerInfo *pInfo);
     void AddItemsFromHoover(CPlayer *pPlayer, CParty *pWagon);
-    void SetupScreenWait(const char *pszZoneName);
     void DeployPlayerItems(CPlayer *pPlayer);
     void RemovePlayerItems(CPlayer *pPlayer);
     // separates objects on dynamic and static ones, fill initial update packet
@@ -148,6 +147,8 @@ public:
     bool detachedSave = false;
     explicit CWorldServer(bool detached = false);
     virtual ~CWorldServer();
+    // chooses the loading movie of the zone
+    void SetupScreenWait(const char *pszZoneName);
     // create/destroy
     virtual BOOL Create();
     bool LoadNavigationScene(const char* mpr,const char* mob);

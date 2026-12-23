@@ -20,6 +20,7 @@ public:
     virtual ~FrameSink() = default;
     virtual bool Submit(std::shared_ptr<const Frame>) = 0;
 };
+struct Info { unsigned frames = 0; bool audio = false; };
 struct AudioState { bool present=false,playing=false;float gain=0; };
 enum class State { Closed, Ready, Playing, Paused, Ended, Stopped, Cancelled, Skipped, Failed };
 class Player {
@@ -29,6 +30,12 @@ public:
     // Resource selection stays with the host. Bytes are owned until worker join.
     bool Open(std::vector<uint8_t> bytes, bool loop = false);
     bool OpenResource(CMappedResource&, const char* name, bool loop = false);
+    // For an owner that keeps its own time, on any one thread: open without
+    // sound, then take the frames in order instead of Play and Update.
+    bool OpenFrames(std::vector<uint8_t> bytes);
+    Info Describe() const;
+    std::shared_ptr<const Frame> TakeFrame(); // null: not decoded yet, or over
+    bool FramesOver() const;
     void Play();
     void Pause();
     void Stop();
@@ -43,6 +50,7 @@ public:
     std::string Error() const;
 private:
     struct Impl;
+    bool Open(std::vector<uint8_t> bytes, bool loop, bool sound);
     std::unique_ptr<Impl> p;
 };
 }

@@ -13,6 +13,7 @@
 #include "InterfaceFont.h"
 #include <typeinfo>
 #include "WideScreen.h"
+#include "2DScreenWait.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "I3DMain.h"
@@ -598,6 +599,7 @@ void CInterface3D::ActivateScreen(CI3DScreen *pScreen)
     OwnedRender::E1TextRetire(OwnedRender::E1TextKind::pane);
     OwnedRender::E1TextRetire(OwnedRender::E1TextKind::chat);
     pScreens.push_back(pScreen);
+    C2DScreenWait::ScreenOpened();
 
     GetRenderer()->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
     GetRenderer()->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, TRUE);
