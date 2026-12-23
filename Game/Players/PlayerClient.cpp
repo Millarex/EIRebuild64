@@ -1053,7 +1053,7 @@ BOOL CPlayerClient::PrsUnitDeath()
     pkt.Read(nID);
     // here some actions could be made
     CMapObject *pMO = (CMapObject *)theWorld.GetMapObjectManager()->Find(nID);
-    if (pMO && (pMO->WhoAmI() == HPC_UNIT)) // 'последний путь' for the dead units
+    if (pMO && (pMO->WhoAmI() == HPC_UNIT)) // 'РїРѕСЃР»РµРґРЅРёР№ РїСѓС‚СЊ' for the dead units
         ((CUnit *)pMO)->GetUnitSpecific()->Dead();
     //
     return TRUE;
@@ -1085,7 +1085,7 @@ BOOL CPlayerClient::PrsGainExp()
 {
     float fpExp;
     pkt.Read(fpExp);
-    // и полетели полетели полетели
+    // Рё РїРѕР»РµС‚РµР»Рё РїРѕР»РµС‚РµР»Рё РїРѕР»РµС‚РµР»Рё
     CUnitPtrHashIterator unitIter;
     for (CUnit *pUnit = unitIter.GetFirst(&pPlayer->unitsUnderControl); pUnit;
          pUnit = unitIter.GetNext())

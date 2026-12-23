@@ -38,9 +38,9 @@ const float FP_LIMIT_DISTANCE = N_PARTICLES_S_NUMBER / FP_DROP_DENSITY + FP_DROP
 const float FP_SNOWFLAKE_SIZE = 0.2f;
 const float FP_SNOWFLAKE_H = FP_SNOWFLAKE_SIZE;
 const int N_FUNCTION_STEPS = 128;
-// параметр, влияющий на закон распределения случайных функций
+// РїР°СЂР°РјРµС‚СЂ, РІР»РёСЏСЋС‰РёР№ РЅР° Р·Р°РєРѕРЅ СЂР°СЃРїСЂРµРґРµР»РµРЅРёСЏ СЃР»СѓС‡Р°Р№РЅС‹С… С„СѓРЅРєС†РёР№
 const float FP_RANDOM_FUNC_P = 0.3f;
-// средний размах случайных фунций для снежинок
+// СЃСЂРµРґРЅРёР№ СЂР°Р·РјР°С… СЃР»СѓС‡Р°Р№РЅС‹С… С„СѓРЅС†РёР№ РґР»СЏ СЃРЅРµР¶РёРЅРѕРє
 const float FP_RANDOM_AMPLITUDE = 0.5f;
 
 /////////////////////////////////////////////////////////////////////////////////////

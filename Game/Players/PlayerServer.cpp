@@ -1132,7 +1132,7 @@ BOOL CPlayerServer::PrsUnitCommandAttack()
     return TRUE;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-// не учитывает points of use, suitable for loot generally
+// РЅРµ СѓС‡РёС‚С‹РІР°РµС‚ points of use, suitable for loot generally
 static CUnit *ChooseSkillExecutor(CArray<CUnit *, CUnit *> &units, CMapObject *pTarget, int nSkill)
 {
     if (units.GetSize() < 2)
@@ -1179,7 +1179,7 @@ static CUnit *ChooseSkillExecutor(CArray<CUnit *, CUnit *> &units, CMapObject *p
         else
             break;
     }
-    return pClosest; // кто-то должен сказать, что это невозможно
+    return pClosest; // РєС‚Рѕ-С‚Рѕ РґРѕР»Р¶РµРЅ СЃРєР°Р·Р°С‚СЊ, С‡С‚Рѕ СЌС‚Рѕ РЅРµРІРѕР·РјРѕР¶РЅРѕ
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 BOOL CPlayerServer::PrsUnitCommandSkill()

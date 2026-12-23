@@ -42,10 +42,10 @@ struct SAITurnLookOrder
 public:
     void Load(SaveSchema::Reader &);
     void Store(SaveSchema::Writer &) const;
-    float fpAngle;     // угол в направление которого нужно смотреть
-    float fpTurnSpeed; // скорость разворота в направлении fpAngle
-    float fpTime;      // время, в течение которого нужно в этом направлении смотреть в сегментах
-    bool bRest;        // отдыхает ли юнит в этой точке
+    float fpAngle;     // СѓРіРѕР» РІ РЅР°РїСЂР°РІР»РµРЅРёРµ РєРѕС‚РѕСЂРѕРіРѕ РЅСѓР¶РЅРѕ СЃРјРѕС‚СЂРµС‚СЊ
+    float fpTurnSpeed; // СЃРєРѕСЂРѕСЃС‚СЊ СЂР°Р·РІРѕСЂРѕС‚Р° РІ РЅР°РїСЂР°РІР»РµРЅРёРё fpAngle
+    float fpTime;      // РІСЂРµРјСЏ, РІ С‚РµС‡РµРЅРёРµ РєРѕС‚РѕСЂРѕРіРѕ РЅСѓР¶РЅРѕ РІ СЌС‚РѕРј РЅР°РїСЂР°РІР»РµРЅРёРё СЃРјРѕС‚СЂРµС‚СЊ РІ СЃРµРіРјРµРЅС‚Р°С…
+    bool bRest;        // РѕС‚РґС‹С…Р°РµС‚ Р»Рё СЋРЅРёС‚ РІ СЌС‚РѕР№ С‚РѕС‡РєРµ
     SAITurnLookOrder() = default;
     SAITurnLookOrder(float fpA, float fpT, float fpTS, bool bR)
         : fpAngle(fpA)
@@ -59,7 +59,7 @@ public:
 };
 typedef CAArray<SAITurnLookOrder> CAITLOrders;
 /////////////////////////////////////////////////////////////////////////////////////
-// точка маршрута патруля
+// С‚РѕС‡РєР° РјР°СЂС€СЂСѓС‚Р° РїР°С‚СЂСѓР»СЏ
 struct SAIRallyPoint
 {
 public:
@@ -86,7 +86,7 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// использование боевого потенциала юнита
+// РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ Р±РѕРµРІРѕРіРѕ РїРѕС‚РµРЅС†РёР°Р»Р° СЋРЅРёС‚Р°
 class CAISpellCaster
 {
 public:
@@ -173,7 +173,7 @@ private:
 private:
     CArray<SAIPotentialAttack, SAIPotentialAttack &> attacks;
     CArray<SAIPotentialAttack, SAIPotentialAttack &> heals;
-    // средние наносимые юнитом повреждения, характеризуют его ценность
+    // СЃСЂРµРґРЅРёРµ РЅР°РЅРѕСЃРёРјС‹Рµ СЋРЅРёС‚РѕРј РїРѕРІСЂРµР¶РґРµРЅРёСЏ, С…Р°СЂР°РєС‚РµСЂРёР·СѓСЋС‚ РµРіРѕ С†РµРЅРЅРѕСЃС‚СЊ
     float fpAvrgDamage = 0;
     CItemWeapon* skillWeapon=nullptr;
     DWORD skillWeaponType=0;
@@ -213,14 +213,14 @@ public:
                                  const char* reason=nullptr);
     bool IsWeaponSkillChoice(CAIUnitLogic&,const CEnemy&);
     void SelectRevengeSpell(CAIUnitLogic&,CEnemy&);
-    // интерфейс к системе выбора лучшей цели и выполнение выбранной команды
+    // РёРЅС‚РµСЂС„РµР№СЃ Рє СЃРёСЃС‚РµРјРµ РІС‹Р±РѕСЂР° Р»СѓС‡С€РµР№ С†РµР»Рё Рё РІС‹РїРѕР»РЅРµРЅРёРµ РІС‹Р±СЂР°РЅРЅРѕР№ РєРѕРјР°РЅРґС‹
     void FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList &units,
                         const CPlot3D &ptPrefered, bool bHeal, bool bDoNotMove = false);
     bool CanAttackEnemyFrom(CAIUnitLogic &logic, const CPlot3D &ptFrom, const CEnemy &target);
     bool CanAttackEnemy(CAIUnitLogic &logic, const CEnemy &target, bool bDoNotMove);
     void AttackEnemy(CAIUnitLogic &logic, const CEnemy &target);
     bool IsEngaging(CAIUnitLogic &logic, const CEnemy &target);
-    // во время невозможности выполнять атакующие действия можно подлечивать своих
+    // РІРѕ РІСЂРµРјСЏ РЅРµРІРѕР·РјРѕР¶РЅРѕСЃС‚Рё РІС‹РїРѕР»РЅСЏС‚СЊ Р°С‚Р°РєСѓСЋС‰РёРµ РґРµР№СЃС‚РІРёСЏ РјРѕР¶РЅРѕ РїРѕРґР»РµС‡РёРІР°С‚СЊ СЃРІРѕРёС…
     void CastHeals(CAIUnitLogic &logic, bool bDoNotMove); // when situation is peaceful
     bool HasHeals() { return heals.GetSize() != 0; }
     //
@@ -292,7 +292,7 @@ private:
     int nGuardFail;
 
 public:
-    // радиус в метрах, время в секундах ( максимальное )
+    // СЂР°РґРёСѓСЃ РІ РјРµС‚СЂР°С…, РІСЂРµРјСЏ РІ СЃРµРєСѓРЅРґР°С… ( РјР°РєСЃРёРјР°Р»СЊРЅРѕРµ )
     void Set(const CPlot3D &point, float fpRadius, float fpIdleTime);
     CUMGuard() { nGuardFail = 0; }
     CUMGuard(const CPlot3D &pt, float fpRadius, float fpIdleTime = -1)
@@ -316,8 +316,8 @@ class CUMPatrol : public CUMDuty
     OBJECT_BASIC_METHODS(CUMPatrol);
 
 private:
-    CAArray<SAIRallyPoint> patrol; // точки для патрулирования
-    int nCurrentPatrolPoint;       // текущая точка патруля
+    CAArray<SAIRallyPoint> patrol; // С‚РѕС‡РєРё РґР»СЏ РїР°С‚СЂСѓР»РёСЂРѕРІР°РЅРёСЏ
+    int nCurrentPatrolPoint;       // С‚РµРєСѓС‰Р°СЏ С‚РѕС‡РєР° РїР°С‚СЂСѓР»СЏ
 public:
     CUMPatrol();
     void ClearPatrolRoute() { patrol.SetSize(0); }
@@ -414,7 +414,7 @@ class CUMAggression : public CAIUnitMotivation
     OBJECT_BASIC_METHODS(CUMAggression);
 
 private:
-    CMapObjectPtr pTarget; // для припоминания врагов в revenge
+    CMapObjectPtr pTarget; // РґР»СЏ РїСЂРёРїРѕРјРёРЅР°РЅРёСЏ РІСЂР°РіРѕРІ РІ revenge
     bool bRevenge;
     CAISpellCaster::CEnemy tempEnemy; // for temprorary storage only
                                       // int nRelaxation, nCurrentRelaxStart;
@@ -554,53 +554,53 @@ class CAIUnitLogic
 {
 private:
     CUnitServer *pUnitServer;
-    EUnitState state; // текущая команда, выполняемая монстром
+    EUnitState state; // С‚РµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°, РІС‹РїРѕР»РЅСЏРµРјР°СЏ РјРѕРЅСЃС‚СЂРѕРј
     SAIRallyPoint
-        currentRally; // текущая точка патруля/ охраны - для выполнения команды US_TURNLOOK
+        currentRally; // С‚РµРєСѓС‰Р°СЏ С‚РѕС‡РєР° РїР°С‚СЂСѓР»СЏ/ РѕС…СЂР°РЅС‹ - РґР»СЏ РІС‹РїРѕР»РЅРµРЅРёСЏ РєРѕРјР°РЅРґС‹ US_TURNLOOK
     union
     {
-        int nLookFinishTime; // время когда надо заканчивать смотреть по сторонам, во время
+        int nLookFinishTime; // РІСЂРµРјСЏ РєРѕРіРґР° РЅР°РґРѕ Р·Р°РєР°РЅС‡РёРІР°С‚СЊ СЃРјРѕС‚СЂРµС‚СЊ РїРѕ СЃС‚РѕСЂРѕРЅР°Рј, РІРѕ РІСЂРµРјСЏ
                              // us_turnlook
-        int nSpellBeingCast; // корректно во время us_cast
+        int nSpellBeingCast; // РєРѕСЂСЂРµРєС‚РЅРѕ РІРѕ РІСЂРµРјСЏ us_cast
     };
-    CMapObjectPtr pTarget; // цель логики нижнего уровня ( attack/follow/cast )
-    CMapObjectPtr pHitBy;  // кто нас ударил
-    char nAlarmInvoked;    // аларм уже вызывался этим юнитом
-    char nAlarmNumber;     // номер аларма, который должен быть вызван при удовлетворении условий
+    CMapObjectPtr pTarget; // С†РµР»СЊ Р»РѕРіРёРєРё РЅРёР¶РЅРµРіРѕ СѓСЂРѕРІРЅСЏ ( attack/follow/cast )
+    CMapObjectPtr pHitBy;  // РєС‚Рѕ РЅР°СЃ СѓРґР°СЂРёР»
+    char nAlarmInvoked;    // Р°Р»Р°СЂРј СѓР¶Рµ РІС‹Р·С‹РІР°Р»СЃСЏ СЌС‚РёРј СЋРЅРёС‚РѕРј
+    char nAlarmNumber;     // РЅРѕРјРµСЂ Р°Р»Р°СЂРјР°, РєРѕС‚РѕСЂС‹Р№ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РІС‹Р·РІР°РЅ РїСЂРё СѓРґРѕРІР»РµС‚РІРѕСЂРµРЅРёРё СѓСЃР»РѕРІРёР№
     char nCurrentAlarm;
-    bool bAlwaysOnTheRun; // юнит всегда активен
+    bool bAlwaysOnTheRun; // СЋРЅРёС‚ РІСЃРµРіРґР° Р°РєС‚РёРІРµРЅ
     float fpCallForHelpRadius;
     EAlarmCondition alarmCondition;
-    int nAlarmDelay; // время, осавшееся до реального вызова аларма, если nAlarmInvoked == 1
-    // параметры для определения зоны интересов юнита
-    float fpSuspectRadius; // расстояние на котором юнит интересуется происходящими событиями
-    float fpAttackRadius;  // расстояние на котором юнит способен атаковать врагов
+    int nAlarmDelay; // РІСЂРµРјСЏ, РѕСЃР°РІС€РµРµСЃСЏ РґРѕ СЂРµР°Р»СЊРЅРѕРіРѕ РІС‹Р·РѕРІР° Р°Р»Р°СЂРјР°, РµСЃР»Рё nAlarmInvoked == 1
+    // РїР°СЂР°РјРµС‚СЂС‹ РґР»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ Р·РѕРЅС‹ РёРЅС‚РµСЂРµСЃРѕРІ СЋРЅРёС‚Р°
+    float fpSuspectRadius; // СЂР°СЃСЃС‚РѕСЏРЅРёРµ РЅР° РєРѕС‚РѕСЂРѕРј СЋРЅРёС‚ РёРЅС‚РµСЂРµСЃСѓРµС‚СЃСЏ РїСЂРѕРёСЃС…РѕРґСЏС‰РёРјРё СЃРѕР±С‹С‚РёСЏРјРё
+    float fpAttackRadius;  // СЂР°СЃСЃС‚РѕСЏРЅРёРµ РЅР° РєРѕС‚РѕСЂРѕРј СЋРЅРёС‚ СЃРїРѕСЃРѕР±РµРЅ Р°С‚Р°РєРѕРІР°С‚СЊ РІСЂР°РіРѕРІ
     float
-        fpRadiusKoef; // множитель к предыдущим двум радиусам для удаления четкой границы интересов
-    CPlot3D ptPreviousPoint, ptCurrentPoint; // две точки, задающие область интересов
+        fpRadiusKoef; // РјРЅРѕР¶РёС‚РµР»СЊ Рє РїСЂРµРґС‹РґСѓС‰РёРј РґРІСѓРј СЂР°РґРёСѓСЃР°Рј РґР»СЏ СѓРґР°Р»РµРЅРёСЏ С‡РµС‚РєРѕР№ РіСЂР°РЅРёС†С‹ РёРЅС‚РµСЂРµСЃРѕРІ
+    CPlot3D ptPreviousPoint, ptCurrentPoint; // РґРІРµ С‚РѕС‡РєРё, Р·Р°РґР°СЋС‰РёРµ РѕР±Р»Р°СЃС‚СЊ РёРЅС‚РµСЂРµСЃРѕРІ
     int nGuardPntFail; // counter to reduced overhead of guard point search in bad cases
     int nFollowRest;
 
     CList<CObj<CAIUnitMotivation>, CAIUnitMotivation *> motivations;
-    CPtr<CAIUnitMotivation> pControl; // под чьим контролем находится юнит в данный момент
+    CPtr<CAIUnitMotivation> pControl; // РїРѕРґ С‡СЊРёРј РєРѕРЅС‚СЂРѕР»РµРј РЅР°С…РѕРґРёС‚СЃСЏ СЋРЅРёС‚ РІ РґР°РЅРЅС‹Р№ РјРѕРјРµРЅС‚
 
     CAArray<SGeneralUnitLogic, SGeneralUnitLogic &> alarmLogics;
 
 private:
-    // выполнение сложных низкоуровневых команд
+    // РІС‹РїРѕР»РЅРµРЅРёРµ СЃР»РѕР¶РЅС‹С… РЅРёР·РєРѕСѓСЂРѕРІРЅРµРІС‹С… РєРѕРјР°РЅРґ
     void ExecFollow();
     void ExecAttack();
     void ExecTurnNLook();
 
-    // пересчитать флажок видимости врага
+    // РїРµСЂРµСЃС‡РёС‚Р°С‚СЊ С„Р»Р°Р¶РѕРє РІРёРґРёРјРѕСЃС‚Рё РІСЂР°РіР°
     void RecalcEnemyVisible();
-    // установить новую логику поведения
+    // СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РЅРѕРІСѓСЋ Р»РѕРіРёРєСѓ РїРѕРІРµРґРµРЅРёСЏ
     void SetLogic(SGeneralUnitLogic &logic, int nAlarm);
-    // вызвать аларм
+    // РІС‹Р·РІР°С‚СЊ Р°Р»Р°СЂРј
     void InvokeAlarm();
-    // определить лежит ли точка ptPlace в области интересов юнита с радиусом fpRadius
+    // РѕРїСЂРµРґРµР»РёС‚СЊ Р»РµР¶РёС‚ Р»Рё С‚РѕС‡РєР° ptPlace РІ РѕР±Р»Р°СЃС‚Рё РёРЅС‚РµСЂРµСЃРѕРІ СЋРЅРёС‚Р° СЃ СЂР°РґРёСѓСЃРѕРј fpRadius
     bool IsInArea(const CPlot3D &ptPlace, float fpRadius);
-    // иницализировать радиусы области интересов
+    // РёРЅРёС†Р°Р»РёР·РёСЂРѕРІР°С‚СЊ СЂР°РґРёСѓСЃС‹ РѕР±Р»Р°СЃС‚Рё РёРЅС‚РµСЂРµСЃРѕРІ
     void InitRadiuses();
     void PatchCallForHelpRadius();
 
@@ -611,8 +611,8 @@ public:
     bool ChangeCurrentAggressionMode(int mode);
     void ResetScriptTarget(){environment.Clear();if(nCurrentAlarm>=0 && nCurrentAlarm<alarmLogics.GetSize())SetLogic(alarmLogics[nCurrentAlarm],nCurrentAlarm);}
     CAISpellCaster caster;
-    CAIUnitEnvironment environment; // окружающая обстановка юнита, регулярно обновляется
-    bool bEnemyVisible;             // рассчитываемая каждый сегмент переменная
+    CAIUnitEnvironment environment; // РѕРєСЂСѓР¶Р°СЋС‰Р°СЏ РѕР±СЃС‚Р°РЅРѕРІРєР° СЋРЅРёС‚Р°, СЂРµРіСѓР»СЏСЂРЅРѕ РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ
+    bool bEnemyVisible;             // СЂР°СЃСЃС‡РёС‚С‹РІР°РµРјР°СЏ РєР°Р¶РґС‹Р№ СЃРµРіРјРµРЅС‚ РїРµСЂРµРјРµРЅРЅР°СЏ
 
     // general functions
     void Clear();
@@ -625,16 +625,16 @@ public:
         ASSERT(0 && "assignment of unit logic is prohibited");
         return *this;
     }
-    // инициализация
+    // РёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ
     void Set(CUnitServer *pUS);
     void Segment();
-    // убрать ссылки на pTarget
+    // СѓР±СЂР°С‚СЊ СЃСЃС‹Р»РєРё РЅР° pTarget
     void RemoveReferencesOn(CMapObject *pTarget);
     void ForceRescan() { environment.ForceNewListsForming(); }
-    // информировать, что аларм nAlarm был вызван и возможно нужно сменить логику
+    // РёРЅС„РѕСЂРјРёСЂРѕРІР°С‚СЊ, С‡С‚Рѕ Р°Р»Р°СЂРј nAlarm Р±С‹Р» РІС‹Р·РІР°РЅ Рё РІРѕР·РјРѕР¶РЅРѕ РЅСѓР¶РЅРѕ СЃРјРµРЅРёС‚СЊ Р»РѕРіРёРєСѓ
     void AlarmWasInvoked(int nAlarm);
     bool GenerateGuardRallyPoint(const CPlot3D &ptCenter, float fpRadius, CPlot3D &ptRes);
-    // позвать на помощь в точку ptPoint
+    // РїРѕР·РІР°С‚СЊ РЅР° РїРѕРјРѕС‰СЊ РІ С‚РѕС‡РєСѓ ptPoint
     void CallForHelp(const CPlot3D &ptPoint);
     float GetCallForHelpRadius() const { return fpCallForHelpRadius; }
     //
@@ -663,8 +663,8 @@ public:
     {
         return alarmLogics.GetSize() > 0 ? &alarmLogics[0] : nullptr;
     }
-    // проверки на принадлежность точки области интересов юнита, если спрашивает текущая
-    // активная мотивация, она имеет бонус по дальности, заданный константой
+    // РїСЂРѕРІРµСЂРєРё РЅР° РїСЂРёРЅР°РґР»РµР¶РЅРѕСЃС‚СЊ С‚РѕС‡РєРё РѕР±Р»Р°СЃС‚Рё РёРЅС‚РµСЂРµСЃРѕРІ СЋРЅРёС‚Р°, РµСЃР»Рё СЃРїСЂР°С€РёРІР°РµС‚ С‚РµРєСѓС‰Р°СЏ
+    // Р°РєС‚РёРІРЅР°СЏ РјРѕС‚РёРІР°С†РёСЏ, РѕРЅР° РёРјРµРµС‚ Р±РѕРЅСѓСЃ РїРѕ РґР°Р»СЊРЅРѕСЃС‚Рё, Р·Р°РґР°РЅРЅС‹Р№ РєРѕРЅСЃС‚Р°РЅС‚РѕР№
     bool IsInSuspectionRange(const CPlot3D &ptPlace, CAIUnitMotivation *pWhoAsk);
     bool IsInAttackRange(const CPlot3D &ptPlace, CAIUnitMotivation *pWhoAsk);
     bool IsInHealCastRange(const CPlot3D &ptPlace);
@@ -703,7 +703,7 @@ public:
     }
     void SetLogics(SGeneralUnitLogic *pLogics, int nNumber);
     // utility functions
-    // создать список направлений в которые юнит должен посмотреть
+    // СЃРѕР·РґР°С‚СЊ СЃРїРёСЃРѕРє РЅР°РїСЂР°РІР»РµРЅРёР№ РІ РєРѕС‚РѕСЂС‹Рµ СЋРЅРёС‚ РґРѕР»Р¶РµРЅ РїРѕСЃРјРѕС‚СЂРµС‚СЊ
     void GenerateTurnNLookOrders(SAIRallyPoint &rp, const CPlot3D &majorLook,
                                  float fpStayIdleTime = -1, bool bRest = false);
     // state checking functions

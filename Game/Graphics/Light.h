@@ -19,7 +19,7 @@ const DWORD LIT_DYNAMIC = MAKE_FLAG(B3D_LAST_BIT, 5);
 const DWORD LIT_QUEST = MAKE_FLAG(B3D_LAST_BIT, 6);
 // this light will not cast shadow
 const DWORD LIT_UNSHADOW = MAKE_FLAG(B3D_LAST_BIT, 7);
-// этот источник является главным при отбрасывании тени
+// СЌС‚РѕС‚ РёСЃС‚РѕС‡РЅРёРє СЏРІР»СЏРµС‚СЃСЏ РіР»Р°РІРЅС‹Рј РїСЂРё РѕС‚Р±СЂР°СЃС‹РІР°РЅРёРё С‚РµРЅРё
 const DWORD LIT_MAGICSHADOW = MAKE_FLAG(B3D_LAST_BIT, 8);
 
 const DWORD LIT_LAST_BIT = MAKE_LAST_BIT(B3D_LAST_BIT, 8);

@@ -644,15 +644,15 @@ void SSCCmd::CalcFuncParam(CScript *pScript, SScriptVariablesSet &vars, SScriptF
 void SSCCmd::CalcParameters(CScript *pScript, SScriptVariablesSet &vars)
 {
     int i;
-    // подставим параметры - локальные и глобальные переменные
-    // недостаток : каждый сегмент копируются локальные параметры, которые не изменяются за
-    // время жизни скрипта, но для того чтобы из заранее скопировать в команды необходимо
-    // иметь копию списка команд условий, в текущей версии список условий ( на который указывает
-    // pCondition ) общий для всех запущенных скриптов одного типа, поэтому приходится копировать
-    // локальные переменные каждый сегмент
+    // РїРѕРґСЃС‚Р°РІРёРј РїР°СЂР°РјРµС‚СЂС‹ - Р»РѕРєР°Р»СЊРЅС‹Рµ Рё РіР»РѕР±Р°Р»СЊРЅС‹Рµ РїРµСЂРµРјРµРЅРЅС‹Рµ
+    // РЅРµРґРѕСЃС‚Р°С‚РѕРє : РєР°Р¶РґС‹Р№ СЃРµРіРјРµРЅС‚ РєРѕРїРёСЂСѓСЋС‚СЃСЏ Р»РѕРєР°Р»СЊРЅС‹Рµ РїР°СЂР°РјРµС‚СЂС‹, РєРѕС‚РѕСЂС‹Рµ РЅРµ РёР·РјРµРЅСЏСЋС‚СЃСЏ Р·Р°
+    // РІСЂРµРјСЏ Р¶РёР·РЅРё СЃРєСЂРёРїС‚Р°, РЅРѕ РґР»СЏ С‚РѕРіРѕ С‡С‚РѕР±С‹ РёР· Р·Р°СЂР°РЅРµРµ СЃРєРѕРїРёСЂРѕРІР°С‚СЊ РІ РєРѕРјР°РЅРґС‹ РЅРµРѕР±С…РѕРґРёРјРѕ
+    // РёРјРµС‚СЊ РєРѕРїРёСЋ СЃРїРёСЃРєР° РєРѕРјР°РЅРґ СѓСЃР»РѕРІРёР№, РІ С‚РµРєСѓС‰РµР№ РІРµСЂСЃРёРё СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№ ( РЅР° РєРѕС‚РѕСЂС‹Р№ СѓРєР°Р·С‹РІР°РµС‚
+    // pCondition ) РѕР±С‰РёР№ РґР»СЏ РІСЃРµС… Р·Р°РїСѓС‰РµРЅРЅС‹С… СЃРєСЂРёРїС‚РѕРІ РѕРґРЅРѕРіРѕ С‚РёРїР°, РїРѕСЌС‚РѕРјСѓ РїСЂРёС…РѕРґРёС‚СЃСЏ РєРѕРїРёСЂРѕРІР°С‚СЊ
+    // Р»РѕРєР°Р»СЊРЅС‹Рµ РїРµСЂРµРјРµРЅРЅС‹Рµ РєР°Р¶РґС‹Р№ СЃРµРіРјРµРЅС‚
     SetParameters(localParameters, vars);
     SetParameters(globalParameters, pScript->GetGlobalVars());
-    // рассчитаем параметры - функции
+    // СЂР°СЃСЃС‡РёС‚Р°РµРј РїР°СЂР°РјРµС‚СЂС‹ - С„СѓРЅРєС†РёРё
     for (i = 0; i < funcParameters.GetSize(); i++)
         CalcFuncParam(pScript, vars, funcParameters[i]);
 }
@@ -1243,7 +1243,7 @@ static CParty *GetPartyAndName(CPlayer *pPlayer, CString &szName)
     return 0;
 }
 
-// вернет FALSE, если в скрипте больше нет команд
+// РІРµСЂРЅРµС‚ FALSE, РµСЃР»Рё РІ СЃРєСЂРёРїС‚Рµ Р±РѕР»СЊС€Рµ РЅРµС‚ РєРѕРјР°РЅРґ
 BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
 {
     GameJournal::Source journalSource(pCommandOwner ? "mcp" : "MQ");
@@ -1293,8 +1293,8 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
             script.RunScript(pCmd);
             break;
         case SC_KILLSCRIPT:
-            // команда KillScript может использоваться только в секции then() скрипта и до
-            // операторов типа waitxxx
+            // РєРѕРјР°РЅРґР° KillScript РјРѕР¶РµС‚ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊСЃСЏ С‚РѕР»СЊРєРѕ РІ СЃРµРєС†РёРё then() СЃРєСЂРёРїС‚Р° Рё РґРѕ
+            // РѕРїРµСЂР°С‚РѕСЂРѕРІ С‚РёРїР° waitxxx
             if (!pLinkedOneScript)
                 ReportError("KillScript command not allowed here");
             pLinkedOneScript->nDelFlag = 1; // script is to be erased
@@ -1961,7 +1961,7 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
                 if (info.units.GetSize() == 1 && pPlayer->party.people.GetSize() == 1)
                     info.units[0].nID = pPlayer->party.people[0].nID;
                 pPS->SendParty();
-                pPS->GetCameraCP().z = -1313; // он подал знак
+                pPS->GetCameraCP().z = -1313; // РѕРЅ РїРѕРґР°Р» Р·РЅР°Рє
                 theWorldServer.DeployPlayerParty(pPlayer, &info, false);
             }
             break;
@@ -2379,7 +2379,7 @@ void SOneScript::SetParameters(SSCCmd &cmd)
         ReportError("Wrong number of script %s float parameters", (const char *)szScriptName);
         return;
     }
-    // один дополнительный строковый параметр - имя скрипта для запуска в команде SC_RUN_SCRIPT
+    // РѕРґРёРЅ РґРѕРїРѕР»РЅРёС‚РµР»СЊРЅС‹Р№ СЃС‚СЂРѕРєРѕРІС‹Р№ РїР°СЂР°РјРµС‚СЂ - РёРјСЏ СЃРєСЂРёРїС‚Р° РґР»СЏ Р·Р°РїСѓСЃРєР° РІ РєРѕРјР°РЅРґРµ SC_RUN_SCRIPT
     if (cmd.szParams.GetSize() - 1 != vars.szVars.GetSize())
     {
         ReportError("Wrong number of script %s string parameters", (const char *)szScriptName);
@@ -2888,10 +2888,10 @@ void CScript::MoveParticleSource(SSCCmd *pCmd)
 
             CPlot3D pointToMove = CPlot3D(pCmd->params[1], pCmd->params[2], pCmd->params[3]);
             CPlot3D dist = pointToMove -
-                           Info.pParticle->GetCP(); // если эффект приаттачен к
-                                                    // какому-либо объекту движение будет означать
-                                                    // изменение относительного положени эффекта к
-                                                    // объекту, к которому он приаттачен
+                           Info.pParticle->GetCP(); // РµСЃР»Рё СЌС„С„РµРєС‚ РїСЂРёР°С‚С‚Р°С‡РµРЅ Рє
+                                                    // РєР°РєРѕРјСѓ-Р»РёР±Рѕ РѕР±СЉРµРєС‚Сѓ РґРІРёР¶РµРЅРёРµ Р±СѓРґРµС‚ РѕР·РЅР°С‡Р°С‚СЊ
+                                                    // РёР·РјРµРЅРµРЅРёРµ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕРіРѕ РїРѕР»РѕР¶РµРЅРё СЌС„С„РµРєС‚Р° Рє
+                                                    // РѕР±СЉРµРєС‚Сѓ, Рє РєРѕС‚РѕСЂРѕРјСѓ РѕРЅ РїСЂРёР°С‚С‚Р°С‡РµРЅ
 
             Info.moveVector = dist * (1 / float(Info.nSegmentsToMove));
             return;
@@ -3138,7 +3138,7 @@ void CScript::Segment()
         SOneScript &s = runningScripts.GetNext(pos);
         s.Segment(this);
         if (s.nDelFlag)
-        { // скрипту больше не жить :)
+        { // СЃРєСЂРёРїС‚Сѓ Р±РѕР»СЊС€Рµ РЅРµ Р¶РёС‚СЊ :)
             runningScripts.RemoveAt(prevPos);
         }
     }

@@ -717,7 +717,7 @@ void CI3DScreenSaveLoad::FormSlotsList()
     for (auto &slot : slots)
     {
         if (slot.bNoInfo)
-            slot.szName = "Несовместимое сохранение";
+            slot.szName = "\xCD\xE5\xF1\xEE\xE2\xEC\xE5\xF1\xF2\xE8\xEC\xEE\xE5 \xF1\xEE\xF5\xF0\xE0\xED\xE5\xED\xE8\xE5" /* РќРµСЃРѕРІРјРµСЃС‚РёРјРѕРµ СЃРѕС…СЂР°РЅРµРЅРёРµ */;
         else if (slot.szName.IsEmpty() || SaveHistory::Identify(slot.szPath).age)
             slot.FormName();
     }

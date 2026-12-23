@@ -30,7 +30,7 @@ public:
     bool LoadFromMemory(BYTE *pData, int nLen);
     bool LoadFromRes(CMappedResource *pRes, const char *pszFileName);
 
-    void SetScrollSpeed(float fSpeed, bool bHideStart = true); // измеряется в twip / mill sec
+    void SetScrollSpeed(float fSpeed, bool bHideStart = true); // РёР·РјРµСЂСЏРµС‚СЃСЏ РІ twip / mill sec
     float GetScrollSpeed() { return m_fScrollSpeed; }
     virtual void Draw();
 };

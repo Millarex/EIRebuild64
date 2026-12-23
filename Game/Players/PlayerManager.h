@@ -18,9 +18,9 @@ class CPlayerManager : public CBaseManager
 {
 private:
     virtual LPGAMEBASE CreateInstant(ETypeIDs tidTypeID);
-    // CPlayer *players[ N_MAX_PLAYERS ];        // табличка для быстрого поиска плеера по его
-    // номеру void SetPlayer( CPlayer *pPlayer, int nPlayerNum );  // записать плеера pPlayer в
-    // табличку под номером nPlayerNum
+    // CPlayer *players[ N_MAX_PLAYERS ];        // С‚Р°Р±Р»РёС‡РєР° РґР»СЏ Р±С‹СЃС‚СЂРѕРіРѕ РїРѕРёСЃРєР° РїР»РµРµСЂР° РїРѕ РµРіРѕ
+    // РЅРѕРјРµСЂСѓ void SetPlayer( CPlayer *pPlayer, int nPlayerNum );  // Р·Р°РїРёСЃР°С‚СЊ РїР»РµРµСЂР° pPlayer РІ
+    // С‚Р°Р±Р»РёС‡РєСѓ РїРѕРґ РЅРѕРјРµСЂРѕРј nPlayerNum
 public:
     CPlayerManager();
     virtual ~CPlayerManager() {}

@@ -51,7 +51,7 @@ private:
     bool bWeaponHiddenBeforeBriefing = false;
     bool bArrowHidden;
     bool bFirstSetpos;
-    float fFadeOutAlpha; // alpha-value для проявления монстра
+    float fFadeOutAlpha; // alpha-value РґР»СЏ РїСЂРѕСЏРІР»РµРЅРёСЏ РјРѕРЅСЃС‚СЂР°
     int nTemporalHighlightSegmentsCounter;
     int nBloodyPrintsType;
     int nBloodyPrintsCounter;

@@ -70,7 +70,7 @@ public:
     CStringArray szZones;    // zones, this item will be used in. all zones, if array is empty
     DWORD dwAvailableInShop; // set bit for each shop, this shape available in
     //
-    bool bDeconstructable; // можно ли его раззобрать в конструкторе
+    bool bDeconstructable; // РјРѕР¶РЅРѕ Р»Рё РµРіРѕ СЂР°Р·Р·РѕР±СЂР°С‚СЊ РІ РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂРµ
 public:
     SIDBItemGeneralShape() { bDeconstructable = true; }
     virtual ~SIDBItemGeneralShape() = default;
@@ -293,7 +293,7 @@ struct SIDBQuestItemShape : public SIDBItemGeneralShape
 {
 public:
     DWORD dwScriptID;             // material index in material array
-    std::vector<CString> szZones; // зоны, на которых показывать этот quest item
+    std::vector<CString> szZones; // Р·РѕРЅС‹, РЅР° РєРѕС‚РѕСЂС‹С… РїРѕРєР°Р·С‹РІР°С‚СЊ СЌС‚РѕС‚ quest item
 public:
     SIDBQuestItemShape() {}
     SIDBQuestItemShape(const SIDBQuestItemShape &shape);

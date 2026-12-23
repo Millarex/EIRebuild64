@@ -586,7 +586,7 @@ inline void GetCPUID(char str[13], DWORD &dwRes)
     dwRes = static_cast<DWORD>(registers[3]);
 }
 
-// for each по CList с возможностью удаления элемента (через CList::RemoveAt)
+// for each РїРѕ CList СЃ РІРѕР·РјРѕР¶РЅРѕСЃС‚СЊСЋ СѓРґР°Р»РµРЅРёСЏ СЌР»РµРјРµРЅС‚Р° (С‡РµСЂРµР· CList::RemoveAt)
 template <class Arg, class ArgType>
 void ForEach(CList<Arg, ArgType> &list, std::function<void(ArgType arg, POSITION pos)> fn)
 {
@@ -598,7 +598,7 @@ void ForEach(CList<Arg, ArgType> &list, std::function<void(ArgType arg, POSITION
     }
 }
 
-// for each по CList без возможности удаления элемента
+// for each РїРѕ CList Р±РµР· РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё СѓРґР°Р»РµРЅРёСЏ СЌР»РµРјРµРЅС‚Р°
 template <class Type, class ArgType>
 void ForEach(CList<Type, ArgType> &list, std::function<void(ArgType arg)> fn)
 {

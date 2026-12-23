@@ -95,8 +95,8 @@ private:
     ESectorState state;          // state of sector data
     int nMapX, nMapY;            // Coordinates of sector in global map
     BOOL bHaveLayers;            // TRUE if sector have layer
-    BOOL bHaveLayerTiles;        // TRUE if sector layer have tiles ( obsolete )	// Сейчас значения
-                                 // не имеет
+    BOOL bHaveLayerTiles;        // TRUE if sector layer have tiles ( obsolete )	// РЎРµР№С‡Р°СЃ Р·РЅР°С‡РµРЅРёСЏ
+                                 // РЅРµ РёРјРµРµС‚
     LPBYTE pResourceData;        // pointer to sector's resource data
     CTerrain *pTerrain;          // pointer to terrain object
     int nTextures, nTilesPerTex; // Texturing info

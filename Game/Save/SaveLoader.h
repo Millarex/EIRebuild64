@@ -37,7 +37,7 @@ protected:
     bool bIsOk;
     bool bStrictRead = false;
     std::string readStream, readStage;
-    int nVersion; // версия save/load файла
+    int nVersion; // РІРµСЂСЃРёСЏ save/load С„Р°Р№Р»Р°
 public:
     CSave()
     {
@@ -162,10 +162,10 @@ public:
 
     bool ReadChunk(DWORD &dwID, CMemorySave &chunk);
     bool WriteChunk(DWORD dwID, CMemorySave &chunk);
-    // заменить chunk с id == dwID на &chunk, если такого чанка в файле нет, то добавить его в конец
-    // результат операции заносится в result
+    // Р·Р°РјРµРЅРёС‚СЊ chunk СЃ id == dwID РЅР° &chunk, РµСЃР»Рё С‚Р°РєРѕРіРѕ С‡Р°РЅРєР° РІ С„Р°Р№Р»Рµ РЅРµС‚, С‚Рѕ РґРѕР±Р°РІРёС‚СЊ РµРіРѕ РІ РєРѕРЅРµС†
+    // СЂРµР·СѓР»СЊС‚Р°С‚ РѕРїРµСЂР°С†РёРё Р·Р°РЅРѕСЃРёС‚СЃСЏ РІ result
     void ReplaceChunk(DWORD dwID, CMemorySave &chunk, CSave &result);
-    // считать чанк с id == dwID в chunk
+    // СЃС‡РёС‚Р°С‚СЊ С‡Р°РЅРє СЃ id == dwID РІ chunk
     bool GetChunk(DWORD dwID, CMemorySave &chunk);
     virtual void CopyFrom(CSave &file);
 

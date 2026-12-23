@@ -31,15 +31,15 @@ const DWORD UNIT_RECALCENEMY = MAKE_FLAG(MAPOBJ_LAST_BIT, 0);
 const DWORD UNIT_ALREADY_HOOVER = MAKE_FLAG(MAPOBJ_LAST_BIT, 1);
 const DWORD UNIT_RECALC_DETECT = MAKE_FLAG(MAPOBJ_LAST_BIT, 2);
 const DWORD UNIT_VISIBLE = MAKE_FLAG(MAPOBJ_LAST_BIT,
-                                     3); // âèäÿò ëè þíèòû êëèåíòà ýòîò þíèò (òîëüêî êëèåíò)
+                                     3); // Ð²Ð¸Ð´ÑÑ‚ Ð»Ð¸ ÑŽÐ½Ð¸Ñ‚Ñ‹ ÐºÐ»Ð¸ÐµÐ½Ñ‚Ð° ÑÑ‚Ð¾Ñ‚ ÑŽÐ½Ð¸Ñ‚ (Ñ‚Ð¾Ð»ÑŒÐºÐ¾ ÐºÐ»Ð¸ÐµÐ½Ñ‚)
 const DWORD UNIT_BLOCKED = MAKE_FLAG(MAPOBJ_LAST_BIT, 4);
 const DWORD UNIT_STUN = MAKE_FLAG(MAPOBJ_LAST_BIT, 5);
 const DWORD UNIT_LOOKATALLIES = MAKE_FLAG(MAPOBJ_LAST_BIT, 6); //
 const DWORD UNIT_DONTMOVE = MAKE_FLAG(
     MAPOBJ_LAST_BIT,
-    7); // íå âûçûâàòü setexactposition íà êëèåíòå, íà ñåðâåðå âëèÿåò íà getmaxattackdistance
+    7); // Ð½Ðµ Ð²Ñ‹Ð·Ñ‹Ð²Ð°Ñ‚ÑŒ setexactposition Ð½Ð° ÐºÐ»Ð¸ÐµÐ½Ñ‚Ðµ, Ð½Ð° ÑÐµÑ€Ð²ÐµÑ€Ðµ Ð²Ð»Ð¸ÑÐµÑ‚ Ð½Ð° getmaxattackdistance
 const DWORD UNIT_GETFUTUREPOS = MAKE_FLAG(MAPOBJ_LAST_BIT,
-                                          8); // GetFuturePos âåðíåò òåêóùóþ ïîçèöèþ
+                                          8); // GetFuturePos Ð²ÐµÑ€Ð½ÐµÑ‚ Ñ‚ÐµÐºÑƒÑ‰ÑƒÑŽ Ð¿Ð¾Ð·Ð¸Ñ†Ð¸ÑŽ
 const DWORD UNIT_OLDROTATE = MAKE_FLAG(MAPOBJ_LAST_BIT,
                                        9); // use OrientInYDirection() for this unit (client)
 const DWORD UNIT_FEEBLED = MAKE_FLAG(MAPOBJ_LAST_BIT, 9); // cast is forbidden (server)
@@ -72,7 +72,7 @@ casting ( similar to attacking ) UF_SKILL,                          // unit is u
 similar to attacking ) UF_ROTATE,                         // rotate to target UF_SUFFER, // unit is
 suffering damage UF_SUFFERMOVE,                     // unit is suffering damage during run/walk
         UF_DYING,                          // unit is dying
-        UF_DEAD,                           // unit is dead îäíàêî
+        UF_DEAD,                           // unit is dead Ð¾Ð´Ð½Ð°ÐºÐ¾
         UF_PLAYANIM,                       // unit is playing special animation
         UF_STUN,                           // unit is stun someway
         UF_UNDEFINED                       // initialization only
@@ -108,7 +108,7 @@ public:
     // commands
     virtual void NewAnimationWasReceived(float fSegmentTimeCounter) {}
     virtual void PoseChanged() {}
-    // âûçûâàåòñÿ â ñëó÷àå ïåðåäâèæåíèÿ þíèòà
+    // Ð²Ñ‹Ð·Ñ‹Ð²Ð°ÐµÑ‚ÑÑ Ð² ÑÐ»ÑƒÑ‡Ð°Ðµ Ð¿ÐµÑ€ÐµÐ´Ð²Ð¸Ð¶ÐµÐ½Ð¸Ñ ÑŽÐ½Ð¸Ñ‚Ð°
     virtual CAIFullRoute *GetRoute() = 0;
     // hook on update inventory
     virtual void InventoryUpdated() = 0;
@@ -237,12 +237,12 @@ private:
 protected:
     // just a name :)
     CString szName;         // unit's name
-    DWORD dwVoicePrototype; // èíäåêñ ïðîòîòèïà, èç êîòîðîãî áåð¸òñÿ ãîëîñ
+    DWORD dwVoicePrototype; // Ð¸Ð½Ð´ÐµÐºÑ Ð¿Ñ€Ð¾Ñ‚Ð¾Ñ‚Ð¸Ð¿Ð°, Ð¸Ð· ÐºÐ¾Ñ‚Ð¾Ñ€Ð¾Ð³Ð¾ Ð±ÐµÑ€Ñ‘Ñ‚ÑÑ Ð³Ð¾Ð»Ð¾Ñ
     // specific
     CUnitSpecific *lpUnitSpecific; // unit specific object (client/server)
     // diplomacy (and relative) information
-    DWORD dwEnemyMask;       // ìàñêà, ïîêàçûâàþùàÿ âðàæäåáíûõ ïëååðîâ äëÿ ýòîãî þíèòà
-    DWORD dwPossibleEnemies; // ìàñêà, ïîêàçûâàþùàÿ âîçìîæíûõ âðàæäåáíûõ ïëååðîâ äëÿ ýòîãî þíèòà
+    DWORD dwEnemyMask;       // Ð¼Ð°ÑÐºÐ°, Ð¿Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÑŽÑ‰Ð°Ñ Ð²Ñ€Ð°Ð¶Ð´ÐµÐ±Ð½Ñ‹Ñ… Ð¿Ð»ÐµÐµÑ€Ð¾Ð² Ð´Ð»Ñ ÑÑ‚Ð¾Ð³Ð¾ ÑŽÐ½Ð¸Ñ‚Ð°
+    DWORD dwPossibleEnemies; // Ð¼Ð°ÑÐºÐ°, Ð¿Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÑŽÑ‰Ð°Ñ Ð²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ñ‹Ñ… Ð²Ñ€Ð°Ð¶Ð´ÐµÐ±Ð½Ñ‹Ñ… Ð¿Ð»ÐµÐµÑ€Ð¾Ð² Ð´Ð»Ñ ÑÑ‚Ð¾Ð³Ð¾ ÑŽÐ½Ð¸Ñ‚Ð°
     CPlayer
         *lpOwner; // pointer to player that own this unit or NULL if no info about player available
     int nPlayerNum; // number of player to handle diplomacy
@@ -449,8 +449,8 @@ public:
     float GetUnitHeadHeight() const;
     float GetStandUnitHeadHeight() const;
     virtual CPlot3D GetUnitHeadPosition(); // works correctly only on server
-    // çíà÷åíèÿ ðàññ÷èòûâàþòñÿ ïî ïàðàìåòðàì bound volumes, èñïîëüçóåòñÿ body part bd
-    // äëÿ êîððåêòíîé ðàáîòû bv & fbvs should be loaded
+    // Ð·Ð½Ð°Ñ‡ÐµÐ½Ð¸Ñ Ñ€Ð°ÑÑÑ‡Ð¸Ñ‚Ñ‹Ð²Ð°ÑŽÑ‚ÑÑ Ð¿Ð¾ Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð°Ð¼ bound volumes, Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÑ‚ÑÑ body part bd
+    // Ð´Ð»Ñ ÐºÐ¾Ñ€Ñ€ÐµÐºÑ‚Ð½Ð¾Ð¹ Ñ€Ð°Ð±Ð¾Ñ‚Ñ‹ bv & fbvs should be loaded
     float GetUnitRadius();
     float GetUnitHeight();
     bool CanBeDamagedByAreaSpell() { return GetAIClass() != 0 || GetPrototype()->fAltitude < 0.5f; }
@@ -475,7 +475,7 @@ public:
     bool GetRoutePosition(float time,CPlot3D &position);
     virtual CPlot3D GetTargetCP();
 
-    // ðàññ÷èòàòü âûñîòó þíèòà íàä çåìëåé â òî÷êå (x,y)
+    // Ñ€Ð°ÑÑÑ‡Ð¸Ñ‚Ð°Ñ‚ÑŒ Ð²Ñ‹ÑÐ¾Ñ‚Ñƒ ÑŽÐ½Ð¸Ñ‚Ð° Ð½Ð°Ð´ Ð·ÐµÐ¼Ð»ÐµÐ¹ Ð² Ñ‚Ð¾Ñ‡ÐºÐµ (x,y)
     float CalcZ(float fpX, float fpY);
 
     // get state

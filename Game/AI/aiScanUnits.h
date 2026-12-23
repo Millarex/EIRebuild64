@@ -22,12 +22,12 @@ namespace SaveSchema { class Writer; class Reader; }
 // constants
 const int N_AI_MARK_CELL_SIZE = 8; // size in meters
 ////////////////////////////////////////////////////////////////////////////////////
-// максимальное время жизни одного следа в сегментах, должно быть степенью двойки
+// РјР°РєСЃРёРјР°Р»СЊРЅРѕРµ РІСЂРµРјСЏ Р¶РёР·РЅРё РѕРґРЅРѕРіРѕ СЃР»РµРґР° РІ СЃРµРіРјРµРЅС‚Р°С…, РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ СЃС‚РµРїРµРЅСЊСЋ РґРІРѕР№РєРё
 const int N_MAX_MARK_LIFETIME = 1024;
-// количество сегментов между двумя операциями установки следа для юнита, время жизни следа
-// должно быть больше N_MARKING_INTERVAL
+// РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРµРіРјРµРЅС‚РѕРІ РјРµР¶РґСѓ РґРІСѓРјСЏ РѕРїРµСЂР°С†РёСЏРјРё СѓСЃС‚Р°РЅРѕРІРєРё СЃР»РµРґР° РґР»СЏ СЋРЅРёС‚Р°, РІСЂРµРјСЏ Р¶РёР·РЅРё СЃР»РµРґР°
+// РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ Р±РѕР»СЊС€Рµ N_MARKING_INTERVAL
 const int N_MARKING_INTERVAL = 16;
-// количество подсписков по плеерам для footsteps storing, must be power of 2
+// РєРѕР»РёС‡РµСЃС‚РІРѕ РїРѕРґСЃРїРёСЃРєРѕРІ РїРѕ РїР»РµРµСЂР°Рј РґР»СЏ footsteps storing, must be power of 2
 const int N_AI_MARKS_PLAYER_NUM = 16;
 /////////////////////////////////////////////////////////////////////////////////////
 class CUnitServer;
@@ -43,7 +43,7 @@ inline CPlot2D cast3D2D(const CPlot3D &p)
     return CPlot2D(p.x, p.y);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// класс для представления множества целей, которые должны игнорироваться монстром
+// РєР»Р°СЃСЃ РґР»СЏ РїСЂРµРґСЃС‚Р°РІР»РµРЅРёСЏ РјРЅРѕР¶РµСЃС‚РІР° С†РµР»РµР№, РєРѕС‚РѕСЂС‹Рµ РґРѕР»Р¶РЅС‹ РёРіРЅРѕСЂРёСЂРѕРІР°С‚СЊСЃСЏ РјРѕРЅСЃС‚СЂРѕРј
 class CAIIgnoredTargetsList
 {
     struct SIgnoredTarget
@@ -113,22 +113,22 @@ public:
     void DiscardSave();
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// SAIMark - универсальный след
+// SAIMark - СѓРЅРёРІРµСЂСЃР°Р»СЊРЅС‹Р№ СЃР»РµРґ
 struct SAIMark
 {
-    CPlot2D ptPosition;      // позиция следа
-    CPlot2D ptPointPosition; // точка, в которую указывает след
-    int nTime;               // время, когда след был оставлен
-    float fpStrength[2];     // сила следа (1-обычный след) [0] - как footstep, percept via
-                             // tracking(vision) [1] - как smell
-    int nUnitID;             // чей след
-    int nPlayer;             // номер плеера юнита nUnitID
+    CPlot2D ptPosition;      // РїРѕР·РёС†РёСЏ СЃР»РµРґР°
+    CPlot2D ptPointPosition; // С‚РѕС‡РєР°, РІ РєРѕС‚РѕСЂСѓСЋ СѓРєР°Р·С‹РІР°РµС‚ СЃР»РµРґ
+    int nTime;               // РІСЂРµРјСЏ, РєРѕРіРґР° СЃР»РµРґ Р±С‹Р» РѕСЃС‚Р°РІР»РµРЅ
+    float fpStrength[2];     // СЃРёР»Р° СЃР»РµРґР° (1-РѕР±С‹С‡РЅС‹Р№ СЃР»РµРґ) [0] - РєР°Рє footstep, percept via
+                             // tracking(vision) [1] - РєР°Рє smell
+    int nUnitID;             // С‡РµР№ СЃР»РµРґ
+    int nPlayer;             // РЅРѕРјРµСЂ РїР»РµРµСЂР° СЋРЅРёС‚Р° nUnitID
 
-    SAIMark *pNext, *pPrev; // двусвязный список
-    SAIMark *pNextDel;      // список следов на удаление
+    SAIMark *pNext, *pPrev; // РґРІСѓСЃРІСЏР·РЅС‹Р№ СЃРїРёСЃРѕРє
+    SAIMark *pNextDel;      // СЃРїРёСЃРѕРє СЃР»РµРґРѕРІ РЅР° СѓРґР°Р»РµРЅРёРµ
 
     SAIMark() = default;
-    // система для распределения памяти под следы
+    // СЃРёСЃС‚РµРјР° РґР»СЏ СЂР°СЃРїСЂРµРґРµР»РµРЅРёСЏ РїР°РјСЏС‚Рё РїРѕРґ СЃР»РµРґС‹
     static SAIMark *pFree;
     static SAIMark *GetNewMark();
     void ReleaseMark()
@@ -142,30 +142,30 @@ struct SAIMark
 };
 typedef SAIMark *PAIMark;
 /////////////////////////////////////////////////////////////////////////////////////
-// CAIUnitEnvironment - описание тактической обстановки юнита
+// CAIUnitEnvironment - РѕРїРёСЃР°РЅРёРµ С‚Р°РєС‚РёС‡РµСЃРєРѕР№ РѕР±СЃС‚Р°РЅРѕРІРєРё СЋРЅРёС‚Р°
 class CAIUnitEnvironment
 {
     CAIGridMesh footStepGrid, unitGrid;
 
 private:
-    CPlot2D ptPointOfInterest; // некая точка, представляющая интерес для монстра ( след, источник
-                               // звука, etc )
-    int nPoIPower;             // интересность ptPointOfInterest
+    CPlot2D ptPointOfInterest; // РЅРµРєР°СЏ С‚РѕС‡РєР°, РїСЂРµРґСЃС‚Р°РІР»СЏСЋС‰Р°СЏ РёРЅС‚РµСЂРµСЃ РґР»СЏ РјРѕРЅСЃС‚СЂР° ( СЃР»РµРґ, РёСЃС‚РѕС‡РЅРёРє
+                               // Р·РІСѓРєР°, etc )
+    int nPoIPower;             // РёРЅС‚РµСЂРµСЃРЅРѕСЃС‚СЊ ptPointOfInterest
     int nPoIPowerDecrease;     // rate of nPoIPowerDecrease
-    int nDelayListsUpdate;     // переменная для ускорения перестройки списков соседних юнитов
+    int nDelayListsUpdate;     // РїРµСЂРµРјРµРЅРЅР°СЏ РґР»СЏ СѓСЃРєРѕСЂРµРЅРёСЏ РїРµСЂРµСЃС‚СЂРѕР№РєРё СЃРїРёСЃРєРѕРІ СЃРѕСЃРµРґРЅРёС… СЋРЅРёС‚РѕРІ
 public:
     CMapObjectPtrList units;        // list of Units on tne map near hero
     CMapObjectPtrList visibleUnits; // Visible units list
-    CMapObjectPtrList seenCorpses;  // трупы, которые уже были исследованы и больше так не беспокоят
-    CMapObjectPtrList freshCorpses; // только что увиденные останки
-    CAIIgnoredTargetsList ignoredList;  // список игнорируемых целей
-    CAIDelayedSoundsList delayedSounds; // список звуков, услышанных юнитом, переварены они будут
-                                        // через некоторое время
+    CMapObjectPtrList seenCorpses;  // С‚СЂСѓРїС‹, РєРѕС‚РѕСЂС‹Рµ СѓР¶Рµ Р±С‹Р»Рё РёСЃСЃР»РµРґРѕРІР°РЅС‹ Рё Р±РѕР»СЊС€Рµ С‚Р°Рє РЅРµ Р±РµСЃРїРѕРєРѕСЏС‚
+    CMapObjectPtrList freshCorpses; // С‚РѕР»СЊРєРѕ С‡С‚Рѕ СѓРІРёРґРµРЅРЅС‹Рµ РѕСЃС‚Р°РЅРєРё
+    CAIIgnoredTargetsList ignoredList;  // СЃРїРёСЃРѕРє РёРіРЅРѕСЂРёСЂСѓРµРјС‹С… С†РµР»РµР№
+    CAIDelayedSoundsList delayedSounds; // СЃРїРёСЃРѕРє Р·РІСѓРєРѕРІ, СѓСЃР»С‹С€Р°РЅРЅС‹С… СЋРЅРёС‚РѕРј, РїРµСЂРµРІР°СЂРµРЅС‹ РѕРЅРё Р±СѓРґСѓС‚
+                                        // С‡РµСЂРµР· РЅРµРєРѕС‚РѕСЂРѕРµ РІСЂРµРјСЏ
 
     void Clear();
 
 public:
-    // проводит обновление общеполитической обстановки
+    // РїСЂРѕРІРѕРґРёС‚ РѕР±РЅРѕРІР»РµРЅРёРµ РѕР±С‰РµРїРѕР»РёС‚РёС‡РµСЃРєРѕР№ РѕР±СЃС‚Р°РЅРѕРІРєРё
     void Segment(CUnitServer *pHero);
     void RemoveReferencesOn(CMapObject *pTarget);
     BOOL IsUnitVisible(CUnit *pWatcher, CUnit *pUnit);
@@ -188,7 +188,7 @@ public:
         nPoIPower = 0;
         nPoIPowerDecrease = 0;
     }
-    // юнит услышал некий звук, возможно привлекший его внимание, сила этого event`a AI_PPOWER_SOUND
+    // СЋРЅРёС‚ СѓСЃР»С‹С€Р°Р» РЅРµРєРёР№ Р·РІСѓРє, РІРѕР·РјРѕР¶РЅРѕ РїСЂРёРІР»РµРєС€РёР№ РµРіРѕ РІРЅРёРјР°РЅРёРµ, СЃРёР»Р° СЌС‚РѕРіРѕ event`a AI_PPOWER_SOUND
     void HearSound(const CPlot3D &ptInterest, int nDelay, const char *pszDescription);
     void HearNewEnemies(DWORD dwEnemyMask, int nDelay, const char *pszDescription);
     void RemoveDiplomacyMsgs() { delayedSounds.RemoveDiplomacyMsgs(); }
@@ -230,7 +230,7 @@ struct SAIMarkCell
 #endif
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// CAIMarkManager - управление следами
+// CAIMarkManager - СѓРїСЂР°РІР»РµРЅРёРµ СЃР»РµРґР°РјРё
 class CAIMarkManager
 {
 public:
@@ -241,24 +241,24 @@ private:
     CAIMap *pAIMap; // pointer to AI map
     int nSegment;   // current segment number
 
-    // переменные для сканирования, имитирующего зрение
+    // РїРµСЂРµРјРµРЅРЅС‹Рµ РґР»СЏ СЃРєР°РЅРёСЂРѕРІР°РЅРёСЏ, РёРјРёС‚РёСЂСѓСЋС‰РµРіРѕ Р·СЂРµРЅРёРµ
     CPlot3D ptLookFrom;    // point from which unit looks
     CPlot3D ptUnitDir;     // direction of unit
     int nTileX, nTileY;    // coordinates on aimap of unit
     bool bVisionInitiated; // to avoid useless StartUpVision() calls
 
-    // переменные для отслеживания следов
-    SAIMark *pDeleteLists[N_MAX_MARK_LIFETIME][N_AI_MARKS_PLAYER_NUM]; // списки следов для удаления
-    CArray2D<SAIMarkCell> cells; // список следов в каждом списке отсортирован по id
+    // РїРµСЂРµРјРµРЅРЅС‹Рµ РґР»СЏ РѕС‚СЃР»РµР¶РёРІР°РЅРёСЏ СЃР»РµРґРѕРІ
+    SAIMark *pDeleteLists[N_MAX_MARK_LIFETIME][N_AI_MARKS_PLAYER_NUM]; // СЃРїРёСЃРєРё СЃР»РµРґРѕРІ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ
+    CArray2D<SAIMarkCell> cells; // СЃРїРёСЃРѕРє СЃР»РµРґРѕРІ РІ РєР°Р¶РґРѕРј СЃРїРёСЃРєРµ РѕС‚СЃРѕСЂС‚РёСЂРѕРІР°РЅ РїРѕ id
 
     SAIMarkCell *GetCell(float fpX, float fpY);
     void Clear();
-    // функции для зрения
-    // формирование списков units
+    // С„СѓРЅРєС†РёРё РґР»СЏ Р·СЂРµРЅРёСЏ
+    // С„РѕСЂРјРёСЂРѕРІР°РЅРёРµ СЃРїРёСЃРєРѕРІ units
     void FormLists(CUnit *pUnit, CAIUnitEnvironment &env);
-    // непосредственно просмотр юнитов на предмет видимости
+    // РЅРµРїРѕСЃСЂРµРґСЃС‚РІРµРЅРЅРѕ РїСЂРѕСЃРјРѕС‚СЂ СЋРЅРёС‚РѕРІ РЅР° РїСЂРµРґРјРµС‚ РІРёРґРёРјРѕСЃС‚Рё
     void Scan(CUnit *pUnit, CAIUnitEnvironment &env);
-    // инициализировать переменные, используемые для зрения
+    // РёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°С‚СЊ РїРµСЂРµРјРµРЅРЅС‹Рµ, РёСЃРїРѕР»СЊР·СѓРµРјС‹Рµ РґР»СЏ Р·СЂРµРЅРёСЏ
     void StartUpVision(CUnit *pUnit);
     void PrepareVision(CUnit *pUnit);
     void WantVision(CUnit *pUnit)
@@ -266,14 +266,14 @@ private:
         if (!bVisionInitiated)
             StartUpVision(pUnit);
     }
-    // функции для определения факта обнаружения по нескольким параметрам, RollVision -
-    // учитывает препятствия, для работы необходим StartupVision
+    // С„СѓРЅРєС†РёРё РґР»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ С„Р°РєС‚Р° РѕР±РЅР°СЂСѓР¶РµРЅРёСЏ РїРѕ РЅРµСЃРєРѕР»СЊРєРёРј РїР°СЂР°РјРµС‚СЂР°Рј, RollVision -
+    // СѓС‡РёС‚С‹РІР°РµС‚ РїСЂРµРїСЏС‚СЃС‚РІРёСЏ, РґР»СЏ СЂР°Р±РѕС‚С‹ РЅРµРѕР±С…РѕРґРёРј StartupVision
     BOOL RollVisionLow(const CPlot3D &ptToTarget, float fpDist, float fpSenseRadius,
                        float fpVisionArc);
     BOOL RollVision(CPlot3D &dst, float fpSenseRadius, float fpVisionArc);
-    // RollDetect учитывается только расстояние
+    // RollDetect СѓС‡РёС‚С‹РІР°РµС‚СЃСЏ С‚РѕР»СЊРєРѕ СЂР°СЃСЃС‚РѕСЏРЅРёРµ
     BOOL RollDetect(float fpDist, float fpSenseRadius);
-    // функции для следов
+    // С„СѓРЅРєС†РёРё РґР»СЏ СЃР»РµРґРѕРІ
     void PerceptFootstepList(SAIMark *pMark, CUnitServer *pUnitServer, CAIUnitEnvironment &env);
     void FootstepPerception(CUnitServer *pUnitServer, CAIUnitEnvironment &env);
     SAIMark *MakeNewMark(const CPlot3D &pos, int nPlayerNum);
@@ -281,19 +281,19 @@ private:
 public:
     CAIMarkManager() { Clear(); }
     ~CAIMarkManager();
-    // размер карты в метрах
+    // СЂР°Р·РјРµСЂ РєР°СЂС‚С‹ РІ РјРµС‚СЂР°С…
     BOOL SetMap(CAIMap *pMap, float fpXSize, float fpYSize);
-    // добавить след, вернуть указатель на этот след, этот указатель должен быть действителен
-    // в течение не меньше N_MARKING_INTERVAL сегментов
+    // РґРѕР±Р°РІРёС‚СЊ СЃР»РµРґ, РІРµСЂРЅСѓС‚СЊ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° СЌС‚РѕС‚ СЃР»РµРґ, СЌС‚РѕС‚ СѓРєР°Р·Р°С‚РµР»СЊ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РґРµР№СЃС‚РІРёС‚РµР»РµРЅ
+    // РІ С‚РµС‡РµРЅРёРµ РЅРµ РјРµРЅСЊС€Рµ N_MARKING_INTERVAL СЃРµРіРјРµРЅС‚РѕРІ
     SAIMark *AddFootStep(const CPlot3D &pos, CUnitServer *pUnitServer);
-    // убрать все следы, оставленные юнитом nID
+    // СѓР±СЂР°С‚СЊ РІСЃРµ СЃР»РµРґС‹, РѕСЃС‚Р°РІР»РµРЅРЅС‹Рµ СЋРЅРёС‚РѕРј nID
     void RemoveFootSteps(CUnitServer *pUnitServer);
-    // произвести специфический звук( например, звук колдования или лязг меча при атаке )
+    // РїСЂРѕРёР·РІРµСЃС‚Рё СЃРїРµС†РёС„РёС‡РµСЃРєРёР№ Р·РІСѓРє( РЅР°РїСЂРёРјРµСЂ, Р·РІСѓРє РєРѕР»РґРѕРІР°РЅРёСЏ РёР»Рё Р»СЏР·Рі РјРµС‡Р° РїСЂРё Р°С‚Р°РєРµ )
     void ProduceSoundFootstep(CUnitServer *pUnitSrc, float fpStrength,
                               int nDelay = AI_HEAR_FOOTSTEP_DELAY, const CPlot3D *pSoundPos = 0);
-    // прочувствовать новую тактическую обстановку
+    // РїСЂРѕС‡СѓРІСЃС‚РІРѕРІР°С‚СЊ РЅРѕРІСѓСЋ С‚Р°РєС‚РёС‡РµСЃРєСѓСЋ РѕР±СЃС‚Р°РЅРѕРІРєСѓ
     void Feel(CUnitServer *pHero, CAIUnitEnvironment &env);
-    // порезать старые запахи по необходимости
+    // РїРѕСЂРµР·Р°С‚СЊ СЃС‚Р°СЂС‹Рµ Р·Р°РїР°С…Рё РїРѕ РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё
     void Segment(int nCurSegment);
     // load&store
     void Load(CSave &file) = delete;

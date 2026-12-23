@@ -9,7 +9,7 @@ inline float mixedMult(const CPlot3D &a, const CPlot3D &b, const CPlot3D &c)
            a.x * b.z * c.y;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// мощная работа по наложению тени ( no welding yet )
+// РјРѕС‰РЅР°СЏ СЂР°Р±РѕС‚Р° РїРѕ РЅР°Р»РѕР¶РµРЅРёСЋ С‚РµРЅРё ( no welding yet )
 typedef SShadowPoint SSPoint;
 typedef SShadowTriangle SShadowTriangle;
 // calc average point

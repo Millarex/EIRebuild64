@@ -490,15 +490,15 @@ BOOL CTerrain::Load(LPCSTR pszFileName, LPCSTR pszAllodName, bool bCave)
     }
 
     SetMapSize(int(mapHeader.dwXSectorsCount), int(mapHeader.dwYSectorsCount));
-    fpMaxX = float(nXSectors * N_CL_PSECTOR_S * FP_CL_MP_SIZE); // мировые координаты начала сектора
+    fpMaxX = float(nXSectors * N_CL_PSECTOR_S * FP_CL_MP_SIZE); // РјРёСЂРѕРІС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹ РЅР°С‡Р°Р»Р° СЃРµРєС‚РѕСЂР°
     fpMaxY = float(nYSectors * N_CL_PSECTOR_S * FP_CL_MP_SIZE);
     fpMaxZ = mapHeader.fpMaxZ;
 
-    nTexSize = int(mapHeader.dwTexSize);   // размер текстуры ( сейчас 512 )
-    nTileSize = int(mapHeader.dwTileSize); // ( сейчас 64 )
-    nTextures = int(mapHeader.dwTextures); // количество текстур ( которые 512x512 )
-    nTilesPerTexSide = nTexSize / nTileSize; // сколько тайлов по стороне одной текстуры
-    nTilesPerTex = nTilesPerTexSide * nTilesPerTexSide; // сколько всего тайлов в одной текстуре
+    nTexSize = int(mapHeader.dwTexSize);   // СЂР°Р·РјРµСЂ С‚РµРєСЃС‚СѓСЂС‹ ( СЃРµР№С‡Р°СЃ 512 )
+    nTileSize = int(mapHeader.dwTileSize); // ( СЃРµР№С‡Р°СЃ 64 )
+    nTextures = int(mapHeader.dwTextures); // РєРѕР»РёС‡РµСЃС‚РІРѕ С‚РµРєСЃС‚СѓСЂ ( РєРѕС‚РѕСЂС‹Рµ 512x512 )
+    nTilesPerTexSide = nTexSize / nTileSize; // СЃРєРѕР»СЊРєРѕ С‚Р°Р№Р»РѕРІ РїРѕ СЃС‚РѕСЂРѕРЅРµ РѕРґРЅРѕР№ С‚РµРєСЃС‚СѓСЂС‹
+    nTilesPerTex = nTilesPerTexSide * nTilesPerTexSide; // СЃРєРѕР»СЊРєРѕ РІСЃРµРіРѕ С‚Р°Р№Р»РѕРІ РІ РѕРґРЅРѕР№ С‚РµРєСЃС‚СѓСЂРµ
 
     // Reading objects
     SMapObject *pObj = (SMapObject *)(pMapHeader + sizeof(mapHeader));
@@ -538,7 +538,7 @@ BOOL CTerrain::Load(LPCSTR pszFileName, LPCSTR pszAllodName, bool bCave)
     float fpUVTileSize = 1.f / float(nTilesPerTexSide);
     float fpUVMargin = (fpUVTileSize / float(nTileSize)) * 8.0f;
 
-    // Создаём координаты маппинга для "обычных" тайлов
+    // РЎРѕР·РґР°С‘Рј РєРѕРѕСЂРґРёРЅР°С‚С‹ РјР°РїРїРёРЅРіР° РґР»СЏ "РѕР±С‹С‡РЅС‹С…" С‚Р°Р№Р»РѕРІ
     for (int nRot = 0; nRot < 4; nRot++)
     {
         uvCoords[nRot] = dbgnew SUVInfo[nTilesPerTex];
@@ -550,7 +550,7 @@ BOOL CTerrain::Load(LPCSTR pszFileName, LPCSTR pszAllodName, bool bCave)
         }
     }
 
-    // Создаём координаты маппинга для "длинных" тайлов
+    // РЎРѕР·РґР°С‘Рј РєРѕРѕСЂРґРёРЅР°С‚С‹ РјР°РїРїРёРЅРіР° РґР»СЏ "РґР»РёРЅРЅС‹С…" С‚Р°Р№Р»РѕРІ
     for (int nRot = 0; nRot < 4; nRot++)
     {
         uvLongCoords[nRot] = dbgnew SUVInfo[nTilesPerTex];
@@ -921,7 +921,7 @@ float CTerrain::GetZValue(float fpX, float fpY, BOOL bFromLayer)
                 if ((fpX - pVLU->x) * (pVRD->y - pVLU->y) - (fpY - pVLU->y) * (pVRD->x - pVLU->x) >
                     0)
                 {
-                    if (nCount < 10) //  вдруг зациклится из-за ошибок округлени
+                    if (nCount < 10) //  РІРґСЂСѓРі Р·Р°С†РёРєР»РёС‚СЃСЏ РёР·-Р·Р° РѕС€РёР±РѕРє РѕРєСЂСѓРіР»РµРЅРё
                     {
                         if (fDXU * (pVLU->y - pVRU->y) - fDYU * (pVLU->x - pVRU->x) > 0)
                         {
@@ -938,7 +938,7 @@ float CTerrain::GetZValue(float fpX, float fpY, BOOL bFromLayer)
                 }
                 else
                 {
-                    if (nCount < 10) //  вдруг зациклится из-за ошибок округления
+                    if (nCount < 10) //  РІРґСЂСѓРі Р·Р°С†РёРєР»РёС‚СЃСЏ РёР·-Р·Р° РѕС€РёР±РѕРє РѕРєСЂСѓРіР»РµРЅРёСЏ
                     {
                         if (fDXD * (pVLU->y - pVLD->y) - fDYD * (pVLU->x - pVLD->x) < 0)
                         {
@@ -2232,7 +2232,7 @@ void CTerrain::AddToNormal(CPlot3D *pNorm, CPlot3D *p1, CPlot3D *p2, CPlot3D *p3
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Изменение уровня объекта
+// РР·РјРµРЅРµРЅРёРµ СѓСЂРѕРІРЅСЏ РѕР±СЉРµРєС‚Р°
 //
 void CTerrain::SetObjectHieght(int nObjID, float fObjHieght)
 {
@@ -2246,7 +2246,7 @@ void CTerrain::SetObjectHieght(int nObjID, float fObjHieght)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Работа с тайлами
+// Р Р°Р±РѕС‚Р° СЃ С‚Р°Р№Р»Р°РјРё
 //
 void CTerrain::SetTile(CPlot3D ptToSet, int nRot, int nTile)
 {

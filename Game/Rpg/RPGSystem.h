@@ -113,8 +113,8 @@ struct SRPGUserUnitStats
     BYTE cNAWWeaponType;
     WORD wAttackerPrototype;
     //
-    BYTE cSenses[RPG_NUM_SENSES];   // чувствительность по каждому органу чувств
-    BYTE cPercepts[RPG_NUM_SENSES]; // степень заметности для каждого органа чувств
+    BYTE cSenses[RPG_NUM_SENSES];   // С‡СѓРІСЃС‚РІРёС‚РµР»СЊРЅРѕСЃС‚СЊ РїРѕ РєР°Р¶РґРѕРјСѓ РѕСЂРіР°РЅСѓ С‡СѓРІСЃС‚РІ
+    BYTE cPercepts[RPG_NUM_SENSES]; // СЃС‚РµРїРµРЅСЊ Р·Р°РјРµС‚РЅРѕСЃС‚Рё РґР»СЏ РєР°Р¶РґРѕРіРѕ РѕСЂРіР°РЅР° С‡СѓРІСЃС‚РІ
     // hit locations
     SRPGUserHitLocation hls[RPG_NUM_HIT_LOCATIONS]; // all hit locations
     // skills
@@ -189,9 +189,9 @@ public:
     bool IsMagicAttack() const;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// структура, содержащая распределение по разным видам атаки, используется для
-// представления абсорбций по разным видам атаки или распределение повреждения
-// атаки по этим видам
+// СЃС‚СЂСѓРєС‚СѓСЂР°, СЃРѕРґРµСЂР¶Р°С‰Р°СЏ СЂР°СЃРїСЂРµРґРµР»РµРЅРёРµ РїРѕ СЂР°Р·РЅС‹Рј РІРёРґР°Рј Р°С‚Р°РєРё, РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ
+// РїСЂРµРґСЃС‚Р°РІР»РµРЅРёСЏ Р°Р±СЃРѕСЂР±С†РёР№ РїРѕ СЂР°Р·РЅС‹Рј РІРёРґР°Рј Р°С‚Р°РєРё РёР»Рё СЂР°СЃРїСЂРµРґРµР»РµРЅРёРµ РїРѕРІСЂРµР¶РґРµРЅРёСЏ
+// Р°С‚Р°РєРё РїРѕ СЌС‚РёРј РІРёРґР°Рј
 struct SRPGGeneralAttack
 {
     void Load(SaveSchema::Reader &);
@@ -354,8 +354,8 @@ public:
     float fpNAWAttacks[RPG_NUM_ATTACK_TYPES];
     ERPGWeaponTypes rpgNAWWeaponType;
     //
-    SRPGPrimaryStat senses[RPG_NUM_SENSES];   // чувствительность по каждому органу чувств
-    SRPGPrimaryStat percepts[RPG_NUM_SENSES]; // степень заметности для каждого органа чувств
+    SRPGPrimaryStat senses[RPG_NUM_SENSES];   // С‡СѓРІСЃС‚РІРёС‚РµР»СЊРЅРѕСЃС‚СЊ РїРѕ РєР°Р¶РґРѕРјСѓ РѕСЂРіР°РЅСѓ С‡СѓРІСЃС‚РІ
+    SRPGPrimaryStat percepts[RPG_NUM_SENSES]; // СЃС‚РµРїРµРЅСЊ Р·Р°РјРµС‚РЅРѕСЃС‚Рё РґР»СЏ РєР°Р¶РґРѕРіРѕ РѕСЂРіР°РЅР° С‡СѓРІСЃС‚РІ
     // hit locations
     SRPGHitLocation hls[RPG_NUM_HIT_LOCATIONS]; // all hit locations
     // skills
@@ -367,7 +367,7 @@ public:
     // stored RPG values for temporal modifications
     float fBaseHP;
     //
-    float fExpPenalty; // пенальти по экспе. пока оно не заполнится, экспа расти не будет
+    float fExpPenalty; // РїРµРЅР°Р»СЊС‚Рё РїРѕ СЌРєСЃРїРµ. РїРѕРєР° РѕРЅРѕ РЅРµ Р·Р°РїРѕР»РЅРёС‚СЃСЏ, СЌРєСЃРїР° СЂР°СЃС‚Рё РЅРµ Р±СѓРґРµС‚
 private:
     BOOL ProcessModAttackSingle(CUnit*,SRPGCommonStats*,const SRPGAttackPortion*,CItem*,CUnit*,const ModCombat::Defense&,ModCombat::Feedback&);
     BOOL ProcessAttackPortionSingle(CUnit *pUnit, SRPGCommonStats *pCommonStats,

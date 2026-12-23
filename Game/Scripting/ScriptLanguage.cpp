@@ -253,9 +253,9 @@ const SLexemeInfo* ScriptLanguage::Lexemes() const {
 
 
 
-// узнать является ли некий идентификатор (newCmd) идентификатором функции с указанным типом
-// возвращаемого значения (eReturnType) или нет
-// если да функция возвращает укатель на параметры иначе	NULL
+// СѓР·РЅР°С‚СЊ СЏРІР»СЏРµС‚СЃСЏ Р»Рё РЅРµРєРёР№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ (newCmd) РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂРѕРј С„СѓРЅРєС†РёРё СЃ СѓРєР°Р·Р°РЅРЅС‹Рј С‚РёРїРѕРј
+// РІРѕР·РІСЂР°С‰Р°РµРјРѕРіРѕ Р·РЅР°С‡РµРЅРёСЏ (eReturnType) РёР»Рё РЅРµС‚
+// РµСЃР»Рё РґР° С„СѓРЅРєС†РёСЏ РІРѕР·РІСЂР°С‰Р°РµС‚ СѓРєР°С‚РµР»СЊ РЅР° РїР°СЂР°РјРµС‚СЂС‹ РёРЅР°С‡Рµ	NULL
 const char *GetFunctionParams(ScriptLanguage language, ESCCmd newCmd, int eReturnType)
 {
     const SLexemeInfo *pInfo = language.Lexemes();
@@ -288,7 +288,7 @@ const char *GetFunctionParams(ScriptLanguage language, ESCCmd newCmd, int eRetur
     return NULL;
 }
 
-// аналогично GetFunctionParams
+// Р°РЅР°Р»РѕРіРёС‡РЅРѕ GetFunctionParams
 const char *GetProcedureParams(ScriptLanguage language, ESCCmd newCmd)
 {
     const SLexemeInfo *pInfo = language.Lexemes();
@@ -301,7 +301,7 @@ const char *GetProcedureParams(ScriptLanguage language, ESCCmd newCmd)
     return NULL;
 }
 
-// вернуть параметры, те что есть ( либо от функции, либо от процедуры
+// РІРµСЂРЅСѓС‚СЊ РїР°СЂР°РјРµС‚СЂС‹, С‚Рµ С‡С‚Рѕ РµСЃС‚СЊ ( Р»РёР±Рѕ РѕС‚ С„СѓРЅРєС†РёРё, Р»РёР±Рѕ РѕС‚ РїСЂРѕС†РµРґСѓСЂС‹
 const char *GetCommandParams(ScriptLanguage language, ESCCmd newCmd)
 {
     const SLexemeInfo *pInfo = language.Lexemes();
@@ -333,7 +333,7 @@ LPCSTR GetCmdName(ScriptLanguage language, ESCCmd cmd)
 
 void GetLexemeCmd(ScriptLanguage language, LPCSTR pszLexeme, ESCCmd *pCmd, int *pnTrailer)
 {
-    int nMaxFoundLen; // длина самой длиной подходящей лексемы
+    int nMaxFoundLen; // РґР»РёРЅР° СЃР°РјРѕР№ РґР»РёРЅРѕР№ РїРѕРґС…РѕРґСЏС‰РµР№ Р»РµРєСЃРµРјС‹
     // Check for float digit
     if (isdigit(static_cast<unsigned char>(*pszLexeme)) || *pszLexeme == '.' || *pszLexeme == '-')
     {

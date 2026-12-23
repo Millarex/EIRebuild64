@@ -357,12 +357,12 @@ void CI3DScrollText::RecalculateRange()
                 {
                     nHieght += aFontHieght[nFont];
                     nFont = pWord->nFont;
-                    ASSERT(nWidth); // Êòî-òî õî÷åò âûâåñòè ïóñòóþ ñòðîêó
+                    ASSERT(nWidth); // ÐšÑ‚Ð¾-Ñ‚Ð¾ Ñ…Ð¾Ñ‡ÐµÑ‚ Ð²Ñ‹Ð²ÐµÑÑ‚Ð¸ Ð¿ÑƒÑÑ‚ÑƒÑŽ ÑÑ‚Ñ€Ð¾ÐºÑƒ
 
                     /*							if ( nWidth == 0 )
                                                                             {
                                                                                     ASSERT(0); //
-                       Êòî-òî õî÷åò âûâåñòè ïóñòóþ ñòðîêó
+                       ÐšÑ‚Ð¾-Ñ‚Ð¾ Ñ…Ð¾Ñ‡ÐµÑ‚ Ð²Ñ‹Ð²ÐµÑÑ‚Ð¸ Ð¿ÑƒÑÑ‚ÑƒÑŽ ÑÑ‚Ñ€Ð¾ÐºÑƒ
                                                                                     m_aLines[m_aLines.GetUpperBound()]->nLexemIndex++;
                                                                             }
                                                                             else*/

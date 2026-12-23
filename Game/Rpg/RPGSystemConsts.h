@@ -195,12 +195,12 @@ enum ERPGStatsValids
 const DWORD RPG_NUM_SENSES = 6;
 enum ERPGSenses
 {
-    RPGS_SIGHT,     // зрение
-    RPGS_INFRA,     // множитель к обычному зрению на ночное врем
-    RPGS_SENSELIFE, // чувствительность к живому
-    RPGS_HEARING,   // слух
-    RPGS_SMELL,     // нюх
-    RPGS_TRACKING   // выслеживание по следам
+    RPGS_SIGHT,     // Р·СЂРµРЅРёРµ
+    RPGS_INFRA,     // РјРЅРѕР¶РёС‚РµР»СЊ Рє РѕР±С‹С‡РЅРѕРјСѓ Р·СЂРµРЅРёСЋ РЅР° РЅРѕС‡РЅРѕРµ РІСЂРµРј
+    RPGS_SENSELIFE, // С‡СѓРІСЃС‚РІРёС‚РµР»СЊРЅРѕСЃС‚СЊ Рє Р¶РёРІРѕРјСѓ
+    RPGS_HEARING,   // СЃР»СѓС…
+    RPGS_SMELL,     // РЅСЋС…
+    RPGS_TRACKING   // РІС‹СЃР»РµР¶РёРІР°РЅРёРµ РїРѕ СЃР»РµРґР°Рј
 };
 /////////////////////////////////////////////////////////////////////////////////////
 // ******************************************************************************** //
@@ -294,13 +294,13 @@ enum ERPGToolTypes
     RPGTOOL_KEY = 8
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// флаги из UserStats::bFlags
+// С„Р»Р°РіРё РёР· UserStats::bFlags
 enum ERPGStatFlags
 {
     RPGSTAT_BACKSTAB = 1,
     RPGSTAT_CRITICAL = 2,
     RPGSTAT_ELECTRIC = 4,
-    RPGSTAT_SHRINK = 8, // HP изменились из-за слетания спела strenghten
+    RPGSTAT_SHRINK = 8, // HP РёР·РјРµРЅРёР»РёСЃСЊ РёР·-Р·Р° СЃР»РµС‚Р°РЅРёСЏ СЃРїРµР»Р° strenghten
     RPGSTAT_SHOWHPFLY = 16,
     RPGSTAT_CRIT = 32,
     RPGSTAT_PARRY = 64,

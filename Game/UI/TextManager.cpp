@@ -89,7 +89,7 @@ BOOL CMultipleResource::CheckFileExist(LPCSTR pszFileName)
     return bExist;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// Сборка мусора
+// РЎР±РѕСЂРєР° РјСѓСЃРѕСЂР°
 #ifdef TRY_OPEN_EXTERNAL_RESOURCES
 void CMultipleResource::CloseFiles()
 {

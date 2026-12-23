@@ -28,7 +28,7 @@ public:
             return "n/a";
 
         static char buf[64] = { 0 };
-        // TODO: Íå óìåùàåòñÿ íà ıêğàíå çàãğóçêè ñåéâîâ :c
+        // TODO: ĞĞµ ÑƒĞ¼ĞµÑ‰Ğ°ĞµÑ‚ÑÑ Ğ½Ğ° ÑĞºÑ€Ğ°Ğ½Ğµ Ğ·Ğ°Ğ³Ñ€ÑƒĞ·ĞºĞ¸ ÑĞµĞ¹Ğ²Ğ¾Ğ² :c
         // sprintf(buf, "%02d.%02d.%d %02d:%02d", tm->tm_mday, tm->tm_mon + 1,
         //        (tm->tm_year + 1900) % 100, tm->tm_hour, tm->tm_min);
         sprintf(buf, "%02d.%02d %02d:%02d", tm->tm_mday, tm->tm_mon + 1, tm->tm_hour, tm->tm_min);

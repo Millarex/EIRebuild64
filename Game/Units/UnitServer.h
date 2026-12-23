@@ -50,8 +50,8 @@ enum EUnitL1State
     UL1_NONE
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// описание команды, используемое при выполнении разного рода сложных действий - атак,
-// использования скилов итп
+// РѕРїРёСЃР°РЅРёРµ РєРѕРјР°РЅРґС‹, РёСЃРїРѕР»СЊР·СѓРµРјРѕРµ РїСЂРё РІС‹РїРѕР»РЅРµРЅРёРё СЂР°Р·РЅРѕРіРѕ СЂРѕРґР° СЃР»РѕР¶РЅС‹С… РґРµР№СЃС‚РІРёР№ - Р°С‚Р°Рє,
+// РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ СЃРєРёР»РѕРІ РёС‚Рї
 struct SUnitBasicCmd
 {
 public:
@@ -142,7 +142,7 @@ struct SUnitCommand : public SUnitBasicCmd
 public:
     void Load(SaveSchema::Reader &);
     void Store(SaveSchema::Writer &) const;
-    // SUnitAttack cmd;               // описание команды с необходимыми параметрами
+    // SUnitAttack cmd;               // РѕРїРёСЃР°РЅРёРµ РєРѕРјР°РЅРґС‹ СЃ РЅРµРѕР±С…РѕРґРёРјС‹РјРё РїР°СЂР°РјРµС‚СЂР°РјРё
     union
     {
         float fpParam; // additional command parameter
@@ -162,8 +162,8 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// описание единичной анимации для L0, если IsEmpty(), то предназначен просто для смены
-// скорости анимации
+// РѕРїРёСЃР°РЅРёРµ РµРґРёРЅРёС‡РЅРѕР№ Р°РЅРёРјР°С†РёРё РґР»СЏ L0, РµСЃР»Рё IsEmpty(), С‚Рѕ РїСЂРµРґРЅР°Р·РЅР°С‡РµРЅ РїСЂРѕСЃС‚Рѕ РґР»СЏ СЃРјРµРЅС‹
+// СЃРєРѕСЂРѕСЃС‚Рё Р°РЅРёРјР°С†РёРё
 struct SL0Animation
 {
 public:
@@ -195,7 +195,7 @@ public:
     void Store(CSave &) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// последовательность анимаций, используется в L0 как элементарная анимация
+// РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚СЊ Р°РЅРёРјР°С†РёР№, РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РІ L0 РєР°Рє СЌР»РµРјРµРЅС‚Р°СЂРЅР°СЏ Р°РЅРёРјР°С†РёСЏ
 struct SL0AnimationSeq
 {
 public:
@@ -235,7 +235,7 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// полное описание позы для определения анимации suffer, переходов между состояниями и др
+// РїРѕР»РЅРѕРµ РѕРїРёСЃР°РЅРёРµ РїРѕР·С‹ РґР»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ Р°РЅРёРјР°С†РёРё suffer, РїРµСЂРµС…РѕРґРѕРІ РјРµР¶РґСѓ СЃРѕСЃС‚РѕСЏРЅРёСЏРјРё Рё РґСЂ
 struct SL1Pose
 {
 public:
@@ -243,8 +243,8 @@ public:
     void Store(SaveSchema::Writer &) const;
     EUnitPose pose; // no run, only stan/crawl/lay
     bool bAggressive;
-    BYTE bRun; // набор битиков, каждый из которых может заставлять юнит бежать, 1 - от
-               // переключателя, 2 - uc_runto
+    BYTE bRun; // РЅР°Р±РѕСЂ Р±РёС‚РёРєРѕРІ, РєР°Р¶РґС‹Р№ РёР· РєРѕС‚РѕСЂС‹С… РјРѕР¶РµС‚ Р·Р°СЃС‚Р°РІР»СЏС‚СЊ СЋРЅРёС‚ Р±РµР¶Р°С‚СЊ, 1 - РѕС‚
+               // РїРµСЂРµРєР»СЋС‡Р°С‚РµР»СЏ, 2 - uc_runto
 
     void Clear()
     {
@@ -275,19 +275,19 @@ public:
     bool WantRun() { return bRun != 0; }
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// описание текущей команды, выполняемой на 1-м уровне
-// 1-й уровень обеспечивает прозрачную отработку stun/suffer
+// РѕРїРёСЃР°РЅРёРµ С‚РµРєСѓС‰РµР№ РєРѕРјР°РЅРґС‹, РІС‹РїРѕР»РЅСЏРµРјРѕР№ РЅР° 1-Рј СѓСЂРѕРІРЅРµ
+// 1-Р№ СѓСЂРѕРІРµРЅСЊ РѕР±РµСЃРїРµС‡РёРІР°РµС‚ РїСЂРѕР·СЂР°С‡РЅСѓСЋ РѕС‚СЂР°Р±РѕС‚РєСѓ stun/suffer
 struct SL1Command
 {
 public:
     void Load(SaveSchema::Reader &);
     void Store(SaveSchema::Writer &) const;
-    SL0AnimationSeq attackAnimation; // анимация атаки/ходьбы
-    int nTimeStrikeMoment; // момент начала состояния атаки (анимация для атаки содержится в
+    SL0AnimationSeq attackAnimation; // Р°РЅРёРјР°С†РёСЏ Р°С‚Р°РєРё/С…РѕРґСЊР±С‹
+    int nTimeStrikeMoment; // РјРѕРјРµРЅС‚ РЅР°С‡Р°Р»Р° СЃРѕСЃС‚РѕСЏРЅРёСЏ Р°С‚Р°РєРё (Р°РЅРёРјР°С†РёСЏ РґР»СЏ Р°С‚Р°РєРё СЃРѕРґРµСЂР¶РёС‚СЃСЏ РІ
                            // nAttackAnimation)
-    int nHitTime;          // момент нанесения удара ( определяется анимацией )
-    int nTargetID;         // идентификато цели
-    float fpHitDist2;      // максимально допустимое расстояние удара, squared
+    int nHitTime;          // РјРѕРјРµРЅС‚ РЅР°РЅРµСЃРµРЅРёСЏ СѓРґР°СЂР° ( РѕРїСЂРµРґРµР»СЏРµС‚СЃСЏ Р°РЅРёРјР°С†РёРµР№ )
+    int nTargetID;         // РёРґРµРЅС‚РёС„РёРєР°С‚Рѕ С†РµР»Рё
+    float fpHitDist2;      // РјР°РєСЃРёРјР°Р»СЊРЅРѕ РґРѕРїСѓСЃС‚РёРјРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ СѓРґР°СЂР°, squared
     bool bCast;
     ERPGHitLocations eAttackLocation;
     bool bCalledShot;
@@ -340,7 +340,7 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// объект для запоминания наиболее часто используемых анимаций
+// РѕР±СЉРµРєС‚ РґР»СЏ Р·Р°РїРѕРјРёРЅР°РЅРёСЏ РЅР°РёР±РѕР»РµРµ С‡Р°СЃС‚Рѕ РёСЃРїРѕР»СЊР·СѓРµРјС‹С… Р°РЅРёРјР°С†РёР№
 struct SAnimationCache
 {
     DWORD dwAnimationFlags;
@@ -353,12 +353,12 @@ struct SAnimationCache
     SAnimationCache() { Clear(); }
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// структура для хранения промежуточных результотов трассировки до цели
+// СЃС‚СЂСѓРєС‚СѓСЂР° РґР»СЏ С…СЂР°РЅРµРЅРёСЏ РїСЂРѕРјРµР¶СѓС‚РѕС‡РЅС‹С… СЂРµР·СѓР»СЊС‚РѕС‚РѕРІ С‚СЂР°СЃСЃРёСЂРѕРІРєРё РґРѕ С†РµР»Рё
 struct SUCTraceInfo
 {
     CPlot3D ptDest;
     float fpMinDist2;
-    float fpOurHeadH; // высота головы в состоянии стоя для смотрящего юнита
+    float fpOurHeadH; // РІС‹СЃРѕС‚Р° РіРѕР»РѕРІС‹ РІ СЃРѕСЃС‚РѕСЏРЅРёРё СЃС‚РѕСЏ РґР»СЏ СЃРјРѕС‚СЂСЏС‰РµРіРѕ СЋРЅРёС‚Р°
     CUnit *pTarget;   // to avoid costly computation of unitheadpos when its not needed
 
     void Clear()
@@ -394,25 +394,25 @@ private:
     SRPGAttackPortion level1AP;
 
     bool bL1PlayingSuffer;
-    bool bL1MovementFailed; // последний StartMove закончился неудачно
+    bool bL1MovementFailed; // РїРѕСЃР»РµРґРЅРёР№ StartMove Р·Р°РєРѕРЅС‡РёР»СЃСЏ РЅРµСѓРґР°С‡РЅРѕ
     bool bL1SpeedChanged;
-    bool bL1MoveAnimationSet; // если false, то при начале ходьбы после поворота будет выставлена
-                              // анимация ходьбы
-    // сюда записывается анимация, бывшая активной в момент начала проигрывания анимации suffer
+    bool bL1MoveAnimationSet; // РµСЃР»Рё false, С‚Рѕ РїСЂРё РЅР°С‡Р°Р»Рµ С…РѕРґСЊР±С‹ РїРѕСЃР»Рµ РїРѕРІРѕСЂРѕС‚Р° Р±СѓРґРµС‚ РІС‹СЃС‚Р°РІР»РµРЅР°
+                              // Р°РЅРёРјР°С†РёСЏ С…РѕРґСЊР±С‹
+    // СЃСЋРґР° Р·Р°РїРёСЃС‹РІР°РµС‚СЃСЏ Р°РЅРёРјР°С†РёСЏ, Р±С‹РІС€Р°СЏ Р°РєС‚РёРІРЅРѕР№ РІ РјРѕРјРµРЅС‚ РЅР°С‡Р°Р»Р° РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ Р°РЅРёРјР°С†РёРё suffer
     SL0AnimationSeq sufferAnimationMem;
-    int nL1SufferDirection;        // откуда ударили юнита, -1 если не ударяли
-    EUnitL1State eL1State;         // текущее состояние L1
-    SL1Pose currentPose, wishPose; // текущая поза и желаемая полные позы
-    int nL1RunFailCounter;         // счетчик сегментов во время которых бег оказывался невозможным
+    int nL1SufferDirection;        // РѕС‚РєСѓРґР° СѓРґР°СЂРёР»Рё СЋРЅРёС‚Р°, -1 РµСЃР»Рё РЅРµ СѓРґР°СЂСЏР»Рё
+    EUnitL1State eL1State;         // С‚РµРєСѓС‰РµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ L1
+    SL1Pose currentPose, wishPose; // С‚РµРєСѓС‰Р°СЏ РїРѕР·Р° Рё Р¶РµР»Р°РµРјР°СЏ РїРѕР»РЅС‹Рµ РїРѕР·С‹
+    int nL1RunFailCounter;         // СЃС‡РµС‚С‡РёРє СЃРµРіРјРµРЅС‚РѕРІ РІРѕ РІСЂРµРјСЏ РєРѕС‚РѕСЂС‹С… Р±РµРі РѕРєР°Р·С‹РІР°Р»СЃСЏ РЅРµРІРѕР·РјРѕР¶РЅС‹Рј
     CSmartPtr<CEffectParticle> pCastParticle; // casting particle
     int nAttackParamsSetTime;
     // Level commands data
-    int nCanAttackTime; // минимальное время, когда может быть нанесен новый удар
+    int nCanAttackTime; // РјРёРЅРёРјР°Р»СЊРЅРѕРµ РІСЂРµРјСЏ, РєРѕРіРґР° РјРѕР¶РµС‚ Р±С‹С‚СЊ РЅР°РЅРµСЃРµРЅ РЅРѕРІС‹Р№ СѓРґР°СЂ
     int nMoveToTargetTime;
     bool bLcCommandFail;
     bool bLcCompletelyDead;
     bool bLcChangingPoseToAttack;
-    SUnitCommand curCommand, nextCommand; // текущая и следующая команды
+    SUnitCommand curCommand, nextCommand; // С‚РµРєСѓС‰Р°СЏ Рё СЃР»РµРґСѓСЋС‰Р°СЏ РєРѕРјР°РЅРґС‹
     STrainInfo train;
     // EUnitPose oldPose;
     // General data
@@ -421,16 +421,16 @@ private:
     SRPGGeneralAttack rpgDefend;
     //
     float fpZSpeed;
-    // модификаторы к заметностям  и сенсам
+    // РјРѕРґРёС„РёРєР°С‚РѕСЂС‹ Рє Р·Р°РјРµС‚РЅРѕСЃС‚СЏРј  Рё СЃРµРЅСЃР°Рј
     float fpModSound, fpSModSound, fpModVision, fpSModVision;
-    // для реализации tame
-    ETameLevel tameLevel;   // текущий уровень tame юнита
-    int nOriginalPlayerNum; // предыдущий номер плеера юнита (до tame)
+    // РґР»СЏ СЂРµР°Р»РёР·Р°С†РёРё tame
+    ETameLevel tameLevel;   // С‚РµРєСѓС‰РёР№ СѓСЂРѕРІРµРЅСЊ tame СЋРЅРёС‚Р°
+    int nOriginalPlayerNum; // РїСЂРµРґС‹РґСѓС‰РёР№ РЅРѕРјРµСЂ РїР»РµРµСЂР° СЋРЅРёС‚Р° (РґРѕ tame)
     int nPlayerWhoTamed;
-    // через какое количество сегментов необходимо генерировать новый след, число должен состоять
-    // только из единиц в двоичном представлении ( 0, 1, 3, 7, 15 )
+    // С‡РµСЂРµР· РєР°РєРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРµРіРјРµРЅС‚РѕРІ РЅРµРѕР±С…РѕРґРёРјРѕ РіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ РЅРѕРІС‹Р№ СЃР»РµРґ, С‡РёСЃР»Рѕ РґРѕР»Р¶РµРЅ СЃРѕСЃС‚РѕСЏС‚СЊ
+    // С‚РѕР»СЊРєРѕ РёР· РµРґРёРЅРёС† РІ РґРІРѕРёС‡РЅРѕРј РїСЂРµРґСЃС‚Р°РІР»РµРЅРёРё ( 0, 1, 3, 7, 15 )
     int nFootstepGenInterval;
-    SAIMark *lastFootstep; // последний след юнита
+    SAIMark *lastFootstep; // РїРѕСЃР»РµРґРЅРёР№ СЃР»РµРґ СЋРЅРёС‚Р°
     CList<SContSpellInfo> activeContSpells;
     int nBoredCounter;
     int nCommandExecStart;
@@ -438,8 +438,8 @@ private:
     SAnimationCache animMoveCache, animIdleCache;
     ServerAnimationSwitchCallback animCallback;
 
-    DWORD dwFutureEnemies; // маска, показывающая врагов, о которых уже сообщили но они еще не
-                           // активизированы
+    DWORD dwFutureEnemies; // РјР°СЃРєР°, РїРѕРєР°Р·С‹РІР°СЋС‰Р°СЏ РІСЂР°РіРѕРІ, Рѕ РєРѕС‚РѕСЂС‹С… СѓР¶Рµ СЃРѕРѕР±С‰РёР»Рё РЅРѕ РѕРЅРё РµС‰Рµ РЅРµ
+                           // Р°РєС‚РёРІРёР·РёСЂРѕРІР°РЅС‹
 public:
     friend class CModPackage;
     friend class CAIUnitLogic; // source-equivalent follower wish-pose synchronization
@@ -552,9 +552,9 @@ private:
     int CalcSufferDirection(CUnit *pAttacker, BOOL bAreaSpell);
     int GetAnimationLength(DWORD bAnim);
     int GetAnimationHit(DWORD bAnim);
-    // вычисление hit location и attack direction исходя из роста и расположения охотника и жертвы
-    // возвращает указатель на анимацию атаки, хит локейшн в который наносится удар записывается в
-    // cmd, момент нанесения удара в nHit
+    // РІС‹С‡РёСЃР»РµРЅРёРµ hit location Рё attack direction РёСЃС…РѕРґСЏ РёР· СЂРѕСЃС‚Р° Рё СЂР°СЃРїРѕР»РѕР¶РµРЅРёСЏ РѕС…РѕС‚РЅРёРєР° Рё Р¶РµСЂС‚РІС‹
+    // РІРѕР·РІСЂР°С‰Р°РµС‚ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° Р°РЅРёРјР°С†РёСЋ Р°С‚Р°РєРё, С…РёС‚ Р»РѕРєРµР№С€РЅ РІ РєРѕС‚РѕСЂС‹Р№ РЅР°РЅРѕСЃРёС‚СЃСЏ СѓРґР°СЂ Р·Р°РїРёСЃС‹РІР°РµС‚СЃСЏ РІ
+    // cmd, РјРѕРјРµРЅС‚ РЅР°РЅРµСЃРµРЅРёСЏ СѓРґР°СЂР° РІ nHit
     bool CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int &nHit, CMapObject *pMO);
 
     // SOME WEAPON PARAMS
@@ -570,7 +570,7 @@ private:
     int GetSpellCastTime(CSpell *pSpell);
     virtual void GetAttackParams(SAttackParams &ap) const;
     float GetToHit(CUnitServer *pAttacker, bool bBackstab) const;
-    // получить спелл по его номеру - либо из quickspells либо из wands
+    // РїРѕР»СѓС‡РёС‚СЊ СЃРїРµР»Р» РїРѕ РµРіРѕ РЅРѕРјРµСЂСѓ - Р»РёР±Рѕ РёР· quickspells Р»РёР±Рѕ РёР· wands
     CItemQuick *GetSpellQuickItem(int nQSpellNum);
     CSpell *GetSpell(int nQSpellNum);
     CSpell *GetSpell(const SUnitBasicCmd &cmd);
@@ -579,7 +579,7 @@ private:
                            CItemWeapon *pWeapon); // returns attack period in segments
 
     // ATTACK CHECKS
-    // при невозможности кастануть в указанную точку кастует на возможное расстояние
+    // РїСЂРё РЅРµРІРѕР·РјРѕР¶РЅРѕСЃС‚Рё РєР°СЃС‚Р°РЅСѓС‚СЊ РІ СѓРєР°Р·Р°РЅРЅСѓСЋ С‚РѕС‡РєСѓ РєР°СЃС‚СѓРµС‚ РЅР° РІРѕР·РјРѕР¶РЅРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ
     bool IsCastPossible(const SUnitBasicCmd &cmd);
     float GetHitDist(const SUnitBasicCmd &cmd);
     float GetCloseAttackDist(const SUnitBasicCmd &cmd);
@@ -588,24 +588,24 @@ private:
     bool IsLootLocked(CMapObject *pTarget);
     bool NeedReliefTrace(const SUnitBasicCmd &cmd, SUCTraceInfo &info);
     void SetReliefTraceDest(SUCTraceInfo &info, const CPlot3D &ptUnitPos);
-    bool CheckRelief(SUCTraceInfo &info, const CPlot3D &ptFrom); // ptFrom задает x & y
+    bool CheckRelief(SUCTraceInfo &info, const CPlot3D &ptFrom); // ptFrom Р·Р°РґР°РµС‚ x & y
     bool IsTargetReachable(const SUnitBasicCmd &cmd);            // height check
 public:
-    // проверяет, соответствует ли индекс спела/qItema potion`у
+    // РїСЂРѕРІРµСЂСЏРµС‚, СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓРµС‚ Р»Рё РёРЅРґРµРєСЃ СЃРїРµР»Р°/qItema potion`Сѓ
     bool IsPotion(int nQSpellNum);
-    // позволяет проверить возможна ли атака cmd по pTarget с текущей позиции
+    // РїРѕР·РІРѕР»СЏРµС‚ РїСЂРѕРІРµСЂРёС‚СЊ РІРѕР·РјРѕР¶РЅР° Р»Рё Р°С‚Р°РєР° cmd РїРѕ pTarget СЃ С‚РµРєСѓС‰РµР№ РїРѕР·РёС†РёРё
     bool CanAttack(const SUnitBasicCmd &cmd);
     bool CanAttackFrom(const SUnitBasicCmd &cmd, const CPlot3D &ptPos);
 
 private:
     // ATTACK PLANNING
-    // определяет можно ли атаковать pTarget из текущей позиции, если можно создает план
+    // РѕРїСЂРµРґРµР»СЏРµС‚ РјРѕР¶РЅРѕ Р»Рё Р°С‚Р°РєРѕРІР°С‚СЊ pTarget РёР· С‚РµРєСѓС‰РµР№ РїРѕР·РёС†РёРё, РµСЃР»Рё РјРѕР¶РЅРѕ СЃРѕР·РґР°РµС‚ РїР»Р°РЅ
     bool CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bool testPosition = false);
     void StartAttack();
     void MoveToTarget();
     void ExecAttack();
     float CalcAttackPathLeng(const SUnitCommand &cmd, CAIFullRoute &move);
-    // может изменить команду - превратить в attack from point, вернет false в случае неудачи
+    // РјРѕР¶РµС‚ РёР·РјРµРЅРёС‚СЊ РєРѕРјР°РЅРґСѓ - РїСЂРµРІСЂР°С‚РёС‚СЊ РІ attack from point, РІРµСЂРЅРµС‚ false РІ СЃР»СѓС‡Р°Рµ РЅРµСѓРґР°С‡Рё
     bool FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck);
     void ShowFoundPath(CAIFullRoute &move, const CPlot3D &ptDest, int pathType, int pathResult,
                        float fpShowLeng = 1e6f);
@@ -614,17 +614,17 @@ private:
     bool CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes);
 
     // ATTACK EXECUTION
-    // bBackstab в данном случае показывает, что взаимное положение юнитов допускает
-    // использование навыка backstab, направление удара вычисляется в CalcAttackDirection()
+    // bBackstab РІ РґР°РЅРЅРѕРј СЃР»СѓС‡Р°Рµ РїРѕРєР°Р·С‹РІР°РµС‚, С‡С‚Рѕ РІР·Р°РёРјРЅРѕРµ РїРѕР»РѕР¶РµРЅРёРµ СЋРЅРёС‚РѕРІ РґРѕРїСѓСЃРєР°РµС‚
+    // РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РЅР°РІС‹РєР° backstab, РЅР°РїСЂР°РІР»РµРЅРёРµ СѓРґР°СЂР° РІС‹С‡РёСЃР»СЏРµС‚СЃСЏ РІ CalcAttackDirection()
     BOOL ProcessAttackPortionOwned(SRPGAttackPortion*, CUnit*, CUnit*, bool inheritedDefense, bool explicitCustom);
     BOOL CreateCustomAttackPortion0(SRPGAttackPortion&);
     BOOL CreateConditionalRetailAttackPortion(SRPGAttackPortion &ap, BOOL bBackstab,
                                              ERPGHitLocations eAttackLocation, bool bCalledShot);
     BOOL CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL bBackstab,
                                           ERPGHitLocations eAttackLocation, bool bCalledShot, bool leftHand=false);
-    // вычислить попали ли по цели
+    // РІС‹С‡РёСЃР»РёС‚СЊ РїРѕРїР°Р»Рё Р»Рё РїРѕ С†РµР»Рё
     bool DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttacker, float accuracyBonus=0);
-    // если в оружии есть спелл он должен быть использован
+    // РµСЃР»Рё РІ РѕСЂСѓР¶РёРё РµСЃС‚СЊ СЃРїРµР»Р» РѕРЅ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅ
     void UseCurrentWeaponSpell(CMapObject *pTarget, CItemWeapon *attackWeapon=nullptr, bool leftHand=false);
     void UseArmorSpells(bool bBeforeAttack);
     void UseSpell();
@@ -679,7 +679,7 @@ public:
     void InformFailure(DWORD dwAction);
     void InformAttackPathNotFound(const SUnitCommand &cmd);
     //
-    // вызывается из aiscanunits когда сообщение об изменении доходит до юнита
+    // РІС‹Р·С‹РІР°РµС‚СЃСЏ РёР· aiscanunits РєРѕРіРґР° СЃРѕРѕР±С‰РµРЅРёРµ РѕР± РёР·РјРµРЅРµРЅРёРё РґРѕС…РѕРґРёС‚ РґРѕ СЋРЅРёС‚Р°
     void HearNewEnemiesMsg(DWORD dwNewEnemies);
     virtual void RemovePendingDiplomacy();
     // try to tame unit
@@ -717,7 +717,7 @@ public:
     //
     virtual bool HaveLowShapes() const;
     virtual bool HaveHighShapes() const;
-    // пересчитывает заметности, шумность, частоту оставления следов
+    // РїРµСЂРµСЃС‡РёС‚С‹РІР°РµС‚ Р·Р°РјРµС‚РЅРѕСЃС‚Рё, С€СѓРјРЅРѕСЃС‚СЊ, С‡Р°СЃС‚РѕС‚Сѓ РѕСЃС‚Р°РІР»РµРЅРёСЏ СЃР»РµРґРѕРІ
     virtual void RecalcAIParams();
     //
     // DAMAGE Processing of some actions influencing health of unit
@@ -726,9 +726,9 @@ public:
     virtual BOOL ProcessAttackPortion(SRPGAttackPortion *lpAttackPortion, CUnit *pAttacker,
                                       CUnit *pExpDest);
     virtual BOOL Heal(float fpPower);
-    // вызывается из MapObject, юнит получил некий damage
+    // РІС‹Р·С‹РІР°РµС‚СЃСЏ РёР· MapObject, СЋРЅРёС‚ РїРѕР»СѓС‡РёР» РЅРµРєРёР№ damage
     void TakeDamage(CUnit *pAttacker, BOOL bAreaSpell);
-    // вызывается если юнит таки помер
+    // РІС‹Р·С‹РІР°РµС‚СЃСЏ РµСЃР»Рё СЋРЅРёС‚ С‚Р°РєРё РїРѕРјРµСЂ
     void MakeNewEnemies(CMapObjectPtrList &units, CUnit *pTest, CUnit *pEnemy);
     void AlarmEverybodyWhoSawDeath(CUnit *pAttacker);
     //
@@ -785,7 +785,7 @@ public:
     void CmdUseTrap(int nQItemNum);
     void InterruptCommand();
     void SetAnimationSwitchCallback(ServerAnimationSwitchCallback cb) { animCallback = cb; }
-    // проверки текущих команд
+    // РїСЂРѕРІРµСЂРєРё С‚РµРєСѓС‰РёС… РєРѕРјР°РЅРґ
     bool HasAttack(CMapObject *pTarget)
     {
         return (curCommand.IsAttack() && curCommand.pTarget == pTarget) ||
@@ -820,7 +820,7 @@ public:
     virtual void Load(CSave &file) = delete;
     virtual void Store(CSave &file) = delete;
     // get some sense parameters
-    // прямые, достоверные чувства
+    // РїСЂСЏРјС‹Рµ, РґРѕСЃС‚РѕРІРµСЂРЅС‹Рµ С‡СѓРІСЃС‚РІР°
     float GetVisionSense() const
     {
         return rpgUnitStats.senses[RPGS_SIGHT].fpEffectiveValue * fpSModVision;
@@ -830,7 +830,7 @@ public:
     float GetLifeDetect() const { return rpgUnitStats.percepts[RPGS_SENSELIFE].fpEffectiveValue; }
     float GetVisionArc() const { return rpgUnitStats.fpVisionArc; }
     float GetPeripheral() const { return rpgUnitStats.fpPeripheral; }
-    // чувства следов/ звуков, достаточны для подозрений только
+    // С‡СѓРІСЃС‚РІР° СЃР»РµРґРѕРІ/ Р·РІСѓРєРѕРІ, РґРѕСЃС‚Р°С‚РѕС‡РЅС‹ РґР»СЏ РїРѕРґРѕР·СЂРµРЅРёР№ С‚РѕР»СЊРєРѕ
     float GetFSVisionSense() const
     {
         return rpgUnitStats.senses[RPGS_TRACKING].fpEffectiveValue * fpSModVision;

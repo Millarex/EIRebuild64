@@ -31,14 +31,14 @@ class CHoover;
 class CParty;
 class CEffectSpell;
 /////////////////////////////////////////////////////////////////////////////////////
-// для UserData item`ов
-// структура для хранения информации об идентификаторе итема, с которого этот итем
-// скопирован
+// РґР»СЏ UserData item`РѕРІ
+// СЃС‚СЂСѓРєС‚СѓСЂР° РґР»СЏ С…СЂР°РЅРµРЅРёСЏ РёРЅС„РѕСЂРјР°С†РёРё РѕР± РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂРµ РёС‚РµРјР°, СЃ РєРѕС‚РѕСЂРѕРіРѕ СЌС‚РѕС‚ РёС‚РµРј
+// СЃРєРѕРїРёСЂРѕРІР°РЅ
 class CItemSrcInfo : public CObjectBase
 {
     OBJECT_BASIC_METHODS(CItemSrcInfo)
 public:
-    int nSrcItemID; // ID в itemmanager`e партии
+    int nSrcItemID; // ID РІ itemmanager`e РїР°СЂС‚РёРё
 };
 /////////////////////////////////////////////////////////////////////////////////////
 // -------------------------------- World server
@@ -82,8 +82,8 @@ public:
     CPlot3D ptDefaultCamera;
     CAIMap aiMap;
     CScript script, scriptTemp;
-    CFofTracker fof;         // свой-чужой
-    EInterface curInterface; // интерфейс необходимый клиентам для работы с этим сервером
+    CFofTracker fof;         // СЃРІРѕР№-С‡СѓР¶РѕР№
+    EInterface curInterface; // РёРЅС‚РµСЂС„РµР№СЃ РЅРµРѕР±С…РѕРґРёРјС‹Р№ РєР»РёРµРЅС‚Р°Рј РґР»СЏ СЂР°Р±РѕС‚С‹ СЃ СЌС‚РёРј СЃРµСЂРІРµСЂРѕРј
 
     CString szMobFileName;     // name of the loaded MOB-file
     CString szZoneFileName;    // name of zone

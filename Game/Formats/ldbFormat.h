@@ -11,10 +11,10 @@ struct SLDBPrototype
     CPlot2D ptUsePlaces[2]; // places it can be used from
     DWORD dwNumValidPlaces;
     float fpScaleMn;       // multiplier on distance due to different size of levers
-    DWORD dwSwitchTime;    // время переключения в сегментах
-    CString szMaterial;    // имя материала, из которого этот рычаг сделан
-    CString szSwitchSound; // имя звука для проигрывания во время открывания
-    CString szDescription; // описание этого рычага
+    DWORD dwSwitchTime;    // РІСЂРµРјСЏ РїРµСЂРµРєР»СЋС‡РµРЅРёСЏ РІ СЃРµРіРјРµРЅС‚Р°С…
+    CString szMaterial;    // РёРјСЏ РјР°С‚РµСЂРёР°Р»Р°, РёР· РєРѕС‚РѕСЂРѕРіРѕ СЌС‚РѕС‚ СЂС‹С‡Р°Рі СЃРґРµР»Р°РЅ
+    CString szSwitchSound; // РёРјСЏ Р·РІСѓРєР° РґР»СЏ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ РІРѕ РІСЂРµРјСЏ РѕС‚РєСЂС‹РІР°РЅРёСЏ
+    CString szDescription; // РѕРїРёСЃР°РЅРёРµ СЌС‚РѕРіРѕ СЂС‹С‡Р°РіР°
 public:
     SLDBPrototype() { dwNumValidPlaces = 0; }
     void AddPoint(float fpX, float fpY);

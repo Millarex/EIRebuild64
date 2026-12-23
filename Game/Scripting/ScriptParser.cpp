@@ -322,7 +322,7 @@ BOOL CScriptCompiler::LoadFunction(SSCCmd &res, POSITION &pos, CLexemeList &lexe
 
         if(*pszParams=='?')++pszParams;else if(*pszParams=='+')--pszParams;
         bFailed = FALSE;
-        lexSigned = SignName(lex); // для обработки глобальных переменных вторичных скриптов
+        lexSigned = SignName(lex); // РґР»СЏ РѕР±СЂР°Р±РѕС‚РєРё РіР»РѕР±Р°Р»СЊРЅС‹С… РїРµСЂРµРјРµРЅРЅС‹С… РІС‚РѕСЂРёС‡РЅС‹С… СЃРєСЂРёРїС‚РѕРІ
         switch (pszParams[0])
         {
         case 'f':
@@ -373,8 +373,8 @@ BOOL CScriptCompiler::LoadFunction(SSCCmd &res, POSITION &pos, CLexemeList &lexe
             nObjectParam++;
             szParamType = "object";
             break;
-        case 'O': // этот параметр должен быть глобальной переменной, обычно для использования в
-                  // цикле
+        case 'O': // СЌС‚РѕС‚ РїР°СЂР°РјРµС‚СЂ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РіР»РѕР±Р°Р»СЊРЅРѕР№ РїРµСЂРµРјРµРЅРЅРѕР№, РѕР±С‹С‡РЅРѕ РґР»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ РІ
+                  // С†РёРєР»Рµ
             scrParam.nVarNumber = -1;
             gScrParam.eType = ptObject;
             gScrParam.nVarNumber = globalVars.oVars.GetVariableIndex(lex);
@@ -415,7 +415,7 @@ BOOL CScriptCompiler::LoadFunction(SSCCmd &res, POSITION &pos, CLexemeList &lexe
             if (scrParam.nVarNumber < 0 && gScrParam.nVarNumber < 0)
             { // last chance - function as a parameter
                 funcParam.Clear();
-                funcParam.nNumber = scrParam.nNumber; // место куда записывать результат функции
+                funcParam.nNumber = scrParam.nNumber; // РјРµСЃС‚Рѕ РєСѓРґР° Р·Р°РїРёСЃС‹РІР°С‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚ С„СѓРЅРєС†РёРё
                 funcParam.eType = scrParam.eType;
                 pszNewParams = GetFunctionParams(language, cmd, funcParam.eType);
                 if (pszNewParams)
@@ -590,11 +590,11 @@ BOOL CScriptCompiler::LoadCommandsList(SScriptThread &res, POSITION &pos, CLexem
             }
         }
         else
-        { // это не стандартная функция
+        { // СЌС‚Рѕ РЅРµ СЃС‚Р°РЅРґР°СЂС‚РЅР°СЏ С„СѓРЅРєС†РёСЏ
             lexSigned = SignName(lex);
             bRv = FALSE;
             for (i = 0; i < scripts.GetSize(); i++)
-            { // может это вызов одного из скриптов ???
+            { // РјРѕР¶РµС‚ СЌС‚Рѕ РІС‹Р·РѕРІ РѕРґРЅРѕРіРѕ РёР· СЃРєСЂРёРїС‚РѕРІ ???
                 if (scripts[i].szScriptName == lex || scripts[i].szScriptName == lexSigned)
                 {
                     bRv = TRUE;
@@ -610,7 +610,7 @@ BOOL CScriptCompiler::LoadCommandsList(SScriptThread &res, POSITION &pos, CLexem
                 }
             }
             if (!bRv)
-            { // может оператор присвоения
+            { // РјРѕР¶РµС‚ РѕРїРµСЂР°С‚РѕСЂ РїСЂРёСЃРІРѕРµРЅРёСЏ
                 if (globalVars.IsVariableName(lex))
                     bRv = LoadAssignOperator(command, pos, lexemes, vars, lex);
                 else if (globalVars.IsVariableName(lexSigned))

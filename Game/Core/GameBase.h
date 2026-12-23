@@ -77,7 +77,7 @@ public:
     int AddRef();
     int DecRefCount();
     virtual void Release();
-    // функция должна освободить все ссылки на другие объекты, находящиеся в этом объекте
+    // С„СѓРЅРєС†РёСЏ РґРѕР»Р¶РЅР° РѕСЃРІРѕР±РѕРґРёС‚СЊ РІСЃРµ СЃСЃС‹Р»РєРё РЅР° РґСЂСѓРіРёРµ РѕР±СЉРµРєС‚С‹, РЅР°С…РѕРґСЏС‰РёРµСЃСЏ РІ СЌС‚РѕРј РѕР±СЉРµРєС‚Рµ
     virtual void FreeReferences() {}
     // flags functions (may be this functions unnecessary)
     void SetFlag(DWORD dwFlag) { dwFlags |= dwFlag; }

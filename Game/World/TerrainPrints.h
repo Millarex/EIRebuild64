@@ -9,7 +9,7 @@ private:
     bool terrainSurface=false;
     std::vector<owned::GameParticleGpu> terrainPatches;
     bool bProjected; // is mesh created from terrain projection ?
-    bool bVisible;   // visible, если мы этот след уже видели...
+    bool bVisible;   // visible, РµСЃР»Рё РјС‹ СЌС‚РѕС‚ СЃР»РµРґ СѓР¶Рµ РІРёРґРµР»Рё...
     // geometry-relative data
     float fX, fY; // prints placement
     float fSizeX; // prints size
@@ -97,7 +97,7 @@ private:
     float fGeomRotateStep;
     short nIncrementingTime; // during this time bloodprints will increase their size
     int nBloodType;
-    bool bSmall; // true, если это маленькая капля
+    bool bSmall; // true, РµСЃР»Рё СЌС‚Рѕ РјР°Р»РµРЅСЊРєР°СЏ РєР°РїР»СЏ
 public:
     CBloodPrints(float fX, float fY, float fSize, float fFinalSize, float fPower, int nLifetime,
                  int nFadeoutTime, DWORD dwType, DWORD dwColor, bool bSmall);

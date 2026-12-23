@@ -755,7 +755,7 @@ void CCamera::Step(float fpStep)
         }
     }
     {
-        // подтянуть anchor point по координате Z
+        // РїРѕРґС‚СЏРЅСѓС‚СЊ anchor point РїРѕ РєРѕРѕСЂРґРёРЅР°С‚Рµ Z
         /*
         float fAverageZ = GetSplineHeight( ptAnchorPoint, 8, 8 );
         */

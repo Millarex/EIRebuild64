@@ -126,7 +126,7 @@ bool CGameMOBFile::Load(CWorldServer *pWorldServer, bool bSkipScript, bool objec
             OwnedRender::E1MobSource::Admitted(std::uint32_t(pObject->p_nID),
                 source ? std::uint32_t(source->p_tidTypeID) : 0u, admitted);
         }
-        // чтобы колонна не ходила
+        // С‡С‚РѕР±С‹ РєРѕР»РѕРЅРЅР° РЅРµ С…РѕРґРёР»Р°
         /*if (pObject->p_nID != 2 || ((CMEObject *)pObject)->p_szTemplate != "unmoco2")
         {*/
         if (pObject->m_eType == MEOT_UNIT && pObject->p_lpMapObject)

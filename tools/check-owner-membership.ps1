@@ -23,7 +23,7 @@ $sv=(Get-ChildItem "$sdk/Include" -Directory | Where-Object {Test-Path "$($_.Ful
 $env:INCLUDE="$vc/include;$vc/atlmfc/include;$sdk/Include/$sv/ucrt;$sdk/Include/$sv/um;$sdk/Include/$sv/shared;$sdk/Include/$sv/winrt"
 $env:LIB="$vc/lib/x64;$vc/atlmfc/lib/x64;$sdk/Lib/$sv/ucrt/x64;$sdk/Lib/$sv/um/x64"
 $env:PATH="$vc/bin/Hostx64/x64;$sdk/bin/$sv/x64;$env:PATH"
-& "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/check-owner-membership.obj" "$repo/tools/check-owner-membership.cpp" *> "$out/compile.txt"
+& "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /source-charset:utf-8 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/check-owner-membership.obj" "$repo/tools/check-owner-membership.cpp" *> "$out/compile.txt"
 if($LASTEXITCODE -ne 0){Get-Content "$out/compile.txt" -Tail 20;throw 'compile failed'}
 $lines=Get-Content "$cache/out/obj/x64/Release/EI_Rebuild/EI_Rebuild.tlog/link.command.1.tlog"
 $argsText=($lines | Select-Object -Skip 1) -join "`r`n"
@@ -33,7 +33,7 @@ $argsText=[regex]::Replace($argsText,'/IMPLIB:"[^"]+"',('/IMPLIB:"'+$out+'/check
 $argsText=[regex]::Replace($argsText,'/LTCGOUT:"[^"]+"','')
 $argsText=$argsText.Replace('/LTCG:incremental','/LTCG').Replace('/SUBSYSTEM:WINDOWS','/SUBSYSTEM:CONSOLE')
 $argsText+=' "'+$out+'/check-owner-membership.obj"'
-    & "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/BaseManager.obj" "$repo/Game/Core/BaseManager.cpp" *> "$out/base-compile.txt"
+    & "$vc/bin/Hostx64/x64/cl.exe" /nologo /c /std:c++17 /source-charset:utf-8 /EHsc /MT /O2 /Gy /DNDEBUG /DDT_POLYREF64 /DWIN32 /D__GAME__ /DBRANCH_DX11 /DEID3D11_EMBEDDED /D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0A00 "/I$repo" "/I$repo/external/owned-renderer/Source" "/I$cache/out/include" "/I$cache/out/x64/Release/luajit/include" "/I$repo/external/recastnavigation/Detour/Include" "/Fo$out/BaseManager.obj" "$repo/Game/Core/BaseManager.cpp" *> "$out/base-compile.txt"
     if($LASTEXITCODE -ne 0){Get-Content "$out/base-compile.txt" -Tail 12;throw 'BaseManager compile failed'}
     $argsText=$argsText.Replace(($cache+'/out/obj/x64/Release/EI_Rebuild/BaseManager.obj').Replace('/','\').ToUpperInvariant(),('"'+$out+'/BaseManager.obj"'))
 [IO.File]::WriteAllText("$out/link.rsp",$argsText)

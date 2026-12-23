@@ -71,7 +71,7 @@ BOOL SRPGScienceStats::CanDisarmTrap() const
 /////////////////////////////////////////////////////////////////////////////////////
 // SRPGGeneralAttack
 /////////////////////////////////////////////////////////////////////////////////////
-// существенно упрощенная функция расчета повреждений для быстрых прикидок
+// СЃСѓС‰РµСЃС‚РІРµРЅРЅРѕ СѓРїСЂРѕС‰РµРЅРЅР°СЏ С„СѓРЅРєС†РёСЏ СЂР°СЃС‡РµС‚Р° РїРѕРІСЂРµР¶РґРµРЅРёР№ РґР»СЏ Р±С‹СЃС‚СЂС‹С… РїСЂРёРєРёРґРѕРє
 WORD SRPGGeneralAttack::CalcDamage(const SRPGGeneralAttack &def) const
 {
     WORD wRes = 0;
@@ -1343,7 +1343,7 @@ void SRPGUnitStats::RecalcInternalHeroStats(float fHeroItemsWeight)
     //	lpCommonStats->ssHP.fpCurrent = CollectHP( lpCommonStats->ssHP.fpMax );
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// нанести повреждения по вещи и послать нотификации в соответствующих случаях
+// РЅР°РЅРµСЃС‚Рё РїРѕРІСЂРµР¶РґРµРЅРёСЏ РїРѕ РІРµС‰Рё Рё РїРѕСЃР»Р°С‚СЊ РЅРѕС‚РёС„РёРєР°С†РёРё РІ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓСЋС‰РёС… СЃР»СѓС‡Р°СЏС…
 static void DamageItem(CItem *pItem, CUnit *pUnit, float fDamage, DWORD dwCrippledNotify,
                        DWORD dwCriticalNotify)
 {
@@ -1873,7 +1873,7 @@ float SRPGUnitStats::GetBaseBackstabDamageMultiplier() const
 }
 float SRPGUnitStats::GetBackstabDamageMultiplier(CUnit *pUnit) const
 {
-    // отказались от backstab как skill и поэтому items больше не влияют на него
+    // РѕС‚РєР°Р·Р°Р»РёСЃСЊ РѕС‚ backstab РєР°Рє skill Рё РїРѕСЌС‚РѕРјСѓ items Р±РѕР»СЊС€Рµ РЅРµ РІР»РёСЏСЋС‚ РЅР° РЅРµРіРѕ
     return GetBaseBackstabDamageMultiplier();
 }
 /////////////////////////////////////////////////////////////////////////////////////

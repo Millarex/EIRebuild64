@@ -98,7 +98,7 @@ void CMMIOResource::CloseResource()
 }
 
 //--------------------------------------------------------------------------------------------
-// Открывает требуемый ресурс и ставит позицию для чтения на начало файла
+// РћС‚РєСЂС‹РІР°РµС‚ С‚СЂРµР±СѓРµРјС‹Р№ СЂРµСЃСѓСЂСЃ Рё СЃС‚Р°РІРёС‚ РїРѕР·РёС†РёСЋ РґР»СЏ С‡С‚РµРЅРёСЏ РЅР° РЅР°С‡Р°Р»Рѕ С„Р°Р№Р»Р°
 BOOL CMMIOResource::OpenFile(LPCSTR pszFileName, LPDWORD pnDataSize)
 {
     CloseFile();
@@ -157,7 +157,7 @@ BOOL CMMIOResource::OpenFile(int nID, LPDWORD pnDataSize)
     return TRUE;
 }
 
-// Закрыть открытый файл
+// Р—Р°РєСЂС‹С‚СЊ РѕС‚РєСЂС‹С‚С‹Р№ С„Р°Р№Р»
 #ifdef TRY_OPEN_EXTERNAL_RESOURCES_FOR_MMIO
 void CMMIOResource::CloseFile()
 {
@@ -175,7 +175,7 @@ void CMMIOResource::CloseFile()
 #endif
 
 //--------------------------------------------------------------------------------------------
-// Возвращает число прочитанных байт и -1 при ошибке
+// Р’РѕР·РІСЂР°С‰Р°РµС‚ С‡РёСЃР»Рѕ РїСЂРѕС‡РёС‚Р°РЅРЅС‹С… Р±Р°Р№С‚ Рё -1 РїСЂРё РѕС€РёР±РєРµ
 int CMMIOResource::Read(LPVOID pData, int nSize)
 {
     if (!dwFileOffset)

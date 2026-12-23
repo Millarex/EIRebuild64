@@ -28,14 +28,14 @@
 const int N_AI_MAX_HEIGHT = 0x1FF;        // max integer height in SAITile
 const int N_AI_MAX_DEPTH = 0x3E;          // max depth in SAITile
 const int N_AI_MAX_OBJECT_HEIGHT = 1020;  // max obstacle height for ai map objects
-const int N_AI_MAX_WAVE_SEARCH_LENG = 24; // максимальный путь в тайлах, рассчитываемый волной
-const int N_AI_MAX_SEGMENT_SIZE = 32;     // максимальное количество узлов в одном сегменте
+const int N_AI_MAX_WAVE_SEARCH_LENG = 24; // РјР°РєСЃРёРјР°Р»СЊРЅС‹Р№ РїСѓС‚СЊ РІ С‚Р°Р№Р»Р°С…, СЂР°СЃСЃС‡РёС‚С‹РІР°РµРјС‹Р№ РІРѕР»РЅРѕР№
+const int N_AI_MAX_SEGMENT_SIZE = 32;     // РјР°РєСЃРёРјР°Р»СЊРЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ СѓР·Р»РѕРІ РІ РѕРґРЅРѕРј СЃРµРіРјРµРЅС‚Рµ
 const int N_AI_MAX_DISTANCE_FROM_GRAPH_PATH =
-    10;                               // не должно быть больше 2*N_AI_GRAPH_CELL_SIZE
-                                      // и должно быть много меньше N_MAP_WAVE_SEARCH_SIZE
-const int N_AI_LOCK_MATRIX_SIZE = 16; // размер матрицы для блокирования проходов
+    10;                               // РЅРµ РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ Р±РѕР»СЊС€Рµ 2*N_AI_GRAPH_CELL_SIZE
+                                      // Рё РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РјРЅРѕРіРѕ РјРµРЅСЊС€Рµ N_MAP_WAVE_SEARCH_SIZE
+const int N_AI_LOCK_MATRIX_SIZE = 16; // СЂР°Р·РјРµСЂ РјР°С‚СЂРёС†С‹ РґР»СЏ Р±Р»РѕРєРёСЂРѕРІР°РЅРёСЏ РїСЂРѕС…РѕРґРѕРІ
 const float FP_AI_MAX_LOCK_RADIUS =
-    2; // радиус максимального блокирующего элемента, связан с N_AI_LOCK_MATRIX_SIZE
+    2; // СЂР°РґРёСѓСЃ РјР°РєСЃРёРјР°Р»СЊРЅРѕРіРѕ Р±Р»РѕРєРёСЂСѓСЋС‰РµРіРѕ СЌР»РµРјРµРЅС‚Р°, СЃРІСЏР·Р°РЅ СЃ N_AI_LOCK_MATRIX_SIZE
 
 const int N_AI_LOCK_BLK_PER_MATRIX = (N_AI_LOCK_MATRIX_SIZE / 4 + 1);
 const int N_AI_LOCK_HASH_SIZE = 1024; // must be power of 2
@@ -93,33 +93,33 @@ public:
 };
 
 /////////////////////////////////////////////////////////////////////////////////////
-// информация о текущем состоянии процесса поиска и выполнения пути для некоего юнита
+// РёРЅС„РѕСЂРјР°С†РёСЏ Рѕ С‚РµРєСѓС‰РµРј СЃРѕСЃС‚РѕСЏРЅРёРё РїСЂРѕС†РµСЃСЃР° РїРѕРёСЃРєР° Рё РІС‹РїРѕР»РЅРµРЅРёСЏ РїСѓС‚Рё РґР»СЏ РЅРµРєРѕРµРіРѕ СЋРЅРёС‚Р°
 struct SAIPath
 {
 public:
     void Load(SaveSchema::Reader &);
     void Store(SaveSchema::Writer &) const;
 public:
-    CAIFullRoute curSegment; // текущий сегмент пути
+    CAIFullRoute curSegment; // С‚РµРєСѓС‰РёР№ СЃРµРіРјРµРЅС‚ РїСѓС‚Рё
 
-    // CAIRoute graphRoute;                // маршрут по графу
-    CAIRoute toGo;         // осталось пройти эту часть пути
-    CPlot2D ptFinish;      // точка назначения рассчитанного маршрута в AITile`s
-    CPlot3D ptDestination = CPlot3D(0, 0, 0); // изначальная точка назначения ( a wish point )
-    bool bFinished;        // если TRUE curSegment - последний сегмент пути
-                           // bRouteFailed показывает удалось ли дойти до намеченной цели, если
-                           // подходы к цели были непроходимы, то считается что route был успешным
+    // CAIRoute graphRoute;                // РјР°СЂС€СЂСѓС‚ РїРѕ РіСЂР°С„Сѓ
+    CAIRoute toGo;         // РѕСЃС‚Р°Р»РѕСЃСЊ РїСЂРѕР№С‚Рё СЌС‚Сѓ С‡Р°СЃС‚СЊ РїСѓС‚Рё
+    CPlot2D ptFinish;      // С‚РѕС‡РєР° РЅР°Р·РЅР°С‡РµРЅРёСЏ СЂР°СЃСЃС‡РёС‚Р°РЅРЅРѕРіРѕ РјР°СЂС€СЂСѓС‚Р° РІ AITile`s
+    CPlot3D ptDestination = CPlot3D(0, 0, 0); // РёР·РЅР°С‡Р°Р»СЊРЅР°СЏ С‚РѕС‡РєР° РЅР°Р·РЅР°С‡РµРЅРёСЏ ( a wish point )
+    bool bFinished;        // РµСЃР»Рё TRUE curSegment - РїРѕСЃР»РµРґРЅРёР№ СЃРµРіРјРµРЅС‚ РїСѓС‚Рё
+                           // bRouteFailed РїРѕРєР°Р·С‹РІР°РµС‚ СѓРґР°Р»РѕСЃСЊ Р»Рё РґРѕР№С‚Рё РґРѕ РЅР°РјРµС‡РµРЅРЅРѕР№ С†РµР»Рё, РµСЃР»Рё
+                           // РїРѕРґС…РѕРґС‹ Рє С†РµР»Рё Р±С‹Р»Рё РЅРµРїСЂРѕС…РѕРґРёРјС‹, С‚Рѕ СЃС‡РёС‚Р°РµС‚СЃСЏ С‡С‚Рѕ route Р±С‹Р» СѓСЃРїРµС€РЅС‹Рј
     bool bRouteFailed;
-    // bTryAnyPath - если стоит этот флажок, то пытаться дойти до цели до
-    // исчерпания всех возможностей ( разница заключается в том, что если bTryAnyPath, то всегда
-    // используется bTryWalkAround в aiMap::FindGraphPath, а иначе только в первый раз
+    // bTryAnyPath - РµСЃР»Рё СЃС‚РѕРёС‚ СЌС‚РѕС‚ С„Р»Р°Р¶РѕРє, С‚Рѕ РїС‹С‚Р°С‚СЊСЃСЏ РґРѕР№С‚Рё РґРѕ С†РµР»Рё РґРѕ
+    // РёСЃС‡РµСЂРїР°РЅРёСЏ РІСЃРµС… РІРѕР·РјРѕР¶РЅРѕСЃС‚РµР№ ( СЂР°Р·РЅРёС†Р° Р·Р°РєР»СЋС‡Р°РµС‚СЃСЏ РІ С‚РѕРј, С‡С‚Рѕ РµСЃР»Рё bTryAnyPath, С‚Рѕ РІСЃРµРіРґР°
+    // РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ bTryWalkAround РІ aiMap::FindGraphPath, Р° РёРЅР°С‡Рµ С‚РѕР»СЊРєРѕ РІ РїРµСЂРІС‹Р№ СЂР°Р·
     bool bTryAnyPath;
-    // признак того, что поиск выполняется первый раз, если этот флаг установлен, то обход
-    // ищется в любом случае, иначе только если стоит bTryAnyPath
+    // РїСЂРёР·РЅР°Рє С‚РѕРіРѕ, С‡С‚Рѕ РїРѕРёСЃРє РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ РїРµСЂРІС‹Р№ СЂР°Р·, РµСЃР»Рё СЌС‚РѕС‚ С„Р»Р°Рі СѓСЃС‚Р°РЅРѕРІР»РµРЅ, С‚Рѕ РѕР±С…РѕРґ
+    // РёС‰РµС‚СЃСЏ РІ Р»СЋР±РѕРј СЃР»СѓС‡Р°Рµ, РёРЅР°С‡Рµ С‚РѕР»СЊРєРѕ РµСЃР»Рё СЃС‚РѕРёС‚ bTryAnyPath
     bool bFirstTry;
-    // список вершин графа, которые не должны быть использованы при поиске пути по графу
+    // СЃРїРёСЃРѕРє РІРµСЂС€РёРЅ РіСЂР°С„Р°, РєРѕС‚РѕСЂС‹Рµ РЅРµ РґРѕР»Р¶РЅС‹ Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅС‹ РїСЂРё РїРѕРёСЃРєРµ РїСѓС‚Рё РїРѕ РіСЂР°С„Сѓ
     CAIGraphVertices excludeVertices;
-    // насколько сложно по этому пути рассекать, вычисляется routeOptimizer`om
+    // РЅР°СЃРєРѕР»СЊРєРѕ СЃР»РѕР¶РЅРѕ РїРѕ СЌС‚РѕРјСѓ РїСѓС‚Рё СЂР°СЃСЃРµРєР°С‚СЊ, РІС‹С‡РёСЃР»СЏРµС‚СЃСЏ routeOptimizer`om
     int nPathCost;
     // Derived navigation intent; no new save fields. The command destination
     // above remains the single owner of the latest order.
@@ -135,7 +135,7 @@ public:
     void Clear();
     SAIPath() { Clear(); }
     bool IsPathFinished() { return bFinished; }
-    // создать вырожденный путь - разворот на месте
+    // СЃРѕР·РґР°С‚СЊ РІС‹СЂРѕР¶РґРµРЅРЅС‹Р№ РїСѓС‚СЊ - СЂР°Р·РІРѕСЂРѕС‚ РЅР° РјРµСЃС‚Рµ
     void CreateRotation(int nStartSegment, CUnit *pUnit, const CPlot3D &vecDst,
                         float fpAngSpeed = 0);
     void CreateAttack(int nStartSegment, CUnit *pUnit, int nTargetID, int nHitSegment,
@@ -156,24 +156,24 @@ public:
 };
 
 /////////////////////////////////////////////////////////////////////////////////////
-// информация о тайле необходимая для pathfinding
+// РёРЅС„РѕСЂРјР°С†РёСЏ Рѕ С‚Р°Р№Р»Рµ РЅРµРѕР±С…РѕРґРёРјР°СЏ РґР»СЏ pathfinding
 #pragma pack(push, 1)
 struct SAITile
 {
-    // terrain info for different kind of units, представляет собой 8*4 бита, по 4 бита на
-    // каждый вид юнита
+    // terrain info for different kind of units, РїСЂРµРґСЃС‚Р°РІР»СЏРµС‚ СЃРѕР±РѕР№ 8*4 Р±РёС‚Р°, РїРѕ 4 Р±РёС‚Р° РЅР°
+    // РєР°Р¶РґС‹Р№ РІРёРґ СЋРЅРёС‚Р°
     DWORD dwTerrains;
     unsigned short nHeight;
     WORD nDepth : 6;
     WORD bBridge : 1;
     WORD bWaterFlag : 1;
-    BYTE nLocked; // блокировки от стоящих ( неидущих ) юнитов
+    BYTE nLocked; // Р±Р»РѕРєРёСЂРѕРІРєРё РѕС‚ СЃС‚РѕСЏС‰РёС… ( РЅРµРёРґСѓС‰РёС… ) СЋРЅРёС‚РѕРІ
 
     int GetTerrainCost(SRouteCostsInfo &info)
     {
         return info.pTerrainCosts[(dwTerrains >> info.nShift) & 15];
     }
-    // функции для работы с блокировками
+    // С„СѓРЅРєС†РёРё РґР»СЏ СЂР°Р±РѕС‚С‹ СЃ Р±Р»РѕРєРёСЂРѕРІРєР°РјРё
     // void Lock( BYTE nAdd ) { ASSERT( int(nLocked) + nAdd < 255 ); nLocked += nAdd; }
     // void Unlock( BYTE nSub ) { ASSERT( nLocked >= nSub ); nLocked -= nSub; }
     DWORD IsLocked(BYTE nCheck) { return nLocked > nCheck; }
@@ -191,8 +191,8 @@ struct SAITile
 #pragma pack(pop)
 
 /////////////////////////////////////////////////////////////////////////////////////
-// описание террейна и объектов, стоящих на тайле ( если он один, то записывается в эту структуру,
-// иначе см aiObjects
+// РѕРїРёСЃР°РЅРёРµ С‚РµСЂСЂРµР№РЅР° Рё РѕР±СЉРµРєС‚РѕРІ, СЃС‚РѕСЏС‰РёС… РЅР° С‚Р°Р№Р»Рµ ( РµСЃР»Рё РѕРЅ РѕРґРёРЅ, С‚Рѕ Р·Р°РїРёСЃС‹РІР°РµС‚СЃСЏ РІ СЌС‚Сѓ СЃС‚СЂСѓРєС‚СѓСЂСѓ,
+// РёРЅР°С‡Рµ СЃРј aiObjects
 #pragma pack(push, 1)
 struct SAIObjTile
 {
@@ -214,8 +214,8 @@ struct SAIObjTile
             DWORD nObjVisibility1 : 2;
             DWORD bManyObj1 : 1;
             DWORD bEmpty1 : 1;
-            DWORD nFirstCellIndex : 20; // номер первой структуры SAICellObjectTile в CAIObjectsCell
-                                        // для этого тайла
+            DWORD nFirstCellIndex : 20; // РЅРѕРјРµСЂ РїРµСЂРІРѕР№ СЃС‚СЂСѓРєС‚СѓСЂС‹ SAICellObjectTile РІ CAIObjectsCell
+                                        // РґР»СЏ СЌС‚РѕРіРѕ С‚Р°Р№Р»Р°
         };
     };
     void Clear()
@@ -235,7 +235,7 @@ struct SAIOneTile
     int nX, nY;
     int nHMin, nHMax;
     char nPassability, nVisibility;
-    char nEdgeMark; // nEdgeMark == 1 для тайлов на границе объектов, раньше было нужно
+    char nEdgeMark; // nEdgeMark == 1 РґР»СЏ С‚Р°Р№Р»РѕРІ РЅР° РіСЂР°РЅРёС†Рµ РѕР±СЉРµРєС‚РѕРІ, СЂР°РЅСЊС€Рµ Р±С‹Р»Рѕ РЅСѓР¶РЅРѕ
     int nNext;
     SAIOneTile() = default;
     SAIOneTile(int nNx, int nNy, int nHMn, int nHMx, int nPass, int nVis)
@@ -251,12 +251,12 @@ struct SAIOneTile
 };
 
 /////////////////////////////////////////////////////////////////////////////////////
-// совокупность тайлов, занимаемых одним объектом
+// СЃРѕРІРѕРєСѓРїРЅРѕСЃС‚СЊ С‚Р°Р№Р»РѕРІ, Р·Р°РЅРёРјР°РµРјС‹С… РѕРґРЅРёРј РѕР±СЉРµРєС‚РѕРј
 struct SAIObjectPlacement
 {
     CSimplyArray<SAIOneTile> tiles;
-    int nHash[16];  // для ускорения поиска тайлов
-    bool bHashUsed; // для ускорения очистки если nHash не юзали :)
+    int nHash[16];  // РґР»СЏ СѓСЃРєРѕСЂРµРЅРёСЏ РїРѕРёСЃРєР° С‚Р°Р№Р»РѕРІ
+    bool bHashUsed; // РґР»СЏ СѓСЃРєРѕСЂРµРЅРёСЏ РѕС‡РёСЃС‚РєРё РµСЃР»Рё nHash РЅРµ СЋР·Р°Р»Рё :)
     SAIObjectPlacement() { bHashUsed = TRUE; }
     void Clear()
     {
@@ -268,8 +268,8 @@ struct SAIObjectPlacement
         }
     }
     void AddTileNoCheck(const SAIOneTile &tile) { tiles.Add(tile); }
-    // функции проверяют есть ли такой тайл уже в списках, если да информация о нем модифицируется
-    // иначе добавляется новый
+    // С„СѓРЅРєС†РёРё РїСЂРѕРІРµСЂСЏСЋС‚ РµСЃС‚СЊ Р»Рё С‚Р°РєРѕР№ С‚Р°Р№Р» СѓР¶Рµ РІ СЃРїРёСЃРєР°С…, РµСЃР»Рё РґР° РёРЅС„РѕСЂРјР°С†РёСЏ Рѕ РЅРµРј РјРѕРґРёС„РёС†РёСЂСѓРµС‚СЃСЏ
+    // РёРЅР°С‡Рµ РґРѕР±Р°РІР»СЏРµС‚СЃСЏ РЅРѕРІС‹Р№
     void AddMaxTile(int nX, int nY, int nH, int nPassability, int nVisibility);
     void AddMinTile(int nX, int nY, int nH, int nPassability, int nVisibility);
     void SetEdge(int nX, int nY);
@@ -283,14 +283,14 @@ struct SAIObjectPlacement
 
 /////////////////////////////////////////////////////////////////////////////////////
 // Tile information
-// информация о типе террейна
+// РёРЅС„РѕСЂРјР°С†РёСЏ Рѕ С‚РёРїРµ С‚РµСЂСЂРµР№РЅР°
 struct SAITileInfo
 {
     char pszName[256];
     int nSpeed, nCostMultiplier;
     float fpFootstepStrengths[3]; // footstep strength multiplier logs [0] - vision [1] - smell [2]
                                   // - sound
-    DWORD dwTerrains;             // маска проходимостей для тайла такого вида без объектов и воды
+    DWORD dwTerrains;             // РјР°СЃРєР° РїСЂРѕС…РѕРґРёРјРѕСЃС‚РµР№ РґР»СЏ С‚Р°Р№Р»Р° С‚Р°РєРѕРіРѕ РІРёРґР° Р±РµР· РѕР±СЉРµРєС‚РѕРІ Рё РІРѕРґС‹
 };
 
 /////////////////////////////////////////////////////////////////////////////////////
@@ -348,7 +348,7 @@ protected:
     }
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// блок, содержащий локи для использования в aimap
+// Р±Р»РѕРє, СЃРѕРґРµСЂР¶Р°С‰РёР№ Р»РѕРєРё РґР»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ РІ aimap
 struct SAILockBlock
 {
     SAILockBlock *pNext;
@@ -357,15 +357,15 @@ struct SAILockBlock
         struct
         {
             short nX, nY;
-        }; // координаты блока
+        }; // РєРѕРѕСЂРґРёРЅР°С‚С‹ Р±Р»РѕРєР°
         int nCoords;
     };
     union
     {
-        char nLocks[4][4]; // сами локи
+        char nLocks[4][4]; // СЃР°РјРё Р»РѕРєРё
         DWORD dwLocks[4];
     };
-    void *pOwner; // владелец локов
+    void *pOwner; // РІР»Р°РґРµР»РµС† Р»РѕРєРѕРІ
 
     void SetCoord(int x, int y) { nCoords = (y << 16) + x; }
     void ClearLocks() { memset(nLocks, 0, sizeof(nLocks)); }
@@ -373,7 +373,7 @@ struct SAILockBlock
     bool IsEmpty();
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// менеджер для поддержки локов, обеспечивает блокировку по максимальному значению
+// РјРµРЅРµРґР¶РµСЂ РґР»СЏ РїРѕРґРґРµСЂР¶РєРё Р»РѕРєРѕРІ, РѕР±РµСЃРїРµС‡РёРІР°РµС‚ Р±Р»РѕРєРёСЂРѕРІРєСѓ РїРѕ РјР°РєСЃРёРјР°Р»СЊРЅРѕРјСѓ Р·РЅР°С‡РµРЅРёСЋ
 class CAILockManager
 {
     CList<SAILockBlock> blocks;
@@ -458,15 +458,15 @@ public:
 };
 
 /////////////////////////////////////////////////////////////////////////////////////
-// описание карты игры для ai
+// РѕРїРёСЃР°РЅРёРµ РєР°СЂС‚С‹ РёРіСЂС‹ РґР»СЏ ai
 class CAIMap
 {
     friend class SaveSchema::Slot;
     bool bIsLoaded;
-    bool bDelayedConvert;    // не преобразовывать проходимости
-    bool bEnableGraphRecalc; // перестраивать граф при добавлении/уничтожении объектов
+    bool bDelayedConvert;    // РЅРµ РїСЂРµРѕР±СЂР°Р·РѕРІС‹РІР°С‚СЊ РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё
+    bool bEnableGraphRecalc; // РїРµСЂРµСЃС‚СЂР°РёРІР°С‚СЊ РіСЂР°С„ РїСЂРё РґРѕР±Р°РІР»РµРЅРёРё/СѓРЅРёС‡С‚РѕР¶РµРЅРёРё РѕР±СЉРµРєС‚РѕРІ
     SRectRegion convertRegion;
-    int nTerrainCosts[16]; // скорости и стоимости для 16 видов террейна
+    int nTerrainCosts[16]; // СЃРєРѕСЂРѕСЃС‚Рё Рё СЃС‚РѕРёРјРѕСЃС‚Рё РґР»СЏ 16 РІРёРґРѕРІ С‚РµСЂСЂРµР№РЅР°
     int nTerrainFlatCosts[16];
     int nTerrainSpeeds[16];
     CArray<int, int> nElevationMultipliers;             // *1024
@@ -480,7 +480,7 @@ class CAIMap
     CAIObjects mapObjects;          // MapObjects which must be used by pathfinding functions
     SAIObjectPlacement place;       // var to be used with functions handling object placement
     SAIObjectPlacement placeBridge; // var to be used with functions handling object placement
-    CArray2D<char> dLocks;          // локи от движущихся юнитов
+    CArray2D<char> dLocks;          // Р»РѕРєРё РѕС‚ РґРІРёР¶СѓС‰РёС…СЃСЏ СЋРЅРёС‚РѕРІ
     CUnitCovering aStar3, aStar5, aStar7, aLock1, aLock2, aLock3;
     CAIStaticLockManager staticLocks;
     CAIDynamicLockManager dynamicLocks;
@@ -509,32 +509,32 @@ class CAIMap
     // calc set of tiles occupied by an object and call appropriate function
     // for use from CAIObjects only, foreigners should call AddObject/RemoveObject instead
     bool AddRemoveMOLowLevel(CMapObject *pObject, bool bRemove = FALSE);
-    // сохранить/восстановить террейн в точке nX, nY, используется для мостов
-    // применяется примитивная схема
+    // СЃРѕС…СЂР°РЅРёС‚СЊ/РІРѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ С‚РµСЂСЂРµР№РЅ РІ С‚РѕС‡РєРµ nX, nY, РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ РјРѕСЃС‚РѕРІ
+    // РїСЂРёРјРµРЅСЏРµС‚СЃСЏ РїСЂРёРјРёС‚РёРІРЅР°СЏ СЃС…РµРјР°
     void KeepOriginalTerrain(int nX, int nY, bool bSave);
 
-    // координаты региона( включительно ) для пересчета проходимостей
+    // РєРѕРѕСЂРґРёРЅР°С‚С‹ СЂРµРіРёРѕРЅР°( РІРєР»СЋС‡РёС‚РµР»СЊРЅРѕ ) РґР»СЏ РїРµСЂРµСЃС‡РµС‚Р° РїСЂРѕС…РѕРґРёРјРѕСЃС‚РµР№
     void ConvertObjMapToPassabilities(const SRectRegion &area);
-    // функция, реально выполняющая преобразование, предыдущая используется для накопления областей
+    // С„СѓРЅРєС†РёСЏ, СЂРµР°Р»СЊРЅРѕ РІС‹РїРѕР»РЅСЏСЋС‰Р°СЏ РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёРµ, РїСЂРµРґС‹РґСѓС‰Р°СЏ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ РЅР°РєРѕРїР»РµРЅРёСЏ РѕР±Р»Р°СЃС‚РµР№
     void RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, int nHighY);
-    // вернет террейн в точке nX, nY проходим для nUnitClass
+    // РІРµСЂРЅРµС‚ С‚РµСЂСЂРµР№РЅ РІ С‚РѕС‡РєРµ nX, nY РїСЂРѕС…РѕРґРёРј РґР»СЏ nUnitClass
     bool TerrainIsPassable(int nUnitClass, int nX, int nY)
     {
         return ((map[nY][nX].dwTerrains >> (nUnitClass * 4)) & 15) != 0;
     }
-    // функция не проверяет лежат ли указанные координаты в допустимом диапазоне
+    // С„СѓРЅРєС†РёСЏ РЅРµ РїСЂРѕРІРµСЂСЏРµС‚ Р»РµР¶Р°С‚ Р»Рё СѓРєР°Р·Р°РЅРЅС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹ РІ РґРѕРїСѓСЃС‚РёРјРѕРј РґРёР°РїР°Р·РѕРЅРµ
     bool TileIsDangerous(int nX, int nY);
-    // вычислить проходимость одного тайла, возвращает класс террейна
+    // РІС‹С‡РёСЃР»РёС‚СЊ РїСЂРѕС…РѕРґРёРјРѕСЃС‚СЊ РѕРґРЅРѕРіРѕ С‚Р°Р№Р»Р°, РІРѕР·РІСЂР°С‰Р°РµС‚ РєР»Р°СЃСЃ С‚РµСЂСЂРµР№РЅР°
     int CalcOneTilePassability(STerrainTile &terra, int nUnitClass, int nUnitHeight, int x, int y);
     void CalcDefaultPassabilities();
-    // проставить непроходимость для тайлов с резкими перепадами по высоте между соседними
+    // РїСЂРѕСЃС‚Р°РІРёС‚СЊ РЅРµРїСЂРѕС…РѕРґРёРјРѕСЃС‚СЊ РґР»СЏ С‚Р°Р№Р»РѕРІ СЃ СЂРµР·РєРёРјРё РїРµСЂРµРїР°РґР°РјРё РїРѕ РІС‹СЃРѕС‚Рµ РјРµР¶РґСѓ СЃРѕСЃРµРґРЅРёРјРё
     void SetUnpassableDueToTerrainGradient(int nLowX, int nHighX, int nLowY, int nHighY);
-    // перенести области напроходимости на nDX, nDY nLowX etc - куда переносить ( регион назначения
-    // ) , nDx - смещения используется tempMap в качестве хранилища проходимостей
+    // РїРµСЂРµРЅРµСЃС‚Рё РѕР±Р»Р°СЃС‚Рё РЅР°РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё РЅР° nDX, nDY nLowX etc - РєСѓРґР° РїРµСЂРµРЅРѕСЃРёС‚СЊ ( СЂРµРіРёРѕРЅ РЅР°Р·РЅР°С‡РµРЅРёСЏ
+    // ) , nDx - СЃРјРµС‰РµРЅРёСЏ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ tempMap РІ РєР°С‡РµСЃС‚РІРµ С…СЂР°РЅРёР»РёС‰Р° РїСЂРѕС…РѕРґРёРјРѕСЃС‚РµР№
     void ShiftUnpassableTerrain(int nKind, int nDX, int nDY, int nLowX, int nHighX, int nLowY,
                                 int nHighY);
 
-    // вспомогательные функции для поиска путей
+    // РІСЃРїРѕРјРѕРіР°С‚РµР»СЊРЅС‹Рµ С„СѓРЅРєС†РёРё РґР»СЏ РїРѕРёСЃРєР° РїСѓС‚РµР№
     bool BiWaveFindPath(CAIRoute &res, int *nResCost);
     bool FindPath(CUnit *pUnit, int nSrcX, int nSrcY, int nDstX, int nDstY, CAIRoute &res,
                   int *nResCost = NULL);
@@ -543,27 +543,27 @@ class CAIMap
     void ClearMapForLongBackTrace(CAIRoute &route);
     bool FindGraphPath(CUnit *pUnit, int nSrcX, int nSrcY, int nDstX, int nDstY, SAIPath &res,
                        bool bTryWalkAround, int nMaxPathLength);
-    // найти маршрут, заканчивающийся в nX, nY по backdirs из tempMap
+    // РЅР°Р№С‚Рё РјР°СЂС€СЂСѓС‚, Р·Р°РєР°РЅС‡РёРІР°СЋС‰РёР№СЃСЏ РІ nX, nY РїРѕ backdirs РёР· tempMap
     void BackTracePath(int nX, int nY, CAIRoute &res);
-    // посчитать скорости для маршрута
+    // РїРѕСЃС‡РёС‚Р°С‚СЊ СЃРєРѕСЂРѕСЃС‚Рё РґР»СЏ РјР°СЂС€СЂСѓС‚Р°
     void CalcSpeeds(CUnit *pUnit, CAIRoute &route);
-    // создать один сегмент пути по информации из path
+    // СЃРѕР·РґР°С‚СЊ РѕРґРёРЅ СЃРµРіРјРµРЅС‚ РїСѓС‚Рё РїРѕ РёРЅС„РѕСЂРјР°С†РёРё РёР· path
     void CreatePathSegment(CUnit *pUnit, SAIPath &path);
-    // находит достижимую точку рядом с finish, заодно переводит finish в тайлы
-    // эта функция имеет посторонний эффект - она переводит finish из метров в ai тайлы
+    // РЅР°С…РѕРґРёС‚ РґРѕСЃС‚РёР¶РёРјСѓСЋ С‚РѕС‡РєСѓ СЂСЏРґРѕРј СЃ finish, Р·Р°РѕРґРЅРѕ РїРµСЂРµРІРѕРґРёС‚ finish РІ С‚Р°Р№Р»С‹
+    // СЌС‚Р° С„СѓРЅРєС†РёСЏ РёРјРµРµС‚ РїРѕСЃС‚РѕСЂРѕРЅРЅРёР№ СЌС„С„РµРєС‚ - РѕРЅР° РїРµСЂРµРІРѕРґРёС‚ finish РёР· РјРµС‚СЂРѕРІ РІ ai С‚Р°Р№Р»С‹
     bool FindPathDestination(CUnit *pUnit, CPlot3D &finish, bool bAccountColor,
                              float fpMinDistance);
 
-    // инициализация данных проходимости
+    // РёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РґР°РЅРЅС‹С… РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё
     void InitializeBasicTerrainCosts();
-    // инициализация областей блокирования/проверки для различных типоразмеров юнитов
+    // РёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РѕР±Р»Р°СЃС‚РµР№ Р±Р»РѕРєРёСЂРѕРІР°РЅРёСЏ/РїСЂРѕРІРµСЂРєРё РґР»СЏ СЂР°Р·Р»РёС‡РЅС‹С… С‚РёРїРѕСЂР°Р·РјРµСЂРѕРІ СЋРЅРёС‚РѕРІ
     void ConstructAreas();
 
 public:
     CArray2D<SAITile> map;
     CArray2D<SAIObjTile> mapObj;
-    CArray2D<char> tempMap; // промежуточная переменная для вычисления проходимостей terrain`ов
-                            // и для backtrace длинных путей
+    CArray2D<char> tempMap; // РїСЂРѕРјРµР¶СѓС‚РѕС‡РЅР°СЏ РїРµСЂРµРјРµРЅРЅР°СЏ РґР»СЏ РІС‹С‡РёСЃР»РµРЅРёСЏ РїСЂРѕС…РѕРґРёРјРѕСЃС‚РµР№ terrain`РѕРІ
+                            // Рё РґР»СЏ backtrace РґР»РёРЅРЅС‹С… РїСѓС‚РµР№
     CAIMarkManager marks;
 
     CAIMap();
@@ -591,16 +591,16 @@ public:
         aiGraph.SetBuildCallBack(newCallBack);
     }
     bool LoadGraph(CSave &file) { return aiGraph.Load(file); }
-    // начать операцию по доставке pUnit из src в dst, текущие ЦУ записываются в res
-    // осуществляет поиск обходного пути если проблема возникла сразу в начале пути или если
-    // установлен флаг bTryAnyPath
+    // РЅР°С‡Р°С‚СЊ РѕРїРµСЂР°С†РёСЋ РїРѕ РґРѕСЃС‚Р°РІРєРµ pUnit РёР· src РІ dst, С‚РµРєСѓС‰РёРµ Р¦РЈ Р·Р°РїРёСЃС‹РІР°СЋС‚СЃСЏ РІ res
+    // РѕСЃСѓС‰РµСЃС‚РІР»СЏРµС‚ РїРѕРёСЃРє РѕР±С…РѕРґРЅРѕРіРѕ РїСѓС‚Рё РµСЃР»Рё РїСЂРѕР±Р»РµРјР° РІРѕР·РЅРёРєР»Р° СЃСЂР°Р·Сѓ РІ РЅР°С‡Р°Р»Рµ РїСѓС‚Рё РёР»Рё РµСЃР»Рё
+    // СѓСЃС‚Р°РЅРѕРІР»РµРЅ С„Р»Р°Рі bTryAnyPath
     bool NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpMaxPathLength = 1e6f,
                  float fpMinDistance = 0, Navigation::GoalPolicy goalPolicy = Navigation::GoalPolicy::Exact, Navigation::Route* detail=nullptr,const Navigation::Location* goalSupport=nullptr);
-    // продолжить мощный поиск пути по успешном завершении очередного сегмента
+    // РїСЂРѕРґРѕР»Р¶РёС‚СЊ РјРѕС‰РЅС‹Р№ РїРѕРёСЃРє РїСѓС‚Рё РїРѕ СѓСЃРїРµС€РЅРѕРј Р·Р°РІРµСЂС€РµРЅРёРё РѕС‡РµСЂРµРґРЅРѕРіРѕ СЃРµРіРјРµРЅС‚Р°
     bool ContinuePath(CUnit *pUnit, SAIPath &res);
-    // получить скорости/стоимости террейнов и разворотов для юнита
-    // GetRouteCostsPathFind отличается тем, что может вернуть одинаковые цены для всех террейнов
-    // в случае, если нужен путь по воде etc ( юнит в этом случае должен возвращать
+    // РїРѕР»СѓС‡РёС‚СЊ СЃРєРѕСЂРѕСЃС‚Рё/СЃС‚РѕРёРјРѕСЃС‚Рё С‚РµСЂСЂРµР№РЅРѕРІ Рё СЂР°Р·РІРѕСЂРѕС‚РѕРІ РґР»СЏ СЋРЅРёС‚Р°
+    // GetRouteCostsPathFind РѕС‚Р»РёС‡Р°РµС‚СЃСЏ С‚РµРј, С‡С‚Рѕ РјРѕР¶РµС‚ РІРµСЂРЅСѓС‚СЊ РѕРґРёРЅР°РєРѕРІС‹Рµ С†РµРЅС‹ РґР»СЏ РІСЃРµС… С‚РµСЂСЂРµР№РЅРѕРІ
+    // РІ СЃР»СѓС‡Р°Рµ, РµСЃР»Рё РЅСѓР¶РµРЅ РїСѓС‚СЊ РїРѕ РІРѕРґРµ etc ( СЋРЅРёС‚ РІ СЌС‚РѕРј СЃР»СѓС‡Р°Рµ РґРѕР»Р¶РµРЅ РІРѕР·РІСЂР°С‰Р°С‚СЊ
     void GetRouteCosts(CUnit *pUnit, SRouteCostsInfo &info);
     void GetRouteCosts(int nAIClass, SRouteCostsInfo &info);
     void GetRouteCostsPathFind(CUnit *pUnit, SRouteCostsInfo &info);
@@ -608,9 +608,9 @@ public:
     bool CanRun(CUnit *pUnit);
     bool CanPutUnit(CUnit *pUnit);
     bool CanPutUnit(int nAIClass, const CPlot3D &ptPos);
-    // не обязательно на тот тайл, на который хотят можно и на соседние, lock check not performed
+    // РЅРµ РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ РЅР° С‚РѕС‚ С‚Р°Р№Р», РЅР° РєРѕС‚РѕСЂС‹Р№ С…РѕС‚СЏС‚ РјРѕР¶РЅРѕ Рё РЅР° СЃРѕСЃРµРґРЅРёРµ, lock check not performed
     bool CanPutUnitRelaxed(CUnit *pUnit);
-    // найти позицию на которую можно поставить юнит, так чтобы эта позиция была связана с
+    // РЅР°Р№С‚Рё РїРѕР·РёС†РёСЋ РЅР° РєРѕС‚РѕСЂСѓСЋ РјРѕР¶РЅРѕ РїРѕСЃС‚Р°РІРёС‚СЊ СЋРЅРёС‚, С‚Р°Рє С‡С‚РѕР±С‹ СЌС‚Р° РїРѕР·РёС†РёСЏ Р±С‹Р»Р° СЃРІСЏР·Р°РЅР° СЃ
     // ptBasePoint
     bool FindUnitPosition(CUnit *pUnit, const CPlot3D &ptBasePoint, CPlot3D &ptResPos);
     float GetTerrainGrad(const CPlot3D &ptPos);
@@ -638,25 +638,25 @@ public:
     }
     void OrientObject(CMapObject *pObject, const CQuaternion &q);
     void OrientObject(CMapObject *pObject, const CPlot3D &axisZ);
-    // операции с динамическими и статическими локами
+    // РѕРїРµСЂР°С†РёРё СЃ РґРёРЅР°РјРёС‡РµСЃРєРёРјРё Рё СЃС‚Р°С‚РёС‡РµСЃРєРёРјРё Р»РѕРєР°РјРё
     bool CanPutObject(CMapObject *pMapObject, int nX, int nY);
-    // функция для использования из mapeditor, убирает объект, проверяет террейн и локи и ставит
-    // объект обратно
+    // С„СѓРЅРєС†РёСЏ РґР»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ РёР· mapeditor, СѓР±РёСЂР°РµС‚ РѕР±СЉРµРєС‚, РїСЂРѕРІРµСЂСЏРµС‚ С‚РµСЂСЂРµР№РЅ Рё Р»РѕРєРё Рё СЃС‚Р°РІРёС‚
+    // РѕР±СЉРµРєС‚ РѕР±СЂР°С‚РЅРѕ
     bool CanPutObject(CMapObject *pMapObject, const CPlot3D &p);
-    // проверяет не мешают ли какие-либо локи поместить pUnit на ( nX, nY )
+    // РїСЂРѕРІРµСЂСЏРµС‚ РЅРµ РјРµС€Р°СЋС‚ Р»Рё РєР°РєРёРµ-Р»РёР±Рѕ Р»РѕРєРё РїРѕРјРµСЃС‚РёС‚СЊ pUnit РЅР° ( nX, nY )
     bool NotLocked(CMapObject *pMapObject, int nX, int nY, EAILock &res);
     bool CanMoveTo(CUnit *pUnit, int nX, int nY, EAILock &res);
     // bool IsStaticLocked( int nUnitClass, int nX, int nY );
-    // проверить на столкновение с другими юнитами по кругам ( TRUE если сталкивается )
+    // РїСЂРѕРІРµСЂРёС‚СЊ РЅР° СЃС‚РѕР»РєРЅРѕРІРµРЅРёРµ СЃ РґСЂСѓРіРёРјРё СЋРЅРёС‚Р°РјРё РїРѕ РєСЂСѓРіР°Рј ( TRUE РµСЃР»Рё СЃС‚Р°Р»РєРёРІР°РµС‚СЃСЏ )
     CUnit *CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support = nullptr, bool allowEscape = true,const Navigation::BodyPolicy* bodies=nullptr,bool planning=false);
-    // конвертировать динамические блокировки в статические и обратно в районе ptPlace
+    // РєРѕРЅРІРµСЂС‚РёСЂРѕРІР°С‚СЊ РґРёРЅР°РјРёС‡РµСЃРєРёРµ Р±Р»РѕРєРёСЂРѕРІРєРё РІ СЃС‚Р°С‚РёС‡РµСЃРєРёРµ Рё РѕР±СЂР°С‚РЅРѕ РІ СЂР°Р№РѕРЅРµ ptPlace
     void ConvertLocks(const CPlot3D &ptPlace, bool bLock);
     // bool IsWideUnit( int nUnitClass ) { return nUnitClass >= 5; }
     BYTE GetUnitLockCheck(int nUnitClass);
     BYTE GetUnitLockCheck(CUnit *pUnit);
 
     //////////// for scan functions ////////////
-    // оттрасировать террейн и объекты из src в dst, возвращает прозрачность ( 1 - transparent, 0 -
+    // РѕС‚С‚СЂР°СЃРёСЂРѕРІР°С‚СЊ С‚РµСЂСЂРµР№РЅ Рё РѕР±СЉРµРєС‚С‹ РёР· src РІ dst, РІРѕР·РІСЂР°С‰Р°РµС‚ РїСЂРѕР·СЂР°С‡РЅРѕСЃС‚СЊ ( 1 - transparent, 0 -
     // opaque )
     float TraceRelief(const CPlot3D &src, const CPlot3D &dst);
     void TraceVisionToArea(const CPlot3D &ptSrc, float fpSenseRadius, const CPlot3D &ptVisionDir,

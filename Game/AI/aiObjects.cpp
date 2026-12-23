@@ -510,7 +510,7 @@ bool CAIObjects::MoveObject(CMapObject *pObject, const CPlot3D &newPlot)
     bool bChangeCell = (nObjectMapNewX != nObjectMapX || nObjectMapNewY != nObjectMapY) ? true
                                                                                         : false;
 
-    // ïåðåäâèíåì îáúåêò íà ai map
+    // Ð¿ÐµÑ€ÐµÐ´Ð²Ð¸Ð½ÐµÐ¼ Ð¾Ð±ÑŠÐµÐºÑ‚ Ð½Ð° ai map
     bRv = pMap->AddRemoveMOLowLevel(pObject, true);
     if (bRv)
     {
@@ -524,7 +524,7 @@ bool CAIObjects::MoveObject(CMapObject *pObject, const CPlot3D &newPlot)
         }
     }
 
-    // åñëè íà ai map ïåðåäâèíóòü óäàëîñü ïîìåñòèì îáúåêò íà íîâûé cell
+    // ÐµÑÐ»Ð¸ Ð½Ð° ai map Ð¿ÐµÑ€ÐµÐ´Ð²Ð¸Ð½ÑƒÑ‚ÑŒ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ð¿Ð¾Ð¼ÐµÑÑ‚Ð¸Ð¼ Ð¾Ð±ÑŠÐµÐºÑ‚ Ð½Ð° Ð½Ð¾Ð²Ñ‹Ð¹ cell
     if (bChangeCell && bRv)
     {
         bRv = objectsMap[nObjectMapX + nObjectsMapSizeX * nObjectMapY].RemoveObjectFromCell(
@@ -534,7 +534,7 @@ bool CAIObjects::MoveObject(CMapObject *pObject, const CPlot3D &newPlot)
             pObject);
         ASSERT(bRv);
     }
-    // çàïèøåì íîâûå êîîðäèíàòû îáúåêòà
+    // Ð·Ð°Ð¿Ð¸ÑˆÐµÐ¼ Ð½Ð¾Ð²Ñ‹Ðµ ÐºÐ¾Ð¾Ñ€Ð´Ð¸Ð½Ð°Ñ‚Ñ‹ Ð¾Ð±ÑŠÐµÐºÑ‚Ð°
     if (bRv)
     {
         pObject->SetFlag(MAPOBJ_MOVED);

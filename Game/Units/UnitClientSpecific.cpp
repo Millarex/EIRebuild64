@@ -499,7 +499,7 @@ void CUnitClientSpecific::StepsSound()
             const SUDBUnitPrototype *pPrototype = lpUnit->GetPrototype();
             if (pPrototype)
             {
-                // потрясём землю (читай камеру) от крутых юнитов
+                // РїРѕС‚СЂСЏСЃС‘Рј Р·РµРјР»СЋ (С‡РёС‚Р°Р№ РєР°РјРµСЂСѓ) РѕС‚ РєСЂСѓС‚С‹С… СЋРЅРёС‚РѕРІ
                 float fDetonation = pPrototype->fDetonation;
                 if (fDetonation > 0)
                     theCamera.BeginEarthquake(lpUnit->GetCP(), 5, fDetonation);
@@ -561,12 +561,12 @@ void CUnitClientSpecific::StepsSound()
         //
         break;
     case ADB_ACTION_ATTACK:
-        // CRAP - запрет звуков атаки на базе
+        // CRAP - Р·Р°РїСЂРµС‚ Р·РІСѓРєРѕРІ Р°С‚Р°РєРё РЅР° Р±Р°Р·Рµ
         if (theWorld.GetPlayer()->GetPlayer()->curInterface == IFACE_BASE)
             break;
         // CRAP ends
         theWorld.GetSoundManager()->CancelFX(hLastStoredIdleSFX);
-        // потрясём землю (читай камеру) от ударов крутых юнитов
+        // РїРѕС‚СЂСЏСЃС‘Рј Р·РµРјР»СЋ (С‡РёС‚Р°Р№ РєР°РјРµСЂСѓ) РѕС‚ СѓРґР°СЂРѕРІ РєСЂСѓС‚С‹С… СЋРЅРёС‚РѕРІ
         if (IsValInRangeRight<BOOL>(float(pADEntry->dwHit), fLastTime, fTime))
         {
             float fDetonation = lpUnit->GetPrototype()->fDetonation;
@@ -581,17 +581,17 @@ void CUnitClientSpecific::StepsSound()
                 theWorld.GetSoundManager()->BeginFX(szSFXName, 1000, unitCP, FP_MIN_SOUND_RADIUS,
                                                     FP_MAX_SOUND_RADIUS);
         }
-        // break здесь не нужен, т.к. это только дополнение для атаки к выбору звука.
+        // break Р·РґРµСЃСЊ РЅРµ РЅСѓР¶РµРЅ, С‚.Рє. СЌС‚Рѕ С‚РѕР»СЊРєРѕ РґРѕРїРѕР»РЅРµРЅРёРµ РґР»СЏ Р°С‚Р°РєРё Рє РІС‹Р±РѕСЂСѓ Р·РІСѓРєР°.
     case ADB_ACTION_DEATH:
         if ((pADEntry->dwFlags & ADB_ACTIONS) == ADB_ACTION_DEATH)
         {
             theWorld.GetSoundManager()->CancelFX(hLastStoredIdleSFX);
             theWorld.GetSoundManager()->CancelFX(hLastAttackSound);
         }
-        // break здесь не нужен, т.к. это только дополнение для смерти к выбору звука.
+        // break Р·РґРµСЃСЊ РЅРµ РЅСѓР¶РµРЅ, С‚.Рє. СЌС‚Рѕ С‚РѕР»СЊРєРѕ РґРѕРїРѕР»РЅРµРЅРёРµ РґР»СЏ СЃРјРµСЂС‚Рё Рє РІС‹Р±РѕСЂСѓ Р·РІСѓРєР°.
     case ADB_ACTION_SPECIAL:
         nSoundPriority = 1000;
-        // break здесь не нужен, т.к. это только дополнение для всех предыдущих звуков
+        // break Р·РґРµСЃСЊ РЅРµ РЅСѓР¶РµРЅ, С‚.Рє. СЌС‚Рѕ С‚РѕР»СЊРєРѕ РґРѕРїРѕР»РЅРµРЅРёРµ РґР»СЏ РІСЃРµС… РїСЂРµРґС‹РґСѓС‰РёС… Р·РІСѓРєРѕРІ
     case ADB_ACTION_SUFFER:
     case ADB_ACTION_IDLE:
         if (GetActionSound(pADEntry, fLastTime, fTime, szSFXName, 0) == FALSE)
@@ -614,7 +614,7 @@ void CUnitClientSpecific::StepsSound()
         else
             hSound = theWorld.GetSoundManager()->BeginFX(szSFXName, nSoundPriority, unitCP,
                                                          FP_MIN_SOUND_RADIUS, FP_MAX_SOUND_RADIUS);
-        // запомним звук последнего idle для того, чтобы убить его при проигрывании атаки
+        // Р·Р°РїРѕРјРЅРёРј Р·РІСѓРє РїРѕСЃР»РµРґРЅРµРіРѕ idle РґР»СЏ С‚РѕРіРѕ, С‡С‚РѕР±С‹ СѓР±РёС‚СЊ РµРіРѕ РїСЂРё РїСЂРѕРёРіСЂС‹РІР°РЅРёРё Р°С‚Р°РєРё
         if ((pADEntry->dwFlags & ADB_ACTIONS) == ADB_ACTION_IDLE)
             hLastStoredIdleSFX = hSound;
     }
@@ -623,7 +623,7 @@ void CUnitClientSpecific::StepsSound()
     pLastADEntry = pADEntry;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// определение флагов для анимаций различных действий юнита
+// РѕРїСЂРµРґРµР»РµРЅРёРµ С„Р»Р°РіРѕРІ РґР»СЏ Р°РЅРёРјР°С†РёР№ СЂР°Р·Р»РёС‡РЅС‹С… РґРµР№СЃС‚РІРёР№ СЋРЅРёС‚Р°
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitClientSpecific::DeleteCastingParticle()
 {
@@ -671,13 +671,13 @@ void CUnitClientSpecific::NewAnimationWasReceived(float fSegmentTimeCounter)
                 lpUnit->GetAnimationSystem2()->AddNextAnimation(pEntryCycle);
         }
     }
-    // +1 нужен так как на клиенте время увеличивается после всех апдейтов
+    // +1 РЅСѓР¶РµРЅ С‚Р°Рє РєР°Рє РЅР° РєР»РёРµРЅС‚Рµ РІСЂРµРјСЏ СѓРІРµР»РёС‡РёРІР°РµС‚СЃСЏ РїРѕСЃР»Рµ РІСЃРµС… Р°РїРґРµР№С‚РѕРІ
     float fpStep = 1 + fSegmentTimeCounter - lpUnit->nAnimationStartSegment;
     if (fpStep > 0 && lpUnit->lpAnimationSystem)
     {
         fpPrevSetPosTime = lpUnit->nAnimationStartSegment + fpStep;
         lpUnit->lpAnimationSystem->Step(fpStep);
-        // нет необходимости играть звук для прошедшей части анимации ещё раз
+        // РЅРµС‚ РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё РёРіСЂР°С‚СЊ Р·РІСѓРє РґР»СЏ РїСЂРѕС€РµРґС€РµР№ С‡Р°СЃС‚Рё Р°РЅРёРјР°С†РёРё РµС‰С‘ СЂР°Р·
         fLastTime = lpUnit->lpAnimationSystem->GetTime();
         pLastADEntry = lpUnit->lpAnimationSystem->GetCurrentAnimation();
     }
@@ -714,8 +714,8 @@ DWORD CUnitClientSpecific::GetAnimationWeaponMask()
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// добавить в очередь анимации, соответствующие текущему состоянию юнита, используется
-// когда одному состоянию могут соответствовать несколько анимаций
+// РґРѕР±Р°РІРёС‚СЊ РІ РѕС‡РµСЂРµРґСЊ Р°РЅРёРјР°С†РёРё, СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓСЋС‰РёРµ С‚РµРєСѓС‰РµРјСѓ СЃРѕСЃС‚РѕСЏРЅРёСЋ СЋРЅРёС‚Р°, РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ
+// РєРѕРіРґР° РѕРґРЅРѕРјСѓ СЃРѕСЃС‚РѕСЏРЅРёСЋ РјРѕРіСѓС‚ СЃРѕРѕС‚РІРµС‚СЃС‚РІРѕРІР°С‚СЊ РЅРµСЃРєРѕР»СЊРєРѕ Р°РЅРёРјР°С†РёР№
 void CUnitClientSpecific::PumpAnimation(bool bSet)
 {
     DWORD dwFlags;
@@ -935,7 +935,7 @@ void CUnitClientSpecific::SetUnitPosition(float fpTime, float fpStep)
         lpUnit->SetOrientationXY(vec);
     }
 
-    // 15 = количество кадров анимации в секунду
+    // 15 = РєРѕР»РёС‡РµСЃС‚РІРѕ РєР°РґСЂРѕРІ Р°РЅРёРјР°С†РёРё РІ СЃРµРєСѓРЅРґСѓ
     const SADEntry *pAD = lpUnit->GetCurrentAnimation();
     if (pAD && pAD->fpSpeed != 0)
     {
@@ -1685,7 +1685,7 @@ void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cF
     {
         ERPGArmorTypes armortype = hlArmors[hl][1][0];
         const SIDBMaterial *pMaterial = 0;
-        if (armortype != RPGAST_UNKNOWN) // основной на верхнем слое
+        if (armortype != RPGAST_UNKNOWN) // РѕСЃРЅРѕРІРЅРѕР№ РЅР° РІРµСЂС…РЅРµРј СЃР»РѕРµ
         {
             DWORD dwMaterial = CItem::GetMaterial(armors[armortype]);
             pMaterial = dwMaterial != 0xffff ? theItemDatabase.materials[dwMaterial] : 0;
@@ -1693,7 +1693,7 @@ void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cF
                 szMaterialName = pMaterial->szType;
         }
         if ((armortype = hlArmors[hl][0][0]) != RPGAST_UNKNOWN &&
-            !pMaterial) // основной на нижнем слое
+            !pMaterial) // РѕСЃРЅРѕРІРЅРѕР№ РЅР° РЅРёР¶РЅРµРј СЃР»РѕРµ
         {
             DWORD dwMaterial = CItem::GetMaterial(armors[armortype]);
             pMaterial = dwMaterial != 0xffff ? theItemDatabase.materials[dwMaterial] : 0;
@@ -1701,7 +1701,7 @@ void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cF
                 szMaterialName = pMaterial->szType;
         }
         if ((armortype = hlArmors[hl][0][1]) != RPGAST_UNKNOWN &&
-            !pMaterial) // вспомогательный на нижнем слое
+            !pMaterial) // РІСЃРїРѕРјРѕРіР°С‚РµР»СЊРЅС‹Р№ РЅР° РЅРёР¶РЅРµРј СЃР»РѕРµ
         {
             DWORD dwMaterial = CItem::GetMaterial(armors[armortype]);
             pMaterial = dwMaterial != 0xffff ? theItemDatabase.materials[dwMaterial] : 0;
@@ -2503,7 +2503,7 @@ void CUnitClientSpecific::MouthOpen(bool bForce)
     }
     // calc coeff for non high-quality textures
     float fCoeff = pPrimaryTexture->GetSizeX() / 256.0f;
-    // текстура перевёрнута - не забывай
+    // С‚РµРєСЃС‚СѓСЂР° РїРµСЂРµРІС‘СЂРЅСѓС‚Р° - РЅРµ Р·Р°Р±С‹РІР°Р№
     const SUDBRaceModel *pRace = lpUnit->GetRaceModel();
     float fYAdd = (pMouthMimicTexture->GetSizeY() / fCoeff - pRace->nMouthRectSizeY * 2.0f) /
                   fCoeff;
@@ -2546,7 +2546,7 @@ void CUnitClientSpecific::MouthClose(bool bForce)
     }
     // calc coeff for non high-quality textures
     float fCoeff = pPrimaryTexture->GetSizeX() / 256.0f;
-    // текстура перевёрнута - не забывай
+    // С‚РµРєСЃС‚СѓСЂР° РїРµСЂРµРІС‘СЂРЅСѓС‚Р° - РЅРµ Р·Р°Р±С‹РІР°Р№
     const SUDBRaceModel *pRace = lpUnit->GetRaceModel();
     float fYAdd = (pMouthMimicTexture->GetSizeY() / fCoeff - pRace->nMouthRectSizeY * 2.0f) /
                   fCoeff;

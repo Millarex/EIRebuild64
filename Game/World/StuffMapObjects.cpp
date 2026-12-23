@@ -19,7 +19,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "LeverDatabase.h"
 #include "../Units/UnitServer.h"
 /////////////////////////////////////////////////////////////////////////////////////
-// радиус, в котором срабатывает механическая ловушка
+// СЂР°РґРёСѓСЃ, РІ РєРѕС‚РѕСЂРѕРј СЃСЂР°Р±Р°С‚С‹РІР°РµС‚ РјРµС…Р°РЅРёС‡РµСЃРєР°СЏ Р»РѕРІСѓС€РєР°
 const float FP_TRAP_RADIUS = 1;
 /////////////////////////////////////////////////////////////////////////////////////
 // ******************************************************************************** //
@@ -184,8 +184,8 @@ BOOL CTrapObject::CanApplyScience(const SRPGScienceStats &tool)
 // **                   class CMagicTrapObject functions                         ** //
 // ******************************************************************************** //
 /////////////////////////////////////////////////////////////////////////////////////
-// выбрать всех юнитов, находящихся в области, описываемой trapAreas и являющихся врагами
-// по маске dwEnemyMask
+// РІС‹Р±СЂР°С‚СЊ РІСЃРµС… СЋРЅРёС‚РѕРІ, РЅР°С…РѕРґСЏС‰РёС…СЃСЏ РІ РѕР±Р»Р°СЃС‚Рё, РѕРїРёСЃС‹РІР°РµРјРѕР№ trapAreas Рё СЏРІР»СЏСЋС‰РёС…СЃСЏ РІСЂР°РіР°РјРё
+// РїРѕ РјР°СЃРєРµ dwEnemyMask
 static void GetUnitsOnArea(CWorldServer *pWS, CAArray<SMEArea, SMEArea &> &trapAreas,
                            DWORD dwEnemyMask, CList<CUnit *, CUnit *> &unitsRes)
 {
@@ -265,7 +265,7 @@ BOOL CMagicTrapObject::IsUnitOnTrap(CUnit *pUnit)
     return FALSE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// окучить попавших под раздачу юнитов (или выстрелить в заготовленные места)
+// РѕРєСѓС‡РёС‚СЊ РїРѕРїР°РІС€РёС… РїРѕРґ СЂР°Р·РґР°С‡Сѓ СЋРЅРёС‚РѕРІ (РёР»Рё РІС‹СЃС‚СЂРµР»РёС‚СЊ РІ Р·Р°РіРѕС‚РѕРІР»РµРЅРЅС‹Рµ РјРµСЃС‚Р°)
 void CMagicTrapObject::CastSpell(CList<CUnit *, CUnit *> &targets)
 {
     if (targets.GetCount() == 0)
@@ -274,7 +274,7 @@ void CMagicTrapObject::CastSpell(CList<CUnit *, CUnit *> &targets)
         return;
     CPlot3D ptSrc = GetCP();
     ptSrc.z += GetWorldBase()->GetSurfaceValue(ptSrc.x, ptSrc.y);
-    // кастуем спелл либо на юнита, либо на указанную область
+    // РєР°СЃС‚СѓРµРј СЃРїРµР»Р» Р»РёР±Рѕ РЅР° СЋРЅРёС‚Р°, Р»РёР±Рѕ РЅР° СѓРєР°Р·Р°РЅРЅСѓСЋ РѕР±Р»Р°СЃС‚СЊ
     if (pSpell->IsOnUnit() || ptTargets.GetSize() == 0)
     {
         // find best target if only one target is allowed
@@ -339,7 +339,7 @@ void CMagicTrapObject::WorkAsTrigger()
             CUnit *pUnit = units.GetNext(pos);
             if (!trappedPersons.Find(pUnit))
             {
-                // нашли нового юнита, который наступил на ловушку
+                // РЅР°С€Р»Рё РЅРѕРІРѕРіРѕ СЋРЅРёС‚Р°, РєРѕС‚РѕСЂС‹Р№ РЅР°СЃС‚СѓРїРёР» РЅР° Р»РѕРІСѓС€РєСѓ
                 trappedPersons.AddTail(pUnit);
                 targets.AddTail(pUnit);
             }
@@ -360,7 +360,7 @@ void CMagicTrapObject::DamageValidTargets()
         CastSpell(units);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// собственно выполняет функции ловушки
+// СЃРѕР±СЃС‚РІРµРЅРЅРѕ РІС‹РїРѕР»РЅСЏРµС‚ С„СѓРЅРєС†РёРё Р»РѕРІСѓС€РєРё
 int CMagicTrapObject::Segment()
 {
     int nRv = CMapObject::Segment();
@@ -450,7 +450,7 @@ void CLeverObject::SetParams(SMELever &data)
 int CLeverObject::Segment()
 {
     CMapObject::Segment();
-    // здесь проводим изменение complection для поворота этого рычага на клиенте
+    // Р·РґРµСЃСЊ РїСЂРѕРІРѕРґРёРј РёР·РјРµРЅРµРЅРёРµ complection РґР»СЏ РїРѕРІРѕСЂРѕС‚Р° СЌС‚РѕРіРѕ СЂС‹С‡Р°РіР° РЅР° РєР»РёРµРЅС‚Рµ
     if (!GetWorld()->IsServer())
     {
         float fCoeff = (fpFinalTime - theWorld.GetSegmentTimeCounter()) * fpTimePeriod1;

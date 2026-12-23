@@ -139,7 +139,7 @@ void CUpdateHistory::FinishUpdate()
     }
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-// записать в dst разницу между pSrc и pData
+// Р·Р°РїРёСЃР°С‚СЊ РІ dst СЂР°Р·РЅРёС†Сѓ РјРµР¶РґСѓ pSrc Рё pData
 inline void StoreDifference(const void *pSrc, const void *pData, int nSize, CPacket &dst)
 {
     if (memcmp(pSrc, pData, nSize) == 0)
@@ -163,7 +163,7 @@ inline void StoreDifference(const void *pSrc, const void *pData, int nSize, CPac
     }
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-// тот же формат, что и StoreDifference, но целиком не совпадает
+// С‚РѕС‚ Р¶Рµ С„РѕСЂРјР°С‚, С‡С‚Рѕ Рё StoreDifference, РЅРѕ С†РµР»РёРєРѕРј РЅРµ СЃРѕРІРїР°РґР°РµС‚
 inline void StoreFirstDifference(const void *pData, int nSize, CPacket &dst)
 {
     dst.WriteBit(false);
@@ -176,8 +176,8 @@ inline void StoreFirstDifference(const void *pData, int nSize, CPacket &dst)
     dst.Write(pIDst, nSize);
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-// считать то, что записано StoreDifference
-// вернет true если данные изменились
+// СЃС‡РёС‚Р°С‚СЊ С‚Рѕ, С‡С‚Рѕ Р·Р°РїРёСЃР°РЅРѕ StoreDifference
+// РІРµСЂРЅРµС‚ true РµСЃР»Рё РґР°РЅРЅС‹Рµ РёР·РјРµРЅРёР»РёСЃСЊ
 inline bool LoadDifference(const void *pSrc, void *pData, int nSize, CPacket &src)
 {
     if (src.ReadBit())
@@ -198,7 +198,7 @@ inline bool LoadDifference(const void *pSrc, void *pData, int nSize, CPacket &sr
     return true;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-// записать разницу между предыдущим update и новым
+// Р·Р°РїРёСЃР°С‚СЊ СЂР°Р·РЅРёС†Сѓ РјРµР¶РґСѓ РїСЂРµРґС‹РґСѓС‰РёРј update Рё РЅРѕРІС‹Рј
 inline void CheckAndReplace(CMemorySave &data, const void *pData, int nSize, BOOL bReplace,
                             CPacket &dst)
 {

@@ -13,7 +13,7 @@ public:
     float fExpTotal;           // total exp for all previous quests
     float fMoney;              // money for this quest
     DWORD dwZone;              // zone, this quest work in
-    DWORD dwNumber;            // предполагаемый порядок выдачи и выполнения
+    DWORD dwNumber;            // РїСЂРµРґРїРѕР»Р°РіР°РµРјС‹Р№ РїРѕСЂСЏРґРѕРє РІС‹РґР°С‡Рё Рё РІС‹РїРѕР»РЅРµРЅРёСЏ
     std::vector<float> places; // quest places coords (each 2 floats = (x,y))
 
     std::string szDescription; // string description

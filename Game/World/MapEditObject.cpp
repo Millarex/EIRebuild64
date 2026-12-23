@@ -19,13 +19,13 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Effects/Effect.h"
 #include "../Units/UnitServer.h"
 
-// Вычесляет id клиентской визуализации
+// Р’С‹С‡РµСЃР»СЏРµС‚ id РєР»РёРµРЅС‚СЃРєРѕР№ РІРёР·СѓР°Р»РёР·Р°С†РёРё
 inline int GetVisualisationID(int nInst)
 {
     return N_ID_EFFECT_MIRROR - nInst;
 }
 
-// Вычесляет id еффекта по клиентской визуализации
+// Р’С‹С‡РµСЃР»СЏРµС‚ id РµС„С„РµРєС‚Р° РїРѕ РєР»РёРµРЅС‚СЃРєРѕР№ РІРёР·СѓР°Р»РёР·Р°С†РёРё
 inline int GetEffectID(int nID)
 {
     return -nID + N_ID_EFFECT_MIRROR;
@@ -617,7 +617,7 @@ void CMETorch::ReadSubChunk()
         break;
 
     default:
-        // Попробовать прочитать как свойства CMEObject
+        // РџРѕРїСЂРѕР±РѕРІР°С‚СЊ РїСЂРѕС‡РёС‚Р°С‚СЊ РєР°Рє СЃРІРѕР№СЃС‚РІР° CMEObject
         CMEObject::ReadSubChunk();
         break;
     }
@@ -675,7 +675,7 @@ void CMEMagicTrap::ReadSubChunk()
         break;
 
     default:
-        // Попробовать прочитать как свойства CMEObject
+        // РџРѕРїСЂРѕР±РѕРІР°С‚СЊ РїСЂРѕС‡РёС‚Р°С‚СЊ РєР°Рє СЃРІРѕР№СЃС‚РІР° CMEObject
         CMEObject::ReadSubChunk();
         break;
     }
@@ -740,7 +740,7 @@ void CMELever::ReadSubChunk()
         break;
 
     default:
-        // Попробовать прочитать как свойства CMEObject
+        // РџРѕРїСЂРѕР±РѕРІР°С‚СЊ РїСЂРѕС‡РёС‚Р°С‚СЊ РєР°Рє СЃРІРѕР№СЃС‚РІР° CMEObject
         CMEObject::ReadSubChunk();
         break;
     }
@@ -1085,7 +1085,7 @@ void CMEUnit::ReadSubChunk()
         break;
 
     default:
-        // Попробовать прочитать как свойства CMEObject
+        // РџРѕРїСЂРѕР±РѕРІР°С‚СЊ РїСЂРѕС‡РёС‚Р°С‚СЊ РєР°Рє СЃРІРѕР№СЃС‚РІР° CMEObject
         CMEObject::ReadSubChunk();
         break;
     }

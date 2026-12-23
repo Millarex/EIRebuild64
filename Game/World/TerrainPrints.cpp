@@ -280,7 +280,7 @@ CFootPrints::CFootPrints(float fX, float fY, float fSizeX, float fSizeY, float f
     , nBloodType(_nBloodType)
 {
     SetGeometryPlacement(fX, fY, fSizeX, fSizeY);
-    // CRAP для тестов пока (0, 0, 1, 1)
+    // CRAP РґР»СЏ С‚РµСЃС‚РѕРІ РїРѕРєР° (0, 0, 1, 1)
     // 8x8 of step pairs (8x16 pixels each footprint)
     DWORD dwFootType = dwType & 0xFFFF;
     DWORD dwFootSubtype = (dwType & 0xFFFF0000) >> 16;

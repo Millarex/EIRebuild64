@@ -97,7 +97,7 @@ BOOL SAckDatabase::Load(LPCSTR pszPath)
         pAcks->acks[ACK_HERO_REFUSE_TOO_COMPLEX_SPELL_TO_CAST] = &pAcks->ackTooComplexSpellToCast;
         pAcks->acks[ACK_HERO_REFUSE_CANT_RUN_OVERLOADED] = &pAcks->ackCantRunOverloaded;
         pAcks->acks[ACK_HERO_REFUSE_CANT_RUN_INJURED] = &pAcks->ackCantRunInjured;
-        // hero refuses не проигрываемые, но передаваемые
+        // hero refuses РЅРµ РїСЂРѕРёРіСЂС‹РІР°РµРјС‹Рµ, РЅРѕ РїРµСЂРµРґР°РІР°РµРјС‹Рµ
         pAcks->acks[ACK_HERO_REFUSE_TAME] = 0;
         pAcks->acks[ACK_HERO_REFUSE_CHANGE_WEAPON] = 0;
         pAcks->acks[ACK_HERO_REFUSE_SPELL_LINK] = 0;

@@ -866,8 +866,8 @@ BOOL CUnit::UpdateFrom(EUpdateType tip)
         CAIFullRoute &route = *lpUnitSpecific->GetRoute();
         route.UpdateFrom(*pPkt);
         if (locomotionSpeed == ULS_FROZEN)
-            route.Freeze(-1); // èç-çà îñîáåííîñòåé ñèíõðîíèçàöèè, íà ñåðâåðå óæå ïðèáàâèëè
-                              // StartSegment â ýòîì ñëó÷àå
+            route.Freeze(-1); // Ð¸Ð·-Ð·Ð° Ð¾ÑÐ¾Ð±ÐµÐ½Ð½Ð¾ÑÑ‚ÐµÐ¹ ÑÐ¸Ð½Ñ…Ñ€Ð¾Ð½Ð¸Ð·Ð°Ñ†Ð¸Ð¸, Ð½Ð° ÑÐµÑ€Ð²ÐµÑ€Ðµ ÑƒÐ¶Ðµ Ð¿Ñ€Ð¸Ð±Ð°Ð²Ð¸Ð»Ð¸
+                              // StartSegment Ð² ÑÑ‚Ð¾Ð¼ ÑÐ»ÑƒÑ‡Ð°Ðµ
 
         LowNewRoute();
         // if ( route.GetMoveType() == CAIFullRoute::Stand )
@@ -1038,20 +1038,20 @@ void CUnit::GetSpeeds(float &fpMoveSpeed, float &fpRotateSpeed)
     const auto gait=rider?rider->GetShowPose():currentPose;
     switch (rider && gait!=UP_RUN ? UP_STAND : gait)
     {
-    case UP_LAY: // ïîëçòè
+    case UP_LAY: // Ð¿Ð¾Ð»Ð·Ñ‚Ð¸
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[3] * FP_RPG_MAX_SPEED / 255.0f;
         fpRotateSpeed = fpMoveSpeed;
         break;
-    case UP_CRAWL: // ïåðåáåæêàìè
+    case UP_CRAWL: // Ð¿ÐµÑ€ÐµÐ±ÐµÐ¶ÐºÐ°Ð¼Ð¸
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[2] * FP_RPG_MAX_SPEED / 255.0f;
         fpRotateSpeed = fpMoveSpeed;
         break;
     case UP_REST:
-    case UP_STAND: // èäòè ñòîÿ
+    case UP_STAND: // Ð¸Ð´Ñ‚Ð¸ ÑÑ‚Ð¾Ñ
         fpRotateSpeed = fpMoveSpeed * rpgUserUnitStats.cSpeeds[0] * FP_RPG_MAX_SPEED / 255.0f;
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[1] * FP_RPG_MAX_SPEED / 255.0f;
         break;
-    case UP_RUN: // áåæàòü
+    case UP_RUN: // Ð±ÐµÐ¶Ð°Ñ‚ÑŒ
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[0] * FP_RPG_MAX_SPEED / 255.0f;
         fpRotateSpeed = fpMoveSpeed;
         break;
@@ -1076,17 +1076,17 @@ float CUnit::GetShowSpeed(EUnitPose pose)
     float fpMoveSpeed = rpgUserUnitStats.cMove * 10.0f / 255.0f;
     switch (pose)
     {
-    case UP_LAY: // ïîëçòè
+    case UP_LAY: // Ð¿Ð¾Ð»Ð·Ñ‚Ð¸
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[3] * FP_RPG_MAX_SPEED / 255.0f;
         break;
-    case UP_CRAWL: // ïåðåáåæêàìè
+    case UP_CRAWL: // Ð¿ÐµÑ€ÐµÐ±ÐµÐ¶ÐºÐ°Ð¼Ð¸
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[2] * FP_RPG_MAX_SPEED / 255.0f;
         break;
     case UP_REST:
-    case UP_STAND: // èäòè ñòîÿ
+    case UP_STAND: // Ð¸Ð´Ñ‚Ð¸ ÑÑ‚Ð¾Ñ
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[1] * FP_RPG_MAX_SPEED / 255.0f;
         break;
-    case UP_RUN: // áåæàòü
+    case UP_RUN: // Ð±ÐµÐ¶Ð°Ñ‚ÑŒ
         fpMoveSpeed *= rpgUserUnitStats.cSpeeds[0] * FP_RPG_MAX_SPEED / 255.0f;
         break;
     }
@@ -1105,7 +1105,7 @@ void CUnit::SetExactPosition(float fpTime)
 {
     if (lpUnitSpecific)
         lpUnitSpecific->SetExactPosition(fpTime);
-    // åñëè ýòî íàø ïåðñ, òî ïðîÿâèì ñëåäû. êîòîðûå îí óâèäåë
+    // ÐµÑÐ»Ð¸ ÑÑ‚Ð¾ Ð½Ð°Ñˆ Ð¿ÐµÑ€Ñ, Ñ‚Ð¾ Ð¿Ñ€Ð¾ÑÐ²Ð¸Ð¼ ÑÐ»ÐµÐ´Ñ‹. ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ðµ Ð¾Ð½ ÑƒÐ²Ð¸Ð´ÐµÐ»
     if (IsIDofPersonage(GetID()))
     {
         float fVision = rpgUserUnitStats.GetSightRange(theWorld.GetNightPowerSlow());
@@ -1280,11 +1280,11 @@ const SADEntry *CUnit::GetAnimation(DWORD dwAnimationFlags, bool bWeapon, bool r
     const SADEntry *pEntry = skipRestIdle ? nullptr : GetRandomAnimationEntry(dwAnimationFlags);
     if (!pEntry)
     {
-        // àíèìàöèè ñ îðóæèåì íàéòè íå óäàëîñü - ìîæåò åñòü áåç îðóæèÿ ?
+        // Ð°Ð½Ð¸Ð¼Ð°Ñ†Ð¸Ð¸ Ñ Ð¾Ñ€ÑƒÐ¶Ð¸ÐµÐ¼ Ð½Ð°Ð¹Ñ‚Ð¸ Ð½Ðµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ - Ð¼Ð¾Ð¶ÐµÑ‚ ÐµÑÑ‚ÑŒ Ð±ÐµÐ· Ð¾Ñ€ÑƒÐ¶Ð¸Ñ ?
         dwAnimationFlags &= ~ADB_WEAPONS;
         if (!skipRestIdle)
             pEntry = GetRandomAnimationEntry(dwAnimationFlags);
-        // åñëè íå íàõîäèòñÿ rest, òî èñïîëüçóåì îáû÷íûé neutral èëè attack
+        // ÐµÑÐ»Ð¸ Ð½Ðµ Ð½Ð°Ñ…Ð¾Ð´Ð¸Ñ‚ÑÑ rest, Ñ‚Ð¾ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÐ¼ Ð¾Ð±Ñ‹Ñ‡Ð½Ñ‹Ð¹ neutral Ð¸Ð»Ð¸ attack
         if (!pEntry && (dwAnimationFlags & ADB_STATES) == ADB_STATE_REST)
         {
             pEntry = GetRandomAnimationEntry((dwAnimationFlags & (~ADB_STATES)) |
@@ -1293,7 +1293,7 @@ const SADEntry *CUnit::GetAnimation(DWORD dwAnimationFlags, bool bWeapon, bool r
                 pEntry = GetRandomAnimationEntry((dwAnimationFlags & (~ADB_STATES)) |
                                                  ADB_STATE_ATTACK);
         }
-        // ïîïðîáóåì íàéòè àíèìàöèþ íå âçèðàÿ íà îðóæèå
+        // Ð¿Ð¾Ð¿Ñ€Ð¾Ð±ÑƒÐµÐ¼ Ð½Ð°Ð¹Ñ‚Ð¸ Ð°Ð½Ð¸Ð¼Ð°Ñ†Ð¸ÑŽ Ð½Ðµ Ð²Ð·Ð¸Ñ€Ð°Ñ Ð½Ð° Ð¾Ñ€ÑƒÐ¶Ð¸Ðµ
         if (!pEntry && bWeapon && !skipRestIdle)
             pEntry = GetRandomAnimationEntryNoWeapon(dwAnimationFlags);
 
@@ -1412,7 +1412,7 @@ float CUnit::GetUnitHeight()
     return bv.ptMax.z * 2;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// ïåðåñ÷èòàòü ðàçëè÷íûå ïàðàìåòðû þíèòà ïîñëå ñìåíû ïîçû
+// Ð¿ÐµÑ€ÐµÑÑ‡Ð¸Ñ‚Ð°Ñ‚ÑŒ Ñ€Ð°Ð·Ð»Ð¸Ñ‡Ð½Ñ‹Ðµ Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ñ‹ ÑŽÐ½Ð¸Ñ‚Ð° Ð¿Ð¾ÑÐ»Ðµ ÑÐ¼ÐµÐ½Ñ‹ Ð¿Ð¾Ð·Ñ‹
 void CUnit::RecalcAIParams()
 {
     lpUnitSpecific->RecalcAIParams();

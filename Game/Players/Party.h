@@ -21,8 +21,8 @@ class CSpellConstructor;
 class CPersonage
 {
 public:
-    CString szName;         // имя в локальной кодировке, "" если имя стандартное
-    CString szInternalName; // внутреннее имя
+    CString szName;         // РёРјСЏ РІ Р»РѕРєР°Р»СЊРЅРѕР№ РєРѕРґРёСЂРѕРІРєРµ, "" РµСЃР»Рё РёРјСЏ СЃС‚Р°РЅРґР°СЂС‚РЅРѕРµ
+    CString szInternalName; // РІРЅСѓС‚СЂРµРЅРЅРµРµ РёРјСЏ
 
     CString szTemplate;
     CString szPrimTexture;
@@ -30,8 +30,8 @@ public:
     CString szPrototype;
     CString szVoicePrototype;
 
-    // unit ID, вычисляется из нелокализованного(главного) имени персонажа, под этим ID
-    // этот персонаж деплоится на любую зону
+    // unit ID, РІС‹С‡РёСЃР»СЏРµС‚СЃСЏ РёР· РЅРµР»РѕРєР°Р»РёР·РѕРІР°РЅРЅРѕРіРѕ(РіР»Р°РІРЅРѕРіРѕ) РёРјРµРЅРё РїРµСЂСЃРѕРЅР°Р¶Р°, РїРѕРґ СЌС‚РёРј ID
+    // СЌС‚РѕС‚ РїРµСЂСЃРѕРЅР°Р¶ РґРµРїР»РѕРёС‚СЃСЏ РЅР° Р»СЋР±СѓСЋ Р·РѕРЅСѓ
     int nID;
     SRPGUnitStats stats;
     SComplection complection;
@@ -56,11 +56,11 @@ public:
     void CopyItemsFrom(CPersonage &src, CWorld *pMyWorld);
     void Load(CSave &file) = delete;
     void Store(CSave &file) = delete;
-    // функциям add/remove в качестве аргументов передаются items принадлежащие itemmanager`y
-    // CParty этого персонажа, при передаче в Add застеканого itema с него снимается копия, иначе
-    // добавляется сам item, если функция AddXXX возвращает ее аргумент, значит item был перенесен,
-    // иначе item был застекан и в personage была помещена его копия аргументом функций RemoveXXX
-    // должны быть item`a из weapons[] etc этого персонажа НЕ ДОБАВЛЯТЬ ITEMS ИЗ ДРУГОГО CWORLD!!!
+    // С„СѓРЅРєС†РёСЏРј add/remove РІ РєР°С‡РµСЃС‚РІРµ Р°СЂРіСѓРјРµРЅС‚РѕРІ РїРµСЂРµРґР°СЋС‚СЃСЏ items РїСЂРёРЅР°РґР»РµР¶Р°С‰РёРµ itemmanager`y
+    // CParty СЌС‚РѕРіРѕ РїРµСЂСЃРѕРЅР°Р¶Р°, РїСЂРё РїРµСЂРµРґР°С‡Рµ РІ Add Р·Р°СЃС‚РµРєР°РЅРѕРіРѕ itema СЃ РЅРµРіРѕ СЃРЅРёРјР°РµС‚СЃСЏ РєРѕРїРёСЏ, РёРЅР°С‡Рµ
+    // РґРѕР±Р°РІР»СЏРµС‚СЃСЏ СЃР°Рј item, РµСЃР»Рё С„СѓРЅРєС†РёСЏ AddXXX РІРѕР·РІСЂР°С‰Р°РµС‚ РµРµ Р°СЂРіСѓРјРµРЅС‚, Р·РЅР°С‡РёС‚ item Р±С‹Р» РїРµСЂРµРЅРµСЃРµРЅ,
+    // РёРЅР°С‡Рµ item Р±С‹Р» Р·Р°СЃС‚РµРєР°РЅ Рё РІ personage Р±С‹Р»Р° РїРѕРјРµС‰РµРЅР° РµРіРѕ РєРѕРїРёСЏ Р°СЂРіСѓРјРµРЅС‚РѕРј С„СѓРЅРєС†РёР№ RemoveXXX
+    // РґРѕР»Р¶РЅС‹ Р±С‹С‚СЊ item`a РёР· weapons[] etc СЌС‚РѕРіРѕ РїРµСЂСЃРѕРЅР°Р¶Р° РќР• Р”РћР‘РђР’Р›РЇРўР¬ ITEMS РР— Р”Р РЈР“РћР“Рћ CWORLD!!!
     CItemWeapon *AddWeapon(CItemWeapon *pItem);
     void RemoveWeapon(CItemWeapon *pItem);
     CItemQuick *AddQuick(CItemQuick *pItem);
@@ -97,10 +97,10 @@ class CParty : public CWorld
 public:
     CPartySaveArray<CPersonage> people;
     CPartySaveArray<CItem *, CSimplyArray<CItem *, CItem *>> allWagonItems;
-    int nMoney; // типа общие деньги
+    int nMoney; // С‚РёРїР° РѕР±С‰РёРµ РґРµРЅСЊРіРё
     CGSVariableSet vars;
-    CString szCurrentZone; // имя текущей зоны
-    int nEntrance;         // номер входа, через который группа должна попасть на зону
+    CString szCurrentZone; // РёРјСЏ С‚РµРєСѓС‰РµР№ Р·РѕРЅС‹
+    int nEntrance;         // РЅРѕРјРµСЂ РІС…РѕРґР°, С‡РµСЂРµР· РєРѕС‚РѕСЂС‹Р№ РіСЂСѓРїРїР° РґРѕР»Р¶РЅР° РїРѕРїР°СЃС‚СЊ РЅР° Р·РѕРЅСѓ
 
     CParty();
     virtual ~CParty();
@@ -137,14 +137,14 @@ public:
     // this function gives items to person as specified in template, use CreatePersonage()
     BOOL InitPersFromPrototype(CPersonage &man);
     /// <summary>
-    /// Создаёт персонажа
+    /// РЎРѕР·РґР°С‘С‚ РїРµСЂСЃРѕРЅР°Р¶Р°
     /// </summary>
-    /// <param name="pszIntName">Внутреннее имя персонажа латинскими буквами, ID персонажа
-    /// рассчитывается по этому имени. При использовании пустого pszIntName этому персонажу
-    /// присваивается nID = -1. Использование идентификатора -1 не позволит узнать под каким nID
-    // данный объект находится на клиенте/сервере!</param>
-    /// <param name="pszPrototype">Имя прототипа из Датабазы</param>
-    /// <param name="pszName">Иное имя, "" если стандартное</param>
+    /// <param name="pszIntName">Р’РЅСѓС‚СЂРµРЅРЅРµРµ РёРјСЏ РїРµСЂСЃРѕРЅР°Р¶Р° Р»Р°С‚РёРЅСЃРєРёРјРё Р±СѓРєРІР°РјРё, ID РїРµСЂСЃРѕРЅР°Р¶Р°
+    /// СЂР°СЃСЃС‡РёС‚С‹РІР°РµС‚СЃСЏ РїРѕ СЌС‚РѕРјСѓ РёРјРµРЅРё. РџСЂРё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёРё РїСѓСЃС‚РѕРіРѕ pszIntName СЌС‚РѕРјСѓ РїРµСЂСЃРѕРЅР°Р¶Сѓ
+    /// РїСЂРёСЃРІР°РёРІР°РµС‚СЃСЏ nID = -1. РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂР° -1 РЅРµ РїРѕР·РІРѕР»РёС‚ СѓР·РЅР°С‚СЊ РїРѕРґ РєР°РєРёРј nID
+    // РґР°РЅРЅС‹Р№ РѕР±СЉРµРєС‚ РЅР°С…РѕРґРёС‚СЃСЏ РЅР° РєР»РёРµРЅС‚Рµ/СЃРµСЂРІРµСЂРµ!</param>
+    /// <param name="pszPrototype">РРјСЏ РїСЂРѕС‚РѕС‚РёРїР° РёР· Р”Р°С‚Р°Р±Р°Р·С‹</param>
+    /// <param name="pszName">РРЅРѕРµ РёРјСЏ, "" РµСЃР»Рё СЃС‚Р°РЅРґР°СЂС‚РЅРѕРµ</param>
     /// <returns>the reference returned by this function will be valid until some personage is
     /// added/created/removed</returns>
     CPersonage &CreatePersonage(const char *pszIntName, const char *pszPrototype,
@@ -176,4 +176,4 @@ public:
     virtual void DiscardSave();
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// поддерживает считывание и запись в отдельные файлы
+// РїРѕРґРґРµСЂР¶РёРІР°РµС‚ СЃС‡РёС‚С‹РІР°РЅРёРµ Рё Р·Р°РїРёСЃСЊ РІ РѕС‚РґРµР»СЊРЅС‹Рµ С„Р°Р№Р»С‹

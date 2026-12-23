@@ -11,7 +11,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #endif //_A4
 
 /////////////////////////////////////////////////////////////////////////////////////
-// Вычисляет хэш-значение для ASCIIZ строки
+// Р’С‹С‡РёСЃР»СЏРµС‚ С…СЌС€-Р·РЅР°С‡РµРЅРёРµ РґР»СЏ ASCIIZ СЃС‚СЂРѕРєРё
 WORD GetHashValue(const char *pszSource, WORD wHashBase)
 {
     DWORD dwSum;
@@ -20,7 +20,7 @@ WORD GetHashValue(const char *pszSource, WORD wHashBase)
     return WORD(dwSum % wHashBase);
 }
 
-//--------------- Конструктор/деструктор ------------------------------------------------------
+//--------------- РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ/РґРµСЃС‚СЂСѓРєС‚РѕСЂ ------------------------------------------------------
 CFileRegistry::CFileRegistry()
 {
     bIsInRam = FALSE;

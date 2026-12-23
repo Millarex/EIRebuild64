@@ -114,7 +114,7 @@ void CScript::StoreTextVars(BOOL bOneLine, CString &res, SScriptVariablesSet &va
         if (bStoreGlobalVars)
         {
             szVarName = ReadNumber(szVarName, nScriptNumber);
-            // если это вторичный скрипт и это не его глобальная переменная писать ее не надо
+            // РµСЃР»Рё СЌС‚Рѕ РІС‚РѕСЂРёС‡РЅС‹Р№ СЃРєСЂРёРїС‚ Рё СЌС‚Рѕ РЅРµ РµРіРѕ РіР»РѕР±Р°Р»СЊРЅР°СЏ РїРµСЂРµРјРµРЅРЅР°СЏ РїРёСЃР°С‚СЊ РµРµ РЅРµ РЅР°РґРѕ
             if (nSecondaryCount > 1 && nScriptNumber != nSecondaryCount - 1)
                 szVarName = "";
             if (szVarName != "")
@@ -146,9 +146,9 @@ void CScript::StoreTextFunction(CString &res, SSCCmd cmd, SOneScript *pOneScript
 {
     BOOL bFound;
     int i, nFloatParam = 0, nStringParam = 0, nObjectParam = 0, nGroupParam = 0;
-    CString szSuppose;       // значение параметра в тексте
-    CString szFormat;        // формат для записи оператора присвоения и запуска
-    SOneScript *pFindScript; // для определения формата вызова скрипта в случае RUNSCRIPT
+    CString szSuppose;       // Р·РЅР°С‡РµРЅРёРµ РїР°СЂР°РјРµС‚СЂР° РІ С‚РµРєСЃС‚Рµ
+    CString szFormat;        // С„РѕСЂРјР°С‚ РґР»СЏ Р·Р°РїРёСЃРё РѕРїРµСЂР°С‚РѕСЂР° РїСЂРёСЃРІРѕРµРЅРёСЏ Рё Р·Р°РїСѓСЃРєР°
+    SOneScript *pFindScript; // РґР»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ С„РѕСЂРјР°С‚Р° РІС‹Р·РѕРІР° СЃРєСЂРёРїС‚Р° РІ СЃР»СѓС‡Р°Рµ RUNSCRIPT
     EScriptParameterType eType;
     const char *pszParams = GetCommandParams(language, (ESCCmd)cmd.command);
     std::string concreteModFormat;
@@ -156,7 +156,7 @@ void CScript::StoreTextFunction(CString &res, SSCCmd cmd, SOneScript *pOneScript
         const char*format=entry->format;if(*format&&strchr("FSOG",*format))++format;
         concreteModFormat=ModMob::Expand(format,cmd);pszParams=concreteModFormat.c_str();
     }
-    // особые случаи : runscript & assignment
+    // РѕСЃРѕР±С‹Рµ СЃР»СѓС‡Р°Рё : runscript & assignment
     if (cmd.command == SC_RUNSCRIPT)
     {
         res = res + CutNumber(cmd.szParams[0]) + "( ";
@@ -309,7 +309,7 @@ void CScript::StoreTextFunction(CString &res, SSCCmd cmd, SOneScript *pOneScript
         res = res + " ) ";
 }
 
-// вернуть строку из nNumber пробелов
+// РІРµСЂРЅСѓС‚СЊ СЃС‚СЂРѕРєСѓ РёР· nNumber РїСЂРѕР±РµР»РѕРІ
 static CString GetNSpaces(int nNumber)
 {
     CString res;
@@ -353,7 +353,7 @@ void CScript::StoreText(CString &res)
     for (i = 0; i < scripts.GetSize(); i++)
     {
         if (scripts[i].conditions.GetSize() == 0)
-            continue; // скрипты без условий обычно заголовки от первичных скриптов
+            continue; // СЃРєСЂРёРїС‚С‹ Р±РµР· СѓСЃР»РѕРІРёР№ РѕР±С‹С‡РЅРѕ Р·Р°РіРѕР»РѕРІРєРё РѕС‚ РїРµСЂРІРёС‡РЅС‹С… СЃРєСЂРёРїС‚РѕРІ
         res = res + "DeclareScript " + CutNumber(scripts[i].szScriptName);
         StoreTextVars(TRUE, res, scripts[i].vars, scripts[i].szScriptParams);
         res = res + "\n";
@@ -363,7 +363,7 @@ void CScript::StoreText(CString &res)
     for (i = 0; i < scripts.GetSize(); i++)
     {
         if (scripts[i].conditions.GetSize() == 0)
-            continue; // скрипты без условий обычно заголовки от первичных скриптов
+            continue; // СЃРєСЂРёРїС‚С‹ Р±РµР· СѓСЃР»РѕРІРёР№ РѕР±С‹С‡РЅРѕ Р·Р°РіРѕР»РѕРІРєРё РѕС‚ РїРµСЂРІРёС‡РЅС‹С… СЃРєСЂРёРїС‚РѕРІ
         res = res + "Script " + CutNumber(scripts[i].szScriptName) + "\n(\n";
         for (k = 0; k < scripts[i].conditions.GetSize(); k++)
         {

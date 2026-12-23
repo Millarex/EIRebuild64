@@ -32,11 +32,11 @@ static ostream &aiLog = NConsole::ai;
 /////////////////////////////////////////////////////////////////////////////////////
 const int N_LISTS_REFRESH_DELAY = 8;
 const int N_NORMAL_DISTRIBUTION_LENGTH = 1024;
-const float FP_AI_SMELL_SPEED = 0.1f; // скорость распространения запаха в метрах за сегмент
+const float FP_AI_SMELL_SPEED = 0.1f; // СЃРєРѕСЂРѕСЃС‚СЊ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅРµРЅРёСЏ Р·Р°РїР°С…Р° РІ РјРµС‚СЂР°С… Р·Р° СЃРµРіРјРµРЅС‚
 const int N_AI_SMELL_START_DELAY = 150;
 const float FP_AI_STEPS_TRACKING_DISTANCE = 1.5f;
-// во сколько раз расстояние от монстра до цели должно превысить его радиус зрения, чтобы он потерял
-// цель из вида
+// РІРѕ СЃРєРѕР»СЊРєРѕ СЂР°Р· СЂР°СЃСЃС‚РѕСЏРЅРёРµ РѕС‚ РјРѕРЅСЃС‚СЂР° РґРѕ С†РµР»Рё РґРѕР»Р¶РЅРѕ РїСЂРµРІС‹СЃРёС‚СЊ РµРіРѕ СЂР°РґРёСѓСЃ Р·СЂРµРЅРёСЏ, С‡С‚РѕР±С‹ РѕРЅ РїРѕС‚РµСЂСЏР»
+// С†РµР»СЊ РёР· РІРёРґР°
 const float FP_AI_LOST_FROM_SIGHT_MUL = 1.05f;
 
 /////////////////////////////////////////////////////////////////////////////////////
@@ -226,14 +226,14 @@ void CAIMarkManager::Segment(int nCurSegment)
 {
     int k;
     nSegment = nCurSegment;
-    // удалим устаревшие следы
+    // СѓРґР°Р»РёРј СѓСЃС‚Р°СЂРµРІС€РёРµ СЃР»РµРґС‹
     for (k = 0; k < N_AI_MARKS_PLAYER_NUM; k++)
     {
         SAIMark *pDel;
         pDel = pDeleteLists[nSegment & (N_MAX_MARK_LIFETIME - 1)][k];
         while (pDel)
         {
-            // удалим след из списков
+            // СѓРґР°Р»РёРј СЃР»РµРґ РёР· СЃРїРёСЃРєРѕРІ
             if (pDel->pPrev)
             {
                 pDel->pPrev->pNext = pDel->pNext;
@@ -268,19 +268,19 @@ SAIMark *CAIMarkManager::MakeNewMark(const CPlot3D &pos, int nPlayerNum)
     nPlayerNum &= (N_AI_MARKS_PLAYER_NUM - 1);
 
     SAIMark *pNew = SAIMark::GetNewMark();
-    // добавим в список присутствующих марков в сетке
+    // РґРѕР±Р°РІРёРј РІ СЃРїРёСЃРѕРє РїСЂРёСЃСѓС‚СЃС‚РІСѓСЋС‰РёС… РјР°СЂРєРѕРІ РІ СЃРµС‚РєРµ
     pNew->pNext = pCell[0][nPlayerNum];
     if (pCell[0][nPlayerNum])
         pCell[0][nPlayerNum]->pPrev = pNew;
     pNew->pPrev = NULL;
     pCell[0][nPlayerNum] = pNew;
-    // инициализация
+    // РёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ
     pNew->ptPosition.x = pos.x;
     pNew->ptPosition.y = pos.y;
     pNew->ptPointPosition.x = pos.x;
     pNew->ptPointPosition.y = pos.y;
     pNew->nTime = nSegment;
-    // добавим в список на уничтожение
+    // РґРѕР±Р°РІРёРј РІ СЃРїРёСЃРѕРє РЅР° СѓРЅРёС‡С‚РѕР¶РµРЅРёРµ
     PAIMark &pDel = pDeleteLists[(pNew->nTime - 1) & (N_MAX_MARK_LIFETIME - 1)][nPlayerNum];
     pNew->pNextDel = pDel;
     pDel = pNew;
@@ -288,7 +288,7 @@ SAIMark *CAIMarkManager::MakeNewMark(const CPlot3D &pos, int nPlayerNum)
 }
 
 /////////////////////////////////////////////////////////////////////////////////////
-// сила оставляемых следов рассчитывается по параметрам юнита и типу террейна
+// СЃРёР»Р° РѕСЃС‚Р°РІР»СЏРµРјС‹С… СЃР»РµРґРѕРІ СЂР°СЃСЃС‡РёС‚С‹РІР°РµС‚СЃСЏ РїРѕ РїР°СЂР°РјРµС‚СЂР°Рј СЋРЅРёС‚Р° Рё С‚РёРїСѓ С‚РµСЂСЂРµР№РЅР°
 SAIMark *CAIMarkManager::AddFootStep(const CPlot3D &pos, CUnitServer *pUnitServer)
 {
     SAITileInfo &footstepTile = theWorldServer.aiMap.GetTileInfo(pos);
@@ -329,7 +329,7 @@ void CAIMarkManager::RemoveFootSteps(CUnitServer *pUnitServer)
         {
             if (pCur->nUnitID == nID)
             {
-                // удалим след
+                // СѓРґР°Р»РёРј СЃР»РµРґ
                 ppPrev[0] = pCur->pNextDel;
                 if (pCur->pPrev)
                     pCur->pPrev->pNext = pCur->pNext;
@@ -411,7 +411,7 @@ BOOL CAIMarkManager::RollVisionLow(const CPlot3D &ptToTarget, float fpDist, floa
     return fpSenseRadius * GetNextRnd() > fpDist;
 }
 
-// определить виден ли dst с учетом препятствий, затухания и силы чувства
+// РѕРїСЂРµРґРµР»РёС‚СЊ РІРёРґРµРЅ Р»Рё dst СЃ СѓС‡РµС‚РѕРј РїСЂРµРїСЏС‚СЃС‚РІРёР№, Р·Р°С‚СѓС…Р°РЅРёСЏ Рё СЃРёР»С‹ С‡СѓРІСЃС‚РІР°
 BOOL CAIMarkManager::RollVision(CPlot3D &dst, float fpSenseRadius, float fpVisionArc)
 {
     CPlot3D ptToTarget = dst - ptLookFrom;
@@ -542,8 +542,8 @@ void CAIMarkManager::FormLists(CUnit *pUnit, CAIUnitEnvironment &env)
 
 /////////////////////////////////////////////////////////////////////////////////////
 // initialize set of variables required for vision
-// процесс инициализации разделен на две частей для повышения быстродействия -
-// PrepareVision() и StartUpVision() & WantVision()
+// РїСЂРѕС†РµСЃСЃ РёРЅРёС†РёР°Р»РёР·Р°С†РёРё СЂР°Р·РґРµР»РµРЅ РЅР° РґРІРµ С‡Р°СЃС‚РµР№ РґР»СЏ РїРѕРІС‹С€РµРЅРёСЏ Р±С‹СЃС‚СЂРѕРґРµР№СЃС‚РІРёСЏ -
+// PrepareVision() Рё StartUpVision() & WantVision()
 void CAIMarkManager::StartUpVision(CUnit *pUnit)
 {
     if (pAIMap->TileInBounds(nTileX, nTileY))
@@ -565,7 +565,7 @@ void CAIMarkManager::PrepareVision(CUnit *pUnit)
 }
 
 /////////////////////////////////////////////////////////////////////////////////////
-// определить видимые юниты, представляющие интерес
+// РѕРїСЂРµРґРµР»РёС‚СЊ РІРёРґРёРјС‹Рµ СЋРЅРёС‚С‹, РїСЂРµРґСЃС‚Р°РІР»СЏСЋС‰РёРµ РёРЅС‚РµСЂРµСЃ
 void CAIMarkManager::Scan(CUnit *pUnit, CAIUnitEnvironment &env)
 {
     CorePerf::Scope coreTiming(CorePerf::Vision);
@@ -705,7 +705,7 @@ void CAIMarkManager::Feel(CUnitServer *pHero, CAIUnitEnvironment &env)
         {
             if (theWorldServer.fof.IsPlayerAlly(pUnit->GetPlayerNum(), pVUnit->GetPlayerNum()))
             {
-                // friendly юнит умер на наших глазах !
+                // friendly СЋРЅРёС‚ СѓРјРµСЂ РЅР° РЅР°С€РёС… РіР»Р°Р·Р°С… !
                 env.seenCorpses.AddTail(pVUnit);
                 env.AddPoI(pVUnit->GetCP(), AI_PPOWER_SEECORPSE, AI_PPDEC_SEECORPSE);
             }
@@ -733,7 +733,7 @@ void CAIMarkManager::Feel(CUnitServer *pHero, CAIUnitEnvironment &env)
                 // unit attacking us should remain visible
                 if (!deagrOnLostSight && pTarget->IsAggressive() && pTarget->logic.GetCurrentTarget() == pUnit)
                     continue;
-                // а не пропал ли юнит из вида ?
+                // Р° РЅРµ РїСЂРѕРїР°Р» Р»Рё СЋРЅРёС‚ РёР· РІРёРґР° ?
                 fpVision = pHero->GetVisionSense() * pTarget->GetVisionDetect() * fpLostVisionCoef;
                 if (fpVision > fpDist)
                     continue;
@@ -964,9 +964,9 @@ BOOL CAIUnitEnvironment::AddPoI(const CPlot3D &pos, int nPower, int nDecrease)
     return FALSE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// перед добавлением в список видимых юнитов проверяется не пропадет ли этот юнит после
-// первого же сегмента, если пропадет, то он и не добавляется, функция работает корректно
-// только для юнитов принадлежащих игроку
+// РїРµСЂРµРґ РґРѕР±Р°РІР»РµРЅРёРµРј РІ СЃРїРёСЃРѕРє РІРёРґРёРјС‹С… СЋРЅРёС‚РѕРІ РїСЂРѕРІРµСЂСЏРµС‚СЃСЏ РЅРµ РїСЂРѕРїР°РґРµС‚ Р»Рё СЌС‚РѕС‚ СЋРЅРёС‚ РїРѕСЃР»Рµ
+// РїРµСЂРІРѕРіРѕ Р¶Рµ СЃРµРіРјРµРЅС‚Р°, РµСЃР»Рё РїСЂРѕРїР°РґРµС‚, С‚Рѕ РѕРЅ Рё РЅРµ РґРѕР±Р°РІР»СЏРµС‚СЃСЏ, С„СѓРЅРєС†РёСЏ СЂР°Р±РѕС‚Р°РµС‚ РєРѕСЂСЂРµРєС‚РЅРѕ
+// С‚РѕР»СЊРєРѕ РґР»СЏ СЋРЅРёС‚РѕРІ РїСЂРёРЅР°РґР»РµР¶Р°С‰РёС… РёРіСЂРѕРєСѓ
 void CAIUnitEnvironment::AddVisibleUnit(CUnit *pUnit, CUnit* pVisible)
 {
     if (visibleUnits.Find(pVisible))
@@ -1124,7 +1124,7 @@ void CAIDelayedSoundsList::RemoveDiplomacyMsgs()
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIDelayedSoundsList::AddSound(const CPlot3D &ptSrc, int nDelay, const char *pszText)
 {
-    // удалим старые звуки, которые должны были быть услышаны после нового звука
+    // СѓРґР°Р»РёРј СЃС‚Р°СЂС‹Рµ Р·РІСѓРєРё, РєРѕС‚РѕСЂС‹Рµ РґРѕР»Р¶РЅС‹ Р±С‹Р»Рё Р±С‹С‚СЊ СѓСЃР»С‹С€Р°РЅС‹ РїРѕСЃР»Рµ РЅРѕРІРѕРіРѕ Р·РІСѓРєР°
     for (int i = 0; i < soundsQueue.GetSize(); i++)
     {
         if (soundsQueue[i].dwNewEnemies)
@@ -1148,8 +1148,8 @@ void CAIDelayedSoundsList::AddNewEnemies(DWORD dwNewEnemies, int nDelay, const c
 /////////////////////////////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////////////////////////////
-// функция вычисляет на каких тайлах pWatcher может заметить объект pTarget с помощью
-// надежного чувства
+// С„СѓРЅРєС†РёСЏ РІС‹С‡РёСЃР»СЏРµС‚ РЅР° РєР°РєРёС… С‚Р°Р№Р»Р°С… pWatcher РјРѕР¶РµС‚ Р·Р°РјРµС‚РёС‚СЊ РѕР±СЉРµРєС‚ pTarget СЃ РїРѕРјРѕС‰СЊСЋ
+// РЅР°РґРµР¶РЅРѕРіРѕ С‡СѓРІСЃС‚РІР°
 void BuildVisionMask(CUnit *pWatcher, CUnit *pTarget, SVisibilityMask &res)
 {
     ASSERT(pWatcher);

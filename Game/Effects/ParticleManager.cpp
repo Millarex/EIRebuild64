@@ -179,7 +179,7 @@ BOOL CParticleManager::Draw(CRenderer *pTarget)
 
     CManagerIterator iterator;
     CParticle *pParticle = (CParticle *)iterator.GetFirst(this);
-    // отсортируем источники по глубине
+    // РѕС‚СЃРѕСЂС‚РёСЂСѓРµРј РёСЃС‚РѕС‡РЅРёРєРё РїРѕ РіР»СѓР±РёРЅРµ
     {
 #ifdef TRACY_ENABLE
         ZoneScopedN("particles.collect_sort_emitters");
@@ -194,7 +194,7 @@ BOOL CParticleManager::Draw(CRenderer *pTarget)
         }
         std::sort(sources.GetData(), sources.GetData() + sources.GetSize(), CmpParticleDepth());
     }
-    // нарисуем каждый particle source
+    // РЅР°СЂРёСЃСѓРµРј РєР°Р¶РґС‹Р№ particle source
     for (i = 0; i < sources.GetSize(); i++)
     {
         pParticle = sources[i].pParticle;

@@ -12,9 +12,9 @@ static const char LOCAL_FILE[] = __FILE__;
 #ifdef _A4
 const int N_STREAMING_CURSOR_UPDATE = 1000 / 36;
 #else
-const int N_STREAMING_CURSOR_UPDATE = 1000 / 24; // Курсор перерисовывается 36 раз в секунду
+const int N_STREAMING_CURSOR_UPDATE = 1000 / 24; // РљСѓСЂСЃРѕСЂ РїРµСЂРµСЂРёСЃРѕРІС‹РІР°РµС‚СЃСЏ 36 СЂР°Р· РІ СЃРµРєСѓРЅРґСѓ
 #endif                                       //_A4
-const int N_ANIMATION_TIME_PHASE = 1000 / 8; // Время между сменами фаз курсора
+const int N_ANIMATION_TIME_PHASE = 1000 / 8; // Р’СЂРµРјСЏ РјРµР¶РґСѓ СЃРјРµРЅР°РјРё С„Р°Р· РєСѓСЂСЃРѕСЂР°
 CSize sizeBackBuffer(48, 48);
 ///////////////////////////////////////////////////////////////////////////////////
 CI3DCursor theCursor;

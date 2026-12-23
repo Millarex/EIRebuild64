@@ -44,9 +44,9 @@ typedef CList<CMapObject *, CMapObject *> CMapObjectList;
 typedef CList<CUnit *, CUnit *> CUnitList;
 
 /////////////////////////////////////////////////////////////////////////////////////
-// количество видов юнитов, во многих местах уже прописано hard 8, look aimap/aipathfinder
+// РєРѕР»РёС‡РµСЃС‚РІРѕ РІРёРґРѕРІ СЋРЅРёС‚РѕРІ, РІРѕ РјРЅРѕРіРёС… РјРµСЃС‚Р°С… СѓР¶Рµ РїСЂРѕРїРёСЃР°РЅРѕ hard 8, look aimap/aipathfinder
 const int N_AI_UNIT_KINDS = 8;
-// размер клетки для графа, зависит от максимального поля поиска для CWavePathFinder
+// СЂР°Р·РјРµСЂ РєР»РµС‚РєРё РґР»СЏ РіСЂР°С„Р°, Р·Р°РІРёСЃРёС‚ РѕС‚ РјР°РєСЃРёРјР°Р»СЊРЅРѕРіРѕ РїРѕР»СЏ РїРѕРёСЃРєР° РґР»СЏ CWavePathFinder
 const int N_AI_GRAPH_CELL_SIZE = 8;
 
 const int AI_N_OM_CELL_SIZE = 32; // Size of mapObjects cell

@@ -15,7 +15,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Media/SoundManager.h"
 #include "../Scripting/GSVars.h"
 /////////////////////////////////////////////////////////////////////////////////////
-// расстояния, на которых слышны звуки от спелов
+// СЂР°СЃСЃС‚РѕСЏРЅРёСЏ, РЅР° РєРѕС‚РѕСЂС‹С… СЃР»С‹С€РЅС‹ Р·РІСѓРєРё РѕС‚ СЃРїРµР»РѕРІ
 const float FP_SPELL_SOUND_MIN_R = 10;
 const float FP_SPELL_SOUND_MAX_R = 50;
 const int N_PROTECTION_SOUND_TIME = 25;
@@ -78,7 +78,7 @@ int CMapObjectClientSpecific::Segment()
             eff.nDuration--;
             if ((eff.nDuration < 2 * 15) && !eff.bQuiet && IsIDofPersonage(lpMapObject->GetID()))
             {
-                // если предыдущий щелчёк уже доигрался
+                // РµСЃР»Рё РїСЂРµРґС‹РґСѓС‰РёР№ С‰РµР»С‡С‘Рє СѓР¶Рµ РґРѕРёРіСЂР°Р»СЃСЏ
                 if (!theWorld.GetSoundManager()->IsFXValid(hLastSpellEffectTick))
                     hLastSpellEffectTick = theWorld.GetSoundManager()->BeginFX("magic\\end1.wav", 0,
                                                                                lpMapObject->GetCP(),
@@ -358,7 +358,7 @@ void CMapObjectClientSpecific::UpdateEffectParticles(bool bStart)
             switch (eff.nSpellID)
             {
             case SPELL_ID_STUN:
-                // проверим, может на юните есть еще stun
+                // РїСЂРѕРІРµСЂРёРј, РјРѕР¶РµС‚ РЅР° СЋРЅРёС‚Рµ РµСЃС‚СЊ РµС‰Рµ stun
                 bFlag = true;
                 for (i = 0; i < effectsShow.GetSize(); i++)
                 {
@@ -372,7 +372,7 @@ void CMapObjectClientSpecific::UpdateEffectParticles(bool bStart)
                 }
                 break;
             case SPELL_ID_INVISIBILITY:
-                // проверим, может на юните есть еще invis
+                // РїСЂРѕРІРµСЂРёРј, РјРѕР¶РµС‚ РЅР° СЋРЅРёС‚Рµ РµСЃС‚СЊ РµС‰Рµ invis
                 bFlag = true;
                 for (i = 0; i < effectsShow.GetSize(); i++)
                 {

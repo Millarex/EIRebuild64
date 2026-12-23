@@ -117,8 +117,8 @@ public:
                                                      // zoom to this distance
     float fpCameraBriefingMaxLimitDistanceToCarrier; // maximal limit distance to carrier - can't
                                                      // zoom to this distance
-    float fpCameraBriefingMinPitch;                  // минимальный наклон камеры к горизонтали
-    float fpCameraBriefingMaxPitch;                  // максимальный наклон камеры к горизонтали
+    float fpCameraBriefingMinPitch;                  // РјРёРЅРёРјР°Р»СЊРЅС‹Р№ РЅР°РєР»РѕРЅ РєР°РјРµСЂС‹ Рє РіРѕСЂРёР·РѕРЅС‚Р°Р»Рё
+    float fpCameraBriefingMaxPitch;                  // РјР°РєСЃРёРјР°Р»СЊРЅС‹Р№ РЅР°РєР»РѕРЅ РєР°РјРµСЂС‹ Рє РіРѕСЂРёР·РѕРЅС‚Р°Р»Рё
     //
     int nCameraBorderScrollArea; // border area (in pixels) to scroll camera
     int nCameraFrameSelectionSensetiveArea;
@@ -130,8 +130,8 @@ public:
     SCameraControlTag cctCameraZoom;   // camera zoom values
     SCameraShortcutSettings camerashortcuts[SETTING_NUM_CAMERA_SHORTCUTS];
 
-    float fpCameraDefaultMinPitch; // минимальный наклон камеры к горизонтали
-    float fpCameraDefaultMaxPitch; // максимальный наклон камеры к горизонтали
+    float fpCameraDefaultMinPitch; // РјРёРЅРёРјР°Р»СЊРЅС‹Р№ РЅР°РєР»РѕРЅ РєР°РјРµСЂС‹ Рє РіРѕСЂРёР·РѕРЅС‚Р°Р»Рё
+    float fpCameraDefaultMaxPitch; // РјР°РєСЃРёРјР°Р»СЊРЅС‹Р№ РЅР°РєР»РѕРЅ РєР°РјРµСЂС‹ Рє РіРѕСЂРёР·РѕРЅС‚Р°Р»Рё
 
     float fpNearClipDistance; // camera near clip distance
     float fpFarClipDistance;  // camera far clip distance
@@ -152,7 +152,7 @@ public:
     CString szCD1Label, szCD2Label, szCD3Label;
     CString szCharSet;
     DWORD dwKeyboardLayout;
-    float fObjectsLightingCoeff; // коэффициент на освещение объектов в зоне
+    float fObjectsLightingCoeff; // РєРѕСЌС„С„РёС†РёРµРЅС‚ РЅР° РѕСЃРІРµС‰РµРЅРёРµ РѕР±СЉРµРєС‚РѕРІ РІ Р·РѕРЅРµ
     float fHeroLight[3];         // RGB components (in the [0..1] range)
     float fHeroLightRadius;
     float fQuestLight[3];

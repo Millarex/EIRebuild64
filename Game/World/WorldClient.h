@@ -55,11 +55,11 @@ typedef std::vector<SObjectScreenRect> CObjectScreenRectVector;
 struct SBridge
 {
     int nID;
-    CPlot3D ptCenter;             // центр моста
-    float fpRadius;               // радиус, bounding sphere
-    CPlot3D ptCorner, vec1, vec2; // угол и два вектора верхней части моста
-    CPlot3D ptNormal;             // нормаль к плоскости
-    float fpLeng1, fpLeng2;       // длины моста вдоль каждого вектора
+    CPlot3D ptCenter;             // С†РµРЅС‚СЂ РјРѕСЃС‚Р°
+    float fpRadius;               // СЂР°РґРёСѓСЃ, bounding sphere
+    CPlot3D ptCorner, vec1, vec2; // СѓРіРѕР» Рё РґРІР° РІРµРєС‚РѕСЂР° РІРµСЂС…РЅРµР№ С‡Р°СЃС‚Рё РјРѕСЃС‚Р°
+    CPlot3D ptNormal;             // РЅРѕСЂРјР°Р»СЊ Рє РїР»РѕСЃРєРѕСЃС‚Рё
+    float fpLeng1, fpLeng2;       // РґР»РёРЅС‹ РјРѕСЃС‚Р° РІРґРѕР»СЊ РєР°Р¶РґРѕРіРѕ РІРµРєС‚РѕСЂР°
 };
 
 /////////////////////////////////////////////////////////////////////////////////////
@@ -180,9 +180,9 @@ private:
     int nShadowAlpha;
     EGMZoneSky eZoneSky;
     EWorldDangerState dangerState;
-    // для управления текстурами
+    // РґР»СЏ СѓРїСЂР°РІР»РµРЅРёСЏ С‚РµРєСЃС‚СѓСЂР°РјРё
     int nFrameCounter;
-    // для отлова первых 'n' сегментов
+    // РґР»СЏ РѕС‚Р»РѕРІР° РїРµСЂРІС‹С… 'n' СЃРµРіРјРµРЅС‚РѕРІ
     int nFirstSegmentsCounter;
     //
     float fpTimeFraction; // time fraction from last segment (between last and next: 0...1)

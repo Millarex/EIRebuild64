@@ -86,7 +86,7 @@ void CFofTracker::DeclareWar( int nPlayer1, int nPlayer2 )
         if( IsPlayerWar( nPlayer1, nPlayer2 ) )
                 return;
         PlayerWars.Add( SFofPlayerWar( nPlayer1, nPlayer2 ) );
-// сбросим флажки дружбы nPlayer2 для всех юнитов из nPlayer1
+// СЃР±СЂРѕСЃРёРј С„Р»Р°Р¶РєРё РґСЂСѓР¶Р±С‹ nPlayer2 РґР»СЏ РІСЃРµС… СЋРЅРёС‚РѕРІ РёР· nPlayer1
         POSITION pos;
         pos = units.GetHeadPosition();
         while( pos )

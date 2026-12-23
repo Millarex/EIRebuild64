@@ -16,7 +16,7 @@ EAIDirection AINumberToDir[9] = { DOWNLEFT, DOWN,   DOWNRIGHT, LEFT,   NULL_DIR,
 /////////////////////////////////////////////////////////////////////////////////////
 // CWavePathFinder &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 /////////////////////////////////////////////////////////////////////////////////////
-// размер массива для поиска путей - с непроходимыми границами вместе
+// СЂР°Р·РјРµСЂ РјР°СЃСЃРёРІР° РґР»СЏ РїРѕРёСЃРєР° РїСѓС‚РµР№ - СЃ РЅРµРїСЂРѕС…РѕРґРёРјС‹РјРё РіСЂР°РЅРёС†Р°РјРё РІРјРµСЃС‚Рµ
 const int N_ARRAY_WAVE_SIZE = N_MAP_WAVE_SEARCH_SIZE + 2;
 
 /////////////////////////////////////////////////////////////////////////////////////
@@ -683,8 +683,8 @@ EAIDirection SAIOptBuildEdge::GetDir()
 }
 
 // SAIOptBuildEdgesList &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
-// строит набор векторов для данного направления, флаг bFinal нужен для обозначения того
-// требуется исходящие или входящие вектора в случае NULL_DIR
+// СЃС‚СЂРѕРёС‚ РЅР°Р±РѕСЂ РІРµРєС‚РѕСЂРѕРІ РґР»СЏ РґР°РЅРЅРѕРіРѕ РЅР°РїСЂР°РІР»РµРЅРёСЏ, С„Р»Р°Рі bFinal РЅСѓР¶РµРЅ РґР»СЏ РѕР±РѕР·РЅР°С‡РµРЅРёСЏ С‚РѕРіРѕ
+// С‚СЂРµР±СѓРµС‚СЃСЏ РёСЃС…РѕРґСЏС‰РёРµ РёР»Рё РІС…РѕРґСЏС‰РёРµ РІРµРєС‚РѕСЂР° РІ СЃР»СѓС‡Р°Рµ NULL_DIR
 void SAIOptBuildEdgesList::Build(EAIDirection dir, bool bFinal)
 {
     int i;
@@ -778,7 +778,7 @@ void SAIOptBuildEdgesList::Shift(int nDX, int nDY)
 }
 
 // SAIOptStage &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
-// определить длину пути при проходе по тайлу со сменой направления с in на out
+// РѕРїСЂРµРґРµР»РёС‚СЊ РґР»РёРЅСѓ РїСѓС‚Рё РїСЂРё РїСЂРѕС…РѕРґРµ РїРѕ С‚Р°Р№Р»Сѓ СЃРѕ СЃРјРµРЅРѕР№ РЅР°РїСЂР°РІР»РµРЅРёСЏ СЃ in РЅР° out
 static int GetPathLeng(EAIDirection in, EAIDirection out)
 {
     int dif = DirectionDifference(in, out);
@@ -799,7 +799,7 @@ static int GetPathLeng(EAIDirection in, EAIDirection out)
     return 0;
 }
 
-// создать структуру для рассчета стоимости прохода по тайлу
+// СЃРѕР·РґР°С‚СЊ СЃС‚СЂСѓРєС‚СѓСЂСѓ РґР»СЏ СЂР°СЃСЃС‡РµС‚Р° СЃС‚РѕРёРјРѕСЃС‚Рё РїСЂРѕС…РѕРґР° РїРѕ С‚Р°Р№Р»Сѓ
 static void CalcOptCost(SAIOptCostCalc &r, SAIOptBuildEdge &srcEdge, SAIOptBuildEdge &dstEdge)
 {
     EAIDirection srcDir = GetDirection(srcEdge.nSrcX, srcEdge.nSrcY, srcEdge.nDstX, srcEdge.nDstY);
@@ -817,7 +817,7 @@ static void CalcOptCost(SAIOptCostCalc &r, SAIOptBuildEdge &srcEdge, SAIOptBuild
     r.backDir = InvertDirection(dstDir);
 }
 
-// построить структуру, содержащую информацию о рассчете перехода из состояния src в состояние dst
+// РїРѕСЃС‚СЂРѕРёС‚СЊ СЃС‚СЂСѓРєС‚СѓСЂСѓ, СЃРѕРґРµСЂР¶Р°С‰СѓСЋ РёРЅС„РѕСЂРјР°С†РёСЋ Рѕ СЂР°СЃСЃС‡РµС‚Рµ РїРµСЂРµС…РѕРґР° РёР· СЃРѕСЃС‚РѕСЏРЅРёСЏ src РІ СЃРѕСЃС‚РѕСЏРЅРёРµ dst
 void SAIOptStage::BuildOptStage(SAIOptBuildEdgesList &src, SAIOptBuildEdgesList &dst)
 {
     int nSrcEdge, nDstEdge;

@@ -44,18 +44,18 @@ enum EScriptParameterType
 class CScript;
 struct SOneScript;
 
-// одна переменная скрипта описывающая объект
+// РѕРґРЅР° РїРµСЂРµРјРµРЅРЅР°СЏ СЃРєСЂРёРїС‚Р° РѕРїРёСЃС‹РІР°СЋС‰Р°СЏ РѕР±СЉРµРєС‚
 class CScriptObject
 {
-    CMapObject *pObject; // указатель на объект в случае ptObject, для этого объекта делаетс
-                         // AddRef() для сохранения валидности ссылки
+    CMapObject *pObject; // СѓРєР°Р·Р°С‚РµР»СЊ РЅР° РѕР±СЉРµРєС‚ РІ СЃР»СѓС‡Р°Рµ ptObject, РґР»СЏ СЌС‚РѕРіРѕ РѕР±СЉРµРєС‚Р° РґРµР»Р°РµС‚СЃ
+                         // AddRef() РґР»СЏ СЃРѕС…СЂР°РЅРµРЅРёСЏ РІР°Р»РёРґРЅРѕСЃС‚Рё СЃСЃС‹Р»РєРё
 
     // Runtime SetObject supplies the real reference operations.
     void (*retainObject)(CMapObject *) = nullptr;
     void (*releaseObject)(CMapObject *) = nullptr;
-    void Clear(); // удалить ссылку на объект, если такая была
+    void Clear(); // СѓРґР°Р»РёС‚СЊ СЃСЃС‹Р»РєСѓ РЅР° РѕР±СЉРµРєС‚, РµСЃР»Рё С‚Р°РєР°СЏ Р±С‹Р»Р°
     void Copy(const CScriptObject &a);
-    void CheckObjectValid(); // проверить, что объект, на который ссылается pObject все еще валиден
+    void CheckObjectValid(); // РїСЂРѕРІРµСЂРёС‚СЊ, С‡С‚Рѕ РѕР±СЉРµРєС‚, РЅР° РєРѕС‚РѕСЂС‹Р№ СЃСЃС‹Р»Р°РµС‚СЃСЏ pObject РІСЃРµ РµС‰Рµ РІР°Р»РёРґРµРЅ
 public:
     CScriptObject();
     void Reset() { Clear(); }
@@ -74,14 +74,14 @@ public:
     CUnitServer *GetUnitSpecific();
     operator CMapObject *() const { return GetObject(); }
     operator CMapObjectServer *() { return GetSpecific(); }
-    // для регулярной проверки верности ссылки
+    // РґР»СЏ СЂРµРіСѓР»СЏСЂРЅРѕР№ РїСЂРѕРІРµСЂРєРё РІРµСЂРЅРѕСЃС‚Рё СЃСЃС‹Р»РєРё
     void CheckObjectRefs() { CheckObjectValid(); }
     void Load(CSave &file) = delete;
     void Store(CSave &file) = delete;
 };
 
-// группа объектов, иногда бывает полезно, элементы всегда находятся в отсортированом
-// по возрастанию порядке
+// РіСЂСѓРїРїР° РѕР±СЉРµРєС‚РѕРІ, РёРЅРѕРіРґР° Р±С‹РІР°РµС‚ РїРѕР»РµР·РЅРѕ, СЌР»РµРјРµРЅС‚С‹ РІСЃРµРіРґР° РЅР°С…РѕРґСЏС‚СЃСЏ РІ РѕС‚СЃРѕСЂС‚РёСЂРѕРІР°РЅРѕРј
+// РїРѕ РІРѕР·СЂР°СЃС‚Р°РЅРёСЋ РїРѕСЂСЏРґРєРµ
 class CScriptObjectGroup
 {
     friend struct SaveSchema::ScriptCodec;
@@ -90,35 +90,35 @@ class CScriptObjectGroup
 public:
     void Clear() { members.SetSize(0); }
     int GetIndex(CScriptObject &obj);
-    // Add() проверяет, если в группе уже есть такой добавления не происходит
+    // Add() РїСЂРѕРІРµСЂСЏРµС‚, РµСЃР»Рё РІ РіСЂСѓРїРїРµ СѓР¶Рµ РµСЃС‚СЊ С‚Р°РєРѕР№ РґРѕР±Р°РІР»РµРЅРёСЏ РЅРµ РїСЂРѕРёСЃС…РѕРґРёС‚
     void Add(CMapObject *pMO);
     void Add(CScriptObject &obj) { Add(obj.GetObject()); }
     void Remove(CScriptObject &obj);
     void Remove(CMapObject *pMO);
     int GetSize() const { return members.GetSize(); }
     void Add(CScriptObjectGroup &grpA,
-             CScriptObjectGroup &grpB); // объединение групп *this = grpA + grpB
-    void Sub(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB);   // вычитание групп
-    void Cross(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB); // пересечение групп
-    void Sort();            // отсортировать members по увеличению
-    void CheckObjectRefs(); // проверить валидность всех ссылок и удалить устаревшие
+             CScriptObjectGroup &grpB); // РѕР±СЉРµРґРёРЅРµРЅРёРµ РіСЂСѓРїРї *this = grpA + grpB
+    void Sub(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB);   // РІС‹С‡РёС‚Р°РЅРёРµ РіСЂСѓРїРї
+    void Cross(CScriptObjectGroup &grpA, CScriptObjectGroup &grpB); // РїРµСЂРµСЃРµС‡РµРЅРёРµ РіСЂСѓРїРї
+    void Sort();            // РѕС‚СЃРѕСЂС‚РёСЂРѕРІР°С‚СЊ members РїРѕ СѓРІРµР»РёС‡РµРЅРёСЋ
+    void CheckObjectRefs(); // РїСЂРѕРІРµСЂРёС‚СЊ РІР°Р»РёРґРЅРѕСЃС‚СЊ РІСЃРµС… СЃСЃС‹Р»РѕРє Рё СѓРґР°Р»РёС‚СЊ СѓСЃС‚Р°СЂРµРІС€РёРµ
     CScriptObject &GetAt(int i) { return members[i]; }
-    void AddList(CMapObjectPtrList &list);  // добавить указатели на юниты из list в Group
-    void MakeList(CMapObjectPtrList &list); // записать в список все юниты из группы
+    void AddList(CMapObjectPtrList &list);  // РґРѕР±Р°РІРёС‚СЊ СѓРєР°Р·Р°С‚РµР»Рё РЅР° СЋРЅРёС‚С‹ РёР· list РІ Group
+    void MakeList(CMapObjectPtrList &list); // Р·Р°РїРёСЃР°С‚СЊ РІ СЃРїРёСЃРѕРє РІСЃРµ СЋРЅРёС‚С‹ РёР· РіСЂСѓРїРїС‹
     BOOL HasMapObject(CMapObject *pSearch);
     void Load(CSave &file) = delete;
     void Store(CSave &file) = delete;
 };
 
-// множество переменных скрипта одного типа
-// множество переменных определено в момент компиляции скрипта и не может быть изменено потом,
-// так как в структурах SScriptParameter присутствует номер переменной (nVarNumber)
+// РјРЅРѕР¶РµСЃС‚РІРѕ РїРµСЂРµРјРµРЅРЅС‹С… СЃРєСЂРёРїС‚Р° РѕРґРЅРѕРіРѕ С‚РёРїР°
+// РјРЅРѕР¶РµСЃС‚РІРѕ РїРµСЂРµРјРµРЅРЅС‹С… РѕРїСЂРµРґРµР»РµРЅРѕ РІ РјРѕРјРµРЅС‚ РєРѕРјРїРёР»СЏС†РёРё СЃРєСЂРёРїС‚Р° Рё РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РёР·РјРµРЅРµРЅРѕ РїРѕС‚РѕРј,
+// С‚Р°Рє РєР°Рє РІ СЃС‚СЂСѓРєС‚СѓСЂР°С… SScriptParameter РїСЂРёСЃСѓС‚СЃС‚РІСѓРµС‚ РЅРѕРјРµСЂ РїРµСЂРµРјРµРЅРЅРѕР№ (nVarNumber)
 template <class VAR_TYPE>
 class CScriptVars
 {
     friend struct SaveSchema::ScriptCodec;
     CAArray<VAR_TYPE> vars;
-    CAArray<CString> varNames; // имена переменных
+    CAArray<CString> varNames; // РёРјРµРЅР° РїРµСЂРµРјРµРЅРЅС‹С…
 public:
     BOOL GetVar(const char *szName, VAR_TYPE &res) const; // return FALSE if failed
     void GetVar(int nIdx, VAR_TYPE &res) const;
@@ -132,7 +132,7 @@ public:
     int GetVariableIndex(const char *szName); // return -1 if no such variable found
     int GetSize() { return vars.GetSize(); }
     void SetAt(int i, VAR_TYPE &newVar) { vars[i] = newVar; }
-    // получить имя i-й переменной
+    // РїРѕР»СѓС‡РёС‚СЊ РёРјСЏ i-Р№ РїРµСЂРµРјРµРЅРЅРѕР№
     const char *GetName(int nIdx) const { return varNames[nIdx]; }
     bool TryGetVarName(int index,const char*& name) const {
         name=nullptr;
@@ -141,13 +141,13 @@ public:
     }
     VAR_TYPE &operator[](int nIdx) { return vars[nIdx]; }
     void AddVars(const CScriptVars<VAR_TYPE> &a);
-    // скопировать только значения переменных, без имен
+    // СЃРєРѕРїРёСЂРѕРІР°С‚СЊ С‚РѕР»СЊРєРѕ Р·РЅР°С‡РµРЅРёСЏ РїРµСЂРµРјРµРЅРЅС‹С…, Р±РµР· РёРјРµРЅ
     void CopyValues(const CScriptVars<VAR_TYPE> &src) { vars = src.vars; }
     void Load(CSave &file) = delete;
     void Store(CSave &file) = delete;
 };
 
-// набор переменных всех типов
+// РЅР°Р±РѕСЂ РїРµСЂРµРјРµРЅРЅС‹С… РІСЃРµС… С‚РёРїРѕРІ
 struct SScriptVariablesSet
 {
     CScriptVars<float> fVars;
@@ -164,30 +164,30 @@ public:
         gVars.Clear();
     }
     void SetZeroValues();
-    // поискать среди переменных переменную с именем pszName и записать индексы соответствующие
-    // ей в nNumber/eType, вернет TRUE в случае успеха
+    // РїРѕРёСЃРєР°С‚СЊ СЃСЂРµРґРё РїРµСЂРµРјРµРЅРЅС‹С… РїРµСЂРµРјРµРЅРЅСѓСЋ СЃ РёРјРµРЅРµРј pszName Рё Р·Р°РїРёСЃР°С‚СЊ РёРЅРґРµРєСЃС‹ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓСЋС‰РёРµ
+    // РµР№ РІ nNumber/eType, РІРµСЂРЅРµС‚ TRUE РІ СЃР»СѓС‡Р°Рµ СѓСЃРїРµС…Р°
     BOOL GetVariable(const char *pszName, int &nNumber, EScriptParameterType &eType);
-    // среди переменных есть pszName
+    // СЃСЂРµРґРё РїРµСЂРµРјРµРЅРЅС‹С… РµСЃС‚СЊ pszName
     BOOL IsVariableName(const char *pszName);
-    // добавить переменных
+    // РґРѕР±Р°РІРёС‚СЊ РїРµСЂРµРјРµРЅРЅС‹С…
     void AddVars(const SScriptVariablesSet &a);
-    // для регулярной проверки верности ссылок
+    // РґР»СЏ СЂРµРіСѓР»СЏСЂРЅРѕР№ РїСЂРѕРІРµСЂРєРё РІРµСЂРЅРѕСЃС‚Рё СЃСЃС‹Р»РѕРє
     void CheckObjectRefs();
-    // скопировать только значения переменных, без имен
+    // СЃРєРѕРїРёСЂРѕРІР°С‚СЊ С‚РѕР»СЊРєРѕ Р·РЅР°С‡РµРЅРёСЏ РїРµСЂРµРјРµРЅРЅС‹С…, Р±РµР· РёРјРµРЅ
     void CopyValues(const SScriptVariablesSet &src);
-    // запись/считывание
+    // Р·Р°РїРёСЃСЊ/СЃС‡РёС‚С‹РІР°РЅРёРµ
     void Load(CSave &file) = delete;
     void Store(CSave &file) = delete;
 };
 
-// описание одного параметра - переменной
+// РѕРїРёСЃР°РЅРёРµ РѕРґРЅРѕРіРѕ РїР°СЂР°РјРµС‚СЂР° - РїРµСЂРµРјРµРЅРЅРѕР№
 struct SScriptParam
 {
     void Load(SaveSchema::Reader &);
     void Store(SaveSchema::Writer &) const;
-    EScriptParameterType eType; // тип параметра - число, строка или объект
-    int nNumber;                // номер параметра в params SSCCmd
-    int nVarNumber;             // номер переменной в ScriptVariablesSet
+    EScriptParameterType eType; // С‚РёРї РїР°СЂР°РјРµС‚СЂР° - С‡РёСЃР»Рѕ, СЃС‚СЂРѕРєР° РёР»Рё РѕР±СЉРµРєС‚
+    int nNumber;                // РЅРѕРјРµСЂ РїР°СЂР°РјРµС‚СЂР° РІ params SSCCmd
+    int nVarNumber;             // РЅРѕРјРµСЂ РїРµСЂРµРјРµРЅРЅРѕР№ РІ ScriptVariablesSet
     SScriptParam()
     {
         eType = ptNone;
@@ -205,19 +205,19 @@ struct SScriptThread;
 struct SSCCmd
 {
     int command;
-    CAArray<float, float> params;                      // параметры команды/функции - числа
-    CAArray<CString, CString &> szParams;              // параметры команды/функции - строчки
-    CAArray<CScriptObject *, CScriptObject *> oParams; // параметры команды/функции - объекты
+    CAArray<float, float> params;                      // РїР°СЂР°РјРµС‚СЂС‹ РєРѕРјР°РЅРґС‹/С„СѓРЅРєС†РёРё - С‡РёСЃР»Р°
+    CAArray<CString, CString &> szParams;              // РїР°СЂР°РјРµС‚СЂС‹ РєРѕРјР°РЅРґС‹/С„СѓРЅРєС†РёРё - СЃС‚СЂРѕС‡РєРё
+    CAArray<CScriptObject *, CScriptObject *> oParams; // РїР°СЂР°РјРµС‚СЂС‹ РєРѕРјР°РЅРґС‹/С„СѓРЅРєС†РёРё - РѕР±СЉРµРєС‚С‹
     CAArray<CScriptObjectGroup *, CScriptObjectGroup *>
-        gParams; // параметры команды/функции - группы
-                 // параметры - группы не копируются каждый раз, вместо этого передается указатель
-    CAArray<SScriptParam, SScriptParam &> localParameters; // список параметров - переменных
+        gParams; // РїР°СЂР°РјРµС‚СЂС‹ РєРѕРјР°РЅРґС‹/С„СѓРЅРєС†РёРё - РіСЂСѓРїРїС‹
+                 // РїР°СЂР°РјРµС‚СЂС‹ - РіСЂСѓРїРїС‹ РЅРµ РєРѕРїРёСЂСѓСЋС‚СЃСЏ РєР°Р¶РґС‹Р№ СЂР°Р·, РІРјРµСЃС‚Рѕ СЌС‚РѕРіРѕ РїРµСЂРµРґР°РµС‚СЃСЏ СѓРєР°Р·Р°С‚РµР»СЊ
+    CAArray<SScriptParam, SScriptParam &> localParameters; // СЃРїРёСЃРѕРє РїР°СЂР°РјРµС‚СЂРѕРІ - РїРµСЂРµРјРµРЅРЅС‹С…
     CAArray<SScriptParam, SScriptParam &>
-        globalParameters; // список параметров - глобальных переменных
-    CAArray<SScriptFuncParam, SScriptFuncParam &> funcParameters; // список параметров - функций
-    SScriptThread *pLoopBody; // тело цикла для оператра for, сам thread принадлежит CScript
+        globalParameters; // СЃРїРёСЃРѕРє РїР°СЂР°РјРµС‚СЂРѕРІ - РіР»РѕР±Р°Р»СЊРЅС‹С… РїРµСЂРµРјРµРЅРЅС‹С…
+    CAArray<SScriptFuncParam, SScriptFuncParam &> funcParameters; // СЃРїРёСЃРѕРє РїР°СЂР°РјРµС‚СЂРѕРІ - С„СѓРЅРєС†РёР№
+    SScriptThread *pLoopBody; // С‚РµР»Рѕ С†РёРєР»Р° РґР»СЏ РѕРїРµСЂР°С‚СЂР° for, СЃР°Рј thread РїСЂРёРЅР°РґР»РµР¶РёС‚ CScript
 
-    // рассчитать один параметр - функцию
+    // СЂР°СЃСЃС‡РёС‚Р°С‚СЊ РѕРґРёРЅ РїР°СЂР°РјРµС‚СЂ - С„СѓРЅРєС†РёСЋ
     void CalcFuncParam(CScript *pScript, SScriptVariablesSet &vars, SScriptFuncParam &funcParam);
     SScriptFuncParam *GetFirstFloatFuncParam();
 
@@ -228,14 +228,14 @@ public:
         pLoopBody = NULL;
     }
     void Clear();
-    // скопировать параметры, заданные parameters[] из vars в params/szParams/oParams
+    // СЃРєРѕРїРёСЂРѕРІР°С‚СЊ РїР°СЂР°РјРµС‚СЂС‹, Р·Р°РґР°РЅРЅС‹Рµ parameters[] РёР· vars РІ params/szParams/oParams
     void SetParameters(CAArray<SScriptParam, SScriptParam &> &parameters,
                        SScriptVariablesSet &vars);
-    // выбрать параметры команды из параметров скрипта используя массив variableParameters
-    // и рассчитать параметры - функции
+    // РІС‹Р±СЂР°С‚СЊ РїР°СЂР°РјРµС‚СЂС‹ РєРѕРјР°РЅРґС‹ РёР· РїР°СЂР°РјРµС‚СЂРѕРІ СЃРєСЂРёРїС‚Р° РёСЃРїРѕР»СЊР·СѓСЏ РјР°СЃСЃРёРІ variableParameters
+    // Рё СЂР°СЃСЃС‡РёС‚Р°С‚СЊ РїР°СЂР°РјРµС‚СЂС‹ - С„СѓРЅРєС†РёРё
     void CalcParameters(CScript *pScript, SScriptVariablesSet &vars);
     void ExecuteCommand(CScript *pScript);
-    // вычисление функций с различными возвращаемыми значениями
+    // РІС‹С‡РёСЃР»РµРЅРёРµ С„СѓРЅРєС†РёР№ СЃ СЂР°Р·Р»РёС‡РЅС‹РјРё РІРѕР·РІСЂР°С‰Р°РµРјС‹РјРё Р·РЅР°С‡РµРЅРёСЏРјРё
     void CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &res);
     void CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CString &res);
     void CalcFunction(CScript *pScript, SScriptVariablesSet &vars, CScriptObject **res);
@@ -244,12 +244,12 @@ public:
     void Store(CSave &file) = delete;
 };
 
-// описание одного параметра - функции
+// РѕРїРёСЃР°РЅРёРµ РѕРґРЅРѕРіРѕ РїР°СЂР°РјРµС‚СЂР° - С„СѓРЅРєС†РёРё
 struct SScriptFuncParam
 {
-    EScriptParameterType eType; // тип параметра - число, строка или объект
-    int nNumber;                // номер параметра в params SSCCmd
-    SSCCmd *cmd;                // функция, которая используется для рассчета значения функции
+    EScriptParameterType eType; // С‚РёРї РїР°СЂР°РјРµС‚СЂР° - С‡РёСЃР»Рѕ, СЃС‚СЂРѕРєР° РёР»Рё РѕР±СЉРµРєС‚
+    int nNumber;                // РЅРѕРјРµСЂ РїР°СЂР°РјРµС‚СЂР° РІ params SSCCmd
+    SSCCmd *cmd;                // С„СѓРЅРєС†РёСЏ, РєРѕС‚РѕСЂР°СЏ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ СЂР°СЃСЃС‡РµС‚Р° Р·РЅР°С‡РµРЅРёСЏ С„СѓРЅРєС†РёРё
 public:
     SScriptFuncParam()
     {
@@ -281,7 +281,7 @@ public:
     void Store(CSave &file) = delete;
 };
 
-// объект, описывающий один тред команд скрипта или множество условий( event`ov из секции if )
+// РѕР±СЉРµРєС‚, РѕРїРёСЃС‹РІР°СЋС‰РёР№ РѕРґРёРЅ С‚СЂРµРґ РєРѕРјР°РЅРґ СЃРєСЂРёРїС‚Р° РёР»Рё РјРЅРѕР¶РµСЃС‚РІРѕ СѓСЃР»РѕРІРёР№( event`ov РёР· СЃРµРєС†РёРё if )
 struct SScriptThread
 {
     CAArray<SSCCmd, SSCCmd &> commands;
@@ -303,12 +303,12 @@ public:
 
 typedef SScriptThread *HScriptThread;
 
-// объект, выполняющий команды треда скрипта
+// РѕР±СЉРµРєС‚, РІС‹РїРѕР»РЅСЏСЋС‰РёР№ РєРѕРјР°РЅРґС‹ С‚СЂРµРґР° СЃРєСЂРёРїС‚Р°
 struct SScriptCondition
 {
-    SScriptThread *pConditions; // список условий, команды из этого списка преобразуются в услови
+    SScriptThread *pConditions; // СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№, РєРѕРјР°РЅРґС‹ РёР· СЌС‚РѕРіРѕ СЃРїРёСЃРєР° РїСЂРµРѕР±СЂР°Р·СѓСЋС‚СЃСЏ РІ СѓСЃР»РѕРІРё
     SScriptThread
-        *pActions; // список действий, которые должны быть выполнены при выполнении этого услови
+        *pActions; // СЃРїРёСЃРѕРє РґРµР№СЃС‚РІРёР№, РєРѕС‚РѕСЂС‹Рµ РґРѕР»Р¶РЅС‹ Р±С‹С‚СЊ РІС‹РїРѕР»РЅРµРЅС‹ РїСЂРё РІС‹РїРѕР»РЅРµРЅРёРё СЌС‚РѕРіРѕ СѓСЃР»РѕРІРё
 public:
     SScriptCondition()
     {
@@ -320,18 +320,18 @@ public:
         pActions = 0;
         pConditions = 0;
     }
-    // проверить выполнение условий, если все ok, то запустить список команд из секции then
+    // РїСЂРѕРІРµСЂРёС‚СЊ РІС‹РїРѕР»РЅРµРЅРёРµ СѓСЃР»РѕРІРёР№, РµСЃР»Рё РІСЃРµ ok, С‚Рѕ Р·Р°РїСѓСЃС‚РёС‚СЊ СЃРїРёСЃРѕРє РєРѕРјР°РЅРґ РёР· СЃРµРєС†РёРё then
     void RunCheck(CScript *pScript, SOneScript *pOneScript);
     void Load(CSave &file) = delete;
     void Store(CSave &file) = delete;
 };
 
-// состояние объекта с соответсвующими ему conditions (один из допустимых скриптов объекта)
+// СЃРѕСЃС‚РѕСЏРЅРёРµ РѕР±СЉРµРєС‚Р° СЃ СЃРѕРѕС‚РІРµС‚СЃРІСѓСЋС‰РёРјРё РµРјСѓ conditions (РѕРґРёРЅ РёР· РґРѕРїСѓСЃС‚РёРјС‹С… СЃРєСЂРёРїС‚РѕРІ РѕР±СЉРµРєС‚Р°)
 struct SOneScript
 {
     int nDelFlag;
     CString szScriptName;
-    CString szScriptParams; // описание типов параметров скрипта
+    CString szScriptParams; // РѕРїРёСЃР°РЅРёРµ С‚РёРїРѕРІ РїР°СЂР°РјРµС‚СЂРѕРІ СЃРєСЂРёРїС‚Р°
     CAArray<SScriptCondition, SScriptCondition &> conditions;
     SScriptVariablesSet vars;
 
@@ -346,12 +346,12 @@ public:
     }
     void CheckObjectRefs();
     void Segment(CScript *pScript);
-    // приступить к выполнению скрипта, в том числе конвертировать условия из лексем в events
-    // и установить их на соответсвующие места, перед выполнением этой функции должны быть
-    // установлены параметры скрипта
+    // РїСЂРёСЃС‚СѓРїРёС‚СЊ Рє РІС‹РїРѕР»РЅРµРЅРёСЋ СЃРєСЂРёРїС‚Р°, РІ С‚РѕРј С‡РёСЃР»Рµ РєРѕРЅРІРµСЂС‚РёСЂРѕРІР°С‚СЊ СѓСЃР»РѕРІРёСЏ РёР· Р»РµРєСЃРµРј РІ events
+    // Рё СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РёС… РЅР° СЃРѕРѕС‚РІРµС‚СЃРІСѓСЋС‰РёРµ РјРµСЃС‚Р°, РїРµСЂРµРґ РІС‹РїРѕР»РЅРµРЅРёРµРј СЌС‚РѕР№ С„СѓРЅРєС†РёРё РґРѕР»Р¶РЅС‹ Р±С‹С‚СЊ
+    // СѓСЃС‚Р°РЅРѕРІР»РµРЅС‹ РїР°СЂР°РјРµС‚СЂС‹ СЃРєСЂРёРїС‚Р°
     void RunScript() { nDelFlag = 0; }
-    // параметры из cmd переносятся в vars, параметры переносятся по порядку начиная со второго
-    // параметра-строки функция используется в реализации RunScript
+    // РїР°СЂР°РјРµС‚СЂС‹ РёР· cmd РїРµСЂРµРЅРѕСЃСЏС‚СЃСЏ РІ vars, РїР°СЂР°РјРµС‚СЂС‹ РїРµСЂРµРЅРѕСЃСЏС‚СЃСЏ РїРѕ РїРѕСЂСЏРґРєСѓ РЅР°С‡РёРЅР°СЏ СЃРѕ РІС‚РѕСЂРѕРіРѕ
+    // РїР°СЂР°РјРµС‚СЂР°-СЃС‚СЂРѕРєРё С„СѓРЅРєС†РёСЏ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РІ СЂРµР°Р»РёР·Р°С†РёРё RunScript
     void SetParameters(SSCCmd &cmd);
     BOOL AddParameter(CString &szParam, EScriptParameterType eType);
     SOneScript() { nDelFlag = 0; }
@@ -366,25 +366,25 @@ class CScriptCompiler
     friend class SaveSchema::Slot;
     friend struct SaveSchema::ScriptCodec;
 protected:
-    // список всех тредов, которые могут быть запущены скриптами
+    // СЃРїРёСЃРѕРє РІСЃРµС… С‚СЂРµРґРѕРІ, РєРѕС‚РѕСЂС‹Рµ РјРѕРіСѓС‚ Р±С‹С‚СЊ Р·Р°РїСѓС‰РµРЅС‹ СЃРєСЂРёРїС‚Р°РјРё
     CList<SScriptThread> threads;
-    // список всех возможных скриптов
+    // СЃРїРёСЃРѕРє РІСЃРµС… РІРѕР·РјРѕР¶РЅС‹С… СЃРєСЂРёРїС‚РѕРІ
     CAArray<SOneScript> scripts;
-    // множество глобальных переменных
+    // РјРЅРѕР¶РµСЃС‚РІРѕ РіР»РѕР±Р°Р»СЊРЅС‹С… РїРµСЂРµРјРµРЅРЅС‹С…
     SScriptVariablesSet globalVars;
-    // действия, выполняемые для всего мира
+    // РґРµР№СЃС‚РІРёСЏ, РІС‹РїРѕР»РЅСЏРµРјС‹Рµ РґР»СЏ РІСЃРµРіРѕ РјРёСЂР°
     CList<SScriptThread> worldActions;
-    // TRUE if script was Loaded and able to run, этот флаг также используется для отделени
-    // вторичных скриптов от первичных
+    // TRUE if script was Loaded and able to run, СЌС‚РѕС‚ С„Р»Р°Рі С‚Р°РєР¶Рµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ РѕС‚РґРµР»РµРЅРё
+    // РІС‚РѕСЂРёС‡РЅС‹С… СЃРєСЂРёРїС‚РѕРІ РѕС‚ РїРµСЂРІРёС‡РЅС‹С…
     BOOL bLoaded;
-    // счетчик вторичных скриптов, используется для обхода проблемы имен глобальных переменных
-    // и имен вторичных скриптов
+    // СЃС‡РµС‚С‡РёРє РІС‚РѕСЂРёС‡РЅС‹С… СЃРєСЂРёРїС‚РѕРІ, РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ РѕР±С…РѕРґР° РїСЂРѕР±Р»РµРјС‹ РёРјРµРЅ РіР»РѕР±Р°Р»СЊРЅС‹С… РїРµСЂРµРјРµРЅРЅС‹С…
+    // Рё РёРјРµРЅ РІС‚РѕСЂРёС‡РЅС‹С… СЃРєСЂРёРїС‚РѕРІ
     int nSecondaryCount;
     ScriptLanguage language;
     void (*reportInvariant)(const char *);
     void ReportInvariant(const char *text) { reportInvariant(text); }
-    // добавить в имя переменной/скрипта номер вторичного скрипта для поддержания уникальности
-    // имен
+    // РґРѕР±Р°РІРёС‚СЊ РІ РёРјСЏ РїРµСЂРµРјРµРЅРЅРѕР№/СЃРєСЂРёРїС‚Р° РЅРѕРјРµСЂ РІС‚РѕСЂРёС‡РЅРѕРіРѕ СЃРєСЂРёРїС‚Р° РґР»СЏ РїРѕРґРґРµСЂР¶Р°РЅРёСЏ СѓРЅРёРєР°Р»СЊРЅРѕСЃС‚Рё
+    // РёРјРµРЅ
     CString SignName(const CString &src);
     void ResetCompilationStatus();
     void ClearCompilationGlobals();
@@ -396,38 +396,38 @@ protected:
     SScriptError scriptError;
     BOOL __cdecl ScriptError(int nLine, EScriptParserError eError, const char *pszText, ...);
 
-    // получить номер скрипта по его имени, -1 если не найден
+    // РїРѕР»СѓС‡РёС‚СЊ РЅРѕРјРµСЂ СЃРєСЂРёРїС‚Р° РїРѕ РµРіРѕ РёРјРµРЅРё, -1 РµСЃР»Рё РЅРµ РЅР°Р№РґРµРЅ
     int GetScriptIdx(const char *pszName);
-    // проверить, что следующая лексема - cmdForCheck, при этом pos передвигается на следующую
-    // лексему cmdForCheck - ESCCmd
+    // РїСЂРѕРІРµСЂРёС‚СЊ, С‡С‚Рѕ СЃР»РµРґСѓСЋС‰Р°СЏ Р»РµРєСЃРµРјР° - cmdForCheck, РїСЂРё СЌС‚РѕРј pos РїРµСЂРµРґРІРёРіР°РµС‚СЃСЏ РЅР° СЃР»РµРґСѓСЋС‰СѓСЋ
+    // Р»РµРєСЃРµРјСѓ cmdForCheck - ESCCmd
     BOOL CheckNextLexeme(CLexemeList &lexemes, POSITION &pos, int cmdForCheck);
-    // считать функцию в res, вместе с параметрами, для оператора присвоения введен параметр
-    // bLoadOne если этот параметр установлен считывается только один параметр и не нужна
-    // закрывающая скобка newCmd - ESCCmd
+    // СЃС‡РёС‚Р°С‚СЊ С„СѓРЅРєС†РёСЋ РІ res, РІРјРµСЃС‚Рµ СЃ РїР°СЂР°РјРµС‚СЂР°РјРё, РґР»СЏ РѕРїРµСЂР°С‚РѕСЂР° РїСЂРёСЃРІРѕРµРЅРёСЏ РІРІРµРґРµРЅ РїР°СЂР°РјРµС‚СЂ
+    // bLoadOne РµСЃР»Рё СЌС‚РѕС‚ РїР°СЂР°РјРµС‚СЂ СѓСЃС‚Р°РЅРѕРІР»РµРЅ СЃС‡РёС‚С‹РІР°РµС‚СЃСЏ С‚РѕР»СЊРєРѕ РѕРґРёРЅ РїР°СЂР°РјРµС‚СЂ Рё РЅРµ РЅСѓР¶РЅР°
+    // Р·Р°РєСЂС‹РІР°СЋС‰Р°СЏ СЃРєРѕР±РєР° newCmd - ESCCmd
     BOOL LoadFunction(SSCCmd &res, POSITION &pos, CLexemeList &lexemes, int newCmd,
                       SScriptVariablesSet &vars, const char *pszParams, BOOL bLoadAssign = FALSE,
                       BOOL bLoadRunScript = FALSE);
-    // считать список условий
+    // СЃС‡РёС‚Р°С‚СЊ СЃРїРёСЃРѕРє СѓСЃР»РѕРІРёР№
     BOOL LoadConditionsList(SScriptThread &res, POSITION &pos, CLexemeList &lexemes,
                             SScriptVariablesSet &vars);
-    // считать список команд
+    // СЃС‡РёС‚Р°С‚СЊ СЃРїРёСЃРѕРє РєРѕРјР°РЅРґ
     BOOL LoadCommandsList(SScriptThread &res, POSITION &pos, CLexemeList &lexemes,
                           SScriptVariablesSet *pVars = NULL);
-    // считать список параметров (или список глобальных переменных), bSign показывает надо ли
-    // подписывать переменные ( если функция используется для считывания глобальных переменных то
-    // нужно
+    // СЃС‡РёС‚Р°С‚СЊ СЃРїРёСЃРѕРє РїР°СЂР°РјРµС‚СЂРѕРІ (РёР»Рё СЃРїРёСЃРѕРє РіР»РѕР±Р°Р»СЊРЅС‹С… РїРµСЂРµРјРµРЅРЅС‹С…), bSign РїРѕРєР°Р·С‹РІР°РµС‚ РЅР°РґРѕ Р»Рё
+    // РїРѕРґРїРёСЃС‹РІР°С‚СЊ РїРµСЂРµРјРµРЅРЅС‹Рµ ( РµСЃР»Рё С„СѓРЅРєС†РёСЏ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РґР»СЏ СЃС‡РёС‚С‹РІР°РЅРёСЏ РіР»РѕР±Р°Р»СЊРЅС‹С… РїРµСЂРµРјРµРЅРЅС‹С… С‚Рѕ
+    // РЅСѓР¶РЅРѕ
     BOOL LoadParameters(SOneScript &res, POSITION &pos, CLexemeList &lexemes, BOOL bSign = FALSE);
-    // считать оператор присвоени
+    // СЃС‡РёС‚Р°С‚СЊ РѕРїРµСЂР°С‚РѕСЂ РїСЂРёСЃРІРѕРµРЅРё
     BOOL LoadAssignOperator(SSCCmd &res, POSITION &pos, CLexemeList &lexemes,
                             SScriptVariablesSet &vars, CString &szVarName);
-    // считать один Script()
+    // СЃС‡РёС‚Р°С‚СЊ РѕРґРёРЅ Script()
     BOOL LoadOneScript(SOneScript &res, POSITION &pos, CLexemeList &lexemes);
 
-    // преобразовать строку в последовательность лексем
+    // РїСЂРµРѕР±СЂР°Р·РѕРІР°С‚СЊ СЃС‚СЂРѕРєСѓ РІ РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚СЊ Р»РµРєСЃРµРј
     BOOL CreateLexemesList(CString &szFile, CLexemeList &lexemes);
-    // создать новый поток команд, в том числе назначить ему уникальный номер для Load/Store, так
-    // как потоки удаляются только все вместе в качестве уникального номера потока используется его
-    // порядковый номер
+    // СЃРѕР·РґР°С‚СЊ РЅРѕРІС‹Р№ РїРѕС‚РѕРє РєРѕРјР°РЅРґ, РІ С‚РѕРј С‡РёСЃР»Рµ РЅР°Р·РЅР°С‡РёС‚СЊ РµРјСѓ СѓРЅРёРєР°Р»СЊРЅС‹Р№ РЅРѕРјРµСЂ РґР»СЏ Load/Store, С‚Р°Рє
+    // РєР°Рє РїРѕС‚РѕРєРё СѓРґР°Р»СЏСЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РІСЃРµ РІРјРµСЃС‚Рµ РІ РєР°С‡РµСЃС‚РІРµ СѓРЅРёРєР°Р»СЊРЅРѕРіРѕ РЅРѕРјРµСЂР° РїРѕС‚РѕРєР° РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РµРіРѕ
+    // РїРѕСЂСЏРґРєРѕРІС‹Р№ РЅРѕРјРµСЂ
     SScriptThread *AllocateNewThread();
     SScriptThread *AllocateNewWorldThread();
 public:

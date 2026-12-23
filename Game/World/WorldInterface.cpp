@@ -663,7 +663,7 @@ void CWorldConnector::StoreSave(CSave &file)
     SaveSchema::Slot::StoreWorld(file,theWorldServer);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// используется в movetozone, считывается зона при неподключенных плеерах
+// РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РІ movetozone, СЃС‡РёС‚С‹РІР°РµС‚СЃСЏ Р·РѕРЅР° РїСЂРё РЅРµРїРѕРґРєР»СЋС‡РµРЅРЅС‹С… РїР»РµРµСЂР°С…
 BOOL CWorldConnector::LoadZoneState(CParty &party, CMemorySave *prepared)
 {
     CorePerf::Operation coreOperation("zone.enter", party.szCurrentZone);

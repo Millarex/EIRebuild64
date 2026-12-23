@@ -65,7 +65,7 @@ private:
     CPtr<CConnection> pConnection;
     CPlayerSpecific *pPlayerSpecific;
 
-    int nPlayerNum; // номер этого human плеера для системы свой-чужой
+    int nPlayerNum; // РЅРѕРјРµСЂ СЌС‚РѕРіРѕ human РїР»РµРµСЂР° РґР»СЏ СЃРёСЃС‚РµРјС‹ СЃРІРѕР№-С‡СѓР¶РѕР№
 
     void ForceObjectsSending();
 
@@ -74,11 +74,11 @@ public:
     CUnitPtrHash unitsUnderControl; // controlable units
     CEffectPtrHash visibleEffects;  // visible effects
 
-    CParty party;                  // люди принадлежащие данному player`u
+    CParty party;                  // Р»СЋРґРё РїСЂРёРЅР°РґР»РµР¶Р°С‰РёРµ РґР°РЅРЅРѕРјСѓ player`u
     CList<CItem *, CItem *> items; // items in hoover
-    SPartyID partyID;              // уникальный идентификатор нашего отряда
-    EInterface curInterface;       // текущий интерфейс по мнению сервера
-    EInterface prevInterface;      // предыдущей интерфейс
+    SPartyID partyID;              // СѓРЅРёРєР°Р»СЊРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РЅР°С€РµРіРѕ РѕС‚СЂСЏРґР°
+    EInterface curInterface;       // С‚РµРєСѓС‰РёР№ РёРЅС‚РµСЂС„РµР№СЃ РїРѕ РјРЅРµРЅРёСЋ СЃРµСЂРІРµСЂР°
+    EInterface prevInterface;      // РїСЂРµРґС‹РґСѓС‰РµР№ РёРЅС‚РµСЂС„РµР№СЃ
     BYTE bGod;                     // make life easier
     BOOL bShowTraffic;             // for debug purposes
     int nTimeWasAddedSegment;      // segment when time was added last time

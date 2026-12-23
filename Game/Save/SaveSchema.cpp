@@ -438,15 +438,15 @@ Graph Load(CSave &file, const Registry &registry, const std::function<void(Reade
     file.StartLoading();
     std::uint8_t magic[8] = {};
     if (file.Remaining() < HeaderBytes || file.Read(magic, 8) != 8 || std::memcmp(magic, Magic, 8) != 0)
-        throw Error(ErrorCode::Incompatible, "Íåñîâìåñòèìîå ñîõðàíåíèå: òðåáóåòñÿ EIR64SAV");
+        throw Error(ErrorCode::Incompatible, "\xCD\xE5\xF1\xEE\xE2\xEC\xE5\xF1\xF2\xE8\xEC\xEE\xE5 \xF1\xEE\xF5\xF0\xE0\xED\xE5\xED\xE8\xE5: \xF2\xF0\xE5\xE1\xF3\xE5\xF2\xF1\xFF EIR64SAV" /* ÐÐµÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ð¾Ðµ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ: Ñ‚Ñ€ÐµÐ±ÑƒÐµÑ‚ÑÑ EIR64SAV */);
     const auto version = Get(file, 4), headerSize = Get(file, 4), payload = Get(file, 8);
     const auto count = Get(file, 4), rootSize = Get(file, 4), gameCount = Get(file, 4);
     const auto reserved = Get(file, 4), next = Get(file, 8);
     if (version != Version)
-        throw Error(ErrorCode::Incompatible, "Íåñîâìåñòèìîå ñîõðàíåíèå: ôîðìàò " + std::to_string(version) +
-            ", òðåáóåòñÿ " + std::to_string(Version) + ". Íà÷íèòå íîâóþ èãðó.");
+        throw Error(ErrorCode::Incompatible, "\xCD\xE5\xF1\xEE\xE2\xEC\xE5\xF1\xF2\xE8\xEC\xEE\xE5 \xF1\xEE\xF5\xF0\xE0\xED\xE5\xED\xE8\xE5: \xF4\xEE\xF0\xEC\xE0\xF2 " /* ÐÐµÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ð¾Ðµ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ: Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚ */ + std::to_string(version) +
+            ", \xF2\xF0\xE5\xE1\xF3\xE5\xF2\xF1\xFF " /* , Ñ‚Ñ€ÐµÐ±ÑƒÐµÑ‚ÑÑ */ + std::to_string(Version) + ". \xCD\xE0\xF7\xED\xE8\xF2\xE5 \xED\xEE\xE2\xF3\xFE \xE8\xE3\xF0\xF3." /* . ÐÐ°Ñ‡Ð½Ð¸Ñ‚Ðµ Ð½Ð¾Ð²ÑƒÑŽ Ð¸Ð³Ñ€Ñƒ. */);
     if (headerSize != HeaderBytes || reserved)
-        throw Error(ErrorCode::Incompatible, "Íåñîâìåñòèìîå ñîõðàíåíèå: âåðñèÿ ñõåìû íå ïîääåðæèâàåòñÿ");
+        throw Error(ErrorCode::Incompatible, "\xCD\xE5\xF1\xEE\xE2\xEC\xE5\xF1\xF2\xE8\xEC\xEE\xE5 \xF1\xEE\xF5\xF0\xE0\xED\xE5\xED\xE8\xE5: \xE2\xE5\xF0\xF1\xE8\xFF \xF1\xF5\xE5\xEC\xFB \xED\xE5 \xEF\xEE\xE4\xE4\xE5\xF0\xE6\xE8\xE2\xE0\xE5\xF2\xF1\xFF" /* ÐÐµÑÐ¾Ð²Ð¼ÐµÑÑ‚Ð¸Ð¼Ð¾Ðµ ÑÐ¾Ñ…Ñ€Ð°Ð½ÐµÐ½Ð¸Ðµ: Ð²ÐµÑ€ÑÐ¸Ñ ÑÑ…ÐµÐ¼Ñ‹ Ð½Ðµ Ð¿Ð¾Ð´Ð´ÐµÑ€Ð¶Ð¸Ð²Ð°ÐµÑ‚ÑÑ */);
     if (payload > limits.payloadBytes || count + gameCount > limits.objects || rootSize > limits.fieldBytes)
         throw Error(ErrorCode::Limit, "save header limit");
     const std::uint64_t tableBytes = count * 16 + gameCount * 40;

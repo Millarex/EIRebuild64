@@ -48,7 +48,7 @@ class CUpdateHistory
     CMemorySave start, frame; // states of object on starting moment and on previous frame
 public:
     CPacket startPkt,
-        framePkt; // пакеты с информацией об изменениях от создания объекта и от предыдущего update
+        framePkt; // РїР°РєРµС‚С‹ СЃ РёРЅС„РѕСЂРјР°С†РёРµР№ РѕР± РёР·РјРµРЅРµРЅРёСЏС… РѕС‚ СЃРѕР·РґР°РЅРёСЏ РѕР±СЉРµРєС‚Р° Рё РѕС‚ РїСЂРµРґС‹РґСѓС‰РµРіРѕ update
 
     void Clear()
     {
@@ -240,7 +240,7 @@ class CUpdateMultiple
 
 public:
     CPacket startPkt,
-        framePkt; // пакеты с информацией об изменениях от создания объекта и от предыдущего update
+        framePkt; // РїР°РєРµС‚С‹ СЃ РёРЅС„РѕСЂРјР°С†РёРµР№ РѕР± РёР·РјРµРЅРµРЅРёСЏС… РѕС‚ СЃРѕР·РґР°РЅРёСЏ РѕР±СЉРµРєС‚Р° Рё РѕС‚ РїСЂРµРґС‹РґСѓС‰РµРіРѕ update
 
     void Clear();
     CUpdateMultiple() { Clear(); }

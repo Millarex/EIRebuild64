@@ -499,7 +499,7 @@ void CParty::RemoveAllItems()
     allWagonItems.RemoveAll();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// добавить персонаж из другой CParty
+// РґРѕР±Р°РІРёС‚СЊ РїРµСЂСЃРѕРЅР°Р¶ РёР· РґСЂСѓРіРѕР№ CParty
 void CParty::AddPers(CPersonage &man)
 {
     people.Add(CPersonage());

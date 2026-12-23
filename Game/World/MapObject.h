@@ -90,7 +90,7 @@ class CMapObject : public CObject3D
 
 protected:
     CMapObjectSpecific *lpMapObjectSpecific; // map object specific data
-    int nActiveObjectCounter;                // счетчик для определения активности объекта
+    int nActiveObjectCounter;                // СЃС‡РµС‚С‡РёРє РґР»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ Р°РєС‚РёРІРЅРѕСЃС‚Рё РѕР±СЉРµРєС‚Р°
     float fpAnimationCoeff;                  // animation speed coeff (default = 1)
     // RPG system: common stats
     SRPGUserCommonStats rpgUserCommonStats; // user common RPG stats
@@ -195,7 +195,7 @@ public:
     virtual void UpdateTo();
     virtual BOOL UpdateFrom(EUpdateType tip);
     virtual void NewVerticalPos(float fpZ);
-    // определить положение юнита в момент nSegment
+    // РѕРїСЂРµРґРµР»РёС‚СЊ РїРѕР»РѕР¶РµРЅРёРµ СЋРЅРёС‚Р° РІ РјРѕРјРµРЅС‚ nSegment
     virtual CPlot3D GetFuturePosition(int nSegment) { return GetCP(); }
     virtual CPlot3D GetTargetCP() { return GetCP(); }
     virtual BOOL IsMoving() const { return FALSE; }

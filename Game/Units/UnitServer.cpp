@@ -63,9 +63,9 @@ bool IsEquippedRangedWeapon(CItemWeapon *weapon)
 ==========================================================================================================*/
 
 /////////////////////////////////////////////////////////////////////////////////////
-// радиус, на котором юниты слышат друг друга
+// СЂР°РґРёСѓСЃ, РЅР° РєРѕС‚РѕСЂРѕРј СЋРЅРёС‚С‹ СЃР»С‹С€Р°С‚ РґСЂСѓРі РґСЂСѓРіР°
 const float FP_FOF_HEARRADIUS = 20;
-// коэффициент прозрачности, начианая с которого возможна атака
+// РєРѕСЌС„С„РёС†РёРµРЅС‚ РїСЂРѕР·СЂР°С‡РЅРѕСЃС‚Рё, РЅР°С‡РёР°РЅР°СЏ СЃ РєРѕС‚РѕСЂРѕРіРѕ РІРѕР·РјРѕР¶РЅР° Р°С‚Р°РєР°
 const float FP_MIN_ATTACK_OPACITY = 0.1f;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "../World/Hoover.h"
@@ -99,13 +99,13 @@ const float FP_MIN_ATTACK_OPACITY = 0.1f;
 /////////////////////////////////////////////////////////////////////////////////////
 static ostream &aiLog = NConsole::ai;
 /////////////////////////////////////////////////////////////////////////////////////
-// N_MAXIMUM_HIT_FRAME - максимальное значение кадра в анимации на котором наносится удар
+// N_MAXIMUM_HIT_FRAME - РјР°РєСЃРёРјР°Р»СЊРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ РєР°РґСЂР° РІ Р°РЅРёРјР°С†РёРё РЅР° РєРѕС‚РѕСЂРѕРј РЅР°РЅРѕСЃРёС‚СЃСЏ СѓРґР°СЂ
 const int N_MAXIMUM_HIT_FRAME = 16;
 /////////////////////////////////////////////////////////////////////////////////////
-const float FP_CHECK_VISIBILITY_HEIGHT = 1; // высота точки над террейном в которую
+const float FP_CHECK_VISIBILITY_HEIGHT = 1; // РІС‹СЃРѕС‚Р° С‚РѕС‡РєРё РЅР°Рґ С‚РµСЂСЂРµР№РЅРѕРј РІ РєРѕС‚РѕСЂСѓСЋ
 const float FP_MINIMAL_DISTANCE_TO_POU =
-    0.2f; // максимально допустимое расстояние до точки использования
-// трейсится луч в случае необходимости прямой видимости цели для спела
+    0.2f; // РјР°РєСЃРёРјР°Р»СЊРЅРѕ РґРѕРїСѓСЃС‚РёРјРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґРѕ С‚РѕС‡РєРё РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ
+// С‚СЂРµР№СЃРёС‚СЃСЏ Р»СѓС‡ РІ СЃР»СѓС‡Р°Рµ РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё РїСЂСЏРјРѕР№ РІРёРґРёРјРѕСЃС‚Рё С†РµР»Рё РґР»СЏ СЃРїРµР»Р°
 /////////////////////////////////////////////////////////////////////////////////////
 // SUnitCommand
 
@@ -564,7 +564,7 @@ void CUnitServer::LowRemoveUnitsForPathFind(CUnitList &units, const CPlot3D &ptD
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! Level 0 of commands execution
 /////////////////////////////////////////////////////////////////////////////////////
-// здесь проверяется не пришло ли время сменить текущий фрагмент анимации на следующий
+// Р·РґРµСЃСЊ РїСЂРѕРІРµСЂСЏРµС‚СЃСЏ РЅРµ РїСЂРёС€Р»Рѕ Р»Рё РІСЂРµРјСЏ СЃРјРµРЅРёС‚СЊ С‚РµРєСѓС‰РёР№ С„СЂР°РіРјРµРЅС‚ Р°РЅРёРјР°С†РёРё РЅР° СЃР»РµРґСѓСЋС‰РёР№
 bool CUnitServer::L0ShiftAnimations()
 {
     UpdateAnimationLoop();
@@ -581,7 +581,7 @@ bool CUnitServer::L0ShiftAnimations()
         if (a.nLength + level0Animation.nStartSegment > nTime)
             return bRv;
         bRv = true;
-        // перейдем к следующей анимации
+        // РїРµСЂРµР№РґРµРј Рє СЃР»РµРґСѓСЋС‰РµР№ Р°РЅРёРјР°С†РёРё
         bool bShiftStartTime = true;
         if (level0Animation.animations.GetSize() > 1)
         {
@@ -851,14 +851,14 @@ void CUnitServer::L1StartRotateAnimation()
     case UL1_IDLE:
         break;
     default: {
-        // здесь по идее должна использоватся анимация поворота
+        // Р·РґРµСЃСЊ РїРѕ РёРґРµРµ РґРѕР»Р¶РЅР° РёСЃРїРѕР»СЊР·РѕРІР°С‚СЃСЏ Р°РЅРёРјР°С†РёСЏ РїРѕРІРѕСЂРѕС‚Р°
         L0StartAnimation(*GetIdleAnimation());
     }
     break;
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// начался новый сегмент пути, выставляется начальная анимация поворота для него
+// РЅР°С‡Р°Р»СЃСЏ РЅРѕРІС‹Р№ СЃРµРіРјРµРЅС‚ РїСѓС‚Рё, РІС‹СЃС‚Р°РІР»СЏРµС‚СЃСЏ РЅР°С‡Р°Р»СЊРЅР°СЏ Р°РЅРёРјР°С†РёСЏ РїРѕРІРѕСЂРѕС‚Р° РґР»СЏ РЅРµРіРѕ
 void CUnitServer::L1NewPathSegment()
 {
     lpUnit->LowNewRoute();
@@ -1077,7 +1077,7 @@ void CUnitServer::L1ExecMove()
     if(movement.replanned){ShowFoundMovePath(path,true);L1NewPathSegment();return;}
     L0Freeze(false);bMoved=true;
     lock=bMoved?AI_LOCK_NO:AI_LOCK_DYNAMIC;
-    // юнит вступил в дерьмо, а может он мог бы это избежать ??! - repath in this case
+    // СЋРЅРёС‚ РІСЃС‚СѓРїРёР» РІ РґРµСЂСЊРјРѕ, Р° РјРѕР¶РµС‚ РѕРЅ РјРѕРі Р±С‹ СЌС‚Рѕ РёР·Р±РµР¶Р°С‚СЊ ??! - repath in this case
     if (eL1State == UL1_MOVE && pWS->aiMap.IsDangerous(pos) &&
         segment.GetStartSegment() < pWS->aiMap.GetLastDangerAddTime())
     {
@@ -1092,7 +1092,7 @@ void CUnitServer::L1ExecMove()
     {
         bMoved = pWS->aiMap.MoveObject(
             lpUnit,
-            pos); // SetCP( pos ); setcp нельзя использовать, теперь только aimap::moveobject
+            pos); // SetCP( pos ); setcp РЅРµР»СЊР·СЏ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ, С‚РµРїРµСЂСЊ С‚РѕР»СЊРєРѕ aimap::moveobject
         if(bMoved) {
             lpUnit->navLocation=support;
             if(std::hypot(support.position.x-from.x,support.position.y-from.y)>.001f)navigationRejects=0;
@@ -1105,15 +1105,15 @@ void CUnitServer::L1ExecMove()
     }
     if (!bMoved)
     {
-        // юнит не может двигатся дальше по различным причинам
+        // СЋРЅРёС‚ РЅРµ РјРѕР¶РµС‚ РґРІРёРіР°С‚СЃСЏ РґР°Р»СЊС€Рµ РїРѕ СЂР°Р·Р»РёС‡РЅС‹Рј РїСЂРёС‡РёРЅР°Рј
         switch (lock)
         {
         case AI_LOCK_NO:
             ASSERT(0 && "Incorrect failure of CAIMap::MoveObject");
             break;
         case AI_LOCK_STATIC:
-            // создадим новый путь, чтобы обойти возникшее вдруг препятствие
-            // если нам помешал динамический блок от более медленного юнита обойдем его
+            // СЃРѕР·РґР°РґРёРј РЅРѕРІС‹Р№ РїСѓС‚СЊ, С‡С‚РѕР±С‹ РѕР±РѕР№С‚Рё РІРѕР·РЅРёРєС€РµРµ РІРґСЂСѓРі РїСЂРµРїСЏС‚СЃС‚РІРёРµ
+            // РµСЃР»Рё РЅР°Рј РїРѕРјРµС€Р°Р» РґРёРЅР°РјРёС‡РµСЃРєРёР№ Р±Р»РѕРє РѕС‚ Р±РѕР»РµРµ РјРµРґР»РµРЅРЅРѕРіРѕ СЋРЅРёС‚Р° РѕР±РѕР№РґРµРј РµРіРѕ
             if (bConvertLocks)
             {
                 pWS->aiMap.RemoveObject(lpUnit);
@@ -1135,7 +1135,7 @@ void CUnitServer::L1ExecMove()
                 L1StopMovement(path.bRouteFailed == TRUE);
             break;
         case AI_LOCK_DYNAMIC:
-            // подождем, пока динамический лок от движущегося юнита снимут
+            // РїРѕРґРѕР¶РґРµРј, РїРѕРєР° РґРёРЅР°РјРёС‡РµСЃРєРёР№ Р»РѕРє РѕС‚ РґРІРёР¶СѓС‰РµРіРѕСЃСЏ СЋРЅРёС‚Р° СЃРЅРёРјСѓС‚
             if ((rpgUnitStats.dwLocomotion == 2 || rpgUnitStats.dwLocomotion == 3))
                 L0FreezeMovement(true);
             else
@@ -1146,7 +1146,7 @@ void CUnitServer::L1ExecMove()
     }
     else
     {
-        // юнит продолжает путь
+        // СЋРЅРёС‚ РїСЂРѕРґРѕР»Р¶Р°РµС‚ РїСѓС‚СЊ
         LowSetMoving(eL1State == UL1_MOVE);
         lpUnit->SetOrientationXY(vec);
         if (bSegmentFinished)
@@ -1173,7 +1173,7 @@ void CUnitServer::L1ExecMove()
     if (currentPose.bRun && lpUnit->GetOwner() && !lpUnit->GetOwner()->bGod &&
         theWorldServer.curInterface != IFACE_BASE)
     {
-        // вычтем ману за трудоемкие усилия по передвижению бегом у юнитов под управлением игрока :)
+        // РІС‹С‡С‚РµРј РјР°РЅСѓ Р·Р° С‚СЂСѓРґРѕРµРјРєРёРµ СѓСЃРёР»РёСЏ РїРѕ РїРµСЂРµРґРІРёР¶РµРЅРёСЋ Р±РµРіРѕРј Сѓ СЋРЅРёС‚РѕРІ РїРѕРґ СѓРїСЂР°РІР»РµРЅРёРµРј РёРіСЂРѕРєР° :)
         SRPGCommonStats &stats = *GetMapObjectServer()->GetRPGStats();
         if (stats.ssMP.fpCurrent == 0)
         {
@@ -1311,8 +1311,8 @@ void CUnitServer::L1StartIdle()
     SL0AnimationSeq *pIdle = GetIdleAnimation();
     if (!level0Animation.IsSame(*pIdle))
     {
-        // художники запретили это делать: make idle start from random position
-        // теперь должно стартовать со случайной позиции только во время старта игры
+        // С…СѓРґРѕР¶РЅРёРєРё Р·Р°РїСЂРµС‚РёР»Рё СЌС‚Рѕ РґРµР»Р°С‚СЊ: make idle start from random position
+        // С‚РµРїРµСЂСЊ РґРѕР»Р¶РЅРѕ СЃС‚Р°СЂС‚РѕРІР°С‚СЊ СЃРѕ СЃР»СѓС‡Р°Р№РЅРѕР№ РїРѕР·РёС†РёРё С‚РѕР»СЊРєРѕ РІРѕ РІСЂРµРјСЏ СЃС‚Р°СЂС‚Р° РёРіСЂС‹
         if (level0Animation.IsEmpty() && level0Animation.nStartSegment == -1)
             pIdle->nStartSegment = GetWorldBase()->GetSegmentTimeCounter() - random.Get(0, 50);
         L0StartAnimation(*pIdle);
@@ -1322,7 +1322,7 @@ void CUnitServer::L1StartIdle()
     L1SetPhase(UL1_IDLE);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// сбросить текущее состояние L1 для смены позы (для правильного выбора анимации поворота)
+// СЃР±СЂРѕСЃРёС‚СЊ С‚РµРєСѓС‰РµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ L1 РґР»СЏ СЃРјРµРЅС‹ РїРѕР·С‹ (РґР»СЏ РїСЂР°РІРёР»СЊРЅРѕРіРѕ РІС‹Р±РѕСЂР° Р°РЅРёРјР°С†РёРё РїРѕРІРѕСЂРѕС‚Р°)
 void CUnitServer::L1ResetState()
 {
     L1StandStill();
@@ -1526,7 +1526,7 @@ void CUnitServer::L1StartAttack(bool bPredictTarget, BYTE nSoundSet)
     level1Command.attackAnimation.SetSoundSet(nSoundSet);
     L1StartRotateAnimation();
     L1SetPhase(UL1_ATTACK);
-    // если это не вырожденная атака (не каст в точку)
+    // РµСЃР»Рё СЌС‚Рѕ РЅРµ РІС‹СЂРѕР¶РґРµРЅРЅР°СЏ Р°С‚Р°РєР° (РЅРµ РєР°СЃС‚ РІ С‚РѕС‡РєСѓ)
     if (level1Command.nTargetID != -1)
     {
         int nHitTime = bPredictTarget ? level1Command.nHitTime : 0;
@@ -1633,13 +1633,13 @@ void CUnitServer::L1Segment()
     CorePerf::Scope coreTiming(CorePerf::L1);
     L0FreezeMovement(false);
     L0Freeze(false);
-    // перепроверим атаку
+    // РїРµСЂРµРїСЂРѕРІРµСЂРёРј Р°С‚Р°РєСѓ
     if (eL1State == UL1_ATTACK && !LcRecheckAttack()) {
         auto* mod = ModRuntime::Current();
         if (ModAttackTiming::CancelFailedRecheck(mod && mod->CombatSetting("DisableRunaway") != 0))
             L1CancelAttack();
     }
-    // а не застанили ли нас ?
+    // Р° РЅРµ Р·Р°СЃС‚Р°РЅРёР»Рё Р»Рё РЅР°СЃ ?
     if (lpUnit->CheckFlag(UNIT_STUN))
     {
         L0Freeze(true);
@@ -1703,7 +1703,7 @@ void CUnitServer::L1Segment()
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! Command level of unit operation
 /////////////////////////////////////////////////////////////////////////////////////
-// проверить подходит ли цель под команду
+// РїСЂРѕРІРµСЂРёС‚СЊ РїРѕРґС…РѕРґРёС‚ Р»Рё С†РµР»СЊ РїРѕРґ РєРѕРјР°РЅРґСѓ
 bool CUnitServer::LcTargetIsValid(const SUnitCommand &cmd)
 {
     bool bCast = cmd.IsCast();
@@ -1727,7 +1727,7 @@ bool CUnitServer::LcTargetIsValid(const SUnitCommand &cmd)
         return false;
     return true;
 }
-// проверка возможности в текущий момент проиграть анимацию хита длиной nSufferLeng
+// РїСЂРѕРІРµСЂРєР° РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё РІ С‚РµРєСѓС‰РёР№ РјРѕРјРµРЅС‚ РїСЂРѕРёРіСЂР°С‚СЊ Р°РЅРёРјР°С†РёСЋ С…РёС‚Р° РґР»РёРЅРѕР№ nSufferLeng
 bool CUnitServer::LcCanPlaySuffer(int nSufferLeng)
 {
     if (curCommand.IsAttack() && eL1State == UL1_IDLE)
@@ -1801,10 +1801,10 @@ bool CUnitServer::LcRecheckAttack()
         return false;
     CMapObject *pTarget = curCommand.pTarget;
     CPlot3D ptTargetPos;
-    // может цель уже подохла ?
+    // РјРѕР¶РµС‚ С†РµР»СЊ СѓР¶Рµ РїРѕРґРѕС…Р»Р° ?
     if (!LcTargetIsValid(curCommand))
         return false;
-    // цель находится в пределах досягаемости?
+    // С†РµР»СЊ РЅР°С…РѕРґРёС‚СЃСЏ РІ РїСЂРµРґРµР»Р°С… РґРѕСЃСЏРіР°РµРјРѕСЃС‚Рё?
     ptTargetPos = pTarget->GetFuturePosition(level1Command.nHitTime);
     CPlot3D ptOurPos = lpUnit->GetCP();
     float fpDist2 = sqr(ptTargetPos.x - ptOurPos.x) + sqr(ptTargetPos.y - ptOurPos.y);
@@ -1874,7 +1874,7 @@ void CUnitServer::LcAttackCallback(ERPGHitLocations eAttackLocation, bool bCalle
     ModPreparedAttack::CancelReady(skill > 0, [&] { LcCancelCommand(); });
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// перезапустить текущую команду
+// РїРµСЂРµР·Р°РїСѓСЃС‚РёС‚СЊ С‚РµРєСѓС‰СѓСЋ РєРѕРјР°РЅРґСѓ
 void CUnitServer::LcRestartCommand()
 {
     if (nextCommand.cmd == UC_NONE)
@@ -1887,12 +1887,12 @@ bool CUnitServer::LcChangePose()
     if (currentPose.pose == wishPose.pose && currentPose.bAggressive == wishPose.bAggressive)
         return false;
     bool bChangePose = currentPose.pose != wishPose.pose;
-    // пытаемся менять текущую позу на новую
+    // РїС‹С‚Р°РµРјСЃСЏ РјРµРЅСЏС‚СЊ С‚РµРєСѓС‰СѓСЋ РїРѕР·Сѓ РЅР° РЅРѕРІСѓСЋ
     SL1Pose prevPose = currentPose;
     theWorldServer.aiMap.RemoveObject(lpUnit);
-    // bTest - был ли исходный тайл проходимым
+    // bTest - Р±С‹Р» Р»Рё РёСЃС…РѕРґРЅС‹Р№ С‚Р°Р№Р» РїСЂРѕС…РѕРґРёРјС‹Рј
     bool bTest = theWorldServer.aiMap.CanPutUnit(lpUnit), bCanChange = false;
-    // хитрый способ определения возможности смены позы
+    // С…РёС‚СЂС‹Р№ СЃРїРѕСЃРѕР± РѕРїСЂРµРґРµР»РµРЅРёСЏ РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё СЃРјРµРЅС‹ РїРѕР·С‹
     if (currentPose.pose == wishPose.pose)
         bCanChange = true;
     currentPose = wishPose;
@@ -1970,7 +1970,7 @@ bool CUnitServer::LcCanChangePose(EUnitPose p)
     return bCanChange;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// конвертировать позы - текущую и желаемую из нескольких источников
+// РєРѕРЅРІРµСЂС‚РёСЂРѕРІР°С‚СЊ РїРѕР·С‹ - С‚РµРєСѓС‰СѓСЋ Рё Р¶РµР»Р°РµРјСѓСЋ РёР· РЅРµСЃРєРѕР»СЊРєРёС… РёСЃС‚РѕС‡РЅРёРєРѕРІ
 void CUnitServer::LcConvertPoses()
 {
     if (curCommand.IsAttack()) //|| curCommand.cmd == UC_SKILL )
@@ -1995,12 +1995,12 @@ void CUnitServer::LcConvertPoses()
         else
             wishPose.bRun |= 2;
     }
-    // животные бегают в агрессивном состоянии
+    // Р¶РёРІРѕС‚РЅС‹Рµ Р±РµРіР°СЋС‚ РІ Р°РіСЂРµСЃСЃРёРІРЅРѕРј СЃРѕСЃС‚РѕСЏРЅРёРё
     if (!lpUnit->GetOwner() && wishPose.bAggressive)
         wishPose.bRun |= 1;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// nextCommand заменияет curCommand
+// nextCommand Р·Р°РјРµРЅРёСЏРµС‚ curCommand
 void CUnitServer::LcStartNextCommand()
 {
     curCommand = nextCommand;
@@ -2049,17 +2049,17 @@ bool CUnitServer::LcProcessNewCommand()
                     case UC_REST: NConsole::game << "rest" << endl; break;
                     default: NConsole::game << "crap" << endl; break;
             }*/
-    // из состояния rest юнит способен выполнить только команду rest или умереть :)
+    // РёР· СЃРѕСЃС‚РѕСЏРЅРёСЏ rest СЋРЅРёС‚ СЃРїРѕСЃРѕР±РµРЅ РІС‹РїРѕР»РЅРёС‚СЊ С‚РѕР»СЊРєРѕ РєРѕРјР°РЅРґСѓ rest РёР»Рё СѓРјРµСЂРµС‚СЊ :)
     if (nextCommand.cmd != UC_REST && currentPose.pose == UP_REST)
     {
         lpUnit->wishPose = wishPose.pose = UP_STAND;
         if (LcChangePose())
             return true;
         ASSERT(0);
-        // даже не знаю что делать в этом случае - выход из реста всегда должен происходить успешно
-        // иначе юнит попадает в беспомощное положение
-        // так как условия проходимости для положения stand и rest идентичны (см
-        // CUnit::RecalcAIParams()) сюда программа доходить не должна
+        // РґР°Р¶Рµ РЅРµ Р·РЅР°СЋ С‡С‚Рѕ РґРµР»Р°С‚СЊ РІ СЌС‚РѕРј СЃР»СѓС‡Р°Рµ - РІС‹С…РѕРґ РёР· СЂРµСЃС‚Р° РІСЃРµРіРґР° РґРѕР»Р¶РµРЅ РїСЂРѕРёСЃС…РѕРґРёС‚СЊ СѓСЃРїРµС€РЅРѕ
+        // РёРЅР°С‡Рµ СЋРЅРёС‚ РїРѕРїР°РґР°РµС‚ РІ Р±РµСЃРїРѕРјРѕС‰РЅРѕРµ РїРѕР»РѕР¶РµРЅРёРµ
+        // С‚Р°Рє РєР°Рє СѓСЃР»РѕРІРёСЏ РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё РґР»СЏ РїРѕР»РѕР¶РµРЅРёСЏ stand Рё rest РёРґРµРЅС‚РёС‡РЅС‹ (СЃРј
+        // CUnit::RecalcAIParams()) СЃСЋРґР° РїСЂРѕРіСЂР°РјРјР° РґРѕС…РѕРґРёС‚СЊ РЅРµ РґРѕР»Р¶РЅР°
     }
     switch (nextCommand.cmd)
     {
@@ -2191,7 +2191,7 @@ void CUnitServer::LcSegment()
             if (L1IsMoveFailed())
             {
                 bLcCommandFail = true;
-                // в follow не информировать о траблах
+                // РІ follow РЅРµ РёРЅС„РѕСЂРјРёСЂРѕРІР°С‚СЊ Рѕ С‚СЂР°Р±Р»Р°С…
                 if (!logic.GetPlayerLeader())
                     InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
             }
@@ -2347,7 +2347,7 @@ int CUnitServer::GetSpellCastTime(CSpell *pSpell)
     return Float2Int(pSpell->GetActionPoints() * fpAction);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// получить итем со спелом по номеру
+// РїРѕР»СѓС‡РёС‚СЊ РёС‚РµРј СЃРѕ СЃРїРµР»РѕРј РїРѕ РЅРѕРјРµСЂСѓ
 CItemQuick *CUnitServer::GetSpellQuickItem(int nQSpellNum)
 {
     CItemQuick *pItem = lpUnit->GetQItem(nQSpellNum & 0x7fffffff);
@@ -2360,7 +2360,7 @@ CItemQuick *CUnitServer::GetSpellQuickItem(int nQSpellNum)
     return pItem;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// проверить является ли итем под номером nQSpellNum поушеном
+// РїСЂРѕРІРµСЂРёС‚СЊ СЏРІР»СЏРµС‚СЃСЏ Р»Рё РёС‚РµРј РїРѕРґ РЅРѕРјРµСЂРѕРј nQSpellNum РїРѕСѓС€РµРЅРѕРј
 bool CUnitServer::IsPotion(int nQSpellNum)
 {
     if ((nQSpellNum & 0x80000000) == 0)
@@ -2371,7 +2371,7 @@ bool CUnitServer::IsPotion(int nQSpellNum)
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// получить спелл по его номеру - либо из quickspells либо из wands или scrolls
+// РїРѕР»СѓС‡РёС‚СЊ СЃРїРµР»Р» РїРѕ РµРіРѕ РЅРѕРјРµСЂСѓ - Р»РёР±Рѕ РёР· quickspells Р»РёР±Рѕ РёР· wands РёР»Рё scrolls
 CSpell *CUnitServer::GetSpell(int nQSpellNum)
 {
     if (nQSpellNum & 0x80000000)
@@ -2455,8 +2455,8 @@ bool CUnitServer::CanCastSpell(CSpell *pSpell, bool bCheckRPG)
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// вычисляет продолжительность одного периода атаки - от начала атакующего движения до
-// возможности начать следующее в сегментах
+// РІС‹С‡РёСЃР»СЏРµС‚ РїСЂРѕРґРѕР»Р¶РёС‚РµР»СЊРЅРѕСЃС‚СЊ РѕРґРЅРѕРіРѕ РїРµСЂРёРѕРґР° Р°С‚Р°РєРё - РѕС‚ РЅР°С‡Р°Р»Р° Р°С‚Р°РєСѓСЋС‰РµРіРѕ РґРІРёР¶РµРЅРёСЏ РґРѕ
+// РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё РЅР°С‡Р°С‚СЊ СЃР»РµРґСѓСЋС‰РµРµ РІ СЃРµРіРјРµРЅС‚Р°С…
 int CUnitServer::GetAttackCycleTime(EUnitCommand cmd, CItemWeapon *pWeapon)
 {
     if(auto*mod=ModRuntime::Current())if(mod->CombatSetting("UsePrototypeActionsForMobAttack"))return mod->AttackCycle(rpgUnitStats,*lpUnit,cmd==UC_ATTACK);
@@ -2540,7 +2540,7 @@ bool IsSpellCastingDirect(CWorldServer *pWS, CSpell *pSpell, CUnit *pWho, const 
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// определить нужно ли для команды cmd трассировать террейн и если да заполнить структуру
+// РѕРїСЂРµРґРµР»РёС‚СЊ РЅСѓР¶РЅРѕ Р»Рё РґР»СЏ РєРѕРјР°РЅРґС‹ cmd С‚СЂР°СЃСЃРёСЂРѕРІР°С‚СЊ С‚РµСЂСЂРµР№РЅ Рё РµСЃР»Рё РґР° Р·Р°РїРѕР»РЅРёС‚СЊ СЃС‚СЂСѓРєС‚СѓСЂСѓ
 // info
 bool CUnitServer::NeedReliefTrace(const SUnitBasicCmd &cmd, SUCTraceInfo &info)
 {
@@ -2596,7 +2596,7 @@ void CUnitServer::SetReliefTraceDest(SUCTraceInfo &info, const CPlot3D &ptUnitPo
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// осуществить проверку видимости цели из позиции ptFrom
+// РѕСЃСѓС‰РµСЃС‚РІРёС‚СЊ РїСЂРѕРІРµСЂРєСѓ РІРёРґРёРјРѕСЃС‚Рё С†РµР»Рё РёР· РїРѕР·РёС†РёРё ptFrom
 bool CUnitServer::CheckRelief(SUCTraceInfo &info, const CPlot3D &ptFrom)
 {
     if (info.pTarget)
@@ -2754,7 +2754,7 @@ float CUnitServer::GetHitDist(const SUnitBasicCmd &cmd)
     return fpHitDist;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// расстояние атаки для выбора между "короткой" и "длинной" атаками
+// СЂР°СЃСЃС‚РѕСЏРЅРёРµ Р°С‚Р°РєРё РґР»СЏ РІС‹Р±РѕСЂР° РјРµР¶РґСѓ "РєРѕСЂРѕС‚РєРѕР№" Рё "РґР»РёРЅРЅРѕР№" Р°С‚Р°РєР°РјРё
 float CUnitServer::GetCloseAttackDist(const SUnitBasicCmd &cmd)
 {
     ASSERT(cmd.cmd == UC_ATTACK);
@@ -2764,8 +2764,8 @@ float CUnitServer::GetCloseAttackDist(const SUnitBasicCmd &cmd)
     fpHitDist = fpAttackDistance + pTarget->GetAttackDistance(); // + GetCurrentWeaponRange();
     if (pTarget && pTarget->WhoAmI() == HPC_UNIT)
     {
-        // насколько монстр выпрыгивает во время атаки в единицах собственной длины ( 1 - монстр
-        // выпрыгивает на половину собственной длины)
+        // РЅР°СЃРєРѕР»СЊРєРѕ РјРѕРЅСЃС‚СЂ РІС‹РїСЂС‹РіРёРІР°РµС‚ РІРѕ РІСЂРµРјСЏ Р°С‚Р°РєРё РІ РµРґРёРЅРёС†Р°С… СЃРѕР±СЃС‚РІРµРЅРЅРѕР№ РґР»РёРЅС‹ ( 1 - РјРѕРЅСЃС‚СЂ
+        // РІС‹РїСЂС‹РіРёРІР°РµС‚ РЅР° РїРѕР»РѕРІРёРЅСѓ СЃРѕР±СЃС‚РІРµРЅРЅРѕР№ РґР»РёРЅС‹)
         float fpAttackKoef = rpgUnitStats.fpAttackDistance;
         // fpAttackKoef = ( 1 - complection.tall ) + complection.tall * fpAttackKoef;
         const bool bodyMelee = !HasRangedAttack() && GetCurrentWeaponType() != RPGWST_MAGIC;
@@ -2780,11 +2780,11 @@ float CUnitServer::GetCloseAttackDist(const SUnitBasicCmd &cmd)
     return fpHitDist;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// вернет TRUE, если в момент nSegment никакие юниты не будут мешать нанесению удара
-// по pTarget в точке ptTarget из текущего положения юнита
-// можно использовать список потенциально видимых юнитов для проверки на столкновения так как
-// атаковать можно только видимого юнита ( по крайней мере способом для которого необходима
-// проверка AttackIsDirect()
+// РІРµСЂРЅРµС‚ TRUE, РµСЃР»Рё РІ РјРѕРјРµРЅС‚ nSegment РЅРёРєР°РєРёРµ СЋРЅРёС‚С‹ РЅРµ Р±СѓРґСѓС‚ РјРµС€Р°С‚СЊ РЅР°РЅРµСЃРµРЅРёСЋ СѓРґР°СЂР°
+// РїРѕ pTarget РІ С‚РѕС‡РєРµ ptTarget РёР· С‚РµРєСѓС‰РµРіРѕ РїРѕР»РѕР¶РµРЅРёСЏ СЋРЅРёС‚Р°
+// РјРѕР¶РЅРѕ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ СЃРїРёСЃРѕРє РїРѕС‚РµРЅС†РёР°Р»СЊРЅРѕ РІРёРґРёРјС‹С… СЋРЅРёС‚РѕРІ РґР»СЏ РїСЂРѕРІРµСЂРєРё РЅР° СЃС‚РѕР»РєРЅРѕРІРµРЅРёСЏ С‚Р°Рє РєР°Рє
+// Р°С‚Р°РєРѕРІР°С‚СЊ РјРѕР¶РЅРѕ С‚РѕР»СЊРєРѕ РІРёРґРёРјРѕРіРѕ СЋРЅРёС‚Р° ( РїРѕ РєСЂР°Р№РЅРµР№ РјРµСЂРµ СЃРїРѕСЃРѕР±РѕРј РґР»СЏ РєРѕС‚РѕСЂРѕРіРѕ РЅРµРѕР±С…РѕРґРёРјР°
+// РїСЂРѕРІРµСЂРєР° AttackIsDirect()
 bool CUnitServer::AttackIsDirect(const SUnitBasicCmd &cmd, const CPlot3D &ptTarget, int nSegment)
 {
     float fpDist2;
@@ -2848,8 +2848,8 @@ bool CUnitServer::AttackIsDirect(const SUnitBasicCmd &cmd, const CPlot3D &ptTarg
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// отличается от простого CreateAttackPlan тем, что не возвращает результат и фиксирует
-// цель на одном месте
+// РѕС‚Р»РёС‡Р°РµС‚СЃСЏ РѕС‚ РїСЂРѕСЃС‚РѕРіРѕ CreateAttackPlan С‚РµРј, С‡С‚Рѕ РЅРµ РІРѕР·РІСЂР°С‰Р°РµС‚ СЂРµР·СѓР»СЊС‚Р°С‚ Рё С„РёРєСЃРёСЂСѓРµС‚
+// С†РµР»СЊ РЅР° РѕРґРЅРѕРј РјРµСЃС‚Рµ
 bool CUnitServer::CreateTestAttackPlan(const SUnitBasicCmd &cmd, bool testPosition)
 {
     SL1Command tmp;
@@ -2862,7 +2862,7 @@ bool CUnitServer::CreateTestAttackPlan(const SUnitBasicCmd &cmd, bool testPositi
     return bRv;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// а не лутит ли уже кто pTarget?
+// Р° РЅРµ Р»СѓС‚РёС‚ Р»Рё СѓР¶Рµ РєС‚Рѕ pTarget?
 bool CUnitServer::IsLootLocked(CMapObject *pTarget)
 {
     if (pTarget->CheckFlag(UNIT_LOOT_LOCKED))
@@ -2882,7 +2882,7 @@ bool CUnitServer::IsLootLocked(CMapObject *pTarget)
     return false;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// проверить, достаем ли мы цель по высоте
+// РїСЂРѕРІРµСЂРёС‚СЊ, РґРѕСЃС‚Р°РµРј Р»Рё РјС‹ С†РµР»СЊ РїРѕ РІС‹СЃРѕС‚Рµ
 bool CUnitServer::IsTargetReachable(const SUnitBasicCmd &cmd)
 {
     if (cmd.cmd != UC_ATTACK && cmd.cmd != UC_SKILL)
@@ -2996,12 +2996,12 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
     lpUnit->GetSpeeds(fpMoveSpeed, fpRotationSpeed);
     nRotationTimeMax = Float2Int(FP_PI / fpRotationSpeed) + 3;
 
-    // по убегающему юниту расстояние больше, эквивалентно атаке из бега
+    // РїРѕ СѓР±РµРіР°СЋС‰РµРјСѓ СЋРЅРёС‚Сѓ СЂР°СЃСЃС‚РѕСЏРЅРёРµ Р±РѕР»СЊС€Рµ, СЌРєРІРёРІР°Р»РµРЅС‚РЅРѕ Р°С‚Р°РєРµ РёР· Р±РµРіР°
     bool bPredictTargetPos = false;
     int nPredictShift = 0;
     CUnit *pTargetUnit = 0;
-    CPlot3D ptTargetDestPos = atk.GetTargetCP(); // положение цели
-    CPlot3D ptDir = ptTargetDestPos - unitPos;   // направление на цель
+    CPlot3D ptTargetDestPos = atk.GetTargetCP(); // РїРѕР»РѕР¶РµРЅРёРµ С†РµР»Рё
+    CPlot3D ptDir = ptTargetDestPos - unitPos;   // РЅР°РїСЂР°РІР»РµРЅРёРµ РЅР° С†РµР»СЊ
     float fpStartDist2 = distanceXY2(unitPos, ptTargetDestPos);
     float fpTargetMove = 0;
     if (!atk.pTarget.IsEmpty() && atk.pTarget->WhoAmI() == HPC_UNIT)
@@ -3009,8 +3009,8 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
     if (pTargetUnit)
     {
         fpTargetMove = atk.GetTargetSpeed();
-        // если юнит находится в пределах досягаемости в начале атаки, то атака возможна
-        // и ее расстояние учитывает перемещение
+        // РµСЃР»Рё СЋРЅРёС‚ РЅР°С…РѕРґРёС‚СЃСЏ РІ РїСЂРµРґРµР»Р°С… РґРѕСЃСЏРіР°РµРјРѕСЃС‚Рё РІ РЅР°С‡Р°Р»Рµ Р°С‚Р°РєРё, С‚Рѕ Р°С‚Р°РєР° РІРѕР·РјРѕР¶РЅР°
+        // Рё РµРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ СѓС‡РёС‚С‹РІР°РµС‚ РїРµСЂРµРјРµС‰РµРЅРёРµ
         if (fpStartDist2 <= sqr(fpHitDist) && (unitOrientation * ptDir) > 0.5f * sqrt(fpStartDist2))
         {
             fpHitDistRun = sqr(fpHitDist +
@@ -3018,7 +3018,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
         }
         else
         {
-            // в обычной ситуации атака производится по юниту на расстоянии атаки
+            // РІ РѕР±С‹С‡РЅРѕР№ СЃРёС‚СѓР°С†РёРё Р°С‚Р°РєР° РїСЂРѕРёР·РІРѕРґРёС‚СЃСЏ РїРѕ СЋРЅРёС‚Сѓ РЅР° СЂР°СЃСЃС‚РѕСЏРЅРёРё Р°С‚Р°РєРё
             fpHitDistRun = sqr(fpHitDist + 0.5f);
             if (pTargetUnit->IsMoving())
                 bPredictTargetPos = true;
@@ -3036,7 +3036,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
     {
         fpHitDistRun = sqr(fpHitDist);
     }
-    cmd.fpHitDist2 = fpHitDistRun; // допустимое расстояние атаки
+    cmd.fpHitDist2 = fpHitDistRun; // РґРѕРїСѓСЃС‚РёРјРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ Р°С‚Р°РєРё
 
     // test attack possibility in i segments
     fpHitDist = sqr(fpHitDist); // square distance beforehand to avoid multiple sqrt
@@ -3056,10 +3056,10 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
         {
             if (fpDist <= fpPrevDist)
                 continue;
-            // если цель удаляется
+            // РµСЃР»Рё С†РµР»СЊ СѓРґР°Р»СЏРµС‚СЃСЏ
             if (fpDist > fpPrevDist)
             {
-                // цель слишком далеко - дальше проверять бесполезно
+                // С†РµР»СЊ СЃР»РёС€РєРѕРј РґР°Р»РµРєРѕ - РґР°Р»СЊС€Рµ РїСЂРѕРІРµСЂСЏС‚СЊ Р±РµСЃРїРѕР»РµР·РЅРѕ
                 if (fpDist >= fpHitDistRun)
                     return FALSE;
             }
@@ -3070,7 +3070,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
         else
         {
             if (pTargetUnit && pTargetUnit->GetID() ==
-                                   lpUnit->GetID()) // не надо поворачиваться, чтобы атаковать себя
+                                   lpUnit->GetID()) // РЅРµ РЅР°РґРѕ РїРѕРІРѕСЂР°С‡РёРІР°С‚СЊСЃСЏ, С‡С‚РѕР±С‹ Р°С‚Р°РєРѕРІР°С‚СЊ СЃРµР±СЏ
                 fpAngle = 0;
             else
             {
@@ -3145,7 +3145,7 @@ void CUnitServer::MoveToTarget()
         bool bFound = L1StartMove(ptDest);
         if (bFound)
         {
-            // а туда ли путь-то нашли? :)
+            // Р° С‚СѓРґР° Р»Рё РїСѓС‚СЊ-С‚Рѕ РЅР°С€Р»Рё? :)
             if (distanceXY2(path.GetFinalPoint(), ptDest) > sqr(0.3f))
             {
                 if (!CanAttackFrom(curCommand, path.GetFinalPoint()))
@@ -3173,7 +3173,7 @@ void CUnitServer::MoveToTarget()
         L1StartIdle();
         return;
     }
-    // проверим, надо ли бежать за движущейсся целью или мы и так успеем и можно отдохнуть
+    // РїСЂРѕРІРµСЂРёРј, РЅР°РґРѕ Р»Рё Р±РµР¶Р°С‚СЊ Р·Р° РґРІРёР¶СѓС‰РµР№СЃСЃСЏ С†РµР»СЊСЋ РёР»Рё РјС‹ Рё С‚Р°Рє СѓСЃРїРµРµРј Рё РјРѕР¶РЅРѕ РѕС‚РґРѕС…РЅСѓС‚СЊ
     if (pTarget->IsMoving() && !overlapping)
     {
         nTimeToHit = nCanAttackTime + N_MAXIMUM_HIT_FRAME - nCurSegment;
@@ -3226,9 +3226,9 @@ void CUnitServer::MoveToTarget()
             path.ptDestination.z = lpUnit->GetMaxAttackPathLength(fpTargetDist) + 5;
             return;
         }
-        // если это юнит под управлением ai, то в атаку в обход он не пойдет
+        // РµСЃР»Рё СЌС‚Рѕ СЋРЅРёС‚ РїРѕРґ СѓРїСЂР°РІР»РµРЅРёРµРј ai, С‚Рѕ РІ Р°С‚Р°РєСѓ РІ РѕР±С…РѕРґ РѕРЅ РЅРµ РїРѕР№РґРµС‚
         float fpMaxPathLength = lpUnit->GetMaxAttackPathLength(fpTargetDist) + 5;
-        // если до цели дойти нельзя, то облом
+        // РµСЃР»Рё РґРѕ С†РµР»Рё РґРѕР№С‚Рё РЅРµР»СЊР·СЏ, С‚Рѕ РѕР±Р»РѕРј
         bool bGraphRebuild = theWorldServer.aiMap.SetGraphRebuild(false);
         if (bodyMelee || distanceXY2(lpUnit->cp, ptDest) > 0.1f)
         {
@@ -3258,7 +3258,7 @@ void CUnitServer::MoveToTarget()
                 L1SetMoveFailed();
             if (!bodyMelee)theWorldServer.aiMap.AddObject(pTarget);
             theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
-            // если к цели нельзя подойти достаточно близко, то облом
+            // РµСЃР»Рё Рє С†РµР»Рё РЅРµР»СЊР·СЏ РїРѕРґРѕР№С‚Рё РґРѕСЃС‚Р°С‚РѕС‡РЅРѕ Р±Р»РёР·РєРѕ, С‚Рѕ РѕР±Р»РѕРј
             if (distanceXY2(ptDest, path.GetFinalPoint()) > sqr(fpHitDist))
                 L1StopMovement(true); //( L1SetMoveFailed();
             nMoveToTargetTime = nCurSegment + nForwardTime;
@@ -3293,13 +3293,13 @@ void CUnitServer::StartAttack()
                         CmdWait();
                 return;
         }*/
-        // если кто-то уже начал лутить этого товарища, то мы не успели
+        // РµСЃР»Рё РєС‚Рѕ-С‚Рѕ СѓР¶Рµ РЅР°С‡Р°Р» Р»СѓС‚РёС‚СЊ СЌС‚РѕРіРѕ С‚РѕРІР°СЂРёС‰Р°, С‚Рѕ РјС‹ РЅРµ СѓСЃРїРµР»Рё
         if (curCommand.IsLoot() && IsLootLocked(curCommand.pTarget))
         {
             LcCancelCommand();
             return;
         }
-        // примем позу, удобную для выбранного действия
+        // РїСЂРёРјРµРј РїРѕР·Сѓ, СѓРґРѕР±РЅСѓСЋ РґР»СЏ РІС‹Р±СЂР°РЅРЅРѕРіРѕ РґРµР№СЃС‚РІРёСЏ
         bool bNeedPose = false;
         if (curCommand.IsSkill())
         {
@@ -3341,14 +3341,14 @@ void CUnitServer::StartAttack()
             bLcChangingPoseToAttack = true;
             return;
         }
-        // а доступна ли цель для текущего оружия
+        // Р° РґРѕСЃС‚СѓРїРЅР° Р»Рё С†РµР»СЊ РґР»СЏ С‚РµРєСѓС‰РµРіРѕ РѕСЂСѓР¶РёСЏ
         if (!IsTargetReachable(curCommand))
         {
             InformFailure(ACK_HERO_REFUSE_TARGET_TOO_HIGH);
             LcCancelCommand();
             return;
         }
-        // последние проверки перед атакой
+        // РїРѕСЃР»РµРґРЅРёРµ РїСЂРѕРІРµСЂРєРё РїРµСЂРµРґ Р°С‚Р°РєРѕР№
         if (nCanAttackTime > level1Command.nTimeStrikeMoment && curCommand.IsAttack())
             MoveToTarget(); // including ResetAttackPlan();
         else
@@ -3404,7 +3404,7 @@ void CUnitServer::StartAttack()
     }
     else
     {
-        // атака не удалась - сообщим об этом
+        // Р°С‚Р°РєР° РЅРµ СѓРґР°Р»Р°СЃСЊ - СЃРѕРѕР±С‰РёРј РѕР± СЌС‚РѕРј
         /*
         if ( curCommand.cmd == UC_CASTUNIT && lpUnit->GetOwner() )
         {
@@ -3417,7 +3417,7 @@ void CUnitServer::StartAttack()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// выполнить атаку, включая подход на расстояние атаки
+// РІС‹РїРѕР»РЅРёС‚СЊ Р°С‚Р°РєСѓ, РІРєР»СЋС‡Р°СЏ РїРѕРґС…РѕРґ РЅР° СЂР°СЃСЃС‚РѕСЏРЅРёРµ Р°С‚Р°РєРё
 void CUnitServer::ExecAttack()
 {
     CPlayer *pPlayer;
@@ -3431,7 +3431,7 @@ void CUnitServer::ExecAttack()
             bTargetVisible = ((CPlayerServer *)pPlayer->GetPlayerSpecific())
                                  ->IsUnitVisibleToParty(pTarget);
     }
-    // не пора ли прекратить выполнение команды по тем или иным причинам
+    // РЅРµ РїРѕСЂР° Р»Рё РїСЂРµРєСЂР°С‚РёС‚СЊ РІС‹РїРѕР»РЅРµРЅРёРµ РєРѕРјР°РЅРґС‹ РїРѕ С‚РµРј РёР»Рё РёРЅС‹Рј РїСЂРёС‡РёРЅР°Рј
     if (!LcTargetIsValid(curCommand) || L1IsMoveFailed() || !bTargetVisible)
     {
         if (L1IsMoveFailed())
@@ -3533,20 +3533,20 @@ float CUnitServer::CalcAttackPathLeng(const SUnitCommand &cmd, CAIFullRoute &mov
         ptPrevPos = ptTraceSrc;
         ptTraceSrc.x = AITile2Meter(ptTraceSrc.x);
         ptTraceSrc.y = AITile2Meter(ptTraceSrc.y);
-        // расстояние
+        // СЂР°СЃСЃС‚РѕСЏРЅРёРµ
         if (distanceXY2(ptTraceSrc, ptTarget) > fpDist2)
             continue;
         if (!bNeedTrace)
             break;
-        // террейн
+        // С‚РµСЂСЂРµР№РЅ
         if (CheckRelief(trace, ptTraceSrc))
             break;
     }
     return fpTime;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// найти точку использования, если нужно. Для юнитов игрока найти путь использования и
-// показать его
+// РЅР°Р№С‚Рё С‚РѕС‡РєСѓ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ, РµСЃР»Рё РЅСѓР¶РЅРѕ. Р”Р»СЏ СЋРЅРёС‚РѕРІ РёРіСЂРѕРєР° РЅР°Р№С‚Рё РїСѓС‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ Рё
+// РїРѕРєР°Р·Р°С‚СЊ РµРіРѕ
 bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
 {
     bool bRv = true;
@@ -3568,7 +3568,7 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
             InformFailure(dwPositiveAck);
             return true;
         }
-        // определим тип атаки
+        // РѕРїСЂРµРґРµР»РёРј С‚РёРї Р°С‚Р°РєРё
         CPlayer::EPathType type = CPlayer::PPT_USE;
         if (cmd.cmd == UC_ATTACK)
             type = CPlayer::PPT_ATTACK;
@@ -3579,14 +3579,14 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
                 type = CPlayer::PPT_ATTACK;
         }
         bool bCanAttack = false;
-        // если это обычная атака движущегося юнита нарисум просто путь до юнита
+        // РµСЃР»Рё СЌС‚Рѕ РѕР±С‹С‡РЅР°СЏ Р°С‚Р°РєР° РґРІРёР¶СѓС‰РµРіРѕСЃСЏ СЋРЅРёС‚Р° РЅР°СЂРёСЃСѓРј РїСЂРѕСЃС‚Рѕ РїСѓС‚СЊ РґРѕ СЋРЅРёС‚Р°
         if (!cmd.HasPointOfUse())
         {
             SAIPath pathFake;
             bool bGraphRebuild;
             CMapObject *pTarget = cmd.pTarget;
-            // если путь найти не удалось, то все равно надо показать, что все Ok
-            // потому что может быть можно атаковать с текущей позиции
+            // РµСЃР»Рё РїСѓС‚СЊ РЅР°Р№С‚Рё РЅРµ СѓРґР°Р»РѕСЃСЊ, С‚Рѕ РІСЃРµ СЂР°РІРЅРѕ РЅР°РґРѕ РїРѕРєР°Р·Р°С‚СЊ, С‡С‚Рѕ РІСЃРµ Ok
+            // РїРѕС‚РѕРјСѓ С‡С‚Рѕ РјРѕР¶РµС‚ Р±С‹С‚СЊ РјРѕР¶РЅРѕ Р°С‚Р°РєРѕРІР°С‚СЊ СЃ С‚РµРєСѓС‰РµР№ РїРѕР·РёС†РёРё
             if (pTarget)
             {
                 bGraphRebuild = theWorldServer.aiMap.SetGraphRebuild(false);
@@ -4144,7 +4144,7 @@ void CUnitServer::UseAttackStart(CMapObject *pTarget, ERPGHitLocations eAttackLo
         return;
     }
     bBackstab = GetUnit()->IsBackstab(pTarget);
-    // backstab по агрессивным не проходит
+    // backstab РїРѕ Р°РіСЂРµСЃСЃРёРІРЅС‹Рј РЅРµ РїСЂРѕС…РѕРґРёС‚
     if (pTarget->WhoAmI() == HPC_UNIT &&
         ((CUnitServer *)((CUnit *)pTarget)->GetUnitSpecific())->IsAggressive())
         bBackstab = FALSE;
@@ -4341,9 +4341,9 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
         ERPGHitLocations hl;
         ERPGHitLocations targetHL = (ERPGHitLocations)curCommand.nQSpellNum;
         DWORD dir = ADB_MODIFIER_VDIRECTION1_MIDDLE;
-        // выбираем HitLocation, куда будет нанесён удар
-        // по новым веяниям (24.05.2000) он (HL) не должен зависеть от взаимного расположения юнитов
-        if (targetHL == RPGHL_ALL) // если targetHL не определён, то выбираем рандомно
+        // РІС‹Р±РёСЂР°РµРј HitLocation, РєСѓРґР° Р±СѓРґРµС‚ РЅР°РЅРµСЃС‘РЅ СѓРґР°СЂ
+        // РїРѕ РЅРѕРІС‹Рј РІРµСЏРЅРёСЏРј (24.05.2000) РѕРЅ (HL) РЅРµ РґРѕР»Р¶РµРЅ Р·Р°РІРёСЃРµС‚СЊ РѕС‚ РІР·Р°РёРјРЅРѕРіРѕ СЂР°СЃРїРѕР»РѕР¶РµРЅРёСЏ СЋРЅРёС‚РѕРІ
+        if (targetHL == RPGHL_ALL) // РµСЃР»Рё targetHL РЅРµ РѕРїСЂРµРґРµР»С‘РЅ, С‚Рѕ РІС‹Р±РёСЂР°РµРј СЂР°РЅРґРѕРјРЅРѕ
         {
             ERPGHitLocations hls[20] = { RPGHL_HEAD,  RPGHL_HEAD,  RPGHL_BODY,  RPGHL_BODY,
                                          RPGHL_BODY,  RPGHL_BODY,  RPGHL_BODY,  RPGHL_BODY,
@@ -4362,11 +4362,11 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
         }
         else if ((targetHL >= 0) &&
                  (targetHL <
-                  RPGHL_ALL)) // если targetHL определён, то берём его (с validation check)
+                  RPGHL_ALL)) // РµСЃР»Рё targetHL РѕРїСЂРµРґРµР»С‘РЅ, С‚Рѕ Р±РµСЂС‘Рј РµРіРѕ (СЃ validation check)
             hl = targetHL;
-        else // в случае непоняток бьём в тело
+        else // РІ СЃР»СѓС‡Р°Рµ РЅРµРїРѕРЅСЏС‚РѕРє Р±СЊС‘Рј РІ С‚РµР»Рѕ
             hl = rpgVictimUnitStats.GetNearestHitLocation(RPGHL_BODY);
-        // после того, как мы выбрали HL, выбираем направление анимации удара, исходя из hl
+        // РїРѕСЃР»Рµ С‚РѕРіРѕ, РєР°Рє РјС‹ РІС‹Р±СЂР°Р»Рё HL, РІС‹Р±РёСЂР°РµРј РЅР°РїСЂР°РІР»РµРЅРёРµ Р°РЅРёРјР°С†РёРё СѓРґР°СЂР°, РёСЃС…РѕРґСЏ РёР· hl
         float fTgValue = 0;
         if (fAttackerZ + fAttackerHeight < fVictimZ)
         {
@@ -4382,7 +4382,7 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
         }
         else
         {
-            // выбираем высоту удара, исходя из пересечения отрезков
+            // РІС‹Р±РёСЂР°РµРј РІС‹СЃРѕС‚Сѓ СѓРґР°СЂР°, РёСЃС…РѕРґСЏ РёР· РїРµСЂРµСЃРµС‡РµРЅРёСЏ РѕС‚СЂРµР·РєРѕРІ
             float fMax = Min(fAttackerZ + fAttackerHeight, fVictimZ + fVictimHeight);
             float fMin = Max(fAttackerZ, fVictimZ);
             float fValue = fMin;
@@ -4405,7 +4405,7 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
                 fMax2 = Min(fMax, fVictimZ + fVictimHeight);
                 break;
             default:
-                ASSERT(0); // этого не должно случаться
+                ASSERT(0); // СЌС‚РѕРіРѕ РЅРµ РґРѕР»Р¶РЅРѕ СЃР»СѓС‡Р°С‚СЊСЃСЏ
             }
             if (MINT((fMax2 - fMin2) * 100.0f) > 0)
                 fValue = fMin2 + random.Get(MINT((fMax2 - fMin2) * 100.0f) - 1) * 0.01f;
@@ -4434,7 +4434,7 @@ bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int
             else
                 dir = ADB_MODIFIER_VDIRECTION1_MIDDLE;
         }
-        // выбираем горизонтальное направление удара
+        // РІС‹Р±РёСЂР°РµРј РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕРµ РЅР°РїСЂР°РІР»РµРЅРёРµ СѓРґР°СЂР°
         dir |= ADB_MODIFIER_HDIRECTION1_MIDDLE;
         // 'long' and 'short' attacks for non-humans
         if (lpUnit->GetTypeID() != MOTID_HUMAN)
@@ -4706,7 +4706,7 @@ void CUnitServer::GetCastAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// юнит получил по репе или другому месту и должен изобразить что ему хреново
+// СЋРЅРёС‚ РїРѕР»СѓС‡РёР» РїРѕ СЂРµРїРµ РёР»Рё РґСЂСѓРіРѕРјСѓ РјРµСЃС‚Сѓ Рё РґРѕР»Р¶РµРЅ РёР·РѕР±СЂР°Р·РёС‚СЊ С‡С‚Рѕ РµРјСѓ С…СЂРµРЅРѕРІРѕ
 void CUnitServer::GetSufferAnimation(SL0AnimationSeq &res, int nSufferDirection, bool bDiyng,
                                      bool bMoving)
 {
@@ -4739,7 +4739,7 @@ void CUnitServer::GetSufferAnimation(SL0AnimationSeq &res, int nSufferDirection,
                 // if moving only forward/backward directions
                 if (bMoving)
                 {
-                    // TODO: похоже здесь потерялись скобки, вернул на место
+                    // TODO: РїРѕС…РѕР¶Рµ Р·РґРµСЃСЊ РїРѕС‚РµСЂСЏР»РёСЃСЊ СЃРєРѕР±РєРё, РІРµСЂРЅСѓР» РЅР° РјРµСЃС‚Рѕ
                     if (((dwAnimationFlags & ADB_MODIFIERS) != ADB_MODIFIER_DIRECTION2_FM) ||
                         ((dwAnimationFlags & ADB_MODIFIERS) != ADB_MODIFIER_DIRECTION2_BM))
                     {
@@ -4795,11 +4795,11 @@ void CUnitServer::GetSufferAnimation(SL0AnimationSeq &res, int nSufferDirection,
                 pEntry ? GameJournal::AnimationGapResult::Ordinary : GameJournal::AnimationGapResult::Missing);
     }
 
-    // TODO: Эта проверка в текущей версии довольно часто фейлится, что приводит к раздражающе
-    // частым вылетам. После ее выключения визуально ничего неестественного в анимациях не произошло
+    // TODO: Р­С‚Р° РїСЂРѕРІРµСЂРєР° РІ С‚РµРєСѓС‰РµР№ РІРµСЂСЃРёРё РґРѕРІРѕР»СЊРЅРѕ С‡Р°СЃС‚Рѕ С„РµР№Р»РёС‚СЃСЏ, С‡С‚Рѕ РїСЂРёРІРѕРґРёС‚ Рє СЂР°Р·РґСЂР°Р¶Р°СЋС‰Рµ
+    // С‡Р°СЃС‚С‹Рј РІС‹Р»РµС‚Р°Рј. РџРѕСЃР»Рµ РµРµ РІС‹РєР»СЋС‡РµРЅРёСЏ РІРёР·СѓР°Р»СЊРЅРѕ РЅРёС‡РµРіРѕ РЅРµРµСЃС‚РµСЃС‚РІРµРЅРЅРѕРіРѕ РІ Р°РЅРёРјР°С†РёСЏС… РЅРµ РїСЂРѕРёР·РѕС€Р»Рѕ
     // ASSERT(pEntry);
 
-    // в положении лёжа нет анимаций ранения
+    // РІ РїРѕР»РѕР¶РµРЅРёРё Р»С‘Р¶Р° РЅРµС‚ Р°РЅРёРјР°С†РёР№ СЂР°РЅРµРЅРёСЏ
     if (!bDiyng && (currentPose.pose == UP_LAY))
         pEntry = 0;
     //
@@ -5019,7 +5019,7 @@ int CUnitServer::CalcSufferDirection(CUnit *pAttacker, BOOL bAreaSpell)
     int nSufferDirection;
     CPlot3D ptDamageFrom;
     float fpForward, fpRight;
-    // определим direction в котором колбаснет геро
+    // РѕРїСЂРµРґРµР»РёРј direction РІ РєРѕС‚РѕСЂРѕРј РєРѕР»Р±Р°СЃРЅРµС‚ РіРµСЂРѕ
     nSufferDirection = 0;
     nSufferDirection = ADB_MODIFIER_DIRECTION2_MM;
     if (pAttacker)
@@ -5113,7 +5113,7 @@ BOOL CUnitServer::Tame(CUnit *pWho, float fpWhoSkill)
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// попытка приручить провалилась
+// РїРѕРїС‹С‚РєР° РїСЂРёСЂСѓС‡РёС‚СЊ РїСЂРѕРІР°Р»РёР»Р°СЃСЊ
 BOOL CUnitServer::TameFailed(CUnit *pWho)
 {
     // if tame on next level failed remove all tame
@@ -5172,7 +5172,7 @@ int CUnitServer::Segment()
        //
         if (!lpUnit->RiddenMount()) CreateFootstep();
         UseContinousSpells();
-        // CRAP перерасчет заметности объекта
+        // CRAP РїРµСЂРµСЂР°СЃС‡РµС‚ Р·Р°РјРµС‚РЅРѕСЃС‚Рё РѕР±СЉРµРєС‚Р°
         if (lpUnit->IsHero()) //>CheckFlag( UNIT_RECALC_DETECT ) )
         {
             logic.environment.CalcNotability(this, lpUnit->sensesDetection);
@@ -5272,7 +5272,7 @@ void CUnitServer::RemoveReferencesOn(CMapObject *pTarget)
     train.RemoveReferencesOn(pTarget);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// послать сообщение пользователю, что какое-либо действие окончилось неудачей
+// РїРѕСЃР»Р°С‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ РїРѕР»СЊР·РѕРІР°С‚РµР»СЋ, С‡С‚Рѕ РєР°РєРѕРµ-Р»РёР±Рѕ РґРµР№СЃС‚РІРёРµ РѕРєРѕРЅС‡РёР»РѕСЃСЊ РЅРµСѓРґР°С‡РµР№
 void CUnitServer::InformFailure(DWORD dwAction)
 {
     LiveObserver::PlayerOrderRefusal(lpUnit->GetID(), dwAction);
@@ -5295,8 +5295,8 @@ void CUnitServer::InformAttackPathNotFound(const SUnitCommand &cmd)
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! FOOTSTEPs
 /////////////////////////////////////////////////////////////////////////////////////
-// расстояние между соседними следами не должно превосходить 1.5 метра, из этих
-// соображений выбирается nFootstepGenInterval
+// СЂР°СЃСЃС‚РѕСЏРЅРёРµ РјРµР¶РґСѓ СЃРѕСЃРµРґРЅРёРјРё СЃР»РµРґР°РјРё РЅРµ РґРѕР»Р¶РЅРѕ РїСЂРµРІРѕСЃС…РѕРґРёС‚СЊ 1.5 РјРµС‚СЂР°, РёР· СЌС‚РёС…
+// СЃРѕРѕР±СЂР°Р¶РµРЅРёР№ РІС‹Р±РёСЂР°РµС‚СЃСЏ nFootstepGenInterval
 void CUnitServer::CreateFootstep()
 {
     if ((theWorldServer.GetSegmentTimeCounter() & nFootstepGenInterval) == 0)
@@ -5310,9 +5310,9 @@ void CUnitServer::CreateFootstep()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// числа указанные здесь зависят от расстояния на котором распознаются следы ( здесь
-// считается, что это расстояние равно 3-м ai тайлам) и количества сегментов в секунду
-// считается, что 15
+// С‡РёСЃР»Р° СѓРєР°Р·Р°РЅРЅС‹Рµ Р·РґРµСЃСЊ Р·Р°РІРёСЃСЏС‚ РѕС‚ СЂР°СЃСЃС‚РѕСЏРЅРёСЏ РЅР° РєРѕС‚РѕСЂРѕРј СЂР°СЃРїРѕР·РЅР°СЋС‚СЃСЏ СЃР»РµРґС‹ ( Р·РґРµСЃСЊ
+// СЃС‡РёС‚Р°РµС‚СЃСЏ, С‡С‚Рѕ СЌС‚Рѕ СЂР°СЃСЃС‚РѕСЏРЅРёРµ СЂР°РІРЅРѕ 3-Рј ai С‚Р°Р№Р»Р°Рј) Рё РєРѕР»РёС‡РµСЃС‚РІР° СЃРµРіРјРµРЅС‚РѕРІ РІ СЃРµРєСѓРЅРґСѓ
+// СЃС‡РёС‚Р°РµС‚СЃСЏ, С‡С‚Рѕ 15
 void CUnitServer::CalcNewFootstepGenInterval()
 {
     if (L1IsMoving())
@@ -5542,7 +5542,7 @@ void CUnitServer::TimeOfDayChanged()
     RecalcAIParams();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// определить AI класс юнита по его радиусу и высоте
+// РѕРїСЂРµРґРµР»РёС‚СЊ AI РєР»Р°СЃСЃ СЋРЅРёС‚Р° РїРѕ РµРіРѕ СЂР°РґРёСѓСЃСѓ Рё РІС‹СЃРѕС‚Рµ
 static DWORD CalcUnitClass(float fpR, float fpH)
 {
     if (fpR > 1.5f)
@@ -5630,7 +5630,7 @@ void CUnitServer::ComplectionChanged()
     lpUnit->RecalcAIParams();
     if (!pWS->aiMap.CanPutUnitRelaxed(lpUnit))
     {
-        // оказывается юнит теперь нельзя поставить на старое место - перенесем его на новое
+        // РѕРєР°Р·С‹РІР°РµС‚СЃСЏ СЋРЅРёС‚ С‚РµРїРµСЂСЊ РЅРµР»СЊР·СЏ РїРѕСЃС‚Р°РІРёС‚СЊ РЅР° СЃС‚Р°СЂРѕРµ РјРµСЃС‚Рѕ - РїРµСЂРµРЅРµСЃРµРј РµРіРѕ РЅР° РЅРѕРІРѕРµ
         CPlot3D ptNewPlace = lpUnit->GetCP();
         if (!pWS->aiMap.FindUnitPosition(lpUnit, lpUnit->GetCP(), ptNewPlace))
         {
@@ -5825,7 +5825,7 @@ void CUnitServer::RecalcAIParams()
         fpModSound = 0;
     if (L1IsAttacking())
     {
-        // для кастования сферы senses увеличивать заметность не надо
+        // РґР»СЏ РєР°СЃС‚РѕРІР°РЅРёСЏ СЃС„РµСЂС‹ senses СѓРІРµР»РёС‡РёРІР°С‚СЊ Р·Р°РјРµС‚РЅРѕСЃС‚СЊ РЅРµ РЅР°РґРѕ
         if (curCommand.cmd == UC_CASTPOINT || curCommand.cmd == UC_CASTUNIT)
         {
             CSpell *pSpell = GetSpell(curCommand.nQSpellNum);
@@ -5840,8 +5840,8 @@ void CUnitServer::RecalcAIParams()
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! DAMAGE, processing of some actions concerning health of unit
 /////////////////////////////////////////////////////////////////////////////////////
-// перебрать всех друзей из units и если они видят pTest, то pEnemy становится также им
-// виден и к тому же становится их врагом
+// РїРµСЂРµР±СЂР°С‚СЊ РІСЃРµС… РґСЂСѓР·РµР№ РёР· units Рё РµСЃР»Рё РѕРЅРё РІРёРґСЏС‚ pTest, С‚Рѕ pEnemy СЃС‚Р°РЅРѕРІРёС‚СЃСЏ С‚Р°РєР¶Рµ РёРј
+// РІРёРґРµРЅ Рё Рє С‚РѕРјСѓ Р¶Рµ СЃС‚Р°РЅРѕРІРёС‚СЃСЏ РёС… РІСЂР°РіРѕРј
 void CUnitServer::MakeNewEnemies(CMapObjectPtrList &units, CUnit *pTest, CUnit *pEnemy)
 {
     int nCurrentPlayer, nOtherPlayer;
@@ -5855,12 +5855,12 @@ void CUnitServer::MakeNewEnemies(CMapObjectPtrList &units, CUnit *pTest, CUnit *
         nOtherPlayer = pBrother->GetPlayerNum();
         if (fof.IsPlayerAlly(nOtherPlayer, nCurrentPlayer))
         {
-            // прочувствуем кого видит наш брат
+            // РїСЂРѕС‡СѓРІСЃС‚РІСѓРµРј РєРѕРіРѕ РІРёРґРёС‚ РЅР°С€ Р±СЂР°С‚
             CUnitServer *pBr = (CUnitServer *)pBrother->lpUnitSpecific;
             pBrother->SetFlag(UNIT_LOOKATALLIES);
             CAIUnitEnvironment &brotherEnv = pBr->logic.environment;
             pWS->aiMap.marks.Feel(pBr, brotherEnv);
-            // если он видел pTest, то он поимел нового врага
+            // РµСЃР»Рё РѕРЅ РІРёРґРµР» pTest, С‚Рѕ РѕРЅ РїРѕРёРјРµР» РЅРѕРІРѕРіРѕ РІСЂР°РіР°
             if (brotherEnv.visibleUnits.Find(pTest))
             {
                 if (!brotherEnv.visibleUnits.Find(pEnemy))
@@ -5876,8 +5876,8 @@ void CUnitServer::MakeNewEnemies(CMapObjectPtrList &units, CUnit *pTest, CUnit *
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// переберем всех ближайших друзей, если кто-либо из них видел в этот момент того кого
-// атаковали или того кто атаковал, то они становятся врагами pAttacker`a
+// РїРµСЂРµР±РµСЂРµРј РІСЃРµС… Р±Р»РёР¶Р°Р№С€РёС… РґСЂСѓР·РµР№, РµСЃР»Рё РєС‚Рѕ-Р»РёР±Рѕ РёР· РЅРёС… РІРёРґРµР» РІ СЌС‚РѕС‚ РјРѕРјРµРЅС‚ С‚РѕРіРѕ РєРѕРіРѕ
+// Р°С‚Р°РєРѕРІР°Р»Рё РёР»Рё С‚РѕРіРѕ РєС‚Рѕ Р°С‚Р°РєРѕРІР°Р», С‚Рѕ РѕРЅРё СЃС‚Р°РЅРѕРІСЏС‚СЃСЏ РІСЂР°РіР°РјРё pAttacker`a
 void CUnitServer::AlarmEverybodyWhoSawDeath(CUnit *pAttacker)
 {
     if (!pAttacker || pAttacker->WhoAmI() != HPC_UNIT)
@@ -5887,9 +5887,9 @@ void CUnitServer::AlarmEverybodyWhoSawDeath(CUnit *pAttacker)
         *logic.GetUnitsList(); // using nearUnits from logic, this is reasonable and fast
     CUnitServer *pAttackerS = (CUnitServer *)pAttacker->GetUnitSpecific();
 
-    // все кто видел жертву
+    // РІСЃРµ РєС‚Рѕ РІРёРґРµР» Р¶РµСЂС‚РІСѓ
     MakeNewEnemies(logic.GetUnitsList()[0], GetUnit(), pAttacker);
-    // все кто видел атакера
+    // РІСЃРµ РєС‚Рѕ РІРёРґРµР» Р°С‚Р°РєРµСЂР°
     MakeNewEnemies(pAttackerS->logic.GetUnitsList()[0], pAttacker, pAttacker);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -5958,7 +5958,7 @@ void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
         lpUnit->Invalidate();
         return;
     }
-    // определим степень повреждения героя
+    // РѕРїСЂРµРґРµР»РёРј СЃС‚РµРїРµРЅСЊ РїРѕРІСЂРµР¶РґРµРЅРёСЏ РіРµСЂРѕСЏ
     if (((CMapObjectServer *)lpUnit->GetMapObjectSpecific())->IsDead())
     {
         // say ack
@@ -6037,7 +6037,7 @@ bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttack
         if (pAttacker)
             fToHit = GetToHit(static_cast<CUnitServer *>(pAttacker->GetUnitSpecific()),
                               pAttackPortion->fBackStabMultiplier > 1);
-        // Пенальти за избранный удар - 10, при ударе в голову - 25
+        // РџРµРЅР°Р»СЊС‚Рё Р·Р° РёР·Р±СЂР°РЅРЅС‹Р№ СѓРґР°СЂ - 10, РїСЂРё СѓРґР°СЂРµ РІ РіРѕР»РѕРІСѓ - 25
         if (pAttackPortion->bCalledShot)
         {
             if(mod&&(conditional||mod->CombatSetting("JMVAttacks")))fToHit=ModConditionalCombat::Location(fToHit,mod->HitLocationModifier(int(pAttackPortion->hl)));

@@ -70,7 +70,7 @@ class CI3DScrollText : public CI3DScrollBar
     friend struct E3HudAccess;
 private:
     int NextLexem(const CString &szText, int nStart, CString &szLexem);
-    void AddLexems(const CString &szText); // эта функция не изменяет szText
+    void AddLexems(const CString &szText); // СЌС‚Р° С„СѓРЅРєС†РёСЏ РЅРµ РёР·РјРµРЅСЏРµС‚ szText
     void RecalculateRange();
     CSize TextSize(CString szStr, int nFont);
     void DrawCurrentTextPart(int nPos);

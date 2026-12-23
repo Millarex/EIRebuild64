@@ -64,7 +64,7 @@ void CTorchObjectClient::SetParticles(ETypeIDs tidParticlesTypeID, const CPlot3D
     pParticles->AttachCarrier(NULL);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// прокрутим несколько сегментов для нормального состояния партикл эффекта
+// РїСЂРѕРєСЂСѓС‚РёРј РЅРµСЃРєРѕР»СЊРєРѕ СЃРµРіРјРµРЅС‚РѕРІ РґР»СЏ РЅРѕСЂРјР°Р»СЊРЅРѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ РїР°СЂС‚РёРєР» СЌС„С„РµРєС‚Р°
 void CTorchObjectClient::StartupEffect()
 {
     if (pParticles.IsEmpty())

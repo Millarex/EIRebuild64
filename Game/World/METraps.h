@@ -3,7 +3,7 @@
 
 #include "../Rpg/RPGSystem.h"
 
-// область, при попадании на который срабатывает MagicTrap
+// РѕР±Р»Р°СЃС‚СЊ, РїСЂРё РїРѕРїР°РґР°РЅРёРё РЅР° РєРѕС‚РѕСЂС‹Р№ СЃСЂР°Р±Р°С‚С‹РІР°РµС‚ MagicTrap
 struct SMEArea
 {
     void Load(SaveSchema::Reader &);
@@ -39,8 +39,8 @@ struct SMEMagicTrap
     CPlot3D ptPosition;
     CAArray<SMEArea, SMEArea &> aAreas;
     CAArray<CPlot2D, CPlot2D &> aTargets;
-    int nCastingInterval; // сколько сегментов между кастованиями
-    bool bCastOnce;       // кастовать только один спелл за раз
+    int nCastingInterval; // СЃРєРѕР»СЊРєРѕ СЃРµРіРјРµРЅС‚РѕРІ РјРµР¶РґСѓ РєР°СЃС‚РѕРІР°РЅРёСЏРјРё
+    bool bCastOnce;       // РєР°СЃС‚РѕРІР°С‚СЊ С‚РѕР»СЊРєРѕ РѕРґРёРЅ СЃРїРµР»Р» Р·Р° СЂР°Р·
 };
 
 struct SMELever
@@ -55,8 +55,8 @@ struct SMELever
         , isCycled(false)
     {
     }
-    SRPGScienceStats science;        // для определения того, какие научные воздействия корректны
-    int nCurrentState, nTotalStates; // текущее состояние и общее количество состояний
+    SRPGScienceStats science;        // РґР»СЏ РѕРїСЂРµРґРµР»РµРЅРёСЏ С‚РѕРіРѕ, РєР°РєРёРµ РЅР°СѓС‡РЅС‹Рµ РІРѕР·РґРµР№СЃС‚РІРёСЏ РєРѕСЂСЂРµРєС‚РЅС‹
+    int nCurrentState, nTotalStates; // С‚РµРєСѓС‰РµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ Рё РѕР±С‰РµРµ РєРѕР»РёС‡РµСЃС‚РІРѕ СЃРѕСЃС‚РѕСЏРЅРёР№
     bool isDoor, needGraphRecalc;
     bool isCycled;
 };

@@ -88,7 +88,7 @@ private:
     DWORD dwDefaultColor;    // default diffuse color
     DWORD dwDefaultSpecular; // default specular color
     //
-    float fRedPower; // степень покраснения данной фигуры
+    float fRedPower; // СЃС‚РµРїРµРЅСЊ РїРѕРєСЂР°СЃРЅРµРЅРёСЏ РґР°РЅРЅРѕР№ С„РёРіСѓСЂС‹
     //
     D3DMATRIX d3dmatrix;
 

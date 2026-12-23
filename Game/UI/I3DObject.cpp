@@ -424,7 +424,7 @@ void CI3DSurface::Draw()
     if (rectScreen.IsRectEmpty())
         return;
 
-    // Warning: Stretch-енные картинки не clip-аются !!!
+    // Warning: Stretch-РµРЅРЅС‹Рµ РєР°СЂС‚РёРЅРєРё РЅРµ clip-Р°СЋС‚СЃСЏ !!!
     CRect rectSrc(CPoint(rectScreen.TopLeft() - rect.TopLeft()), rectScreen.Size());
     LPRECT pSrcRect = NULL;
     if (!HasFlag(BS_STRETCH))

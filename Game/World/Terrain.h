@@ -148,7 +148,7 @@ public:
     float fpWindMultiplier; // Multiplier for wind amplitude ( 0..1 )
     float fpWarpSpeed;      // Speed of warping
 
-    float fGlobalShift; // Смещение относительно файла террейна
+    float fGlobalShift; // РЎРјРµС‰РµРЅРёРµ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ С„Р°Р№Р»Р° С‚РµСЂСЂРµР№РЅР°
 
     void Set(SMapObject &);
 };
@@ -232,7 +232,7 @@ private:
     // LOD
     int nMaxLOD;
 
-    // Sectors clipping	// Видимые сектора
+    // Sectors clipping	// Р’РёРґРёРјС‹Рµ СЃРµРєС‚РѕСЂР°
     int nClipMinSectorY;
     CIntArray viewableSectorsMinX, viewableSectorsMaxX;
 
@@ -393,7 +393,7 @@ public:
     // Terraforming
     void TerraformVertex(CPlot3D ptPoint, float zIncrement); // In ptPoint actual only x & y
     void
-    TerraformVertexHieght(CPlot3D ptPoint); // In ptPoint actual only x & y, z означает новую высоту
+    TerraformVertexHieght(CPlot3D ptPoint); // In ptPoint actual only x & y, z РѕР·РЅР°С‡Р°РµС‚ РЅРѕРІСѓСЋ РІС‹СЃРѕС‚Сѓ
     void TerraformVertex(int nX, int nY, float zIncrement, bool needCalcNormal = true,
                          bool isAbsoluteHeight = false);
 

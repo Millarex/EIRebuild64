@@ -25,7 +25,7 @@ foreach($name in 'CL','_CL_','LINK','_LINK_'){[Environment]::SetEnvironmentVaria
 $exe=Join-Path $out 'check-audit-fixes.exe'
 $sources=@('tools/check-audit-fixes.cpp','Game/Resources/CResourceBase.cpp','Game/Resources/CMappedResource.cpp','Game/Resources/CMMIOResource.cpp','Game/Core/Win32Classes.cpp','Game/Resources/FileRegistry.cpp','Game/OwnedRender/ResourceMapping.cpp')
 $sources += 'external/owned-renderer/Source/owned_resource_store.cpp'
-$args=@('/nologo','/std:c++17','/EHsc','/MT','/O2','/Gy','/GS','/W3','/DNDEBUG','/DNOMINMAX','/DWIN32','/D_WIN32_WINNT=0x0A00','/D_CRT_SECURE_NO_WARNINGS','/D_CRT_NONSTDC_NO_WARNINGS',
+$args=@('/nologo','/std:c++17','/source-charset:utf-8','/EHsc','/MT','/O2','/Gy','/GS','/W3','/DNDEBUG','/DNOMINMAX','/DWIN32','/D_WIN32_WINNT=0x0A00','/D_CRT_SECURE_NO_WARNINGS','/D_CRT_NONSTDC_NO_WARNINGS',
     ('/I'+$repo),('/I'+(Join-Path $repo 'Game')),('/I'+(Join-Path $repo 'external/owned-renderer/Source')),('/I'+(Join-Path $out 'include')),('/I'+(Join-Path $repo 'third_party/luajit/src')),
     ('/Fo'+$out+'\'),('/Fe'+$exe),('/Fd'+(Join-Path $out 'check-audit-fixes.pdb')))
 # Use the repository's pinned JSON headers, without package restore or the game PCH.

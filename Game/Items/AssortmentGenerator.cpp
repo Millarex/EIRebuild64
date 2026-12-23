@@ -394,13 +394,13 @@ void CAssortmentGenerator::BuildTables(const std::vector<SSDBComplexSpell> &spel
 {
     cspells.clear();
     runes.clear();
-    // создать hash_multimap доступных комплексных спелов
+    // СЃРѕР·РґР°С‚СЊ hash_multimap РґРѕСЃС‚СѓРїРЅС‹С… РєРѕРјРїР»РµРєСЃРЅС‹С… СЃРїРµР»РѕРІ
     for (auto spell = spells.begin(); spell != spells.end(); ++spell)
     {
         if (spell->IsAvailableInShop(nShopID) && HaveSpellPrototype(spell->szPrototype))
             cspells[spell->szPrototype].push_back(&(*spell));
     }
-    // для рун создать список лучших (в смысле по номерам...)
+    // РґР»СЏ СЂСѓРЅ СЃРѕР·РґР°С‚СЊ СЃРїРёСЃРѕРє Р»СѓС‡С€РёС… (РІ СЃРјС‹СЃР»Рµ РїРѕ РЅРѕРјРµСЂР°Рј...)
     // r, t, a, e, d, m [1,2]
     // ff, fe, fh, fg, fo, fl
     // it, ic
@@ -516,11 +516,11 @@ void CAssortmentGenerator::GenerateSpells(int nAmount1, int nAmount2, std::list<
     CSpellManager *pSpellManager = pWorld->GetSpellManager();
     //
     BuildTables(theSpellDatabase.cspells);
-    // процесс генерации заключается в следующем:
-    // берём спелл
-    // добавляем обязательные руны. если не можем кастовать - выбросить
-    // добавляем опциональные руны (по рандому). если не можем кастовать - выбросить
-    // добиваем усиливающими рунами по вкусу :)
+    // РїСЂРѕС†РµСЃСЃ РіРµРЅРµСЂР°С†РёРё Р·Р°РєР»СЋС‡Р°РµС‚СЃСЏ РІ СЃР»РµРґСѓСЋС‰РµРј:
+    // Р±РµСЂС‘Рј СЃРїРµР»Р»
+    // РґРѕР±Р°РІР»СЏРµРј РѕР±СЏР·Р°С‚РµР»СЊРЅС‹Рµ СЂСѓРЅС‹. РµСЃР»Рё РЅРµ РјРѕР¶РµРј РєР°СЃС‚РѕРІР°С‚СЊ - РІС‹Р±СЂРѕСЃРёС‚СЊ
+    // РґРѕР±Р°РІР»СЏРµРј РѕРїС†РёРѕРЅР°Р»СЊРЅС‹Рµ СЂСѓРЅС‹ (РїРѕ СЂР°РЅРґРѕРјСѓ). РµСЃР»Рё РЅРµ РјРѕР¶РµРј РєР°СЃС‚РѕРІР°С‚СЊ - РІС‹Р±СЂРѕСЃРёС‚СЊ
+    // РґРѕР±РёРІР°РµРј СѓСЃРёР»РёРІР°СЋС‰РёРјРё СЂСѓРЅР°РјРё РїРѕ РІРєСѓСЃСѓ :)
     CSpellsList readySpells;
     for (int i = 0; i < 10; ++i)
     {

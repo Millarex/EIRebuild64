@@ -30,14 +30,14 @@ const DWORD ACK_HERO_REFUSE_CANT_SEE_TARGET = 18;           // from server
 const DWORD ACK_HERO_REFUSE_TOO_COMPLEX_SPELL_TO_CAST = 19; // from server
 const DWORD ACK_HERO_REFUSE_CANT_RUN_OVERLOADED = 20;
 const DWORD ACK_HERO_REFUSE_CANT_RUN_INJURED = 21;
-// hero refuses не проигрываемые, но передаваемые
-const DWORD ACK_HERO_REFUSE_TAME = 22;          // не удалось потеймить (скила не хватило)
-const DWORD ACK_HERO_REFUSE_CHANGE_WEAPON = 23; // не используется (оружие можно менять всегда)
+// hero refuses РЅРµ РїСЂРѕРёРіСЂС‹РІР°РµРјС‹Рµ, РЅРѕ РїРµСЂРµРґР°РІР°РµРјС‹Рµ
+const DWORD ACK_HERO_REFUSE_TAME = 22;          // РЅРµ СѓРґР°Р»РѕСЃСЊ РїРѕС‚РµР№РјРёС‚СЊ (СЃРєРёР»Р° РЅРµ С…РІР°С‚РёР»Рѕ)
+const DWORD ACK_HERO_REFUSE_CHANGE_WEAPON = 23; // РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ (РѕСЂСѓР¶РёРµ РјРѕР¶РЅРѕ РјРµРЅСЏС‚СЊ РІСЃРµРіРґР°)
 const DWORD ACK_HERO_REFUSE_SPELL_LINK = 24;
 const DWORD ACK_HERO_REFUSE_SPELL_LINK_ABORTED = 25;
 const DWORD ACK_HERO_REFUSE_SPELL_CHARM = 26;
 const DWORD ACK_HERO_REFUSE_CANT_START_REST =
-    27; // юниты под управлением игрока не должны выполнять rest, этот облом не случается для них
+    27; // СЋРЅРёС‚С‹ РїРѕРґ СѓРїСЂР°РІР»РµРЅРёРµРј РёРіСЂРѕРєР° РЅРµ РґРѕР»Р¶РЅС‹ РІС‹РїРѕР»РЅСЏС‚СЊ rest, СЌС‚РѕС‚ РѕР±Р»РѕРј РЅРµ СЃР»СѓС‡Р°РµС‚СЃСЏ РґР»СЏ РЅРёС…
 // hero notifies
 const DWORD ACK_HERO_NOTIFY_DECIDED_TO_ATTACK = 28;
 const DWORD ACK_HERO_NOTIFY_OUT_OF_STAMINA = 29;
@@ -112,10 +112,10 @@ const DWORD ACK_SKYCLEAR = 0x00002000;
 struct SAckEntry
 {
 public:
-    int nProbability;          // вероятность проигрывания этого звука
-    std::string szFileName;    // имя файла со звуком
-    std::string szDescription; // просто текстовое описание
-    std::string szKey;         // ключ для идентификации в ELK
+    int nProbability;          // РІРµСЂРѕСЏС‚РЅРѕСЃС‚СЊ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ СЌС‚РѕРіРѕ Р·РІСѓРєР°
+    std::string szFileName;    // РёРјСЏ С„Р°Р№Р»Р° СЃРѕ Р·РІСѓРєРѕРј
+    std::string szDescription; // РїСЂРѕСЃС‚Рѕ С‚РµРєСЃС‚РѕРІРѕРµ РѕРїРёСЃР°РЅРёРµ
+    std::string szKey;         // РєР»СЋС‡ РґР»СЏ РёРґРµРЅС‚РёС„РёРєР°С†РёРё РІ ELK
 public:
     void Serialize(CStructureSaver &file);
 };

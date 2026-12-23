@@ -63,15 +63,15 @@ public:
     explicit CWin32MappedResource(bool raw=false);
     virtual ~CWin32MappedResource();
 
-    // Открывает ресурсный файл, для информации по pAccelTable см. CResourceBase.h
+    // РћС‚РєСЂС‹РІР°РµС‚ СЂРµСЃСѓСЂСЃРЅС‹Р№ С„Р°Р№Р», РґР»СЏ РёРЅС„РѕСЂРјР°С†РёРё РїРѕ pAccelTable СЃРј. CResourceBase.h
     virtual BOOL OpenResource(LPCSTR pszFileName, BOOL bWriteAccess = FALSE);
     virtual BOOL OpenResourceMem(LPVOID pBaseAddress, std::size_t bytes);
     virtual void CloseResource();
     virtual void Flush(); // flush written data if opened with write access
 
-    // Ищет требуемый ресурс и возвращает его координаты
-    // NULL если не найден, если размер ресурса не требуется,
-    // можно оставить равным NULL
+    // РС‰РµС‚ С‚СЂРµР±СѓРµРјС‹Р№ СЂРµСЃСѓСЂСЃ Рё РІРѕР·РІСЂР°С‰Р°РµС‚ РµРіРѕ РєРѕРѕСЂРґРёРЅР°С‚С‹
+    // NULL РµСЃР»Рё РЅРµ РЅР°Р№РґРµРЅ, РµСЃР»Рё СЂР°Р·РјРµСЂ СЂРµСЃСѓСЂСЃР° РЅРµ С‚СЂРµР±СѓРµС‚СЃСЏ,
+    // РјРѕР¶РЅРѕ РѕСЃС‚Р°РІРёС‚СЊ СЂР°РІРЅС‹Рј NULL
     virtual LPBYTE GetFile(LPCSTR pszFileName, LPDWORD pnDataSize = NULL);
     LPBYTE GetFileExact(LPCSTR, LPDWORD) override;
     virtual bool CloseFile(LPBYTE pFileImage);

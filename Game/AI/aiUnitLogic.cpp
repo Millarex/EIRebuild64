@@ -109,15 +109,15 @@ const float FP_FOLLOW_DISTANCE_2 = 4 * 4;
 // min follow distance, when unit comes to pastor too close he should stop
 const float FP_MIN_FOLLOW_DISTANCE_2 = 2 * 2;
 const float FP_MAX_SENTRY_POINT_DEVIATION_2 = 1 * 1;
-// расстояние на которое юнит отходит от места патрулирования
-// если видит кого-либо и хочет его убить
+// СЂР°СЃСЃС‚РѕСЏРЅРёРµ РЅР° РєРѕС‚РѕСЂРѕРµ СЋРЅРёС‚ РѕС‚С…РѕРґРёС‚ РѕС‚ РјРµСЃС‚Р° РїР°С‚СЂСѓР»РёСЂРѕРІР°РЅРёСЏ
+// РµСЃР»Рё РІРёРґРёС‚ РєРѕРіРѕ-Р»РёР±Рѕ Рё С…РѕС‡РµС‚ РµРіРѕ СѓР±РёС‚СЊ
 const float FP_GETAWAY_TO_KILL_RADIUS = 80;
-// если заметил нечто подозрительное, это расстояние должно быть больше максимальной
-// дистанции атаки с помощью ranged weapon, разница to_kill - to_check должна быть тоже
-// больше максимальной дистанции атаки
+// РµСЃР»Рё Р·Р°РјРµС‚РёР» РЅРµС‡С‚Рѕ РїРѕРґРѕР·СЂРёС‚РµР»СЊРЅРѕРµ, СЌС‚Рѕ СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ Р±РѕР»СЊС€Рµ РјР°РєСЃРёРјР°Р»СЊРЅРѕР№
+// РґРёСЃС‚Р°РЅС†РёРё Р°С‚Р°РєРё СЃ РїРѕРјРѕС‰СЊСЋ ranged weapon, СЂР°Р·РЅРёС†Р° to_kill - to_check РґРѕР»Р¶РЅР° Р±С‹С‚СЊ С‚РѕР¶Рµ
+// Р±РѕР»СЊС€Рµ РјР°РєСЃРёРјР°Р»СЊРЅРѕР№ РґРёСЃС‚Р°РЅС†РёРё Р°С‚Р°РєРё
 const float FP_GETAWAY_TO_CHECK_RADIUS = 35;
 const float FP_HEALCAST_RADIUS = 30;
-// насколько дальше обычных радиусов можно отойти в случае продолжения действия
+// РЅР°СЃРєРѕР»СЊРєРѕ РґР°Р»СЊС€Рµ РѕР±С‹С‡РЅС‹С… СЂР°РґРёСѓСЃРѕРІ РјРѕР¶РЅРѕ РѕС‚РѕР№С‚Рё РІ СЃР»СѓС‡Р°Рµ РїСЂРѕРґРѕР»Р¶РµРЅРёСЏ РґРµР№СЃС‚РІРёСЏ
 const float FP_GETAWAY_ACTION_BONUS_RADIUS = 10;
 const float FP_SAFE_DISTANCE = 10;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -253,7 +253,7 @@ CAISpellCaster::EAttackType CAISpellCaster::GetSpellType(CSpell *pSpell)
     return AT_USELESS;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// получить минимально допустимое расстояние для использования спела pSpell
+// РїРѕР»СѓС‡РёС‚СЊ РјРёРЅРёРјР°Р»СЊРЅРѕ РґРѕРїСѓСЃС‚РёРјРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґР»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ СЃРїРµР»Р° pSpell
 float CAISpellCaster::GetMinimalDistance(CUnit *pUnit, EAttackType at)
 {
     switch (at)
@@ -382,7 +382,7 @@ void CAISpellCaster::AttackEnemy(CAIUnitLogic &logic, const CEnemy &target)
         logic.StartCast(target.nAttackNumber, target.pEnemy, false);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// определить текущего врага
+// РѕРїСЂРµРґРµР»РёС‚СЊ С‚РµРєСѓС‰РµРіРѕ РІСЂР°РіР°
 void CAISpellCaster::GetCurrentEnemy(CAIUnitLogic &logic, CEnemy &res)
 {
     if (logic.IsAttacking())
@@ -525,7 +525,7 @@ static WORD CalcGroupDamage(const SRPGGeneralAttack &atk, CUnitList &units, cons
     return wResult;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// множители к разным слагаемым оценочной функции
+// РјРЅРѕР¶РёС‚РµР»Рё Рє СЂР°Р·РЅС‹Рј СЃР»Р°РіР°РµРјС‹Рј РѕС†РµРЅРѕС‡РЅРѕР№ С„СѓРЅРєС†РёРё
 const float FP_C_SAMETARGET = 10;
 const float FP_C_MAGICATTACK = 3;
 const float FP_C_DAMAGEMULT = 1;
@@ -703,7 +703,7 @@ float CAISpellCaster::CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster,
     case AT_CONT_AREA_DAMAGE: {
         int nHits = pTarget->GetHP(), nKicks;
         if (wDamage == 0)
-            nKicks = 20; // явно долго придется парня пинать
+            nKicks = 20; // СЏРІРЅРѕ РґРѕР»РіРѕ РїСЂРёРґРµС‚СЃСЏ РїР°СЂРЅСЏ РїРёРЅР°С‚СЊ
         else
             nKicks = nHits / wDamage;
         fpCost -= nKicks * FP_C_KICKPRICE;
@@ -734,7 +734,7 @@ bool CAISpellCaster::IsValidHealToCast(EAttackType type, bool bHealOnly)
     return type != AT_PIECEFUL_BONUS;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// эта функция проверяет и возможность атаки тоже
+// СЌС‚Р° С„СѓРЅРєС†РёСЏ РїСЂРѕРІРµСЂСЏРµС‚ Рё РІРѕР·РјРѕР¶РЅРѕСЃС‚СЊ Р°С‚Р°РєРё С‚РѕР¶Рµ
 void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList &units,
                                     const CPlot3D &ptPrefered, bool bHeal, bool bDoNotMove)
 {
@@ -763,7 +763,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
     fpLowBorder = -1e20f;
     if (pCurrentTarget)
     {
-        // если потенциальный враг только один, то нефиг париться - выбираем его
+        // РµСЃР»Рё РїРѕС‚РµРЅС†РёР°Р»СЊРЅС‹Р№ РІСЂР°Рі С‚РѕР»СЊРєРѕ РѕРґРёРЅ, С‚Рѕ РЅРµС„РёРі РїР°СЂРёС‚СЊСЃСЏ - РІС‹Р±РёСЂР°РµРј РµРіРѕ
         if (units.GetCount() == 1 && heals.GetSize() == 0 && !HasWeaponSkills(pThis) && (!ModRuntime::Current() || attacks.GetSize() == 1))
         {
             res = curEnemy;
@@ -811,7 +811,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
         POSITION pos;
         CUnitList allies;
         // form allies list
-        allies.AddTail(pThis); // любой нормальный кастер сам себе друг :)
+        allies.AddTail(pThis); // Р»СЋР±РѕР№ РЅРѕСЂРјР°Р»СЊРЅС‹Р№ РєР°СЃС‚РµСЂ СЃР°Рј СЃРµР±Рµ РґСЂСѓРі :)
         for (pos = logic.environment.units.GetHeadPosition(); pos;)
         {
             CUnit *pUnit = logic.environment.units.GetNext(pos);
@@ -863,7 +863,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
             return;
         if (IsSafeAttack(logic, res))
         {
-            // в случае heal мы лечим только попадающих в круг наших интересов юнитов
+            // РІ СЃР»СѓС‡Р°Рµ heal РјС‹ Р»РµС‡РёРј С‚РѕР»СЊРєРѕ РїРѕРїР°РґР°СЋС‰РёС… РІ РєСЂСѓРі РЅР°С€РёС… РёРЅС‚РµСЂРµСЃРѕРІ СЋРЅРёС‚РѕРІ
             bool bOk = true;
             if (bHeal && !logic.IsInHealCastRange(res.pEnemy->GetCP()))
                 bOk = CanAttackEnemyFrom(logic, pThis->GetCP(), res);
@@ -871,7 +871,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
                 return;
             companionRefusals |= AttackBlocked;
         }
-        // проверим, если все виды атаки врага исчерпаны, то добавим его в список игнорируемых
+        // РїСЂРѕРІРµСЂРёРј, РµСЃР»Рё РІСЃРµ РІРёРґС‹ Р°С‚Р°РєРё РІСЂР°РіР° РёСЃС‡РµСЂРїР°РЅС‹, С‚Рѕ РґРѕР±Р°РІРёРј РµРіРѕ РІ СЃРїРёСЃРѕРє РёРіРЅРѕСЂРёСЂСѓРµРјС‹С…
         int nCount = 0;
         for (pos = targets.GetHeadPosition(); pos;)
             if (targets.GetNext(pos).pEnemy == res.pEnemy)
@@ -1132,7 +1132,7 @@ void CUMSuspection::CommandUnit(CAIUnitLogic &logic)
             // if monster failed to come closer to object of interest decrease motivation power
             if (logic.GetUnitServer()->IsCmdFailed())
                 nPower -= 50;
-            // поищем точку для обзора недалеко от подозрительной
+            // РїРѕРёС‰РµРј С‚РѕС‡РєСѓ РґР»СЏ РѕР±Р·РѕСЂР° РЅРµРґР°Р»РµРєРѕ РѕС‚ РїРѕРґРѕР·СЂРёС‚РµР»СЊРЅРѕР№
             if (!logic.GenerateGuardRallyPoint(ptUnderSuspection, 5, rp.ptPoint))
             {
                 nPower -= 5;
@@ -1244,7 +1244,7 @@ int CUMAggression::GetPower(CAIUnitLogic &logic)
     return 10000;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// здесь предполагается, что перед этой функцией всегда вызывается GetPower()
+// Р·РґРµСЃСЊ РїСЂРµРґРїРѕР»Р°РіР°РµС‚СЃСЏ, С‡С‚Рѕ РїРµСЂРµРґ СЌС‚РѕР№ С„СѓРЅРєС†РёРµР№ РІСЃРµРіРґР° РІС‹Р·С‹РІР°РµС‚СЃСЏ GetPower()
 void CUMAggression::CommandUnit(CAIUnitLogic &logic)
 {
     // ack
@@ -1335,9 +1335,9 @@ CUMFear::CUMFear(bool _bFearPlayer)
 {
     fpFearRadius = FP_SAFE_DISTANCE;
     fpRandomShift = 3;
-    ptDangerousPlace = CPlot3D(-1313, 0, 0); // это значение означает, что юнит не находится в режиме страха
-    ptPreparedRunaway = CPlot3D(0, 0, 0);    // нет подготовленного места отступления
-                                // попасть в опасную область
+    ptDangerousPlace = CPlot3D(-1313, 0, 0); // СЌС‚Рѕ Р·РЅР°С‡РµРЅРёРµ РѕР·РЅР°С‡Р°РµС‚, С‡С‚Рѕ СЋРЅРёС‚ РЅРµ РЅР°С…РѕРґРёС‚СЃСЏ РІ СЂРµР¶РёРјРµ СЃС‚СЂР°С…Р°
+    ptPreparedRunaway = CPlot3D(0, 0, 0);    // РЅРµС‚ РїРѕРґРіРѕС‚РѕРІР»РµРЅРЅРѕРіРѕ РјРµСЃС‚Р° РѕС‚СЃС‚СѓРїР»РµРЅРёСЏ
+                                // РїРѕРїР°СЃС‚СЊ РІ РѕРїР°СЃРЅСѓСЋ РѕР±Р»Р°СЃС‚СЊ
     bFearPlayer = _bFearPlayer;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1489,8 +1489,8 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                         {
                             if (fakePath.nPathCost <= 5000 * Meter2AITile(fpDist))
                             {
-                                // а сможет ли стрелок оттуда стрелять по текущей (она же самая
-                                // ближняя) цели
+                                // Р° СЃРјРѕР¶РµС‚ Р»Рё СЃС‚СЂРµР»РѕРє РѕС‚С‚СѓРґР° СЃС‚СЂРµР»СЏС‚СЊ РїРѕ С‚РµРєСѓС‰РµР№ (РѕРЅР° Р¶Рµ СЃР°РјР°СЏ
+                                // Р±Р»РёР¶РЅСЏСЏ) С†РµР»Рё
                                 if ( //! logic.caster.IsEngaging( logic, pEnemy ) ||
                                     logic.caster.CanAttackEnemyFrom(logic, fakePath.GetFinalPoint(),
                                                                     pEnemy))
@@ -1858,7 +1858,7 @@ void CUMPlayer::DoStop(CAIUnitLogic &logic)
     logic.StartIdle();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// добавить в список потенциальных целей юниты, которых наши атакуют в данный момент
+// РґРѕР±Р°РІРёС‚СЊ РІ СЃРїРёСЃРѕРє РїРѕС‚РµРЅС†РёР°Р»СЊРЅС‹С… С†РµР»РµР№ СЋРЅРёС‚С‹, РєРѕС‚РѕСЂС‹С… РЅР°С€Рё Р°С‚Р°РєСѓСЋС‚ РІ РґР°РЅРЅС‹Р№ РјРѕРјРµРЅС‚
 void CUMPlayer::AddAttackedTargets(CAIUnitLogic &logic, CUnitList &targets)
 {
     CPlot3D ptPoI;
@@ -1943,7 +1943,7 @@ void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
             if (distanceXY2(pUnit->GetCP(), pThis->GetCP()) > sqr(fpAttackDist))
                 targets.RemoveAt(delPos);
         }
-        // наши друзья кому-то чистят морду - стоит пойти подсобить, если не слишком далеко
+        // РЅР°С€Рё РґСЂСѓР·СЊСЏ РєРѕРјСѓ-С‚Рѕ С‡РёСЃС‚СЏС‚ РјРѕСЂРґСѓ - СЃС‚РѕРёС‚ РїРѕР№С‚Рё РїРѕРґСЃРѕР±РёС‚СЊ, РµСЃР»Рё РЅРµ СЃР»РёС€РєРѕРј РґР°Р»РµРєРѕ
         AddAttackedTargets(logic, targets);
         //
         pThis->SetFlag(UNIT_DONTMOVE);
@@ -2801,7 +2801,7 @@ void CAIUnitLogic::Segment()
         }
     }
 
-    // коэффициент радиуса действия стремится к единице со временем
+    // РєРѕСЌС„С„РёС†РёРµРЅС‚ СЂР°РґРёСѓСЃР° РґРµР№СЃС‚РІРёСЏ СЃС‚СЂРµРјРёС‚СЃСЏ Рє РµРґРёРЅРёС†Рµ СЃРѕ РІСЂРµРјРµРЅРµРј
     fpRadiusKoef = (fpRadiusKoef * 30 + 1) / 31;
 
     // update environment
@@ -2821,9 +2821,9 @@ void CAIUnitLogic::Segment()
         (alarmCondition == AC_SEE_ENEMY || alarmCondition == AC_SUSPECTION))
         InvokeAlarm();
 
-    nBestPower = 1; // такую силу имеет желание постоять отдохнуть ( startidle )
+    nBestPower = 1; // С‚Р°РєСѓСЋ СЃРёР»Сѓ РёРјРµРµС‚ Р¶РµР»Р°РЅРёРµ РїРѕСЃС‚РѕСЏС‚СЊ РѕС‚РґРѕС…РЅСѓС‚СЊ ( startidle )
     pBest = 0;
-    // определим силу с которой предыдущий motivation желает остаться главным
+    // РѕРїСЂРµРґРµР»РёРј СЃРёР»Сѓ СЃ РєРѕС‚РѕСЂРѕР№ РїСЂРµРґС‹РґСѓС‰РёР№ motivation Р¶РµР»Р°РµС‚ РѕСЃС‚Р°С‚СЊСЃСЏ РіР»Р°РІРЅС‹Рј
     if (pControl)
     {
         nPower = pControl->GetPower(*this) + N_CURRENT_MOTIVATION_BONUS;
@@ -2833,7 +2833,7 @@ void CAIUnitLogic::Segment()
             nBestPower = nPower;
         }
     }
-    // переберем motivations и проверим нет ли каких стоящих желаний
+    // РїРµСЂРµР±РµСЂРµРј motivations Рё РїСЂРѕРІРµСЂРёРј РЅРµС‚ Р»Рё РєР°РєРёС… СЃС‚РѕСЏС‰РёС… Р¶РµР»Р°РЅРёР№
     for (pos = motivations.GetHeadPosition(); pos;)
     {
         CAIUnitMotivation *pMotiv = motivations.GetNext(pos);
@@ -2888,7 +2888,7 @@ void CAIUnitLogic::Segment()
             szTemp.Format("Unit %i new motivation %s with power of %i",
                           pUnitServer->GetUnit()->GetID(), static_cast<LPCSTR>(szMotive), nBestPower);
             aiLog << szTemp << endl;
-            // не пора ли поднять аларм?
+            // РЅРµ РїРѕСЂР° Р»Рё РїРѕРґРЅСЏС‚СЊ Р°Р»Р°СЂРј?
             switch (pBest->GetType())
             {
             case AI_UM_SUSPECTION:
@@ -2958,7 +2958,7 @@ void CAIUnitLogic::Segment()
 void CAIUnitLogic::RemoveReferencesOn(CMapObject *_pTarget)
 {
     POSITION pos = motivations.GetHeadPosition();
-    // переберем motivations и проверим нет ли каких стоящих желаний
+    // РїРµСЂРµР±РµСЂРµРј motivations Рё РїСЂРѕРІРµСЂРёРј РЅРµС‚ Р»Рё РєР°РєРёС… СЃС‚РѕСЏС‰РёС… Р¶РµР»Р°РЅРёР№
     while (pos)
         motivations.GetNext(pos)->RemoveReferencesOn(_pTarget);
     if (pTarget == _pTarget)
@@ -3021,7 +3021,7 @@ void CAIUnitLogic::GenerateTurnNLookOrders(SAIRallyPoint &rp, const CPlot3D &maj
         fpStayIdleTime = 40;
     else
         fpStayIdleTime *= 15;
-    // rest в агрессивном состоянии не приемлем
+    // rest РІ Р°РіСЂРµСЃСЃРёРІРЅРѕРј СЃРѕСЃС‚РѕСЏРЅРёРё РЅРµ РїСЂРёРµРјР»РµРј
     if (bRest && GetUnitServer()->IsAggressive())
     {
         ASSERT(0);
@@ -3030,7 +3030,7 @@ void CAIUnitLogic::GenerateTurnNLookOrders(SAIRallyPoint &rp, const CPlot3D &maj
     // rest for humans is disabled
     if (bRest && strncmp(GetUnit()->GetMaskName(), "unhu", 4) == 0)
         bRest = false;
-    // не поворачиваться в idle`e
+    // РЅРµ РїРѕРІРѕСЂР°С‡РёРІР°С‚СЊСЃСЏ РІ idle`e
     if (bRest)
     {
         fpStayIdleTime *= k;
@@ -3038,8 +3038,8 @@ void CAIUnitLogic::GenerateTurnNLookOrders(SAIRallyPoint &rp, const CPlot3D &maj
     }
     for (i = 0; i < k; i++)
     {
-        // направление в котором юнит будет смотреть не должно содержать препятствий, мешающих
-        // обзору
+        // РЅР°РїСЂР°РІР»РµРЅРёРµ РІ РєРѕС‚РѕСЂРѕРј СЋРЅРёС‚ Р±СѓРґРµС‚ СЃРјРѕС‚СЂРµС‚СЊ РЅРµ РґРѕР»Р¶РЅРѕ СЃРѕРґРµСЂР¶Р°С‚СЊ РїСЂРµРїСЏС‚СЃС‚РІРёР№, РјРµС€Р°СЋС‰РёС…
+        // РѕР±Р·РѕСЂСѓ
         float fpAngle, fpTime;
         int nSafeCounter = 5;
         CPlot3D look;
@@ -3114,9 +3114,9 @@ CMapObject *CAIUnitLogic::GetAggressionTarget()
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// если добавляемая motivation уже есть в списке старая версия удаляется, новая добавляется
-// если добавляется call of duty motivation, а в списке уже есть call of duty motivation, то
-// старая call of duty удаляется
+// РµСЃР»Рё РґРѕР±Р°РІР»СЏРµРјР°СЏ motivation СѓР¶Рµ РµСЃС‚СЊ РІ СЃРїРёСЃРєРµ СЃС‚Р°СЂР°СЏ РІРµСЂСЃРёСЏ СѓРґР°Р»СЏРµС‚СЃСЏ, РЅРѕРІР°СЏ РґРѕР±Р°РІР»СЏРµС‚СЃСЏ
+// РµСЃР»Рё РґРѕР±Р°РІР»СЏРµС‚СЃСЏ call of duty motivation, Р° РІ СЃРїРёСЃРєРµ СѓР¶Рµ РµСЃС‚СЊ call of duty motivation, С‚Рѕ
+// СЃС‚Р°СЂР°СЏ call of duty СѓРґР°Р»СЏРµС‚СЃСЏ
 void CAIUnitLogic::AddMotivation(CAIUnitMotivation *pMotive)
 {
     POSITION pos = motivations.GetHeadPosition(), posCheck;
@@ -3305,7 +3305,7 @@ void CAIUnitLogic::ExecFollow()
         state = US_IDLE;
         return;
     }
-    // если недавно была отдана команда идти, то подождать некоторое время
+    // РµСЃР»Рё РЅРµРґР°РІРЅРѕ Р±С‹Р»Р° РѕС‚РґР°РЅР° РєРѕРјР°РЅРґР° РёРґС‚Рё, С‚Рѕ РїРѕРґРѕР¶РґР°С‚СЊ РЅРµРєРѕС‚РѕСЂРѕРµ РІСЂРµРјСЏ
     if (nFollowRest++ < 8)
         return;
     //
@@ -3371,7 +3371,7 @@ void CAIUnitLogic::ExecFollow()
                     if (distanceXY2(ptDest, fakePath.GetFinalPoint()) <
                         0.1f) // FP_MIN_FOLLOW_DISTANCE_2 )
                     {
-                        // похоже уйти удасться
+                        // РїРѕС…РѕР¶Рµ СѓР№С‚Рё СѓРґР°СЃС‚СЊСЃСЏ
                         pUnitServer->CmdMoveTo(ptDest, false, false, 10);
                         nFollowRest = 6;
                     }
@@ -3645,7 +3645,7 @@ CUnit *CAIUnitLogic::GetUnit()
     return pUnitServer->GetUnit();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// припомним кто это был на всякий случай, позовем на помощь
+// РїСЂРёРїРѕРјРЅРёРј РєС‚Рѕ СЌС‚Рѕ Р±С‹Р» РЅР° РІСЃСЏРєРёР№ СЃР»СѓС‡Р°Р№, РїРѕР·РѕРІРµРј РЅР° РїРѕРјРѕС‰СЊ
 void CAIUnitLogic::TakeDamage(CMapObject *pAttacker)
 {
     pHitBy = pAttacker;

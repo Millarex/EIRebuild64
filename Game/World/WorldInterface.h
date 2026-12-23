@@ -141,7 +141,7 @@ class CWorldConnector
     // load&store server&client states
     BOOL LoadSave(CSave &file);
     void StoreSave(CSave &file);
-    // служебные функции для считывания/записи состояния зоны
+    // СЃР»СѓР¶РµР±РЅС‹Рµ С„СѓРЅРєС†РёРё РґР»СЏ СЃС‡РёС‚С‹РІР°РЅРёСЏ/Р·Р°РїРёСЃРё СЃРѕСЃС‚РѕСЏРЅРёСЏ Р·РѕРЅС‹
     BOOL LoadZoneState(CParty &party, CMemorySave *prepared = nullptr);
     BOOL StoreZoneState(CParty &party);
     // connections
@@ -152,9 +152,9 @@ class CWorldConnector
     void GoMainMenu();
     BOOL LoadGame(const char *pszSaveName);
     BOOL SaveGame(const char *pszSaveName);
-    // переключить клиента на другой сервер, в случае сингла старый сервер убивается,
-    // вместо него запускается новый, вызывается только из playerclient::prsserverchange()
-    // для смены карты использовать IWorldClient::ExitZone() или GoZone()
+    // РїРµСЂРµРєР»СЋС‡РёС‚СЊ РєР»РёРµРЅС‚Р° РЅР° РґСЂСѓРіРѕР№ СЃРµСЂРІРµСЂ, РІ СЃР»СѓС‡Р°Рµ СЃРёРЅРіР»Р° СЃС‚Р°СЂС‹Р№ СЃРµСЂРІРµСЂ СѓР±РёРІР°РµС‚СЃСЏ,
+    // РІРјРµСЃС‚Рѕ РЅРµРіРѕ Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ РЅРѕРІС‹Р№, РІС‹Р·С‹РІР°РµС‚СЃСЏ С‚РѕР»СЊРєРѕ РёР· playerclient::prsserverchange()
+    // РґР»СЏ СЃРјРµРЅС‹ РєР°СЂС‚С‹ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ IWorldClient::ExitZone() РёР»Рё GoZone()
     BOOL MoveToZone(const char *pszZoneName, EInterface iface = IFACE_NONE);
 
 public:
@@ -171,7 +171,7 @@ public:
     int GetSaveSize();
     // client side funcs
     void ClientSideDisconnect();
-    // эта функция может быть использована для перехода на другую карту в single player mode
+    // СЌС‚Р° С„СѓРЅРєС†РёСЏ РјРѕР¶РµС‚ Р±С‹С‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅР° РґР»СЏ РїРµСЂРµС…РѕРґР° РЅР° РґСЂСѓРіСѓСЋ РєР°СЂС‚Сѓ РІ single player mode
     void ClientGoZone(const char *pszZoneName, int nEntrance);
 };
 /////////////////////////////////////////////////////////////////////////////////////

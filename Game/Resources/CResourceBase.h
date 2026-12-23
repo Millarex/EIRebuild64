@@ -7,15 +7,15 @@ Nival Entertainment, 1998
 #include <assert.h>
 #include <cstdint>
 #include <cstddef>
-// Структура таблицы для ускорения поиска файлов в ресурсе
-// nResourceID используется как индекс в массиве, поэтому желательно
-// чтобы они начинались с 0 и шли по очереди
+// РЎС‚СЂСѓРєС‚СѓСЂР° С‚Р°Р±Р»РёС†С‹ РґР»СЏ СѓСЃРєРѕСЂРµРЅРёСЏ РїРѕРёСЃРєР° С„Р°Р№Р»РѕРІ РІ СЂРµСЃСѓСЂСЃРµ
+// nResourceID РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РєР°Рє РёРЅРґРµРєСЃ РІ РјР°СЃСЃРёРІРµ, РїРѕСЌС‚РѕРјСѓ Р¶РµР»Р°С‚РµР»СЊРЅРѕ
+// С‡С‚РѕР±С‹ РѕРЅРё РЅР°С‡РёРЅР°Р»РёСЃСЊ СЃ 0 Рё С€Р»Рё РїРѕ РѕС‡РµСЂРµРґРё
 struct SResToID
 {
     LPCSTR szResourceName;
     int nResourceID;
 };
-// Макрос для вычисления количества элементов в таблице
+// РњР°РєСЂРѕСЃ РґР»СЏ РІС‹С‡РёСЃР»РµРЅРёСЏ РєРѕР»РёС‡РµСЃС‚РІР° СЌР»РµРјРµРЅС‚РѕРІ РІ С‚Р°Р±Р»РёС†Рµ
 #define ACCEL_TABLE_SIZE(a) (sizeof(a) / sizeof(SResToID))
 
 //--------------------------------------------------------------------------------------------
@@ -26,7 +26,7 @@ public:
     CResourceBase();
     virtual ~CResourceBase();
 
-    virtual void GetFileList(CStringArray &aNames, LPCSTR pszMask = NULL); // список всех файлов в ресурсе
+    virtual void GetFileList(CStringArray &aNames, LPCSTR pszMask = NULL); // СЃРїРёСЃРѕРє РІСЃРµС… С„Р°Р№Р»РѕРІ РІ СЂРµСЃСѓСЂСЃРµ
     virtual BOOL CheckFileExist(LPCSTR pszFileName) { return GetIndexOfName(pszFileName) != DWORD(-1); }
 
 protected:
@@ -49,11 +49,11 @@ protected:
     void FreeAccelTable();
 
 private:
-    LPDWORD pdwAccelTable; // таблица смещений
-    int nAccelTableSize;   // размер таблицы смещений
+    LPDWORD pdwAccelTable; // С‚Р°Р±Р»РёС†Р° СЃРјРµС‰РµРЅРёР№
+    int nAccelTableSize;   // СЂР°Р·РјРµСЂ С‚Р°Р±Р»РёС†С‹ СЃРјРµС‰РµРЅРёР№
 
 #ifdef TRY_OPEN_EXTERNAL_RESOURCES
-    SResToID *pAccelTable; // таблица соответсвий ID<->Name
-    int nAccelNum;         // размер таблицы соответствий
+    SResToID *pAccelTable; // С‚Р°Р±Р»РёС†Р° СЃРѕРѕС‚РІРµС‚СЃРІРёР№ ID<->Name
+    int nAccelNum;         // СЂР°Р·РјРµСЂ С‚Р°Р±Р»РёС†С‹ СЃРѕРѕС‚РІРµС‚СЃС‚РІРёР№
 #endif
 };

@@ -106,10 +106,10 @@ public:
     };
 
 private:
-    CObject3D *pCarrier;        // объект, к которому привязан данный партикл-эффект
+    CObject3D *pCarrier;        // РѕР±СЉРµРєС‚, Рє РєРѕС‚РѕСЂРѕРјСѓ РїСЂРёРІСЏР·Р°РЅ РґР°РЅРЅС‹Р№ РїР°СЂС‚РёРєР»-СЌС„С„РµРєС‚
     CPlot3D carrierCP;          // last resolved world position, including GetCP() offset
     CPlot3D vCarrierSpeed;      // carrier speed ( movement of carrier per last segment )
-    CPlot3D vSpeedX1, vSpeedX2; // вектора, перпендикулярные vCarrierSpeed единичной длины
+    CPlot3D vSpeedX1, vSpeedX2; // РІРµРєС‚РѕСЂР°, РїРµСЂРїРµРЅРґРёРєСѓР»СЏСЂРЅС‹Рµ vCarrierSpeed РµРґРёРЅРёС‡РЅРѕР№ РґР»РёРЅС‹
     float fpSpeedMod;           // module of carrier speed
 
     int nBornProbability;    // new particle appearance probability in percent

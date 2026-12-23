@@ -94,7 +94,7 @@ public:
     BOOL SendPartyToServer();
     // general commands
     BOOL CommandCombatPause(bool bPause);
-    void ExitZone(int nEntrance); // выйти зоны через выход nEntrance
+    void ExitZone(int nEntrance); // РІС‹Р№С‚Рё Р·РѕРЅС‹ С‡РµСЂРµР· РІС‹С…РѕРґ nEntrance
     void GoCamp(int nInterface);
     void FinishCamp();
     void GoZone(const char *pszZone, int nEntrance);

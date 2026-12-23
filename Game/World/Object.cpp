@@ -19,7 +19,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include <vector>
 #include <string>
 /////////////////////////////////////////////////////////////////////////////////////
-// функция, выставляющая флажки для bv в зависимости от имени фигуры
+// С„СѓРЅРєС†РёСЏ, РІС‹СЃС‚Р°РІР»СЏСЋС‰Р°СЏ С„Р»Р°Р¶РєРё РґР»СЏ bv РІ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РѕС‚ РёРјРµРЅРё С„РёРіСѓСЂС‹
 static void SetBVFlagsByName(SBoundingVolume &bv, const char *pszName)
 {
     if (strnicmp(pszName, "BASE", 4) == 0)
@@ -875,7 +875,7 @@ CPlot3D CObject3D::GetFigureWorldPosition(CFigure *pFigure) const
 /////////////////////////////////////////////////////////////////////////////////////
 void CObject3D::AttachParticleSource(CParticle *pParticleSource)
 {
-    // предотвращение циклического вызова AttachCarrier/AttachParticleSource
+    // РїСЂРµРґРѕС‚РІСЂР°С‰РµРЅРёРµ С†РёРєР»РёС‡РµСЃРєРѕРіРѕ РІС‹Р·РѕРІР° AttachCarrier/AttachParticleSource
     if (particles.Find(pParticleSource))
         return;
 #ifdef _DEBUG

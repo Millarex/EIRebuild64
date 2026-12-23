@@ -474,7 +474,7 @@ BOOL CWorldServer::UpdatePlayer(CPlayer *pPl)
         LPGAMEBASE *plpVis = newVisible.GetData();
         if (curInterface == IFACE_MISSION && theSettings.nDrawVisibleOnly == 0)
         {
-            // отрисовка всех юнитов на карте
+            // РѕС‚СЂРёСЃРѕРІРєР° РІСЃРµС… СЋРЅРёС‚РѕРІ РЅР° РєР°СЂС‚Рµ
             pMO = mapobjIter.GetFirst(&dynamicObjs);
             for (; pMO; pMO = mapobjIter.GetNext())
             {
@@ -492,8 +492,8 @@ BOOL CWorldServer::UpdatePlayer(CPlayer *pPl)
         }
         else
         {
-            // обычный режим, в случае mission отсылаются динамические не юниты и видимые юниты
-            // иначе отсылаются динамические объекты из радиуса
+            // РѕР±С‹С‡РЅС‹Р№ СЂРµР¶РёРј, РІ СЃР»СѓС‡Р°Рµ mission РѕС‚СЃС‹Р»Р°СЋС‚СЃСЏ РґРёРЅР°РјРёС‡РµСЃРєРёРµ РЅРµ СЋРЅРёС‚С‹ Рё РІРёРґРёРјС‹Рµ СЋРЅРёС‚С‹
+            // РёРЅР°С‡Рµ РѕС‚СЃС‹Р»Р°СЋС‚СЃСЏ РґРёРЅР°РјРёС‡РµСЃРєРёРµ РѕР±СЉРµРєС‚С‹ РёР· СЂР°РґРёСѓСЃР°
             if (curInterface == IFACE_MISSION)
                 pMO = mapobjIter.GetFirst(&dynamicMapObjs);
             else
@@ -1855,7 +1855,7 @@ void CWorldServer::AddItemsFromHoover(CPlayer *pPlayer, CParty *pWagon)
     pPlayer->items.RemoveAll();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// выбирает квестовые предметы, которые могут пригодится на текущей зоне
+// РІС‹Р±РёСЂР°РµС‚ РєРІРµСЃС‚РѕРІС‹Рµ РїСЂРµРґРјРµС‚С‹, РєРѕС‚РѕСЂС‹Рµ РјРѕРіСѓС‚ РїСЂРёРіРѕРґРёС‚СЃСЏ РЅР° С‚РµРєСѓС‰РµР№ Р·РѕРЅРµ
 void CWorldServer::SelectQuestItems(CSimplyArray<CItem *, CItem *> &wagon,
                                     CList<CItem *, CItem *> &questItems)
 {
@@ -1991,9 +1991,9 @@ void CWorldServer::DeployPlayerParty(CPlayer *pPlayer, SDeployPlayerInfo *pInfo,
         pInfo->Clear();
     // set camera position for objects send
     CPlayerServer *pPS = ((CPlayerServer *)pPlayer->GetPlayerSpecific());
-    if (pPS->GetCameraCP().z != -1313) //  не подали ли они знак ?
+    if (pPS->GetCameraCP().z != -1313) //  РЅРµ РїРѕРґР°Р»Рё Р»Рё РѕРЅРё Р·РЅР°Рє ?
     {
-        // нет, не подали
+        // РЅРµС‚, РЅРµ РїРѕРґР°Р»Рё
         pPS->GetCameraCP() = ptPlace;
         pPS->SendMoveCamera(ptPlace, fAngle, curInterface);
     }
@@ -2065,7 +2065,7 @@ void CWorldServer::AddPersonage(int nID, const char *pszPrototype, const char *p
     DeployPersonages(0, pers, ptPlace, QNULL);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// количество наемников в игре и их родные зоны
+// РєРѕР»РёС‡РµСЃС‚РІРѕ РЅР°РµРјРЅРёРєРѕРІ РІ РёРіСЂРµ Рё РёС… СЂРѕРґРЅС‹Рµ Р·РѕРЅС‹
 const int N_MAX_MERC_NUMBER = 10;
 static const char *pszLocalMercZone[N_MAX_MERC_NUMBER] = {
     "bz1g", "bz1g",
@@ -2463,7 +2463,7 @@ void CWorldServer::BriefingComplete(int nPlayer, const char *pszBriefing)
         //
         if (pBrief)
         {
-            // вручаем бонуса за брифинг
+            // РІСЂСѓС‡Р°РµРј Р±РѕРЅСѓСЃР° Р·Р° Р±СЂРёС„РёРЅРі
             if (pBrief->fExp != 0)
                 GainExperience(pPlayer, pBrief->fExp);
             pPlayer->party.nMoney += (int)pBrief->fMoney;
@@ -3233,7 +3233,7 @@ bool CWorldServer::HooverUnit(CUnit *pVictim, CPlayer *pWho)
     if (pHoover->Hoover(this, pVictim, hooveredItems, newItems, newSpells, nMoney))
     {
         pHoover->HooverCarriedLoot(this, pVictim, hooveredItems, newItems, nMoney);
-        // в случае мп квестовые итема идут лидеру
+        // РІ СЃР»СѓС‡Р°Рµ РјРї РєРІРµСЃС‚РѕРІС‹Рµ РёС‚РµРјР° РёРґСѓС‚ Р»РёРґРµСЂСѓ
 
         // here some items can be added to inventory of some units
         // update hoover of pWho
@@ -3458,7 +3458,7 @@ void CWorldServer::CreateInitialUpdate()
     ((CPlayerManager *)GetPlayerManager())->RemovePlayer(pPlayer);
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-// начать функционирование нового сервера
+// РЅР°С‡Р°С‚СЊ С„СѓРЅРєС†РёРѕРЅРёСЂРѕРІР°РЅРёРµ РЅРѕРІРѕРіРѕ СЃРµСЂРІРµСЂР°
 BOOL CWorldServer::NewZone(LPCSTR pszMapName, LPCSTR pszMobName, LPCSTR pszZoneName, CParty* arriving)
 {
     CorePerf::Operation coreOperation("world.new_zone", pszZoneName);
@@ -3814,7 +3814,7 @@ void CWorldServer::LoadScriptFromMOB(const char *pszMobName)
 /////////////////////////////////////////////////////////////////////////////////////
 // some functions to store/load dynamic objects
 /////////////////////////////////////////////////////////////////////////////////////
-// уничтожить все объекты, являющиеся динамическими
+// СѓРЅРёС‡С‚РѕР¶РёС‚СЊ РІСЃРµ РѕР±СЉРµРєС‚С‹, СЏРІР»СЏСЋС‰РёРµСЃСЏ РґРёРЅР°РјРёС‡РµСЃРєРёРјРё
 void CWorldServer::RemoveDynamicObjects()
 {
     POSITION pos;

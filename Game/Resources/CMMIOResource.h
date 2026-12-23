@@ -19,11 +19,11 @@ public:
     CMMIOResource();
     virtual ~CMMIOResource();
 
-    // Открывает ресурсный файл, для информации по pAccelTable см. CResourceBase.h
+    // РћС‚РєСЂС‹РІР°РµС‚ СЂРµСЃСѓСЂСЃРЅС‹Р№ С„Р°Р№Р», РґР»СЏ РёРЅС„РѕСЂРјР°С†РёРё РїРѕ pAccelTable СЃРј. CResourceBase.h
     BOOL OpenResource(LPCSTR pszFileName, SResToID *pAccelTable = NULL, int nAccelTableSize = 0);
     void CloseResource();
 
-    // Открывает требуемый ресурс и ставит позицию для чтения на начало файла
+    // РћС‚РєСЂС‹РІР°РµС‚ С‚СЂРµР±СѓРµРјС‹Р№ СЂРµСЃСѓСЂСЃ Рё СЃС‚Р°РІРёС‚ РїРѕР·РёС†РёСЋ РґР»СЏ С‡С‚РµРЅРёСЏ РЅР° РЅР°С‡Р°Р»Рѕ С„Р°Р№Р»Р°
     BOOL OpenFile(LPCSTR pszFileName, LPDWORD pnDataSize = NULL);
     BOOL OpenFile(int nID, LPDWORD pnDataSize = NULL);
 #ifdef TRY_OPEN_EXTERNAL_RESOURCES_FOR_MMIO
@@ -32,16 +32,16 @@ public:
     void CloseFile() { dwFileOffset = 0; }
 #endif
 
-    // Возвращает число прочитанных байт и -1 при ошибке
+    // Р’РѕР·РІСЂР°С‰Р°РµС‚ С‡РёСЃР»Рѕ РїСЂРѕС‡РёС‚Р°РЅРЅС‹С… Р±Р°Р№С‚ Рё -1 РїСЂРё РѕС€РёР±РєРµ
     int Read(LPVOID pData, int nSize);
-    // Возвращает новую относитлеьную позицию и -1 при ошибке
+    // Р’РѕР·РІСЂР°С‰Р°РµС‚ РЅРѕРІСѓСЋ РѕС‚РЅРѕСЃРёС‚Р»РµСЊРЅСѓСЋ РїРѕР·РёС†РёСЋ Рё -1 РїСЂРё РѕС€РёР±РєРµ
     // nOrigin - CFile::begin, CFile::end, CFile::current
     int Seek(int nOffset, int nOrigin = CFile::begin);
 
 private:
     HMMIO hMmio;
-    DWORD dwFileOffset; // Смещение на текущий открытый файл, =0 если файл не открыт
-    DWORD dwFileSize;   // Размер файла
+    DWORD dwFileOffset; // РЎРјРµС‰РµРЅРёРµ РЅР° С‚РµРєСѓС‰РёР№ РѕС‚РєСЂС‹С‚С‹Р№ С„Р°Р№Р», =0 РµСЃР»Рё С„Р°Р№Р» РЅРµ РѕС‚РєСЂС‹С‚
+    DWORD dwFileSize;   // Р Р°Р·РјРµСЂ С„Р°Р№Р»Р°
 #ifdef TRY_OPEN_EXTERNAL_RESOURCES_FOR_MMIO
     HMMIO hExtMmio;
 #endif

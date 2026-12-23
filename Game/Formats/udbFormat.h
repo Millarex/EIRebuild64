@@ -10,7 +10,7 @@ const DWORD UDB_NUM_MAGIC_SCHOOLS = 3;
 class CStructureSaver;
 /////////////////////////////////////////////////////////////////////////////////////
 // struct SUDBUnitLoot
-// барахло, выпадающее из убитого
+// Р±Р°СЂР°С…Р»Рѕ, РІС‹РїР°РґР°СЋС‰РµРµ РёР· СѓР±РёС‚РѕРіРѕ
 struct SUDBUnitLoot
 {
 public:
@@ -55,7 +55,7 @@ public:
     float fAltitude;             // height over surface
     float fDialogCameraDistance; //
     float fDialogCameraHeight;   //
-    float fDetonation;           // как потрясти камеру от шагов этого юнита (амплитуда в метрах)
+    float fDetonation;           // РєР°Рє РїРѕС‚СЂСЏСЃС‚Рё РєР°РјРµСЂСѓ РѕС‚ С€Р°РіРѕРІ СЌС‚РѕРіРѕ СЋРЅРёС‚Р° (Р°РјРїР»РёС‚СѓРґР° РІ РјРµС‚СЂР°С…)
     // sounds data. NOTE: all fields with numbers will be filled during initializing process
     CString szSFXPath;    // general path to this prototype SFXes
     DWORD dwNumSFXAttack; // number of SFXes to play with animation 'attack'
@@ -79,7 +79,7 @@ public:
     float fpAttackParry;                 // parry with native weapon
     float fpAttackWeight;                // weight of native weapon
     ERPGWeaponTypes rpgWeaponType;       // native weapon type
-    ERPGWeaponTypes rpgAttackWeaponType; // для правильного проигрывания звука
+    ERPGWeaponTypes rpgAttackWeaponType; // РґР»СЏ РїСЂР°РІРёР»СЊРЅРѕРіРѕ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ Р·РІСѓРєР°
     // damage
     float fpDamageMin;    // minimal damage
     float fpDamageRandom; // damage random: damage = fpDamageMin + Random(fpDamageRandom);
@@ -157,8 +157,8 @@ public:
     float fAnimationCoeffs[6]; // animation coeffs for: attack, cast, hit, death, cross, special
     //
     float fpAttackDistance; // minimal attack distance
-    DWORD dwAIClassStay;    // AI class сто
-    DWORD dwAIClassLie;     // AI class лёжа
+    DWORD dwAIClassStay;    // AI class СЃС‚Рѕ
+    DWORD dwAIClassLie;     // AI class Р»С‘Р¶Р°
     //
     float attacks[RPG_NUM_ATTACK_TYPES];  // default attack distribution (in percents by each type)
     float defences[RPG_NUM_ATTACK_TYPES]; // absorption distribution
@@ -173,9 +173,9 @@ public:
     long nFootprintType;      // '-1' if no prints require for this race
     DWORD dwNumLegSegments;   // number of visible leg segments
     DWORD dwCastingType;      // require or not particles with 'start casting'
-    CString szNativeSkinType; // тип кожи для проигрывания звука удара по ней
-    bool bFirstStepRight;     // начинает идти с правой ноги
-    float fHeadHeight;        // отношение высоты подбородка к высоте юнита
+    CString szNativeSkinType; // С‚РёРї РєРѕР¶Рё РґР»СЏ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ Р·РІСѓРєР° СѓРґР°СЂР° РїРѕ РЅРµР№
+    bool bFirstStepRight;     // РЅР°С‡РёРЅР°РµС‚ РёРґС‚Рё СЃ РїСЂР°РІРѕР№ РЅРѕРіРё
+    float fHeadHeight;        // РѕС‚РЅРѕС€РµРЅРёРµ РІС‹СЃРѕС‚С‹ РїРѕРґР±РѕСЂРѕРґРєР° Рє РІС‹СЃРѕС‚Рµ СЋРЅРёС‚Р°
     // sounds data. NOTE: all fields with numbers will be filled during initializing process
     // SFXes
     CString szSFXPath;    // path to SFXes of thie race model (use it if no path in prototype)

@@ -28,9 +28,9 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../AI/aiSensesConst.h"
 #include "../Formats/ackFormat.h"
 /////////////////////////////////////////////////////////////////////////////////////
-// ìàêñèìàëüíîå âðåìÿ ïîëåòà ñòðåëû
+// Ð¼Ð°ÐºÑÐ¸Ð¼Ð°Ð»ÑŒÐ½Ð¾Ðµ Ð²Ñ€ÐµÐ¼Ñ Ð¿Ð¾Ð»ÐµÑ‚Ð° ÑÑ‚Ñ€ÐµÐ»Ñ‹
 const int N_MAX_ARROW_FLY_TIME = 150;
-// êîýôôèöèåíò óâåëè÷åíèÿ ðàäèóñà èñòî÷íèêà ñâåòà äëÿ êîíå÷íîãî ýôôåêòà
+// ÐºÐ¾ÑÑ„Ñ„Ð¸Ñ†Ð¸ÐµÐ½Ñ‚ ÑƒÐ²ÐµÐ»Ð¸Ñ‡ÐµÐ½Ð¸Ñ Ñ€Ð°Ð´Ð¸ÑƒÑÐ° Ð¸ÑÑ‚Ð¾Ñ‡Ð½Ð¸ÐºÐ° ÑÐ²ÐµÑ‚Ð° Ð´Ð»Ñ ÐºÐ¾Ð½ÐµÑ‡Ð½Ð¾Ð³Ð¾ ÑÑ„Ñ„ÐµÐºÑ‚Ð°
 const float FP_FINAL_LIGHT_RK = 1.5f;
 /////////////////////////////////////////////////////////////////////////////////////
 static SAIObjectPlacement dangerArea;
@@ -94,7 +94,7 @@ BOOL CEffectSpell::Segment()
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! System routines
 /////////////////////////////////////////////////////////////////////////////////////
-// âîçâðàùàåò ñèëó ýôôåêòà â äèàïàçîíå 0.8-1.8
+// Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‰Ð°ÐµÑ‚ ÑÐ¸Ð»Ñƒ ÑÑ„Ñ„ÐµÐºÑ‚Ð° Ð² Ð´Ð¸Ð°Ð¿Ð°Ð·Ð¾Ð½Ðµ 0.8-1.8
 float CEffectSpell::GetShowPower()
 {
     // return 1.8f;
@@ -107,7 +107,7 @@ float CEffectSpell::GetShowPower()
     return exp(log(fpScale) * 0.33f) - 0.2f;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// âîçâðàùàåò óâåëè÷åíèå ïëîùàäè ïîðàæåíèÿ â äèàïîçîíå 0.8-1.8
+// Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‰Ð°ÐµÑ‚ ÑƒÐ²ÐµÐ»Ð¸Ñ‡ÐµÐ½Ð¸Ðµ Ð¿Ð»Ð¾Ñ‰Ð°Ð´Ð¸ Ð¿Ð¾Ñ€Ð°Ð¶ÐµÐ½Ð¸Ñ Ð² Ð´Ð¸Ð°Ð¿Ð¾Ð·Ð¾Ð½Ðµ 0.8-1.8
 float CEffectSpell::GetAreaPower()
 {
     float fpS1 = spell.GetPrototype()->fpArea;
@@ -1404,7 +1404,7 @@ void CEffectSpell::InflictDamageInRadius()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// äëÿ ptWallDir âàæíî òîëüêî íàïðàâëåíèå
+// Ð´Ð»Ñ ptWallDir Ð²Ð°Ð¶Ð½Ð¾ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð½Ð°Ð¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¸Ðµ
 void CEffectSpell::InflictWallDamage(const CPlot3D &ptWallDir)
 {
     CUnitList units;
@@ -1415,7 +1415,7 @@ void CEffectSpell::InflictWallDamage(const CPlot3D &ptWallDir)
     ptNormal.x = -ptWallDir.y;
     ptNormal.y = ptWallDir.x;
     ptNormal.z = 0;
-    // øèðèíó ñòåíû ñ÷èòàåì 1 ìåòåð ( 0.5 ìåòðà â îáå ñòîðîíû )
+    // ÑˆÐ¸Ñ€Ð¸Ð½Ñƒ ÑÑ‚ÐµÐ½Ñ‹ ÑÑ‡Ð¸Ñ‚Ð°ÐµÐ¼ 1 Ð¼ÐµÑ‚ÐµÑ€ ( 0.5 Ð¼ÐµÑ‚Ñ€Ð° Ð² Ð¾Ð±Ðµ ÑÑ‚Ð¾Ñ€Ð¾Ð½Ñ‹ )
     ptNormal *= 2 / fabs(ptNormal);
     pWS->aiMap.GetUnitsNear(GetCP(), units, GetRadius());
     for (POSITION pos = units.GetHeadPosition(); pos;)

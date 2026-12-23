@@ -21,9 +21,9 @@ public:
 
         // secondary attributes
         float move;            // move points (coeff for all movement actions)
-                               // // только эффективные
+                               // // С‚РѕР»СЊРєРѕ СЌС„С„РµРєС‚РёРІРЅС‹Рµ
         float action;          // action points (coeff for all non-movement actions /ZB: attack/)	//
-                               // только эффективные
+                               // С‚РѕР»СЊРєРѕ СЌС„С„РµРєС‚РёРІРЅС‹Рµ
         float fpSpeeds[4];     // Monsters only	// speed in 4 different movement type
         float fpVisionArc;     // Monsters only	// vision arc - cosine( arc )
         float fpPeripheral;    // Monsters only	// peripharal sight distance
@@ -31,8 +31,8 @@ public:
 
         //
         float fpAttackDistance; // Monsters only	// minimal attack distance
-        BYTE dwAIClassStay;     // AI class стоя
-        BYTE dwAIClassLie;      // AI class лёжа
+        BYTE dwAIClassStay;     // AI class СЃС‚РѕСЏ
+        BYTE dwAIClassLie;      // AI class Р»С‘Р¶Р°
 
         // Native attack weapon (NAW) params // Monsters only
         float fpNAWRange;
@@ -46,10 +46,10 @@ public:
         BYTE nAbsorbtion; // Monsters only
 
         //
-        float senses[RPG_NUM_SENSES];   // чувствительность по каждому органу чувств // только
-                                        // эффективные
-        float percepts[RPG_NUM_SENSES]; // степень заметности для каждого органа чувств // только
-                                        // эффективные
+        float senses[RPG_NUM_SENSES];   // С‡СѓРІСЃС‚РІРёС‚РµР»СЊРЅРѕСЃС‚СЊ РїРѕ РєР°Р¶РґРѕРјСѓ РѕСЂРіР°РЅСѓ С‡СѓРІСЃС‚РІ // С‚РѕР»СЊРєРѕ
+                                        // СЌС„С„РµРєС‚РёРІРЅС‹Рµ
+        float percepts[RPG_NUM_SENSES]; // СЃС‚РµРїРµРЅСЊ Р·Р°РјРµС‚РЅРѕСЃС‚Рё РґР»СЏ РєР°Р¶РґРѕРіРѕ РѕСЂРіР°РЅР° С‡СѓРІСЃС‚РІ // С‚РѕР»СЊРєРѕ
+                                        // СЌС„С„РµРєС‚РёРІРЅС‹Рµ
 
         // skills
         BYTE cManualSkills[RPG_NUM_MANUAL_SKILLS]; // manual skills

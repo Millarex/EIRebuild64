@@ -815,7 +815,7 @@ BOOL CSector::Load(CMappedResource *pResource, int _nMapX, int _nMapY, int _nTex
 ReadLayerGeometry:
     int nVertexPos = 0;
     float fpXOff = float(nMapX) * float(N_CL_PSECTOR_S) *
-                   FP_CL_MP_SIZE; // координаты начала сектора
+                   FP_CL_MP_SIZE; // РєРѕРѕСЂРґРёРЅР°С‚С‹ РЅР°С‡Р°Р»Р° СЃРµРєС‚РѕСЂР°
     float fpYOff = float(nMapY) * float(N_CL_PSECTOR_S) * FP_CL_MP_SIZE;
     for (int j = 0; j < N_V_PSECTOR_S; j++)
     {
@@ -912,7 +912,7 @@ void CSector::LoadD3D()
     int *pnObjectIDs = nObjectIDs.GetData();
 
 ReadLayerLVertexes:
-    // Загрузка LVertex-ов и вычесление для них нормалей
+    // Р—Р°РіСЂСѓР·РєР° LVertex-РѕРІ Рё РІС‹С‡РµСЃР»РµРЅРёРµ РґР»СЏ РЅРёС… РЅРѕСЂРјР°Р»РµР№
     int nVertexPos = 0;
     for (int j = 0; j < N_V_PSECTOR_S; j++)
     {
@@ -968,7 +968,7 @@ ReadLayerLVertexes:
 
     // Calculating number of tiles in each material group and fill tile indexes array
     pSector += sizeof(SSectVert2) * N_V_PSECTOR;
-    int nMatCount = (nTextures + N_NUMBER_OF_LONG_TEXTURES) * 2; // Количество материалов
+    int nMatCount = (nTextures + N_NUMBER_OF_LONG_TEXTURES) * 2; // РљРѕР»РёС‡РµСЃС‚РІРѕ РјР°С‚РµСЂРёР°Р»РѕРІ
     // Both base and layer materials use the map's full texture domain.
     // Large maps can exceed 256 entries; fixed rows alias the next subpart
     // and finally read/write the stack as tile counts and allocation sizes.

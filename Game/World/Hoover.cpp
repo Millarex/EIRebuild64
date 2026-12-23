@@ -36,8 +36,8 @@ void CHoover::Destroy()
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // BOOL CHoover::Hoover( CUnit* lpUnit )
-// спылесосить с unit'а все вещи, которые можно: Loot items, Common loot, Rare loot, always drop
-// items, qitems с наших убитых наёмников можно спылесосить ВСЕ вещи (в т.ч. и armors & weapons)
+// СЃРїС‹Р»РµСЃРѕСЃРёС‚СЊ СЃ unit'Р° РІСЃРµ РІРµС‰Рё, РєРѕС‚РѕСЂС‹Рµ РјРѕР¶РЅРѕ: Loot items, Common loot, Rare loot, always drop
+// items, qitems СЃ РЅР°С€РёС… СѓР±РёС‚С‹С… РЅР°С‘РјРЅРёРєРѕРІ РјРѕР¶РЅРѕ СЃРїС‹Р»РµСЃРѕСЃРёС‚СЊ Р’РЎР• РІРµС‰Рё (РІ С‚.С‡. Рё armors & weapons)
 BOOL CHoover::Hoover(CWorld *pWorld, CUnit *lpUnit, CList<CItem *, CItem *> &allItems,
                      CList<CItem *, CItem *> &newItems, CList<CSpell *, CSpell *> &newSpells,
                      int &nHooveredMoney)

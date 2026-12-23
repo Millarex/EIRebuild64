@@ -44,7 +44,7 @@ using std::endl;
 #pragma optimize("agw", on)
 #endif
 /////////////////////////////////////////////////////////////////////////////////////
-// предельное значение стоимости пути при котором бег еще возможен
+// РїСЂРµРґРµР»СЊРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ СЃС‚РѕРёРјРѕСЃС‚Рё РїСѓС‚Рё РїСЂРё РєРѕС‚РѕСЂРѕРј Р±РµРі РµС‰Рµ РІРѕР·РјРѕР¶РµРЅ
 const int N_AI_RUN_COST_LIMIT = 12000;
 // max angle that can be moved
 const float FP_AI_MAX_ANGLE_TO_MOVE = 40;
@@ -161,9 +161,9 @@ void SAIObjectPlacement::CreateDangerCircle(CAIMap &map, const CPlot3D &ptCenter
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// опасная область представляет собой пересечение круга радиусом fabs(ptWall) в точке ptCenter и
-// прямоугольника, ориентированного в направлении ptWall, центр которого совпадает с центром круга
-// высота этого прямоугольника составляет 2*fpRadius, его шириной считается ptWall
+// РѕРїР°СЃРЅР°СЏ РѕР±Р»Р°СЃС‚СЊ РїСЂРµРґСЃС‚Р°РІР»СЏРµС‚ СЃРѕР±РѕР№ РїРµСЂРµСЃРµС‡РµРЅРёРµ РєСЂСѓРіР° СЂР°РґРёСѓСЃРѕРј fabs(ptWall) РІ С‚РѕС‡РєРµ ptCenter Рё
+// РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР°, РѕСЂРёРµРЅС‚РёСЂРѕРІР°РЅРЅРѕРіРѕ РІ РЅР°РїСЂР°РІР»РµРЅРёРё ptWall, С†РµРЅС‚СЂ РєРѕС‚РѕСЂРѕРіРѕ СЃРѕРІРїР°РґР°РµС‚ СЃ С†РµРЅС‚СЂРѕРј РєСЂСѓРіР°
+// РІС‹СЃРѕС‚Р° СЌС‚РѕРіРѕ РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРєР° СЃРѕСЃС‚Р°РІР»СЏРµС‚ 2*fpRadius, РµРіРѕ С€РёСЂРёРЅРѕР№ СЃС‡РёС‚Р°РµС‚СЃСЏ ptWall
 void SAIObjectPlacement::CreateDangerWall(CAIMap &map, const CPlot3D &ptCenter, float fpRadius,
                                           const CPlot3D &ptWall)
 {
@@ -177,7 +177,7 @@ void SAIObjectPlacement::CreateDangerWall(CAIMap &map, const CPlot3D &ptCenter, 
     ptNormal.x = -ptWall.y;
     ptNormal.y = ptWall.x;
     ptNormal.z = 0;
-    // захватываем больше тайлов чем нужно чтобы опасная область гарантированно была помечена
+    // Р·Р°С…РІР°С‚С‹РІР°РµРј Р±РѕР»СЊС€Рµ С‚Р°Р№Р»РѕРІ С‡РµРј РЅСѓР¶РЅРѕ С‡С‚РѕР±С‹ РѕРїР°СЃРЅР°СЏ РѕР±Р»Р°СЃС‚СЊ РіР°СЂР°РЅС‚РёСЂРѕРІР°РЅРЅРѕ Р±С‹Р»Р° РїРѕРјРµС‡РµРЅР°
     ptNormal /= (Meter2AITile(fpRadius) + 1) * fabs(ptNormal);
 
     Clear();
@@ -473,7 +473,7 @@ void CAILockManager::Lock(void *_pOwner, CLockMatrix *pMatrix, int nX, int nY)
     for (y = 0; y < N_AI_LOCK_MATRIX_SIZE; y++)
         memcpy(nLocksArray[y + nDy] + nDx, pMatrix->nLocks[y], N_AI_LOCK_MATRIX_SIZE);
 
-    // без выполнения этого условия этот код работать не будет
+    // Р±РµР· РІС‹РїРѕР»РЅРµРЅРёСЏ СЌС‚РѕРіРѕ СѓСЃР»РѕРІРёСЏ СЌС‚РѕС‚ РєРѕРґ СЂР°Р±РѕС‚Р°С‚СЊ РЅРµ Р±СѓРґРµС‚
     ASSERT(N_AI_LOCK_BLK_PER_MATRIX * 4 == N_AI_LOCK_MATRIX_SIZE + 4);
     SAILockBlock *pCurBlock = AllocBlock(), **pHashEntry;
     for (y = 0; y < N_AI_LOCK_BLK_PER_MATRIX; y++)
@@ -521,7 +521,7 @@ void CAILockManager::Unlock(void *_pOwner, int nX, int nY)
                     if (pCur->pOwner == _pOwner)
                     {
                         bErased = true;
-                        // вырежем этот блок из списка и добавим его в свободные
+                        // РІС‹СЂРµР¶РµРј СЌС‚РѕС‚ Р±Р»РѕРє РёР· СЃРїРёСЃРєР° Рё РґРѕР±Р°РІРёРј РµРіРѕ РІ СЃРІРѕР±РѕРґРЅС‹Рµ
                         pPrev[0] = pCur->pNext;
                         FreeBlock(pCur);
                         pCur = pPrev[0];
@@ -603,8 +603,8 @@ CAIMap::CAIMap()
     bEnableGraphRecalc = false;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// области для блокирования и проверок различными юнитами
-const int N_UNIT_MASK_FLY = 0x0000000F, // маски террейнов соответсвующих типов юнитов
+// РѕР±Р»Р°СЃС‚Рё РґР»СЏ Р±Р»РѕРєРёСЂРѕРІР°РЅРёСЏ Рё РїСЂРѕРІРµСЂРѕРє СЂР°Р·Р»РёС‡РЅС‹РјРё СЋРЅРёС‚Р°РјРё
+const int N_UNIT_MASK_FLY = 0x0000000F, // РјР°СЃРєРё С‚РµСЂСЂРµР№РЅРѕРІ СЃРѕРѕС‚РІРµС‚СЃРІСѓСЋС‰РёС… С‚РёРїРѕРІ СЋРЅРёС‚РѕРІ
     N_UNIT_MASK_3X3 = 0x0FF00000, N_UNIT_MASK_7X7 = 0xF0000000;
 static int nLStar3[][2] = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 100, 100 } },
            nLStar5[][2] = { { -2, 0 }, { -1, -1 }, { -1, 0 }, { -1, 1 },   { 0, -2 },
@@ -1662,7 +1662,7 @@ inline BYTE GetLockCheckValue(float fpRadius)
     return nRes;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// ширины юнитов в зависимости от aiclass
+// С€РёСЂРёРЅС‹ СЋРЅРёС‚РѕРІ РІ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РѕС‚ aiclass
 static float fpUnitRadiuses[8] = { 0.4f, 0.4f, 0.4f, 0.4f, 0.4f, 0.7f, 0.7f, 1.5f };
 BYTE CAIMap::GetUnitLockCheck(int nUnitClass)
 {
@@ -1751,8 +1751,8 @@ void CAIMap::ConvertLocks(const CPlot3D &ptPlace, bool bLock)
         staticLocks.Unlock(pOwner, nLx, nLy);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// можно ли поставить pObject по указанным координатам, и если нельзя то насколько
-// серьезна причина
+// РјРѕР¶РЅРѕ Р»Рё РїРѕСЃС‚Р°РІРёС‚СЊ pObject РїРѕ СѓРєР°Р·Р°РЅРЅС‹Рј РєРѕРѕСЂРґРёРЅР°С‚Р°Рј, Рё РµСЃР»Рё РЅРµР»СЊР·СЏ С‚Рѕ РЅР°СЃРєРѕР»СЊРєРѕ
+// СЃРµСЂСЊРµР·РЅР° РїСЂРёС‡РёРЅР°
 bool CAIMap::NotLocked(CMapObject *pObject, int nX, int nY, EAILock &res)
 {
     int nTypeID = pObject->GetTypeID();
@@ -1772,7 +1772,7 @@ bool CAIMap::NotLocked(CMapObject *pObject, int nX, int nY, EAILock &res)
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// можно при текущем раскладе блокировок юниту pUnit переместится на (nX, nY)
+// РјРѕР¶РЅРѕ РїСЂРё С‚РµРєСѓС‰РµРј СЂР°СЃРєР»Р°РґРµ Р±Р»РѕРєРёСЂРѕРІРѕРє СЋРЅРёС‚Сѓ pUnit РїРµСЂРµРјРµСЃС‚РёС‚СЃСЏ РЅР° (nX, nY)
 bool CAIMap::CanMoveTo(CUnit *pUnit, int nX, int nY, EAILock &res)
 {
     res=AI_LOCK_STATIC;if(!TileInBounds(nX,nY))return false;
@@ -1906,8 +1906,8 @@ void CAIMap::SetUnpassableDueToTerrainGradient(int nLowX, int nHighX, int nLowY,
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// перенести области напроходимости на nDX, nDY nLowX etc - куда переносить ( регион назначения ) ,
-// nDx - смещени
+// РїРµСЂРµРЅРµСЃС‚Рё РѕР±Р»Р°СЃС‚Рё РЅР°РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё РЅР° nDX, nDY nLowX etc - РєСѓРґР° РїРµСЂРµРЅРѕСЃРёС‚СЊ ( СЂРµРіРёРѕРЅ РЅР°Р·РЅР°С‡РµРЅРёСЏ ) ,
+// nDx - СЃРјРµС‰РµРЅРё
 void CAIMap::ShiftUnpassableTerrain(int nKind, int nDX, int nDY, int nLowX, int nHighX, int nLowY,
                                     int nHighY)
 {
@@ -2029,9 +2029,9 @@ void CAIMap::RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, 
     nLowY = Max(0, nLowY);
     nHighX = Min(XSize() - 1, nHighX);
     nHighY = Min(YSize() - 1, nHighY);
-    // получим координаты области, в которую будут переносится рассчитанные проходимости
+    // РїРѕР»СѓС‡РёРј РєРѕРѕСЂРґРёРЅР°С‚С‹ РѕР±Р»Р°СЃС‚Рё, РІ РєРѕС‚РѕСЂСѓСЋ Р±СѓРґСѓС‚ РїРµСЂРµРЅРѕСЃРёС‚СЃСЏ СЂР°СЃСЃС‡РёС‚Р°РЅРЅС‹Рµ РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё
     int nCLowX = nLowX, nCLowY = nLowY, nCHighX = nHighX, nCHighY = nHighY;
-    // расширим область вычисления проходимостей
+    // СЂР°СЃС€РёСЂРёРј РѕР±Р»Р°СЃС‚СЊ РІС‹С‡РёСЃР»РµРЅРёСЏ РїСЂРѕС…РѕРґРёРјРѕСЃС‚РµР№
     nLowX -= 3;
     nHighX += 3;
     nLowY -= 3;
@@ -2054,7 +2054,7 @@ void CAIMap::RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, 
             for (x = nLowX; x <= nHighX; x++)
                 tempMap[y][x] = (char)CalcOneTilePassability(terra, i, nUnitHeight, x, y);
         }
-        // перенесем рассчитанные проходимости для нужной области в основную карту
+        // РїРµСЂРµРЅРµСЃРµРј СЂР°СЃСЃС‡РёС‚Р°РЅРЅС‹Рµ РїСЂРѕС…РѕРґРёРјРѕСЃС‚Рё РґР»СЏ РЅСѓР¶РЅРѕР№ РѕР±Р»Р°СЃС‚Рё РІ РѕСЃРЅРѕРІРЅСѓСЋ РєР°СЂС‚Сѓ
         for (y = nCLowY; y <= nCHighY; y++)
         {
             for (x = nCLowX; x <= nCHighX; x++)
@@ -2064,7 +2064,7 @@ void CAIMap::RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, 
                 tile.dwTerrains |= int(tempMap[y][x]) << (i * 4);
             }
         }
-        // расширим области непроходимого террейна
+        // СЂР°СЃС€РёСЂРёРј РѕР±Р»Р°СЃС‚Рё РЅРµРїСЂРѕС…РѕРґРёРјРѕРіРѕ С‚РµСЂСЂРµР№РЅР°
         pArea = GetTerrainArea(i);
         for (k = 0; k < pArea->GetSize(); k++)
             ShiftUnpassableTerrain(i, (*pArea)[k].x, (*pArea)[k].y, nCLowX, nCHighX, nCLowY,
@@ -2090,16 +2090,16 @@ void CAIMap::RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, 
         map[y][2].dwTerrains = 0;
         map[y][XSize() - 3].dwTerrains = 0;
     }
-    // если пришла пора - перестроим граф
+    // РµСЃР»Рё РїСЂРёС€Р»Р° РїРѕСЂР° - РїРµСЂРµСЃС‚СЂРѕРёРј РіСЂР°С„
     if (bEnableGraphRecalc)
     {
         POSITION pos;
-        // определим область, подлежащую реконструкции
+        // РѕРїСЂРµРґРµР»РёРј РѕР±Р»Р°СЃС‚СЊ, РїРѕРґР»РµР¶Р°С‰СѓСЋ СЂРµРєРѕРЅСЃС‚СЂСѓРєС†РёРё
         int nGLX = nLowX / N_AI_GRAPH_CELL_SIZE - 1;
         int nGLY = nLowY / N_AI_GRAPH_CELL_SIZE - 1;
         int nGHX = nHighX / N_AI_GRAPH_CELL_SIZE + 1;
         int nGHY = nHighY / N_AI_GRAPH_CELL_SIZE + 1;
-        // уберем лишних свидетелей
+        // СѓР±РµСЂРµРј Р»РёС€РЅРёС… СЃРІРёРґРµС‚РµР»РµР№
         CUnitList units;
         float fpRadius = AITile2Meter(
             sqrt(sqr((nHighX - nLowX) * 0.5f + 1) + sqr((nHighY - nLowY) * 0.5f + 1)));
@@ -2111,9 +2111,9 @@ void CAIMap::RealConvertObjMapToPassabilities(int nLowX, int nHighX, int nLowY, 
             CUnit *pUnit = units.GetNext(pos);
             RemoveObject(pUnit);
         }
-        // собственно перестройка
+        // СЃРѕР±СЃС‚РІРµРЅРЅРѕ РїРµСЂРµСЃС‚СЂРѕР№РєР°
         aiGraph.BuildRegion(this, nGLX, nGHX, nGLY, nGHY);
-        // вернем свидетелей как ни в чем не бывало
+        // РІРµСЂРЅРµРј СЃРІРёРґРµС‚РµР»РµР№ РєР°Рє РЅРё РІ С‡РµРј РЅРµ Р±С‹РІР°Р»Рѕ
         for (pos = units.GetHeadPosition(); pos;)
         {
             CUnit *pUnit = units.GetNext(pos);
@@ -2343,8 +2343,8 @@ void CAIMap::ClearMapForLongBackTrace(CAIRoute &route)
 /////////////////////////////////////////////////////////////////////////////////////
 struct SWishPoint
 {
-    int nX, nY;   // координаты, в которые нужно прийти
-    POSITION pos; // если не пришли, то кто виноват
+    int nX, nY;   // РєРѕРѕСЂРґРёРЅР°С‚С‹, РІ РєРѕС‚РѕСЂС‹Рµ РЅСѓР¶РЅРѕ РїСЂРёР№С‚Рё
+    POSITION pos; // РµСЃР»Рё РЅРµ РїСЂРёС€Р»Рё, С‚Рѕ РєС‚Рѕ РІРёРЅРѕРІР°С‚
     SWishPoint() = default;
     SWishPoint(int x, int y, POSITION ppos)
         : nX(x)
@@ -2634,7 +2634,7 @@ int CAIMap::GetTerraType(const CPlot3D &p) const
 void CAIMap::DrawMap(int nUnit, const char *lpszFileName)
 {
     char letters[] = " 123456789ABCDEF";
-    char hletters[] = "абвгдежзийклмнопрстуфхцчшщьыъэюя";
+    char hletters[] = "\xE0\xE1\xE2\xE3\xE4\xE5\xE6\xE7\xE8\xE9\xEA\xEB\xEC\xED\xEE\xEF\xF0\xF1\xF2\xF3\xF4\xF5\xF6\xF7\xF8\xF9\xFC\xFB\xFA\xFD\xFE\xFF" /* Р°Р±РІРіРґРµР¶Р·РёР№РєР»РјРЅРѕРїСЂСЃС‚СѓС„С…С†С‡С€С‰СЊС‹СЉСЌСЋСЏ */;
     //	fstream f( lpszFileName );
     FILE *f = fopen(lpszFileName, "wb");
     if (!f)
@@ -2825,7 +2825,7 @@ float CAIMap::TraceReliefDH(const CPlot3D &src, const CPlot3D &dst)
     return nRes / fpZMult; //(nMaxH - nMinH) / fpZMult;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// определить все тайлы из которых видно требуемый объект
+// РѕРїСЂРµРґРµР»РёС‚СЊ РІСЃРµ С‚Р°Р№Р»С‹ РёР· РєРѕС‚РѕСЂС‹С… РІРёРґРЅРѕ С‚СЂРµР±СѓРµРјС‹Р№ РѕР±СЉРµРєС‚
 void CAIMap::TraceVisionToArea(const CPlot3D &ptSrc, float fpSenseRadius,
                                const CPlot3D &ptVisionDir, float fpVisionArc, float fpTargetH,
                                SVisibilityMask &res)

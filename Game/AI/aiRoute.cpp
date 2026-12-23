@@ -201,7 +201,7 @@ void CRouteWalker::MakeSegment(CPlot2D &start, CPlot2D &finish, int nCount, floa
         nSpeedsCounter++;
         return;
     }
-    // начальные и конечные интервалы считаются по 0.5
+    // РЅР°С‡Р°Р»СЊРЅС‹Рµ Рё РєРѕРЅРµС‡РЅС‹Рµ РёРЅС‚РµСЂРІР°Р»С‹ СЃС‡РёС‚Р°СЋС‚СЃСЏ РїРѕ 0.5
     float fpLen1 = nCount + fpStartMargin - fpFinishMargin;
     ASSERT(fpLen1 != 0);
     fpLen1 = 1 / fpLen1;
@@ -317,7 +317,7 @@ void CRouteWalker::StartRotation(float fpX, float fpY, float fpAngSpeed)
         fpDeltaAngle = 0;
         return;
     }
-    // если задана угловая скорость, то использовать ее, иначе скорость по умолчанию
+    // РµСЃР»Рё Р·Р°РґР°РЅР° СѓРіР»РѕРІР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ, С‚Рѕ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РµРµ, РёРЅР°С‡Рµ СЃРєРѕСЂРѕСЃС‚СЊ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
     if (fpAngSpeed)
         fpActiveAngularSpeed = fpAngSpeed;
     else
@@ -330,7 +330,7 @@ void CRouteWalker::StartRotation(float fpX, float fpY, float fpAngSpeed)
         fpDeltaAngle += 2 * FP_PI;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// получить направление поворота по прошествии fpTime от начала
+// РїРѕР»СѓС‡РёС‚СЊ РЅР°РїСЂР°РІР»РµРЅРёРµ РїРѕРІРѕСЂРѕС‚Р° РїРѕ РїСЂРѕС€РµСЃС‚РІРёРё fpTime РѕС‚ РЅР°С‡Р°Р»Р°
 bool CRouteWalker::GetRotation(float fpTime, CPlot3D &vec)
 {
     bool bRv;
@@ -351,8 +351,8 @@ bool CRouteWalker::GetRotation(float fpTime, CPlot3D &vec)
     return bRv;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// получить направление поворота и, возможно, позицию юнита через fpTime после начала
-// движения
+// РїРѕР»СѓС‡РёС‚СЊ РЅР°РїСЂР°РІР»РµРЅРёРµ РїРѕРІРѕСЂРѕС‚Р° Рё, РІРѕР·РјРѕР¶РЅРѕ, РїРѕР·РёС†РёСЋ СЋРЅРёС‚Р° С‡РµСЂРµР· fpTime РїРѕСЃР»Рµ РЅР°С‡Р°Р»Р°
+// РґРІРёР¶РµРЅРёСЏ
 bool CRouteWalker::GetMovement(float time, bool &rotating, CPlot3D &pos, CPlot3D &vec, float &speed, int &tileX, int &tileY, const CAIRoute &support, float *supportZ)
 {
     if(points.GetSize()<2){speed=0;return false;}

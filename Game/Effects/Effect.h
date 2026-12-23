@@ -274,7 +274,7 @@ class CEffectWall : public CEffectParticle
 {
 public:
     CPlot3D
-        ptWallDirection; // Вектор от центра эффекта, показывающий где должен присутствовать эффект
+        ptWallDirection; // Р’РµРєС‚РѕСЂ РѕС‚ С†РµРЅС‚СЂР° СЌС„С„РµРєС‚Р°, РїРѕРєР°Р·С‹РІР°СЋС‰РёР№ РіРґРµ РґРѕР»Р¶РµРЅ РїСЂРёСЃСѓС‚СЃС‚РІРѕРІР°С‚СЊ СЌС„С„РµРєС‚
 public:
     CEffectWall();
     virtual ~CEffectWall() { Destroy(); }

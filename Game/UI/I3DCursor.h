@@ -10,10 +10,10 @@ namespace OwnedRender { struct E3CursorStrip; }
 struct SCursor2DInfo
 {
     std::shared_ptr<const OwnedRender::E3CursorStrip> image;
-    CSize sizeCursor;                       // Размер одного курсора
-    DWORD dwAnimNumb;                       // Количество фаз анимаций курсора
-    DWORD dwCurAnim;                        // Текущая фаза анимации
-    CPoint ptHotSpot;                       // Активная точка курсора
+    CSize sizeCursor;                       // Р Р°Р·РјРµСЂ РѕРґРЅРѕРіРѕ РєСѓСЂСЃРѕСЂР°
+    DWORD dwAnimNumb;                       // РљРѕР»РёС‡РµСЃС‚РІРѕ С„Р°Р· Р°РЅРёРјР°С†РёР№ РєСѓСЂСЃРѕСЂР°
+    DWORD dwCurAnim;                        // РўРµРєСѓС‰Р°СЏ С„Р°Р·Р° Р°РЅРёРјР°С†РёРё
+    CPoint ptHotSpot;                       // РђРєС‚РёРІРЅР°СЏ С‚РѕС‡РєР° РєСѓСЂСЃРѕСЂР°
 
     SCursor2DInfo(const char *szImageFileName, int x = 0, int y = 0);
     void GetCursorRect(CRect &rect);
@@ -31,7 +31,7 @@ private:
 
     CRect m_rectBack;
     CRect m_rectDstCur;
-    CRect m_rectSrcCur; // rect в картинки с фазами курсора
+    CRect m_rectSrcCur; // rect РІ РєР°СЂС‚РёРЅРєРё СЃ С„Р°Р·Р°РјРё РєСѓСЂСЃРѕСЂР°
     CRect m_rectScreen;
 
     CSimplyArray<SCursor2DInfo *, SCursor2DInfo *> m_aCursorInfo;
@@ -64,7 +64,7 @@ public:
     void Draw();      // Draw cursor to render surface
 
     // Other functions
-    int SetMode(int nType); // возвращает предыдущий тип курсора
+    int SetMode(int nType); // РІРѕР·РІСЂР°С‰Р°РµС‚ РїСЂРµРґС‹РґСѓС‰РёР№ С‚РёРї РєСѓСЂСЃРѕСЂР°
     int GetMode() const { return m_eCursorType; }
     void Show(BOOL bShow);
     bool IsShown() const { return m_isShow != FALSE; }

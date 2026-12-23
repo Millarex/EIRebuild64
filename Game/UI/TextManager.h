@@ -22,15 +22,15 @@ public:
     BOOL OpenResource(LPCSTR pszFileName, BOOL bWriteAccess = FALSE);
     void CloseResource();
     void CloseResource(LPCSTR pszFileName);
-    // Ищет требуемый ресурс и возвращает его координаты
-    // NULL если не найден, если размер ресурса не требуется,
-    // можно оставить равным NULL
+    // РС‰РµС‚ С‚СЂРµР±СѓРµРјС‹Р№ СЂРµСЃСѓСЂСЃ Рё РІРѕР·РІСЂР°С‰Р°РµС‚ РµРіРѕ РєРѕРѕСЂРґРёРЅР°С‚С‹
+    // NULL РµСЃР»Рё РЅРµ РЅР°Р№РґРµРЅ, РµСЃР»Рё СЂР°Р·РјРµСЂ СЂРµСЃСѓСЂСЃР° РЅРµ С‚СЂРµР±СѓРµС‚СЃСЏ,
+    // РјРѕР¶РЅРѕ РѕСЃС‚Р°РІРёС‚СЊ СЂР°РІРЅС‹Рј NULL
     LPBYTE GetFile(LPCSTR pszFileName, LPDWORD pnDataSize = NULL);
     bool CloseFile(LPBYTE pFileImage);
     //
-    void GetFileList(CStringArray &aNames, LPCSTR pszMask = NULL); // список всех файлов в ресурсе
+    void GetFileList(CStringArray &aNames, LPCSTR pszMask = NULL); // СЃРїРёСЃРѕРє РІСЃРµС… С„Р°Р№Р»РѕРІ РІ СЂРµСЃСѓСЂСЃРµ
     BOOL CheckFileExist(LPCSTR pszFileName);
-// Сборка мусора
+// РЎР±РѕСЂРєР° РјСѓСЃРѕСЂР°
 #ifdef TRY_OPEN_EXTERNAL_RESOURCES
     void CloseFiles();
 #else
