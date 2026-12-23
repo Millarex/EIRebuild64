@@ -166,7 +166,7 @@ AI, скрипты и интерфейс подают команды в `CUnitSe
 
 | Порядок | Файл | Строк | Как делить |
 |---|---|---|---|
-| 1 | [I3DScreenMission.cpp](../../Game/UI/I3DScreenMission.cpp) | 6769 | По классам: сам экран и панели вывода, карты, предметов, заклинаний, навыков, часов, оружия |
+| 1 | [I3DScreenMission.cpp](../../Game/UI/I3DScreenMission.cpp) | 6781 | По классам: сам экран и панели вывода, карты, предметов, заклинаний, навыков, часов, оружия |
 | 2 | [Particle.cpp](../../Game/Effects/Particle.cpp) | 5873 | По видам эффектов |
 | 3 | [I3DInventory.cpp](../../Game/UI/I3DInventory.cpp) | 5345 | По классам: экран предметов, описание предмета, кэши картинок |
 | 4 | [WorldClient.cpp](../../Game/World/WorldClient.cpp) | 4184 | По группам функций `CWorldClient` |

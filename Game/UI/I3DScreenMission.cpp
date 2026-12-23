@@ -510,6 +510,12 @@ void CI3DScreenMission::QuestUpdate(LPCTSTR pszQuestVar, float fState)
 }
 /////////////////////////////////////////////////////////////////////////////////////
 namespace {
+// Верховая езда не закончена и выключена. Без ключа HorseRiding нет кнопки, посадки
+// и восстановления всадника из сохранения: docs/engine/unfinished-mechanics.md.
+bool RidingEnabled() {
+    const auto* mod = ModRuntime::Current();
+    return mod && mod->CombatSetting("HorseRiding");
+}
 bool Rideable(CUnit* unit) {
     return unit && !unit->IsDead() && unit->GetMaskName() &&
         _stricmp(unit->GetMaskName(),"unanhoho") == 0;
@@ -594,6 +600,12 @@ void RestoreRiding(CUnit* rider) {
     const CString key=RidingSaveKey(rider);
     const int hi=int(vars.GetVar(key+"hi")),lo=int(vars.GetVar(key+"lo"));
     if(hi<=0 || hi>32768 || lo<0 || lo>65535)return;
+    if(!RidingEnabled()) {
+        // Сохранение сделано верхом: герой остаётся стоять рядом с лошадью.
+        StoreRiding(rider);
+        GameJournal::Event("RIDING","disabled","rider=%d",rider->GetID());
+        return;
+    }
     const int id=((hi-1)<<16)|lo;
     if(auto* horse=theWorldServer.GetUnit(id); Rideable(horse) && !rider->IsDead()) {
         rider->ridingHorse=id;horse->ridingPassenger=rider->GetID();
@@ -1451,7 +1463,7 @@ void CI3DScreenMission::PerformAction(CUnit *pU, CPoint point)
         break;
 
     case MODE_RIDE_TARGET:
-        if (pHero && Rideable(pU) && theWorldServer.GetMapObjectManager()) {
+        if (RidingEnabled() && pHero && Rideable(pU) && theWorldServer.GetMapObjectManager()) {
             auto* rider = theWorldServer.GetUnit(pHero->GetID());
             auto* horse = theWorldServer.GetUnit(pU->GetID());
             if (RidingDriver(rider) && RidingDriver(horse) && rider->ridingHorse < 0 && !rider->RidingTransition(theWorld.GetRenderTimeSegments())) {
@@ -3575,7 +3587,7 @@ void CI3DObjectSkills::SetUnit(CUnit *pNewUnit, bool bIsSomeone)
         else goCampToolTip = "Camp";
         text->CloseText();
         GetArea(nSkills - 1)->SetToolTip(goCampToolTip, 1);
-        if (pUnit && theWorldServer.GetMapObjectManager() &&
+        if (RidingEnabled() && pUnit && theWorldServer.GetMapObjectManager() &&
             IWorldClient.GetPlayer()->GetPlayer()->IsMainHero(pUnit)) {
             AddSkill("initqi1item","jmv_mount",RidingSkill);
             GetArea(nSkills-1)->SetToolTip("\xd1\xe5\xf1\xf2\xfc\x20\xed\xe0\x20\xeb\xee\xf8\xe0\xe4\xfc",1);
