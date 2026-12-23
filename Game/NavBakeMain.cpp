@@ -275,7 +275,9 @@ int wmain(int argc,wchar_t** argv) {
         MapScheduler scheduler;
         NavigationBake::overlap=[&] {scheduler.SuspendMap();};
         printf("BAKE_MEMORY budget=%llu map_reserve=%llu maps_in_flight=%u\n",memoryBudget,mapReserve,mapLimit);
+        bool zone6=false;
         auto bakeNext=[&](const std::pair<std::string,std::string>& map) {
+            const bool frozen=Navigation::ResourceName(map.first.c_str())=="zone6.mpr"&&Navigation::ResourceName(map.second.c_str())=="zone6.mob";
             ++active;struct ReleaseSlot {unsigned& active;~ReleaseSlot(){--active;}} releaseSlot{active};
             const auto start=Clock::now();
             printf("MAP_BEGIN mpr=%s mob=%s\n",map.first.c_str(),map.second.c_str());fflush(stdout);
@@ -309,7 +311,7 @@ int wmain(int argc,wchar_t** argv) {
                             map.first.c_str(),map.second.c_str(),agent.name,agent.profile.radius,profile.at("tiles").get<unsigned>(),
                             static_cast<unsigned long long>(std::filesystem::file_size(output/Navigation::MeshFilename(map.first,map.second,type))),profile.at("polygons").get<unsigned>());
                     }
-                    bytes=cache.at("bytes").get<std::uint64_t>();totalBytes+=bytes;++completed;
+                    bytes=cache.at("bytes").get<std::uint64_t>();totalBytes+=bytes;++completed;zone6|=frozen;
                     printf("MAP_DONE mpr=%s mob=%s import_ms=0 total_ms=%lld profiles=%u bytes=%llu\n",map.first.c_str(),map.second.c_str(),Milliseconds(start),unsigned(Navigation::AgentCount),static_cast<unsigned long long>(bytes));fflush(stdout);return;
                 }catch(const std::exception&) {}
                 {
@@ -346,7 +348,7 @@ int wmain(int argc,wchar_t** argv) {
                     {std::ofstream file(temporary,std::ios::binary|std::ios::trunc);if(!file.write(cache.data(),cache.size())||!file.flush())throw std::runtime_error("Cannot write import cache");}
                     if(!MoveFileExW(temporary.c_str(),importCachePath.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))throw std::runtime_error("Cannot publish import cache");
                 }
-                ++completed;
+                ++completed;zone6|=frozen;
                 printf("MAP_DONE mpr=%s mob=%s import_ms=%lld total_ms=%lld profiles=%u bytes=%llu\n",
                     map.first.c_str(),map.second.c_str(),importMs,Milliseconds(start),unsigned(Navigation::AgentCount),static_cast<unsigned long long>(bytes));
             }catch(const std::exception& e) {
@@ -367,6 +369,31 @@ int wmain(int argc,wchar_t** argv) {
             }
             scheduler.Poll();
             if(!scheduler.Empty())Sleep(1);
+        }
+        // The game replaces zone6 navigation when its lake freezes. That second
+        // set has the zone6 identity plus the 19 objects of zone6_ice.mob. It
+        // starts last: the shared body table is complete by then.
+        const auto iceMob=ModRuntime::MapPath("zone6_ice.mob");
+        if(zone6&&std::filesystem::is_regular_file(iceMob)) {
+            scheduler.Add([&] {
+                const auto start=Clock::now();
+                printf("MAP_BEGIN mpr=zone6.mpr mob=zone6.mob variant=ice\n");fflush(stdout);
+                try {
+                    CWorldServer world(true);SavedWorldScope worldScope(&world);
+                    struct DestroyWorld {CWorldServer& world;~DestroyWorld(){world.Destroy();}} cleanup{world};
+                    if(!world.Create()||!world.LoadNavigationScene("zone6.mpr","zone6.mob")||
+                        !world.AddSecondaryMob(std::filesystem::absolute(iceMob).string().c_str(),true))
+                        throw std::runtime_error("Frozen zone6 import failed");
+                    const auto bytes=world.aiMap.Navigation().Bake(output,bodyTable,world,true);totalBytes+=bytes;
+                    printf("MAP_DONE mpr=zone6.mpr mob=zone6.mob variant=ice total_ms=%lld profiles=%u bytes=%llu\n",
+                        Milliseconds(start),unsigned(Navigation::AgentCount),static_cast<unsigned long long>(bytes));
+                }catch(const std::exception& e) {
+                    ++errors;
+                    fprintf(stderr,"MAP_ERROR mpr=zone6.mpr mob=zone6.mob variant=ice code=4 ms=%lld reason=%s\n",Milliseconds(start),e.what());
+                }
+                fflush(stdout);fflush(stderr);
+            });
+            while(!scheduler.Empty()){scheduler.Poll();if(!scheduler.Empty())Sleep(1);}
         }
         // Individual MOBs may extend the shared table with non-un* models.
         totalBytes+=bodyTable.size()-initialBodyBytes;

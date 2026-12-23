@@ -50,5 +50,5 @@ public:
     Navigation::Bytes Bodies(CWorldServer& world,const Navigation::Bytes& previous={});
     void Object(CMapObject* object,bool remove,CAIMap& map);
     std::uint64_t Bake(const std::string& map,const std::string& mob,const std::filesystem::path& directory,
-        Navigation::Bytes& table,const Navigation::Bytes& authored);
+        Navigation::Bytes& table,const Navigation::Bytes& authored,const std::string& variant={});
 };

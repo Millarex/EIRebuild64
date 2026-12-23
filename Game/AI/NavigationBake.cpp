@@ -526,7 +526,7 @@ Navigation::Bytes NavigationBake::Bodies(CWorldServer& world,const Navigation::B
         Body(world,mask,float(strength),float(grace),float(tall));
     return Navigation::StoreBodies(bodyTable);
 }
-std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string& mobName,const std::filesystem::path& directory,Navigation::Bytes& table,const Navigation::Bytes& authored) {
+std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string& mobName,const std::filesystem::path& directory,Navigation::Bytes& table,const Navigation::Bytes& authored,const std::string& variant) {
     bodyTable=Navigation::LoadBodies(table);
     // MOB units may use models outside the conventional un* resource names.
     // Measure those real bodies offline and retain their full morph grid in
@@ -556,7 +556,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
             if(!file.read(reinterpret_cast<char*>(bytes.data()),bytes.size()))throw std::runtime_error("Nav64: unreadable source cache");
             return bytes;
         };
-        const auto bytes=read(CacheDirectory()/(sourceStem+".navcache"));auto cache=nlohmann::json::parse(bytes.begin(),bytes.end());
+        const auto bytes=read(CacheDirectory()/(sourceStem+variant+".navcache"));auto cache=nlohmann::json::parse(bytes.begin(),bytes.end());
         const auto checksum=cache.at("checksum").get<Bytes>();cache.erase("checksum");const auto text=cache.dump();
         if(cache.at("version")!=1||cache.at("algorithm")!=AlgorithmVersion||checksum!=Digest(Bytes(text.begin(),text.end())))
             throw std::runtime_error("Nav64: stale source cache");
@@ -584,7 +584,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     // This disposable companion binds the input signatures to the complete
     // published set. A missing, interrupted or damaged set is a full bake.
     try {
-        const auto bytes=read(CacheDirectory()/(cacheStem+".navcache"));
+        const auto bytes=read(CacheDirectory()/(cacheStem+variant+".navcache"));
         auto cache=nlohmann::json::parse(bytes.begin(),bytes.end());
         const auto checksum=cache.at("checksum").get<Bytes>();cache.erase("checksum");
         const auto text=cache.dump();
@@ -680,8 +680,8 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     // No standalone test, simulation, game tick, script or renderer runs here.
     const auto stem=std::filesystem::path(mapName).stem().string()+"--"+std::filesystem::path(mobName).stem().string();
     std::filesystem::create_directories(reportDirectory);
-    std::ofstream losses(reportDirectory/(stem+".losses.csv"));losses<<"profile,class,x,y,z,reason\n";
-    std::ofstream water(reportDirectory/(stem+".water-gains.csv"));water<<"profile,x,y,z,depth,water_limit,forbidden,surface,legacy_reason\n";
+    std::ofstream losses(reportDirectory/(stem+variant+".losses.csv"));losses<<"profile,class,x,y,z,reason\n";
+    std::ofstream water(reportDirectory/(stem+variant+".water-gains.csv"));water<<"profile,x,y,z,depth,water_limit,forbidden,surface,legacy_reason\n";
     for(int type=0;type<AgentCount;++type) {
         const auto& mesh=*built[type];const int c=mesh.profile.materialClass;
         unsigned oldCount=0,lost=0,gained=0,waterGained=0,forbiddenWaterGained=0,stepCount=0,stepFailed=0,stepStalled=0;
@@ -714,7 +714,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
         const float cellArea=AITile2Meter(1.f)*AITile2Meter(1.f);
         printf("QUALITY mpr=%s mob=%s profile=%s class=%d legacy_cells=%u lost=%u lost_m2=%.2f gained=%u gained_m2=%.2f gained_water_m2=%.2f gained_forbidden_water_m2=%.2f step_samples=%u step_failed=%u step_stalled=%u\n",mapName.c_str(),mobName.c_str(),Agents[type].name,c,oldCount,lost,lost*cellArea,gained,gained*cellArea,waterGained*cellArea,forbiddenWaterGained*cellArea,stepCount,stepFailed,stepStalled);fflush(stdout);
     }
-    std::ofstream connections(reportDirectory/(stem+".connections.csv"));
+    std::ofstream connections(reportDirectory/(stem+variant+".connections.csv"));
     connections<<"profile,id,model,surface,x,y,z,out_x,out_y,status,length\n";
     for(const auto& entry:objects) {
         std::vector<Point> samples;Point low{FLT_MAX,FLT_MAX,FLT_MAX},high{-FLT_MAX,-FLT_MAX,-FLT_MAX};
@@ -739,7 +739,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
             connections<<Agents[type].name<<','<<entry.first<<','<<model<<','<<(placed?start.surface:surface)<<','<<start.position.x<<','<<start.position.y<<','<<start.position.z<<','<<destination.x<<','<<destination.y<<','<<(placed?StatusName(best.status):"no_surface")<<','<<best.length<<'\n';
         }
     }
-    std::ofstream units(reportDirectory/(stem+".placements.csv"));units<<"id,model,profile,x,y,z,distance,reason\n";
+    std::ofstream units(reportDirectory/(stem+variant+".placements.csv"));units<<"id,model,profile,x,y,z,distance,reason\n";
     for(const auto& entry:sourceWorld->mapObjects)if(entry.second->WhoAmI()==HPC_UNIT) {
         auto* unit=static_cast<CUnit*>(entry.second);auto cp=unit->GetCP();const auto& shape=unit->GetComplection();
         const auto size=bodyTable.Lookup(ResourceName(unit->GetMaskName()),shape.strength,shape.grace,shape.tall);
@@ -801,7 +801,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
         cache["profiles"].push_back({{"mesh",Digest(outputs[type])},{"keys",built[type]->tileKeys},{"tiles",built[type]->tiles},{"polygons",polygons}});
     }
     const auto unsignedText=cache.dump();cache["checksum"]=Digest(Bytes(unsignedText.begin(),unsignedText.end()));
-    const auto cacheText=cache.dump();Atomic(CacheDirectory()/(stem+".navcache"),Bytes(cacheText.begin(),cacheText.end()));
+    const auto cacheText=cache.dump();Atomic(CacheDirectory()/(stem+variant+".navcache"),Bytes(cacheText.begin(),cacheText.end()));
     printf("PHASE_TIMING map=%s source_ms=%lld source_serialize_compress_ms=%lld tiles_ms=%lld serialize_compress_ms=%lld quality_ms=%lld write_ms=%lld\n",
         mapName.c_str(),sourceMs,sourceStoreMs,tilesMs,serializeMs,qualityMs,
         std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-writeStart).count());fflush(stdout);

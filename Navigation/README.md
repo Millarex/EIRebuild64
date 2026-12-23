@@ -192,6 +192,15 @@ separate from this baker contract.
   full morph grids, including non-un* models actually used by MOB creatures.
   Runtime never measures bodies. Save field sizes and movement speeds remain.
 
+## Frozen zone6 set
+
+The lake event replaces zone6 navigation with a second set in
+Maps/Nav64/variants/zone6/ice. It keeps the zone6/zone6 identity and adds the
+19 static objects of zone6_ice.mob. When --all, --map zone6 or an affected
+--model bakes zone6 and the mod has zone6_ice.mob, the baker writes this set
+last and checks it through the runtime loader. Its cache and reports carry the
+suffix -ice. bodies.navbody stays in the Nav64 root and is shared.
+
 ## Acceptance
 
 HERO_START must advance by 0.02 m in shared Project/Find/Constrain code; the
