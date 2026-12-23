@@ -625,7 +625,7 @@ void CI3DScreenObjectives::RedrawObjective()
         pFig->SetTexture(textures[1]);
         pFig->SetAmbient(1, 0, 0);
         CI3DPolyArea *pArea = AddArea();
-        pArea->MakeRect(fXScr - 10, fYScr - 10, fXScr + 10, fYScr + 10);
+        pArea->MakeRect(static_cast<int>(fXScr - 10), static_cast<int>(fYScr - 10), static_cast<int>(fXScr + 10), static_cast<int>(fYScr + 10));
         pArea->SetToolTip(80112);
     }
 }

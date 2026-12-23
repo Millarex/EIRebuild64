@@ -818,7 +818,7 @@ void CActionPointChunk::Save()
     WritePlot(ID_ACTION_PT_LOOK_PT, pAction->ptLook);
     WriteDWord(ID_ACTION_PT_WAIT_SEG, pAction->nWaitSeg);
     WriteFloat(ID_ACTION_PT_TURN_SPEED, pAction->fpTurnSpeed);
-    WriteByte(ID_ACTION_PT_FLAGS, pAction->nFlags);
+    WriteByte(ID_ACTION_PT_FLAGS, static_cast<BYTE>(pAction->nFlags));
 
     EndChunk();
 }

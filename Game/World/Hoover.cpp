@@ -77,15 +77,15 @@ BOOL CHoover::Hoover(CWorld *pWorld, CUnit *lpUnit, CList<CItem *, CItem *> &all
         // process common loot
         int nLootedMoney = MINT(lpPrototype->ulCommon.fpPriceMin);
         if (lpPrototype->ulCommon.fpPriceMax > lpPrototype->ulCommon.fpPriceMin)
-            nLootedMoney = random.GetFloat(lpPrototype->ulCommon.fpPriceMin,
-                                           lpPrototype->ulCommon.fpPriceMax);
+            nLootedMoney = static_cast<int>(random.GetFloat(lpPrototype->ulCommon.fpPriceMin,
+                                           lpPrototype->ulCommon.fpPriceMax));
         if (float(Dice(100)) <= lpPrototype->ulCommon.fpProbability)
             nHooveredMoney += nLootedMoney;
         // process rare loot
         nLootedMoney = MINT(lpPrototype->ulRare.fpPriceMin);
         if (lpPrototype->ulRare.fpPriceMax > lpPrototype->ulRare.fpPriceMin)
-            nLootedMoney = random.GetFloat(lpPrototype->ulRare.fpPriceMin,
-                                           lpPrototype->ulRare.fpPriceMax);
+            nLootedMoney = static_cast<int>(random.GetFloat(lpPrototype->ulRare.fpPriceMin,
+                                           lpPrototype->ulRare.fpPriceMax));
         if (float(Dice(100)) <= lpPrototype->ulRare.fpProbability)
             nHooveredMoney += nLootedMoney;
         nHooveredMoney = Max(0, nHooveredMoney);
@@ -270,7 +270,7 @@ int CHoover::HooverCarriedLoot(CWorldServer *world, CUnit *carrier,
         [&](int i){lpUnit->RemoveQuestItem(i);});
     if(!prototype) return TRUE;
     int money=MINT(prototype->ulCommon.fpPriceMin);
-    if(prototype->ulCommon.fpPriceMax>prototype->ulCommon.fpPriceMin) money=random.GetFloat(prototype->ulCommon.fpPriceMin,prototype->ulCommon.fpPriceMax);
+    if(prototype->ulCommon.fpPriceMax>prototype->ulCommon.fpPriceMin) money=static_cast<int>(random.GetFloat(prototype->ulCommon.fpPriceMin,prototype->ulCommon.fpPriceMax));
     if(float(ModNativeCrtRandom::Dice(100))<=prototype->ulCommon.fpProbability) nHooveredMoney+=money;
     const int skill=scienceSkill;
     const int stat=static_cast<int>(Max(25.0f,dexterity))-25;

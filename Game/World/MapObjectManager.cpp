@@ -579,8 +579,8 @@ BOOL CMapObjectManager::SetupStats(SRPGCommonStats *pCommonStats, SRPGUnitStats 
     }
     //
     pUnitStats->fpAttackDistance = pRace->fpAttackDistance;
-    pUnitStats->wAIClassStay = pRace->dwAIClassStay;
-    pUnitStats->wAIClassLie = pRace->dwAIClassLie;
+    pUnitStats->wAIClassStay = static_cast<WORD>(pRace->dwAIClassStay);
+    pUnitStats->wAIClassLie = static_cast<WORD>(pRace->dwAIClassLie);
     pUnitStats->wAIClassCrawl = pUnitStats->wAIClassLie;
     // common absorptions
     for (i = 0; i < RPG_NUM_ATTACK_TYPES; ++i)
@@ -762,8 +762,8 @@ BOOL CMapObjectManager::CreateNewHero(SRPGUnitStats *lpStats, LPCSTR pszPrototyp
     }
     //
     lpStats->fpAttackDistance = pRace->fpAttackDistance;
-    lpStats->wAIClassStay = pRace->dwAIClassStay;
-    lpStats->wAIClassLie = pRace->dwAIClassLie;
+    lpStats->wAIClassStay = static_cast<WORD>(pRace->dwAIClassStay);
+    lpStats->wAIClassLie = static_cast<WORD>(pRace->dwAIClassLie);
     lpStats->wAIClassCrawl = lpStats->wAIClassLie;
 
     // hit locations

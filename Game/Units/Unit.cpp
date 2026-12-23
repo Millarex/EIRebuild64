@@ -2109,8 +2109,8 @@ void CUnit::SetupCampUnitWithUnitStats(SRPGUnitStats *pUnitStats)
     pUnitStats->Export(this, &rpgUserUnitStats);
     RefreshBodyShape();
     float fMaxHP = pUnitStats->GetModifiedHealth(this, pUnitStats->RecalcHP());
-    rpgUserCommonStats.nMaxHP = fMaxHP;
-    rpgUserCommonStats.nHP = pUnitStats->CollectHP(fMaxHP);
+    rpgUserCommonStats.nMaxHP = static_cast<short>(fMaxHP);
+    rpgUserCommonStats.nHP = static_cast<short>(pUnitStats->CollectHP(fMaxHP));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnit::ChangeComplectionWithSpell()

@@ -1062,7 +1062,7 @@ int CUnitServer::GetAnimationLength(DWORD bAnim)
 {
     const SADEntry *pEntry = lpUnit->GetAnimationByIndex(bAnim);
     if (pEntry)
-        return pEntry->dwAnimationLength / lpUnit->GetAnimationCoeff(pEntry);
+        return static_cast<int>(pEntry->dwAnimationLength / lpUnit->GetAnimationCoeff(pEntry));
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1070,7 +1070,7 @@ int CUnitServer::GetAnimationHit(DWORD bAnim)
 {
     const SADEntry *pEntry = lpUnit->GetAnimationByIndex(bAnim);
     if (pEntry)
-        return pEntry->dwHit / lpUnit->GetAnimationCoeff(pEntry);
+        return static_cast<int>(pEntry->dwHit / lpUnit->GetAnimationCoeff(pEntry));
     return 0;
 }
 

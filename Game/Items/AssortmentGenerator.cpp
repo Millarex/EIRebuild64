@@ -578,8 +578,8 @@ void CAssortmentGenerator::GenerateItems(std::vector<const SIDBItemGeneralShape 
             int nHighProbability = 10;
             if (IsValInRange<BOOL>((*iter3)->pMaterial->fpPrice,
                                    2.0f * fMaterialPrice1 - fMaterialPrice2, fMaterialPrice2))
-                nHighProbability = 110.0f - fabs(((*iter3)->pMaterial->fpPrice - fMaterialPrice1) /
-                                                 (fMaterialPrice1 - fMaterialPrice2) * 100.0f);
+                nHighProbability = static_cast<int>(110.0f - fabs(((*iter3)->pMaterial->fpPrice - fMaterialPrice1) /
+                                                 (fMaterialPrice1 - fMaterialPrice2) * 100.0f));
             if (Dice(100) < nHighProbability)
             {
                 pMaterialAmount = *iter3;

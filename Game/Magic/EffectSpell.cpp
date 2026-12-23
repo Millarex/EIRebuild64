@@ -790,7 +790,7 @@ void CEffectSpell::StartSpell(int nKind)
             PrepareControlMagic(nKind, spell, pWho, pTarget);
             CSpellEffect effect;
             spell.GetSpellEffect(effect);
-            effect.nVisStrength = GetShowPower() * 0x10;
+            effect.nVisStrength = static_cast<BYTE>(GetShowPower() * 0x10);
             effect.bQuiet = bQuiet;
             pTarget->AddSpellEffect(effect);
         }
@@ -1057,7 +1057,7 @@ void CEffectSpell::DeliverSpell(int nKind)
                 const auto* soundMod = ModRuntime::Current();
                 const float strength = soundMod && soundMod->SpellAddon().Feature38() == 1
                     ? soundMod->SpellAddon().Scalar(ModSpellAddon::ScalarKey::gameplay_fireboom) : 5.0f;
-                pWS->aiMap.marks.ProduceSoundFootstep(pUS, strength, AI_MAGIC_EFFECT_SOUND, &ptTarget);
+                pWS->aiMap.marks.ProduceSoundFootstep(pUS, strength, static_cast<int>(AI_MAGIC_EFFECT_SOUND), &ptTarget);
             }
             nTimeLeft = 35;
             castPhase = CP_ACTION;
@@ -1277,7 +1277,7 @@ void CEffectSpell::ActionSpell(int nKind)
             {
                 CUnit *pUnit = unitList.GetNext(pos);
                 ASSERT(AI_PPOWER_FIREWORKS > 100);
-                int nPower = (AI_PPOWER_FIREWORKS - 50) * (float(nTimeLeft) / GetDuration()) + 50;
+                int nPower = static_cast<int>((AI_PPOWER_FIREWORKS - 50) * (float(nTimeLeft) / GetDuration()) + 50);
                 ((CUnitServer *)pUnit->GetUnitSpecific())
                     ->logic.environment.AddPoI(GetCP(), nPower, AI_PPDEC_FIREWORKS);
             }

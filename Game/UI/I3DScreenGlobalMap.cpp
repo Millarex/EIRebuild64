@@ -307,7 +307,7 @@ void CI3DScreenGlobalMap::OnActivate()
     pFig->MakeBar(3, 100, 15, 525, 107, 585, 2, 151, 94, 211);
     pFig->SetTexture(textures[3]);
 
-    nCampState = IWorldClient.GSGetVar("i.nocamp");
+    nCampState = static_cast<int>(IWorldClient.GSGetVar("i.nocamp"));
     if (nCampState == 1)
         pFig->Show(FALSE);
 

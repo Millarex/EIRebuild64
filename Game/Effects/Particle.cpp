@@ -3173,7 +3173,7 @@ BOOL CParticle::FireWallSingleCreate(SSingleParticle *pSPart, int nTry)
 
 void CParticle::FireLocSourceSegmentFunc(SLocalSource *)
 {
-    nMinTrys = 20 * fabs(ptWallDirection) / 1.4f;
+    nMinTrys = static_cast<int>(20 * fabs(ptWallDirection) / 1.4f);
     nMinTrys = Max(6, nMinTrys);
     nMinTrys = Min(nMinTrys, nParticlesMax / 16);
 }
@@ -4794,7 +4794,7 @@ BOOL CParticle::PortalSingleSegment(SSingleParticle *pSPart)
 
 void CParticle::PortalLocSourceSegmentFunc(SLocalSource *)
 {
-    nMinTrys = 10 * fpSize; // * sqrt( fpSize );
+    nMinTrys = static_cast<int>(10 * fpSize); // * sqrt( fpSize );
 }
 
 // ---------------------------------- Star ---------------------------------------------------

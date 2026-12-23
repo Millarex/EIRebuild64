@@ -801,8 +801,8 @@ void CI3DObjectItemInfo::FormTextInfo()
 	int typeID = pItem->GetShapeEntry()->dwTypeID;
 	bool deconstructable = pItem->GetShapeEntry()->bDeconstructable;
 	CString itemName = pItem->GetShapeEntry()->szName;
-	int complexNum = mod->InfoProperty("GetSetItemStats", itemName.GetString(), 2);
-	int complexSize = mod->InfoComplexProperty(complexNum, 3);
+	int complexNum = static_cast<int>(mod->InfoProperty("GetSetItemStats", itemName.GetString(), 2));
+	int complexSize = static_cast<int>(mod->InfoComplexProperty(complexNum, 3));
 	int currentComplexSize = 0;
 	if (mod->InfoProperty("GetSetItemStats", itemName.GetString(), 2)) {
 		CI3DScreenCamp* currentCamp = dynamic_cast<CI3DScreenCamp*>(pScreen);
@@ -811,7 +811,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 			for (int i = 0; i < 7; i++) {
 				if (pUnit->GetQArmor(i)) {
 					CString checkItemName = pUnit->GetQArmor(i)->GetShapeEntry()->szName;
-					int checkComplexNum = mod->InfoProperty("GetSetItemStats", checkItemName.GetString(), 2);
+					int checkComplexNum = static_cast<int>(mod->InfoProperty("GetSetItemStats", checkItemName.GetString(), 2));
 					if (checkComplexNum == complexNum)
 						currentComplexSize += 1;
 				}
@@ -819,7 +819,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 			for (int i = 0; i < 3; i++) {
 				if (pUnit->GetQWeapon(i)) {
 					CString checkItemName = pUnit->GetQWeapon(i)->GetShapeEntry()->szName;
-					int checkComplexNum = mod->InfoProperty("GetSetItemStats", checkItemName.GetString(), 2);
+					int checkComplexNum = static_cast<int>(mod->InfoProperty("GetSetItemStats", checkItemName.GetString(), 2));
 					if (checkComplexNum == complexNum)
 						currentComplexSize += 1;
 				}
@@ -827,7 +827,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 			for (int i = 0; i < 3; i++) {
 				if (pUnit->GetQItem(i)) {
 					CString checkItemName = pUnit->GetQItem(i)->GetShapeEntry()->szName;
-					int checkComplexNum = mod->InfoProperty("GetSetItemStats", checkItemName.GetString(), 2);
+					int checkComplexNum = static_cast<int>(mod->InfoProperty("GetSetItemStats", checkItemName.GetString(), 2));
 					if (checkComplexNum == complexNum)
 						currentComplexSize += 1;
 				}
@@ -872,7 +872,7 @@ void CI3DObjectItemInfo::FormTextInfo()
             {
 				DWORD dwShape = pItem->GetShape();
 				CString szShape = theItemDatabase.weapons.GetEntry(dwShape)->szName;
-				int weightType = mod->InfoProperty("GetWeaponPropsInside", szShape.GetString(), 7);
+				int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", szShape.GetString(), 7));
 				if (typeID == 9) {
 					if (weightType == 1)
 						szTmp = "string infoitem_70";
@@ -1078,13 +1078,13 @@ void CI3DObjectItemInfo::FormTextInfo()
 					rc += shift;
 				}
 				else {
-					int attack = pWeapon->GetAtackBonus();
+					int attack = static_cast<int>(pWeapon->GetAtackBonus());
 					if (attack != 0) {
 						szOut.Format("%s %d", szStrings[MODATTACK].GetString(), (int)attack);
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						rc += shift;
 					}
-					int defence = pWeapon->GetDefenceBonus();
+					int defence = static_cast<int>(pWeapon->GetDefenceBonus());
 					if (defence != 0) {
 						szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)defence);
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
@@ -2457,7 +2457,7 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 		rc += shift;
 		DWORD dwShape = pItem->GetShape();
 		CString szShape = pShape->szName;
-		int weightType = mod->InfoProperty("GetWeaponPropsInside", szShape, 7);
+		int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", szShape, 7));
         const char *weightKey = ModItemInfo::WeaponWeightKey(typeID, weightType);
         szTmp = weightKey ? CString("string ") + weightKey : CString("NOT SET");
 		if (pTxtMng->GetText(szTmp.GetString()))
@@ -3437,7 +3437,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		int skill = 0;
 		float mskill_mod = 0;
 		if (eSkill < 4) {
-			int nValue = pSkillInfo->pStats->GetBaseAutoSkill(eSkill);
+			int nValue = static_cast<int>(pSkillInfo->pStats->GetBaseAutoSkill(eSkill));
 			szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
@@ -3493,7 +3493,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					int nPerkIndex = RPGPRK_FIRE + subtype;
 					float fBaseSkill = pSkillInfo->pStats->GetBaseMagicSkill(subtype);
 					fBaseSkill += pSkillInfo->pStats->GetPerkModifier(nPerkIndex);
-					skill = fBaseSkill + intelligence;
+					skill = static_cast<int>(fBaseSkill + intelligence);
 					szOut.Format(" %s", szStrings[nStr++].GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%d", skill);
@@ -3516,7 +3516,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 	if (pSkillInfo->nType == 2)
 	{
 		ERPGManualSkills eSkill = (ERPGManualSkills)pSkillInfo->nSkill;
-		int nValue = pSkillInfo->pStats->GetBaseManualSkill(eSkill);
+		int nValue = static_cast<int>(pSkillInfo->pStats->GetBaseManualSkill(eSkill));
 		szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 		rc += shift;
@@ -3684,7 +3684,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
 			case 15:
-				backs = theAIGeneralSettings.fpBackstabAdd * 100 - 100;
+				backs = static_cast<int>(theAIGeneralSettings.fpBackstabAdd * 100 - 100);
 				szOut.Format("     %s %d%%", (szSkillStr[BSTABMULT] + " =").GetString(), pPerk->dwModifier + backs + 100);
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				break;
@@ -3868,7 +3868,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				CString weaponProt = "";
 				if(pSkillInfo->pWeapon) weaponProt = pSkillInfo->pWeapon->GetShapeEntry()->szName;
 				nVal = 0;
-				if (pSkillInfo->pWeapon) nVal = mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 7);
+				if (pSkillInfo->pWeapon) nVal = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 7));
 				bool duelist = int(pSkillInfo->pStats->cPerks[28]);
 				CItemWeapon* rightItem = pUnit->GetQWeapon(pPers->dwCurrentWeapon);
 				int rtID = rightItem && rightItem->GetShapeEntry() ? rightItem->GetShapeEntry()->dwTypeID : -1;
@@ -3955,16 +3955,16 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						szOut.Format("     %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						if (pSkillInfo->szNonlocalName == "defense")
-							nVal = pPers->weapons[left]->GetDefenceBonus();
+							nVal = static_cast<int>(pPers->weapons[left]->GetDefenceBonus());
 						else
-							nVal = pPers->weapons[left]->GetAtackBonus();
+							nVal = static_cast<int>(pPers->weapons[left]->GetAtackBonus());
 						szOut.Format("%d", nVal);
 						pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
 						nSum += nVal;
 						rc += shift;
 						if (pSkillInfo->szNonlocalName != "defense")
 							if (strong && twoHandedWeaponRight) {
-								strong_mod = mod->InfoDisplayScalar("GetStrongMod", {});
+								strong_mod = static_cast<int>(mod->InfoDisplayScalar("GetStrongMod", {}));
 								if (pTxtMng->GetText("string infoskill_42"))
 								{
 									pTxtMng->GetLine(szTmp);
@@ -3986,15 +3986,15 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						szOut.Format("     %s", szTmp.GetString());
 						pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 						if (pSkillInfo->szNonlocalName == "defense"){
-							int rightWeapDef = pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-							int leftWeapDef = pPers->weapons[left]->GetDefenceBonus();
-							int def_mod = float(rightWeapDef + leftWeapDef) * 0.5f;
+							int rightWeapDef = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus());
+							int leftWeapDef = static_cast<int>(pPers->weapons[left]->GetDefenceBonus());
+							int def_mod = static_cast<int>(float(rightWeapDef + leftWeapDef) * 0.5f);
 							nVal = def_mod;
 						}
 						else{
-							int rightWeapAtk = pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
-							int leftWeapAtk = pPers->weapons[left]->GetAtackBonus();
-							int atk_mod = float(rightWeapAtk + leftWeapAtk) * 0.5f;
+							int rightWeapAtk = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus());
+							int leftWeapAtk = static_cast<int>(pPers->weapons[left]->GetAtackBonus());
+							int atk_mod = static_cast<int>(float(rightWeapAtk + leftWeapAtk) * 0.5f);
 							nVal = atk_mod;
 						}
 						szOut.Format("%d", nVal);
@@ -4003,10 +4003,10 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						rc += shift;
 						if (pSkillInfo->szNonlocalName != "defense") {
 							if (strong && (twoHandedWeaponRight || twoHandedWeaponLeft))
-								strong_mod = mod->InfoDisplayScalar("GetStrongMod", {});
+								strong_mod = static_cast<int>(mod->InfoDisplayScalar("GetStrongMod", {}));
 							if (!ShieldLeft) {
-								if (master) master_mod = mod->InfoDisplayScalar("GetMasterMod", {});
-								else		master_mod = mod->InfoDisplayScalar("GetMasterMod2", {});
+								if (master) master_mod = static_cast<int>(mod->InfoDisplayScalar("GetMasterMod", {}));
+								else		master_mod = static_cast<int>(mod->InfoDisplayScalar("GetMasterMod2", {}));
 								if (master) {
 									if (pTxtMng->GetText("string infoskill_41")) pTxtMng->GetLine(szTmp);
 								}
@@ -4260,7 +4260,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			int nPerkIndex = RPGPRK_FIRE + subtype;
 			float fBaseSkill = pSkillInfo->pStats->GetBaseMagicSkill(subtype);
 			fBaseSkill += pSkillInfo->pStats->GetPerkModifier(nPerkIndex);
-			skill = fBaseSkill + intelligence;
+			skill = static_cast<int>(fBaseSkill + intelligence);
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			szOut.Format("%d", (int)skill);
 			pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
@@ -4325,9 +4325,9 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					float skill_mod = 1;
 					int weapon_type = pWeapon->GetShapeEntry()->dwTypeID;
 					bool archery = (weapon_type == RPGWST_BOW || weapon_type == RPGWST_CROSSBOW || weapon_type == RPGWST_HANDS3 || weapon_type == RPGWST_HANDS7);
-					int curSkill = static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_MELEE]);
+					int curSkill = static_cast<int>(static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_MELEE]));
 					if (archery)
-						curSkill = static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_ARCHERY]);
+						curSkill = static_cast<int>(static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_ARCHERY]));
 					skill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(curSkill)});
 					skill_mod = skill_mod - 1;
 					skill_mod = skill_mod * 100;
@@ -4362,7 +4362,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 						rc += shift;
 					float wperk_mod = 0;
 					if (mod->CombatSetting("JMV136")) {
-						int weightType = mod->InfoProperty("GetWeaponPropsInside", pWeapon->GetShapeEntry()->szName.GetString(), 7);
+						int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pWeapon->GetShapeEntry()->szName.GetString(), 7));
 						int perk = 24;
 						if (weightType == 1)
 							perk = 16;
@@ -4496,9 +4496,9 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 								float skill_mod = 1;
 								int weapon_typeL = leftWeaponItem->GetShapeEntry()->dwTypeID;
 								bool archery = (weapon_typeL == RPGWST_BOW || weapon_typeL == RPGWST_CROSSBOW || weapon_typeL == RPGWST_HANDS3 || weapon_typeL == RPGWST_HANDS7);
-								int curSkill = static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_MELEE]);
+								int curSkill = static_cast<int>(static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_MELEE]));
 								if (archery)
-									curSkill = static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_ARCHERY]);
+									curSkill = static_cast<int>(static_cast<float>(pSkillInfo->pStats->cAutoSkills[RPGASKL_ARCHERY]));
 								skill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(curSkill)});
 								skill_mod = skill_mod - 1;
 								skill_mod = skill_mod * 100;
@@ -4904,7 +4904,7 @@ switch (pSkillInfo->nType)
     if (pSkillInfo->nType == 1 && (!mod || pSkillInfo->nSkill<4))
     {
         ERPGAutoSkills eSkill = (ERPGAutoSkills)pSkillInfo->nSkill;
-        int nValue = pSkillInfo->pStats->GetBaseAutoSkill(eSkill);
+        int nValue = static_cast<int>(pSkillInfo->pStats->GetBaseAutoSkill(eSkill));
         szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;
@@ -4962,7 +4962,7 @@ switch (pSkillInfo->nType)
     if (pSkillInfo->nType == 2)
     {
         ERPGManualSkills eSkill = (ERPGManualSkills)pSkillInfo->nSkill;
-        int nValue = pSkillInfo->pStats->GetBaseManualSkill(eSkill);
+        int nValue = static_cast<int>(pSkillInfo->pStats->GetBaseManualSkill(eSkill));
         szOut.Format("%s %d", szSkillStr[SKILL2].GetString(), nValue);
         pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
         rc += shift;

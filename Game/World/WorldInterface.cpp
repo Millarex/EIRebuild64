@@ -708,7 +708,7 @@ BOOL CWorldConnector::LoadZoneState(CParty &party, CMemorySave *prepared)
                 int nSegments = 1000;
                 float fpCurTime = party.vars.GetVar(szPartyGlobalTimeVarName);
                 float fpZoneTime = party.vars.GetVar(CString("zt.") + szZone);
-                nSegments = (fpCurTime - fpZoneTime) * 100;
+                nSegments = static_cast<int>((fpCurTime - fpZoneTime) * 100);
                 float fpActivityRadius = 70.0f;
                 if (auto* mod = ModRuntime::Current(); mod && mod->SpellAddon().Feature43() == 1)
                 {

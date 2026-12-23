@@ -1708,8 +1708,8 @@ CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const N
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIMap::ConvertLocks(const CPlot3D &ptPlace, bool bLock)
 {
-    int nX = Meter2AITile(ptPlace.x), nLx, nHx;
-    int nY = Meter2AITile(ptPlace.y), nLy, nHy;
+    int nX = static_cast<int>(Meter2AITile(ptPlace.x)), nLx, nHx;
+    int nY = static_cast<int>(Meter2AITile(ptPlace.y)), nLy, nHy;
     void *pOwner;
     static CPtr<CLockMatrix> pMatrix;
     if (!pMatrix->IsValid())

@@ -2444,11 +2444,11 @@ bool AddonCarryPlan(CPlayer *player, CUnit *corpse, CUnit *collector,
         {
             int commonMoney = MINT(common.fpPriceMin);
             if (common.fpPriceMax > common.fpPriceMin)
-                commonMoney = random.GetFloat(common.fpPriceMin, common.fpPriceMax);
+                commonMoney = static_cast<int>(random.GetFloat(common.fpPriceMin, common.fpPriceMax));
             if (float(ModNativeCrtRandom::Dice(100)) > common.fpProbability) commonMoney = 0;
             int rareMoney = MINT(rare.fpPriceMin);
             if (rare.fpPriceMax > rare.fpPriceMin)
-                rareMoney = random.GetFloat(rare.fpPriceMin, rare.fpPriceMax);
+                rareMoney = static_cast<int>(random.GetFloat(rare.fpPriceMin, rare.fpPriceMax));
             if (float(ModNativeCrtRandom::Dice(100)) > rare.fpProbability) rareMoney = 0;
             const long long combined = static_cast<long long>(commonMoney) + rareMoney;
             own.money = combined > (std::numeric_limits<int>::max)()

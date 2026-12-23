@@ -329,7 +329,7 @@ void CI3DScreenCamp::OnActivate()
             const SADEntry *pEntry = pUnits[i]->GetSpecialAnimationEntry(33);
             if (pEntry)
                 pUnits[i]->LowStartAnimationExtended(0xffffffffu, pEntry->dwEntryIndex,
-                                             (timeGetTime() / 1024.0f) * 15 - random.Get(0, 50), 0);
+                                             static_cast<int>((timeGetTime() / 1024.0f) * 15 - random.Get(0, 50)), 0);
             pUnits[i]->ChangeWeapon(-1);
             pUnits[i]->GetUnitSpecific()->NotifyWeaponUpdated();
             pUnits[i]->GetUnitSpecific()->NewAnimationWasReceived((timeGetTime() / 1024.0f) * 15);
@@ -1099,7 +1099,7 @@ void RefreshCampEquipmentPose(CUnit* unit,CPersonage* pers,bool allowEmpty)
     const int type=shape?int(shape->dwTypeID):-1;
     const auto* entry=unit->GetAnimationEntry(ModCampEquipment::IdlePose(type,shape&&ModStats::IsTwohandedWeapon(type,unit)));
     if(entry){unit->LowStartAnimationExtended(0xffffffffu,entry->dwEntryIndex,
-        (timeGetTime()/1024.0f)*15-random.Get(0,50),0);
+        static_cast<int>((timeGetTime()/1024.0f)*15-random.Get(0,50)),0);
         unit->GetUnitSpecific()->NewAnimationWasReceived((timeGetTime()/1024.0f)*15);}
 }
 void NotifyCampEquipment(CUnit* unit)

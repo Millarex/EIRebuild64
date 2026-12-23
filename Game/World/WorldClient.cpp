@@ -3453,10 +3453,10 @@ BOOL CWorldClient::Prepare3DScene()
     // puck objects from the area map
     const float fPickRadius = OwnedRender::E3DrawRadius(NConsole::ObjectsDrawRadius(), theInterface.GetWidth(), theInterface.GetHeight());
     std::list<CSmartPtr<CMapObject>> *pObjects = areaObjects.GetFirstList(
-        Max(0.0f, Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x - fPickRadius)),
-        Max(0.0f, Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y - fPickRadius)),
-        Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x + fPickRadius),
-        Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y + fPickRadius));
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x - fPickRadius))),
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y - fPickRadius))),
+        static_cast<int>(Min(pTerrain->GetMaxX() - 1, ptObservationPosition.x + fPickRadius)),
+        static_cast<int>(Min(pTerrain->GetMaxY() - 1, ptObservationPosition.y + fPickRadius)));
     while (pObjects)
     {
         nRelightCounter += FormVisibilityLists(pObjects, matCamera, fpTime, dwCurrentLightTime,
@@ -4133,10 +4133,10 @@ void CWorldClient::CollectObjectsInArea(const CPlot3D &ptPos, float fRadius,
                                         std::list<CMapObject *> &result)
 {
     std::list<CSmartPtr<CMapObject>> *pObjects = areaObjects.GetFirstList(
-        Max(0.0f, Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x - fRadius))),
-        Max(0.0f, Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y - fRadius))),
-        Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x + fRadius)),
-        Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y + fRadius)));
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x - fRadius)))),
+        static_cast<int>(Max(0.0f, Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y - fRadius)))),
+        static_cast<int>(Min(pTerrain->GetMaxX() - 1, Max(0.0f, ptPos.x + fRadius))),
+        static_cast<int>(Min(pTerrain->GetMaxY() - 1, Max(0.0f, ptPos.y + fRadius))));
     while (pObjects)
     {
         for (auto pos = pObjects->begin(); pos != pObjects->end(); ++pos)

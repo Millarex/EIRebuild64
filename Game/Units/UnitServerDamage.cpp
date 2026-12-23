@@ -462,8 +462,8 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
             if (pAttacker && !lpAttackPortion->IsMagicAttack())
             {
                 if (pAttacker->GetTypeID() != MOTID_HUMAN)
-                    lpUnit->rpgUserUnitStats.wAttackerPrototype = pAttacker->GetSubtypeID() +
-                                                                  RPGWST_MAGIC;
+                    lpUnit->rpgUserUnitStats.wAttackerPrototype = static_cast<WORD>(pAttacker->GetSubtypeID() +
+                                                                  RPGWST_MAGIC);
                 else
                     lpUnit->rpgUserUnitStats.wAttackerPrototype = static_cast<CUnitServer *>(
                                                                       pAttacker->GetUnitSpecific())

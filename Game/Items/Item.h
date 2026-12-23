@@ -200,11 +200,11 @@ public:
     // skill modifiers
     DWORD GetSkillModifier(ERPGAutoSkills skill) const
     {
-        return static_cast<const SIDBWeaponShape *>(GetShapeEntry())->GetSkillModifier(skill);
+        return static_cast<DWORD>(static_cast<const SIDBWeaponShape *>(GetShapeEntry())->GetSkillModifier(skill));
     }
     DWORD GetSkillModifier(ERPGManualSkills skill) const
     {
-        return static_cast<const SIDBWeaponShape *>(GetShapeEntry())->GetSkillModifier(skill);
+        return static_cast<DWORD>(static_cast<const SIDBWeaponShape *>(GetShapeEntry())->GetSkillModifier(skill));
     }
     float GetAtackBonus() const { return CItemWeapon::GetAtackBonus(GetSubtypeID()); }
     float GetDefenceBonus() const { return CItemWeapon::GetDefenceBonus(GetSubtypeID()); }
@@ -280,11 +280,11 @@ public:
     // skill modifiers
     DWORD GetSkillModifier(ERPGAutoSkills skill) const
     {
-        return static_cast<const SIDBArmorShape *>(GetShapeEntry())->GetSkillModifier(skill);
+        return static_cast<DWORD>(static_cast<const SIDBArmorShape *>(GetShapeEntry())->GetSkillModifier(skill));
     }
     DWORD GetSkillModifier(ERPGManualSkills skill) const
     {
-        return static_cast<const SIDBArmorShape *>(GetShapeEntry())->GetSkillModifier(skill);
+        return static_cast<DWORD>(static_cast<const SIDBArmorShape *>(GetShapeEntry())->GetSkillModifier(skill));
     }
     //
     int GetSlotIndex() const { return GetArmorType(); } // get slot-to-wear index
@@ -339,11 +339,11 @@ public:
     // skill modifiers
     DWORD GetSkillModifier(ERPGAutoSkills skill) const
     {
-        return static_cast<const SIDBQuickItemShape *>(GetShapeEntry())->GetSkillModifier(skill);
+        return static_cast<DWORD>(static_cast<const SIDBQuickItemShape *>(GetShapeEntry())->GetSkillModifier(skill));
     }
     DWORD GetSkillModifier(ERPGManualSkills skill) const
     {
-        return static_cast<const SIDBQuickItemShape *>(GetShapeEntry())->GetSkillModifier(skill);
+        return static_cast<DWORD>(static_cast<const SIDBQuickItemShape *>(GetShapeEntry())->GetSkillModifier(skill));
     }
     //
     virtual CString GetI3DTextureName() const;

@@ -62,9 +62,9 @@ void CUnitServer::RecalcAIClass()
         float fpHeight = lpUnit->GetUnitHeight() * GetUnit()->GetRaceModel()->fHeadHeight;
         if (lpUnit->GetTypeID() == MOTID_HUMAN)
             fpHeight = Min(fpHeight, 1.89f);
-        rpgUnitStats.wAIClassStay = CalcUnitClass(fpRadius, fpHeight);
-        rpgUnitStats.wAIClassLie = CalcUnitClass(fpRadius, fpHeight * 0.2f);
-        rpgUnitStats.wAIClassCrawl = CalcUnitClass(fpRadius, fpHeight * 0.6f);
+        rpgUnitStats.wAIClassStay = static_cast<WORD>(CalcUnitClass(fpRadius, fpHeight));
+        rpgUnitStats.wAIClassLie = static_cast<WORD>(CalcUnitClass(fpRadius, fpHeight * 0.2f));
+        rpgUnitStats.wAIClassCrawl = static_cast<WORD>(CalcUnitClass(fpRadius, fpHeight * 0.6f));
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -156,10 +156,10 @@ void CUnitServer::CalcUnifiedDefend()
                                                     .fDefenceLevels[theSettings.nDifficultyLevel];
     CItemWeapon *pWeapon = lpUnit->GetCurrentQWeapon();
     if (!lpUnit->GetOwner() || pWeapon == 0)
-        rpgDefend.wToHit = rpgUnitStats.fpNAWParry * fDefenceModifier;
+        rpgDefend.wToHit = static_cast<WORD>(rpgUnitStats.fpNAWParry * fDefenceModifier);
     else
-        rpgDefend.wToHit = rpgUnitStats.GetWeaponSkillLevel(pWeapon->GetWeaponType(), lpUnit) *
-                           fDefenceModifier;
+        rpgDefend.wToHit = static_cast<WORD>(rpgUnitStats.GetWeaponSkillLevel(pWeapon->GetWeaponType(), lpUnit) *
+                           fDefenceModifier);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::ExportStats()

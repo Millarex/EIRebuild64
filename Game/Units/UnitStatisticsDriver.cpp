@@ -123,7 +123,7 @@ void CUnitStatisticsDriver::AddUnit(CUnit *pUnit)
             else
                 entry.weapons.push_back(-1);
         }
-        entry.cCurrentWeaponIndex = pUnit->GetCurrentWeaponSlotIndex();
+        entry.cCurrentWeaponIndex = static_cast<char>(pUnit->GetCurrentWeaponSlotIndex());
     }
     else
         entry.cCurrentWeaponIndex = -1;

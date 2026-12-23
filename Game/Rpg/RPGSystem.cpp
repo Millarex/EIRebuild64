@@ -229,7 +229,7 @@ void SRPGUnitStats::Export(const CUnit *pUnit, SRPGUserUnitStats *lpStats) const
     memcpy(lpStats->cManualSkills, cManualSkills, sizeof(cManualSkills));
     memcpy(lpStats->cAutoSkills, cAutoSkills, sizeof(cAutoSkills));
     memcpy(lpStats->cPerks, cPerks, sizeof(cPerks));
-    lpStats->bFlags = bFlags;
+    lpStats->bFlags = static_cast<BYTE>(bFlags);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // export unit absorbs for different attack types
@@ -2017,15 +2017,15 @@ int SRPGUnitStats::GetPerkPrice(const SPDBPerk *pPerk)
     if (fBasePrice / fDecBase < 4)
     {
         if (fDecBase <= 10)
-            return ceil(fBasePrice);
+            return static_cast<int>(ceil(fBasePrice));
         else
         {
             fDecBase *= 0.1f;
-            return floor(fBasePrice / fDecBase + 0.5f) * fDecBase;
+            return static_cast<int>(floor(fBasePrice / fDecBase + 0.5f) * fDecBase);
         }
     }
     else
-        return floor(fBasePrice / fDecBase + 0.5f) * fDecBase;
+        return static_cast<int>(floor(fBasePrice / fDecBase + 0.5f) * fDecBase);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 const SPDBPerk *SRPGUnitStats::GetPerk(int nPerk) const

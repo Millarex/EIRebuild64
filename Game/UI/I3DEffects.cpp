@@ -35,7 +35,7 @@ BOOL CI3DEffects::Draw(CRenderer *pRend)
 
     if (m_isCashe)
     {
-        int nBorder = 0.217f * float(rectScreen.Height());
+        int nBorder = static_cast<int>(0.217f * float(rectScreen.Height()));
         pRend->SetRenderState(D3DRENDERSTATE_ZENABLE, D3DZB_FALSE);
         pRend->DrawFrameSelection(0, 0, rectScreen.Width(), nBorder, char(255), false);
         pRend->DrawFrameSelection(0, rectScreen.Height() - nBorder, rectScreen.Width(),

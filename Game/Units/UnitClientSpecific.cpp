@@ -1714,7 +1714,7 @@ void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cF
     CString szSFXName;
     BYTE cWeaponType = RPGWST_UNKNOWN;
     if (lpUnit->rpgUserUnitStats.wAttackerPrototype < RPGWST_MAGIC)
-        cWeaponType = lpUnit->rpgUserUnitStats.wAttackerPrototype;
+        cWeaponType = static_cast<BYTE>(lpUnit->rpgUserUnitStats.wAttackerPrototype);
     else
     {
         DWORD dwPrototype = lpUnit->rpgUserUnitStats.wAttackerPrototype - RPGWST_MAGIC;
@@ -2368,12 +2368,12 @@ void CUnitClientSpecific::GetAttackParams(SAttackParams &params) const
         params.rpgAttackType = CItemWeapon::GetAttackType(dwWeapon);
         params.fWeaponWeight = CItemWeapon::GetWeight(dwWeapon);
         const SIDBWeaponShape *pShape = theItemDatabase.weapons[CItem::GetShape(dwWeapon)];
-        params.nAttack = lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
+        params.nAttack = static_cast<int>(lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
                                                                       pShape) +
-                         CItemWeapon::GetAtackBonus(dwWeapon);
-        params.nDefense = lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
+                         CItemWeapon::GetAtackBonus(dwWeapon));
+        params.nDefense = static_cast<int>(lpUnit->rpgUserUnitStats.GetWeaponSkillLevel(params.rpgWeaponType,
                                                                        pShape) +
-                          CItemWeapon::GetDefenceBonus(dwWeapon);
+                          CItemWeapon::GetDefenceBonus(dwWeapon));
     }
     // we can't defend with the bow class weapons
     if ((params.rpgWeaponType == RPGWST_BOW) || (params.rpgWeaponType == RPGWST_CROSSBOW))

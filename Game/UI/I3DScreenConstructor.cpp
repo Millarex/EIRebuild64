@@ -1513,7 +1513,7 @@ void CI3DObjectNameStats::UpdateModStats()
 				CItemWeapon* weap = pPers->weapons[pPers->dwCurrentWeapon];
 				if (weap) {
 					CString weaponProt = weap->GetShapeEntry()->szName;
-					nVal = mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 7);
+					nVal = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 7));
 				}
 			}
 			else
@@ -1552,27 +1552,27 @@ void CI3DObjectNameStats::UpdateModStats()
 						bool ShieldLeft = ltID == RPGWST_HANDS1;
 						bool twoHandedWeaponRight = (rtID == RPGWST_HANDS2 || rtID == RPGWST_HANDS4 || rtID == RPGWST_HANDS5 || rtID == RPGWST_HANDS6 || rtID == RPGWST_HANDS7);
 						if (strong && twoHandedWeaponRight && ShieldLeft)
-							strong_mod = mod->InfoDisplayScalar("GetStrongMod", {});
+							strong_mod = static_cast<int>(mod->InfoDisplayScalar("GetStrongMod", {}));
 						nSumAtt += strong_mod;
 					}
 					else {
 						nSumAtt += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
 						nSumDef += pStats->GetWSLWeaponModifier(pPers->weapons[pPers->dwCurrentWeapon]->GetSubtypeID());
-						int def_curr_mod = pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus();
-						int def_lefth_mod = pPers->weapons[left]->GetDefenceBonus();
-						int weaps_def = float(def_curr_mod + def_lefth_mod) * 0.5f;
+						int def_curr_mod = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetDefenceBonus());
+						int def_lefth_mod = static_cast<int>(pPers->weapons[left]->GetDefenceBonus());
+						int weaps_def = static_cast<int>(float(def_curr_mod + def_lefth_mod) * 0.5f);
 						nSumDef += weaps_def;
-						int atk_curr_mod = pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus();
-						int atk_lefth_mod = pPers->weapons[left]->GetAtackBonus();
-						int weaps_att = float(atk_curr_mod + atk_lefth_mod) * 0.5f;
+						int atk_curr_mod = static_cast<int>(pPers->weapons[pPers->dwCurrentWeapon]->GetAtackBonus());
+						int atk_lefth_mod = static_cast<int>(pPers->weapons[left]->GetAtackBonus());
+						int weaps_att = static_cast<int>(float(atk_curr_mod + atk_lefth_mod) * 0.5f);
 						nSumAtt += weaps_att;
 						bool master = int(pStats->cPerks[26]);
 						int master_mod = 0;
 						bool twoHandedWeaponLeft = (ltID == RPGWST_HANDS2 || ltID == RPGWST_HANDS4 || ltID == RPGWST_HANDS5 || ltID == RPGWST_HANDS6 || ltID == RPGWST_HANDS7);
 						if (strong && (twoHandedWeaponRight || twoHandedWeaponLeft))
-							strong_mod = mod->InfoDisplayScalar("GetStrongMod", {});
-						if (master) master_mod = mod->InfoDisplayScalar("GetMasterMod", {});
-						else		master_mod = mod->InfoDisplayScalar("GetMasterMod2", {});
+							strong_mod = static_cast<int>(mod->InfoDisplayScalar("GetStrongMod", {}));
+						if (master) master_mod = static_cast<int>(mod->InfoDisplayScalar("GetMasterMod", {}));
+						else		master_mod = static_cast<int>(mod->InfoDisplayScalar("GetMasterMod2", {}));
 						nSumAtt += master_mod + strong_mod;
 					}
 				}
@@ -1588,8 +1588,8 @@ void CI3DObjectNameStats::UpdateModStats()
 				}
 			}
 			int armory = int(pStats->cPerks[5]);
-			int armorydef = mod->InfoDisplayScalar("GetArmoryDefenceDebuff", {float(armory)});
-			int armoryatt = mod->InfoDisplayScalar("GetArmoryAttackDebuff", {float(armory)});
+			int armorydef = static_cast<int>(mod->InfoDisplayScalar("GetArmoryDefenceDebuff", {float(armory)}));
+			int armoryatt = static_cast<int>(mod->InfoDisplayScalar("GetArmoryAttackDebuff", {float(armory)}));
 			nSumDef += def_armor_mod + max(0, min(-def_armor_mod, armorydef));
 			nSumAtt += att_armor_mod + max(0, min(-att_armor_mod, armoryatt));
 			szOut.Format("     %s", szStrings[ATTACK].GetString());
@@ -1626,9 +1626,9 @@ void CI3DObjectNameStats::UpdateModStats()
 								float skill_mod = 1;
 								int weapon_type = pWeapon->GetShapeEntry()->dwTypeID;
 								bool archery = (weapon_type == RPGWST_BOW || weapon_type == RPGWST_CROSSBOW || weapon_type == RPGWST_HANDS3 || weapon_type == RPGWST_HANDS7);
-								int curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]);
+								int curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]));
 								if (archery)
-									curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]);
+									curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]));
 								skill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(curSkill)});
 								skill_mod = skill_mod - 1;
 								skill_mod = skill_mod * 100;
@@ -1638,7 +1638,7 @@ void CI3DObjectNameStats::UpdateModStats()
 								attr_mod = attr_mod * 100;
 								float wperk_mod = 0;
 								if (mod->CombatSetting("JMV136")) {
-									int weightType = mod->InfoProperty("GetWeaponPropsInside", pWeapon->GetShapeEntry()->szName.GetString(), 7);
+									int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pWeapon->GetShapeEntry()->szName.GetString(), 7));
 									int perk = 24;
 									if (weightType == 1)
 										perk = 16;
@@ -1689,15 +1689,15 @@ void CI3DObjectNameStats::UpdateModStats()
 								float skill_mod = 0;
 								int weapon_type = pLeftWeapon->GetShapeEntry()->dwTypeID;
 								bool archery = (weapon_type == RPGWST_BOW || weapon_type == RPGWST_CROSSBOW || weapon_type == RPGWST_HANDS3 || weapon_type == RPGWST_HANDS7);
-								int curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]);
+								int curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_MELEE]));
 								if (archery)
-									curSkill = static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]);
+									curSkill = static_cast<int>(static_cast<float>(pStats->cAutoSkills[RPGASKL_ARCHERY]));
 								skill_mod = mod->InfoDisplayScalar("GetSkillMod", {float(curSkill)});
 								skill_mod = skill_mod - 1;
 								skill_mod = skill_mod * 100;
 								float wskill_mod = 0;
 								if (mod->CombatSetting("JMV136")) {
-									int weightType = mod->InfoProperty("GetWeaponPropsInside", pLeftWeapon->GetShapeEntry()->szName.GetString(), 7);
+									int weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pLeftWeapon->GetShapeEntry()->szName.GetString(), 7));
 									int skill = 6;
 									if (weightType == 1)
 										int skill = 16 * 3;
@@ -1791,13 +1791,13 @@ void CI3DObjectNameStats::UpdateModStats()
 				if (int(pUnit->GetCurrentWeaponSlotIndex()) >= 0 && int(pUnit->GetCurrentWeaponSlotIndex()) < 4 && pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))) {
 					int weightType = 8;
 					if(pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex())))
-						weightType = mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7);
+						weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7));
 					int perk = 0;
 					if (weightType == 3)
 						perk = 6;
 					else if (weightType == 2)
 						perk = 24;
-					perk = pStats->GetPerkModifier(perk);
+					perk = static_cast<int>(pStats->GetPerkModifier(perk));
 					if (weightType == 3)
 						perk = perk * 3;
 					wperk_mod = perk * 0.01f;
@@ -1867,9 +1867,9 @@ void CI3DObjectNameStats::UpdateModStats()
 									actionPoints = (rightActions + leftActions) * 0.5f;
 									numAttacksInCycle = 2;
 								}
-								int WeightDiff = abs(
+								int WeightDiff = static_cast<int>(abs(
 									mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7) -
-									mod->InfoProperty("GetWeaponPropsInside", leftWeapon->GetShapeEntry()->szName.GetString(), 7));
+									mod->InfoProperty("GetWeaponPropsInside", leftWeapon->GetShapeEntry()->szName.GetString(), 7)));
 								if (WeightDiff > 0)
 								{
 									actionPoints = (rightActions + leftActions) * 0.5f;
@@ -1946,13 +1946,13 @@ void CI3DObjectNameStats::UpdateModStats()
 				if (int(pUnit->GetCurrentWeaponSlotIndex()) >= 0 && int(pUnit->GetCurrentWeaponSlotIndex()) < 4 && pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))) {
 					int weightType = 8;
 					if(pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex())))
-						weightType = mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7);
+						weightType = static_cast<int>(mod->InfoProperty("GetWeaponPropsInside", pUnit->GetQWeapon(int(pUnit->GetCurrentWeaponSlotIndex()))->GetShapeEntry()->szName.GetString(), 7));
 					int perk = 0;
 					if (weightType == 3)
 						perk = 6;
 					else if (weightType == 2)
 						perk = 24;
-					perk = pStats->GetPerkModifier(perk);
+					perk = static_cast<int>(pStats->GetPerkModifier(perk));
 					if (weightType == 3)
 						perk = perk * 3;
 					wperk_mod = perk * 0.01f;
@@ -1998,7 +1998,7 @@ void CI3DObjectNameStats::UpdateModStats()
 		else
 			add = 0;
 		float sightModifier = pStats->GetPerkModifier(11);
-		nSight = nSight + sightModifier;
+		nSight = static_cast<int>(nSight + sightModifier);
 		if (pTxtMng->GetText("string infounit_6")) pTxtMng->GetLine(szTmp2);
 		if (pTxtMng->GetText("string infounit_13")) pTxtMng->GetLine(szTmp3);
 		szOut.Format("%s",szTmp2.GetString());
