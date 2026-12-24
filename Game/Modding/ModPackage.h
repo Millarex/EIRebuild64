@@ -226,9 +226,10 @@ public:
     float CampDisplayMana(const SRPGUnitStats&,int carried,int capacity,bool baseStats);
     int CampSkillCapacity(class CPersonage&,CUnit*);
     std::pair<float,float> UnitCritical(const CUnit&); // собственный крит прототипа: шанс и прибавка к урону, в процентах
-    float ModifiedDamage(const SRPGUnitStats&, const CUnit&, float damage, float roll, int leftSlot=-1, bool left=false);
+    float ModifiedDamage(const SRPGUnitStats&, const CUnit&, float damage, float roll, int leftSlot=-1, bool left=false, bool ignoreEffects=false);
     float ModifiedDamage(const SRPGUserUnitStats&, const CUnit&, float damage);
-    void AttackParams(const SRPGUnitStats&, CUnit&, SAttackParams&, float roll);
+    // ignoreEffects: as if no spell, stun included, were active on the unit.
+    void AttackParams(const SRPGUnitStats&, CUnit&, SAttackParams&, float roll, bool ignoreEffects=false);
     float ConditionalRetailDamage(SRPGUnitStats&, CUnit&, float damage);
     void ConditionalAttackParams(SRPGUnitStats&, CUnit&, SAttackParams&, bool inherited);
     void AttackParams(const SRPGUserUnitStats&, CUnit&, SAttackParams&);

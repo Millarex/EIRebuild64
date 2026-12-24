@@ -152,7 +152,7 @@ inline std::string ForecastText(float chance, float low, float high) {
     return Format("%.0f%% ", double(chance)) + (from == to ? to : from + u8"–" + to);
 }
 
-// «посильный, -35% HP»: сколько нынешнего здоровья в среднем стоит победа.
+// «посильный, -35% HP»: сколько полного здоровья в среднем стоит победа.
 inline std::string ThreatText(NewCombat::Threat threat, float lostShare) {
     static const char* const words[] = {u8"слабый", u8"посильный", u8"опасный", u8"грозный", u8"смертельный"};
     std::string text = words[int(threat)];

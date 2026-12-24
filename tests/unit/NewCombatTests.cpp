@@ -528,6 +528,19 @@ TEST_CASE("Ползунки: начальные значения докумен�
     CHECK(current.enabled);
 }
 
+TEST_CASE("Подпись «Враг»: рана руки, ускорение и Усиление не меняют покой юнита")
+{
+    // Мод: действия = покой * рана + ускорение - замедление, здоровье = покой * (1 + Усиление * 0,005).
+    CHECK(RestedAction(15, 1, 0) == Approx(15));
+    CHECK(RestedAction(15 * .6f, .6f, 0) == Approx(15));
+    CHECK(RestedAction(15 * .6f + 4, .6f, 4) == Approx(15));
+    CHECK(RestedAction(15 - 4, 1, -4) == Approx(15));
+    CHECK(RestedAction(1, 0, 0) == Approx(1));
+    CHECK(RestedHealth(60, 0) == Approx(60));
+    CHECK(RestedHealth(60 * 1.1f, 20) == Approx(60));
+    CHECK(RestedHealth(60 * .9f, -20) == Approx(60));
+}
+
 TEST_CASE("Сдвинутый ползунок действует со следующего удара")
 {
     int index = 0;

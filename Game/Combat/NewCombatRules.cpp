@@ -12,6 +12,7 @@
 #include "../Units/Unit.h"
 #include "../Units/UnitDatabase.h"
 #include "../Units/UnitServer.h"
+#include <optional>
 
 namespace NewCombat {
 namespace {
@@ -128,6 +129,37 @@ void WornArmor(CUnit& unit, float (&armor)[PartCount][DamageTypeCount])
     }
 }
 
+// Юнит без ран и заклинаний: здоровье частей тела полное, скорость и предел груза без временных прибавок.
+SRPGUnitStats Rested(const CUnit& unit, const SRPGUnitStats& stats)
+{
+    SRPGUnitStats result = stats;
+    for (auto& part : result.hls) part.fpHP = part.fpMaxHP;
+    result.action.fpEffectiveValue = RestedAction(stats.action.fpEffectiveValue, stats.fpActionDamageModifier,
+        Effect(unit, SPELL_ID_SPEED) - Effect(unit, SPELL_ID_SLOW));
+    result.fpActionDamageModifier = 1;
+    result.fpMaxEncumbrance -= Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN);
+    return result;
+}
+
+// Защита, которую мод прибавил к юниту заклинаниями (ApplySpellEffects в main.lua).
+float SpellArmor(const CUnit& unit, int type)
+{
+    switch (type) {
+    case RPGAT_IMPALLING: case RPGAT_SLASHING: case RPGAT_CRUSHING: return Effect(unit, SPELL_ID_ENLARGE);
+    case RPGAT_TERMICAL: return (std::max)(Effect(unit, SPELL_ID_PROT_FIRE), Effect(unit, SPELL_ID_ANTIMAGIC));
+    case RPGAT_CHEMICAL: return (std::max)(Effect(unit, SPELL_ID_PROT_ACID), Effect(unit, SPELL_ID_ANTIMAGIC));
+    case RPGAT_ELECTRICAL: return (std::max)(Effect(unit, SPELL_ID_PROT_ELECTRIC), Effect(unit, SPELL_ID_ANTIMAGIC));
+    }
+    return 0;
+}
+
+float RestedHealthOf(CUnitServer& server)
+{
+    const CUnit& unit = *server.GetUnit();
+    return RestedHealth(server.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax,
+        Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN));
+}
+
 } // namespace
 
 float Effect(const CUnit& unit, int spell)
@@ -173,11 +205,13 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     return sheet;
 }
 
-Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand)
+Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool rested)
 {
     Strike strike;
     CUnit& unit = *attacker.GetUnit();
-    const SRPGUnitStats& stats = *attacker.GetRPGStats();
+    std::optional<SRPGUnitStats> calm;
+    if (rested) calm = Rested(unit, *attacker.GetRPGStats());
+    const SRPGUnitStats& stats = calm ? *calm : *attacker.GetRPGStats();
     auto* mod = ModRuntime::Current();
     const bool hero = IsHero(unit);
     int leftSlot = -1;
@@ -200,25 +234,25 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand)
         strike.accuracy = sheet.accuracy;
         // То, что в моде меняет урон кроме силы: сложность, усиление и ослабление, рана корпуса.
         const float common = (1 + theSettings.nDifficultyLevel * .25f)
-            * (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN)) * .003f)
+            * (rested ? 1 : (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN)) * .003f))
             * (.8f + .2f * PartHealth(stats, RPGHLT_BODY));
         if (!weapon)
             sheet.damage = DamageRange(s, {stats.fpNAWDamageMin, stats.fpNAWDamageMin + stats.fpNAWDamageRnd},
                 Strength(s, own.strength, true), 0, true);
         strike.damage = {sheet.damage.low * common, sheet.damage.high * common};
         if (weapon && IsStaff(type) && mod) { // посохи пока по правилам мода, пачка 10
-            strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand);
-            strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand);
+            strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
+            strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
         }
     } else {
         SAttackParams params = {};
-        if (mod) mod->AttackParams(stats, unit, params, -1);
+        if (mod) mod->AttackParams(stats, unit, params, -1, rested);
         // Рана руки в новом бою режет только скорость, возвращаем снятую модом атаку.
         strike.accuracy = EnemyAccuracy(s, params.nAttack + 5 * (1 - PartHealth(stats, RPGHLT_HAND)));
         strike.damage = {params.fDamageMin, params.fDamageMax};
         if (weapon && mod) {
-            strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand);
-            strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand);
+            strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
+            strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
         }
     }
     // Только те, кто не в отряде: союзники и вызванные существа бьют как раньше.
@@ -239,15 +273,17 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand)
     return strike;
 }
 
-Target TargetOf(const Settings& s, CUnitServer& victim)
+Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
 {
     Target target;
     CUnit& unit = *victim.GetUnit();
-    const SRPGUnitStats& stats = *victim.GetRPGStats();
+    std::optional<SRPGUnitStats> calm;
+    if (rested) calm = Rested(unit, *victim.GetRPGStats());
+    const SRPGUnitStats& stats = calm ? *calm : *victim.GetRPGStats();
     const SRPGCommonStats& common = *victim.GetMapObjectServer()->GetRPGStats();
     auto* mod = ModRuntime::Current();
-    const bool hero = IsHero(unit), stunned = unit.HasSpellEffect(SPELL_ID_STUN) != FALSE;
-    const float legs = PartHealth(stats, RPGHLT_LEG), grace = Effect(unit, SPELL_ID_SHRINK);
+    const bool hero = IsHero(unit), stunned = !rested && unit.HasSpellEffect(SPELL_ID_STUN) != FALSE;
+    const float legs = PartHealth(stats, RPGHLT_LEG), grace = rested ? 0 : Effect(unit, SPELL_ID_SHRINK);
     int leftSlot = -1;
     CItemWeapon* right = unit.GetCurrentQWeapon();
     CItemWeapon* left = OtherWeapon(unit, leftSlot);
@@ -259,7 +295,7 @@ Target TargetOf(const Settings& s, CUnitServer& victim)
         if (right) target.parry = SheetOf(s, own, right, left).parry;
     } else {
         SAttackParams params = {};
-        if (mod) mod->AttackParams(stats, unit, params, -1);
+        if (mod) mod->AttackParams(stats, unit, params, -1, rested);
         // Рану ноги считает EnemyDodge, поэтому снятая модом защита возвращается.
         target.dodge = EnemyDodge(s, params.nDefense + 6 * (1 - legs), legs, grace);
         if (right) target.parry = Parry(s, ParryNumber(right), 0);
@@ -280,7 +316,7 @@ Target TargetOf(const Settings& s, CUnitServer& victim)
     ModStats::WornShare(unit, mod && mod->NpcArmorByParts(), mixed);
     const float level = hero ? 1.f : theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
     for (int type = 0; type < DamageTypeCount; ++type) {
-        const float natural = common.psAbsorbtions[type].fpEffectiveValue - mixed[type];
+        const float natural = common.psAbsorbtions[type].fpEffectiveValue - mixed[type] - (rested ? SpellArmor(unit, type) : 0);
         for (auto& part : target.armor) part[type] = (std::max)(0.f, (part[type] + natural) * level);
     }
     return target;
@@ -300,17 +336,16 @@ bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, float& l
 {
     auto* mod = ModRuntime::Current();
     if (!mod) return false;
-    // Сколько здоровья в секунду снимает один у другого.
+    // Сколько здоровья в секунду снимает один у другого. Оба целые и без заклинаний, чтобы подпись не менялась по ходу боя.
     const auto pressure = [&](CUnitServer& attacker, CUnitServer& victim) {
-        const Strike strike = StrikeOf(s, attacker, false);
-        const Forecast blow = Predict(s, strike, TargetOf(s, victim));
+        const Strike strike = StrikeOf(s, attacker, false, true);
+        const Forecast blow = Predict(s, strike, TargetOf(s, victim, true));
         const float crit = 1 + strike.critChance * (DamageMultiplier(s, strike, true, false) - 1) * .01f;
-        const int cycle = mod->AttackCycle(*attacker.GetRPGStats(), *attacker.GetUnit(), true);
+        const int cycle = mod->AttackCycle(Rested(*attacker.GetUnit(), *attacker.GetRPGStats()), *attacker.GetUnit(), true);
         return cycle > 0 ? blow.chance * .01f * (blow.low + blow.high) * .5f * crit / cycle : 0.f;
     };
     const float ours = pressure(hero, enemy), theirs = pressure(enemy, hero);
-    const float ownHealth = hero.GetMapObjectServer()->GetRPGStats()->ssHP.fpCurrent;
-    const float enemyHealth = enemy.GetMapObjectServer()->GetRPGStats()->ssHP.fpCurrent;
+    const float ownHealth = RestedHealthOf(hero), enemyHealth = RestedHealthOf(enemy);
     if (ownHealth <= 0 || enemyHealth <= 0) return false;
     lostShare = theirs <= 0 ? 0 : ours <= 0 ? 1000 : enemyHealth / ours * theirs / ownHealth;
     return true;

@@ -282,7 +282,15 @@ inline float CritChance(const Strike& strike)
     return strike.backstab ? strike.backstabCrits ? 100.f : 0.f : strike.critChance;
 }
 
-// Чего стоит победа: доля нынешнего здоровья, которую герой в среднем отдаст, пока убивает врага один на один.
+// Скорость действий без раны руки и заклинаний ускорения и замедления (RecalcUnitStatsJmv).
+inline float RestedAction(float action, float wound, float haste)
+{
+    return (std::max)(1.f, (action - haste) / (wound > 0 ? wound : 1));
+}
+// Полное здоровье без Усиления и Ослабления: в моде каждая единица даёт полпроцента.
+inline float RestedHealth(float health, float strengthen) { return health / (std::max)(.05f, 1 + strengthen * .005f); }
+
+// Чего стоит победа: доля полного здоровья, которую герой в среднем отдаст, пока убивает врага один на один.
 // От единицы враг в среднем убивает раньше. Слова и цвета подписи в окне врага: ThreatText, ThreatColor.
 enum class Threat { Weak, Fair, Dangerous, Grave, Deadly };
 inline Threat ThreatOf(float lostShare)

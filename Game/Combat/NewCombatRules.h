@@ -14,8 +14,9 @@ namespace NewCombat {
 inline bool Enabled() { return State().enabled.load(std::memory_order_relaxed); }
 
 // Всё, что нужно удару и его прогнозу. hand: левая рука пары.
-Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand);
-Target TargetOf(const Settings& s, CUnitServer& victim);
+// rested: без ран, оглушения и заклинаний, только то, чем юнит владеет постоянно.
+Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool rested = false);
+Target TargetOf(const Settings& s, CUnitServer& victim, bool rested = false);
 bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool aimed, int part, Forecast& result);
 
 // Подробности героя для окна характеристик. Считаются теми же функциями, что и удар.
@@ -34,8 +35,8 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
 bool OldDamage(CItemWeapon* weapon);
 Worn WornOf(CUnit& unit);
 
-// Насколько опасен враг: доля нынешнего здоровья героя, которую в среднем отнимет бой один на один
-// с нынешними оружием, бронёй и здоровьем обоих. Слово для неё даёт ThreatOf.
+// Насколько опасен враг: доля полного здоровья героя, которую в среднем отнимет бой один на один.
+// Оба считаются здоровыми и без заклинаний: меняют ответ только оружие, броня, груз и навыки. Слово для неё даёт ThreatOf.
 bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, float& lostShare);
 
 // Рекомендованное мастерство оружия этого вида из этого материала. -1: оружие из него не считается.

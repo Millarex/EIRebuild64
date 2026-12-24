@@ -1710,9 +1710,9 @@ std::pair<float,float> CModPackage::UnitCritical(const CUnit&unit){
  const float chance=read("CriticalChance");
  return unitCriticals[name]={chance,read("CriticalDamage")};
 }
-float CModPackage::ModifiedDamage(const SRPGUnitStats&stats,const CUnit&unit,float damage,float roll,int leftSlot,bool left){
+float CModPackage::ModifiedDamage(const SRPGUnitStats&stats,const CUnit&unit,float damage,float roll,int leftSlot,bool left,bool ignoreEffects){
  if(!std::isfinite(damage)||!std::isfinite(roll))throw std::runtime_error("Invalid damage input");
- CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
+ CallbackFrame frame(state);frame.scope->ignoreEffects=ignoreEffects;SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
  int slot=int(unit.GetCurrentWeaponSlotIndex());auto*weapon=slot>=0&&slot<int(QI_MAX_WEAPONS)?frame.scope->Weapon(unit,slot):nullptr;
  BeginCallback("GetModifiedDamageOnServerJmv");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushnumber(state,damage);lua_pushnumber(state,roll);lua_pushinteger(state,leftSlot);lua_pushboolean(state,left);lua_pushstring(state,unit.GetPrototype()->szName);lua_pushinteger(state,weapon?weapon->GetShapeEntry()->dwTypeID:0);lua_pushinteger(state,weapon?slot:-1);lua_pushboolean(state,IsIDofPersonage(unit.GetID())&&unit.GetTypeID()!=MOTID_ANIMAL&&unit.GetTypeID()!=MOTID_MONSTER);lua_pushboolean(state,CombatSetting("JMVFixCriticalHitSoundTrigger")!=0);Call(11,1);
  double value=Number(state,"Modified server damage");if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("Damage overflow");return float(value);
@@ -1723,13 +1723,15 @@ float CModPackage::ModifiedDamage(const SRPGUserUnitStats&stats,const CUnit&unit
  BeginCallback("GetModifiedDamageOnClientJmv");ModLua::Push(state,&stats,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushnumber(state,damage);lua_pushnumber(state,0);lua_pushstring(state,unit.GetPrototype()->szName);lua_pushinteger(state,weapon?weapon->GetShapeEntry()->dwTypeID:0);lua_pushinteger(state,weapon?slot:-1);lua_pushboolean(state,IsIDofPersonage(unit.GetID())&&unit.GetTypeID()!=MOTID_ANIMAL&&unit.GetTypeID()!=MOTID_MONSTER);lua_pushboolean(state,CombatSetting("JMVFixCriticalHitSoundTrigger")!=0);Call(9,1);
  double value=Number(state,"Modified client damage");if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("Damage overflow");return float(value);
 }
-void CModPackage::AttackParams(const SRPGUnitStats&stats,CUnit&unit,SAttackParams&result,float roll){
- CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;SAttackParams p={};
+void CModPackage::AttackParams(const SRPGUnitStats&stats,CUnit&unit,SAttackParams&result,float roll,bool ignoreEffects){
+ CallbackFrame frame(state);frame.scope->ignoreEffects=ignoreEffects;SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;SAttackParams p={};
  if(!IsIDofPersonage(unit.GetID())){auto*server=AuthoritativeServer(&unit);if(server&&server->GetMapObjectServer()){SRPGCommonStats common=*server->GetMapObjectServer()->GetRPGStats();BeginCallback("RecalcInitialJmvStatsExt");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&common,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushstring(state,unit.GetPrototype()->szName);Call(4,0);}}
  RawWeaponAttack(unit,staged,p);
- p.fDamageMax=ModifiedDamage(staged,unit,p.fDamageMax,roll);p.fDamageMin=ModifiedDamage(staged,unit,p.fDamageMin,roll);
+ p.fDamageMax=ModifiedDamage(staged,unit,p.fDamageMax,roll,-1,false,ignoreEffects);p.fDamageMin=ModifiedDamage(staged,unit,p.fDamageMin,roll,-1,false,ignoreEffects);
  p.ApplyDifficultyLevel(IsIDofPersonage(unit.GetID()));float effects[53]={};CombatEffects(unit,effects);
- BeginCallback("CalcAttackParamsOnServer");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::Push(state,&p,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);Call(4,0);CheckAttack(p);result=p;
+ // Lua drops the unit's own defense when its remembered stun is above 5; the other terms are added after that.
+ const int stunnedDefense=ignoreEffects&&effects[SPELL_ID_STUN]>5?p.nDefense:0;if(ignoreEffects)std::fill(std::begin(effects),std::end(effects),0.f);
+ BeginCallback("CalcAttackParamsOnServer");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::Push(state,&p,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);Call(4,0);p.nDefense+=stunnedDefense;CheckAttack(p);result=p;
 }
 float CModPackage::ConditionalRetailDamage(SRPGUnitStats& stats,CUnit& unit,float damage){
  CallbackFrame frame(state);frame.scope->unit=&unit;frame.scope->stagedStats=&stats;
