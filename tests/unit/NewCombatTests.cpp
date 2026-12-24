@@ -1,5 +1,6 @@
 #include "doctest/doctest.h"
 #include "Game/Combat/NewCombat.h"
+#include "Game/Combat/CombatReport.h"
 #include "Game/Combat/NewCombatMastery.h"
 #include "Game/Combat/NewCombatSettings.h"
 
@@ -492,20 +493,19 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     CHECK(two.wins < 45);
 }
 
-TEST_CASE("Подпись опасности: чем дороже победа, тем выше ступень")
+TEST_CASE("Подпись опасности: чем дороже победа, тем страшнее слово")
 {
-    CHECK(Threat(0) == -5);
-    CHECK(Threat(.16f) == -3);  // учебный волк: очень слабый
-    CHECK(Threat(.35f) == -2);
-    CHECK(Threat(.69f) == -1);
-    CHECK(Threat(1) == 1);      // силы равны, исход случаен: уже «сильный»
-    CHECK(Threat(2) == 3);
-    CHECK(Threat(1000) == 18);
-    int last = -5;
-    for (float share = 0; share < 10; share += .01f) {
-        CHECK(Threat(share) >= last);
-        last = Threat(share);
-    }
+    CHECK(ThreatOf(0) == Threat::Weak);
+    CHECK(ThreatOf(.16f) == Threat::Weak);      // учебный волк
+    CHECK(ThreatOf(.35f) == Threat::Fair);      // змея
+    CHECK(ThreatOf(.6f) == Threat::Dangerous);
+    CHECK(ThreatOf(.9f) == Threat::Grave);
+    CHECK(ThreatOf(1) == Threat::Deadly);
+    CHECK(ThreatOf(1000) == Threat::Deadly);
+    CHECK(CombatReport::ThreatText(Threat::Fair, .346f) == u8"посильный, -35% HP");
+    CHECK(CombatReport::ThreatText(Threat::Weak, .001f) == u8"слабый, -1% HP");
+    CHECK(CombatReport::ThreatText(Threat::Grave, .999f) == u8"грозный, -99% HP");
+    CHECK(CombatReport::ThreatText(Threat::Deadly, 3) == u8"смертельный");
 }
 
 TEST_CASE("Новые ручки сложности по умолчанию ничего не меняют")

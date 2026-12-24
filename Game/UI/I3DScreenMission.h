@@ -472,6 +472,8 @@ class CI3DObjectInfo : public CI3DObject
 {
     friend struct E3HudAccess;
 private:
+    // Новый бой: слово об опасности врага и его цвет. false: показывать подпись мода.
+    bool ThreatLabel(CUnit *pEnemy, CString &text, COLORREF &color);
     CI3DScreenMission *pScreen;
 
     CUnit *pUnit;

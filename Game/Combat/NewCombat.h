@@ -282,14 +282,13 @@ inline float CritChance(const Strike& strike)
     return strike.backstab ? strike.backstabCrits ? 100.f : 0.f : strike.critChance;
 }
 
-// Чего стоит победа: доля здоровья, которую герой в среднем отдаст, пока убивает врага в честном бою один на один.
-// Ступени подписи «Враг: …» в окне юнита, как у мода: -5 «почти никакой», -1 «равный», 1 «сильный», 18 «непобедимый».
-inline int Threat(float lostShare)
+// Чего стоит победа: доля нынешнего здоровья, которую герой в среднем отдаст, пока убивает врага один на один.
+// От единицы враг в среднем убивает раньше. Слова и цвета подписи в окне врага: ThreatText, ThreatColor.
+enum class Threat { Weak, Fair, Dangerous, Grave, Deadly };
+inline Threat ThreatOf(float lostShare)
 {
-    static const struct { float share; int step; } scale[] = {{.05f, -5}, {.1f, -4}, {.2f, -3}, {.4f, -2}, {.7f, -1}, {1, 0},
-        {1.3f, 1}, {1.7f, 2}, {2.2f, 3}, {3, 4}, {4, 5}, {8, 6}};
-    for (const auto& step : scale) if (lostShare < step.share) return step.step;
-    return 18;
+    return lostShare < .2f ? Threat::Weak : lostShare < .45f ? Threat::Fair : lostShare < .75f ? Threat::Dangerous
+        : lostShare < 1 ? Threat::Grave : Threat::Deadly;
 }
 
 struct Outcome {

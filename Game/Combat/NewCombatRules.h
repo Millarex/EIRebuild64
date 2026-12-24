@@ -7,6 +7,7 @@ class CUnit;
 class CUnitServer;
 class CItemWeapon;
 struct SRPGUnitStats;
+struct SIDBMaterial;
 
 namespace NewCombat {
 
@@ -33,8 +34,12 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
 bool OldDamage(CItemWeapon* weapon);
 Worn WornOf(CUnit& unit);
 
-// Насколько опасен враг, ступень подписи «Враг: …» (NewCombat::Threat). Считает бой один на один с полным здоровьем.
-bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, int& step);
+// Насколько опасен враг: доля нынешнего здоровья героя, которую в среднем отнимет бой один на один
+// с нынешними оружием, бронёй и здоровьем обоих. Слово для неё даёт ThreatOf.
+bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, float& lostShare);
+
+// Рекомендованное мастерство оружия этого вида из этого материала. -1: оружие из него не считается.
+int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType);
 
 // Наибольшее действие заклинания на юните.
 float Effect(const CUnit& unit, int spell);

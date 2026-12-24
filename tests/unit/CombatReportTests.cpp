@@ -159,7 +159,7 @@ TEST_CASE("Удар без урона в журнале объясняется �
     strike.roll.score = 47.9f;
     strike.roll.defense = 62;
     strike.roll.chance = 50;
-    CHECK(LogLine(strike) == u8"Зак > Волк: \aI0""47 против 62, шанс 50%");
+    CHECK(LogLine(strike) == u8"Зак > Волк: промах: бросок 47 против защиты 62, шанс 50%");
     strike = Hit(20, 0, 0);
     strike.outcome = Stopped(strike);
     CHECK(LogLine(strike) == u8"Зак > Волк: 20 - \aI1""20 = 0");
@@ -182,7 +182,11 @@ TEST_CASE("Новый бой: журнал раскладывает шанс, а
     miss.roll.chance = 43;
     miss.roll.score = 80.6f;
     miss.aimed = 0;
-    CHECK(LogLine(miss) == u8"Зак > Волк: \aI0""80 при шансе 43% (75 - уворот 12 - голова 20)");
+    CHECK(LogLine(miss) == u8"Зак > Волк: промах: выпало 80, нужно меньше 43 (75 - уворот 12 - голова 20)");
+    Roll close;
+    close.chance = 71.6f;
+    close.score = 71.7f;
+    CHECK(MissRoll(close) == u8"промах: выпало 71.7, нужно меньше 71.6");
     CHECK(Describe(miss).full == u8"промах, шанс 43%");
     const auto quote = [](const char* text) { return std::string(text); };
     CHECK(Contains(JournalLine(miss, quote), "model=new accuracy=75 bonus=0 dodge=12 place=-20 chance=43"));

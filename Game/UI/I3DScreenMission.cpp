@@ -62,6 +62,7 @@ bool ModSpellAddonAllowsSave();
 #include "CombatTabIcon.h"
 #include "../Combat/CombatFeed.h"
 #include "../Combat/NewCombatRules.h"
+#include "../Combat/CombatReport.h"
 #include "../Items/ItemManager.h"
 #include "../Graphics/LightManager.h"
 #include "../Graphics/TextureManager.h"
@@ -1611,7 +1612,7 @@ void CI3DScreenMission::ShowForecast(CUnit *pHero, CUnit *pTarget)
 {
     if (!NewCombat::Enabled() || !NewCombat::State().forecast.load(std::memory_order_relaxed))
         return;
-    if (!pHero || !pTarget || pHero->IsDead() || pTarget->IsDead() || !pHero->IsEnemy(pTarget))
+    if (!pHero || !pTarget || pHero->IsDead() || pTarget->IsDead() || pHero == pTarget || IsOneOfUnits(pTarget))
         return;
     struct Shown
     {
@@ -1693,13 +1694,14 @@ void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
         if (bHLButtonDown[i])
         {
             theCursor.SetMode(CT_ATTACK_HD + i);
-            ShowForecast(pHero, pU);
+            ShowForecast(pHero, pU); // и мирных: такой удар бьёт любого
             return;
         }
     // forcing swarm or move
     if (pI3D->IsCtrlDown())
     {
         theCursor.SetMode(CT_ATTACK);
+        ShowForecast(pHero, pU);
         return;
     }
 
@@ -1715,7 +1717,8 @@ void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
             }
             if (pUnits.GetSize() && pUnits[0] && pUnits[0]->IsEnemy(pU))
                 theCursor.SetMode(CT_ATTACK);
-            ShowForecast(pHero, pU);
+            if (pHero && pHero->IsEnemy(pU))
+                ShowForecast(pHero, pU);
         }
         else
         {
@@ -5438,6 +5441,44 @@ BOOL CI3DObjectInfo::Draw(CRenderer *pRend)
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+bool CI3DObjectInfo::ThreatLabel(CUnit *pEnemy, CString &text, COLORREF &color)
+{
+    if (!NewCombat::Enabled() || !ModRuntime::Current() || pScreen->GetNumUnits() <= 0)
+        return false;
+    // Сравниваем с выбранным героем, без выбора с первым в отряде.
+    int count = 0, index = -1;
+    CUnit *selected = pScreen->GetSelection(count, index);
+    if (!selected)
+        selected = pScreen->GetUnit(0);
+    struct Shown
+    {
+        DWORD hero = 0, enemy = 0, time = 0;
+        bool known = false;
+        float share = 0;
+    };
+    static Shown shown;
+    const DWORD now = GetTickCount();
+    // Как и прогноз у курсора: пары пересчётов в секунду хватает.
+    if (shown.hero != selected->GetID() || shown.enemy != pEnemy->GetID() || now - shown.time > 400)
+    {
+        shown = {};
+        shown.hero = selected->GetID();
+        shown.enemy = pEnemy->GetID();
+        shown.time = now;
+        CUnit *hero = theWorldServer.GetUnit(selected->GetID()), *enemy = theWorldServer.GetUnit(pEnemy->GetID());
+        auto *own = hero ? dynamic_cast<CUnitServer *>(hero->GetUnitSpecific()) : nullptr;
+        auto *other = enemy ? dynamic_cast<CUnitServer *>(enemy->GetUnitSpecific()) : nullptr;
+        shown.known = own && other && own != other && NewCombat::Consider(NewCombat::Current(), *own, *other, shown.share);
+    }
+    if (!shown.known)
+        return false;
+    static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
+    const auto threat = NewCombat::ThreatOf(shown.share);
+    text = CombatReport::ToCp1251(CombatReport::ThreatText(threat, shown.share)).c_str();
+    color = colors[int(threat)];
+    return true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectInfo::DrawName(LPCTSTR pszName)
 {
     const auto* nameMod=ModRuntime::Current();
@@ -5550,13 +5591,13 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             for(int group=0;group<2;++group){CString line;for(int i=0;i<3;++i){int type=group*3+i;CString key;key.Format("dmg_%d",type);value.Format("%s%d",static_cast<LPCSTR>(get(key)),int(absorbs[type]));if(i)line+="|";line+=value;}value.Format("%s %s",static_cast<LPCSTR>(szStrings[ABSORPTION]),static_cast<LPCSTR>(line));draw(value);}
             if(mod->AdvancedUI("useLS_ShowEnemyConsider")&&!pUnit->GetOwner())alien=true;
             if(alien&&pScreen->GetNumUnits()>0){int delta=(std::max)(-25,(std::min)(25,pUnit->GetLevel()-pScreen->GetUnit(0)->GetLevel()));
-                // New combat: not the difference of levels, but the price of a fair duel with the selected hero.
-                if(newCombat){auto*hero=comparison?comparison:theWorldServer.GetUnit(pScreen->GetUnit(0)->GetID());
-                    auto*heroServer=hero&&hero!=serverUnit?dynamic_cast<CUnitServer*>(hero->GetUnitSpecific()):nullptr;
-                    if(heroServer)NewCombat::Consider(rules,*heroServer,*server,delta);}
-                value.Format(delta>=0?"consider_more%d":"consider_less%d",abs(delta));text->GetSystemString(value,label);
-                value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));
-                draw(value,RGB((std::min)(255,delta>0?225+delta*6:0),(std::min)(255,(delta<0?185:215)-delta*6),0));
+                COLORREF threatColor=0;
+                if(ThreatLabel(pUnit,label,threatColor)){value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));draw(value,threatColor);}
+                else {
+                    value.Format(delta>=0?"consider_more%d":"consider_less%d",abs(delta));text->GetSystemString(value,label);
+                    value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));
+                    draw(value,RGB((std::min)(255,delta>0?225+delta*6:0),(std::min)(255,(delta<0?185:215)-delta*6),0));
+                }
             }
 
         }else {
@@ -5829,8 +5870,9 @@ void CI3DObjectInfo::DrawTotalHP(CUnit *pUnit)
         theWorld.GetTextManager()->GetSystemString(key, consider);
         int red = levelDifference > 0 ? (std::min)(255, 225 + levelDifference * 6) : 0;
         int green = (std::min)(255, (levelDifference < 0 ? 185 : 215) - levelDifference * 6);
-        surfaces[0]->DrawText(consider, CRect(5, 10, 155, 60), 0,
-                              RGB(red, green, 0), DT_CENTER);
+        COLORREF color = RGB(red, green, 0);
+        ThreatLabel(pUnit, consider, color);
+        surfaces[0]->DrawText(consider, CRect(5, 10, 155, 60), 0, color, DT_CENTER);
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////

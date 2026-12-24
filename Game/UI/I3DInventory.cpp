@@ -2317,6 +2317,53 @@ void CI3DObjectItemInfo::FormSpellInfo()
 #endif // NOGETDC
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Новый бой, чертёж оружия: мастерство зависит от материала, поэтому строка на материал.
+// Показываем два лучших по силам герою и два следующих, остальные пока не нужны.
+static void DrawMaterialMastery(CI3DItemScreen *screen, CI3DSurface *surface, CRect &rc, const CPoint &shift, const SIDBItemGeneralShape &shape)
+{
+    auto *camp = dynamic_cast<CI3DScreenCamp *>(screen);
+    CPersonage *pers = camp ? camp->GetCurrentPers() : nullptr;
+    const int type = int(shape.dwTypeID);
+    if (!pers || type == RPGWST_HANDS1)
+        return;
+    const auto rules = NewCombat::Current();
+    std::vector<std::pair<int, std::string>> steps;
+    CTextManager *texts = theWorld.GetTextManager();
+    for (int i = 0; i < int(theItemDatabase.materials.GetNumEntries()); ++i)
+    {
+        const SIDBMaterial *material = theItemDatabase.materials.GetEntry(i);
+        if (!material || material->szType.CompareNoCase(shape.szMaterialType) != 0)
+            continue;
+        const int mastery = NewCombat::RecommendedFor(rules, *material, type);
+        if (mastery < 0)
+            continue;
+        CString key = material->szName, name;
+        key.Replace(' ', '_');
+        key.MakeLower();
+        if (!texts->GetText(CString("material ") + key))
+            continue;
+        texts->GetLine(name);
+        steps.emplace_back(mastery, static_cast<LPCSTR>(name));
+    }
+    if (steps.empty())
+        return;
+    std::sort(steps.begin(), steps.end());
+    const auto hero = NewCombat::StatsOf(pers->stats);
+    const bool archery = type == RPGWST_BOW || type == RPGWST_CROSSBOW || type == RPGWST_HANDS3 || type == RPGWST_HANDS7;
+    const int skill = archery ? hero.archery : hero.melee;
+    int first = 0;
+    while (first < int(steps.size()) && steps[first].first <= skill) ++first;
+    surface->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство, у героя %d:", skill)).c_str(), rc, 0, INV_COLOR_HEADER, DT_LEFT);
+    rc += shift;
+    for (int i = (std::max)(0, first - 2); i < (std::min)(int(steps.size()), first + 2); ++i)
+    {
+        const COLORREF color = steps[i].first > skill ? RGB(240, 150, 110) : INV_COLOR_INFO;
+        surface->DrawText(steps[i].second.c_str(), rc, 0, color, DT_LEFT);
+        surface->DrawText(CombatReport::Format("%d", steps[i].first).c_str(), rc, 0, color, DT_RIGHT);
+        rc += shift;
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectItemInfo::FormMaterialInfo()
 {
     if (ModRuntime::Current() && ModRuntime::Current()->AdvancedUI("useLS_FormTextInfo") && ModRuntime::Current()->CombatSetting("JMVItemInfoLineHeight")) {
@@ -2368,6 +2415,11 @@ void CI3DObjectItemInfo::FormMaterialInfo()
 	szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
+	if (const int mastery = NewCombat::Enabled() ? NewCombat::RecommendedFor(NewCombat::Current(), *pMat, -1) : -1; mastery >= 0)
+	{
+	    pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство оружия: %d", mastery)).c_str(), rc, 0, color, DT_LEFT);
+	    rc += shift;
+	}
 	CStringArray szResArray;
 	float absorbs[RPG_NUM_ATTACK_TYPES];
 	for (int i = 0; i < RPG_NUM_ATTACK_TYPES; ++i)
@@ -2456,6 +2508,11 @@ void CI3DObjectItemInfo::FormMaterialInfo()
     szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
+    if (const int mastery = NewCombat::Enabled() ? NewCombat::RecommendedFor(NewCombat::Current(), *pMat, -1) : -1; mastery >= 0)
+    {
+        pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство оружия: %d", mastery)).c_str(), rc, 0, color, DT_LEFT);
+        rc += shift;
+    }
 
     // ABSORPTION
     CStringArray szResArray;
@@ -2647,8 +2704,13 @@ void CI3DObjectItemInfo::FormInstructionInfo()
 			szOut.Empty();
 		else
 			szOut.Format("%s %d", szStrings[MODDEFENSE].GetString(), (int)pWeaponShape->GetDefenceBonus());
-		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-		rc += shift;
+		if (!szOut.IsEmpty())
+		{
+			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+			rc += shift;
+		}
+		if (newCombat)
+			DrawMaterialMastery(pScreen, pSurf, rc, shift, *pShape);
 	}
 	if (nType == INSTR_ARMOR)
 	{

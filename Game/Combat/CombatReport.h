@@ -1,4 +1,5 @@
 #pragma once
+#include "NewCombat.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -151,12 +152,28 @@ inline std::string ForecastText(float chance, float low, float high) {
     return Format("%.0f%% ", double(chance)) + (from == to ? to : from + u8"–" + to);
 }
 
+// «посильный, -35% HP»: сколько нынешнего здоровья в среднем стоит победа.
+inline std::string ThreatText(NewCombat::Threat threat, float lostShare) {
+    static const char* const words[] = {u8"слабый", u8"посильный", u8"опасный", u8"грозный", u8"смертельный"};
+    std::string text = words[int(threat)];
+    if (threat != NewCombat::Threat::Deadly)
+        text += Format(u8", -%d%% HP", (std::max)(1, (std::min)(99, int(std::lround(lostShare * 100)))));
+    return text;
+}
+
 // "75 - уворот 12 - голова 20": where the chance of the new combat comes from.
 inline std::string ChanceParts(const Roll& roll, int aimed) {
     std::string text = Format("%.0f", double(roll.accuracy + roll.bonus));
     if (roll.dodge >= .5f) text += Format(u8" - уворот %.0f", double(roll.dodge));
     if (roll.place <= -.5f && aimed >= 0 && aimed < kAllParts) text += Format(" - %s %.0f", PartName(aimed), double(-roll.place));
     return text;
+}
+
+// Бросок от 0 до 100 попадает, когда он меньше шанса. Рядом с границей нужны десятые, иначе вышло бы «71, нужно меньше 72».
+inline std::string MissRoll(const Roll& roll) {
+    const float rolled = std::floor(roll.score), needed = std::round(roll.chance);
+    return rolled >= needed ? Format(u8"промах: выпало %.0f, нужно меньше %.0f", double(rolled), double(needed))
+                            : Format(u8"промах: выпало %.1f, нужно меньше %.1f", double(roll.score), double(roll.chance));
 }
 
 struct Caption {
@@ -233,13 +250,12 @@ inline std::string LogLine(const Strike& strike) {
     const bool measured = strike.detailed && strike.Incoming() < 1e6f;
     switch (strike.outcome) {
     case Outcome::Miss:
-        text += kIconMiss;
-        if (strike.forced == Forced::Miss) text += u8"после 8 попаданий";
+        if (strike.forced == Forced::Miss) text += u8"промах после 8 попаданий";
         else if (strike.roll.modern) {
-            text += Format(u8"%.0f при шансе %.0f%% (%s)", double(std::floor(strike.roll.score)), double(strike.roll.chance), ChanceParts(strike.roll, strike.aimed).c_str());
+            text += MissRoll(strike.roll) + Format(" (%s)", ChanceParts(strike.roll, strike.aimed).c_str());
             break;
         }
-        else if (strike.roll.known) text += Format(u8"%.0f против %d", double(std::floor(strike.roll.score)), strike.roll.defense);
+        else if (strike.roll.known) text += Format(u8"промах: бросок %.0f против защиты %d", double(std::floor(strike.roll.score)), strike.roll.defense);
         else text += u8"промах";
         if (strike.roll.chance >= 0) text += Format(u8", шанс %.0f%%", double(strike.roll.chance));
         break;

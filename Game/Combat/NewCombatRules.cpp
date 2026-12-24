@@ -76,6 +76,11 @@ HeroStats StatsOf(const SRPGUnitStats& stats)
     result.archery = int(stats.GetBaseAutoSkill(RPGASKL_ARCHERY));
     return result;
 }
+int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType)
+{
+    const int known = KnownMastery(material.szName);
+    return known < 0 ? -1 : known + (weaponType == RPGWST_BOW || weaponType == RPGWST_CROSSBOW ? int(s.bowMastery) : 0);
+}
 bool OldDamage(CItemWeapon* weapon) { return weapon && IsStaff(weapon->GetWeaponType()); }
 
 namespace {
@@ -291,7 +296,7 @@ bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool
     return true;
 }
 
-bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, int& step)
+bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, float& lostShare)
 {
     auto* mod = ModRuntime::Current();
     if (!mod) return false;
@@ -304,10 +309,10 @@ bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, int& ste
         return cycle > 0 ? blow.chance * .01f * (blow.low + blow.high) * .5f * crit / cycle : 0.f;
     };
     const float ours = pressure(hero, enemy), theirs = pressure(enemy, hero);
-    const float ownHealth = hero.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax;
-    const float enemyHealth = enemy.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax;
+    const float ownHealth = hero.GetMapObjectServer()->GetRPGStats()->ssHP.fpCurrent;
+    const float enemyHealth = enemy.GetMapObjectServer()->GetRPGStats()->ssHP.fpCurrent;
     if (ownHealth <= 0 || enemyHealth <= 0) return false;
-    step = theirs <= 0 ? Threat(0) : ours <= 0 ? Threat(1000) : Threat(enemyHealth / ours * theirs / ownHealth);
+    lostShare = theirs <= 0 ? 0 : ours <= 0 ? 1000 : enemyHealth / ours * theirs / ownHealth;
     return true;
 }
 
