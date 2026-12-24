@@ -1,6 +1,7 @@
 #include "doctest/doctest.h"
 #include "Game/World/UseRing.h"
 #include "Navigation/Build.h"
+#include "Navigation/PathWorkBudget.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
 #include <algorithm>
@@ -342,6 +343,16 @@ TEST_CASE("Путь спрямляется, даже если поиск исч�
     REQUIRE(starved.status == Status::Complete);
     CHECK(starved.straightened);
     CHECK(starved.cost == doctest::Approx(rich.cost));
+}
+
+TEST_CASE("На боевой паузе поиск пути получает время, чтобы закончить сразу")
+{
+    PathWorkBudget budget;
+    CHECK(*budget.ForFrame(1) == 2.);
+    CHECK(*budget.ForFrame(2, true) == PathWorkBudget::PausedAllowanceMs);
+    *budget.ForFrame(2, true) = 0;
+    CHECK(*budget.ForFrame(2, true) == 0.); // the allowance is shared by one frame
+    CHECK(*budget.ForFrame(3) == 2.);
 }
 
 TEST_SUITE_END();

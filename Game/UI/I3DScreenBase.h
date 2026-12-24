@@ -97,7 +97,6 @@ private:
     float fIdleTime;
 
     bool bLeaveNow = false;          // the player skipped the run to the exit
-    DWORD dwDialogueKeyTime = 0;     // last space press that belonged to a dialogue
 
 public:
     std::vector<SBriefingUnit> parts;

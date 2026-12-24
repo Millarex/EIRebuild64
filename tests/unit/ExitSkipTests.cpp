@@ -13,7 +13,7 @@ Conditions Allowed()
 }
 }
 
-TEST_SUITE_BEGIN("Пробел в мирной локации");
+TEST_SUITE_BEGIN("Клавиша X в мирной локации");
 
 TEST_CASE("Первое нажатие отправляет к выходу, второе пропускает дорогу")
 {
@@ -23,13 +23,12 @@ TEST_CASE("Первое нажатие отправляет к выходу, в�
     CHECK(Decide(c) == Action::Leave);
 }
 
-TEST_CASE("Одного препятствия достаточно, чтобы пробел ничего не сделал")
+TEST_CASE("Одного препятствия достаточно, чтобы клавиша ничего не сделала")
 {
     const std::vector<void (*)(Conditions&)> obstacles = {
-        [](Conditions& c) { c.screenFree = false; }, [](Conditions& c) { c.dialogueJustEnded = true; },
-        [](Conditions& c) { c.heroFree = false; },   [](Conditions& c) { c.exitOpen = false; },
-        [](Conditions& c) { c.peaceful = false; },   [](Conditions& c) { c.nobodyApproaches = false; },
-        [](Conditions& c) { c.reachable = false; },
+        [](Conditions& c) { c.screenFree = false; }, [](Conditions& c) { c.heroFree = false; },
+        [](Conditions& c) { c.exitOpen = false; },   [](Conditions& c) { c.peaceful = false; },
+        [](Conditions& c) { c.nobodyApproaches = false; }, [](Conditions& c) { c.reachable = false; },
     };
     for (const bool walking : {false, true})
         for (const auto obstacle : obstacles)

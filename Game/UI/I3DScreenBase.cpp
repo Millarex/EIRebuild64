@@ -451,13 +451,6 @@ void CI3DScreenBase::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 
         break;
     case VK_SPACE:
-        if (eMode == BSM_MOVEMENT)
-        {
-            SkipRunToExit((nFlags & 0x4000) != 0);
-            SetProcessed();
-            return;
-        }
-        dwDialogueKeyTime = GetTickCount();
         if (eMode == BSM_BRIEFING)
         {
             pI3D->BeginFX("buttons\\base\\click1.wav");
@@ -520,6 +513,14 @@ void CI3DScreenBase::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         }
     }
     break;
+    default:
+        // An action of this screen which the player has put on the same key wins.
+        if ((nFlags & 0x1ff) == ExitSkip::KeyScanCode && !pI3D->IsAltDown() && !pI3D->IsCtrlDown())
+        {
+            SkipRunToExit((nFlags & 0x4000) != 0);
+            SetProcessed();
+        }
+        break;
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -624,6 +625,7 @@ bool CI3DScreenBase::IsExitOpen(int nExit)
     return szZone.CompareNoCase("none") != 0 && IWorld.GSGetVar(CString("z.") + szZone) != 1.f;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// X, like in exit. The space key turns dialogue pages, so it must never leave a zone.
 // The rule itself is in ExitSkip.h. It works in every zone with this screen, that
 // is in every zone marked as a base on the global map.
 void CI3DScreenBase::SkipRunToExit(bool bKeyRepeat)
@@ -634,11 +636,6 @@ void CI3DScreenBase::SkipRunToExit(bool bKeyRepeat)
     CPlot3D ptExit;
     ExitSkip::Conditions c;
     c.screenFree = walks.empty() && bDoCheckExit;
-    const DWORD dwNow = GetTickCount();
-    c.dialogueJustEnded = dwDialogueKeyTime && dwNow - dwDialogueKeyTime < ExitSkip::DialogueGuardMs;
-    // Impatient presses at the end of a dialogue come in a row.
-    if (c.dialogueJustEnded)
-        dwDialogueKeyTime = dwNow;
     c.heroFree = !pHero->IsDead() && !pHero->CheckFlag(UNIT_BLOCKED) && !bCageBriefing;
     c.exitOpen = IsExitOpen(nCheckExit);
     c.reachable = c.heroFree && c.exitOpen && theWorldServer.FindExitPlace(pHero, nCheckExit, ptExit);
@@ -647,10 +644,10 @@ void CI3DScreenBase::SkipRunToExit(bool bKeyRepeat)
     c.alreadyWalking = theWorldServer.IsHeadingToExit(pHero, nCheckExit);
     const ExitSkip::Action action = ExitSkip::Decide(c);
     GameJournal::Event("WORLD", "exit_skip",
-                       "action=%s exit=%s screen=%d dialogue=%d hero=%d open=%d reachable=%d peaceful=%d awaited=%d",
+                       "action=%s exit=%s screen=%d hero=%d open=%d reachable=%d peaceful=%d awaited=%d",
                        action == ExitSkip::Action::Leave ? "leave" : action == ExitSkip::Action::Run ? "run" : "none",
                        GameJournal::Quote(IWorldClient.GetExitZoneName(nCheckExit)).c_str(), int(c.screenFree),
-                       int(c.dialogueJustEnded), int(c.heroFree), int(c.exitOpen), int(c.reachable), int(c.peaceful),
+                       int(c.heroFree), int(c.exitOpen), int(c.reachable), int(c.peaceful),
                        int(!c.nobodyApproaches));
     if (action == ExitSkip::Action::Run)
         static_cast<CUnitServer *>(pHero->GetUnitSpecific())->logic.StartMove(ptExit, true);

@@ -1,16 +1,14 @@
 #pragma once
-// Peaceful zones: the space key sends the hero running to the exit, the second
-// press skips the run. The same key turns dialogue pages, so a press which was
-// meant for the dialogue must not start a journey.
+// Peaceful zones: the X key sends the hero running to the exit, the second press
+// skips the run. The physical key is checked, so the keyboard layout does not matter.
 namespace ExitSkip
 {
-constexpr unsigned long DialogueGuardMs = 1000;
+constexpr unsigned KeyScanCode = 0x2D; // X
 constexpr float EnemyRadius = 40.0f;
 
 struct Conditions
 {
     bool screenFree = false;    // no dialogue, topic list or scripted walk
-    bool dialogueJustEnded = false;
     bool heroFree = false;      // alive, not blocked by a script or a cage
     bool exitOpen = false;      // the zone behind the exit is available
     bool peaceful = false;      // no fight and no enemy near the hero or the exit
@@ -22,7 +20,7 @@ enum class Action { None, Run, Leave };
 
 inline Action Decide(const Conditions &c)
 {
-    if (!c.screenFree || c.dialogueJustEnded || !c.heroFree || !c.exitOpen ||
+    if (!c.screenFree || !c.heroFree || !c.exitOpen ||
         !c.peaceful || !c.nobodyApproaches || !c.reachable)
         return Action::None;
     return c.alreadyWalking ? Action::Leave : Action::Run;

@@ -241,7 +241,7 @@ inline std::string LogLine(const Strike& strike) {
     if (strike.forced == Forced::Hit) text += u8", после серии промахов";
     if (strike.merged > 1) text += Format(u8", ударов: %u", strike.merged);
     for (int part = 0; part < kAllParts; ++part)
-        if (!strike.killed && (strike.newlyLost & (1u << part))) text += Format(u8", вне строя %s", PartName(part));
+        if (!strike.killed && (strike.newlyLost & (1u << part))) text += Format(u8", травма: %s", PartName(part));
     return text;
 }
 

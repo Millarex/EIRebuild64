@@ -726,7 +726,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
         }
     }
     const auto frame=RuntimeFrame::Current();
-    double* budget=pathBudget.ForFrame(frame);
+    double* budget=pathBudget.ForFrame(frame,owner&&owner->IsCombatPause());
     const bool sliced=unit&&(!request.obstacles||request.obstacles->empty())&&!request.reuseRoute;
     if(sliced) {
         auto& job=pathSearches[unit->GetID()];const auto& old=job.request;

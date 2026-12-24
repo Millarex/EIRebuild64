@@ -147,6 +147,9 @@ TEST_CASE("Строка журнала в игре: кто, кого, сколь
     dead.killed = true;
     CHECK(LogLine(dead) == u8"Зак > Волк: \aI2""50 в голову, смерть");
     CHECK_FALSE(Contains(ToCp1251(LogLine(dead)), "?"));
+    Strike hurt = Hit(12, 0, 18);
+    hurt.newlyLost = 1u << 2;
+    CHECK(LogLine(hurt) == u8"Зак > Волк: 30 - \aI1""12 = 18 в голову, -18 HP (32/60), травма: левая рука");
 }
 
 TEST_CASE("Удар без урона в журнале объясняется той же арифметикой со значком")
