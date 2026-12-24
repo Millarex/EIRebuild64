@@ -117,7 +117,7 @@ TEST_CASE("Урон по площади собирается в одну стр�
     CHECK(log.Lines() == 0);
     log.Update(1000 + CombatCaptions::Log::kAreaWindow);
     CHECK(log.Lines() == 1);
-    CHECK(Contains(log.Text(), ToCp1251(u8"15 - \aI1""5 = 10 в голову").c_str()));
+    CHECK(Contains(log.Text(), ToCp1251(u8"броня -5").c_str()));
     CHECK(Contains(log.Text(), ToCp1251(u8"ударов: 5").c_str()));
 }
 
@@ -140,16 +140,16 @@ TEST_CASE("Журнал в игре не растёт бесконечно и о
 
 TEST_CASE("Строка журнала в игре: кто, кого, сколько и что осталось")
 {
-    CHECK(LogLine(Hit(12, 0, 18)) == u8"Зак > Волк: 30 - \aI1""12 = 18 в голову, -18 HP (32/60)");
-    CHECK(LogLine(Hit(12, 4, 14)) == u8"Зак > Волк: 30 - \aI1""12 - \aI4""4 = 14 в голову, -14 HP (36/60)");
+    CHECK(LogLine(Hit(12, 0, 18), false) == u8"Зак > Волк: 30 - \aI1""12 = 18 в голову, -18 HP (32/60)");
+    CHECK(LogLine(Hit(12, 4, 14), false) == u8"Зак > Волк: 30 - \aI1""12 - \aI4""4 = 14 в голову, -14 HP (36/60)");
     Strike dead = Hit(0, 0, 50);
     dead.critical = 1;
     dead.killed = true;
-    CHECK(LogLine(dead) == u8"Зак > Волк: \aI2""50 в голову, смерть");
-    CHECK_FALSE(Contains(ToCp1251(LogLine(dead)), "?"));
+    CHECK(LogLine(dead, false) == u8"Зак > Волк: \aI2""50 в голову, смерть");
+    CHECK_FALSE(Contains(ToCp1251(LogLine(dead, false)), "?"));
     Strike hurt = Hit(12, 0, 18);
     hurt.newlyLost = 1u << 2;
-    CHECK(LogLine(hurt) == u8"Зак > Волк: 30 - \aI1""12 = 18 в голову, -18 HP (32/60), травма: левая рука");
+    CHECK(LogLine(hurt, false) == u8"Зак > Волк: 30 - \aI1""12 = 18 в голову, -18 HP (32/60), травма: левая рука");
 }
 
 TEST_CASE("Удар без урона в журнале объясняется той же арифметикой со значком")
@@ -159,17 +159,17 @@ TEST_CASE("Удар без урона в журнале объясняется �
     strike.roll.score = 47.9f;
     strike.roll.defense = 62;
     strike.roll.chance = 50;
-    CHECK(LogLine(strike) == u8"Зак > Волк: промах при шансе 50%");
+    CHECK(LogLine(strike, false) == u8"Зак > Волк: промах при шансе 50%");
     strike = Hit(20, 0, 0);
     strike.outcome = Stopped(strike);
-    CHECK(LogLine(strike) == u8"Зак > Волк: 20 - \aI1""20 = 0");
+    CHECK(LogLine(strike, false) == u8"Зак > Волк: 20 - \aI1""20 = 0");
     strike = Hit(0, 20, 0);
     strike.parry = true;
     strike.outcome = Stopped(strike);
-    CHECK(LogLine(strike) == u8"Зак > Волк: 20 - \aI3""20 = 0");
+    CHECK(LogLine(strike, false) == u8"Зак > Волк: 20 - \aI3""20 = 0");
     strike = Hit(0, 0, 0);
     strike.outcome = Stopped(strike);
-    CHECK(LogLine(strike) == u8"Зак > Волк: \aI1""без урона");
+    CHECK(LogLine(strike, false) == u8"Зак > Волк: \aI1""без урона");
 }
 
 TEST_CASE("Новый бой: журнал раскладывает шанс, а полностью остановленный удар поглощён")
@@ -182,7 +182,7 @@ TEST_CASE("Новый бой: журнал раскладывает шанс, а
     miss.roll.chance = 43;
     miss.roll.score = 80.6f;
     miss.aimed = 0;
-    CHECK(LogLine(miss) == u8"Зак > Волк: промах при шансе 43% (75 - уворот 12 - голова 20)");
+    CHECK(LogLine(miss, false) == u8"Зак > Волк: промах при шансе 43% (75 - уворот 12 - голова 20)");
     CHECK(Describe(miss).full == u8"промах, шанс 43%");
     const auto quote = [](const char* text) { return std::string(text); };
     CHECK(Contains(JournalLine(miss, quote), "model=new accuracy=75 bonus=0 dodge=12 place=-20 chance=43"));
@@ -193,8 +193,36 @@ TEST_CASE("Новый бой: журнал раскладывает шанс, а
     stopped.armorValue = 90;
     stopped.outcome = Stopped(stopped);
     CHECK(Describe(stopped).full == u8"поглощено –20");
-    CHECK(LogLine(stopped) == u8"Зак > Волк: 20 - \aI1""20 = 0, поглощено");
+    CHECK(LogLine(stopped, false) == u8"Зак > Волк: 20 - \aI1""20 = 0, поглощено");
     CHECK(Contains(JournalLine(stopped, quote), "armor=90"));
+}
+
+TEST_CASE("Новый бой: в игре только шанс промаха или часть тела и потеря здоровья")
+{
+    Strike miss = Blow();
+    miss.roll.known = miss.roll.modern = true;
+    miss.roll.accuracy = 75;
+    miss.roll.dodge = 3;
+    miss.roll.chance = 72;
+    miss.roll.score = 90;
+    CHECK(LogLine(miss, true) == u8"Зак > Волк: промах при шансе 72%");
+    CHECK(LogLine(Hit(12, 0, 18), true) == u8"Зак > Волк: голова -18 HP (32/60), \aI1""броня -12");
+    CHECK(LogLine(Hit(12, 4, 14), true) == u8"Зак > Волк: голова -14 HP (36/60), \aI1""броня -12, \aI4""блок -4");
+    CHECK(LogLine(Hit(0, 0, 18), true) == u8"Зак > Волк: голова -18 HP (32/60)");
+    Strike dead = Hit(0, 0, 50);
+    dead.critical = 1;
+    dead.killed = true;
+    dead.backstab = 1.5f;
+    CHECK(LogLine(dead, true) == u8"Зак > Волк: \aI2""голова, смерть, со спины");
+    Strike stopped = Hit(20, 0, 0);
+    stopped.outcome = Stopped(stopped);
+    CHECK(LogLine(stopped, true) == u8"Зак > Волк: \aI1""поглощено 20");
+    stopped = Hit(0, 20, 0);
+    stopped.outcome = Stopped(stopped);
+    CHECK(LogLine(stopped, true) == u8"Зак > Волк: \aI4""блок 20");
+    stopped.parry = true;
+    stopped.outcome = Stopped(stopped);
+    CHECK(LogLine(stopped, true) == u8"Зак > Волк: \aI3""парировано 20");
 }
 
 TEST_CASE("Прогноз у курсора: шанс и урон, без лишнего")
@@ -211,7 +239,7 @@ TEST_CASE("Убийство скриптом не печатает астрон�
     strike.attacker = {};
     strike.kind = Kind::Other;
     strike.killed = true;
-    CHECK(LogLine(strike) == u8"Волк: урон не от удара, смерть");
+    CHECK(LogLine(strike, false) == u8"Волк: урон не от удара, смерть");
 }
 
 TEST_CASE("Вторая стрела двойного выстрела показывает бросок первой")

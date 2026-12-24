@@ -1,5 +1,6 @@
 #pragma once
 #include "CombatReport.h"
+#include "NewCombatSettings.h"
 #include <cstdint>
 #include <list>
 #include <vector>
@@ -87,7 +88,7 @@ class Log {
         return strike.victim.squad ? "\aC\xFF\x84\x68" : "\aC\x9A\xDC\x82";
     }
     void Write(const CombatReport::Strike& strike) {
-        text += Colour(strike); text += CombatReport::ToCp1251(LogLine(strike)); text += '\n';
+        text += Colour(strike); text += CombatReport::ToCp1251(LogLine(strike, NewCombat::State().enabled.load(std::memory_order_relaxed))); text += '\n';
         ++lines; ++revision;
         if (lines <= kMaximum) return;
         // Trim in large steps: every trim makes the panel lay out the whole text again.

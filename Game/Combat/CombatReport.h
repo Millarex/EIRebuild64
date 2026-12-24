@@ -232,7 +232,8 @@ inline std::string LogArithmetic(const Strike& strike) {
 }
 
 // One line of the "crossed swords" tab, without colour and line end. Every character exists in CP1251.
-inline std::string LogLine(const Strike& strike) {
+// brief: вид нового боя, без арифметики и слагаемых шанса. Они остаются в файле журнала.
+inline std::string LogLine(const Strike& strike, bool brief) {
     const auto who = [](const Side& side) {
         return !side.name.empty() ? side.name : side.id > 0 ? std::string(u8"Неизвестный") : std::string();
     };
@@ -246,11 +247,16 @@ inline std::string LogLine(const Strike& strike) {
         // Сам бросок только в файле журнала: игроку хватает шанса.
         text += strike.forced == Forced::Miss ? u8"промах после 8 попаданий" : u8"промах";
         if (strike.roll.chance >= 0) text += Format(u8" при шансе %.0f%%", double(strike.roll.chance));
-        if (strike.roll.modern) text += Format(" (%s)", ChanceParts(strike.roll, strike.aimed).c_str());
+        if (strike.roll.modern && !brief) text += Format(" (%s)", ChanceParts(strike.roll, strike.aimed).c_str());
         break;
     case Outcome::Avoid: text += kIconMiss; text += u8"уклонение"; break;
     case Outcome::Parry: case Outcome::Block: case Outcome::Armor:
-        if (measured && strike.Incoming() >= .5f) {
+        if (brief && measured && strike.Incoming() >= .5f) {
+            text += strike.outcome == Outcome::Parry ? kIconParry : strike.outcome == Outcome::Block ? kIconBlock : kIconArmor;
+            text += strike.outcome == Outcome::Parry ? u8"парировано " : strike.outcome == Outcome::Block ? u8"блок " : u8"поглощено ";
+            text += Number(strike.Incoming());
+        }
+        else if (measured && strike.Incoming() >= .5f) {
             text += LogArithmetic(strike);
             if (strike.modern && strike.outcome == Outcome::Armor) text += u8", поглощено";
         }
@@ -261,6 +267,16 @@ inline std::string LogLine(const Strike& strike) {
         break;
     case Outcome::Hit:
         if (strike.critical == 1) text += kIconCritical;
+        if (brief && measured) {
+            // «голова -34 HP (7/60), броня -5»: урон один, тот, что снят со здоровья.
+            if (strike.landed != kAllParts) { text += PartName(strike.landed); text += strike.killed ? ", " : " "; }
+            text += strike.killed ? std::string(u8"смерть")
+                : Format("-%s HP (%.0f/%.0f)", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
+            if (strike.Armor() >= .5f) text += Format(u8", %sброня -%.0f", kIconArmor, double(strike.Armor()));
+            if (strike.blocked >= .5f) text += Format(strike.parry ? u8", %sпарировано %.0f" : u8", %sблок -%.0f", strike.parry ? kIconParry : kIconBlock, double(strike.blocked));
+            if (strike.backstab > 1) text += u8", со спины";
+            break;
+        }
         if (measured) {
             text += LogArithmetic(strike);
             if (strike.landed != kAllParts) { text += ' '; text += PartTo(strike.landed); }

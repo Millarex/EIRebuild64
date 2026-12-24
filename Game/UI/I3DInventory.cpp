@@ -3448,6 +3448,8 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			rc += shift;
 		}
 	}
+	// Новый бой: в карточке только время полного восстановления, множитель и прибавка в секунду по Alt.
+	const bool regenDetails = !NewCombat::Enabled() || pI3D->IsAltDown();
 	if (pSkillInfo->nType == 0)
 	{
 		switch (pSkillInfo->nSkill)
@@ -3532,15 +3534,18 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
 				rc += shift;
-				if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %.4f/100", szTmp.GetString(), hp_regen*100.0f);
-				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-				rc += shift;
-				if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
-				if (pTxtMng->GetText("string infoskill_47")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
-				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-				rc += shift;
+				if (regenDetails)
+				{
+					if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
+					szOut.Format("%s %.4f/100", szTmp.GetString(), hp_regen*100.0f);
+					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+					rc += shift;
+					if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
+					if (pTxtMng->GetText("string infoskill_47")) pTxtMng->GetLine(szTmp2);
+					szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
+					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+					rc += shift;
+				}
 				if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
 				szOut.Format("%s %.1f%s", szTmp.GetString(), fullresult, szTmp2.GetString());
@@ -3602,15 +3607,18 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				szOut.Format("%s", szTmp.GetString());
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
 				rc += shift;
-				if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s %.4f/100", szTmp.GetString(), mp_regen * 100);
-				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-				rc += shift;
-				if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
-				if (pTxtMng->GetText("string infoskill_48")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
-				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-				rc += shift;
+				if (regenDetails)
+				{
+					if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
+					szOut.Format("%s %.4f/100", szTmp.GetString(), mp_regen * 100);
+					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+					rc += shift;
+					if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
+					if (pTxtMng->GetText("string infoskill_48")) pTxtMng->GetLine(szTmp2);
+					szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
+					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+					rc += shift;
+				}
 				if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
 				if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
 				szOut.Format("%s %.1f%s", szTmp.GetString(), fullresult, szTmp2.GetString());

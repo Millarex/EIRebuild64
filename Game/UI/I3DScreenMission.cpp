@@ -5527,11 +5527,13 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             SAttackParams params;data.GetAttackParams(params);
             const bool newCombat=server&&NewCombat::Enabled();const auto rules=NewCombat::Current();
             const NewCombat::Strike ownStrike=newCombat?NewCombat::StrikeOf(rules,*server,false):NewCombat::Strike{};
-            if(newCombat) {
+            // У чужих это лишь сырьё для шансов ниже, поэтому меткость, уворот и реакция видны по Alt.
+            const bool brief=newCombat&&alien;
+            if(newCombat&&!brief) {
                 // Меткость, уворот
                 value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",ownStrike.accuracy);draw(value);
                 value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
-            }else {
+            }else if(!newCombat) {
                 value.Format("%s %d",static_cast<LPCSTR>(szStrings[ATTACK]),params.nAttack);draw(value);
                 value.Format("%s %d",static_cast<LPCSTR>(szStrings[DEFENSE]),params.nDefense);draw(value);
             }
@@ -5584,7 +5586,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             }
             // Read effective authoritative actions, not a client byte or UI-only recalculation.
             float actions=server?server->GetRPGStats()->action.fpEffectiveValue:float(stats->cAction);
-            value.Format("%s %.1f(%d%%)",static_cast<LPCSTR>(szStrings[ACTIONS]),actions,int(actions*100/15));draw(value);
+            value.Format("%s %.1f(%d%%)",static_cast<LPCSTR>(szStrings[ACTIONS]),actions,int(actions*100/15));if(!brief)draw(value);
             float absorbs[RPG_NUM_ATTACK_TYPES]={};
             if(IsIDofPersonage(pUnit->GetID()))stats->GetAbsorbtions(&pUnit->GetUserCommonStats(),absorbs,true);
             else for(int i=0;i<RPG_NUM_ATTACK_TYPES;++i)absorbs[i]=pUnit->GetUserCommonStats().wAbsorbtions[i];
@@ -5634,6 +5636,13 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             if(server&&NewCombat::Enabled()){const auto target=NewCombat::TargetOf(NewCombat::Current(),*server);block=target.blockChance;parry=target.parry;}
             if(block>0){value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_45")),block);draw(value);}
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_47")),parry);draw(value);
+            if(alien&&server&&NewCombat::Enabled()) {
+                const auto rules=NewCombat::Current();
+                value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",NewCombat::StrikeOf(rules,*server,false).accuracy);draw(value);
+                value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
+                const float actions=server->GetRPGStats()->action.fpEffectiveValue;
+                value.Format("%s %.1f(%d%%)",static_cast<LPCSTR>(szStrings[ACTIONS]),actions,int(actions*100/15));draw(value);
+            }
         }
         return;
     }
