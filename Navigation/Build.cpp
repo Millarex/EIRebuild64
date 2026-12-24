@@ -347,6 +347,16 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
     const auto materialAreas=allAreas;
     rcContext classifier(false);std::vector<unsigned char> slopes(allAreas.size(),RC_NULL_AREA);
     rcMarkWalkableTriangles(&classifier,p.slope,allVertices.data(),int(allVertices.size()/3),allIndices.data(),int(allAreas.size()),slopes.data());
+    // Objects keep the full slope, only terrain follows the axis rule of the original map.
+    if(SlopePerAxis(p)) {
+        const float limit=std::tan(p.slope*3.14159265f/180.f)*1.0005f;
+        for(size_t i=0;i<slopes.size();++i)if(slopes[i]==RC_NULL_AREA&&g.ground[i].terrain) {
+            const float *a=&allVertices[i*9],*b=a+3,*c=a+6;
+            const float ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+            const float x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+            if(y>1.e-9f&&std::abs(x)<=limit*y&&std::abs(z)<=limit*y)slopes[i]=RC_WALKABLE_AREA;
+        }
+    }
     // Material permissions only restrict geometry; they never override slope.
     for(size_t i=0;i<allAreas.size();++i)if(slopes[i]==RC_NULL_AREA)allAreas[i]=RC_NULL_AREA;
     for(size_t index=0;index<solids.size();++index) {

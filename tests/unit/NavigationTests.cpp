@@ -1,6 +1,7 @@
 #include "doctest/doctest.h"
 #include "Game/World/UseRing.h"
 #include "Navigation/Build.h"
+#include "Navigation/PathWorkBudget.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
 #include <algorithm>
@@ -156,6 +157,202 @@ TEST_CASE("К закрытому центру объекта пути нет, а
         }
         CHECK(reached);
     }
+}
+
+// Bug found on 2026-12-24: the original game limits the slope along each axis, so a diagonal path may be steeper.
+// Measuring the full slope closed the way from the seventh location to the Sands (gz8g).
+TEST_CASE("Предел склона считается по осям, как в исходной игре")
+{
+    const auto climb = [](AgentType agent, float degrees) {
+        const float rise = std::tan(degrees * 3.14159265f / 180.f) / std::sqrt(2.f);
+        const auto at = [rise](int x, int y) {
+            return Point{float(x), float(y), std::min(std::max(float(x + y) - 16.f, 0.f), 8.f) * rise};
+        };
+        Geometry hill;
+        for (int y = 0; y < 20; ++y)
+            for (int x = 0; x < 20; ++x)
+            {
+                Triangle triangle;
+                triangle.terrain = true;
+                // Split along the contour lines, so every face of the slope has the same plane.
+                triangle.a = at(x, y), triangle.b = at(x + 1, y), triangle.c = at(x, y + 1);
+                hill.ground.push_back(triangle);
+                triangle.a = at(x + 1, y), triangle.b = at(x + 1, y + 1), triangle.c = at(x, y + 1);
+                hill.ground.push_back(triangle);
+            }
+        const auto mesh = Bake(hill, Agents[agent].profile);
+        Request request;
+        request.source = {5, 5, 0};
+        request.goal = {15, 15, 8 * rise};
+        request.height = Agents[agent].profile.height;
+        return std::string(StatusName(Find(*mesh, request).status));
+    };
+    CHECK(climb(Human, 45) == "complete");
+    CHECK(climb(Human, 55) == "no_path");
+    // The user asked to leave the biggest walkers as they are.
+    CHECK(climb(Giant, 45) == "no_path");
+}
+
+// Bug found on 2026-12-24: a lowered drawbridge did not reach the walkable map at all.
+TEST_CASE("По опущенному мосту можно пройти, по поднятому нельзя")
+{
+    constexpr int lowered = BridgeObject(7, 0), raised = BridgeObject(7, 1);
+    const auto& profile = Agents[Human].profile;
+    Geometry geometry;
+    AddQuad(geometry, {0, 0}, {8, 12}, 0, 0, false);
+    AddQuad(geometry, {14, 0}, {22, 12}, 0, 0, false);
+    const auto deck = [&](int object, float nearZ, float farZ) {
+        const auto first = geometry.ground.size();
+        // The real bridge of gz5g ends 4 to 10 cm short of its abutment.
+        AddQuad(geometry, {8.06f, 4}, {13.94f, 8}, nearZ, farZ, false);
+        for (auto i = first; i < geometry.ground.size(); ++i)
+            geometry.ground[i].object = object, geometry.ground[i].surface = (std::uint64_t(unsigned(object)) << 32) | 2;
+    };
+    deck(lowered, 0, 0);
+    deck(raised, 0, 8);
+    const auto seams = FacingSeams(geometry.ground);
+    CHECK_FALSE(seams.empty());
+    geometry.ground.insert(geometry.ground.end(), seams.begin(), seams.end());
+    geometry.Bounds();
+
+    const auto sources = std::make_shared<Geometry>(geometry);
+    IndexSources(*sources, profile.tileCells * profile.cellSize);
+    const auto without = [&](int object) {
+        Geometry world = geometry;
+        world.ground.erase(std::remove_if(world.ground.begin(), world.ground.end(),
+                               [object](const Triangle& t) { return t.object == object; }),
+            world.ground.end());
+        return world;
+    };
+    const auto cross = [&](const Mesh& mesh) {
+        Request request;
+        request.source = {3, 6, 0};
+        request.goal = {19, 6, 0};
+        request.height = profile.height;
+        return std::string(StatusName(Find(mesh, request).status));
+    };
+    // The same steps as in the game: build with one state, then replace the tiles when the lever moves.
+    const auto mesh = Build(without(lowered), profile, "unit-test");
+    const auto publish = [&](int absent) {
+        mesh->sources = sources;
+        mesh->excludedObjects = {absent};
+        const auto world = without(absent);
+        const float width = mesh->data->getParams()->tileWidth;
+        for (int z = 0; z * width < geometry.maximum.z - geometry.minimum.z; ++z)
+            for (int x = 0; x * width < geometry.maximum.x - geometry.minimum.x; ++x)
+                ReplaceTile(*mesh, *RebuildTile(world, profile, x, z), x, z);
+    };
+    mesh->sources = sources;
+    mesh->excludedObjects = {lowered};
+    IndexSurfaces(*mesh);
+    CHECK(cross(*mesh) == "no_path");
+
+    publish(raised);
+    CHECK(cross(*mesh) == "complete");
+    Location middle;
+    REQUIRE(Project(*mesh, {11, 6, 0}, .05f, .3f, middle, profile.height));
+    CHECK(int(middle.surface >> 32) == lowered);
+
+    publish(lowered);
+    CHECK(cross(*mesh) == "no_path");
+    // Whoever stood there is moved to the nearest bank.
+    Location bank;
+    REQUIRE(NearestSupport(*mesh, middle.position, 4, 1.5f, bank, profile.height, 0));
+    CAPTURE(bank.position.x);
+    CHECK((bank.position.x < 8.3f || bank.position.x > 13.7f));
+}
+
+// Bug found on 2026-12-24: a carved ring in the deck of stbr3 is deeper than a step and cut off the Hermit's yard.
+TEST_CASE("Канавка в настиле моста к Отшельнику не разрывает путь")
+{
+    const auto& profile = Agents[Human].profile;
+    const auto cross = [&](bool covered) {
+        Geometry geometry;
+        AddQuad(geometry, {-1.1f, -5}, {1.1f, -.8f}, 0, 0, false);
+        AddQuad(geometry, {-1.1f, -.8f}, {1.1f, 1.2f}, -.45f, -.45f, false);
+        AddQuad(geometry, {-1.1f, 1.2f}, {1.1f, 5}, 0, 0, false);
+        std::array<Point, 4> lid;
+        REQUIRE(DeckLid("stbr3", {-1.137f, -5.027f, -.5f}, {1.137f, 5.027f, 0}, lid));
+        if (covered)
+            AddQuad(geometry, {lid[0].x, lid[0].y}, {lid[2].x, lid[2].y}, lid[0].z, lid[2].z, false);
+        const auto mesh = Bake(geometry, profile);
+        Request request;
+        request.source = {0, -4, 0};
+        request.goal = {0, 4, 0};
+        request.height = profile.height;
+        return std::string(StatusName(Find(*mesh, request).status));
+    };
+    CHECK(cross(true) == "complete");
+    CHECK(cross(false) != "complete");
+    std::array<Point, 4> lid;
+    CHECK_FALSE(DeckLid("stbr6", {-1, -5, 0}, {1, 5, 0}, lid));
+}
+
+// Found on 2026-12-24 while comparing maps: a pedestal with a walkable top closed the shell lever of gz4g.
+TEST_CASE("Мостом считается только модель моста")
+{
+    for (const char* bridge : {"stbr9", "stbr14", "stbr17"})
+        CHECK(BridgeModel(bridge));
+    for (const char* other : {"stst145", "stga8", "stbuho48", "st", ""})
+        CHECK_FALSE(BridgeModel(other));
+}
+
+TEST_CASE("Номер положения моста не пересекается с номерами объектов")
+{
+    for (int id : {1, 4575, (1 << 28) - 1})
+        for (int state = 0; state < BridgeStates; ++state)
+        {
+            const int object = BridgeObject(id, state);
+            CHECK(IsBridgeObject(object));
+            CHECK(BridgeOwner(object) == id);
+            CHECK(BridgeState(object) == state);
+        }
+    CHECK_FALSE(BridgeId(0));
+    CHECK_FALSE(BridgeId(1 << 28));
+}
+
+// Bug found on 2026-12-24: the search used up the frame budget and the hero walked the raw corridor, up to a third longer.
+TEST_CASE("Путь спрямляется, даже если поиск исчерпал время кадра")
+{
+    Geometry field;
+    for (int y = 0; y < 48; ++y)
+        for (int x = 0; x < 48; ++x)
+            AddQuad(field, {float(x), float(y), 0}, {float(x + 1), float(y + 1), 0}, 0, 0, true);
+    AddSlab(field, {20, 14, -1}, {24, 48, 3});
+    AddSlab(field, {30, 0, -1}, {33, 30, 3});
+    const auto mesh = Bake(field, Agents[Human].profile);
+
+    const auto route = [&](double budget) {
+        SlicedSearch search;
+        Request request;
+        request.source = {3, 40, 0};
+        request.goal = {45, 6, 0};
+        request.height = 1.6f;
+        request.sliced = &search;
+        request.ensureProgress = true;
+        Route result;
+        do
+        {
+            double left = budget;
+            request.frameBudgetMs = &left;
+            result = Find(*mesh, request);
+        } while (result.status == Status::Updating);
+        return result;
+    };
+    const auto starved = route(1e-6), rich = route(1000);
+    REQUIRE(starved.status == Status::Complete);
+    CHECK(starved.straightened);
+    CHECK(starved.cost == doctest::Approx(rich.cost));
+}
+
+TEST_CASE("На боевой паузе поиск пути получает время, чтобы закончить сразу")
+{
+    PathWorkBudget budget;
+    CHECK(*budget.ForFrame(1) == 2.);
+    CHECK(*budget.ForFrame(2, true) == PathWorkBudget::PausedAllowanceMs);
+    *budget.ForFrame(2, true) = 0;
+    CHECK(*budget.ForFrame(2, true) == 0.); // the allowance is shared by one frame
+    CHECK(*budget.ForFrame(3) == 2.);
 }
 
 TEST_SUITE_END();

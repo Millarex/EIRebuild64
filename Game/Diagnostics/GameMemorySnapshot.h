@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <psapi.h>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <malloc.h>
 #pragma comment(lib, "psapi.lib")
@@ -33,7 +34,12 @@ struct ProcessMemory {
     bool processValid=false, vaComplete=false;
     double vaMilliseconds=0;
 };
-inline ProcessMemory CollectProcessMemory() noexcept {
+// Summarizing every heap and walking the address space froze the game for 0.4-1 s
+// on each snapshot. Only a failure or the end of a session is worth that.
+inline bool MemoryScanDue(const char* reason) noexcept {
+    return reason && (!strcmp(reason,"alloc_failure") || !strcmp(reason,"session_end"));
+}
+inline ProcessMemory CollectProcessMemory(bool scan) noexcept {
     ProcessMemory result;
     PROCESS_MEMORY_COUNTERS_EX counters={};counters.cb=sizeof(counters);
     result.processValid=GetProcessMemoryInfo(GetCurrentProcess(),
@@ -42,6 +48,7 @@ inline ProcessMemory CollectProcessMemory() noexcept {
         result.privateBytes=counters.PrivateUsage;result.workingSet=counters.WorkingSetSize;
         result.peakWorkingSet=counters.PeakWorkingSetSize;result.pagefile=counters.PagefileUsage;
     }
+    if(!scan)return result;
     // Optional OS summaries, fixed stack storage; never HeapWalk/HeapLock.
     HANDLE heaps[64]={};
     result.heapCount=GetProcessHeaps(64,heaps);

@@ -3463,6 +3463,18 @@ void CAIUnitLogic::StartTurnLook(const SAIRallyPoint &newRally)
     pUnitServer->CmdMoveTo(currentRally.ptPoint, false);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+bool CAIUnitLogic::HasFollowOrder(CMapObject *pTarget)
+{
+    for (POSITION pos = motivations.GetHeadPosition(); pos;)
+    {
+        CAIUnitMotivation *pMotivation = motivations.GetNext(pos);
+        if (pMotivation->GetType() == AI_UM_FOLLOW &&
+            static_cast<CUMFollow *>(pMotivation)->Target() == pTarget)
+            return true;
+    }
+    return false;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CAIUnitLogic::StartMove(const CPlot3D &ptDest, bool bRun, bool bGroup,const Navigation::Location* goalSupport)
 {
     state = US_MOVE;

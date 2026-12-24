@@ -275,12 +275,39 @@ void NavigationBake::Object(CMapObject* object,bool remove,CAIMap& map) {
     }
     const bool staticKind=object->GetEnvironment()||kind==HPC_TREE||kind==HPC_STONE||kind==HPC_BUILDING;
     const bool fixed=authored.fixed.count(idValue)||(!authored.dynamic.count(idValue)&&staticKind&&!object->IsDynamic());
+    if(kind==HPC_LEVER&&!fixed) {
+        bridges.erase(idValue);
+        auto* lever=static_cast<CLeverObject*>(object);const int count=lever->GetTotalStates(),current=lever->GetCurrentState();
+        bool walkable=false;
+        if(remove||!BridgeModel(Navigation::ResourceName(object->GetMaskName())))return;
+        for(INT_PTR i=0;i<object->fbvs.GetSize();++i)walkable=walkable||(object->fbvs[i].IsBridge()&&!object->fbvs[i].IsIgnored());
+        if(!walkable)return;
+        if(!BridgeId(idValue)||count<1||count>BridgeStates||current<0||current>=count) {
+            printf("BRIDGE_SKIPPED id=%d model=%s states=%d current=%d\n",idValue,object->GetMaskName(),count,current);fflush(stdout);return;
+        }
+        Bridge bridge;bridge.state=current;
+        for(int state=0;state<count;++state) {
+            auto import=[&]{bridge.states[state]=Import(object,BridgeObject(idValue,state),map);};
+            // The current state keeps the exact authored shape.
+            if(state==current)import();else lever->VisitStateShape(state,import);
+        }
+        // A broken lever model must not reject the map: before bridges were baked it did not matter.
+        for(const auto& state:bridge.states)for(const auto& solid:state.second.solids)if(!solid.error.empty()) {
+            printf("BRIDGE_SKIPPED id=%d model=%s reason=%s\n",idValue,object->GetMaskName(),solid.error.c_str());fflush(stdout);return;
+        }
+        bridges[idValue]=std::move(bridge);return;
+    }
     if(!fixed)return;
     if(remove)staticIds.erase(idValue);else staticIds.insert(idValue);
     auto id=object->GetID();
     // Move/orient/lever updates remove and add synchronously. Compare their
     // final contribution at the next query, not their intermediate absence.
     if(remove){objects.erase(id);return;}
+    auto input=Import(object,id,map);
+    if(input.solids.empty()&&input.ground.empty()&&input.ceilings.empty()&&input.flightBoxes.empty())objects.erase(id);else objects[id]=std::move(input);
+}
+Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& map) {
+    const auto kind=object->WhoAmI();
     object->CreateCurrentPlacement();
     auto* specific=static_cast<CMapObjectServer*>(object->GetMapObjectSpecific());
     CStringArray environmentParts;
@@ -311,6 +338,7 @@ void NavigationBake::Object(CMapObject* object,bool remove,CAIMap& map) {
         const bool groundPart=!bv.IsIgnored();
         const auto partName=Navigation::ResourceName(parts[n]);
         const bool walkable=bv.IsBridge()||(authored.walkable.count(id)&&authored.walkable.at(id).count(partName));
+        if(IsBridgeObject(id)&&!walkable)continue;
         const bool foliage=!walkable&&bv.GetPassability()!=AI_PASS_NO;
         const bool groundFoliage=!foliage||(kind==HPC_TREE&&hasTrunk);
         {
@@ -348,7 +376,7 @@ void NavigationBake::Object(CMapObject* object,bool remove,CAIMap& map) {
                     top.minimum.x=(std::min)(top.minimum.x,p.x);top.minimum.y=(std::min)(top.minimum.y,p.y);top.minimum.z=(std::min)(top.minimum.z,p.z);
                     top.maximum.x=(std::max)(top.maximum.x,p.x);top.maximum.y=(std::max)(top.maximum.y,p.y);top.maximum.z=(std::max)(top.maximum.z,p.z);
                 }
-                if(!vertices.empty())input.flightBoxes.push_back(top);
+                if(!vertices.empty()&&!IsBridgeObject(id))input.flightBoxes.push_back(top);
                 if(!groundPart||!groundFoliage)continue;
                 const NavigationCanopy* alpha=nullptr;
                 if(foliage) {
@@ -386,6 +414,19 @@ void NavigationBake::Object(CMapObject* object,bool remove,CAIMap& map) {
                     t.object=id;t.surface=walkable?(std::uint64_t(unsigned(id))<<32)|unsigned(i+2):0;
                     input.ground.push_back(t);
                 }
+                std::array<Navigation::Point,4> lid;
+                const auto low=bv.ptMin+bv.ptCenter,high=bv.ptMax+bv.ptCenter;
+                if(walkable&&DeckLid(Navigation::ResourceName(object->GetMaskName()),{low.x,low.y,low.z},{high.x,high.y,high.z},lid)) {
+                    for(auto& corner:lid) {
+                        corner=GamePoint(object->RotateVector(CPlot3D(corner.x,corner.y,corner.z)+bv.ptBone)+base);
+                        if(!Navigation::Finite(corner))throw std::runtime_error("non-finite deck lid");
+                    }
+                    for(int half=0;half<2;++half) {
+                        Triangle t{lid[0],lid[1+half],lid[2+half],map.NavigationBridgeArea()};
+                        t.object=id;t.surface=(std::uint64_t(unsigned(id))<<32)|unsigned(i+2);
+                        input.ground.push_back(t);
+                    }
+                }
             }catch(const std::exception& e) {
                 Navigation::Solid failure{};failure.error="Nav64: invalid walkable geometry "+label.str()+" reason="+e.what();input.solids.push_back(std::move(failure));
             }
@@ -407,7 +448,7 @@ void NavigationBake::Object(CMapObject* object,bool remove,CAIMap& map) {
         }
         input.ceilings.push_back(std::move(grid));
     }
-    if(input.solids.empty()&&input.ground.empty()&&input.ceilings.empty()&&input.flightBoxes.empty())objects.erase(id);else objects[id]=std::move(input);
+    return input;
 }
 
 Navigation::Geometry NavigationBake::Geometry() {
@@ -421,72 +462,15 @@ Navigation::Geometry NavigationBake::Geometry() {
         input.ceilings.insert(input.ceilings.end(),object.ceilings.begin(),object.ceilings.end());
         input.flightBoxes.insert(input.flightBoxes.end(),object.flightBoxes.begin(),object.flightBoxes.end());
     }
+    for(const auto& bridge:bridges)for(const auto& state:bridge.second.states) {
+        const auto& object=state.second;const auto first=input.ground.size();
+        for(const auto& source:object.groundSources)input.groundSources.emplace(first+source.first,source.second);
+        input.ground.insert(input.ground.end(),object.ground.begin(),object.ground.end());
+        input.solids.insert(input.solids.end(),object.solids.begin(),object.solids.end());
+    }
     // Close sub-cell gaps between facing walkable BASE edges, including
-    // neighbouring objects. Each half retains its original plane and source;
-    // a small step stays a step, and steep side faces never become floors.
-    struct Edge { Point a,b; size_t triangle=0; unsigned count=0; };
-    using Vertex=std::array<float,3>;
-    using EdgeKey=std::pair<Vertex,Vertex>;
-    std::map<std::uint64_t,std::map<EdgeKey,Edge>> boundaries;
-    const float slopeCos=std::cos(40.f*FP_PI/180.f),gapLimit=.1f,climb=.35f;
-    for(size_t i=0;i<input.ground.size();++i) {
-        const auto& t=input.ground[i];if(t.terrain||!t.area||t.surface<=1)continue;
-        const auto a=t.a,b=t.b,c=t.c;
-        const float nx=(b.y-a.y)*(c.z-a.z)-(b.z-a.z)*(c.y-a.y),
-            ny=(b.z-a.z)*(c.x-a.x)-(b.x-a.x)*(c.z-a.z),
-            nz=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
-        if(nz<=1.e-8f||nz/std::sqrt(nx*nx+ny*ny+nz*nz)<=slopeCos)continue;
-        auto& group=boundaries[t.surface];
-        for(auto edge:std::array<std::pair<Point,Point>,3>{{{a,b},{b,c},{c,a}}}) {
-            Vertex va{edge.first.x,edge.first.y,edge.first.z},vb{edge.second.x,edge.second.y,edge.second.z};
-            const EdgeKey key=va<vb?EdgeKey{va,vb}:EdgeKey{vb,va};
-            auto inserted=group.emplace(key,Edge{edge.first,edge.second,i,0});++inserted.first->second.count;
-        }
-    }
-    std::vector<Triangle> seams;
-    auto plane=[](const Triangle& t,Point p) {
-        const float ax=t.b.x-t.a.x,ay=t.b.y-t.a.y,bx=t.c.x-t.a.x,by=t.c.y-t.a.y,det=ax*by-ay*bx;
-        const float u=((p.x-t.a.x)*by-(p.y-t.a.y)*bx)/det,v=(ax*(p.y-t.a.y)-ay*(p.x-t.a.x))/det;
-        p.z=t.a.z+u*(t.b.z-t.a.z)+v*(t.c.z-t.a.z);return p;
-    };
-    constexpr float edgeBin=4.f;
-    std::vector<Edge> edges;std::map<std::pair<int,int>,std::vector<size_t>> edgeBins;
-    auto lowBin=[&](const Edge& e){return std::make_pair(int(std::floor(((std::min)(e.a.x,e.b.x)-gapLimit)/edgeBin)),int(std::floor(((std::min)(e.a.y,e.b.y)-gapLimit)/edgeBin)));};
-    for(const auto& group:boundaries)for(const auto& entry:group.second)if(entry.second.count==1) {
-        const auto& e=entry.second;const auto low=lowBin(e);const size_t index=edges.size();edges.push_back(e);
-        const int x1=int(std::floor(((std::max)(e.a.x,e.b.x)+gapLimit)/edgeBin)),y1=int(std::floor(((std::max)(e.a.y,e.b.y)+gapLimit)/edgeBin));
-        for(int y=low.second;y<=y1;++y)for(int x=low.first;x<=x1;++x)edgeBins[{x,y}].push_back(index);
-    }
-    for(const auto& bin:edgeBins) {
-        const auto& candidates=bin.second;
-        for(size_t i=0;i<candidates.size();++i)for(size_t j=i+1;j<candidates.size();++j) {
-            const auto a=edges[candidates[i]],b=edges[candidates[j]];
-            const auto alow=lowBin(a),blow=lowBin(b);
-            if(bin.first!=std::make_pair((std::max)(alow.first,blow.first),(std::max)(alow.second,blow.second)))continue;
-            const float length=std::hypot(a.b.x-a.a.x,a.b.y-a.a.y),other=std::hypot(b.b.x-b.a.x,b.b.y-b.a.y);
-            if(length<.001f||other<.001f)continue;
-            const float dx=(a.b.x-a.a.x)/length,dy=(a.b.y-a.a.y)/length,
-                vx=b.b.x-b.a.x,vy=b.b.y-b.a.y,dot=dx*vx+dy*vy;
-            if(dot>-.98f*other)continue;
-            const float d0=dx*(b.a.y-a.a.y)-dy*(b.a.x-a.a.x),d1=dx*(b.b.y-a.a.y)-dy*(b.b.x-a.a.x);
-            if(d0>=-.0001f||d1>=-.0001f||d0< -gapLimit||d1< -gapLimit)continue;
-            const float t0=dx*(b.a.x-a.a.x)+dy*(b.a.y-a.a.y),t1=t0+dot,
-                lo=(std::max)(0.f,t1),hi=(std::min)(length,t0);
-            if(hi-lo<.001f)continue;
-            Point ap{a.a.x+dx*lo,a.a.y+dy*lo,0},aq{a.a.x+dx*hi,a.a.y+dy*hi,0},
-                bp{b.a.x+vx*((lo-t0)/dot),b.a.y+vy*((lo-t0)/dot),0},
-                bq{b.a.x+vx*((hi-t0)/dot),b.a.y+vy*((hi-t0)/dot),0},
-                mp{(ap.x+bp.x)*.5f,(ap.y+bp.y)*.5f,0},mq{(aq.x+bq.x)*.5f,(aq.y+bq.y)*.5f,0};
-            const auto& ta=input.ground[a.triangle];const auto& tb=input.ground[b.triangle];
-            if(std::abs(plane(ta,mp).z-plane(tb,mp).z)>climb||std::abs(plane(ta,mq).z-plane(tb,mq).z)>climb)continue;
-            auto add=[&](const Triangle& source,Point p,Point q,Point v) {
-                Triangle t=source;t.a=plane(source,p);t.b=plane(source,q);t.c=plane(source,v);
-                if((t.b.x-t.a.x)*(t.c.y-t.a.y)-(t.b.y-t.a.y)*(t.c.x-t.a.x)<0)std::swap(t.b,t.c);
-                seams.push_back(t);
-            };
-            add(ta,ap,mp,mq);add(ta,ap,mq,aq);add(tb,mp,bp,bq);add(tb,mp,bq,mq);
-        }
-    }
+    // neighbouring objects.
+    const auto seams=Navigation::FacingSeams(input.ground);
     if(!seams.empty())input.groundSources.emplace(input.ground.size(),"derived facing-BASE sub-cell support seams");
     input.ground.insert(input.ground.end(),seams.begin(),seams.end());
     input.Bounds();return input;
@@ -606,6 +590,12 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     }
     std::map<int,std::vector<Solid>> initialObjects,initialFlightObjects;
     auto initial=geometry;
+    // Only the current state of a bridge exists on the map, the others wait in the sources.
+    std::set<int> inactive;
+    for(const auto& bridge:bridges)for(const auto& state:bridge.second.states)
+        if(state.first!=bridge.second.state)inactive.insert(BridgeObject(bridge.first,state.first));
+    initial.ground.erase(std::remove_if(initial.ground.begin(),initial.ground.end(),
+        [&](const Triangle& t){return inactive.count(t.object)!=0;}),initial.ground.end());
     for(const auto& entry:sourceWorld->mapObjects) {
         auto* object=entry.second;
         if(!NavigationObject(object)||staticIds.count(entry.first))continue;
@@ -625,7 +615,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     if(overlap)while(pending.wait_for(std::chrono::milliseconds(0))!=std::future_status::ready)overlap();
     auto built=pending.get();
     const auto tilesMs=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-tilesStart).count();
-    for(auto& mesh:built){mesh->sources=sources;IndexSurfaces(*mesh);}
+    for(auto& mesh:built){mesh->sources=sources;mesh->excludedObjects=inactive;IndexSurfaces(*mesh);}
     std::uint64_t totalBytes=0;std::vector<Navigation::Bytes> outputs(AgentCount);
     std::array<bool,AgentCount> retained{};
     for(int type=0;type<AgentCount;++type)retained[type]=built[type]->rebuilt==0&&!requests[type].previousBytes.empty();
@@ -652,7 +642,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
         ready->rebuilt=built[type]->rebuilt;ready->tileKeys=std::move(built[type]->tileKeys);
         ready->buildMs=built[type]->buildMs;ready->rasterMs=built[type]->rasterMs;ready->polygonMs=built[type]->polygonMs;
         ready->stagesMs=built[type]->stagesMs;
-        ready->sources=sources;IndexSurfaces(*ready);built[type]=std::move(ready);
+        ready->sources=sources;ready->excludedObjects=inactive;IndexSurfaces(*ready);built[type]=std::move(ready);
     }
     const auto qualityStart=std::chrono::steady_clock::now();
     const auto serializeMs=std::chrono::duration_cast<std::chrono::milliseconds>(qualityStart-serializeStart).count();
@@ -685,14 +675,14 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     for(int type=0;type<AgentCount;++type) {
         const auto& mesh=*built[type];const int c=mesh.profile.materialClass;
         unsigned oldCount=0,lost=0,gained=0,waterGained=0,forbiddenWaterGained=0,stepCount=0,stepFailed=0,stepStalled=0;
-        const float heights[]={2,.4f,1,1.6f,2.2f,1.7f,3,6};const float height=(std::min)(heights[c],ClearanceHeights(mesh.profile).back());
+        const float height=(std::min)(Navigation::LegacyClassHeight(unsigned(c)),ClearanceHeights(mesh.profile).back());
         for(int y=3;y<sourceMap->YSize()-3;++y)for(int x=3;x<sourceMap->XSize()-3;++x) {
             const bool oldPass=((sourceMap->map[y][x].dwTerrains>>(c*4))&15)!=0;
             if(oldPass)++oldCount;CPlot3D cp(AITile2Meter(x+.5f),AITile2Meter(y+.5f),0);
             Point p{cp.x,cp.y,c==0?sourceMap->GetTileSurface(cp):sourceMap->GetTileHeight(cp)};Location at;
             const bool onMesh=Project(mesh,p,.05f,4.f,at,height);
             if(!oldPass){if(onMesh){++gained;if(sourceMap->map[y][x].nDepth>0) {
-                ++waterGained;const int depth=sourceMap->map[y][x].nDepth,limit=c==1?0:sourceMap->GetMapHeight(heights[c]);
+                ++waterGained;const int depth=sourceMap->map[y][x].nDepth,limit=c==1?0:sourceMap->GetMapHeight(Navigation::LegacyClassHeight(unsigned(c)));
                 const bool forbidden=c!=0&&(depth==N_AI_MAX_DEPTH+1||depth>=limit-1);
                 if(forbidden)++forbiddenWaterGained;
                 water<<Agents[type].name<<','<<p.x<<','<<p.y<<','<<p.z<<','<<depth<<','<<limit<<','<<forbidden<<','<<at.surface<<','<<sourceMap->NavigationLegacyRejection(c,x,y)<<'\n';
@@ -727,7 +717,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
         auto* object=sourceWorld->GetMapObject(entry.first);const char* model=object?static_cast<LPCSTR>(object->GetMaskName()):"unknown";
         for(int type=0;type<AgentCount;++type) {
             const auto& mesh=*built[type];Location start;bool placed=false;
-            const float classHeights[]={2,.4f,1,1.6f,2.2f,1.7f,3,6};const float height=classHeights[mesh.profile.materialClass];
+            const float height=Navigation::LegacyClassHeight(mesh.profile.materialClass);
             for(size_t k=0;k<samples.size();k+= (std::max)(size_t(1),samples.size()/32))if(Project(mesh,samples[k],.05f,.3f,start,height)&&(start.surface>>32)==unsigned(entry.first)){placed=true;break;}
             Route best;Point destination{};
             if(placed)for(Point outside:std::vector<Point>{{low.x-1,(low.y+high.y)*.5f,0},{high.x+1,(low.y+high.y)*.5f,0},{(low.x+high.x)*.5f,low.y-1,0},{(low.x+high.x)*.5f,high.y+1,0}}) {
@@ -773,7 +763,13 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     if(decoded->ground.size()!=geometry.ground.size()||decoded->doors.size()!=geometry.doors.size())throw std::runtime_error("Nav64: source serialization mismatch");
     Atomic(directory/(stem+".navgeom"),sourceBytes);totalBytes+=sourceBytes.size();
     printf("SOURCES triangles=%zu doors=%zu offmesh=%zu bytes=%zu\n",geometry.ground.size(),geometry.doors.size(),geometry.connections.size(),sourceBytes.size());fflush(stdout);
-    nlohmann::json catalogue={{"version",4},{"static",staticIds},{"dynamic",nlohmann::json::array()},{"flight_dynamic",nlohmann::json::array()}};
+    nlohmann::json catalogue={{"version",5},{"static",staticIds},{"bridges",nlohmann::json::array()},{"dynamic",nlohmann::json::array()},{"flight_dynamic",nlohmann::json::array()}};
+    for(const auto& bridge:bridges) {
+        size_t triangles=0;for(const auto& state:bridge.second.states)triangles+=state.second.ground.size();
+        catalogue["bridges"].push_back({{"id",bridge.first},{"states",bridge.second.states.size()},{"state",bridge.second.state}});
+        printf("BRIDGE id=%d states=%zu state=%d triangles=%zu\n",bridge.first,bridge.second.states.size(),bridge.second.state,triangles);
+    }
+    fflush(stdout);
     for(const auto& entry:initialObjects) {
         nlohmann::json boxes=nlohmann::json::array();
         for(const auto& box:entry.second) {

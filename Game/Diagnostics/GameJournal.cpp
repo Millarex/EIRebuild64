@@ -20,6 +20,7 @@
 #include "../Resources/RuntimePaths64.h"
 #include "CrashEvidence.h"
 #include "GameMemorySnapshot.h"
+#include "JournalFiles.h"
 #include "../../external/owned-renderer/Source/runtime_diagnostics.h"
 #include <new>
 #include <cstring>
@@ -82,7 +83,8 @@ struct State {
     unsigned dropped = 0;
     HANDLE wake = nullptr, thread = nullptr, ready = nullptr;
     HANDLE file = INVALID_HANDLE_VALUE;
-    std::wstring directory, executable;
+    std::wstring directory, executable, run;
+    unsigned part = 1;
     std::atomic<bool> stopping{false};
     DWORD limit = 100 * 1024 * 1024;
     unsigned long long bytes = 0;
@@ -153,6 +155,46 @@ void Write(State& s, const std::string& value) {
     }
     s.bytes += written;
 }
+void Retain(State& s) {
+    std::vector<JournalFiles::File> files;
+    WIN32_FIND_DATAW data; HANDLE find = FindFirstFileW((s.directory + L"\\journal-*.log").c_str(), &data);
+    if (find == INVALID_HANDLE_VALUE) return;
+    do {
+        if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && JournalFiles::Owned(data.cFileName))
+            files.push_back({data.cFileName,(static_cast<ULONGLONG>(data.ftLastWriteTime.dwHighDateTime)<<32)|data.ftLastWriteTime.dwLowDateTime,
+                (static_cast<ULONGLONG>(data.nFileSizeHigh)<<32)|data.nFileSizeLow});
+    } while (FindNextFileW(find, &data));
+    FindClose(find);
+    for (const auto& name : JournalFiles::Expired(std::move(files), s.run))
+        if (DeleteFileW((s.directory+L"\\"+name).c_str()))
+            Write(s,Line("SESSION","journal_removed","reason=total_size file="+Escape(WideUtf8(name.c_str()),true)).line);
+}
+bool OpenPart(State& s, unsigned part) {
+    const std::wstring path = s.directory + L"\\" + JournalFiles::PartName(s.run, part);
+    HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return false;
+    if (s.file != INVALID_HANDLE_VALUE) CloseHandle(s.file);
+    s.file = file; s.bytes = 0; s.part = part;
+    return true;
+}
+bool NextPart(State& s) {
+    if (s.file == INVALID_HANDLE_VALUE || s.part >= JournalFiles::PartsPerRun) return false;
+    const auto next = WideUtf8(JournalFiles::PartName(s.run, s.part + 1).c_str());
+    Write(s, Line("SESSION", "continued", "next=" + Escape(next, true)).line);
+    if (!OpenPart(s, s.part + 1)) return false;
+    Write(s, Line("SESSION", "part", "number=" + std::to_string(s.part) + " pid=" + std::to_string(GetCurrentProcessId())).line);
+    Retain(s);
+    return true;
+}
+void Open(State& s) {
+    if (!CreateDirectoryW(s.directory.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return;
+    SYSTEMTIME t; GetLocalTime(&t); wchar_t name[100];
+    swprintf_s(name, L"journal-%04u%02u%02u-%02u%02u%02u-%lu", t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond,GetCurrentProcessId());
+    s.run = name;
+    if (!OpenPart(s, 1)) return;
+    Write(s,Line("SESSION","start","build=\"EIRebuild R10 " __DATE__ " " __TIME__ "\" exe="+Escape(WideUtf8(s.executable.c_str()),true)+" pid="+std::to_string(GetCurrentProcessId())).line);
+    Retain(s);
+}
 void CombatDrain(State& s, std::deque<Entry>& pending, DWORD now, bool all);
 void Drain(State& s, bool tryQueue = false, bool critical = false) {
     std::deque<Entry> pending;
@@ -202,46 +244,13 @@ void Drain(State& s, bool tryQueue = false, bool critical = false) {
         }
     }
     for (const auto& entry : pending) {
-        if (!s.capped && s.bytes + entry.line.size() > s.limit) {
+        if (!s.capped && s.bytes + entry.line.size() > s.limit && !NextPart(s)) {
             s.capped = true;
-            Write(s, Line("SESSION", "size_limit", "normal_events_suppressed=true limit=" + std::to_string(s.limit)).line);
+            Write(s, Line("SESSION", "size_limit", "normal_events_suppressed=true limit=" + std::to_string(s.limit) + " parts=" + std::to_string(s.part)).line);
         }
         if (!s.capped || entry.important) Write(s, entry.line);
     }
     if (s.file != INVALID_HANDLE_VALUE) FlushFileBuffers(s.file);
-}
-bool Owned(const std::wstring& name) {
-    // Strictly our timestamp/pid names. Never delete a directory or arbitrary wildcard match.
-    if (name.size() < 29 || name.compare(0, 8, L"journal-") || name.substr(name.size()-4) != L".log") return false;
-    if (name[16] != L'-' || name[23] != L'-') return false;
-    for (size_t i=8; i<name.size()-4; ++i)
-        if (i != 16 && i != 23 && (name[i] < L'0' || name[i] > L'9')) return false;
-    return true;
-}
-void Open(State& s) {
-    if (!CreateDirectoryW(s.directory.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return;
-    SYSTEMTIME t; GetLocalTime(&t); wchar_t name[100];
-    swprintf_s(name, L"journal-%04u%02u%02u-%02u%02u%02u-%lu.log", t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond,GetCurrentProcessId());
-    std::wstring path = s.directory + L"\\" + name;
-    s.file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (s.file == INVALID_HANDLE_VALUE) return;
-    struct Old { std::wstring name; ULONGLONG time; };
-    std::vector<Old> files;
-    WIN32_FIND_DATAW data; HANDLE find = FindFirstFileW((s.directory + L"\\journal-*.log").c_str(), &data);
-    if (find != INVALID_HANDLE_VALUE) {
-        do {
-            if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && Owned(data.cFileName))
-                files.push_back({data.cFileName,(static_cast<ULONGLONG>(data.ftLastWriteTime.dwHighDateTime)<<32)|data.ftLastWriteTime.dwLowDateTime});
-        } while (FindNextFileW(find, &data));
-        FindClose(find);
-    }
-    std::sort(files.begin(),files.end(),[](const Old& a,const Old& b){return a.time==b.time ? a.name<b.name : a.time<b.time;});
-    size_t remaining = files.size();
-    for (const auto& old : files) {
-        if (remaining <= 10) break;
-        if (old.name != name && DeleteFileW((s.directory+L"\\"+old.name).c_str())) --remaining;
-    }
-    Write(s,Line("SESSION","start","build=\"EIRebuild R10 " __DATE__ " " __TIME__ "\" exe="+Escape(WideUtf8(s.executable.c_str()),true)+" pid="+std::to_string(GetCurrentProcessId())).line);
 }
 void Identity(State& s) {
     HANDLE file = CreateFileW(s.executable.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
@@ -529,17 +538,17 @@ void MemorySnapshot(const char* reason,const char* allocationSource) noexcept {
         resourceObserved=s->resourceTick;
         ReleaseSRWLockShared(&s->memoryLock);
     }
-    const auto memory=CollectProcessMemory();constexpr double mb=1024.0*1024.0;
+    const bool scan=MemoryScanDue(reason);const auto memory=CollectProcessMemory(scan);constexpr double mb=1024.0*1024.0;
     SYSTEMTIME time={};GetLocalTime(&time);char line[5120]={};
     int length=_snprintf_s(line,sizeof(line),_TRUNCATE,
-        "%02u:%02u:%02u.%03u g=%lu %sMEMORY snapshot reason=%s zone=\"%s\" source=%s "
+        "%02u:%02u:%02u.%03u g=%lu %sMEMORY snapshot reason=%s detail=%s zone=\"%s\" source=%s "
         "process_valid=%d private_mb=%.3f working_set_mb=%.3f peak_working_set_mb=%.3f pagefile_mb=%.3f "
         "va_total_mb=%.3f va_free_mb=%.3f va_largest_free_mb=%.3f va_complete=%d va_regions=%u va_scan_ms=%.3f "
         "heap_count=%u textures_available=%d textures_count=%llu textures_loaded=%llu textures_bytes=%llu "
         "lru_count=%llu lru_bytes=%llu lru_allowed_bytes=%llu cache_count=%llu cache_bytes=%llu "
         "texture_snapshot=%s texture_age_ms=%lu",
         time.wHour,time.wMinute,time.wSecond,time.wMilliseconds,
-        static_cast<DWORD>(InterlockedCompareExchange(&gameTick,0,0)),failure?"ERROR ":"",reason,zone,
+        static_cast<DWORD>(InterlockedCompareExchange(&gameTick,0,0)),failure?"ERROR ":"",reason,scan?"full":"light",zone,
         allocationSource && *allocationSource?allocationSource:"none",memory.processValid,
         memory.privateBytes/mb,memory.workingSet/mb,memory.peakWorkingSet/mb,memory.pagefile/mb,
         memory.vaTotal/mb,memory.vaFree/mb,memory.vaLargest/mb,memory.vaComplete,memory.regions,memory.vaMilliseconds,
@@ -596,7 +605,7 @@ void MemoryErrorText(const char* text) noexcept {
                 MemoryContains(text,"not enough memory") || MemoryContains(text,"bad_alloc")))AllocationFailure("ReportError_text");
 }
 
-void Start() noexcept {try{StartAt(nullptr,100*1024*1024);MemorySnapshot("session_start");}catch(...) {}}
+void Start() noexcept {try{StartAt(nullptr,DWORD(JournalFiles::PartBytes));MemorySnapshot("session_start");}catch(...) {}}
 void Stop() noexcept {
     State* s=current.load();if(!s)return;
     if(s->memoryEnded)return;s->memoryEnded=true;

@@ -1403,6 +1403,7 @@ bool Command(Job& job,Clock::time_point deadline) {
         const int previous=player->bGod,level=value.get<int>();
         // The same server-side party player field as SC_GODMODE.
         player->bGod=static_cast<BYTE>(level);
+        if(previous!=level)GameJournal::Event("MODE","god","player=0 level=%d previous=%d source=observer",level,previous);
         job.response={{"ok",true},{"status","done"},{"player",0},
             {"previous",previous},{"value",int(player->bGod)},{"truncated",false}};return true;
     }

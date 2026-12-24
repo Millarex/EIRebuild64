@@ -75,6 +75,11 @@ public:
                       float fX3, float fY3, float fMapX1, float fMapY1, float fMapX2, float fMapY2,
                       float fMapX3, float fMapY3);
 
+    // Any flat outline: x, y in pixels from the centre (y down), u, v in pixels of the texture.
+    struct SOutlinePoint { float x, y, u, v; };
+    void MakeOutline(float fDepth, float fPixInMeter, float fX, float fY, float fTextureSize,
+                     const SOutlinePoint *pPoints, int nPoints, const BYTE *pIndices, int nIndices);
+
     void SetFlatNorms();
     void MapAfterModify();
 

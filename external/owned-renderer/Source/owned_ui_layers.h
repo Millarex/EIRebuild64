@@ -101,6 +101,10 @@ BOOL WINAPI ui_layer_text_out_a(HDC dc, int x, int y, LPCSTR text, int count);
 BOOL WINAPI ui_layer_line_to(HDC dc, int x, int y);
 BOOL WINAPI ui_layer_polyline_to(HDC dc, const POINT* points, DWORD count);
 COLORREF WINAPI ui_layer_set_pixel(HDC dc, int x, int y, COLORREF color);
+// Not an import slot, only the engine's own combat tab asks for it: a sign of
+// combat_icons.h, size x size pixels, as one recorded operation.
+void ui_layer_combat_icon(HDC dc, int x, int y, int size, int icon,
+                          COLORREF color) noexcept;
 BOOL WINAPI ui_layer_pat_blt(HDC dc, int x, int y, int width, int height,
                              DWORD rop);
 int WINAPI ui_layer_frame_rect(HDC dc, const RECT* rect, HBRUSH brush);

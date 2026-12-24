@@ -7,7 +7,7 @@
 
 namespace Navigation {
 constexpr std::uint32_t ContainerVersion = 10;
-constexpr std::uint32_t AlgorithmVersion = 31;
+constexpr std::uint32_t AlgorithmVersion = 33;
 constexpr std::uint32_t LibraryVersion = 0x010600;
 struct Point { float x = 0, y = 0, z = 0; };
 inline bool Finite(Point p) { return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z); }
@@ -46,6 +46,14 @@ inline bool Flies(const Profile& p) { return p.movement==Movement::Flying; }
 // Recast's ledge filter allows one climb across two cells. It bounds ground
 // steps only: with 0.2 m cells it would cut levitation at about 41 degrees.
 inline bool FiltersLedges(const Profile& p) { return p.movement==Movement::Ground; }
+// The original aiMap compared neighbouring cells along each map axis, so a
+// diagonal terrain slope passed up to about 50 degrees on foot. Giants keep the full
+// slope: their maps were accepted that way.
+inline bool SlopePerAxis(const Profile& p) { return p.movement!=Movement::Flying&&p.radius<1.f; }
+// Largest height change per metre in the plan that the terrain rule admits.
+inline float SteepestRise(const Profile& p) {
+    return std::tan(p.slope*3.14159265f/180.f)*(SlopePerAxis(p)?1.41421356f:1.f);
+}
 struct Location {
     Point position;
     std::uint64_t surface = 0; // 1 = terrain/flight envelope; object supports retain their source ID.

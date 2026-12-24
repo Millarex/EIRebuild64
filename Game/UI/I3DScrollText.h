@@ -46,11 +46,13 @@ struct SStyleLexem : SBasicLexem
 struct SWordLexem : SBasicLexem
 {
     CString szWord;
-    int nLenght;
+    int nLenght; // with the icon
+    int nIcon;   // sign of a blow right before the word, -1 without it
     SWordLexem()
     {
         m_eType = LT_WORD;
         nLenght = 0;
+        nIcon = -1;
     };
     virtual ~SWordLexem() {}
 };
@@ -78,6 +80,7 @@ private:
     // Geometry data
     CRect m_rectText;
     float m_textScale = 1.f;
+    int m_nBaseFont = 1; // of a text without \aF
     CI3DObjectOutput* messageOutput=nullptr;
 
     // Text data
@@ -95,4 +98,5 @@ public:
     virtual BOOL Draw(CRenderer *pRend);
     virtual void SetRect(CRect rect);
     void SetTextLayout(CRect rect, float textScale);
+    void SetBaseFont(int nFont) { m_nBaseFont = nFont; } // for the next SetText
 };

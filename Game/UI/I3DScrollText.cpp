@@ -12,7 +12,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include <cmath>
 #include "../World/WorldClient.h"
 
-const int N_DEFAULT_FONT = 1;
+// Width of a sign in a line together with the gap before its word.
+static int IconAdvance(int nFontHeight) { return nFontHeight + (nFontHeight + 5) / 10; }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -122,7 +123,7 @@ void CI3DScrollText::DrawCurrentTextPart(int nPos)
         aFontHieght[i] = pI3D->TextSize("W", i).cy;
 
     SBasicLexem *pCurLexem;
-    int nFont = N_DEFAULT_FONT;
+    int nFont = m_nBaseFont;
     COLORREF colorCurrent = RGB(228, 215, 167);
     if (m_aLexems[m_aLines[nLine]->nLexemIndex]->m_eType != LT_STYLE)
     {
@@ -173,7 +174,15 @@ void CI3DScrollText::DrawCurrentTextPart(int nPos)
             {
             case LT_WORD: {
                 SWordLexem *pLexem = (SWordLexem *)pCurLexem;
-                pSurface->DrawText(pLexem->szWord, rectWord, nFont, colorCurrent, DT_LEFT);
+                CRect rectText = rectWord;
+                if (pLexem->nIcon >= 0)
+                {
+                    const CRect rectIcon(rectWord.TopLeft(), CSize(aFontHieght[nFont], aFontHieght[nFont]));
+                    pSurface->DrawCombatIcon(rectIcon, pLexem->nIcon, colorCurrent);
+                    rectText.left += IconAdvance(aFontHieght[nFont]);
+                }
+                if (!pLexem->szWord.IsEmpty())
+                    pSurface->DrawText(pLexem->szWord, rectText, nFont, colorCurrent, DT_LEFT);
                 rectWord.left += pLexem->nLenght + nSpace;
             }
             break;
@@ -206,7 +215,7 @@ void CI3DScrollText::AddLexems(const CString &szText)
 {
     CString szLexem;
     COLORREF colorCurrent = RGB(228, 215, 167);
-    int nCurFont = N_DEFAULT_FONT;
+    int nCurFont = m_nBaseFont;
     ELexemType nLexemType;
     SBasicLexem *pCurLexem;
 
@@ -266,10 +275,17 @@ void CI3DScrollText::AddLexems(const CString &szText)
 
         if (nLexemType == LT_WORD)
         {
-            pCurLexem = dbgnew SWordLexem;
-            ((SWordLexem *)pCurLexem)->nLenght = pI3D->TextSize(szLexem, nCurFont).cx;
-            ((SWordLexem *)pCurLexem)->szWord = szLexem;
-            m_aLexems.Add(pCurLexem); // Add word lexem
+            SWordLexem *pWord = dbgnew SWordLexem;
+            if (szLexem[0] == '\a') // \aIn and the word written right after it
+            {
+                pWord->nIcon = szLexem[2] - '0';
+                pWord->nLenght = IconAdvance(pI3D->TextSize("W", nCurFont).cy);
+                szLexem = szLexem.Mid(3);
+            }
+            if (!szLexem.IsEmpty())
+                pWord->nLenght += pI3D->TextSize(szLexem, nCurFont).cx;
+            pWord->szWord = szLexem;
+            m_aLexems.Add(pWord); // Add word lexem
         }
     }
 }
@@ -294,6 +310,12 @@ int CI3DScrollText::NextLexem(const CString &szText, int nStart, CString &szLexe
             nLastPos = 3;
         else if (szTemp[1] == 'C')
             nLastPos = 5;
+        else if (szTemp[1] == 'I')
+        {
+            // The icon keeps the following word: a line never breaks between them.
+            const int nWord = szTemp.Mid(3).FindOneOf(" \t\a\n");
+            nLastPos = nWord < 0 ? -1 : 3 + nWord;
+        }
         else
             ReportError("ScrollText::Incorrect special symbol '%c'", szTemp[1]);
     }
@@ -315,7 +337,7 @@ void CI3DScrollText::RecalculateRange()
     int nMaxWidth = m_rectText.Width();
     int nWidth;
     int nHieght = 0;
-    int nFont = N_DEFAULT_FONT;
+    int nFont = m_nBaseFont;
 
     int aFontHieght[NUM_TT_FONTS];
     for (int i = 0; i < NUM_TT_FONTS; i++)

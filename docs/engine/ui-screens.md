@@ -123,7 +123,10 @@
 | `pMap` | `CI3DObjectMap` | Справа сверху | Миникарта | `ModifyMapFigure`, `PlaceUnits` |
 | `pClock` | `CI3DObjectClock` | Справа снизу | Пауза, скорость, задания | `TogglePause`, `SetSpeedMode`, `ViewObjectives` |
 | `pCommands` | `CI3DObjectCommands` | Слева снизу | Поза и поведение | `ChangePose`, `Swarm`, `SetAggr` |
-| `pOutput` | `CI3DObjectOutput` | Сверху | Сообщения, найденное, деньги | `AddOutput`, `AddHoover`, `UpdateHoover` |
+| `pOutput` | `CI3DObjectOutput` | Сверху | Три вкладки: сообщения, найденное и деньги, [журнал боя](../specs/019-combat-clarity.md) | `AddOutput`, `AddHoover`, `UpdateHoover`, `UpdateCombat` |
+
+Номера областей и фигур `pOutput` повторены в `E3Hud.cpp` и `hud_layout_context.cpp` рендера: области 0 стрелка, 1–3 вкладки, 4 вся панель;
+фигуры 3 и 4 первые вкладки, 5–7 вкладка боя, 8 рамка. Добавляя вкладку, меняй все три места.
 
 Рядом с ними добавлен `pScrollText`, общий элемент прокрутки для текста сообщений. Порядок создания в `OnActivate` важен для
 ввода и для кода, который обращается к объектам по номеру.

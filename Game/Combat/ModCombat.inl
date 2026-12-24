@@ -1,5 +1,6 @@
 // Included by RPGSystem.cpp: the existing durability owner is shared with the vanilla path.
 #include "ModCombat.h"
+#include "CombatFeed.h"
 #include "../Graphics/ModCustomLower.h"
 #include "../Rpg/ModStatRules.h"
 #include "../Media/SoundManager.h"
@@ -24,18 +25,23 @@ void ModCriticalSound(CUnit*unit,ERPGHitLocations location,ModCombat::Feedback&f
 }
 void ValidateModPortion(const SRPGAttackPortion&ap){if(int(ap.hl)<0||ap.hl>=RPGHL_UNKNOWN||!std::isfinite(ap.fpDamage)||!std::isfinite(ap.fpDamagePercentage)||!std::isfinite(ap.fBackStabMultiplier))throw std::runtime_error("Invalid incoming attack portion");for(float part:ap.fpAttacks)if(!std::isfinite(part))throw std::runtime_error("Invalid attack distribution");}
 }
-BOOL SRPGUnitStats::ProcessModAttackSingle(CUnit*unit,SRPGCommonStats*common,const SRPGAttackPortion*portion,CItem*weapon,CUnit*attacker,const ModCombat::Defense&defense,ModCombat::Feedback&fx){
+BOOL SRPGUnitStats::ProcessModAttackSingle(CUnit*unit,SRPGCommonStats*common,const SRPGAttackPortion*portion,CItem*weapon,CUnit*attacker,const ModCombat::Defense&defense,ModCombat::Feedback&fx,bool allParts){
  ERPGHitLocations location=portion->hl;if(hls[location].state<RPGALS_ACTIVE&&portion->fpDamage>0)location=RPGHL_BODY;auto&hl=hls[location];if(hl.state<RPGALS_DEAD)return FALSE;
+ // The report only copies numbers. A blow to all parts is measured in health of the whole unit.
+ auto*report=CombatFeed::Active();if(report&&!allParts)report->landed=int(location);const float reportScale=allParts?(hl.fpMaxHP>0?common->ssHP.fpMax*hl.fpVitality/hl.fpMaxHP:0.f):1.f;
  bool damaged=false;float total=0,backstab=portion->fBackStabMultiplier<=0?1:portion->fBackStabMultiplier;
  for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){
  float passed=portion->fpAttacks[type]*portion->fpDamage;if(passed<=0)continue;
  int left=ModStats::LeftHand(*unit);auto*shield=left>=0?unit->GetQWeapon(left):nullptr;
  if(shield&&shield->GetWeaponType()==RPGWST_HANDS1&&defense.block>1){float wear=Max(0.f,passed)-Max(0.f,defense.block);DamageItem(shield,unit,wear*2,ACK_HERO_NOTIFY_WEAPON_CRIPPLED,ACK_HERO_NOTIFY_WEAPON_CRITICAL);}
+ const float beforeBlock=passed;
  passed=ModCombat::Passed(passed,type,defense.block,defense.parry,attacker!=nullptr);
+ const float beforeLayers=Max(0.f,passed);if(report)report->blocked+=(beforeBlock-beforeLayers)*backstab*reportScale;
  if(defense.parry||defense.block>.01f)ModBlockSound(unit,weapon,type,defense.block,defense.parry,fx);
  // Reference computes noLayers but still processes hero layers; preserve executed behavior.
  for(int layer=IsIDofPersonage(unit->GetID())?RPG_NUM_ARMOR_LAYERS-1:-1;layer>=0;layer--){if(hl.layers[layer].state<RPGALS_DEAD)continue;passed-=hl.layers[layer].fpAbsorbtions[type]*portion->fpDamagePercentage;ApplyDamageToArmors(unit,portion->hl,layer,Max(0.f,passed*2));if(passed<=0)break;}
- if(passed<=0)continue;damaged=true;passed*=backstab;total+=passed;hl.fpHP-=passed;
+ if(report)report->layers+=(beforeLayers-Max(0.f,passed))*backstab*reportScale;
+ if(passed<=0)continue;damaged=true;passed*=backstab;if(report)report->dealt[type]+=passed*reportScale;total+=passed;hl.fpHP-=passed;
  if(((passed>=hl.fpMaxHP)&&(hl.dwCrippleMask&(1<<type)))||hl.fpHP<-10*hl.fpMaxHP){if(hl.state>RPGALS_CRIPPLED){DWORD ack=hl.hlt==RPGHLT_HAND?ACK_HERO_NOTIFY_ARM_CRIPPLED:hl.hlt==RPGHLT_LEG?ACK_HERO_NOTIFY_LEG_CRIPPLED:0;auto*spec=unit->GetUnitSpecific();if(ack&&spec&&spec->WhoAmI()==HPC_UNITSERVERSPECIFIC)static_cast<CUnitServer*>(spec)->InformFailure(ack);}hl.state=RPGALS_CRIPPLED;hl.fpHP=-10*hl.fpMaxHP;}
  else if(hl.fpHP<=0&&!ModRuntime::Current()->CombatSetting("DisableCrippledHL"))hl.state=RPGALS_DEAD;
  }
@@ -52,18 +58,19 @@ BOOL SRPGUnitStats::ProcessModAttackPortion(CUnit*unit,SRPGCommonStats*common,co
  bool heavy=false,pierce=false;if(weapon){int type=weapon->GetShapeEntry()->dwTypeID;heavy=type==RPGWST_BOW||type==RPGWST_CROSSBOW||type==RPGWST_HANDS4||type==RPGWST_HANDS5||type==RPGWST_HANDS2||type==RPGWST_HANDS6||type==RPGWST_HANDS7||type==RPGWST_HANDS3;pierce=type==RPGWST_SPEAR||type==RPGWST_DAGGER||type==RPGWST_HANDS2;}
  if(ap.fBackStabMultiplier>1&&!heavy&&pierce){float original=ap.fpDamage;ap.fpDamage*=ap.fBackStabMultiplier;if(defense.rekeyCritical&&weapon&&weapon->GetShapeEntry()->dwTypeID==RPGWST_DAGGER)defense.rekeyCritical(original,ap.fpDamage);bFlags|=RPGSTAT_BACKSTAB;ap.fBackStabMultiplier=1;}if(heavy)ap.fBackStabMultiplier=1;
  if(!std::isfinite(ap.fpDamage))throw std::runtime_error("Incoming damage overflow");if(ap.fpDamage==0)return FALSE;
- float total=0;float absorption=IsIDofPersonage(unit->GetID())?1:theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
- for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float passed=Max(0.f,ap.fpDamage*ap.fpAttacks[type]-common->psAbsorbtions[type].fpEffectiveValue*ap.fpDamagePercentage*absorption);total+=passed;ap.fpAttacks[type]=passed/ap.fpDamage;
+ float total=0,reportGeneral=0;auto*report=CombatFeed::Active();float absorption=IsIDofPersonage(unit->GetID())?1:theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
+ for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float passed=Max(0.f,ap.fpDamage*ap.fpAttacks[type]-common->psAbsorbtions[type].fpEffectiveValue*ap.fpDamagePercentage*absorption);reportGeneral+=Max(0.f,ap.fpDamage*ap.fpAttacks[type])-passed;total+=passed;ap.fpAttacks[type]=passed/ap.fpDamage;
  if(portion->hl!=RPGHL_ALL&&weapon){float wear=Min(1000.f,Max(0.f,portion->fpAttacks[type]*portion->fpDamage));DamageItem(weapon,unit,wear,ACK_HERO_NOTIFY_WEAPON_CRIPPLED,ACK_HERO_NOTIFY_WEAPON_CRITICAL);if(weapon->IsBroken()&&attacker){attacker->RemoveCrippledItems();if(attacker->GetCurrentWeaponSlotIndex()>=QI_MAX_WEAPONS&&attacker->GetQWeapon(0)){attacker->ChangeWeapon(DWORD(-1));attacker->ChangeWeapon(0);}}}
  }
+ if(report){report->detailed=true;report->general=reportGeneral*(ap.hl==RPGHL_ALL?1.f:(ap.fBackStabMultiplier<=0?1.f:ap.fBackStabMultiplier)*(defense.scaleSingle?1.f:defense.damageMultiplier));}
  if(!(total>0)){unit->RemoveCrippledItems();if(unit->GetCurrentWeaponSlotIndex()==DWORD(-1)&&unit->GetQWeapon(0)){unit->ChangeWeapon(DWORD(-1));unit->ChangeWeapon(0);}return FALSE;}
  defense.critical=defense.resolveCritical?defense.resolveCritical(ap.fpDamage,total):defense.critical&&total>=1;BOOL damaged=FALSE;
- if(ap.hl==RPGHL_ALL){for(int type=3;type<RPG_NUM_ATTACK_TYPES;type++)if(defense.block>1&&portion->fpAttacks[type]>0)ap.fpDamage-=defense.block*.5f;
+ if(ap.hl==RPGHL_ALL){const float reportShare=total/ap.fpDamage;for(int type=3;type<RPG_NUM_ATTACK_TYPES;type++)if(defense.block>1&&portion->fpAttacks[type]>0){if(report)report->blocked+=Min(Max(0.f,ap.fpDamage),defense.block*.5f)*reportShare;ap.fpDamage-=defense.block*.5f;}
  ModBlockSound(unit,weapon,0,defense.block,defense.parry,fx);int left=ModStats::LeftHand(*unit);auto*shield=left>=0?unit->GetQWeapon(left):nullptr;if(shield&&shield->GetWeaponType()==RPGWST_HANDS1&&defense.block>1)DamageItem(shield,unit,defense.block,ACK_HERO_NOTIFY_WEAPON_CRIPPLED,ACK_HERO_NOTIFY_WEAPON_CRITICAL);
  float vitality=0;for(int i=0;i<RPG_NUM_HIT_LOCATIONS;i++)if(hls[i].state>RPGALS_CRIPPLED)vitality+=hls[i].fpVitality;
  if(!(common->ssHP.fpMax*vitality>0))return FALSE;float percent=ap.fpDamage/(common->ssHP.fpMax*vitality);ModCombat::Defense magic=defense;magic.block=0;magic.parry=false;magic.critical=false;
- for(int i=0;i<RPG_NUM_HIT_LOCATIONS;i++){ap.hl=ERPGHitLocations(i);ap.fpDamagePercentage=Max(0.f,portion->fpDamagePercentage*hls[i].fpMaxHP*percent/portion->fpDamage);ap.fpDamage=hls[i].fpMaxHP*percent;damaged=ProcessModAttackSingle(unit,common,&ap,weapon,attacker,magic,fx)||damaged;}
- }else {if(defense.scaleSingle)ap.fpDamage=defense.scaleSingle(ap.fpDamage);else ap.fpDamage*=defense.damageMultiplier;damaged=ProcessModAttackSingle(unit,common,&ap,weapon,attacker,defense,fx);}
+ for(int i=0;i<RPG_NUM_HIT_LOCATIONS;i++){ap.hl=ERPGHitLocations(i);ap.fpDamagePercentage=Max(0.f,portion->fpDamagePercentage*hls[i].fpMaxHP*percent/portion->fpDamage);ap.fpDamage=hls[i].fpMaxHP*percent;damaged=ProcessModAttackSingle(unit,common,&ap,weapon,attacker,magic,fx,true)||damaged;}
+ }else {if(defense.scaleSingle)ap.fpDamage=defense.scaleSingle(ap.fpDamage);else ap.fpDamage*=defense.damageMultiplier;damaged=ProcessModAttackSingle(unit,common,&ap,weapon,attacker,defense,fx,false);}
  if(defense.critical&&damaged&&ModRuntime::Current()->CombatSetting("JMVFixCriticalHitSoundTrigger"))ModCriticalSound(unit,resolved,fx,defense.custom0);
  unit->RemoveCrippledItems();return damaged;
 }

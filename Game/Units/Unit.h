@@ -58,6 +58,8 @@ const DWORD HLDAMAGE_PARRY = 64;
 const DWORD HLDAMAGE_BLOCK = 128;
 const DWORD HLDAMAGE_CHEST = 256;
 const DWORD HLDAMAGE_AVOID = 1024;
+const DWORD HLDAMAGE_MISS = 2048;  // these two only show a sign, combat_text.h of the renderer
+const DWORD HLDAMAGE_ARMOR = 4096; // armour took the whole blow
 const DWORD HLDAMAGE_EXPERIENCE = 8; // not actually a damage, but exp points :)
 /////////////////////////////////////////////////////////////////////////////////////
 const float FP_SHOW_PATH_SPEED = 0.5f;

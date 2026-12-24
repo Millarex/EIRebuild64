@@ -18,6 +18,9 @@ namespace owned {struct FigureCpuAsset;struct ModelCpuAsset;struct AnimationClip
 // under the NavBake tool scope; a game session never imports this geometry.
 class NavigationBake {
     std::map<int,Navigation::Geometry> objects;
+    // Walkable parts of levers, one geometry per lever state.
+    struct Bridge {int state=0;std::map<int,Navigation::Geometry> states;};
+    std::map<int,Bridge> bridges;
     using FigureJob=std::shared_future<std::shared_ptr<const owned::FigureCpuAsset>>;
     std::map<std::string,FigureJob> figures;
     std::shared_ptr<CTextureManager> canopyResources;
@@ -35,6 +38,8 @@ class NavigationBake {
     std::shared_ptr<const owned::FigureCpuAsset> Figure(CFigureManager& manager,const std::string& mask,const char* part);
     const Navigation::BodySize& Body(CWorldServer& world,const std::string& mask,float strength,float grace,float tall);
     Navigation::Geometry Geometry();
+    // Bridge states are published under their own source ID and import only walkable parts.
+    Navigation::Geometry Import(CMapObject* object,int sourceId,CAIMap& map);
     float GroundHeight(Navigation::Point point);
     const NavigationCanopy& Canopy(const CMapObjectServer& object,const owned::FigureCpuAsset& figure);
 public:

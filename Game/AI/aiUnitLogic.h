@@ -376,6 +376,7 @@ public:
     virtual void RemoveReferencesOn(CMapObject *pTarget);
     virtual void CommandUnit(CAIUnitLogic &logic);
     virtual EAIMotivation GetType() { return AI_UM_FOLLOW; }
+    CMapObject *Target() const { return pFollowTo; }
     virtual void Load(CSave &file) = delete;
     virtual void Store(CSave &file) = delete;
 public:
@@ -715,6 +716,7 @@ public:
     }
     bool IsMoving() { return state == US_MOVE; }
     bool IsFollowing() { return state == US_FOLLOW; }
+    bool HasFollowOrder(CMapObject *pTarget); // a script told the unit to follow this object
     bool IsAlwaysActive() { return bAlwaysOnTheRun; }
     int GetSpellNumBeignCast() const { return state == US_CAST ? nSpellBeingCast : -1; }
     // execute different low level commands

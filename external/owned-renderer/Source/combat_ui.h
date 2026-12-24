@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 #include <d3d11.h>
 
@@ -42,6 +43,17 @@ struct CombatPortraitAnchor {
     float left = 0, top = 0, right = 0, bottom = 0;
 };
 
+// A text explaining one blow. Positions are fractions of the game screen.
+struct CombatCaptionValue {
+    float x = 0, y = 0;      // top centre of the unit's head
+    float age = 0;           // 0..1
+    std::uint32_t rgb = 0;   // 0xRRGGBB
+    std::uint64_t order = 0; // creation order, unique
+    std::string brief, full; // UTF-8; the player's option chooses one, empty is not drawn
+};
+
+// The texts of this frame only: the game sends them again with every world frame.
+void combat_ui_publish_captions(std::vector<CombatCaptionValue> captions) noexcept;
 void combat_ui_publish_unit(const CombatUnitValue& value) noexcept;
 void combat_ui_retire_unit(std::int32_t id, std::uint64_t incarnation = 0) noexcept;
 void combat_ui_publish_catalog(const std::array<CombatEffectDefinition, 256>& catalog) noexcept;
@@ -93,6 +105,7 @@ public:
     bool process_input(UINT message, WPARAM wparam, LPARAM lparam) noexcept;
 private:
     bool start_worker();
+    void draw_captions(RendererConfig& config);
     struct Implementation;
     std::unique_ptr<Implementation> implementation_;
 };

@@ -506,6 +506,21 @@ int CI3DSurface::DrawText(LPCTSTR pszStr, const CRect &rc, int nFont, COLORREF c
 #endif // NOGETDC
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Sign of a blow in the colour of its line (combat_icons.h), fitted into the height of rc.
+void CI3DSurface::DrawCombatIcon(const CRect &rc, int nIcon, COLORREF crColor)
+{
+#ifdef DXGI_ENABLED
+    CDC *pDC = pSurface ? CDC::FromHandle(hDC) : NULL;
+    if (!pDC)
+        return;
+    CRect rcDraw = rc;
+    pI3D->VirtualToScreenLocal(rcDraw);
+    CRect rcSize(0, 0, rc.Height(), rc.Height()); // rounding must not depend on the place
+    pI3D->VirtualToScreenLocal(rcSize);
+    OwnedRender::E2CombatIcon(pDC, rcDraw.left, rcDraw.top, rcSize.Height(), nIcon, crColor);
+#endif // NOGETDC
+}
+/////////////////////////////////////////////////////////////////////////////////////
 int CI3DSurface::DrawMultiText(LPCTSTR pszStr, CRect rc, int nLines, int nFont, COLORREF crColor,
                                int nFormat, BOOL bShadow, int nLineStep)
 {

@@ -369,7 +369,7 @@ public:
     //
     float fExpPenalty; // пенальти по экспе. пока оно не заполнится, экспа расти не будет
 private:
-    BOOL ProcessModAttackSingle(CUnit*,SRPGCommonStats*,const SRPGAttackPortion*,CItem*,CUnit*,const ModCombat::Defense&,ModCombat::Feedback&);
+    BOOL ProcessModAttackSingle(CUnit*,SRPGCommonStats*,const SRPGAttackPortion*,CItem*,CUnit*,const ModCombat::Defense&,ModCombat::Feedback&,bool allParts);
     BOOL ProcessAttackPortionSingle(CUnit *pUnit, SRPGCommonStats *pCommonStats,
                                     const SRPGAttackPortion *pAttackPortion, CItem *pWeapon);
     void ApplyDamageToArmors(CUnit *pUnit, ERPGHitLocations hlType, int nArmorLayerIndex,

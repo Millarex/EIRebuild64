@@ -72,15 +72,17 @@ on-demand. Сопоставлять варианты можно по коман�
 `CorePerf::Scope` оставляет проверки состояния, но пропускает чтение QPC и накопление на входе
 и выходе. Tracy управляется независимо. Базовый журнал, аварийные дампы и снимки памяти при
 жизненных событиях и OOM доступны в обычной сборке. `MemoryFrame` допускает периодический
-снимок через 300 секунд только при включённой runtime-диагностике. Снимок собирает информацию
-о кучах и обходит регионы виртуальной памяти.
+снимок через 300 секунд только при включённой runtime-диагностике. Он лёгкий, `detail=light`: счётчики
+процесса, текстуры, видеопамять. Обход куч и регионов виртуальной памяти, `detail=full`, занимает до секунды
+и делается только при `alloc_failure` и `session_end`, в остальных строках его поля равны нулю.
 `va_scan_ms` измеряет обход регионов. При проверке накладных расходов сравнить `core_perf`
 и `MEMORY snapshot` в паре запусков с одинаковыми условиями и отдельно сопоставить пики
 с моментами `periodic`, `zone_loaded` и `world_retired`.
 [CorePerf.h](../../Game/Diagnostics/CorePerf.h) · [GameJournal.cpp](../../Game/Diagnostics/GameJournal.cpp) · [GameMemorySnapshot.h](../../Game/Diagnostics/GameMemorySnapshot.h)
 
 Для проверки таймера собери `tests/engine/MemoryTimerCheck.cpp` из корня форка в x64 Developer
-PowerShell. Тест проверяет оба режима на границе 300 секунд и переполнение счётчика DWORD.
+PowerShell. Тест проверяет оба режима на границе 300 секунд, переполнение счётчика DWORD и то, что
+полный обход не начинается посреди игры.
 
 ```powershell
 cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/MemoryTimerCheck.exe tests/engine/MemoryTimerCheck.cpp

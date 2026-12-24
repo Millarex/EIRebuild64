@@ -338,6 +338,7 @@
     <ClCompile Include="Game\Units\UnitServerAttack.cpp" />
     <ClCompile Include="Game\Units\UnitServerCommands.cpp" />
     <ClCompile Include="Game\Units\UnitServerDamage.cpp" />
+    <ClCompile Include="Game\Combat\CombatFeed.cpp" />
     <ClCompile Include="Game\Units\UnitServerMotion.cpp" />
     <ClCompile Include="Game\Units\UnitServerSpells.cpp" />
     <ClCompile Include="Game\Units\UnitServerStats.cpp" />
@@ -458,6 +459,7 @@
     <ClInclude Include="Game\UI\I3DConsole.h" />
     <ClInclude Include="Game\UI\I3DCursor.h" />
     <ClInclude Include="Game\UI\I3DEffects.h" />
+    <ClInclude Include="Game\UI\CombatTabIcon.h" />
     <ClInclude Include="Game\UI\I3DFigure.h" />
     <ClInclude Include="Game\UI\I3DHandler.h" />
     <ClInclude Include="Game\UI\I3DInventory.h" />
@@ -576,6 +578,8 @@
     <ClInclude Include="Game\Resources\Streams.h" />
     <ClInclude Include="Game\Core\StringProcessing.h" />
     <ClInclude Include="Game\World\StuffMapObjects.h" />
+    <ClInclude Include="Game\World\ExitSkip.h" />
+    <ClInclude Include="Game\World\MapCorrections.h" />
     <ClInclude Include="Game\World\UseRing.h" />
     <ClInclude Include="Game\World\StuffMOClientSpec.h" />
     <ClInclude Include="Game\World\Terrain.h" />
@@ -630,6 +634,10 @@
     <None Include="Game\AI\aiGraph.inl" />
     <ClInclude Include="Game\Combat\ModAttackEvents.h" />
     <ClInclude Include="Game\Combat\ModAttackTiming.h" />
+    <ClInclude Include="Game\Combat\CombatReport.h" />
+    <ClInclude Include="Game\Combat\CombatCaptions.h" />
+    <ClInclude Include="Game\Combat\CombatFeed.h" />
+    <ClInclude Include="Game\Combat\CombatRolls.h" />
     <ClInclude Include="Game\Combat\ModCombat.h" />
     <None Include="Game\Combat\ModCombat.inl" />
     <ClInclude Include="Game\Combat\ModConditionalCombat.h" />
@@ -655,6 +663,7 @@
     <ClInclude Include="Game\Diagnostics\ErrorDialog.h" />
     <ClInclude Include="Game\Diagnostics\FrameDiagnostics.h" />
     <ClInclude Include="Game\Diagnostics\GameMemorySnapshot.h" />
+    <ClInclude Include="Game\Diagnostics\JournalFiles.h" />
     <None Include="Game\Diagnostics\Notification.inl" />
     <None Include="Game\Effects\ModExtendedParticle.inl" />
     <ClInclude Include="Game\Effects\PhysicsFxClient.h" />

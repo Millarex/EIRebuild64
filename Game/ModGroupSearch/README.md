@@ -1,7 +1,7 @@
 # Group search: connected native coordinator (G1 / R166)
 
-Reference: current addon source39454a3. Seven policy/movement/roster/expedition/
-base/body/witness headers remain byte-exact. R122/R123 are historical preparation;
+Reference: current addon source39454a3. Movement/base/body/witness headers remain
+byte-exact. Policy, roster and expedition differ since 2026-12-24, see below. R122/R123 are historical preparation;
 their earlier missing-producer statement is superseded by this stage.
 
 CModPackage::Regenerate calls Update before its cadence gate. Runtime.inl gathers
@@ -33,3 +33,13 @@ failure. One focused checker passed15 adapter scenarios/95 assertions with
 explicit engine doubles plus source/artifact/preservation checks. No real world/
 path pools, gameplay, device, user saves or installed writes. Diagnostic
 candidate, not3/3. Full parent remains ACTIVE; G2 is separate after review.
+
+## Fork changes, 2026-12-24
+
+The addon treated every ally unseen for 120 s as missing, including living units
+which the engine does not simulate far from the hero, and recruited the lowest IDs
+of the whole side. Now Update passes living inactive units to Coordinator::Tick as
+asleep: they never become missing, and a false absence from an old save is
+withdrawn. SelectVolunteers takes the nearest units within 35 m of the searched
+place. Found bodies, save formats and the search itself are unchanged. Tests:
+tests/unit/GroupSearchTests.cpp.

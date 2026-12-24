@@ -1834,6 +1834,8 @@ void CPlayer::Load(SaveSchema::Reader &r)
     Field(r, curInterface);
     Field(r, prevInterface);
     Field(r, bGod);
+    if (nPlayerNum == 0)
+        GameJournal::Event("MODE", "god", "player=0 level=%d source=save", int(bGod));
     Field(r, nTimeWasAddedSegment);
     Field(r, activeItems);
     Field(r, dwChangedMask);

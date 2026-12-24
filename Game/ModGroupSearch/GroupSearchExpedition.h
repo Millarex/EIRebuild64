@@ -174,6 +174,14 @@ class Expedition
         }
         saved.roster.homes.clear();NextPhase();
     }
+    // The place which Coordinator::Begin would choose as the destination.
+    const Point *SearchPlace(const BodyWitness *witness) const
+    {
+        if(witness)return &witness->target;
+        const auto &pending=awareness.Save().pending;
+        for(auto c=pending.rbegin();c!=pending.rend();++c)if(c->body)return &c->lastSeen;
+        return pending.empty()?nullptr:&pending.back().lastSeen;
+    }
 public:
     static constexpr size_t MaxPartySize = 4;
     static constexpr float GatherTolerance = 5.0f;
@@ -275,8 +283,10 @@ public:
         }
         if (awareness.Save().phase==Phase::Duty)
         {
-            auto party=SelectActiveParty(side,active,saved.roster);
             const auto witness=saved.witness;
+            const auto sidePeers=SelectActiveParty(side,active,saved.roster);
+            const auto place=SearchPlace(witnessReady?&witness:nullptr);
+            auto party=place?SelectVolunteers(sidePeers,active,*place):sidePeers;
             if(witnessReady)party.insert(party.begin(),witness.observer);
             // Do not immediately re-enlist a unit which was released this tick.
             for(const auto &a:out.commands)if(!(witnessReady&&a.unit==witness.observer))

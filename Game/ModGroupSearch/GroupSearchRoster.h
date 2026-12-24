@@ -45,6 +45,25 @@ inline std::vector<Identity> SelectActiveParty(int side,
             result.insert(c.unit);
     return {result.begin(), result.end()};
 }
+// Volunteers come from the neighbourhood of the place to be searched, nearest
+// first. The side as a whole may be spread over the entire map.
+constexpr float VolunteerRadius = 35.0f;
+inline std::vector<Identity> SelectVolunteers(const std::vector<Identity> &party,
+    const std::vector<Candidate> &candidates, Point place)
+{
+    std::vector<std::pair<float, Identity>> ranked;
+    for (const auto &c : candidates)
+    {
+        const float distance = Distance2(c.position, place);
+        if (distance <= VolunteerRadius*VolunteerRadius &&
+            std::find(party.begin(), party.end(), c.unit) != party.end())
+            ranked.push_back({distance, c.unit});
+    }
+    std::sort(ranked.begin(), ranked.end());
+    std::vector<Identity> result;
+    for (const auto &entry : ranked) result.push_back(entry.second);
+    return result;
+}
 inline const Candidate *FindActive(const std::vector<Candidate> &candidates, Identity id)
 {
     for (const auto &c : candidates)
