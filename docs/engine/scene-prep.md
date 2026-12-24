@@ -1,7 +1,7 @@
 # Подготовка кадра на процессоре: карта кода и разведка
 
-Разведка 2026-12-23, по коду до правок пачки 7. Проверка командой `nogui` и правка описаны в [карточке 018](../specs/018-interface-speed.md). Карта составлена по `main` 4b24a948; в 866881f9 описанные здесь файлы те же.
-Замеры взяты из журнала `journal-20261223-200928-4504` (сборка пачки 3, RTX 3050, 2560x1440, карта `gz3g`, отдалённая камера, `-Diagnostics`).
+Разведка 23.12.2026, порядок шагов сверен с `main` `4ca0353e` после пачки 7. Проверка командой `nogui` и правка интерфейса описаны в [карточке 018](../specs/018-interface-speed.md).
+Все таблицы времени сняты **до пачки 7**, запись интерфейса с тех пор подешевела примерно на 2,5 мс. Замеры взяты из журнала `journal-20261223-200928-4504` (сборка пачки 3, RTX 3050, 2560x1440, карта `gz3g`, отдалённая камера, `-Diagnostics`).
 Связанные документы: [циклы игры](../architecture/game-loops.md), [вращение камеры](../specs/003-camera-rotation.md).
 
 Пометки: **измерено** — число из журнала; **по коду** — прочитано, но не замерено; **оценка** — расчёт или предположение.
@@ -20,31 +20,31 @@
 
 | Шаг | Где | Что делает |
 |---|---|---|
-| 1. Такты | `CountTime`, [GameMain.cpp:499](../../Game/GameMain.cpp) | Такты сервера и клиента по 55 мс, до пяти догоняющих, движение камеры |
-| 2. Интерфейс | `theInterface.OnIdle`, [GameMain.cpp:771](../../Game/GameMain.cpp) | Обновляет все элементы экрана, в том числе невидимые |
-| 3. Начало кадра | `DrawFrame`, [GameMain.cpp:1403](../../Game/GameMain.cpp); `CDX11::BeginFrame`, [RendererDX11.cpp:780](../../Game/dx11/RendererDX11.cpp) | Открывает кадр рендера |
-| 4. Мир | `CWorldClient::Draw`, [WorldClient.cpp:2866](../../Game/World/WorldClient.cpp) | Земля, шаг 5, свет, постановка сцены в очередь, вода, эффекты |
-| 5. Обход объектов | `Prepare3DScene`, [WorldClient.cpp:3433](../../Game/World/WorldClient.cpp) | Списки видимости, затем `PrepareOwnedVisual` для всех объектов |
-| 6. Передача сцены | `RunC56WorldPass`, [RendererDX11.cpp:837](../../Game/dx11/RendererDX11.cpp) | Ставит команду `embedded_world_pass` потоку рендера |
-| 7. Задел на следующий кадр | `E1StageNextTerrainView`, [WorldClient.cpp:3237](../../Game/World/WorldClient.cpp) | Заранее готовит землю; годится, только если камера не сдвинулась |
-| 8. Интерфейс поверх мира | `CI3DScreenMission::Draw`, [I3DScreenMission.cpp:280](../../Game/UI/I3DScreenMission.cpp) | Поиск объекта под мышью, фигуры интерфейса. **Здесь главный поток ждёт сцену** |
-| 9. Плоские элементы и вывод | `Draw2D`, `CDX11::EndFrame`, [RendererDX11.cpp:1068](../../Game/dx11/RendererDX11.cpp) | Тексты, картинки, вывод кадра |
+| 1. Такты | `CountTime`, [GameMain.cpp](../../Game/GameMain.cpp) | Такты сервера и клиента по 55 мс, до пяти догоняющих, движение камеры |
+| 2. Интерфейс | `theInterface.OnIdle`, [GameMain.cpp](../../Game/GameMain.cpp) | Обновляет все элементы экрана, в том числе невидимые |
+| 3. Начало кадра | `DrawFrame`, [GameMain.cpp](../../Game/GameMain.cpp); `CDX11::BeginFrame`, [RendererDX11.cpp](../../Game/dx11/RendererDX11.cpp) | Открывает кадр рендера |
+| 4. Мир | `CWorldClient::Draw`, [WorldClient.cpp](../../Game/World/WorldClient.cpp) | Земля, шаг 5, свет, постановка сцены в очередь, вода, эффекты |
+| 5. Обход объектов | `Prepare3DScene`, [WorldClient.cpp](../../Game/World/WorldClient.cpp) | Списки видимости, затем `PrepareOwnedVisual` для всех объектов |
+| 6. Передача сцены | `RunC56WorldPass`, [RendererDX11.cpp](../../Game/dx11/RendererDX11.cpp) | Ставит команду `embedded_world_pass` потоку рендера |
+| 7. Задел на следующий кадр | `E1StageNextTerrainView`, [WorldClient.cpp](../../Game/World/WorldClient.cpp) | Заранее готовит землю; годится, только если камера не сдвинулась |
+| 8. Интерфейс поверх мира | `CI3DScreenMission::Draw`, [I3DScreenMission.cpp](../../Game/UI/I3DScreenMission.cpp) | Поиск объекта под мышью, фигуры интерфейса. **Здесь главный поток ждёт сцену** |
+| 9. Плоские элементы и вывод | `Draw2D`, `CDX11::EndFrame`, [RendererDX11.cpp](../../Game/dx11/RendererDX11.cpp) | Тексты, картинки, вывод кадра |
 
 ### Поток рендера
 
 Один рабочий поток с очередью: [scene_thread.h](../../external/owned-renderer/Source/scene_thread.h). Команды выполняются по порядку.
 
-1. `E1RunOwnedVisualFrame`, [E1VisualFrame.cpp:268](../../Game/OwnedRender/E1VisualFrame.cpp). Счётчик `scene_total`.
-2. `bridge_embedded_owned_visual_frame`, [engine_bridge.cpp:32214](../../external/owned-renderer/Source/engine_bridge.cpp): копия данных земли и освещение.
-3. `prepare_owned_world_shadows_from`, [owned_world_shadows.cpp:2724](../../external/owned-renderer/Source/owned_world_shadows.cpp): решает, годятся ли прошлые карты теней. Если да, пересчёт пропускается. Если нет, заново собирает границы видимой земли, включая соседние карты.
-4. `execute_owned_shadow_pass` (:1730) и `execute_owned_point_shadow_pass` (:2044) там же: тени солнца и ламп.
-5. `E1SubmitTerrainPass`, [E1TerrainSubmission.cpp:26](../../Game/OwnedRender/E1TerrainSubmission.cpp): земля и соседние карты.
-6. `submit_owned_visual_color`, [owned_world_prepare.cpp:764](../../external/owned-renderer/Source/owned_world_prepare.cpp): неподвижные объекты, трава, живность, юниты.
+1. `E1RunOwnedVisualFrame`, [E1VisualFrame.cpp](../../Game/OwnedRender/E1VisualFrame.cpp). Счётчик `scene_total`.
+2. `bridge_embedded_owned_visual_frame`, [engine_bridge.cpp](../../external/owned-renderer/Source/engine_bridge.cpp): копия данных земли и освещение.
+3. `prepare_owned_world_shadows_from`, [owned_world_shadows.cpp](../../external/owned-renderer/Source/owned_world_shadows.cpp): решает, годятся ли прошлые карты теней. Если да, пересчёт пропускается. Если нет, заново собирает границы видимой земли, включая соседние карты.
+4. `execute_owned_shadow_pass` и `execute_owned_point_shadow_pass` там же: тени солнца и ламп.
+5. `E1SubmitTerrainPass`, [E1TerrainSubmission.cpp](../../Game/OwnedRender/E1TerrainSubmission.cpp): земля и соседние карты.
+6. `submit_owned_visual_color`, [owned_world_prepare.cpp](../../external/owned-renderer/Source/owned_world_prepare.cpp): неподвижные объекты, трава, живность, юниты.
 7. Эффекты, сборка картинки и вывод отдельными командами.
 
 ### Где потоки ждут друг друга
 
-Любой `Visit` или `VisitKeepingBlits` в [E1RendererFacade.h:145](../../Game/OwnedRender/E1RendererFacade.h) вызывает `finish_embedded_scene_commands`, [renderer_game.cpp:183](../../external/owned-renderer/Source/renderer_game.cpp). Главный поток стоит, пока очередь не опустеет. Мир, вода и эффекты идут через очередь и не ждут, а фигуры интерфейса идут через `Visit`.
+Любой `Visit` или `VisitKeepingBlits` в [E1RendererFacade.h](../../Game/OwnedRender/E1RendererFacade.h) вызывает `finish_embedded_scene_commands`, [renderer_game.cpp](../../external/owned-renderer/Source/renderer_game.cpp). Главный поток стоит, пока очередь не опустеет. Мир, вода и эффекты идут через очередь и не ждут. Фигуры интерфейса с пачки 7 идут через `VisitKeepingFigures`: он не рвёт их пачку, но сцену ждёт так же.
 
 С логикой следующего кадра перекрывается только финальный вывод, это около 0,3 мс на кадр (**измерено**).
 
@@ -93,8 +93,8 @@
 
 ### Что повторяется каждый кадр
 
-- **Интерфейс, по одной фигуре.** `queue_embedded_figure`, [embedded_figure_material.inl:175](../../external/owned-renderer/Source/embedded_figure_material.inl), сбрасывает очередь до и после каждой фигуры, и каждый непустой сброс заново проходит подготовку пачки. **Измерено:** около 207 вызовов `batch_flush` на кадр в обоих потоках, стоя и при вращении одинаково; в выборке самых медленных кадров на главном потоке обычно 3,7–4,3 мс. **По коду:** карта, часы, команды и часть рамок идут этим путём, а значки заклинаний, навыков, оружия и предметов (`SubmitHudVisual`) уже копятся без сброса. **Измерено позже командой `nogui`:** без интерфейса запись команд падает с 5,0 до 0,3 мс, вызовов `batch_flush` становится около 17. С пачки 7 фигуры, идущие подряд, отправляются вместе.
-- **Обход всех объектов.** `PrepareOwnedVisual`, [Object3DClientSpecific.cpp:1162](../../Game/World/Object3DClientSpecific.cpp), вызывается и для объектов вне экрана: они могут давать тень. Скелет юнитов вне экрана считается ради частиц, привязанных к костям.
+- **Интерфейс.** До пачки 7 `queue_embedded_figure`, [embedded_figure_material.inl](../../external/owned-renderer/Source/embedded_figure_material.inl), сбрасывал очередь до и после каждой фигуры, и каждый непустой сброс заново проходил подготовку пачки. **Измерено:** около 207 вызовов `batch_flush` на кадр в обоих потоках, стоя и при вращении одинаково; в выборке самых медленных кадров на главном потоке обычно 3,7–4,3 мс. **По коду:** карта, часы, команды и часть рамок идут этим путём, а значки заклинаний, навыков, оружия и предметов (`SubmitHudVisual`) уже копятся без сброса. **Измерено позже командой `nogui`:** без интерфейса запись команд падает с 5,0 до 0,3 мс, вызовов `batch_flush` становится около 17. **Сейчас** фигуры, идущие подряд, отправляются вместе: 73 фигуры за 22 отправки вместо 73.
+- **Обход всех объектов.** `PrepareOwnedVisual`, [Object3DClientSpecific.cpp](../../Game/World/Object3DClientSpecific.cpp), вызывается и для объектов вне экрана: они могут давать тень. Скелет юнитов вне экрана считается ради частиц, привязанных к костям.
 - **Земля при вращении.** Задел из шага 7 использован в 212 кадрах из 212 стоя и лишь в 81, 16 и 1 кадре за окно при вращении (**измерено**).
 - **Карты теней при вращении.** Прошлые не подходят, поэтому заново считаются границы, список объектов и каскады.
 

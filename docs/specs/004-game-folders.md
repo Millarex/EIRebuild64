@@ -36,3 +36,7 @@
   нужно перенести вручную, а их `#include` поправить.
 - В отчётах `docs/research/kimi` пути текстом оставлены прежними: это срезы старых ревизий.
 - Старые `Game.dsp`, `Game.dsw`, `Game.sln` и `Game.vcproj` удалены в [задаче 005](005-repository-cleanup.md).
+
+## Итог
+
+Принято 23.12.2026 в составе [этапа A](007-a-windows-result.md) и [этапа B](007-b-windows-result.md). `E2LoadRevealCheck` прошёл на x64 в этапе B.
