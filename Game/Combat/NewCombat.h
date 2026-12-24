@@ -39,6 +39,9 @@ struct Settings {
     float armorWear = 1, shieldWear = 5, weaponWear = .1f;
     // Два оружия
     float pairSpeed = 30, pairMastery = 15;
+    // Ручки для подбора сложности, сейчас ничего не меняют
+    float enemyDamage = 100;                         // урон врагов, процент от нынешнего
+    float bowMastery = 0;                            // прибавка к рекомендованному мастерству лука и арбалета
 };
 
 inline float Clamp(float value, float low, float high) { return (std::max)(low, (std::min)(high, value)); }
@@ -257,6 +260,16 @@ inline int MainType(const Strike& strike)
 inline float CritChance(const Strike& strike)
 {
     return strike.backstab ? strike.backstabCrits ? 100.f : 0.f : strike.critChance;
+}
+
+// Чего стоит победа: доля здоровья, которую герой в среднем отдаст, пока убивает врага в честном бою один на один.
+// Ступени подписи «Враг: …» в окне юнита, как у мода: -5 «почти никакой», -1 «равный», 1 «сильный», 18 «непобедимый».
+inline int Threat(float lostShare)
+{
+    static const struct { float share; int step; } scale[] = {{.05f, -5}, {.1f, -4}, {.2f, -3}, {.4f, -2}, {.7f, -1}, {1, 0},
+        {1.3f, 1}, {1.7f, 2}, {2.2f, 3}, {3, 4}, {4, 5}, {8, 6}};
+    for (const auto& step : scale) if (lostShare < step.share) return step.step;
+    return 18;
 }
 
 struct Outcome {

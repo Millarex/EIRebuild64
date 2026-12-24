@@ -1507,7 +1507,7 @@ void CI3DObjectNameStats::OutputNewPrimary(CRect &rc, int primary, CPersonage &p
     {
         next.psStrength.fpEffectiveValue += 1;
         const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
-        text = CombatReport::Format(u8"+1: урон +%.3g%%, здоровье +%.1f", rules.strengthDamage,
+        text = CombatReport::Format(u8"+1: урон +%.3g%%, здор. +%.1f", rules.strengthDamage,
                                     (mod->CalcBaseHealth(next) - mod->CalcBaseHealth(pers.stats)) * difficulty);
     }
     else if (primary == 1)
@@ -1516,14 +1516,16 @@ void CI3DObjectNameStats::OutputNewPrimary(CRect &rc, int primary, CPersonage &p
         const float armor = NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit));
         const float dodge = NewCombat::HeroDodge(rules, dexterity + 1, armor, load, 1, 0) -
                             NewCombat::HeroDodge(rules, dexterity, armor, load, 1, 0);
-        text = CombatReport::Format(u8"+1: уворот +%.3g%%, скорость +%.1f%%", dodge, 20 / (10 + dexterity * .2f));
+        text = CombatReport::Format(u8"+1: уворот +%.3g%%, скор. +%.1f%%", dodge, 20 / (10 + dexterity * .2f));
     }
     else
     {
         next.psIntelligence.fpEffectiveValue += 1;
-        text = CombatReport::Format(u8"+1: магия +1, концентрация +%.1f", mod->CalcBaseMana(next) - mod->CalcBaseMana(pers.stats));
+        text = CombatReport::Format(u8"+1: магия +1, конц. +%.1f", mod->CalcBaseMana(next) - mod->CalcBaseMana(pers.stats));
     }
-    surfaces[0]->DrawText(CombatReport::ToCp1251("  " + text).c_str(), rc, 0, RGB(150, 200, 120), DT_LEFT);
+    // Строка длиннее пары «имя, число», поэтому ей отдан и правый край панели.
+    const CRect wide(rc.left, rc.top, 198, rc.bottom);
+    surfaces[0]->DrawText(CombatReport::ToCp1251(" " + text).c_str(), wide, 0, RGB(150, 200, 120), DT_LEFT);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectNameStats::UpdateModStats()
@@ -2759,7 +2761,7 @@ void CI3DObjectPerks::Init()
     szStrings.Add(szTmp);
 
     if(ModRuntime::Current()){
-        GetArea(8)->MakeRect(215,210,390,225); // занята сбросом прокачки: этого навыка в моде нет
+        GetArea(8)->MakeRect(210,207,390,228); // занята сбросом прокачки: этого навыка в моде нет
         GetArea(9)->MakeRect(0,0,0,0);
     }
     UpdateBackup();
@@ -2794,6 +2796,11 @@ int CI3DObjectPerks::GetExpTotal()
     return int(pBackup->fExperienceCopy + pBackup->fExpPenaltyCopy - pBackup->fSpentExpCopy);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+int CI3DObjectPerks::GetPendingReset()
+{
+    return ModProgression::Index(nCurPers, int(resetPrices.size())) ? resetPrices[nCurPers] : 0;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 int CI3DObjectPerks::GetExpPrice()
 {
     if(!ModProgression::Index(nCurPers,int(backup.size())) || !pScreen || !pScreen->GetCurrentPers())return 0;
@@ -2897,6 +2904,16 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
     pSkillInfo->nType = -1;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+void CI3DObjectPerks::UpdateHover(CPoint point)
+{
+    const bool over = ModRuntime::Current() && IsVisible() && HitTest(point) == 8;
+    if (over == bResetHover)
+        return;
+    bResetHover = over;
+    if (IsVisible())
+        RedrawPerks();
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectPerks::SetPersonage(int nNewCurPers)
 {
     nCurPers = nNewCurPers;
@@ -3100,16 +3117,8 @@ void CI3DObjectPerks::RedrawPerks()
         rc += shift;
     }
 
-    if (const int price = ModRuntime::Current() && ModProgression::Index(nCurPers, int(backup.size())) ? GetResetPrice() : 0)
-    {
-        rc = CRect(15, 110, 180, 125);
-        const bool enough = price <= IWorldClient.GetParty().nMoney;
-        const std::string label = CombatReport::ToCp1251(u8"Сбросить прокачку");
-        cr = enough ? RGB(150, 200, 120) : CAMP_COLOR_SKILLS_DIS;
-        pSurf->DrawText(label.c_str(), rc, 0, cr, DT_LEFT);
-        const std::string cost = CombatReport::ToCp1251(CombatReport::Format(u8"%d мон.", price));
-        pSurf->DrawText(cost.c_str(), rc, 0, cr, DT_RIGHT);
-    }
+    if (ModRuntime::Current() && ModProgression::Index(nCurPers, int(backup.size())))
+        DrawResetButton();
 
     const int learnedTop = E4CampAccess::LearnedRows(this) == 14 ? 170 : 230;
     rc = CRect(15, learnedTop, 180, learnedTop + 15);
@@ -3182,10 +3191,11 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
         return;
     }
 
-    if (ht >= 4)
+    auto* mod=ModRuntime::Current();
+    if (ht >= 4 && !(ht == 8 && mod)) // у сброса свои звуки
         pI3D->BeginFX("buttons\\camp\\perk.wav");
 
-    auto* mod=ModRuntime::Current();const bool native=mod && mod->CombatSetting("JMVPerks");
+    const bool native=mod && mod->CombatSetting("JMVPerks");
     if(!pScreen || !pScreen->GetCurrentPers() || !ModProgression::Index(nCurPers,int(backup.size())))return;
     SRPGUnitStats *pStats = &pScreen->GetCurrentPers()->stats;
     SPerksBackup *pBackup = &backup[nCurPers];
@@ -3394,6 +3404,25 @@ int CI3DObjectPerks::GetResetPrice()
     return ModProgression::ResetPrice(IWorldClient.GetParty().people[nCurPers].stats.fSpentExp - initial.fSpentExp);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Кнопка «Сброс прокачки» с ценой под навыками. Если не хватает денег, она серая, а цена красная.
+void CI3DObjectPerks::DrawResetButton()
+{
+    const int price = GetResetPrice();
+    if (!price)
+        return;
+    // Та же каменная плашка, что у цен, но края не растягиваются.
+    static const float edges[4][2] = {{210, 124}, {216, 130}, {384, 158}, {390, 164}};
+    for (int i = 0; i < 3; i++)
+        AddFigure()->MakeBar(6, 100, edges[i][0], 207, edges[i + 1][0], 228, edges[i][1], 138, edges[i + 1][1], 153);
+
+    const bool enough = price <= IWorldClient.GetParty().nMoney;
+    const COLORREF color = !enough ? CAMP_COLOR_SKILLS_DIS : bResetHover ? RGB(255, 255, 255) : CAMP_COLOR_SKILLS;
+    const CRect rc(18, 110, 182, 125);
+    surfaces[0]->DrawText(CombatReport::ToCp1251(u8"Сброс прокачки").c_str(), rc, 0, color, DT_LEFT);
+    const std::string cost = CombatReport::ToCp1251(CombatReport::Format(u8"%d мон.", price));
+    surfaces[0]->DrawText(cost.c_str(), rc, 0, enough ? color : RGB(230, 110, 90), DT_RIGHT);
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // Действует как обычная покупка: видно сразу, деньги уходят по кнопке подтверждения, отмена всё возвращает.
 void CI3DObjectPerks::ResetProgress()
 {
@@ -3404,6 +3433,7 @@ void CI3DObjectPerks::ResetProgress()
         pI3D->BeginFX("buttons\\MessBox\\Cancel.wav");
         return;
     }
+    pI3D->BeginFX("buttons\\camp\\perk.wav");
     SRPGUnitStats &stats = IWorldClient.GetParty().people[nCurPers].stats;
     const float oldMaximum = stats.RecalcHP(), oldHealth = stats.CollectHP(oldMaximum);
     const float returned = ModProgression::Reset(stats, initial);

@@ -24,6 +24,7 @@ struct WeaponSheet {
     float accuracy = 0, parry = 0;
     Damage damage;
     int type = Crushing;
+    float critChance = 0, critPower = 0; // прибавка крита к урону
 };
 struct HeroStats { float strength = 25, dexterity = 25; int melee = 0, archery = 0; };
 HeroStats StatsOf(const SRPGUnitStats& stats);
@@ -31,6 +32,9 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
 // Посохи пока считает мод (пачка 10), их урон для показа тоже берётся у него.
 bool OldDamage(CItemWeapon* weapon);
 Worn WornOf(CUnit& unit);
+
+// Насколько опасен враг, ступень подписи «Враг: …» (NewCombat::Threat). Считает бой один на один с полным здоровьем.
+bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, int& step);
 
 // Наибольшее действие заклинания на юните.
 float Effect(const CUnit& unit, int spell);

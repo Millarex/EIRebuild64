@@ -26,6 +26,7 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_head_penalty", "Hitting", "Aiming at the head", &Settings::headPenalty, 0, 60, 1, "-%.0f%%"},
     {"combat_new_hand_penalty", "Hitting", "Aiming at an arm", &Settings::handPenalty, 0, 60, 1, "-%.0f%%"},
     {"combat_new_leg_penalty", "Hitting", "Aiming at a leg", &Settings::legPenalty, 0, 60, 1, "-%.0f%%"},
+    {"combat_new_bow_mastery", "Hitting", "Bows ask for more mastery", &Settings::bowMastery, 0, 60, 1, "+%.0f"},
     {"combat_new_enemy_hit", "Hitting", "Enemy accuracy with zero attack", &Settings::enemyHit, 20, 95, 1, "%.0f%%"},
     {"combat_new_enemy_hit_step", "Hitting", "Enemy accuracy per attack point", &Settings::enemyHitPerAttack, 0, 1.5f, .05f, "+%.2f%%"},
 
@@ -51,6 +52,7 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_crit_damage", "Damage", "Critical damage", &Settings::critDamage, 0, 300, 5, "+%.0f%%"},
     {"combat_new_crit_piercing_damage", "Damage", "Critical damage: piercing", &Settings::critPiercingDamage, 0, 300, 5, "+%.0f%%"},
     {"combat_new_pair_speed", "Damage", "Two weapons strike more often", &Settings::pairSpeed, 0, 150, 5, "+%.0f%%"},
+    {"combat_new_enemy_damage", "Damage", "Enemy damage", &Settings::enemyDamage, 25, 300, 5, "%.0f%%"},
 
     {"combat_new_armor", "Armour and wear", "Strength of armour", &Settings::armorPower, 0, 6, .1f, "x%.1f"},
     {"combat_new_armor_crushing", "Armour and wear", "Armour against crushing blows", &Settings::crushingArmor, 0, 150, 5, "%.0f%%"},

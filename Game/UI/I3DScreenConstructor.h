@@ -230,6 +230,7 @@ private:
 
     int nLock;
     float fTime;
+    bool bResetHover = false;
 
     enum
     {
@@ -250,6 +251,7 @@ private:
     void RestoreSkillsAndPerks();
     bool GetInitialStats(SRPGUnitStats &initial);
     int GetResetPrice();
+    void DrawResetButton();
     void ResetProgress();
 
 public:
@@ -262,6 +264,8 @@ public:
     bool IsModified();
     int GetExpTotal();
     int GetExpPrice();
+    void UpdateHover(CPoint point); // подсветка кнопки сброса
+    int GetPendingReset(); // деньги за сброс, который ждёт подтверждения
     void Confirm(bool bConfirm, bool bForAll = false);
 
     void Init();

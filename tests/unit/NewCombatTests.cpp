@@ -461,6 +461,28 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     CHECK(two.wins < 45);
 }
 
+TEST_CASE("Подпись опасности: чем дороже победа, тем выше ступень")
+{
+    CHECK(Threat(0) == -5);
+    CHECK(Threat(.16f) == -3);  // учебный волк: очень слабый
+    CHECK(Threat(.35f) == -2);
+    CHECK(Threat(.69f) == -1);
+    CHECK(Threat(1) == 1);      // силы равны, исход случаен: уже «сильный»
+    CHECK(Threat(2) == 3);
+    CHECK(Threat(1000) == 18);
+    int last = -5;
+    for (float share = 0; share < 10; share += .01f) {
+        CHECK(Threat(share) >= last);
+        last = Threat(share);
+    }
+}
+
+TEST_CASE("Новые ручки сложности по умолчанию ничего не меняют")
+{
+    CHECK(Settings().enemyDamage == 100);
+    CHECK(Settings().bowMastery == 0);
+}
+
 TEST_CASE("Ползунки: начальные значения документа внутри границ, имена не повторяются")
 {
     const Settings defaults, current = Current();
@@ -477,8 +499,10 @@ TEST_CASE("Ползунки: начальные значения докумен�
 
 TEST_CASE("Сдвинутый ползунок действует со следующего удара")
 {
-    std::atomic<float>& strength = State().values[20];
-    REQUIRE(kSliders[20].field == &Settings::strengthDamage);
+    int index = 0;
+    while (index < kSliderCount && kSliders[index].field != &Settings::strengthDamage) ++index;
+    REQUIRE(index < kSliderCount);
+    std::atomic<float>& strength = State().values[index];
     strength = 4;
     CHECK(Strength(Current(), 35, true) == Approx(1.4));
     strength = 2;

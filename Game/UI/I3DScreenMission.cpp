@@ -5483,7 +5483,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             SAttackParams params;data.GetAttackParams(params);
             const bool newCombat=server&&NewCombat::Enabled();const auto rules=NewCombat::Current();
             const NewCombat::Strike ownStrike=newCombat?NewCombat::StrikeOf(rules,*server,false):NewCombat::Strike{};
-            if(newCombat&&!alien) {
+            if(newCombat) {
                 // Меткость, уворот
                 value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",ownStrike.accuracy);draw(value);
                 value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
@@ -5547,6 +5547,10 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             for(int group=0;group<2;++group){CString line;for(int i=0;i<3;++i){int type=group*3+i;CString key;key.Format("dmg_%d",type);value.Format("%s%d",static_cast<LPCSTR>(get(key)),int(absorbs[type]));if(i)line+="|";line+=value;}value.Format("%s %s",static_cast<LPCSTR>(szStrings[ABSORPTION]),static_cast<LPCSTR>(line));draw(value);}
             if(mod->AdvancedUI("useLS_ShowEnemyConsider")&&!pUnit->GetOwner())alien=true;
             if(alien&&pScreen->GetNumUnits()>0){int delta=(std::max)(-25,(std::min)(25,pUnit->GetLevel()-pScreen->GetUnit(0)->GetLevel()));
+                // New combat: not the difference of levels, but the price of a fair duel with the selected hero.
+                if(newCombat){auto*hero=comparison?comparison:theWorldServer.GetUnit(pScreen->GetUnit(0)->GetID());
+                    auto*heroServer=hero&&hero!=serverUnit?dynamic_cast<CUnitServer*>(hero->GetUnitSpecific()):nullptr;
+                    if(heroServer)NewCombat::Consider(rules,*heroServer,*server,delta);}
                 value.Format(delta>=0?"consider_more%d":"consider_less%d",abs(delta));text->GetSystemString(value,label);
                 value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));
                 draw(value,RGB((std::min)(255,delta>0?225+delta*6:0),(std::min)(255,(delta<0?185:215)-delta*6),0));
@@ -5583,6 +5587,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             int count=0;if(auto*player=theWorldServer.GetPlayer(0))count=static_cast<int>(player->party.allWagonItems.GetSize()+player->items.GetCount());
             value.Format("%s: %d",static_cast<LPCSTR>(raw("camphelp 22")),count);draw(value);
             float block=0,parry=0;mod->PanelDefense(data,weight,capacity,block,parry);
+            if(server&&NewCombat::Enabled()){const auto target=NewCombat::TargetOf(NewCombat::Current(),*server);block=target.blockChance;parry=target.parry;}
             if(block>0){value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_45")),block);draw(value);}
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_47")),parry);draw(value);
         }

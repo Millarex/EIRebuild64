@@ -60,7 +60,8 @@ CItemWeapon* OtherWeapon(const CUnit& unit, int& slot)
 int Recommended(const Settings& s, CItemWeapon* weapon, bool pair)
 {
     const auto* material = weapon ? MaterialOf(weapon) : nullptr;
-    return (material ? RecommendedMastery(material->szName, material->fpDamageModifier) : 0) + (pair ? int(s.pairMastery) : 0);
+    return (material ? RecommendedMastery(material->szName, material->fpDamageModifier) : 0) + (pair ? int(s.pairMastery) : 0) +
+        (weapon && IsShooter(weapon->GetWeaponType()) ? int(s.bowMastery) : 0);
 }
 
 } // namespace
@@ -78,6 +79,12 @@ HeroStats StatsOf(const SRPGUnitStats& stats)
 bool OldDamage(CItemWeapon* weapon) { return weapon && IsStaff(weapon->GetWeaponType()); }
 
 namespace {
+
+// Крит даёт оружие: звери и безоружные не критуют. У кинжала избранного шанс свой.
+float WeaponCrit(const Settings& s, CItemWeapon* weapon, int type)
+{
+    return !weapon ? 0 : !std::strcmp(ShapeName(weapon), "cheat dagger") ? s.critStarterDagger : CritChance(s, type);
+}
 
 int Skill(const HeroStats& hero, CItemWeapon* weapon)
 {
@@ -152,6 +159,8 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     if (!weapon) return sheet;
     const auto type = weapon->GetWeaponType();
     sheet.type = WeaponType(ShapeName(weapon), CItemWeapon::GetAttackType(weapon->GetSubtypeID()));
+    sheet.critChance = WeaponCrit(s, weapon, sheet.type);
+    sheet.critPower = (DamageMultiplier(s, sheet.type, true, false) - 1) * 100;
     sheet.damage = DamageRange(s, {weapon->GetDamageMin(), weapon->GetDamageMax()},
         Strength(s, hero.strength, !IsShooter(type)), surplus, type == RPGWST_CROSSBOW);
     sheet.parry = Parry(s, ParryNumber(weapon), surplus);
@@ -207,11 +216,12 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand)
             strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand);
         }
     }
+    // Только те, кто не в отряде: союзники и вызванные существа бьют как раньше.
+    if (!hero && !unit.GetOwner()) { strike.damage.low *= s.enemyDamage * .01f; strike.damage.high *= s.enemyDamage * .01f; }
     strike.damage.high = (std::max)(strike.damage.high, strike.damage.low);
 
     const int main = MainType(strike);
-    // Крит даёт оружие: звери и безоружные не критуют.
-    strike.critChance = !weapon ? 0 : !std::strcmp(ShapeName(weapon), "cheat dagger") ? s.critStarterDagger : CritChance(s, main);
+    strike.critChance = WeaponCrit(s, weapon, main);
     strike.backstabCrits = weapon && type == RPGWST_DAGGER;
     strike.backstabPays = !weapon || !(IsTwoHanded(type) || IsShooter(type) || IsStaff(type));
     const auto* race = unit.GetRaceModel();
@@ -274,6 +284,26 @@ bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool
     strike.part = strike.aimed ? part : int(Body);
     strike.backstab = !victim.IsAggressive() && attacker.GetUnit()->IsBackstab(victim.GetUnit());
     result = Predict(s, strike, TargetOf(s, victim));
+    return true;
+}
+
+bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, int& step)
+{
+    auto* mod = ModRuntime::Current();
+    if (!mod) return false;
+    // Сколько здоровья в секунду снимает один у другого.
+    const auto pressure = [&](CUnitServer& attacker, CUnitServer& victim) {
+        const Strike strike = StrikeOf(s, attacker, false);
+        const Forecast blow = Predict(s, strike, TargetOf(s, victim));
+        const float crit = 1 + strike.critChance * (DamageMultiplier(s, MainType(strike), true, false) - 1) * .01f;
+        const int cycle = mod->AttackCycle(*attacker.GetRPGStats(), *attacker.GetUnit(), true);
+        return cycle > 0 ? blow.chance * .01f * (blow.low + blow.high) * .5f * crit / cycle : 0.f;
+    };
+    const float ours = pressure(hero, enemy), theirs = pressure(enemy, hero);
+    const float ownHealth = hero.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax;
+    const float enemyHealth = enemy.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax;
+    if (ownHealth <= 0 || enemyHealth <= 0) return false;
+    step = theirs <= 0 ? Threat(0) : ours <= 0 ? Threat(1000) : Threat(enemyHealth / ours * theirs / ownHealth);
     return true;
 }
 
