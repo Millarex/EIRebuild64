@@ -414,6 +414,19 @@ Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& ma
                     t.object=id;t.surface=walkable?(std::uint64_t(unsigned(id))<<32)|unsigned(i+2):0;
                     input.ground.push_back(t);
                 }
+                std::array<Navigation::Point,4> lid;
+                const auto low=bv.ptMin+bv.ptCenter,high=bv.ptMax+bv.ptCenter;
+                if(walkable&&DeckLid(Navigation::ResourceName(object->GetMaskName()),{low.x,low.y,low.z},{high.x,high.y,high.z},lid)) {
+                    for(auto& corner:lid) {
+                        corner=GamePoint(object->RotateVector(CPlot3D(corner.x,corner.y,corner.z)+bv.ptBone)+base);
+                        if(!Navigation::Finite(corner))throw std::runtime_error("non-finite deck lid");
+                    }
+                    for(int half=0;half<2;++half) {
+                        Triangle t{lid[0],lid[1+half],lid[2+half],map.NavigationBridgeArea()};
+                        t.object=id;t.surface=(std::uint64_t(unsigned(id))<<32)|unsigned(i+2);
+                        input.ground.push_back(t);
+                    }
+                }
             }catch(const std::exception& e) {
                 Navigation::Solid failure{};failure.error="Nav64: invalid walkable geometry "+label.str()+" reason="+e.what();input.solids.push_back(std::move(failure));
             }

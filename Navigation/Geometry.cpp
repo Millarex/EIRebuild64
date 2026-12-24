@@ -96,6 +96,14 @@ std::vector<float> Footprint(const Solid& solid,float& low,float& high) {
     for(auto v:hull) {result.push_back(v.x);result.push_back(0);result.push_back(v.z);}
     return result;
 }
+bool DeckLid(const std::string& resourceName,Point minimum,Point maximum,std::array<Point,4>& corners) {
+    if(resourceName!="stbr3")return false;
+    // Shares of the deck: the ring takes 41-63% of its length, the lid stays off the broken edges.
+    const float width=maximum.x-minimum.x,length=maximum.y-minimum.y;
+    const float x0=minimum.x+.24f*width,x1=minimum.x+.78f*width,y0=minimum.y+.4f*length,y1=minimum.y+.64f*length;
+    corners={{{x0,y0,maximum.z},{x1,y0,maximum.z},{x1,y1,maximum.z},{x0,y1,maximum.z}}};
+    return true;
+}
 std::vector<Triangle> FacingSeams(const std::vector<Triangle>& ground) {
     struct Edge { Point a,b; size_t triangle=0; unsigned count=0; };
     using Vertex=std::array<float,3>;

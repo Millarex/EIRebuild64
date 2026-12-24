@@ -261,6 +261,32 @@ TEST_CASE("По опущенному мосту можно пройти, по п
     CHECK((bank.position.x < 8.3f || bank.position.x > 13.7f));
 }
 
+// Bug found on 2026-12-24: a carved ring in the deck of stbr3 is deeper than a step and cut off the Hermit's yard.
+TEST_CASE("Канавка в настиле моста к Отшельнику не разрывает путь")
+{
+    const auto& profile = Agents[Human].profile;
+    const auto cross = [&](bool covered) {
+        Geometry geometry;
+        AddQuad(geometry, {-1.1f, -5}, {1.1f, -.8f}, 0, 0, false);
+        AddQuad(geometry, {-1.1f, -.8f}, {1.1f, 1.2f}, -.45f, -.45f, false);
+        AddQuad(geometry, {-1.1f, 1.2f}, {1.1f, 5}, 0, 0, false);
+        std::array<Point, 4> lid;
+        REQUIRE(DeckLid("stbr3", {-1.137f, -5.027f, -.5f}, {1.137f, 5.027f, 0}, lid));
+        if (covered)
+            AddQuad(geometry, {lid[0].x, lid[0].y}, {lid[2].x, lid[2].y}, lid[0].z, lid[2].z, false);
+        const auto mesh = Bake(geometry, profile);
+        Request request;
+        request.source = {0, -4, 0};
+        request.goal = {0, 4, 0};
+        request.height = profile.height;
+        return std::string(StatusName(Find(*mesh, request).status));
+    };
+    CHECK(cross(true) == "complete");
+    CHECK(cross(false) != "complete");
+    std::array<Point, 4> lid;
+    CHECK_FALSE(DeckLid("stbr6", {-1, -5, 0}, {1, 5, 0}, lid));
+}
+
 // Found on 2026-12-24 while comparing maps: a pedestal with a walkable top closed the shell lever of gz4g.
 TEST_CASE("Мостом считается только модель моста")
 {

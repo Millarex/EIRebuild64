@@ -77,6 +77,10 @@ constexpr int BridgeObject(int id,int state) { return -(id*BridgeStates+state); 
 constexpr bool IsBridgeObject(int object) { return object<0; }
 constexpr int BridgeOwner(int object) { return -object/BridgeStates; }
 constexpr int BridgeState(int object) { return -object%BridgeStates; }
+// The deck of stbr3 is broken in the middle: a carved ring 0.45 m deep, deeper than one step, cuts the
+// bridge in two. The original game walks over it. The lid lies level with the deck inside its edges.
+// minimum and maximum are the box of the BASE part in model space; false if the model needs no lid.
+bool DeckLid(const std::string& resourceName,Point minimum,Point maximum,std::array<Point,4>& corners);
 // Closes sub-cell gaps between facing walkable BASE edges, also of neighbouring
 // objects. Each half keeps its own plane and source: a step stays a step.
 std::vector<Triangle> FacingSeams(const std::vector<Triangle>& ground);
