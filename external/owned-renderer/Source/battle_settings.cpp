@@ -1,0 +1,83 @@
+#include "battle_settings.h"
+#include "ui_language.h"
+#include "../../../Game/Combat/NewCombatSettings.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+
+namespace owned {
+namespace {
+// The group is registered in one run, so one search finds all of it.
+const RendererOption* battle_options(const RendererConfig& config) noexcept {
+    const RendererOption* first = config.find(NewCombat::kEnabledKey);
+    return first && first + 2 + NewCombat::kSliderCount <= config.options().data() + config.options().size() ? first : nullptr;
+}
+bool shown(const ImGuiTextFilter& filter, const RendererOption& option) {
+    return !filter.IsActive() || filter.PassFilter(ui_option_label(option)) || filter.PassFilter(option.label.c_str()) ||
+        filter.PassFilter(option.key.c_str());
+}
+} // namespace
+
+void register_battle_options(RendererConfig& config) {
+    config.register_boolean(NewCombat::kEnabledKey, "New battle rules", NewCombat::kOptionGroup, true, false,
+        "On: hit chance, dodge, parry, armour and critical hits follow the new rules below. Off: everything as in Dejavu 0.12. Takes effect with the next blow.");
+    config.register_boolean(NewCombat::kForecastKey, "Forecast at the cursor", NewCombat::kOptionGroup, true, false,
+        "Chance and damage of the selected hero's next blow beside the cursor when it points at an enemy.");
+    const NewCombat::Settings defaults;
+    for (const auto& slider : NewCombat::kSliders)
+        config.register_floating_point(slider.key, slider.label, NewCombat::kOptionGroup, defaults.*slider.field,
+            slider.low, slider.high, slider.step);
+}
+
+void publish_battle_options(const RendererConfig& config) noexcept {
+    const RendererOption* option = battle_options(config);
+    if (!option) return;
+    auto& shared = NewCombat::State();
+    shared.enabled.store(option[0].boolean_value, std::memory_order_relaxed);
+    shared.forecast.store(option[1].boolean_value, std::memory_order_relaxed);
+    for (int i = 0; i < NewCombat::kSliderCount; ++i)
+        shared.values[i].store(option[2 + i].floating_value, std::memory_order_relaxed);
+}
+
+void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) {
+    const RendererOption* options = battle_options(config);
+    if (!options) return;
+    for (int i = 0; i < 2; ++i) {
+        bool value = options[i].boolean_value;
+        if (ImGui::Checkbox(ui_option_label(options[i]), &value)) config.set_boolean(options[i].key.c_str(), value);
+        ImGui::SetItemTooltip("%s", ui_option_description(options[i]));
+    }
+    if (ImGui::Button(ui_text("Restore the initial values")))
+        for (const auto& slider : NewCombat::kSliders) config.reset_to_default(slider.key);
+    ImGui::BeginDisabled(!options[0].boolean_value);
+    const char* section = "";
+    bool open = false, any = false;
+    for (int i = 0; i < NewCombat::kSliderCount; ++i) {
+        const auto& slider = NewCombat::kSliders[i];
+        const auto& option = options[2 + i];
+        if (!shown(filter, option)) continue;
+        any = true;
+        if (std::strcmp(section, slider.section) != 0) {
+            section = slider.section;
+            if (filter.IsActive()) ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+            open = ImGui::CollapsingHeader(ui_text(section), ImGuiTreeNodeFlags_DefaultOpen);
+        }
+        if (!open) continue;
+        ImGui::PushID(slider.key);
+        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * .42f);
+        float value = option.floating_value;
+        if (ImGui::SliderFloat("##value", &value, slider.low, slider.high, slider.format, ImGuiSliderFlags_AlwaysClamp))
+            config.set_floating_point(slider.key, std::round(value / slider.step) * slider.step);
+        ImGui::SameLine();
+        // A moved value stands out against the initial one.
+        const NewCombat::Settings defaults;
+        const bool moved = std::fabs(option.floating_value - defaults.*slider.field) > slider.step * .5f;
+        if (moved) ImGui::TextColored(ImVec4(1.f, .8f, .3f, 1.f), "%s", ui_option_label(option));
+        else ImGui::TextUnformatted(ui_option_label(option));
+        ImGui::PopID();
+    }
+    ImGui::EndDisabled();
+    if (!any) ImGui::TextDisabled("%s", ui_text("No matching options."));
+}
+} // namespace owned

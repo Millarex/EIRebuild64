@@ -27,6 +27,7 @@
     <ClCompile Include="$(OwnedRendererRoot)Source\embedded_golem.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\embedded_curse.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\debug_overlay.cpp" />
+    <ClCompile Include="$(OwnedRendererRoot)Source\battle_settings.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\combat_ui.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\imgui\imgui_draw.cpp" />

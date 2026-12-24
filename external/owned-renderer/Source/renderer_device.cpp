@@ -27,6 +27,7 @@
 #include "ui_language.h"
 #include "game_focus.h"
 #include "cursor_confinement.h"
+#include "battle_settings.h"
 #include "combat_ui.h"
 #include "world_texture_sampler.h"
 #include "texture_mips.h"
@@ -563,7 +564,7 @@ LRESULT CALLBACK crash_quit_hook(int code,WPARAM wparam,LPARAM lparam){
 // interface profile, input and presentation (vsync, frame limits) choices.
 bool kept_by_crash_reset(const RendererOption& option) noexcept{
  return option.group=="Language"||option.group=="Interface"||option.group=="HUD layout"||
-  option.group=="Profiles"||option.group=="Input"||option.group=="Presentation";
+  option.group=="Profiles"||option.group=="Input"||option.group=="Presentation"||option.group=="Battle rules";
 }
 } // namespace
 
@@ -1058,6 +1059,7 @@ config.register_integer("critter_labels","Critter labels","Diagnostics",0,0,1,1,
 config.register_integer("fur_mode","Fur and hair","Graphics",2,0,2,1,false,"0 off; 1 creature fur and fur armour (hair keeps its mesh); 2 full: creature fur, fur armour and hair strands grown from the scalp. Game time sways it; paused freezes it.");config.register_integer("fur_shells","Fur shells","Diagnostics",16,2,48,2,false,"Shell layers per furry triangle (fur mode 1).");config.register_integer("fur_length","Fur length (%)","Diagnostics",100,10,400,10,false,"Fur and hair strand length relative to the creature's coat.");config.register_integer("fur_density","Fur density (%)","Diagnostics",100,10,400,10,false,"Strand density of shells and strands.");config.register_integer("fur_quality","Fur quality","Diagnostics",1,0,1,1,false,"Fur prototype cost level. 0: low (half the strands, fewer strand segments, half the shells, no hair-on-body collision), 1: high.");config.register_integer("critter_showcase","Critter showcase","Diagnostics",0,0,3,1,false,"Debug: one of every critter species, a small flock of every bird and a vulture group (plus a vulture pair on its thermal) in labelled rows a few metres in front of the camera focus, at their normal in-game size (2: twice the size; 3: normal size drawn without the depth test, to tell buried from small). Render only: no simulation, spawn rules or budgets; the ambient critters pause while it is on.");
   set_test_initialization_stage("renderer-settings-registered");
  register_combat_ui_options(config);
+ register_battle_options(config);
 }
 
 // Startup values of the loaded options: renderer members and the game-side

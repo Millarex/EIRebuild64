@@ -1,8 +1,11 @@
 #include "doctest/doctest.h"
 #include "Game/Combat/NewCombat.h"
 #include "Game/Combat/NewCombatMastery.h"
+#include "Game/Combat/NewCombatSettings.h"
 
 #include <random>
+#include <set>
+#include <string>
 #include <vector>
 
 using namespace NewCombat;
@@ -456,6 +459,30 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     MESSAGE("один орк: " << one.wins << "%, -" << one.loss << "; два: " << two.wins << "%");
     CHECK(one.wins > 85);
     CHECK(two.wins < 45);
+}
+
+TEST_CASE("Ползунки: начальные значения документа внутри границ, имена не повторяются")
+{
+    const Settings defaults, current = Current();
+    std::set<std::string> keys;
+    for (const Slider& slider : kSliders) {
+        CAPTURE(slider.key);
+        CHECK(defaults.*slider.field >= slider.low);
+        CHECK(defaults.*slider.field <= slider.high);
+        CHECK(current.*slider.field == defaults.*slider.field);
+        CHECK(keys.insert(slider.key).second);
+    }
+    CHECK(current.enabled);
+}
+
+TEST_CASE("Сдвинутый ползунок действует со следующего удара")
+{
+    std::atomic<float>& strength = State().values[20];
+    REQUIRE(kSliders[20].field == &Settings::strengthDamage);
+    strength = 4;
+    CHECK(Strength(Current(), 35, true) == Approx(1.4));
+    strength = 2;
+    CHECK(Strength(Current(), 35, true) == Approx(1.2));
 }
 
 TEST_SUITE_END();
