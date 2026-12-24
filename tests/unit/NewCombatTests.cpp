@@ -506,6 +506,51 @@ TEST_CASE("Подпись опасности: чем дороже победа, 
     CHECK(CombatReport::ThreatText(Threat::Weak, .001f) == u8"слабый, -1% HP");
     CHECK(CombatReport::ThreatText(Threat::Grave, .999f) == u8"грозный, -99% HP");
     CHECK(CombatReport::ThreatText(Threat::Deadly, 3) == u8"смертельный");
+    CHECK(CombatReport::ThreatText(Threat::Dangerous, .6f, true) == u8"опасный маг, ~60% HP");
+    CHECK(CombatReport::ThreatText(Threat::Deadly, 3, true) == u8"смертельный маг");
+}
+
+TEST_CASE("Подпись опасности: бой с колдуном идёт по мане и времени чтения")
+{
+    const Taste taste{1, 2, 3, 2}; // веса мода 0.12
+    Act claw;
+    claw.damage = 3; claw.seen = 5; claw.time = 30;
+    Act ray;
+    ray.damage = 20; ray.seen = 20; ray.time = 60; ray.mana = 10; ray.spell = true;
+
+    SUBCASE("Без заклинаний это обычный урон в секунду")
+    {
+        CHECK(FightDamage({claw}, taste, 300, 0, 0, 60) == Approx(30));
+        CHECK(FightDamage({claw}, taste, 45, 0, 0, 60) == Approx(4.5));
+        CHECK(FightDamage({claw}, taste, 60000, 0, 0, 60) == Approx(6000)); // дольше предела шагов
+    }
+    SUBCASE("Маны много: колдует весь бой")
+    {
+        CHECK(FightDamage({ray, claw}, taste, 300, 1000, 0, 60) == Approx(100));
+    }
+    SUBCASE("Маны на два луча: потом бьёт когтями")
+    {
+        CHECK(FightDamage({ray, claw}, taste, 300, 25, 0, 60) == Approx(2 * 20 + 180 / 30 * 3));
+    }
+    SUBCASE("Мана возвращается: лучей больше, но не сверх запаса")
+    {
+        const float some = FightDamage({ray, claw}, taste, 600, 20, .05f, 60);
+        CHECK(some > FightDamage({ray, claw}, taste, 600, 20, 0, 60));
+        CHECK(some < FightDamage({ray, claw}, taste, 600, 1000, 0, 60));
+    }
+    SUBCASE("Оружия нет: ждёт ману, без неё не вредит")
+    {
+        CHECK(FightDamage({ray}, taste, 300, 10, 0, 60) == Approx(20));
+        CHECK(FightDamage({ray}, taste, 320, 10, .1f, 60) == Approx(20 * (1 + 1 + 1 + 20 / 60.f)));
+        ray.mana = 50;
+        CHECK(FightDamage({ray}, taste, 300, 10, .1f, 60) == Approx(0));
+    }
+    SUBCASE("Слабое заклинание сильному удару не мешает")
+    {
+        ray.damage = ray.seen = 2;
+        claw.damage = claw.seen = 20;
+        CHECK(FightDamage({ray, claw}, taste, 300, 1000, 0, 60) == Approx(200));
+    }
 }
 
 TEST_CASE("Новые ручки сложности по умолчанию ничего не меняют")

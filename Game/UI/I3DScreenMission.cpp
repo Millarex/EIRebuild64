@@ -5454,7 +5454,7 @@ bool CI3DObjectInfo::ThreatLabel(CUnit *pEnemy, CString &text, COLORREF &color)
     {
         DWORD hero = 0, enemy = 0, time = 0;
         bool known = false;
-        float share = 0;
+        NewCombat::Duel duel;
     };
     static Shown shown;
     const DWORD now = GetTickCount();
@@ -5468,13 +5468,13 @@ bool CI3DObjectInfo::ThreatLabel(CUnit *pEnemy, CString &text, COLORREF &color)
         CUnit *hero = theWorldServer.GetUnit(selected->GetID()), *enemy = theWorldServer.GetUnit(pEnemy->GetID());
         auto *own = hero ? dynamic_cast<CUnitServer *>(hero->GetUnitSpecific()) : nullptr;
         auto *other = enemy ? dynamic_cast<CUnitServer *>(enemy->GetUnitSpecific()) : nullptr;
-        shown.known = own && other && own != other && NewCombat::Consider(NewCombat::Current(), *own, *other, shown.share);
+        shown.known = own && other && own != other && NewCombat::Consider(NewCombat::Current(), *own, *other, shown.duel);
     }
     if (!shown.known)
         return false;
     static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
-    const auto threat = NewCombat::ThreatOf(shown.share);
-    text = CombatReport::ToCp1251(CombatReport::ThreatText(threat, shown.share)).c_str();
+    const auto threat = NewCombat::ThreatOf(shown.duel.lostShare);
+    text = CombatReport::ToCp1251(CombatReport::ThreatText(threat, shown.duel.lostShare, shown.duel.casts)).c_str();
     color = colors[int(threat)];
     return true;
 }

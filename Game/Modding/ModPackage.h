@@ -136,6 +136,7 @@ public:
     void CampSpellLimits(int shop,int subtype,const std::vector<ModCampSpellLimitInput>& party,int& complexity,int& mana);
     std::string LoadVideo(const char* zoneName);
     bool GenocideMapConfig(const char* mobName, ModGenocideConfig& config);
+    float MagicMultiplier(CUnit& attacker,const SRPGAttackPortion&);
     ModCombat::Defense IncomingAttack(const SRPGUnitStats&,CUnit&,CUnit*,const SRPGAttackPortion&,int parryRoll);
     ModCombat::Defense IncomingCustomAttack0(const SRPGUnitStats&,CUnit&,CUnit*,const SRPGAttackPortion&);
     void RememberCustomAttack0(const SRPGUnitStats&,const CUnit&,const SRPGAttackPortion&,float roll);

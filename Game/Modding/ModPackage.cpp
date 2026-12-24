@@ -1916,6 +1916,15 @@ namespace {
 float CombatNumber(lua_State*s,const char*name){double n=Number(s,name);if(fabs(n)>(std::numeric_limits<float>::max)())throw std::runtime_error("Combat number overflow");return float(n);}
 int CombatInt(float n){if(!std::isfinite(n)||double(n)<INT_MIN||double(n)>INT_MAX)throw std::runtime_error("Combat integer out of range");return int(n);}
 }
+// Skill, perks and intelligence of the caster; the target takes no part in it.
+float CModPackage::MagicMultiplier(CUnit&attacker,const SRPGAttackPortion&ap){
+ CallbackFrame frame(state);frame.scope->unit=&attacker;int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}int perkType=type==4?5:type==5?4:type;auto*client=attacker.GetUserUnitStats();float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL])+client->GetPerkModifier(RPGPRK_FIRE+perkType-3)+int(client->cIntelligence)-25;
+ auto finish=[&](const char*fn,int n){Call(n,1);float result=CombatNumber(state,fn);lua_pop(state,1);return result;};
+ auto*server=AuthoritativeServer(&attacker);if(!server)throw std::runtime_error("Magic attacker has no server stats");SRPGUnitStats attackStats=*server->GetRPGStats();BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,&attacker,frame.scope);ModLua::Push(state,&attackStats,frame.scope);lua_pushnumber(state,attackStats.psIntelligence.fpEffectiveValue);float wise=finish("GetWiseManDamageModiferLS",3);
+ BeginCallback("GetComplexSummStats");ModLua::Push(state,&attacker,frame.scope);lua_pushinteger(state,12);const float complex=finish("GetComplexSummStats",2);
+ const float multiplier=wise*(.8f+(CombatInt(skill)*30.f/120.f)/100.f)*(attacker.GetOwner()?1+theSettings.nDifficultyLevel*.25f:1)*(1+complex);
+ if(!std::isfinite(multiplier))throw std::runtime_error("Invalid magic multiplier");return multiplier;
+}
 ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&unit,CUnit*attacker,const SRPGAttackPortion&ap,int roll){
  CallbackFrame frame(state);ModCombat::Defense d;SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
  auto finish=[&](const char*fn,int n){Call(n,1);float result=CombatNumber(state,fn);lua_pop(state,1);return result;};
@@ -1931,9 +1940,7 @@ ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&u
  if(ap.fBackStabMultiplier!=1||unit.HasSpellEffect(SPELL_ID_STUN)){d.block=0;d.parry=false;}
  if(attacker){
  auto complex=[&](int field){BeginCallback("GetComplexSummStats");ModLua::Push(state,attacker,frame.scope);lua_pushinteger(state,field);return finish("GetComplexSummStats",2);};
- if(ap.hl==RPGHL_ALL){int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}int perkType=type==4?5:type==5?4:type;auto*client=attacker->GetUserUnitStats();float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL])+client->GetPerkModifier(RPGPRK_FIRE+perkType-3)+int(client->cIntelligence)-25;
- auto*server=AuthoritativeServer(attacker);if(!server)throw std::runtime_error("Magic attacker has no server stats");SRPGUnitStats attackStats=*server->GetRPGStats();BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,attacker,frame.scope);ModLua::Push(state,&attackStats,frame.scope);lua_pushnumber(state,attackStats.psIntelligence.fpEffectiveValue);float wise=finish("GetWiseManDamageModiferLS",3);
- d.damageMultiplier=wise*(.8f+(CombatInt(skill)*30.f/120.f)/100.f)*(attacker->GetOwner()?1+theSettings.nDifficultyLevel*.25f:1)*(1+complex(12));
+ if(ap.hl==RPGHL_ALL){d.damageMultiplier=MagicMultiplier(*attacker,ap);
  }else if(ap.hl==RPGHL_HEAD||(CombatSetting("JMVAnatomyLimbDamage")&&ap.hl>=RPGHL_LHAND&&ap.hl<=RPGHL_RLEG)){d.damageMultiplier=1+attacker->GetUserUnitStats()->GetPerkModifier(20)*.01f;if(ap.hl==RPGHL_HEAD)d.damageMultiplier*=1+complex(19)*.01f;}
  }
  if(!std::isfinite(d.block)||!std::isfinite(d.parryChance)||!std::isfinite(d.damageMultiplier))throw std::runtime_error("Invalid incoming combat result");return d;

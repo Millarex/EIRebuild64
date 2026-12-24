@@ -7,6 +7,7 @@
 #include "../Items/Item.h"
 #include "../Items/ItemDatabase.h"
 #include "../Modding/ModPackage.h"
+#include "../Magic/ModTacticalSpells.h"
 #include "../Modding/ModRuntime.h"
 #include "../Rpg/ModStatRules.h"
 #include "../Units/Unit.h"
@@ -332,22 +333,149 @@ bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool
     return true;
 }
 
-bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, float& lostShare)
+namespace {
+
+// Урон магии идёт мимо попадания: сила заклинания, общая защита цели, щит, затем доспех каждой части тела
+// (SRPGUnitStats::ProcessModAttackPortion). Делится по телу так же, как там.
+float SpellDamage(CUnitServer& caster, CUnitServer& victim, const Target& target, const SRPGAttackPortion& portion)
+{
+    CUnit& unit = *victim.GetUnit();
+    const SRPGCommonStats& common = *victim.GetMapObjectServer()->GetRPGStats();
+    const float damage = portion.fpDamage * ModRuntime::Current()->MagicMultiplier(*caster.GetUnit(), portion);
+    float armor[PartCount][DamageTypeCount] = {};
+    WornArmor(unit, armor);
+    float result = 0;
+    for (int type = PhysicalCount; type < DamageTypeCount; ++type) {
+        if (portion.fpAttacks[type] <= 0) continue;
+        const float natural = (common.psAbsorbtions[type].fpEffectiveValue - SpellArmor(unit, type)) * portion.fpDamagePercentage;
+        const float shield = target.blockChance * .01f * (std::min)(damage, target.block * .5f);
+        const float passed = Elemental(damage * portion.fpAttacks[type], natural) - shield;
+        float weights = 0, wounds = 0;
+        for (int part = 0; part < PartCount; ++part) {
+            const auto& place = victim.GetRPGStats()->hls[part];
+            if (place.state == RPGALS_NOTUSED) continue;
+            weights += place.fpVitality;
+            wounds += place.fpVitality * Elemental(passed, armor[part][type] * portion.fpDamagePercentage);
+        }
+        if (weights > 0) result += wounds / weights;
+    }
+    return result;
+}
+
+// Один тик или один удар заклинания, как в CEffectSpell::CreateAttackPortion.
+bool PortionOf(const CSpell& spell, bool lasting, SRPGAttackPortion& portion)
+{
+    const int id = int(spell.GetSubtypeID() >> 16);
+    if (ModSpells::ExtendedElementalPortion(id, spell.GetPower(), spell.GetDuration(), portion, spell.GetMagicSubtype()))
+        return portion.fpDamage > 0;
+    portion.Clear();
+    portion.hl = RPGHL_ALL;
+    portion.fpAttacks[spell.GetAttackType()] = 1;
+    portion.fpDamage = spell.GetPower();
+    if (spell.GetDuration() > 1) {
+        const auto& addon = ModRuntime::Current()->SpellAddon();
+        using Key = ModSpellAddon::ScalarKey;
+        const float fraction = !lasting || addon.Feature26() != 2 ? 4.f / float(spell.GetDuration())
+            : addon.Scalar(id == SPELL_ID_FIREWALL ? Key::gameplay_firepercentagevalue
+                : id == SPELL_ID_WALL_LGHTNG ? Key::gameplay_lightningpercentagevalue : Key::gameplay_acidpercentagevalue);
+        portion.fpDamagePercentage = fraction;
+        portion.fpDamage *= fraction;
+    }
+    return portion.fpDamage > 0;
+}
+
+// Боевые заклинания врага, которые ИИ умеет выбирать. true: колдует, даже если урон этого заклинания не считается.
+bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, float pool, std::vector<Act>& acts)
 {
     auto* mod = ModRuntime::Current();
+    CUnit& unit = *enemy.GetUnit();
+    const SRPGUnitStats stats = Rested(unit, *enemy.GetRPGStats());
+    const auto& addon = mod->SpellAddon();
+    const int mask = addon.Feature25() == 1 ? addon.Byte(ModSpellAddon::ByteKey::gameplay_frequencyvalue) : 3;
+    bool casts = false;
+    for (int slot = 0; slot < int(unit.GetSpellSlotCount()); ++slot) {
+        CSpell* spell = unit.GetQSpell(slot);
+        ModSkills::Config skill;
+        if (!spell || mod->SkillConfig(spell, skill)) continue;
+        const auto type = ModTactical::SpellType(spell);
+        const bool harms = type == ModTactical::Direct || type == ModTactical::Area || type == ModTactical::Continuous;
+        if (!harms && type != ModTactical::Debuff) continue;
+        Act act;
+        act.spell = true;
+        // Существа с магией вместо оружия ману не тратят (CUnitServer::UseSpell).
+        if (stats.rpgNAWWeaponType != RPGWST_MAGIC)
+            act.mana = (std::max)(0.f, spell->GetManaCost() *
+                (addon.Feature18() == 4 ? stats.GetSpellAddonManaBonusMultiplier() : stats.GetManaBonusMultiplier()));
+        if (!(act.mana <= pool)) continue; // не хватит и полного запаса
+        SRPGAttackPortion portion;
+        const bool lasting = type == ModTactical::Continuous;
+        if (harms && !PortionOf(*spell, lasting, portion)) continue;
+        casts = true;
+        if (!harms) continue;
+        act.damage = SpellDamage(enemy, hero, target, portion);
+        act.seen = Elemental(spell->GetPower(), hero.GetMapObjectServer()->GetRPGStats()->psAbsorbtions[spell->GetAttackType()].fpEffectiveValue
+            - SpellArmor(*hero.GetUnit(), spell->GetAttackType()));
+        if (lasting) {
+            // Из облака и стены герой уходит: как и ИИ, считаем половину срока.
+            act.damage *= (float(spell->GetDuration()) / float(mask + 1)) * .5f;
+            act.seen *= float(spell->GetDuration() / 4 / 2);
+        }
+        act.time = float(mod->CombatSetting("UsePrototypeActionsForMobCast")
+            ? ModSpells::CastTime(stats, spell, unit.GetOwner() != nullptr, theSettings.nDifficultyLevel)
+            : Float2Int(spell->GetActionPoints() * 15 / stats.action.fpEffectiveValue));
+        acts.push_back(act);
+    }
+    return casts;
+}
+
+Taste TasteOf(const CModPackage& mod)
+{
+    using Key = ModSpellAddon::ScalarKey;
+    const auto& addon = mod.SpellAddon();
+    if (addon.Feature20() != 1) return {};
+    return {addon.Scalar(Key::gameplay_damagemult), addon.Scalar(Key::gameplay_magicdamagemult),
+        addon.Scalar(Key::gameplay_magicattack), addon.Scalar(Key::gameplay_kickprice)};
+}
+
+} // namespace
+
+bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& duel)
+{
+    duel = {};
+    auto* mod = ModRuntime::Current();
     if (!mod) return false;
-    // Сколько здоровья в секунду снимает один у другого. Оба целые и без заклинаний, чтобы подпись не менялась по ходу боя.
-    const auto pressure = [&](CUnitServer& attacker, CUnitServer& victim) {
+    // Удар оружием в среднем. Оба целые и без заклинаний, чтобы подпись не менялась по ходу боя.
+    const auto blow = [&](CUnitServer& attacker, const Target& target) {
         const Strike strike = StrikeOf(s, attacker, false, true);
-        const Forecast blow = Predict(s, strike, TargetOf(s, victim, true));
+        const Forecast forecast = Predict(s, strike, target);
         const float crit = 1 + strike.critChance * (DamageMultiplier(s, strike, true, false) - 1) * .01f;
-        const int cycle = mod->AttackCycle(Rested(*attacker.GetUnit(), *attacker.GetRPGStats()), *attacker.GetUnit(), true);
-        return cycle > 0 ? blow.chance * .01f * (blow.low + blow.high) * .5f * crit / cycle : 0.f;
+        Act act;
+        act.seen = (forecast.low + forecast.high) * .5f;
+        act.damage = forecast.chance * .01f * act.seen * crit;
+        act.time = float(mod->AttackCycle(Rested(*attacker.GetUnit(), *attacker.GetRPGStats()), *attacker.GetUnit(), true));
+        return act;
     };
-    const float ours = pressure(hero, enemy), theirs = pressure(enemy, hero);
+    const Target heroTarget = TargetOf(s, hero, true);
+    const Act ours = blow(hero, TargetOf(s, enemy, true));
     const float ownHealth = RestedHealthOf(hero), enemyHealth = RestedHealthOf(enemy);
     if (ownHealth <= 0 || enemyHealth <= 0) return false;
-    lostShare = theirs <= 0 ? 0 : ours <= 0 ? 1000 : enemyHealth / ours * theirs / ownHealth;
+
+    const SRPGCommonStats& common = *enemy.GetMapObjectServer()->GetRPGStats();
+    const float pool = common.ssMP.fpMax;
+    std::vector<Act> acts;
+    duel.casts = SpellActs(enemy, hero, heroTarget, pool, acts);
+    // Оружия нет в выборе ИИ только у существ, чьё оружие и есть магия.
+    if (acts.empty() || enemy.GetNativeWeaponType() != RPGWST_MAGIC) {
+        const Act weapon = blow(enemy, heroTarget);
+        if (weapon.time > 0) acts.push_back(weapon);
+    }
+    bool harmless = true;
+    for (const Act& act : acts) harmless = harmless && act.damage <= 0;
+    if (harmless) return true;
+    if (ours.damage <= 0 || ours.time <= 0) { duel.lostShare = 1000; return true; }
+    // Мана возвращается раз в секунду долей от запаса (RegenerateMpJmv в main.lua).
+    const float manaPerTick = pool * common.ssMP.fpRegenerate * (1 + enemy.GetRPGStats()->GetPerkModifier(RPGPRK_SPIRIT) * .01f) / 15;
+    duel.lostShare = FightDamage(acts, TasteOf(*mod), enemyHealth * ours.time / ours.damage, pool, manaPerTick, ownHealth) / ownHealth;
     return true;
 }
 

@@ -37,7 +37,9 @@ Worn WornOf(CUnit& unit);
 
 // Насколько опасен враг: доля полного здоровья героя, которую в среднем отнимет бой один на один.
 // Оба считаются здоровыми и без заклинаний: меняют ответ только оружие, броня, груз и навыки. Слово для неё даёт ThreatOf.
-bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, float& lostShare);
+// casts: у врага есть боевые заклинания. Урон от них посчитан с маной и временем чтения, ослабление и оглушение нет.
+struct Duel { float lostShare = 0; bool casts = false; };
+bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& duel);
 
 // Рекомендованное мастерство оружия этого вида из этого материала. -1: оружие из него не считается.
 int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType);

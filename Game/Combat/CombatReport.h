@@ -153,11 +153,13 @@ inline std::string ForecastText(float chance, float low, float high) {
 }
 
 // «посильный, -35% HP»: сколько полного здоровья в среднем стоит победа.
-inline std::string ThreatText(NewCombat::Threat threat, float lostShare) {
+// «опасный маг, ~60% HP»: враг колдует, число приблизительное.
+inline std::string ThreatText(NewCombat::Threat threat, float lostShare, bool casts = false) {
     static const char* const words[] = {u8"слабый", u8"посильный", u8"опасный", u8"грозный", u8"смертельный"};
     std::string text = words[int(threat)];
+    if (casts) text += u8" маг";
     if (threat != NewCombat::Threat::Deadly)
-        text += Format(u8", -%d%% HP", (std::max)(1, (std::min)(99, int(std::lround(lostShare * 100)))));
+        text += Format(casts ? u8", ~%d%% HP" : u8", -%d%% HP", (std::max)(1, (std::min)(99, int(std::lround(lostShare * 100)))));
     return text;
 }
 

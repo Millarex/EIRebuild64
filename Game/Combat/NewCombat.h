@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <vector>
 
 namespace NewCombat {
 
@@ -289,6 +290,62 @@ inline float RestedAction(float action, float wound, float haste)
 }
 // Полное здоровье без Усиления и Ослабления: в моде каждая единица даёт полпроцента.
 inline float RestedHealth(float health, float strengthen) { return health / (std::max)(.05f, 1 + strengthen * .005f); }
+
+// ---------------------------------------------------------------- магия врага в подписи «Враг: …»
+
+// Одно действие врага: удар оружием или заклинание. Время в тиках игры, их 15 в секунду.
+struct Act {
+    float damage = 0;      // сколько в среднем снимет у героя
+    float seen = 0;        // урон, по которому выбирает ИИ: без промахов
+    float time = 1, mana = 0;
+    bool spell = false;
+};
+// Веса, по которым ИИ врага выбирает действие (CAISpellCaster::CalcAttackCost, в моде раздел gameplay SPELLADDON.INI).
+struct Taste { float weapon = 1, spell = 1.3f, magic = 3, kick = 2; };
+
+inline float Appeal(const Taste& taste, const Act& act, float health)
+{
+    const int seen = int(act.seen);
+    return seen * (act.spell ? taste.spell : taste.weapon) + (act.spell ? taste.magic : 0)
+        - (seen > 0 ? int(health) / seen : 20) * taste.kick;
+}
+
+// Урон врага за бой такой длины. Враг начинает с полной маной, берёт самое выгодное действие из доступных
+// и неохотно повторяет одно заклинание подряд в первые 91 тик (ModTactical::Score). Без маны бьёт оружием или ждёт.
+inline float FightDamage(const std::vector<Act>& acts, const Taste& taste, float duration, float mana, float manaPerTick, float health)
+{
+    const float pool = mana;
+    float strongest = 8, dealt = 0, now = 0, startedAt = 0;
+    for (const Act& act : acts) strongest = (std::max)(strongest, act.seen);
+    const Act* last = nullptr;
+    // Дальше четырёхсот действий картина уже не меняется, остаток боя идёт в том же темпе.
+    for (int step = 0; step < 400 && now < duration; ++step) {
+        const Act* best = nullptr;
+        float bestAppeal = 0, wait = 0;
+        for (const Act& act : acts) {
+            if (act.mana > mana + .0001f) {
+                if (manaPerTick > 0 && act.mana <= pool) {
+                    const float needed = (act.mana - mana) / manaPerTick;
+                    wait = wait > 0 ? (std::min)(wait, needed) : needed;
+                }
+                continue;
+            }
+            float appeal = Appeal(taste, act, health);
+            if (&act == last && now - startedAt < 91) appeal -= strongest * .45f * (1 - (now - startedAt) / 91);
+            if (!best || appeal > bestAppeal) { best = &act; bestAppeal = appeal; }
+        }
+        if (!best && wait <= 0) return dealt;
+        const float time = (std::max)(1.f, best ? best->time : wait);
+        if (best) {
+            dealt += best->damage * (std::min)(1.f, (duration - now) / time);
+            mana -= best->mana;
+            if (best->spell) { last = best; startedAt = now; }
+        }
+        now += time;
+        mana = (std::min)(pool, mana + manaPerTick * time);
+    }
+    return now > 0 && now < duration ? dealt * duration / now : dealt;
+}
 
 // Чего стоит победа: доля полного здоровья, которую герой в среднем отдаст, пока убивает врага один на один.
 // От единицы враг в среднем убивает раньше. Слова и цвета подписи в окне врага: ThreatText, ThreatColor.
