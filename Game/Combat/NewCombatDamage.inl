@@ -15,9 +15,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     SRPGHitLocation &location = hls[part];
     if (location.state < RPGALS_DEAD) return FALSE;
 
-    // Цель могла насторожиться после замаха: прибавка и крит в спину решаются сейчас.
-    Strike strike = blow;
-    strike.backstab = portion.fBackStabMultiplier > 1;
+    const Strike &strike = blow; // удар в спину уже отменён, если цель успела насторожиться: DetermineNewHit
     const bool crit = strike.critRoll < CritChance(strike);
     const bool parried = !strike.unparried && !strike.backstab && random.GetFloat(0, 100) < target.parry;
     const bool blocked = !parried && !strike.backstab && random.GetFloat(0, 100) < target.blockChance;
@@ -33,6 +31,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         report->landed = int(part);
         report->block = block; report->parry = parried; report->parryChance = strike.unparried || strike.backstab ? 0 : target.parry;
         report->blockChance = strike.backstab ? 0 : target.blockChance;
+        report->backstab = strike.backstab ? DamageMultiplier(rules, main, false, strike.backstabPays) : 1;
         report->critical = critical; report->multiplier = raw / portion.fpDamage;
         report->armorValue = target.armor[part][main] * portion.fpDamagePercentage;
     }

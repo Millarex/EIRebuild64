@@ -1822,6 +1822,7 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
         NewCombat::Strike strike = NewCombat::StrikeOf(rules, *this, leftHand);
         strike.aimed = bCalledShot;
         strike.part = int(eAttackLocation);
+        strike.backstab = bBackstab != FALSE;
         strike.critRoll = random.GetFloat(0, 100);
         memcpy(ap.fpAttacks, strike.share, sizeof(ap.fpAttacks));
         ap.fpDamage = random.GetFloat(strike.damage.low, strike.damage.high);

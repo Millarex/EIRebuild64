@@ -211,8 +211,9 @@ bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike 
 {
     // Насторожённого врасплох не застать.
     if (IsAggressive())
+        strike.backstab = false;
+    if (!strike.backstab)
         portion.fBackStabMultiplier = 1;
-    strike.backstab = portion.fBackStabMultiplier > 1;
     strike.accuracyBonus = bonus;
     const auto rules = NewCombat::Current();
     const auto target = NewCombat::TargetOf(rules, *this);
