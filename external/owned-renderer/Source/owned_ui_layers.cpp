@@ -1,4 +1,5 @@
 #include "owned_ui_layers.h"
+#include "combat_icons.h"
 #include "game_sites.h"
 #include "ui_language.h"
 
@@ -123,6 +124,7 @@ enum class Op : std::uint8_t {
     pat_blt,
     frame_rect,
     tabbed_text_out,
+    combat_icon,
 };
 
 // Every recorded struct is made of 4-byte fields (no padding), so recipes
@@ -180,6 +182,11 @@ struct TabbedRecord {
     int length;
     int tab_count;
     int origin;
+};
+
+struct CombatIconRecord {
+    int x, y, size, icon;
+    COLORREF color;
 };
 
 struct Session {
@@ -590,6 +597,35 @@ private:
     std::size_t offset_ = 0;
 };
 
+void draw_combat_icon(HDC target, const CombatIconRecord& record) noexcept {
+    // Text of one tab uses one size: a line is redrawn far more often than
+    // the size changes.
+    static std::array<std::vector<std::uint8_t>, kCombatLineIconCount> shapes;
+    static int shapes_size = 0;
+    try {
+        if (shapes_size != record.size) {
+            for (auto& shape : shapes) shape.clear();
+            shapes_size = record.size;
+        }
+        auto& shape = shapes[static_cast<std::size_t>(record.icon)];
+        if (shape.empty())
+            shape = combat_line_icon(static_cast<CombatIcon>(record.icon), record.size);
+        // The outline is the text shadow's near black: pure black is the colour key.
+        const auto mix = [](int value, int channel) {
+            return static_cast<BYTE>(8 + (channel - 8) * (value - 1) / 254);
+        };
+        for (int y = 0; y < record.size; ++y)
+            for (int x = 0; x < record.size; ++x)
+                if (const int value = shape[static_cast<std::size_t>(y) * record.size + x])
+                    SetPixelV(target, record.x + x, record.y + y,
+                              RGB(mix(value, GetRValue(record.color)),
+                                  mix(value, GetGValue(record.color)),
+                                  mix(value, GetBValue(record.color))));
+    } catch (...) {
+        shapes_size = 0;  // The line stays readable without its sign.
+    }
+}
+
 bool replay_one(Reader& reader, HDC target) noexcept {
     std::uint8_t kind = 0;
     if (!reader.get(kind)) return false;
@@ -667,6 +703,12 @@ bool replay_one(Reader& reader, HDC target) noexcept {
         SetPixelRecord record{};
         if (!reader.get(record)) return false;
         SetPixel(target, record.x, record.y, record.color);
+        return true;
+    }
+    case Op::combat_icon: {
+        CombatIconRecord record{};
+        if (!reader.get(record)) return false;
+        draw_combat_icon(target, record);
         return true;
     }
     case Op::pat_blt: {
@@ -1083,6 +1125,16 @@ COLORREF WINAPI ui_layer_set_pixel(HDC dc, int x, int y, COLORREF color) {
     }
     record_op(*session, Op::set_pixel, SetPixelRecord{x, y, color}, no_tail);
     return color;
+}
+
+void ui_layer_combat_icon(HDC dc, int x, int y, int size, int icon,
+                          COLORREF color) noexcept {
+    if (!dc || size < 1 || size > 256 || icon < 0 || icon >= kCombatLineIconCount) return;
+    const CombatIconRecord record{x, y, size, icon, color & 0xffffffu};
+    Session* session = find_session(dc);
+    if (!session) draw_combat_icon(dc, record);
+    else if (default_mapping(*session, dc))
+        record_op(*session, Op::combat_icon, record, no_tail);
 }
 
 BOOL WINAPI ui_layer_pat_blt(HDC dc, int x, int y, int width, int height,

@@ -636,6 +636,7 @@
     <ClInclude Include="Game\Combat\CombatReport.h" />
     <ClInclude Include="Game\Combat\CombatCaptions.h" />
     <ClInclude Include="Game\Combat\CombatFeed.h" />
+    <ClInclude Include="Game\Combat\CombatRolls.h" />
     <ClInclude Include="Game\Combat\ModCombat.h" />
     <None Include="Game\Combat\ModCombat.inl" />
     <ClInclude Include="Game\Combat\ModConditionalCombat.h" />

@@ -6675,6 +6675,7 @@ void CI3DObjectOutput::ShowCurrentMode()
         else
             figures[i + 3]->SetAmbient(.5f, .5f, .5f);
     }
+    static_cast<CI3DScrollText *>(pScreen->GetObject(9))->SetBaseFont(nMode == OUTPUT_COMBAT ? COMBAT_LOG_FONT : 1);
     const float fCombat = nMode == OUTPUT_COMBAT ? 1.f : .5f;
     for (int i = 5; i < 8; i++)
         figures[i]->SetAmbient(fCombat, fCombat, fCombat);

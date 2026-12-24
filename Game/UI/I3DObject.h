@@ -130,6 +130,7 @@ public:
     {
         DrawText(pszStr, rc, nFont, crColor, nFormat);
     }
+    void DrawCombatIcon(const CRect &rc, int nIcon, COLORREF crColor);
     int DrawMultiText(LPCTSTR pszStr, CRect rc, int nLines, int nFont, COLORREF crColor,
                       int nFormat, BOOL bShadow = TRUE, int nLineStep = 0);
 };

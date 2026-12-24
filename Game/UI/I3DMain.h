@@ -8,7 +8,8 @@
 #include <map>
 /////////////////////////////////////////////////////////////////////////////////////
 const CSize BG_SMALL_PICTURE = { 256, 192 }; //-V1043 who cares
-const int NUM_TT_FONTS = 3;
+const int NUM_TT_FONTS = 4;
+const int COMBAT_LOG_FONT = 3; // small, for the long lines of the combat tab
 /////////////////////////////////////////////////////////////////////////////////////
 class CUnit;
 class CItem;

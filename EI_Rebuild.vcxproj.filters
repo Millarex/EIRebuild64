@@ -1749,6 +1749,9 @@
     <ClInclude Include="Game\Combat\CombatFeed.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Combat\CombatRolls.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Combat\ModCombat.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>

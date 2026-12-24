@@ -183,6 +183,24 @@ inline Caption Describe(const Strike& strike) {
     return result;
 }
 
+// Signs inside a line of the tab, the numbers of owned::CombatIcon (combat_icons.h).
+// The panel draws \aI<n> as a picture in the colour of the line (CI3DScrollText).
+constexpr const char* kIconMiss = "\aI0", *kIconArmor = "\aI1", *kIconCritical = "\aI2", *kIconParry = "\aI3", *kIconBlock = "\aI4";
+
+// "30 - [armor]12 - [shield]4 = 18". Always explains a blow that did nothing.
+inline std::string LogArithmetic(const Strike& strike) {
+    const int a = int(std::lround(strike.Armor())), b = int(std::lround(strike.blocked));
+    const float dealt = strike.Dealt();
+    std::string text;
+    if (a || b) {
+        text = dealt > 0 && dealt < 1 ? Format("%.1f", double(a + b + dealt)) : Format("%d", a + b + int(std::lround(dealt)));
+        if (a) text += Format(" - %s%d", kIconArmor, a);
+        if (b) text += Format(" - %s%d", strike.parry ? kIconParry : kIconBlock, b);
+        text += " = ";
+    }
+    return text + Number(dealt);
+}
+
 // One line of the "crossed swords" tab, without colour and line end. Every character exists in CP1251.
 inline std::string LogLine(const Strike& strike) {
     const auto who = [](const Side& side) {
@@ -191,31 +209,39 @@ inline std::string LogLine(const Strike& strike) {
     std::string text = who(strike.attacker);
     if (!text.empty()) text += " > ";
     text += who(strike.victim) + ": ";
+    // A script kills with damage of an astronomical size, its digits say nothing.
+    const bool measured = strike.detailed && strike.Incoming() < 1e6f;
     switch (strike.outcome) {
-    case Outcome::Miss: text += u8"промах"; break;
-    case Outcome::Avoid: text += u8"уклонение"; break;
-    case Outcome::Parry: text += u8"удар парирован"; break;
-    case Outcome::Block: text += u8"весь урон принял блок"; break;
-    case Outcome::Armor: text += strike.Incoming() < .05f ? u8"без урона" : strike.kind == Kind::Magic ? u8"весь урон сняла защита от магии" : u8"весь урон сняла броня"; break;
+    case Outcome::Miss:
+        text += kIconMiss;
+        if (strike.forced == Forced::Miss) text += u8"после 8 попаданий";
+        else if (strike.roll.known) text += Format(u8"%.0f против %d", double(std::floor(strike.roll.score)), strike.roll.defense);
+        else text += u8"промах";
+        if (strike.roll.chance >= 0) text += Format(u8", шанс %.0f%%", double(strike.roll.chance));
+        break;
+    case Outcome::Avoid: text += kIconMiss; text += u8"уклонение"; break;
+    case Outcome::Parry: case Outcome::Block: case Outcome::Armor:
+        if (measured && strike.Incoming() >= .5f) text += LogArithmetic(strike);
+        else {
+            text += strike.outcome == Outcome::Parry ? kIconParry : strike.outcome == Outcome::Block ? kIconBlock : kIconArmor;
+            text += u8"без урона";
+        }
+        break;
     case Outcome::Hit:
-        if (strike.critical == 1) text += u8"крит, ";
-        if (strike.detailed) text += Arithmetic(strike, true);
-        else text += strike.kind == Kind::Other ? u8"урон не от удара" : u8"попадание";
-        if (strike.backstab > 1) text += u8", в спину";
-        text += Format(u8", -%s HP, осталось %.0f из %.0f", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
+        if (strike.critical == 1) text += kIconCritical;
+        if (measured) {
+            text += LogArithmetic(strike);
+            if (strike.landed != kAllParts) { text += ' '; text += PartTo(strike.landed); }
+        } else text += strike.kind == Kind::Other ? u8"урон не от удара" : u8"попадание";
+        if (strike.backstab > 1) text += u8" со спины";
+        if (strike.killed) text += u8", смерть";
+        else text += Format(u8", -%s HP (%.0f/%.0f)", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
         break;
     }
-    if (strike.outcome == Outcome::Parry || strike.outcome == Outcome::Block || strike.outcome == Outcome::Armor)
-        if (strike.Incoming() >= .05f) text += Format(" (%s)", Number(strike.Incoming()).c_str());
-    if (strike.outcome == Outcome::Miss) {
-        if (strike.forced == Forced::Miss) text += u8" после восьми попаданий подряд";
-        else if (strike.roll.known) text += Format(u8", атака %.0f против защиты %d", double(std::floor(strike.roll.score)), strike.roll.defense);
-        if (strike.roll.chance >= 0) text += Format(u8" (шанс был %.0f%%)", double(strike.roll.chance));
-    } else if (strike.forced == Forced::Hit) text += u8", попадание после серии промахов";
+    if (strike.forced == Forced::Hit) text += u8", после серии промахов";
     if (strike.merged > 1) text += Format(u8", ударов: %u", strike.merged);
     for (int part = 0; part < kAllParts; ++part)
-        if (!strike.killed && (strike.newlyLost & (1u << part))) text += Format(u8", выведена из строя часть тела: %s", PartName(part));
-    if (strike.killed) text += u8", смерть";
+        if (!strike.killed && (strike.newlyLost & (1u << part))) text += Format(u8", вне строя %s", PartName(part));
     return text;
 }
 

@@ -1,5 +1,6 @@
 #include "doctest/doctest.h"
 #include "Game/Combat/CombatCaptions.h"
+#include "Game/Combat/CombatRolls.h"
 #include "Game/UI/CombatTabIcon.h"
 #include "external/owned-renderer/Source/combat_caption_layout.h"
 #include "external/owned-renderer/Source/combat_icons.h"
@@ -116,7 +117,7 @@ TEST_CASE("Урон по площади собирается в одну стр�
     CHECK(log.Lines() == 0);
     log.Update(1000 + CombatCaptions::Log::kAreaWindow);
     CHECK(log.Lines() == 1);
-    CHECK(Contains(log.Text(), ToCp1251(u8"15 - броня 5 = 10 в голову").c_str()));
+    CHECK(Contains(log.Text(), ToCp1251(u8"15 - \aI1""5 = 10 в голову").c_str()));
     CHECK(Contains(log.Text(), ToCp1251(u8"ударов: 5").c_str()));
 }
 
@@ -139,11 +140,67 @@ TEST_CASE("Журнал в игре не растёт бесконечно и о
 
 TEST_CASE("Строка журнала в игре: кто, кого, сколько и что осталось")
 {
-    CHECK(LogLine(Hit(12, 0, 18)) == u8"Зак > Волк: 30 - броня 12 = 18 в голову, -18 HP, осталось 32 из 60");
+    CHECK(LogLine(Hit(12, 0, 18)) == u8"Зак > Волк: 30 - \aI1""12 = 18 в голову, -18 HP (32/60)");
+    CHECK(LogLine(Hit(12, 4, 14)) == u8"Зак > Волк: 30 - \aI1""12 - \aI4""4 = 14 в голову, -14 HP (36/60)");
     Strike dead = Hit(0, 0, 50);
+    dead.critical = 1;
     dead.killed = true;
-    CHECK(Contains(LogLine(dead), u8"осталось 0 из 60, смерть"));
+    CHECK(LogLine(dead) == u8"Зак > Волк: \aI2""50 в голову, смерть");
     CHECK_FALSE(Contains(ToCp1251(LogLine(dead)), "?"));
+}
+
+TEST_CASE("Удар без урона в журнале объясняется той же арифметикой со значком")
+{
+    Strike strike = Blow();
+    strike.roll.known = true;
+    strike.roll.score = 47.9f;
+    strike.roll.defense = 62;
+    strike.roll.chance = 50;
+    CHECK(LogLine(strike) == u8"Зак > Волк: \aI0""47 против 62, шанс 50%");
+    strike = Hit(20, 0, 0);
+    strike.outcome = Stopped(strike);
+    CHECK(LogLine(strike) == u8"Зак > Волк: 20 - \aI1""20 = 0");
+    strike = Hit(0, 20, 0);
+    strike.parry = true;
+    strike.outcome = Stopped(strike);
+    CHECK(LogLine(strike) == u8"Зак > Волк: 20 - \aI3""20 = 0");
+    strike = Hit(0, 0, 0);
+    strike.outcome = Stopped(strike);
+    CHECK(LogLine(strike) == u8"Зак > Волк: \aI1""без урона");
+}
+
+TEST_CASE("Убийство скриптом не печатает астрономический урон")
+{
+    Strike strike = Hit(0, 0, 3.4e36f);
+    strike.attacker = {};
+    strike.kind = Kind::Other;
+    strike.killed = true;
+    CHECK(LogLine(strike) == u8"Волк: урон не от удара, смерть");
+}
+
+TEST_CASE("Вторая стрела двойного выстрела показывает бросок первой")
+{
+    CombatRolls::List rolls;
+    Roll roll;
+    roll.known = true;
+    roll.attack = 27;
+    rolls.Add(1, 2, 100, roll);
+    REQUIRE(rolls.Take(1, 2, 110, 3, 13.693f, true));
+    // Fire of the same archer in between has no roll and must not borrow one.
+    CHECK_FALSE(rolls.Take(1, 2, 115, kAllParts, 17, false));
+    const auto *second = rolls.Take(1, 2, 122, 3, 13.693f, true);
+    REQUIRE(second);
+    CHECK(second->attack == 27);
+    CHECK_FALSE(rolls.Take(1, 2, 122, 3, 9, true));      // another blow
+    CHECK_FALSE(rolls.Take(1, 5, 122, 3, 13.693f, true)); // another target
+    CHECK_FALSE(rolls.Take(1, 2, 200, 3, 13.693f, true)); // too late
+
+    roll.attack = 40;
+    rolls.Add(1, 2, 125, roll);
+    CHECK(rolls.Take(1, 2, 126, 3, 13.693f, true)->attack == 40); // its own roll comes first
+    for (unsigned i = 0; i < 1000; ++i)
+        rolls.Add(1, 2, 126, roll);
+    CHECK(rolls.Size() <= CombatRolls::List::kMaximum);
 }
 
 TEST_CASE("Имена переживают перевод в CP1251 и обратно")
@@ -227,6 +284,33 @@ TEST_CASE("Значки промаха и брони: белые в чёрной
         CHECK(white > 250);
         CHECK(black > 150);
     }
+}
+
+TEST_CASE("Значки в строке журнала читаются в мелком размере и различаются")
+{
+    CHECK(std::string(kIconMiss) == "\aI" + std::to_string(int(owned::CombatIcon::miss)));
+    CHECK(std::string(kIconArmor) == "\aI" + std::to_string(int(owned::CombatIcon::armor)));
+    CHECK(std::string(kIconCritical) == "\aI" + std::to_string(int(owned::CombatIcon::critical)));
+    CHECK(std::string(kIconParry) == "\aI" + std::to_string(int(owned::CombatIcon::parry)));
+    CHECK(std::string(kIconBlock) == "\aI" + std::to_string(int(owned::CombatIcon::block)));
+    for (int size : {12, 16, 22, 40})
+        for (int icon = 0; icon < owned::kCombatLineIconCount; ++icon)
+        {
+            CAPTURE(size);
+            CAPTURE(icon);
+            const auto shape = owned::combat_line_icon(owned::CombatIcon(icon), size);
+            REQUIRE(shape.size() == std::size_t(size * size));
+            int bright = 0, dark = 0;
+            for (auto value : shape)
+            {
+                bright += value > 200;
+                dark += value > 0 && value < 80;
+            }
+            CHECK(bright * 10 > size * size);
+            CHECK(dark * 10 > size * size);
+            for (int other = 0; other < icon; ++other)
+                CHECK(shape != owned::combat_line_icon(owned::CombatIcon(other), size));
+        }
 }
 
 TEST_CASE("Скрещённые мечи помещаются в кнопку 30x20")

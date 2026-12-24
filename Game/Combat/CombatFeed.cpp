@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "CombatFeed.h"
+#include "CombatRolls.h"
 #include "ModPhysicalHitChance.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Items/Item.h"
@@ -14,16 +15,8 @@
 namespace {
 using CombatReport::Strike;
 
-struct Prepared {
-    int attacker = 0, victim = 0;
-    unsigned tick = 0;
-    CombatReport::Roll roll;
-};
-// Server thread only. A roll waits here between DetermineHit and the delivery of the blow:
-// normally a moment, for a weapon skill or an arrow a few seconds.
-std::deque<Prepared> prepared;
-constexpr std::size_t kPrepared = 64;
-constexpr unsigned kPreparedTicks = 90;
+// Server thread only.
+CombatRolls::List prepared;
 
 CombatReport::Roll base;
 bool baseKnown = false;
@@ -117,9 +110,7 @@ void RollScope::Finish(bool magic, float bonus, float score, int defense, float 
     }
     baseKnown = false;
     roll.avoided = avoided;
-    const unsigned now = Tick();
-    while (!prepared.empty() && (prepared.size() >= kPrepared || now - prepared.front().tick > kPreparedTicks)) prepared.pop_front();
-    prepared.push_back({attacker, victim, now, roll});
+    prepared.Add(attacker, victim, Tick(), roll);
 } catch (...) {}
 
 StrikeScope::StrikeScope(CUnit* target, CUnit* attacker, const SRPGAttackPortion& portion, bool skill) noexcept
@@ -154,13 +145,9 @@ void StrikeScope::Weapon(const CItemWeapon* weapon, bool left) noexcept try {
 
 void StrikeScope::TakeRoll() noexcept {
     if (!observed) return;
-    const unsigned now = Tick();
-    for (auto it = prepared.rbegin(); it != prepared.rend(); ++it) {
-        if (it->victim != strike.victim.id || it->attacker != (std::max)(0, strike.attacker.id) || now - it->tick > kPreparedTicks) continue;
-        strike.roll = it->roll;
-        prepared.erase(std::next(it).base());
-        return;
-    }
+    if (const auto* roll = prepared.Take((std::max)(0, strike.attacker.id), strike.victim.id, Tick(),
+            strike.aimed, strike.rolled, strike.kind == CombatReport::Kind::Weapon))
+        strike.roll = *roll;
 }
 void StrikeScope::Defense(float block, float parryChance, float multiplier, bool parry, int critical) noexcept {
     strike.block = block; strike.parryChance = parryChance; strike.multiplier = multiplier;
@@ -181,6 +168,9 @@ void StrikeScope::Finish(bool reached, bool damaged) noexcept try {
         for (int i = 0; i < int(RPG_NUM_HIT_LOCATIONS); ++i)
             if (states[i] == RPGALS_ACTIVE && stats.hls[i].state != RPGALS_ACTIVE) strike.newlyLost |= 1u << i;
     }
+    // Killing by a script strikes the unit once more from inside the deadly blow, before death is
+    // marked. That second blow meets no life and would read as fully stopped by armour.
+    if (strike.hpBefore <= 0 && !strike.killed) return;
     Publish(strike);
 } catch (...) {}
 

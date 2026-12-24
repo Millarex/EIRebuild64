@@ -31,6 +31,9 @@ inline BOOL E2LineTo(CDC* dc,int x,int y) {
 inline COLORREF E2SetPixel(CDC* dc,int x,int y,COLORREF color) {
     return owned::ui_layer_set_pixel(dc->GetSafeHdc(),x,y,color);
 }
+inline void E2CombatIcon(CDC* dc,int x,int y,int size,int icon,COLORREF color) {
+    owned::ui_layer_combat_icon(dc->GetSafeHdc(),x,y,size,icon,color);
+}
 inline BOOL E2TextOut(CDC* dc,int x,int y,LPCSTR text,int count) {
     return owned::ui_layer_text_out_a(dc->GetSafeHdc(),x,y,text,count);
 }

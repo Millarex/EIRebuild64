@@ -132,6 +132,12 @@ void CInterface3D::Init(CRenderer *pNewRend)
         ReportError("CInterface3D::Create.\n Cannot create font.\n");
         return;
     }
+    pTTFonts[COMBAT_LOG_FONT] = new CFont();
+    if (!InterfaceFont::CreatePointFont(*pTTFonts[COMBAT_LOG_FONT], int(double(84 * w) / fScale * 0.00125f), face))
+    {
+        ReportError("CInterface3D::Create.\n Cannot create font.\n");
+        return;
+    }
 
     DWORD dwNeedLayout = theSettings.dwKeyboardLayout;
     HKL kls[16];
