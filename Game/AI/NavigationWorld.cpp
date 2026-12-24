@@ -55,7 +55,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
     loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();attackGoals.clear();positionFailures.clear();queryObstacles=nullptr;queryReuse=nullptr;
-    sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();
+    sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
     if(baker) {
         authoring={};auto path=std::filesystem::path(ModRuntime::MapPath(mapName.c_str()));path.replace_extension(".navsrc");
@@ -132,7 +132,7 @@ bool NavigationWorld::Load(const std::filesystem::path& inputDirectory, bool syn
         auto bodies=bodiesPending.get();bodyTable=std::move(bodies.first);size_t bytes=bodies.second;
         for(int type=0;type<AgentCount;++type)if(pending[type].valid()){auto result=pending[type].get();bytes+=result.bytes;meshes[type]=std::move(result.mesh);}
         const auto json=cataloguePending.get();
-        if(json.at("version").get<int>()!=4)throw std::runtime_error("Nav64: incompatible world catalogue");
+        if(json.at("version").get<int>()!=5)throw std::runtime_error("Nav64: incompatible world catalogue");
         for(const auto& entry:json.at("dynamic")) {
             const int id=entry.at("id").get<int>();auto& boxes=appliedObjects[id];dirtyObjects.insert(id);
             for(const auto& value:entry.at("boxes")) {
@@ -156,11 +156,18 @@ bool NavigationWorld::Load(const std::filesystem::path& inputDirectory, bool syn
             }
         }
         for(int id:json.at("static")){bakedStatic.insert(id);dirtyObjects.insert(id);liveFlightObjects.erase(id);}
+        for(const auto& entry:json.at("bridges")) {
+            const int id=entry.at("id").get<int>(),states=entry.at("states").get<int>(),state=entry.at("state").get<int>();
+            if(!BridgeId(id)||states<1||states>BridgeStates||state<0||state>=states)throw std::runtime_error("Nav64: invalid bridge");
+            bridges[id]=states;dirtyObjects.insert(id);
+            for(int i=0;i<states;++i)if(i!=state)absentStatic.insert(BridgeObject(id,i));
+        }
         sources=sourcePending.get();originalSources=sources;
         // Detached save loading constructs world objects directly, bypassing
         // AddMapObject. Recover only their original MOB placement metadata;
         // Read() does not instantiate objects or compile/execute scripts.
-        auto missingSource=[&](){return std::any_of(bakedStatic.begin(),bakedStatic.end(),[&](int id){return !sourceTransforms.count(id);});};
+        auto missingSource=[&](){return std::any_of(bakedStatic.begin(),bakedStatic.end(),[&](int id){return !sourceTransforms.count(id);})||
+            std::any_of(bridges.begin(),bridges.end(),[&](const auto& bridge){return !sourceTransforms.count(bridge.first);});};
         if(owner&&missingSource()) {
             SourceMob(mobName.c_str(),owner->aiMap);
         }
@@ -171,10 +178,11 @@ bool NavigationWorld::Load(const std::filesystem::path& inputDirectory, bool syn
             if(!owner->GetMapObject(*i))i=detachedObjects.erase(i);else ++i;
         }
         if(synchronize&&owner)for(const auto& entry:owner->mapObjects)Object(entry.second,false,owner->aiMap);
-        for(auto& mesh:meshes)if(mesh){mesh->sources=sources;IndexSurfaces(*mesh);}
+        for(auto& mesh:meshes)if(mesh){mesh->sources=sources;mesh->excludedObjects=absentStatic;IndexSurfaces(*mesh);}
         const auto syncStart=std::chrono::steady_clock::now();loaded=true;if(synchronize){ModFinalGolem::RestoreCollapse();SyncObjects(true);}
         const double syncMs=milliseconds(syncStart);
         const auto initialTiles=sourceDirty.size();const auto updateStart=std::chrono::steady_clock::now();if(synchronize){UpdateSources(true);ModFinalGolem::CommitCollapse();}
+        removedBridges.clear(); // Units of a loading map are still placed by their saved position.
         if(ModCliTool::CurrentKind()==ModCliTool::Kind::NavBake) {
             printf("LOAD_STAGES bodies_ms=%.3f catalogue_ms=%.3f source_read_ms=%.3f source_decode_ms=%.3f sync_ms=%.3f update_ms=%.3f\n",bodyMs,catalogueMs,sourceReadMs,sourceDecodeMs,syncMs,milliseconds(updateStart));
             printf("LOAD_SOURCE_PHASE unpack_ms=%.3f arrays_ms=%.3f parse_ms=%.3f\n",sourceTimes[0],sourceTimes[1],sourceTimes[2]);
@@ -218,7 +226,7 @@ void NavigationWorld::CommitVariant(std::unique_ptr<NavigationWorld> candidate, 
     if(sourceJob.valid())sourceJob.get();
     for(const auto& source:sourceTransforms)candidate->sourceTransforms.emplace(source);
     for(const auto& entry:world.mapObjects)candidate->Object(entry.second,false,world.aiMap);
-    candidate->SyncObjects(true);candidate->UpdateSources(true);
+    candidate->SyncObjects(true);candidate->UpdateSources(true);candidate->removedBridges.clear();
     *this=std::move(*candidate);
     for(const auto& entry:world.mapObjects)if(auto* unit=dynamic_cast<CUnit*>(entry.second)) {
         unit->navLocation.polygon=0;unit->navLocation.generation=0;
@@ -539,7 +547,7 @@ std::uint64_t NavigationWorld::Bake(const std::filesystem::path& directory,Navig
                 const float delta=std::abs(next.position.z-previous.position.z);
                 maxDelta=(std::max)(maxDelta,delta);
                 const auto* mesh=ForUnit(unit);
-                const float limit=mesh->profile.climb+std::tan(mesh->profile.slope*3.14159265f/180.f)*std::hypot(next.position.x-previous.position.x,next.position.y-previous.position.y)+.001f;
+                const float limit=mesh->profile.climb+SteepestRise(mesh->profile)*std::hypot(next.position.x-previous.position.x,next.position.y-previous.position.y)+.001f;
                 ok=delta<=limit&&Support(unit,next.position,displayed)&&Distance(displayed.position,next.position)<.003f&&displayed.surface==next.surface;
                 if(!ok){failure="client_height_or_continuity";break;}
                 const float dx=next.position.x-previous.position.x,dy=next.position.y-previous.position.y,step=std::hypot(dx,dy);
@@ -1301,7 +1309,7 @@ bool NavigationWorld::Restore(CUnit* unit,CAIMap& map) {
 void NavigationWorld::LoadFlying() {
     ++observerRevision;
     auto mesh=Navigation::Load(Read(meshDirectory/Navigation::MeshFilename(mapName,mobName,Flying)),Agents[Flying].profile,mapName,mobName,Agents[Flying].name);
-    mesh->sources=sources;mesh->generation=generation;IndexSurfaces(*mesh);meshes[Flying]=std::move(mesh);
+    mesh->sources=sources;mesh->excludedObjects=absentStatic;mesh->generation=generation;IndexSurfaces(*mesh);meshes[Flying]=std::move(mesh);
     FlushFlight();SyncObjects(true);UpdateSources(true);
 }
 void NavigationWorld::FlushFlight() {
@@ -1359,6 +1367,46 @@ void NavigationWorld::QueueBox(const Solid& box) {
     }
     QueueFlightBox(box);
 }
+void NavigationWorld::SyncBridge(int id) {
+    // Every state is baked where the map placed the bridge. A bridge moved by a
+    // script has no matching support, so it holds nobody.
+    const bool displaced=liveTransforms.count(id)&&sourceTransforms.count(id)&&!liveTransforms.at(id).Same(sourceTransforms.at(id));
+    const auto live=liveDoors.find(id);
+    const int current=!displaced&&liveObjects.count(id)&&live!=liveDoors.end()?live->second:-1;
+    bool changed=false;
+    for(int state=0;state<bridges.at(id);++state) {
+        const int object=BridgeObject(id,state);const bool present=state==current;
+        if(!(present?absentStatic.erase(object)!=0:absentStatic.insert(object).second))continue;
+        changed=true;
+        if(present)removedBridges.erase(object);else removedBridges.insert(object);
+        const auto tiles=sources->objectTiles.find(object);
+        if(tiles!=sources->objectTiles.end())for(const auto& tile:tiles->second)QueueSourceTile(tile.first,tile.second);
+    }
+    if(changed)GameJournal::Event("NAV","bridge_changed","NID=%d state=%d displaced=%d queued_profile_tiles=%zu",id,current,int(displaced),sourceDirty.size());
+}
+void NavigationWorld::LeaveRemovedBridges() {
+    // The support is gone: move whoever stood on it to the nearest bank. The
+    // height limits prefer the bank over the river bed below.
+    // Flying tiles may stay queued for as long as nobody flies.
+    if(removedBridges.empty()||!owner||!dirtyObjects.empty()||
+       std::any_of(sourceDirty.begin(),sourceDirty.end(),[](const auto& key){return std::get<0>(key)!=Flying;}))return;
+    const auto removed=std::move(removedBridges);removedBridges.clear();
+    for(const auto& entry:owner->mapObjects) {
+        auto* unit=dynamic_cast<CUnit*>(entry.second);
+        if(!unit||!removed.count(int(unit->navLocation.surface>>32)))continue;
+        auto* mesh=ForUnit(unit);if(!mesh||mesh->profile.movement==Navigation::Movement::Flying)continue;
+        const auto from=unit->navLocation.position;Location bank;bool found=false;
+        for(float height:{1.5f,4.f})for(float radius:{2.f,4.f,8.f,12.f})
+            if(!found)found=NearestSupport(*mesh,from,radius,height,bank,Height(unit),ExcludeClass(unit->GetAIClass()));
+        if(found) {
+            auto cp=unit->GetCP();cp.x=bank.position.x;cp.y=bank.position.y;
+            found=owner->aiMap.MoveObject(unit,cp);
+            if(found)unit->navLocation=bank;
+        }
+        GameJournal::Event("NAV","bridge_left","unit=%d moved=%d from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",unit->GetID(),int(found),from.x,from.y,from.z,bank.position.x,bank.position.y,bank.position.z);
+        if(found)if(auto* server=dynamic_cast<CUnitServer*>(unit->GetUnitSpecific()))server->RestoreNavigation(true);
+    }
+}
 void NavigationWorld::SyncObjects(bool initial) {
     if(!loaded)return;
     if(!dirtyObjects.empty())++observerRevision;
@@ -1378,6 +1426,7 @@ void NavigationWorld::SyncObjects(bool initial) {
             if(liveFlightObjects.count(id))for(const auto& box:liveFlightObjects.at(id))QueueFlightBox(box);
             if(liveFlightObjects.count(id))appliedFlightObjects[id]=liveFlightObjects.at(id);else appliedFlightObjects.erase(id);
         }
+        if(bridges.count(id))SyncBridge(id);
         const auto door=std::find_if(sources->doors.begin(),sources->doors.end(),[&](const Door& d){return d.object==id;});
         if(door!=sources->doors.end()) {
             // The aperture belongs to the original opening. A displaced gate
@@ -1474,9 +1523,9 @@ void NavigationWorld::PublishSources() {
     GameJournal::Event("NAV","scene_published","generation=%llu profile_tiles=%zu pending=%zu apply_ms=%.3f",static_cast<unsigned long long>(generation),count,sourceDirty.size(),std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
 }
 void NavigationWorld::Advance() {
-    if(!loaded||(dirtyObjects.empty()&&sourceDirty.empty()&&!sourceJob.valid()))return;
+    if(!loaded||(dirtyObjects.empty()&&sourceDirty.empty()&&!sourceJob.valid()&&removedBridges.empty()))return;
     CorePerf::Scope total(CorePerf::NavigationTotal);
-    try{if(!flyingUnits.empty()&&!meshes[Flying])LoadFlying();FlushFlight();if(!dirtyObjects.empty())SyncObjects();UpdateSources(false);ModFinalGolem::CommitCollapse();}catch(const std::exception& e) {error=e.what();GameJournal::Event("NAV","update_failed","reason=%s",GameJournal::Quote(e.what()).c_str());}
+    try{if(!flyingUnits.empty()&&!meshes[Flying])LoadFlying();FlushFlight();if(!dirtyObjects.empty())SyncObjects();UpdateSources(false);LeaveRemovedBridges();ModFinalGolem::CommitCollapse();}catch(const std::exception& e) {error=e.what();GameJournal::Event("NAV","update_failed","reason=%s",GameJournal::Quote(e.what()).c_str());}
 }
 bool NavigationWorld::Spawn(CUnit* unit,CAIMap& map) {
     auto* mesh=ForUnit(unit);if(!mesh)return false;

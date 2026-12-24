@@ -31,15 +31,19 @@ MAP_ERROR/MAP_MISSING and BAKE_DONE. Compilation alone is not a passed pilot.
 
 Static trees/stones/buildings use actual solid FIG triangles; BASE and
 authored parts are walkable. Items, traps, stuff, torches and ordinary levers
-are dynamic. Literal RemoveUnitFromServer/SetCP script NIDs are dynamic;
+are dynamic; the BASE parts of a lever are a drawbridge, see below. Literal RemoveUnitFromServer/SetCP script NIDs are dynamic;
 variable references can be marked in navsrc. Newly spawned objects not in
 the baked catalogue are dynamic. Their real solid parts become oriented
 boxes rasterized as non-walkable prisms; they never supply walkable BV tops.
 
 Recast uses 0.1 m cells, 0.05 m vertical cells, climb 0.35 m, slope 40 degrees,
-levitation slope 60 degrees. Six profiles retain four clearance tiers each.
+levitation slope 60 degrees, giants 30 degrees. Six profiles retain four clearance tiers each.
 MPR material/water class areas only restrict traversal. The 40/60 degree
-slope filter applies to ground and levitation, not flying. Since algorithm 31
+slope filter applies to ground and levitation, not flying. Since algorithm 32
+terrain is compared with the limit along each map axis, as the original aiMap
+did, so a diagonal slope passes up to about 50 (68) degrees. Object faces and
+the giant profile keep the full slope: SlopePerAxis, Build.cpp. The height
+budget of a step follows the same rule, SteepestRise. Since algorithm 31
 the Recast ledge filter applies to ground profiles only: it limits the height
 range across two cells to one climb, which cut levitation at about 41 degrees
 once its cells grew to 0.2 m. All profiles bake the losslessly decoded
@@ -62,7 +66,7 @@ Catalogue storage is shared by all profiles. Solid geometry never supplies a
 floor ID. Raster area merging cannot promote a nearby non-walkable top.
 Movement uses Detour's connected surface traversal (512 visited-polygon
 bound), accepts at most 1 mm of endpoint roundoff, then checks original Z
-against climb + tan(slope) * horizontal distance. A clipped move is rejected.
+against climb + SteepestRise * horizontal distance. A clipped move is rejected.
 Layered tiles keep exact contours: simplifying terrain and BASE boundaries
 independently can create overlapping polygons and a funnel shortcut outside
 the mesh. Before source serialization, facing boundary edges within one
@@ -89,6 +93,29 @@ merge area; separate row runs cannot form holes and preserve walkable spans. MON
 and profile in the baker log. The same selection runs during worker rebuilds.
 Any remaining multiple outline or other Recast error rejects the tile.
 No library sources are modified.
+
+### Drawbridges (algorithm 32)
+
+A lever that is not a door, has BASE parts and a bridge model (stbr*) is a
+drawbridge. Other levers with BASE parts (gates, hatches, the pedestal with the
+shell in gz4g) stay as before: a low top would close the ground under it. The baker takes its
+shape in every lever state and stores the walkable parts of each state as a
+separate source object with a negative ID, BridgeObject(NID, state) in
+Geometry.h. Ready tiles contain only the state the map starts with; the other
+states wait in navgeom. The catalogue lists bridges with the state count and
+the baked state. In the game a state that is not current is an absent static
+object, so switching a lever or restoring a save rebuilds only the tiles under
+the bridge. Solid non-BASE parts of the lever remain ordinary dynamic boxes. A bridge
+moved by a script from its map position supports nobody.
+Facing seams also join a bridge with its abutments (the gap in gz5g is
+4-10 cm), but never two states of the same bridge.
+When a state disappears, units that stood on it move to the nearest support
+within 12 m, preferring the bank over the river bed. Journal: NAV
+bridge_changed, NAV bridge_left. More than eight states: BRIDGE_SKIPPED in the
+baker log, the lever stays impassable as before.
+
+Known misplaced map objects are corrected while the MOB is read, for the game
+and the baker alike: Game/World/MapCorrections.h.
 
 The game reads ready tiles and one shared navgeom, indexes source triangles
 by tile and static object, and queues affected old/new footprints. A single
@@ -165,7 +192,7 @@ separate from this baker contract.
 
 ## Wire format
 
-- <mpr>--<mob>.<profile>.nav64: container 10, algorithm 26, Recast 0x010600,
+- <mpr>--<mob>.<profile>.nav64: container 10, current AlgorithmVersion, Recast 0x010600,
   DT_POLYREF64, names/profile, ready shuffled/LZMS tiles and surface schema.
   In the expanded tile stream, each tile blob is followed by a u32 polygon
   support count (must equal polyCount). Each polygon has u32 source-count and
@@ -174,7 +201,7 @@ separate from this baker contract.
   tile replacement. Algorithm 26 requires rebaking all six profiles, sources
   and body tables together; 24/25 data cannot be reused with this runtime.
   No layer section exists. Loader validates exact profile, bounds and ABI.
-- <mpr>--<mob>.navworld: JSON version 4, baked static NIDs, ground dynamic boxes and flight_dynamic visual boxes.
+- <mpr>--<mob>.navworld: JSON version 5, baked static NIDs, bridges (id, states, state), ground dynamic boxes and flight_dynamic visual boxes.
 - <mpr>--<mob>.navgeom: shared NSRC version 8 (four parallel LZMS blocks), inner section 7,
   original bounds and indexed common float32 XYZ vertices, losslessly stored;
   per-triangle indices, float32 water depths, byte material/class metadata,

@@ -1,6 +1,8 @@
 #include "Geometry.h"
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
+#include <utility>
 
 namespace Navigation {
 int Geometry::SurfaceCell(float coordinate, float origin, int tile) const {
@@ -93,5 +95,74 @@ std::vector<float> Footprint(const Solid& solid,float& low,float& high) {
     std::vector<float> result;
     for(auto v:hull) {result.push_back(v.x);result.push_back(0);result.push_back(v.z);}
     return result;
+}
+std::vector<Triangle> FacingSeams(const std::vector<Triangle>& ground) {
+    struct Edge { Point a,b; size_t triangle=0; unsigned count=0; };
+    using Vertex=std::array<float,3>;
+    using EdgeKey=std::pair<Vertex,Vertex>;
+    std::map<std::uint64_t,std::map<EdgeKey,Edge>> boundaries;
+    const float slopeCos=std::cos(40.f*3.14159265f/180.f),gapLimit=.1f,climb=.35f;
+    for(size_t i=0;i<ground.size();++i) {
+        const auto& t=ground[i];if(t.terrain||!t.area||t.surface<=1)continue;
+        const auto a=t.a,b=t.b,c=t.c;
+        const float nx=(b.y-a.y)*(c.z-a.z)-(b.z-a.z)*(c.y-a.y),
+            ny=(b.z-a.z)*(c.x-a.x)-(b.x-a.x)*(c.z-a.z),
+            nz=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+        if(nz<=1.e-8f||nz/std::sqrt(nx*nx+ny*ny+nz*nz)<=slopeCos)continue;
+        auto& group=boundaries[t.surface];
+        for(auto edge:std::array<std::pair<Point,Point>,3>{{{a,b},{b,c},{c,a}}}) {
+            Vertex va{edge.first.x,edge.first.y,edge.first.z},vb{edge.second.x,edge.second.y,edge.second.z};
+            const EdgeKey key=va<vb?EdgeKey{va,vb}:EdgeKey{vb,va};
+            auto inserted=group.emplace(key,Edge{edge.first,edge.second,i,0});++inserted.first->second.count;
+        }
+    }
+    std::vector<Triangle> seams;
+    auto plane=[](const Triangle& t,Point p) {
+        const float ax=t.b.x-t.a.x,ay=t.b.y-t.a.y,bx=t.c.x-t.a.x,by=t.c.y-t.a.y,det=ax*by-ay*bx;
+        const float u=((p.x-t.a.x)*by-(p.y-t.a.y)*bx)/det,v=(ax*(p.y-t.a.y)-ay*(p.x-t.a.x))/det;
+        p.z=t.a.z+u*(t.b.z-t.a.z)+v*(t.c.z-t.a.z);return p;
+    };
+    constexpr float edgeBin=4.f;
+    std::vector<Edge> edges;std::map<std::pair<int,int>,std::vector<size_t>> edgeBins;
+    auto lowBin=[&](const Edge& e){return std::make_pair(int(std::floor((std::min(e.a.x,e.b.x)-gapLimit)/edgeBin)),int(std::floor((std::min(e.a.y,e.b.y)-gapLimit)/edgeBin)));};
+    for(const auto& group:boundaries)for(const auto& entry:group.second)if(entry.second.count==1) {
+        const auto& e=entry.second;const auto low=lowBin(e);const size_t index=edges.size();edges.push_back(e);
+        const int x1=int(std::floor((std::max(e.a.x,e.b.x)+gapLimit)/edgeBin)),y1=int(std::floor((std::max(e.a.y,e.b.y)+gapLimit)/edgeBin));
+        for(int y=low.second;y<=y1;++y)for(int x=low.first;x<=x1;++x)edgeBins[{x,y}].push_back(index);
+    }
+    for(const auto& bin:edgeBins) {
+        const auto& candidates=bin.second;
+        for(size_t i=0;i<candidates.size();++i)for(size_t j=i+1;j<candidates.size();++j) {
+            const auto a=edges[candidates[i]],b=edges[candidates[j]];
+            // Two states of one drawbridge never exist together.
+            const int first=ground[a.triangle].object,second=ground[b.triangle].object;
+            if(IsBridgeObject(first)&&IsBridgeObject(second)&&BridgeOwner(first)==BridgeOwner(second))continue;
+            const auto alow=lowBin(a),blow=lowBin(b);
+            if(bin.first!=std::make_pair(std::max(alow.first,blow.first),std::max(alow.second,blow.second)))continue;
+            const float length=std::hypot(a.b.x-a.a.x,a.b.y-a.a.y),other=std::hypot(b.b.x-b.a.x,b.b.y-b.a.y);
+            if(length<.001f||other<.001f)continue;
+            const float dx=(a.b.x-a.a.x)/length,dy=(a.b.y-a.a.y)/length,
+                vx=b.b.x-b.a.x,vy=b.b.y-b.a.y,dot=dx*vx+dy*vy;
+            if(dot>-.98f*other)continue;
+            const float d0=dx*(b.a.y-a.a.y)-dy*(b.a.x-a.a.x),d1=dx*(b.b.y-a.a.y)-dy*(b.b.x-a.a.x);
+            if(d0>=-.0001f||d1>=-.0001f||d0< -gapLimit||d1< -gapLimit)continue;
+            const float t0=dx*(b.a.x-a.a.x)+dy*(b.a.y-a.a.y),t1=t0+dot,
+                lo=std::max(0.f,t1),hi=std::min(length,t0);
+            if(hi-lo<.001f)continue;
+            Point ap{a.a.x+dx*lo,a.a.y+dy*lo,0},aq{a.a.x+dx*hi,a.a.y+dy*hi,0},
+                bp{b.a.x+vx*((lo-t0)/dot),b.a.y+vy*((lo-t0)/dot),0},
+                bq{b.a.x+vx*((hi-t0)/dot),b.a.y+vy*((hi-t0)/dot),0},
+                mp{(ap.x+bp.x)*.5f,(ap.y+bp.y)*.5f,0},mq{(aq.x+bq.x)*.5f,(aq.y+bq.y)*.5f,0};
+            const auto& ta=ground[a.triangle];const auto& tb=ground[b.triangle];
+            if(std::abs(plane(ta,mp).z-plane(tb,mp).z)>climb||std::abs(plane(ta,mq).z-plane(tb,mq).z)>climb)continue;
+            auto add=[&](const Triangle& source,Point p,Point q,Point v) {
+                Triangle t=source;t.a=plane(source,p);t.b=plane(source,q);t.c=plane(source,v);
+                if((t.b.x-t.a.x)*(t.c.y-t.a.y)-(t.b.y-t.a.y)*(t.c.x-t.a.x)<0)std::swap(t.b,t.c);
+                seams.push_back(t);
+            };
+            add(ta,ap,mp,mq);add(ta,ap,mq,aq);add(tb,mp,bp,bq);add(tb,mp,bq,mq);
+        }
+    }
+    return seams;
 }
 }

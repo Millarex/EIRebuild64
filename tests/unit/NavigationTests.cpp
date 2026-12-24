@@ -158,4 +158,130 @@ TEST_CASE("К закрытому центру объекта пути нет, а
     }
 }
 
+// Bug found on 2026-12-24: the original game limits the slope along each axis, so a diagonal path may be steeper.
+// Measuring the full slope closed the way from the seventh location to the Sands (gz8g).
+TEST_CASE("Предел склона считается по осям, как в исходной игре")
+{
+    const auto climb = [](AgentType agent, float degrees) {
+        const float rise = std::tan(degrees * 3.14159265f / 180.f) / std::sqrt(2.f);
+        const auto at = [rise](int x, int y) {
+            return Point{float(x), float(y), std::min(std::max(float(x + y) - 16.f, 0.f), 8.f) * rise};
+        };
+        Geometry hill;
+        for (int y = 0; y < 20; ++y)
+            for (int x = 0; x < 20; ++x)
+            {
+                Triangle triangle;
+                triangle.terrain = true;
+                // Split along the contour lines, so every face of the slope has the same plane.
+                triangle.a = at(x, y), triangle.b = at(x + 1, y), triangle.c = at(x, y + 1);
+                hill.ground.push_back(triangle);
+                triangle.a = at(x + 1, y), triangle.b = at(x + 1, y + 1), triangle.c = at(x, y + 1);
+                hill.ground.push_back(triangle);
+            }
+        const auto mesh = Bake(hill, Agents[agent].profile);
+        Request request;
+        request.source = {5, 5, 0};
+        request.goal = {15, 15, 8 * rise};
+        request.height = Agents[agent].profile.height;
+        return std::string(StatusName(Find(*mesh, request).status));
+    };
+    CHECK(climb(Human, 45) == "complete");
+    CHECK(climb(Human, 55) == "no_path");
+    // The user asked to leave the biggest walkers as they are.
+    CHECK(climb(Giant, 45) == "no_path");
+}
+
+// Bug found on 2026-12-24: a lowered drawbridge did not reach the walkable map at all.
+TEST_CASE("По опущенному мосту можно пройти, по поднятому нельзя")
+{
+    constexpr int lowered = BridgeObject(7, 0), raised = BridgeObject(7, 1);
+    const auto& profile = Agents[Human].profile;
+    Geometry geometry;
+    AddQuad(geometry, {0, 0}, {8, 12}, 0, 0, false);
+    AddQuad(geometry, {14, 0}, {22, 12}, 0, 0, false);
+    const auto deck = [&](int object, float nearZ, float farZ) {
+        const auto first = geometry.ground.size();
+        // The real bridge of gz5g ends 4 to 10 cm short of its abutment.
+        AddQuad(geometry, {8.06f, 4}, {13.94f, 8}, nearZ, farZ, false);
+        for (auto i = first; i < geometry.ground.size(); ++i)
+            geometry.ground[i].object = object, geometry.ground[i].surface = (std::uint64_t(unsigned(object)) << 32) | 2;
+    };
+    deck(lowered, 0, 0);
+    deck(raised, 0, 8);
+    const auto seams = FacingSeams(geometry.ground);
+    CHECK_FALSE(seams.empty());
+    geometry.ground.insert(geometry.ground.end(), seams.begin(), seams.end());
+    geometry.Bounds();
+
+    const auto sources = std::make_shared<Geometry>(geometry);
+    IndexSources(*sources, profile.tileCells * profile.cellSize);
+    const auto without = [&](int object) {
+        Geometry world = geometry;
+        world.ground.erase(std::remove_if(world.ground.begin(), world.ground.end(),
+                               [object](const Triangle& t) { return t.object == object; }),
+            world.ground.end());
+        return world;
+    };
+    const auto cross = [&](const Mesh& mesh) {
+        Request request;
+        request.source = {3, 6, 0};
+        request.goal = {19, 6, 0};
+        request.height = profile.height;
+        return std::string(StatusName(Find(mesh, request).status));
+    };
+    // The same steps as in the game: build with one state, then replace the tiles when the lever moves.
+    const auto mesh = Build(without(lowered), profile, "unit-test");
+    const auto publish = [&](int absent) {
+        mesh->sources = sources;
+        mesh->excludedObjects = {absent};
+        const auto world = without(absent);
+        const float width = mesh->data->getParams()->tileWidth;
+        for (int z = 0; z * width < geometry.maximum.z - geometry.minimum.z; ++z)
+            for (int x = 0; x * width < geometry.maximum.x - geometry.minimum.x; ++x)
+                ReplaceTile(*mesh, *RebuildTile(world, profile, x, z), x, z);
+    };
+    mesh->sources = sources;
+    mesh->excludedObjects = {lowered};
+    IndexSurfaces(*mesh);
+    CHECK(cross(*mesh) == "no_path");
+
+    publish(raised);
+    CHECK(cross(*mesh) == "complete");
+    Location middle;
+    REQUIRE(Project(*mesh, {11, 6, 0}, .05f, .3f, middle, profile.height));
+    CHECK(int(middle.surface >> 32) == lowered);
+
+    publish(lowered);
+    CHECK(cross(*mesh) == "no_path");
+    // Whoever stood there is moved to the nearest bank.
+    Location bank;
+    REQUIRE(NearestSupport(*mesh, middle.position, 4, 1.5f, bank, profile.height, 0));
+    CAPTURE(bank.position.x);
+    CHECK((bank.position.x < 8.3f || bank.position.x > 13.7f));
+}
+
+// Found on 2026-12-24 while comparing maps: a pedestal with a walkable top closed the shell lever of gz4g.
+TEST_CASE("Мостом считается только модель моста")
+{
+    for (const char* bridge : {"stbr9", "stbr14", "stbr17"})
+        CHECK(BridgeModel(bridge));
+    for (const char* other : {"stst145", "stga8", "stbuho48", "st", ""})
+        CHECK_FALSE(BridgeModel(other));
+}
+
+TEST_CASE("Номер положения моста не пересекается с номерами объектов")
+{
+    for (int id : {1, 4575, (1 << 28) - 1})
+        for (int state = 0; state < BridgeStates; ++state)
+        {
+            const int object = BridgeObject(id, state);
+            CHECK(IsBridgeObject(object));
+            CHECK(BridgeOwner(object) == id);
+            CHECK(BridgeState(object) == state);
+        }
+    CHECK_FALSE(BridgeId(0));
+    CHECK_FALSE(BridgeId(1 << 28));
+}
+
 TEST_SUITE_END();

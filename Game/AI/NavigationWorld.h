@@ -76,6 +76,12 @@ class NavigationWorld {
     std::map<int,std::vector<Navigation::Solid>> liveFlightObjects,appliedFlightObjects;
 
     std::set<int> bakedStatic,dirtyObjects;
+    // Levers with a walkable part, by the number of baked states. A state that
+    // is not on the map is listed in absentStatic under its BridgeObject ID.
+    std::map<int,int> bridges;
+    std::set<int> removedBridges;
+    void SyncBridge(int id);
+    void LeaveRemovedBridges();
     unsigned updateProfile=0;
     std::shared_ptr<Navigation::Geometry> sources;
     std::shared_ptr<const Navigation::Geometry> originalSources;

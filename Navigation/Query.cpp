@@ -752,7 +752,7 @@ bool Constrain(const Mesh& m,Point from,Point desired,Location& result,float hei
     // unrelated wall. Project only onto polygons actually reached in this
     // local traversal, with at most 1 mm of numerical correction.
     float best=1.e30f,bestXY=1.e30f;Location selected;const char* failure="blocked_edge";
-    const float limit=Flies(m.profile)?1.e30f:m.profile.climb+std::tan(m.profile.slope*3.14159265f/180.f)*std::hypot(desired.x-from.x,desired.y-from.y)+.001f;
+    const float limit=Flies(m.profile)?1.e30f:m.profile.climb+SteepestRise(m.profile)*std::hypot(desired.x-from.x,desired.y-from.y)+.001f;
     for(int i=0;i<count;++i) {
         float point[3]{};if(dtStatusFailed(q.closestPointOnPoly(visited[i],end,point,nullptr)))continue;
         const float error=std::hypot(point[0]-end[0],point[2]-end[2]);

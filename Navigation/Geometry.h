@@ -65,6 +65,21 @@ private:
     std::map<std::pair<int,int>, SurfaceCells> surfaceCells;
     int SurfaceCell(float coordinate, float origin, int tile) const;
 };
+// A drawbridge is a lever with walkable parts. Every lever state is baked as a
+// separate source object, so moving the bridge only changes which one is excluded.
+// Object IDs of the world are positive, these are negative.
+constexpr int BridgeStates=8;
+// Game models are named by kind, "stbr" is a bridge. Gates, hatches and pedestals also carry
+// BASE parts: importing those closes the ground below, as with the shell post of gz4g.
+inline bool BridgeModel(const std::string& resourceName) { return resourceName.compare(0,4,"stbr")==0; }
+constexpr bool BridgeId(int id) { return id>0&&id<(1<<28); }
+constexpr int BridgeObject(int id,int state) { return -(id*BridgeStates+state); }
+constexpr bool IsBridgeObject(int object) { return object<0; }
+constexpr int BridgeOwner(int object) { return -object/BridgeStates; }
+constexpr int BridgeState(int object) { return -object%BridgeStates; }
+// Closes sub-cell gaps between facing walkable BASE edges, also of neighbouring
+// objects. Each half keeps its own plane and source: a step stays a step.
+std::vector<Triangle> FacingSeams(const std::vector<Triangle>& ground);
 // Convex XZ footprint of an actual transformed solid BV, not its world AABB.
 std::vector<float> Footprint(const Solid& solid, float& low, float& high);
 }

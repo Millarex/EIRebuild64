@@ -34,7 +34,7 @@ std::mutex queueLock;
 std::deque<Strike> captions, records;
 constexpr std::size_t kQueue = 512;
 
-// The whole journal of a run is limited to 100 MB, blows may take less than a third of it.
+// A journal file holds 100 MB, then the run continues in the next one. Blows of a run take less than a third of one file.
 constexpr std::size_t kJournalBudget = 30u * 1024 * 1024;
 std::size_t journalBytes = 0;
 

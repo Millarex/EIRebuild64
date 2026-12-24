@@ -578,6 +578,7 @@
     <ClInclude Include="Game\Resources\Streams.h" />
     <ClInclude Include="Game\Core\StringProcessing.h" />
     <ClInclude Include="Game\World\StuffMapObjects.h" />
+    <ClInclude Include="Game\World\MapCorrections.h" />
     <ClInclude Include="Game\World\UseRing.h" />
     <ClInclude Include="Game\World\StuffMOClientSpec.h" />
     <ClInclude Include="Game\World\Terrain.h" />
@@ -660,6 +661,7 @@
     <ClInclude Include="Game\Diagnostics\ErrorDialog.h" />
     <ClInclude Include="Game\Diagnostics\FrameDiagnostics.h" />
     <ClInclude Include="Game\Diagnostics\GameMemorySnapshot.h" />
+    <ClInclude Include="Game\Diagnostics\JournalFiles.h" />
     <None Include="Game\Diagnostics\Notification.inl" />
     <None Include="Game\Effects\ModExtendedParticle.inl" />
     <ClInclude Include="Game\Effects\PhysicsFxClient.h" />

@@ -1394,7 +1394,14 @@ BOOL CScriptThreadState::Segment(CScript *pScript, CScript *pCommandOwner)
         case SC_GODMODE:
             pPlayer = theWorldServer.GetPlayer((int)pCmd->params[0]);
             if (pPlayer)
+            {
+                // The journal must tell a run with cheats from an honest one.
+                const int nPrevious = pPlayer->bGod;
                 pPlayer->bGod = (int)pCmd->params[1];
+                if (nPrevious != pPlayer->bGod)
+                    GameJournal::Event("MODE", "god", "player=%d level=%d previous=%d source=script",
+                                       (int)pCmd->params[0], int(pPlayer->bGod), nPrevious);
+            }
             break;
         case SC_SETPLAYERAGGRESSION:
             break;

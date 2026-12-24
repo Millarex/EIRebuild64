@@ -16,6 +16,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "ObjectDBReader.h"
 #include "MapEditObject.h"
 #include "MapEditorChunkIDs.h"
+#include "MapCorrections.h"
+#include "../Diagnostics/GameJournal.h"
 #include "MapObjectManager.h"
 #include "../Units/UnitServer.h"
 
@@ -239,6 +241,14 @@ bool CGameMOBFile::Read(CBasicObjectMap &objects, SDiplomation &dipl, CString &s
                     {
                         pNewObject->SetParentChunk(&sObjChunk);
                         pNewObject->ReadAllSubChunks();
+                        if (const auto *pPlaced = dynamic_cast<CMEObject *>(pNewObject))
+                        {
+                            CPlot3D &pt = pNewObject->p_ptPosition;
+                            const float fOldZ = pt.z;
+                            if (MapCorrections::Correct(pPlaced->p_nID, pPlaced->p_szTemplate, pt.x, pt.y, pt.z))
+                                GameJournal::Event("WORLD", "map_correction", "NID=%d model=%s z=%.3f old_z=%.3f",
+                                                   pPlaced->p_nID, (LPCSTR)pPlaced->p_szTemplate, pt.z, fOldZ);
+                        }
                         objects.SetAt(pNewObject->p_nID, pNewObject);
                         pNewObject = NULL;
                     }

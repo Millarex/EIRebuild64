@@ -1209,6 +1209,9 @@
     <ClInclude Include="Game\Core\StringProcessing.h">
       <Filter>Game\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Game\World\MapCorrections.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\UseRing.h">
       <Filter>Game\World</Filter>
     </ClInclude>
@@ -1819,6 +1822,9 @@
       <Filter>Game\Diagnostics</Filter>
     </ClInclude>
     <ClInclude Include="Game\Diagnostics\GameMemorySnapshot.h">
+      <Filter>Game\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Diagnostics\JournalFiles.h">
       <Filter>Game\Diagnostics</Filter>
     </ClInclude>
     <None Include="Game\Diagnostics\Notification.inl">

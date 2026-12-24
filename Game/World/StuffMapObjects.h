@@ -188,6 +188,18 @@ public:
     virtual void GetUsePoints(CArray<CPlot3D, CPlot3D &> &points, float fpUnitRadius);
     //
     int GetCurrentState() const { return nCurrentState; }
+    int GetTotalStates() const { return nTotalStates; }
+    // Offline map import: takes the shape of a state without switching the lever, then returns.
+    template <class Visit> void VisitStateShape(int nState, Visit visit)
+    {
+        const float fpGrace = complection.grace;
+        complection.grace = nTotalStates > 1 ? float(nState) / (nTotalStates - 1) : 0;
+        LoadFigureBoundingVolumes(GetMaskName());
+        visit();
+        complection.grace = fpGrace;
+        LoadFigureBoundingVolumes(GetMaskName());
+        CreateCurrentPlacement();
+    }
     bool IsNavigationDoor() const { return bIsDoor; }
     virtual float GetAttackDistance();
     // новое состояние (-1)-следующее и время, за которое рычаг должен переключится в это состояние

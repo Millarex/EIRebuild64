@@ -293,27 +293,27 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
     $began = (Get-Date).AddSeconds(-1)
     $process = [Diagnostics.Process]::Start($start)
     Write-Host 'Игра запущена. Когда закончите, выйдите из неё, здесь появится итог по журналу.'
-    if ($Diagnostics) { Write-Host 'Диагностика включена: каждые 5 секунд в журнал пишутся замеры. За один запуск играйте не дольше часа.' }
+    if ($Diagnostics) { Write-Host 'Диагностика включена: каждые 5 секунд в журнал пишутся замеры.' }
     $process.WaitForExit()
     $code = $process.ExitCode
     $logs = Join-Path $root 'Logs64'
-    $journal = $null
+    $journals = @()
     if (Test-Folder $logs) {
-        $journal = Get-ChildItem -LiteralPath $logs -Filter 'journal-*.log' | Where-Object { $_.LastWriteTime -ge $began } |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        # Длинный сеанс состоит из нескольких файлов: journal-...log, затем .part02.log и дальше.
+        $journals = @(Get-ChildItem -LiteralPath $logs -Filter 'journal-*.log' | Where-Object { $_.LastWriteTime -ge $began } | Sort-Object Name)
     }
     Say 'Итог'
     Write-Host ('Игра закрылась через {0:0.0} мин, код выхода {1}.' -f ((Get-Date) - $began).TotalMinutes, $code)
-    if ($journal) {
+    if ($journals.Count) {
         # Журнал с диагностикой занимает десятки мегабайт, конвейер Get-Content читал бы его слишком долго.
-        $bad = @(foreach ($line in [IO.File]::ReadLines($journal.FullName)) {
+        $bad = @(foreach ($journal in $journals) { foreach ($line in [IO.File]::ReadLines($journal.FullName)) {
             if ($line -cmatch '^\S+ g=\d+ (ERROR \S+|SAVE load_failed|SESSION (mod_required|render_resources_missing)) ') { $line }
-        })
+        } })
         if ($bad.Count) {
             Warn "ошибок в журнале: $($bad.Count). Первые:"
             $bad | Select-Object -First 5 | ForEach-Object { Write-Host "  $($_.Substring(0, [Math]::Min(300, $_.Length)))" }
         } else { Write-Host 'Ошибок в журнале нет.' }
-        Write-Host "Журнал: $($journal.FullName)"
+        foreach ($journal in $journals) { Write-Host "Журнал: $($journal.FullName)" }
     } else { Warn "новый журнал в $logs не появился, игра не дошла до запуска." }
     if ($code -ne 0) { Warn 'игра завершилась с ошибкой. Вернуть прежнюю версию: tools\test-game.cmd -Rollback' }
     $code
