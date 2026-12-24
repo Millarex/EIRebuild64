@@ -150,8 +150,10 @@ public:
     // One complete sensing batch per side, not one Tick per observer. Visible
     // union must be collected before absence is evaluated. Membership/sight are
     // supplied by the engine; no global dead/alive query is used here.
+    // Units in 'asleep' are alive but too far from the hero to be simulated.
+    // Nobody can see them, which says nothing about them being gone.
     void Tick(int elapsedTicks, bool mapActive, bool observationAvailable,
-              const std::vector<Observation> &visible)
+              const std::vector<Observation> &visible, const std::set<Identity> &asleep = {})
     {
         if (!mapActive || !observationAvailable || elapsedTicks < 0) return;
         const int oldLevel = Level();
@@ -177,6 +179,14 @@ public:
         {
             if (seen.count(entry.first)) continue;
             auto &m = entry.second;
+            if (asleep.count(entry.first) && !m.bodyReported)
+            {
+                // Also withdraws a false report restored from an older save.
+                if (m.absent) RemoveCase(state.pending, entry.first, m.episode);
+                m.absent = false;
+                m.unseenTicks = 0;
+                continue;
+            }
             m.unseenTicks += (std::min)(elapsedTicks, MissingTicks - m.unseenTicks);
             if (!m.absent && m.unseenTicks >= MissingTicks)
             {

@@ -361,7 +361,8 @@ inline int STerrainTile::GetMapTerrainIndex()
     return nTerrainIndexTable[nCostIndex][nSIndex];
 }
 /////////////////////////////////////////////////////////////////////////////////////
-static float fpUnitsHeights[8] = { 2, 0.4f, 1.0f, 1.6f, 2.2f, 1.7f, 3, 6 };
+// Same table as Navigation::LegacyClassHeight. Class 4 is the water limit of crabs.
+static float fpUnitsHeights[8] = { 2, 0.4f, 1.0f, 1.6f, 0.4f, 1.7f, 3, 6 };
 /////////////////////////////////////////////////////////////////////////////////////
 // CAITerrainMemory
 /////////////////////////////////////////////////////////////////////////////////////

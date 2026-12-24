@@ -3130,10 +3130,13 @@ BOOL CWorldClient::Draw()
         const bool alt = !visuals.briefingScreen && owned::bridge_embedded_alt_enabled() && theInterface.IsAltDown();
         std::vector<std::int32_t> usableObjects;
         if (alt) {
-            POSITION pos = objList.GetHeadPosition();
-            while (pos) {
-                auto* object = objList.GetNext(pos);
-                if (object && object->IsScientific() && !object->IsScientificDoor())
+            // Not objList: it holds only objects that still need a tick, and a
+            // chest or a lever leaves it as soon as it stands still.
+            for (auto* object : objects) {
+                if (!object)
+                    continue;
+                const bool corpse = object->WhoAmI() == HPC_UNIT && object->IsDead();
+                if (corpse || (object->IsScientific() && !object->IsScientificDoor()))
                     usableObjects.push_back(object->GetID());
             }
             std::sort(usableObjects.begin(), usableObjects.end());

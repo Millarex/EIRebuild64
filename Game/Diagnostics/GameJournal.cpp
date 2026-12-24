@@ -538,17 +538,17 @@ void MemorySnapshot(const char* reason,const char* allocationSource) noexcept {
         resourceObserved=s->resourceTick;
         ReleaseSRWLockShared(&s->memoryLock);
     }
-    const auto memory=CollectProcessMemory();constexpr double mb=1024.0*1024.0;
+    const bool scan=MemoryScanDue(reason);const auto memory=CollectProcessMemory(scan);constexpr double mb=1024.0*1024.0;
     SYSTEMTIME time={};GetLocalTime(&time);char line[5120]={};
     int length=_snprintf_s(line,sizeof(line),_TRUNCATE,
-        "%02u:%02u:%02u.%03u g=%lu %sMEMORY snapshot reason=%s zone=\"%s\" source=%s "
+        "%02u:%02u:%02u.%03u g=%lu %sMEMORY snapshot reason=%s detail=%s zone=\"%s\" source=%s "
         "process_valid=%d private_mb=%.3f working_set_mb=%.3f peak_working_set_mb=%.3f pagefile_mb=%.3f "
         "va_total_mb=%.3f va_free_mb=%.3f va_largest_free_mb=%.3f va_complete=%d va_regions=%u va_scan_ms=%.3f "
         "heap_count=%u textures_available=%d textures_count=%llu textures_loaded=%llu textures_bytes=%llu "
         "lru_count=%llu lru_bytes=%llu lru_allowed_bytes=%llu cache_count=%llu cache_bytes=%llu "
         "texture_snapshot=%s texture_age_ms=%lu",
         time.wHour,time.wMinute,time.wSecond,time.wMilliseconds,
-        static_cast<DWORD>(InterlockedCompareExchange(&gameTick,0,0)),failure?"ERROR ":"",reason,zone,
+        static_cast<DWORD>(InterlockedCompareExchange(&gameTick,0,0)),failure?"ERROR ":"",reason,scan?"full":"light",zone,
         allocationSource && *allocationSource?allocationSource:"none",memory.processValid,
         memory.privateBytes/mb,memory.workingSet/mb,memory.peakWorkingSet/mb,memory.pagefile/mb,
         memory.vaTotal/mb,memory.vaFree/mb,memory.vaLargest/mb,memory.vaComplete,memory.regions,memory.vaMilliseconds,

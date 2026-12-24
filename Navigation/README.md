@@ -256,6 +256,10 @@ Each ground profile retains the union of terrain admitted by classes 1..7.
 The profile's material class still selects its representative cost area;
 body radii, pose clearances and movement speeds are unchanged. Bits 0..3
 are nested pose permissions; bits 4..11 forbid the corresponding AI class.
+No race uses class 4, so it carries the water limit of low bodies (algorithm
+33): `NavigationWorld::TerrainClass` maps a class-5 unit lower than 0.8 m to
+it. The race table puts mud crabs next to lizardmen, and at 0.35 m tall they
+were admitted to water 1.6 m deep.
 Terrain exclusions are eroded at the full profile radius independently of
 physical clearance. Contours split at class-mask boundaries without consuming
 additional Recast area IDs or admitting the terrain policy onto a BASE above

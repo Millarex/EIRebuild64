@@ -123,6 +123,7 @@ class NavigationWorld {
     std::filesystem::path VariantDirectory(const std::filesystem::path& root) const;
     void CheckVariant() const;
     const Navigation::BodySize& Body(CUnit* unit);
+    int TerrainClass(CUnit* unit); // Which terrain permissions of the baked mesh apply.
     int Type(CUnit* unit,int aiClass);
     float Height(CUnit* unit,int aiClass=3);
     Navigation::Mesh* ForUnit(CUnit* unit,int aiClass=3);

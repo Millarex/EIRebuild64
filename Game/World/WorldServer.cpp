@@ -1188,6 +1188,74 @@ BOOL CWorldServer::GetExitDirection(int nExit, CString &szZone, int &nZoneEntran
     nZoneEntrance = exits[nExit].nZoneEntrance;
     return TRUE;
 }
+/////////////////////////////////////////////////////////////////////////////////////
+// A closed door or a raised bridge must stay an obstacle: only a place connected
+// with the hero counts.
+bool CWorldServer::FindExitPlace(CUnit *pHero, int nExit, CPlot3D &ptPlace)
+{
+    if (!pHero || nExit < 0 || nExit >= exits.GetSize())
+        return false;
+    SZoneExit &exit = exits[nExit];
+    static const float parts[] = { 0.5f, 0.25f, 0.75f };
+    for (float fy : parts)
+        for (float fx : parts)
+        {
+            CPlot3D pt(exit.ex1 + (exit.ex2 - exit.ex1) * fx, exit.ey1 + (exit.ey2 - exit.ey1) * fy, 0);
+            if (!exit.IsIn(pt.x, pt.y) || !aiMap.TileInBounds(Float2AITile(pt.x), Float2AITile(pt.y)))
+                continue;
+            Navigation::Location place;
+            if (!aiMap.Navigation().Accessible(pHero, { pt.x, pt.y, aiMap.GetTileHeight(pt) }, 0.5f, place) ||
+                !exit.IsIn(place.position.x, place.position.y))
+                continue;
+            ptPlace = CPlot3D(place.position.x, place.position.y, 0);
+            return true;
+        }
+    return false;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+bool CWorldServer::IsHeadingToExit(CUnit *pHero, int nExit)
+{
+    CPlot3D ptTarget;
+    return pHero && nExit >= 0 && nExit < exits.GetSize() &&
+           static_cast<CUnitServer *>(pHero->GetUnitSpecific())->GetPathDestination(ptTarget) &&
+           exits[nExit].IsIn(ptTarget.x, ptTarget.y);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+bool CWorldServer::IsPeacefulAround(CUnit *pHero, const CPlot3D &ptPlace, float fRadius)
+{
+    CPlayer *pPlayer = GetPlayer(0);
+    CPlayerServer *pPlayerServer = pPlayer ? dynamic_cast<CPlayerServer *>(pPlayer->GetPlayerSpecific()) : nullptr;
+    if (!pHero || !pPlayerServer || pPlayerServer->dangerState == WDS_COMBAT || ModEncounter::AccessLocked(*this))
+        return false;
+    CMapObjPtrHashIterator iterator;
+    for (CMapObject *object = iterator.GetFirst(&dynamicObjs); !iterator.IsReachEnd(); object = iterator.GetNext())
+    {
+        if (!object || object->IsInvalid() || object->IsUnreferenced() || object->WhoAmI() != HPC_UNIT)
+            continue;
+        CUnit *unit = static_cast<CUnit *>(object);
+        if (ModOutOfCombatRegeneration::IsLivingHostile(unit, pPlayer->GetPlayerNumber()) &&
+            (std::min)(distanceXY2(unit->GetCP(), pHero->GetCP()), distanceXY2(unit->GetCP(), ptPlace)) <= fRadius * fRadius)
+            return false;
+    }
+    return true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// A script can send a stranger after the hero to start a dialogue on arrival.
+// Leaving now would lose that dialogue.
+bool CWorldServer::IsHeroAwaited(CUnit *pHero)
+{
+    CMapObjPtrHashIterator iterator;
+    for (CMapObject *object = iterator.GetFirst(&dynamicObjs); !iterator.IsReachEnd(); object = iterator.GetNext())
+    {
+        if (!object || object->IsInvalid() || object->IsUnreferenced() || object->WhoAmI() != HPC_UNIT || object->IsDead())
+            continue;
+        CUnit *unit = static_cast<CUnit *>(object);
+        auto *server = unit->GetOwner() ? nullptr : dynamic_cast<CUnitServer *>(unit->GetUnitSpecific());
+        if (server && !unit->CheckFlag(OBJ_HIDDEN) && server->logic.HasFollowOrder(pHero))
+            return true;
+    }
+    return false;
+}
 // -------------------------------- Create effects
 // ---------------------------------------------------------
 /////////////////////////////////////////////////////////////////////////////////////

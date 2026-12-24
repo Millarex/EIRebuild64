@@ -244,7 +244,7 @@ const Navigation::BodySize& NavigationWorld::Body(CUnit* unit) {
 Navigation::Mesh* NavigationWorld::ForUnit(CUnit* unit,int aiClass) {
     if(!loaded)return nullptr;
     try {
-        const int type=Type(unit,unit?unit->GetAIClass():aiClass);
+        const int type=Type(unit,unit?TerrainClass(unit):aiClass);
         if(type==Flying){if(unit)flyingUnits.insert(unit->GetID());if(!meshes[Flying])LoadFlying();else if(flightDeferred){FlushFlight();UpdateSources(true);}}
         return type<AgentCount?meshes[type].get():nullptr;
     }
@@ -356,12 +356,12 @@ std::uint64_t NavigationWorld::Bake(const std::filesystem::path& directory,Navig
             auto point=[](const nlohmann::json& j){return Point{j.at(0).get<float>(),j.at(1).get<float>(),j.at(2).get<float>()};};
             const auto from=point(record.at("source")),goal=point(record.at("goal"));
             auto* unit=world.GetUnit(record.at("unit").get<int>());
-            int type=unit?Type(unit,unit->GetAIClass()):Human;
+            int type=unit?Type(unit,TerrainClass(unit)):Human;
             if(record.contains("profile"))for(int i=0;i<AgentCount;++i)if(record["profile"]==Agents[i].name)type=i;
             auto& mesh=*meshes[type];const float height=record.value("height",unit?Height(unit):1.6f);
             record["profile_used"]=Agents[type].name;record["height_used"]=height;
             if(record.at("kind")=="random_goal"||record.at("kind")=="class_support") {
-                const int c=record.value("class",unit?unit->GetAIClass():int(mesh.profile.materialClass));
+                const int c=record.value("class",unit?TerrainClass(unit):int(mesh.profile.materialClass));
                 const auto flags=ExcludeClass(c);const bool expected=record.value("expected",true);
                 Location at;Point selected;bool accepted=false;
                 if(record.at("kind")=="class_support") {
@@ -395,7 +395,7 @@ std::uint64_t NavigationWorld::Bake(const std::filesystem::path& directory,Navig
             Request request;request.source=from;request.goal=goal;request.height=height;request.maxLength=record.value("max_length",1.e6f);
             const bool flat=record.value("flat_cost",true);
             if(!flat) {
-                SRouteCostsInfo costs;world.aiMap.GetRouteCosts(unit?unit->GetAIClass():3,costs);
+                SRouteCostsInfo costs;world.aiMap.GetRouteCosts(unit?TerrainClass(unit):3,costs);
                 for(int i=1;i<16;++i)request.areaCosts[i]=float(costs.pTerrainCosts[i])/1024.f;
             }
             record["area_costs"]=request.areaCosts;
@@ -441,7 +441,7 @@ std::uint64_t NavigationWorld::Bake(const std::filesystem::path& directory,Navig
         CUnit* human=nullptr;CUnit* neighbour=nullptr;
         for(const auto& entry:world.mapObjects)if(auto* unit=dynamic_cast<CUnit*>(entry.second)) {
             saved.push_back({unit,unit->GetCP(),unit->navLocation});world.aiMap.RemoveObject(unit);
-            if(Type(unit,unit->GetAIClass())==Human&&Height(unit)>=1.6f&&!human)human=unit;
+            if(Type(unit,TerrainClass(unit))==Human&&Height(unit)>=1.6f&&!human)human=unit;
             else if(!neighbour)neighbour=unit;
         }
         auto startWalker=[&](CUnit* unit,SAIPath& path) {
@@ -608,8 +608,13 @@ int NavigationWorld::Type(CUnit* unit,int aiClass) {
     const int type=unit&&unit->GetUserUnitStats()->cLocomotion==3?Navigation::Flying:Navigation::ProfileForRadius(radius,aiClass==0);
     return type;
 }
+int NavigationWorld::TerrainClass(CUnit* unit) {
+    // The race table puts crabs next to lizardmen and allows both the same depth.
+    const int c=unit->GetAIClass();
+    return c==Navigation::LizardClass&&Body(unit).height[0]<Navigation::LowBodyHeight?Navigation::LowBodyClass:c;
+}
 float NavigationWorld::Height(CUnit* unit,int aiClass) {
-    const int c=std::clamp(unit?unit->GetAIClass():aiClass,0,7);
+    const int c=std::clamp(unit?TerrainClass(unit):aiClass,0,7);
     const auto& profile=Agents[Type(unit,c)].profile;
     // Geometry chooses clearance; retain the old class's ceiling as an upper
     // bound, so a taller visual does not lose an already permitted passage.
@@ -642,8 +647,8 @@ bool NavigationWorld::ObserveAir(CUnit* unit,AirEvent event,unsigned& suppressed
 }
 void NavigationWorld::RejectMovement(CUnit* unit,Navigation::Point source,Navigation::Point goal) {
     if(!unit)return;
-    rejectedMoves[unit->GetID()]={source,goal,observerRevision,GetTickCount64()+1500,Type(unit,unit->GetAIClass()),
-        unit->GetAIClass(),Height(unit),Radius(unit)};
+    rejectedMoves[unit->GetID()]={source,goal,observerRevision,GetTickCount64()+1500,Type(unit,TerrainClass(unit)),
+        TerrainClass(unit),Height(unit),Radius(unit)};
     pathSearches.erase(unit->GetID());groundGoals.erase(unit->GetID());failedQueries.erase(unit->GetID());
 }
 Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navigation::Point goal,float maxLength,float goalRadius,const float* costs,int aiClass,Navigation::GoalPolicy goalPolicy,const Navigation::Location* goalSupport) {
@@ -672,7 +677,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
     Navigation::Request request;request.goalPolicy=goalPolicy;request.start=unit?&unit->navLocation:nullptr;request.source=from;request.goal=goal;request.maxLength=maxLength;request.goalRadius=goalRadius;request.height=Height(unit,aiClass);
     request.goalSupport=goalSupport;
     request.reuseRoute=queryReuse;
-    request.excludedFlags=static_cast<unsigned short>(1u<<(std::clamp(unit?unit->GetAIClass():aiClass,0,7)+4));
+    request.excludedFlags=static_cast<unsigned short>(1u<<(std::clamp(unit?TerrainClass(unit):aiClass,0,7)+4));
     request.obstacles=queryObstacles;
     // Back off unchanged rejected moves across AI stop/start cycles. Expiry
     // permits recovery after temporary failures even without changed inputs.
@@ -680,8 +685,8 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
         const auto rejected=rejectedMoves.find(unit->GetID());
         if(rejected!=rejectedMoves.end()) {
             const auto& saved=rejected->second;
-            if(GetTickCount64()<saved.after&&saved.revision==observerRevision&&saved.profile==Type(unit,unit->GetAIClass())&&
-               saved.aiClass==unit->GetAIClass()&&saved.height==request.height&&
+            if(GetTickCount64()<saved.after&&saved.revision==observerRevision&&saved.profile==Type(unit,TerrainClass(unit))&&
+               saved.aiClass==TerrainClass(unit)&&saved.height==request.height&&
                saved.radius==Radius(unit)&&
                Distance(saved.source,from)<.001f&&Distance(saved.goal,goal)<.001f) {
                 Navigation::Route refused;refused.status=Status::NoPath;return refused;
@@ -703,7 +708,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
         if(previous!=groundGoals.end()) {
             const auto& saved=previous->second;
             const auto at=saved.status==Status::Complete?saved.endpoint.position:saved.source;
-            if(saved.generation==generation&&saved.profile==Type(unit,unit->GetAIClass())&&
+            if(saved.generation==generation&&saved.profile==Type(unit,TerrainClass(unit))&&
                saved.height==request.height&&saved.radius==goalRadius&&saved.maxLength==maxLength&&
                saved.excludedFlags==request.excludedFlags&&Distance(saved.requested,goal)<.001f&&Distance(at,from)<.001f) {
                 Navigation::Route route;route.status=saved.status;route.goalStatus=saved.reason;
@@ -755,7 +760,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
         route.status=Status::NoPath;route.points.clear();route.corridor.clear();return route;
     }
     if(!sourceDirty.empty()) {
-        const int profile=Type(unit,unit?unit->GetAIClass():aiClass);
+        const int profile=Type(unit,unit?TerrainClass(unit):aiClass);
         if(Pending(profile)) {
         bool stale=route.status!=Status::Complete||Pending(profile,from,from)||Pending(profile,goal,goal);
         if(!stale)for(auto ref:route.corridor) {
@@ -770,7 +775,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
         if(route.status==Status::Complete&&route.goalStatus!=Status::Complete&&!route.points.empty()) {
             GroundGoal saved;saved.requested=goal;saved.source=from;
             if(!route.points.empty())saved.endpoint=route.points.back();
-            saved.generation=generation;saved.profile=Type(unit,unit->GetAIClass());
+            saved.generation=generation;saved.profile=Type(unit,TerrainClass(unit));
             saved.height=request.height;saved.radius=goalRadius;saved.maxLength=maxLength;saved.excludedFlags=request.excludedFlags;
             saved.status=route.status;saved.reason=route.goalStatus;groundGoals[unit->GetID()]=saved;
         }
@@ -779,7 +784,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
     unsigned suppressed=0;
     if(ObserveAir(unit,AirEvent::Query,suppressed)) {
         const auto end=route.points.empty()?goal:route.points.back().position;
-        GameJournal::Event("NAV","air_query","unit=%d result=%s profile=%s locomotion=%u class=%d pose=%d height=%.3f altitude=%.3f from=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) end=(%.3f,%.3f,%.3f) points=%zu length=%.3f suppressed=%u",unit->GetID(),StatusName(route.status),mesh->profileId.c_str(),unsigned(unit->GetUserUnitStats()->cLocomotion),unit->GetAIClass(),int(unit->GetCurrentPose()),request.height,unit->GetCP().z,from.x,from.y,from.z,goal.x,goal.y,goal.z,end.x,end.y,end.z,route.points.size(),route.length,suppressed);
+        GameJournal::Event("NAV","air_query","unit=%d result=%s profile=%s locomotion=%u class=%d pose=%d height=%.3f altitude=%.3f from=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) end=(%.3f,%.3f,%.3f) points=%zu length=%.3f suppressed=%u",unit->GetID(),StatusName(route.status),mesh->profileId.c_str(),unsigned(unit->GetUserUnitStats()->cLocomotion),TerrainClass(unit),int(unit->GetCurrentPose()),request.height,unit->GetCP().z,from.x,from.y,from.z,goal.x,goal.y,goal.z,end.x,end.y,end.z,route.points.size(),route.length,suppressed);
     }
     if(route.status==Status::Complete&&route.goalStatus!=Status::Complete&&unit&&!route.points.empty()) {
         const auto at=route.points.back().position;
@@ -787,7 +792,7 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
     }
     // Hero failures remain observable after NPCs exhaust the background quota.
     if(route.status!=Navigation::Status::Complete&&((unit&&unit->IsHero())||failures++<16))
-        GameJournal::Event("NAV","query_failed","unit=%d reason=%s from=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) profile=%s class=%d pose=%d height=%.3f goal_radius=%.3f max_length=%.3f route_length=%.3f start_surface=%llu start_polygon=%llu mesh_generation=%llu obstacles=%zu",unit?unit->GetID():-1,Navigation::StatusName(route.status),from.x,from.y,from.z,goal.x,goal.y,goal.z,mesh->profileId.c_str(),unit?unit->GetAIClass():aiClass,unit?int(unit->GetCurrentPose()):-1,request.height,goalRadius,maxLength,route.length,static_cast<unsigned long long>(unit?unit->navLocation.surface:0),static_cast<unsigned long long>(unit?unit->navLocation.polygon:0),static_cast<unsigned long long>(mesh->generation),queryObstacles?queryObstacles->size():0);
+        GameJournal::Event("NAV","query_failed","unit=%d reason=%s from=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) profile=%s class=%d pose=%d height=%.3f goal_radius=%.3f max_length=%.3f route_length=%.3f start_surface=%llu start_polygon=%llu mesh_generation=%llu obstacles=%zu",unit?unit->GetID():-1,Navigation::StatusName(route.status),from.x,from.y,from.z,goal.x,goal.y,goal.z,mesh->profileId.c_str(),unit?TerrainClass(unit):aiClass,unit?int(unit->GetCurrentPose()):-1,request.height,goalRadius,maxLength,route.length,static_cast<unsigned long long>(unit?unit->navLocation.surface:0),static_cast<unsigned long long>(unit?unit->navLocation.polygon:0),static_cast<unsigned long long>(mesh->generation),queryObstacles?queryObstacles->size():0);
     if(unit&&route.status==Status::Complete)for(const auto& at:route.points) {
         if(std::hypot(at.position.x-from.x,at.position.y-from.y)<.001f)continue;
         YieldAlong(unit,from,at.position);break;
@@ -799,7 +804,7 @@ bool NavigationWorld::Goal(CUnit* unit,Navigation::Point reference,Navigation::L
     // An untyped AI point has no chosen floor. Resolve original world support
     // across the source height range, preferring the origin's floor by height.
     const float vertical=mesh->sources->maximum.y-mesh->sources->minimum.y+4.f;
-    return Navigation::Project(*mesh,reference,.15f,vertical,result,Height(unit),Navigation::ExcludeClass(unit->GetAIClass()));
+    return Navigation::Project(*mesh,reference,.15f,vertical,result,Height(unit),Navigation::ExcludeClass(TerrainClass(unit)));
 }
 std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& route,float limit) {
     std::vector<CPlot3D> markers;
@@ -811,7 +816,7 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
         path.push_back({AITile2Meter(node.point.x),AITile2Meter(node.point.y),node.supportZ});
     }
     Location cursor;
-    const auto flags=ExcludeClass(unit->GetAIClass());const float height=Height(unit);
+    const auto flags=ExcludeClass(TerrainClass(unit));const float height=Height(unit);
     if(!Flies(mesh->profile))StartLocation(*mesh,path.front(),cursor,height,flags);
     CRouteWalker walker;walker.SetSpeeds(FP_SHOW_PATH_SPEED,1e10f);walker.CreateWalkerRoute(route);
     const int tick=owner->GetSegmentTimeCounter();
@@ -847,14 +852,14 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
 }
 bool NavigationWorld::Support(CUnit* unit,Navigation::Point point,Navigation::Location& result) {
     auto* mesh=ForUnit(unit);
-    return mesh&&((dirtyObjects.empty()&&sourceDirty.empty())||!Pending(Type(unit,unit?unit->GetAIClass():3),point,point))&&Navigation::Project(*mesh,point,.001f,4.f,result,Height(unit),Navigation::ExcludeClass(unit?unit->GetAIClass():3));
+    return mesh&&((dirtyObjects.empty()&&sourceDirty.empty())||!Pending(Type(unit,unit?TerrainClass(unit):3),point,point))&&Navigation::Project(*mesh,point,.001f,4.f,result,Height(unit),Navigation::ExcludeClass(unit?TerrainClass(unit):3));
 }
 bool NavigationWorld::Reachable(CUnit* unit,CUnit* target,float maxLength,float reach) {
     auto* mesh=ForUnit(unit);if(!mesh)return false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto from=Position(unit,map),to=Position(target,map);
     if(std::hypot(from.x-to.x,from.y-to.y)>maxLength+reach)return false;
-    Location a,b;const float height=Height(unit);const auto flags=ExcludeClass(unit->GetAIClass());
+    Location a,b;const float height=Height(unit);const auto flags=ExcludeClass(TerrainClass(unit));
     a=unit->navLocation;
     dtQueryFilter filter;filter.setIncludeFlags(ClearanceMask(mesh->profile,height));filter.setExcludeFlags(flags);
     const bool current=a.generation==mesh->generation&&a.radius==mesh->profile.radius&&a.height==height&&
@@ -937,11 +942,11 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     queryObstacles=&obstacles;queryReuse=nullptr;
     unsigned supportRejected=0,occupied=0,unreachable=0;
     std::vector<Location> admitted;Location origin;
-    if(!StartLocation(*mesh,from,origin,Height(unit),ExcludeClass(unit->GetAIClass())))return false;
+    if(!StartLocation(*mesh,from,origin,Height(unit),ExcludeClass(TerrainClass(unit))))return false;
     for(const auto point:candidates) {
         Location candidate;
-        if(Pending(Type(unit,unit->GetAIClass()),point,point)||
-           !Navigation::NearestSupport(*mesh,point,.25f,1.f,candidate,Height(unit),Navigation::ExcludeClass(unit->GetAIClass()))){++supportRejected;continue;}
+        if(Pending(Type(unit,TerrainClass(unit)),point,point)||
+           !Navigation::NearestSupport(*mesh,point,.25f,1.f,candidate,Height(unit),Navigation::ExcludeClass(TerrainClass(unit)))){++supportRejected;continue;}
         const float radius=std::hypot(candidate.position.x-center.x,candidate.position.y-center.y);
         if(radius<inner||radius>outer){++supportRejected;continue;}
         if(map.CheckCircleCollision(unit,CPlot3D(candidate.position.x,candidate.position.y,unit->GetCP().z),&candidate,false,nullptr,true)){++occupied;continue;}
@@ -951,7 +956,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     for(size_t i=0;i<admitted.size()&&i<3;++i) {
         const auto& candidate=admitted[i];
         CAIRoute route;
-        if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,unit->GetAIClass(),nullptr,GoalPolicy::Exact,nullptr,&candidate)){++unreachable;continue;}
+        if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,nullptr,&candidate)){++unreachable;continue;}
         YieldAlong(unit,candidate.position,candidate.position);
         result=candidate;return true;
     }
@@ -963,7 +968,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
 }
 bool NavigationWorld::Accessible(CUnit* unit,Point point,float horizontal,Location& result) {
     auto* mesh=ForUnit(unit);if(!mesh)return false;
-    const auto flags=Navigation::ExcludeClass(unit->GetAIClass());const float height=Height(unit);
+    const auto flags=Navigation::ExcludeClass(TerrainClass(unit));const float height=Height(unit);
     Location origin;
     return StartLocation(*mesh,Position(unit,static_cast<CWorldServer*>(unit->GetWorld())->aiMap),origin,height,flags)&&
            Navigation::NearestSupport(*mesh,point,horizontal,1.5f,result,height,flags)&&
@@ -1058,11 +1063,11 @@ bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
 }
 bool NavigationWorld::CanPlace(CUnit* unit,Navigation::Point point,int aiClass) {
     CorePerf::Scope total(CorePerf::NavigationTotal),timing(CorePerf::NavigationPlace);
-    auto* mesh=ForUnit(unit,aiClass);if(!mesh||((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit?unit->GetAIClass():aiClass),point,point)))return false;
+    auto* mesh=ForUnit(unit,aiClass);if(!mesh||((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit?TerrainClass(unit):aiClass),point,point)))return false;
     if(Navigation::Levitates(mesh->profile)&&unit)point.z=static_cast<CWorldServer*>(unit->GetWorld())->aiMap.GetTileSurface(CPlot3D(point.x,point.y,0));
     // A pose must fit at the actual point; projecting it by 5 cm can admit a
     // taller pose beside a crown, then leave the new route outside its mesh.
-    Navigation::Location location;return Navigation::Project(*mesh,point,.001f,4.f,location,Height(unit,aiClass),static_cast<unsigned short>(1u<<(std::clamp(unit?unit->GetAIClass():aiClass,0,7)+4)));
+    Navigation::Location location;return Navigation::Project(*mesh,point,.001f,4.f,location,Height(unit,aiClass),static_cast<unsigned short>(1u<<(std::clamp(unit?TerrainClass(unit):aiClass,0,7)+4)));
 }
 bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point desired,Navigation::Location& result,const CAIRoute* route) {
     CorePerf::Scope total(CorePerf::NavigationTotal),timing(CorePerf::NavigationStep);
@@ -1080,7 +1085,7 @@ bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point 
         }
     } corners(route);
     const auto* address=unit?&unit->navLocation:nullptr;
-    const bool accepted=mesh&&((dirtyObjects.empty()&&sourceDirty.empty())||!Pending(Type(unit,unit->GetAIClass()),from,desired))&&(route?Navigation::Follow(*mesh,from,desired,corners,result,Height(unit),&reason,address,static_cast<unsigned short>(1u<<(unit->GetAIClass()+4))):Navigation::Constrain(*mesh,from,desired,result,Height(unit),&reason,address,static_cast<unsigned short>(1u<<(unit->GetAIClass()+4))));
+    const bool accepted=mesh&&((dirtyObjects.empty()&&sourceDirty.empty())||!Pending(Type(unit,TerrainClass(unit)),from,desired))&&(route?Navigation::Follow(*mesh,from,desired,corners,result,Height(unit),&reason,address,static_cast<unsigned short>(1u<<(TerrainClass(unit)+4))):Navigation::Constrain(*mesh,from,desired,result,Height(unit),&reason,address,static_cast<unsigned short>(1u<<(TerrainClass(unit)+4))));
     if(!accepted) {
         const auto now=GetTickCount64();
         if((unit&&unit->IsHero())||stepFailures++<16||now>=nextStepLog) {
@@ -1098,8 +1103,8 @@ Navigation::StraightResult NavigationWorld::TraceStraight(CUnit* unit,const Navi
        !std::isfinite(request.bodyRadius)||request.bodyRadius<=0||std::fabs(std::hypot(request.direction.x,request.direction.y)-1)>.001f)return result;
     auto* mesh=ForUnit(unit);if(!mesh){result.status=Status::NoMesh;return result;}
     const auto end=Point{request.source.x+request.direction.x*request.distance,request.source.y+request.direction.y*request.distance,request.source.z};
-    if(Pending(Type(unit,unit->GetAIClass()),request.source,end)){result.status=Status::Updating;return result;}
-    Location current;const auto flags=Navigation::ExcludeClass(unit->GetAIClass());
+    if(Pending(Type(unit,TerrainClass(unit)),request.source,end)){result.status=Status::Updating;return result;}
+    Location current;const auto flags=Navigation::ExcludeClass(TerrainClass(unit));
     if(!StartLocation(*mesh,request.source,current,Height(unit),flags)){result.status=Status::NoStart;return result;}
     result.endpoint=current;result.points.push_back(current);result.status=Status::Complete;
     const int count=(std::max)(1,int(std::ceil(request.distance/.08f)));
@@ -1133,7 +1138,7 @@ bool NavigationWorld::GuardTurn(CUnit* unit,SAIPath& path,float time,bool& pendi
     if(!std::isfinite(speed)||speed<=0)return false;
     const float ahead=1.f+(Radius(unit)+.15f)*2.f/speed;
     const int samples=std::clamp(int(std::ceil(ahead*speed/.16f)),2,128);
-    const int type=Type(unit,unit->GetAIClass());
+    const int type=Type(unit,TerrainClass(unit));
     for(int i=0;i<=samples;++i) {
         CPlot3D point(Meter2AITile(from.x),Meter2AITile(from.y),0),direction;
         bool rotating=false;float v=0,z=from.z;int x=-1,y=-1;
@@ -1143,7 +1148,7 @@ bool NavigationWorld::GuardTurn(CUnit* unit,SAIPath& path,float time,bool& pendi
         if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(type,current.position,desired)){pending=true;return true;}
         Location next;
         // Exact constrained sweep, with no funnel, nearest-floor search or detour.
-        if(!Constrain(*mesh,current.position,desired,next,Height(unit),nullptr,&current,ExcludeClass(unit->GetAIClass()))||
+        if(!Constrain(*mesh,current.position,desired,next,Height(unit),nullptr,&current,ExcludeClass(TerrainClass(unit)))||
            std::hypot(next.position.x-desired.x,next.position.y-desired.y)>.02f||
            std::abs(next.position.z-desired.z)>mesh->profile.climb+.001f)return false;
         current=next;if(!active)break;
@@ -1157,12 +1162,12 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
     auto waiting=[&](){move.waiting=true;move.finished=false;move.support=unit->navLocation;move.support.position=from;move.desired=from;move.speed=0;wait=0;return true;};
     if(path.navigationPending||(segment.IsMoving()&&path.navigationGeneration!=generation)) {
         auto* mesh=ForUnit(unit);if(!mesh)return false;
-        const int profile=Type(unit,unit->GetAIClass());
+        const int profile=Type(unit,TerrainClass(unit));
         if(Pending(profile,from,from)||(path.navigationPending&&Pending(profile)))return waiting();
         // Rebind at the same XY and height. Never place a moving unit on a
         // neighbouring floor just because its old polygon was retired.
         Location support;
-        if(!StartLocation(*mesh,from,support,Height(unit),Navigation::ExcludeClass(unit->GetAIClass()))||
+        if(!StartLocation(*mesh,from,support,Height(unit),Navigation::ExcludeClass(TerrainClass(unit)))||
            std::hypot(support.position.x-from.x,support.position.y-from.y)>.02f||std::abs(support.position.z-from.z)>mesh->profile.climb+.001f)return false;
         unit->navLocation=support;
         if(path.navigationTurned)path.navigationGeneration=generation;
@@ -1211,7 +1216,7 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
         move.support.position=from;wait=0;queues.erase(unit->GetID());
         return observed(true);
     }
-    if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit->GetAIClass()),from,move.desired))return waiting();
+    if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,TerrainClass(unit)),from,move.desired))return waiting();
     if(!Step(unit,from,move.desired,move.support,&segment.route)){
         move.boundaryBlocked=boundary.Active();ModArena::Blocked(boundary,move.desired,3);return observed(false);
     }
@@ -1397,7 +1402,7 @@ void NavigationWorld::LeaveRemovedBridges() {
         auto* mesh=ForUnit(unit);if(!mesh||mesh->profile.movement==Navigation::Movement::Flying)continue;
         const auto from=unit->navLocation.position;Location bank;bool found=false;
         for(float height:{1.5f,4.f})for(float radius:{2.f,4.f,8.f,12.f})
-            if(!found)found=NearestSupport(*mesh,from,radius,height,bank,Height(unit),ExcludeClass(unit->GetAIClass()));
+            if(!found)found=NearestSupport(*mesh,from,radius,height,bank,Height(unit),ExcludeClass(TerrainClass(unit)));
         if(found) {
             auto cp=unit->GetCP();cp.x=bank.position.x;cp.y=bank.position.y;
             found=owner->aiMap.MoveObject(unit,cp);
@@ -1538,8 +1543,8 @@ bool NavigationWorld::Spawn(CUnit* unit,CAIMap& map) {
 }
 bool NavigationWorld::Place(CUnit* unit,CAIMap& map) {
     if(!loaded)return false;auto* mesh=ForUnit(unit);if(!mesh)return false;
-    auto from=Position(unit,map);if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit->GetAIClass()),from,from))return false;Navigation::Location location;
-    if(!Navigation::ResolveLocation(*mesh,from,&unit->navLocation,location,Height(unit),static_cast<unsigned short>(1u<<(unit->GetAIClass()+4)))) {
+    auto from=Position(unit,map);if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,TerrainClass(unit)),from,from))return false;Navigation::Location location;
+    if(!Navigation::ResolveLocation(*mesh,from,&unit->navLocation,location,Height(unit),static_cast<unsigned short>(1u<<(TerrainClass(unit)+4)))) {
         if(failures++<16)GameJournal::Event("NAV","placement_failed","unit=%d profile=%s radius=1",unit->GetID(),mesh->profileId.c_str());
         return false;
     }
@@ -1552,12 +1557,12 @@ bool NavigationWorld::Place(CUnit* unit,CAIMap& map) {
 }
 
 bool NavigationWorld::RandomGoal(CUnit* unit,Navigation::Point center,float radius,Navigation::Point& goal,Navigation::RandomShape shape) {
-    auto* mesh=ForUnit(unit);if(!mesh||((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit->GetAIClass()))))return false;
+    auto* mesh=ForUnit(unit);if(!mesh||((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,TerrainClass(unit)))))return false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto from=Position(unit,map);
     const bool found = Navigation::RandomReachable(
         *mesh, from, center, radius, Height(unit), []() { return ::random.GetFloat(0.f, 1.f); },
-        goal, Navigation::ExcludeClass(unit->GetAIClass()), &unit->navLocation, shape,
+        goal, Navigation::ExcludeClass(TerrainClass(unit)), &unit->navLocation, shape,
         unit->GetID());
     unsigned suppressed=0;
     if(ObserveAir(unit,AirEvent::RandomGoal,suppressed)) {

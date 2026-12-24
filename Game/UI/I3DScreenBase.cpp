@@ -20,6 +20,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../World/WorldInterface.h"
 #include "../World/WorldClient.h"
 #include "../World/WorldServer.h"
+#include "../World/ExitSkip.h"
 #include "TextManager.h"
 #include "../Core/StringProcessing.h"
 #include "../Players/PlayerClient.h"
@@ -139,6 +140,7 @@ void CI3DScreenBase::OnActivate()
     IWorldClient.EnableAmbientSounds();
     IWorldServer.SetWeather(EW_CLEAR, 0);
 
+    bLeaveNow = false;
     AddHandler(dbgnew CI3DHandlerSystemKeys(pI3D));
 
     AddHandler(dbgnew CI3DHandlerNewCamera(pI3D));
@@ -449,6 +451,13 @@ void CI3DScreenBase::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 
         break;
     case VK_SPACE:
+        if (eMode == BSM_MOVEMENT)
+        {
+            SkipRunToExit((nFlags & 0x4000) != 0);
+            SetProcessed();
+            return;
+        }
+        dwDialogueKeyTime = GetTickCount();
         if (eMode == BSM_BRIEFING)
         {
             pI3D->BeginFX("buttons\\base\\click1.wav");
@@ -609,6 +618,46 @@ void CI3DScreenBase::OnMouseMove(UINT nFlags, CPoint point)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
+bool CI3DScreenBase::IsExitOpen(int nExit)
+{
+    const CString szZone = IWorldClient.GetExitZoneName(nExit);
+    return szZone.CompareNoCase("none") != 0 && IWorld.GSGetVar(CString("z.") + szZone) != 1.f;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// The rule itself is in ExitSkip.h. It works in every zone with this screen, that
+// is in every zone marked as a base on the global map.
+void CI3DScreenBase::SkipRunToExit(bool bKeyRepeat)
+{
+    CUnit *pHero = pMainHero ? theWorldServer.GetUnit(pMainHero->GetID()) : nullptr;
+    if (!pHero || bKeyRepeat || bLeaveNow || nCheckExit >= theWorld.GetNumExits())
+        return;
+    CPlot3D ptExit;
+    ExitSkip::Conditions c;
+    c.screenFree = walks.empty() && bDoCheckExit;
+    const DWORD dwNow = GetTickCount();
+    c.dialogueJustEnded = dwDialogueKeyTime && dwNow - dwDialogueKeyTime < ExitSkip::DialogueGuardMs;
+    // Impatient presses at the end of a dialogue come in a row.
+    if (c.dialogueJustEnded)
+        dwDialogueKeyTime = dwNow;
+    c.heroFree = !pHero->IsDead() && !pHero->CheckFlag(UNIT_BLOCKED) && !bCageBriefing;
+    c.exitOpen = IsExitOpen(nCheckExit);
+    c.reachable = c.heroFree && c.exitOpen && theWorldServer.FindExitPlace(pHero, nCheckExit, ptExit);
+    c.peaceful = c.reachable && theWorldServer.IsPeacefulAround(pHero, ptExit, ExitSkip::EnemyRadius);
+    c.nobodyApproaches = !theWorldServer.IsHeroAwaited(pHero);
+    c.alreadyWalking = theWorldServer.IsHeadingToExit(pHero, nCheckExit);
+    const ExitSkip::Action action = ExitSkip::Decide(c);
+    GameJournal::Event("WORLD", "exit_skip",
+                       "action=%s exit=%s screen=%d dialogue=%d hero=%d open=%d reachable=%d peaceful=%d awaited=%d",
+                       action == ExitSkip::Action::Leave ? "leave" : action == ExitSkip::Action::Run ? "run" : "none",
+                       GameJournal::Quote(IWorldClient.GetExitZoneName(nCheckExit)).c_str(), int(c.screenFree),
+                       int(c.dialogueJustEnded), int(c.heroFree), int(c.exitOpen), int(c.reachable), int(c.peaceful),
+                       int(!c.nobodyApproaches));
+    if (action == ExitSkip::Action::Run)
+        static_cast<CUnitServer *>(pHero->GetUnitSpecific())->logic.StartMove(ptExit, true);
+    else if (action == ExitSkip::Action::Leave)
+        bLeaveNow = true; // OnIdle leaves through the same code as a hero who has arrived
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenBase::OnIdle()
 {
     fIdleTime += GetFrameTime();
@@ -750,16 +799,12 @@ void CI3DScreenBase::OnIdle()
         CParty &party = IWorldClient.GetParty();
         if (bDoCheckExit && party.people.GetSize() > 0)
         {
-            CString szVarName = IWorldClient.GetExitZoneName(nCheckExit);
-            if (szVarName.CompareNoCase("none") == 0)
-                return;
-            szVarName = CString("z.") + szVarName;
-            if (IWorld.GSGetVar(szVarName) == 1.f)
+            if (!IsExitOpen(nCheckExit))
                 return;
 
             CPersonages personages, peopleOnExit;
             personages.Add(&party.people[0]);
-            if (IWorldClient.ArePersonagesAtExit(personages, nCheckExit, peopleOnExit))
+            if (bLeaveNow || IWorldClient.ArePersonagesAtExit(personages, nCheckExit, peopleOnExit))
             {
                 NGame::bNeedRender = false;
                 IWorldClient.ExitZone(nCheckExit);

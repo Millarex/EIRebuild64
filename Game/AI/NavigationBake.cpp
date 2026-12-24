@@ -675,14 +675,14 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
     for(int type=0;type<AgentCount;++type) {
         const auto& mesh=*built[type];const int c=mesh.profile.materialClass;
         unsigned oldCount=0,lost=0,gained=0,waterGained=0,forbiddenWaterGained=0,stepCount=0,stepFailed=0,stepStalled=0;
-        const float heights[]={2,.4f,1,1.6f,2.2f,1.7f,3,6};const float height=(std::min)(heights[c],ClearanceHeights(mesh.profile).back());
+        const float height=(std::min)(Navigation::LegacyClassHeight(unsigned(c)),ClearanceHeights(mesh.profile).back());
         for(int y=3;y<sourceMap->YSize()-3;++y)for(int x=3;x<sourceMap->XSize()-3;++x) {
             const bool oldPass=((sourceMap->map[y][x].dwTerrains>>(c*4))&15)!=0;
             if(oldPass)++oldCount;CPlot3D cp(AITile2Meter(x+.5f),AITile2Meter(y+.5f),0);
             Point p{cp.x,cp.y,c==0?sourceMap->GetTileSurface(cp):sourceMap->GetTileHeight(cp)};Location at;
             const bool onMesh=Project(mesh,p,.05f,4.f,at,height);
             if(!oldPass){if(onMesh){++gained;if(sourceMap->map[y][x].nDepth>0) {
-                ++waterGained;const int depth=sourceMap->map[y][x].nDepth,limit=c==1?0:sourceMap->GetMapHeight(heights[c]);
+                ++waterGained;const int depth=sourceMap->map[y][x].nDepth,limit=c==1?0:sourceMap->GetMapHeight(Navigation::LegacyClassHeight(unsigned(c)));
                 const bool forbidden=c!=0&&(depth==N_AI_MAX_DEPTH+1||depth>=limit-1);
                 if(forbidden)++forbiddenWaterGained;
                 water<<Agents[type].name<<','<<p.x<<','<<p.y<<','<<p.z<<','<<depth<<','<<limit<<','<<forbidden<<','<<at.surface<<','<<sourceMap->NavigationLegacyRejection(c,x,y)<<'\n';
@@ -717,7 +717,7 @@ std::uint64_t NavigationBake::Bake(const std::string& mapName,const std::string&
         auto* object=sourceWorld->GetMapObject(entry.first);const char* model=object?static_cast<LPCSTR>(object->GetMaskName()):"unknown";
         for(int type=0;type<AgentCount;++type) {
             const auto& mesh=*built[type];Location start;bool placed=false;
-            const float classHeights[]={2,.4f,1,1.6f,2.2f,1.7f,3,6};const float height=classHeights[mesh.profile.materialClass];
+            const float height=Navigation::LegacyClassHeight(mesh.profile.materialClass);
             for(size_t k=0;k<samples.size();k+= (std::max)(size_t(1),samples.size()/32))if(Project(mesh,samples[k],.05f,.3f,start,height)&&(start.surface>>32)==unsigned(entry.first)){placed=true;break;}
             Route best;Point destination{};
             if(placed)for(Point outside:std::vector<Point>{{low.x-1,(low.y+high.y)*.5f,0},{high.x+1,(low.y+high.y)*.5f,0},{(low.x+high.x)*.5f,low.y-1,0},{(low.x+high.x)*.5f,high.y+1,0}}) {

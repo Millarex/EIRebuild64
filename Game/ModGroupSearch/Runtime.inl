@@ -628,7 +628,14 @@ void Update()
             visible[side].push_back({c.unit,c.position});
         const int observers=int(std::count_if(candidates.begin(),candidates.end(),[&](const GroupSearch::Candidate &c){return c.eligible&&c.side==side;}));
         const bool observing=observers>0;
-        runtime.expedition.Awareness().Tick(elapsed,true,observing,visible[side]);
+        std::set<GroupSearch::Identity> asleep;
+        for(const auto &entry:before.awareness.memories)
+        {
+            if(activeIds.count(entry.first))continue;
+            CUnit *distant=theWorldServer.GetUnit(entry.first.id);
+            if(distant&&distant->GetSubtypeID()==entry.first.subtype&&!distant->IsDead())asleep.insert(entry.first);
+        }
+        runtime.expedition.Awareness().Tick(elapsed,true,observing,visible[side],asleep);
         std::vector<GroupSearch::Assignment> pickupOrders;
         const bool pickupBusy=GGS_Pickup(runtime,activeUnits,bodies[side],tick,pickupOrders);
         for(const auto &m:runtime.expedition.Awareness().Save().memories)

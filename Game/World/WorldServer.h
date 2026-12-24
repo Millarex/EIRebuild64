@@ -197,6 +197,11 @@ public:
     void StoreSave(CSave &file);
     //
     BOOL GetExitDirection(int nExit, CString &szZone, int &nZoneEntrance);
+    // Facts about the way to an exit of a peaceful zone, see ExitSkip.h
+    bool FindExitPlace(CUnit *pHero, int nExit, CPlot3D &ptPlace);
+    bool IsHeadingToExit(CUnit *pHero, int nExit);
+    bool IsPeacefulAround(CUnit *pHero, const CPlot3D &ptPlace, float fRadius);
+    bool IsHeroAwaited(CUnit *pHero);
     //
     CPlayer *GetPlayer(int nPlayer);
     // crap function for sending camera position to client

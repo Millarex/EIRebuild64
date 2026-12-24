@@ -13,9 +13,13 @@ inline const Agent Agents[]={
     {"levitate",       {.5f,.2f,60.f,.35f,.2f,.05f,96,0,Movement::Levitate}},
     {"flying",         {1.f,.2f,90.f,.35f,.3f,.05f,96,0,Movement::Flying}}
 };
+// No race in the game data uses class 4. It carries the water limit of low
+// bodies: a crab 0.35 m tall otherwise walked along the bottom 1.6 m deep.
+constexpr int LizardClass=5,LowBodyClass=4;
+constexpr float LowBodyHeight=.8f;
 // Height selection is shared by unit movement and read-only profile probes.
 inline float LegacyClassHeight(unsigned aiClass) {
-    constexpr float heights[]={2,.4f,1,1.6f,2.2f,1.7f,3,6};
+    constexpr float heights[]={2,.4f,1,1.6f,.4f,1.7f,3,6};
     return heights[aiClass<8?aiClass:7];
 }
 inline float SelectedClearance(const Profile& profile,float height) {

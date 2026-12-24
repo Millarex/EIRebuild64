@@ -96,6 +96,9 @@ private:
 
     float fIdleTime;
 
+    bool bLeaveNow = false;          // the player skipped the run to the exit
+    DWORD dwDialogueKeyTime = 0;     // last space press that belonged to a dialogue
+
 public:
     std::vector<SBriefingUnit> parts;
     bool briefingWeaponsHidden = false;
@@ -111,6 +114,8 @@ private:
     void FillBriefingsList(int nUnitID);
     CString GetBriefingLocalName(LPCTSTR pszName);
     void InitTopicMode(CUnit *pUnit);
+    bool IsExitOpen(int nExit);
+    void SkipRunToExit(bool bKeyRepeat);
     void RedrawTopics();
     void GetPersLocalNames();
     void NextCommand(bool bSkip = false);

@@ -310,4 +310,38 @@ TEST_CASE("Номер положения моста не пересекаетс�
     CHECK_FALSE(BridgeId(1 << 28));
 }
 
+// Bug found on 2026-12-24: the search used up the frame budget and the hero walked the raw corridor, up to a third longer.
+TEST_CASE("Путь спрямляется, даже если поиск исчерпал время кадра")
+{
+    Geometry field;
+    for (int y = 0; y < 48; ++y)
+        for (int x = 0; x < 48; ++x)
+            AddQuad(field, {float(x), float(y), 0}, {float(x + 1), float(y + 1), 0}, 0, 0, true);
+    AddSlab(field, {20, 14, -1}, {24, 48, 3});
+    AddSlab(field, {30, 0, -1}, {33, 30, 3});
+    const auto mesh = Bake(field, Agents[Human].profile);
+
+    const auto route = [&](double budget) {
+        SlicedSearch search;
+        Request request;
+        request.source = {3, 40, 0};
+        request.goal = {45, 6, 0};
+        request.height = 1.6f;
+        request.sliced = &search;
+        request.ensureProgress = true;
+        Route result;
+        do
+        {
+            double left = budget;
+            request.frameBudgetMs = &left;
+            result = Find(*mesh, request);
+        } while (result.status == Status::Updating);
+        return result;
+    };
+    const auto starved = route(1e-6), rich = route(1000);
+    REQUIRE(starved.status == Status::Complete);
+    CHECK(starved.straightened);
+    CHECK(starved.cost == doctest::Approx(rich.cost));
+}
+
 TEST_SUITE_END();

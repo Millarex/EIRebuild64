@@ -18,6 +18,8 @@ const char* StatusName(Status s) {
     switch(s){case Status::Complete:return "complete";case Status::NoMesh:return "no_mesh";case Status::Invalid:return "invalid";case Status::NoStart:return "no_start";case Status::NoGoal:return "no_goal";case Status::NoPath:return "no_path";case Status::Limit:return "search_limit";case Status::TooLong:return "too_long";case Status::Updating:return "updating";}return "invalid";
 }
 namespace {
+constexpr unsigned SmoothingSamples=512;
+constexpr unsigned SmoothingMicroseconds=1000;
 dtNavMeshQuery* Query(const Mesh& m) {
     return m.query.get();
 }
@@ -450,7 +452,12 @@ Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t trace
     result.status=straighten(corridor,result);
     if(result.status!=Status::Complete){result.points.clear();result.corridor.clear();return result;}
     result.plannedCost=result.cost;
-    unsigned smoothingWork=std::chrono::steady_clock::now()<deadline?256:0;
+    // The finished search often leaves nothing of the frame budget, and an
+    // unsmoothed corridor walks through portal midpoints, up to a third longer
+    // than needed. Smoothing runs once per route, so it owns a small slice of
+    // time instead of the search's leftovers.
+    const auto smoothingDeadline=std::max(deadline,std::chrono::steady_clock::now()+std::chrono::microseconds(SmoothingMicroseconds));
+    unsigned smoothingWork=SmoothingSamples;
     if(count>1&&!ingress) {
         // Use the movement portal traversal for visibility too. Detour's float
         // raycast can stop at a shared grid corner although the segment passes
@@ -462,7 +469,7 @@ Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t trace
         bool clear=unsigned(samples)<=smoothingWork;
         if(clear)smoothingWork-=unsigned(samples);
         for(int i=1;clear&&i<=samples;++i) {
-            if((i&15)==1&&std::chrono::steady_clock::now()>=deadline){clear=false;break;}
+            if((i&15)==1&&std::chrono::steady_clock::now()>=smoothingDeadline){clear=false;break;}
             const float f=float(i)/samples;Location at;
             const auto previous=candidate.points.back();
             clear=Constrain(m,previous.position,{a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,a.z+(b.z-a.z)*f},at,height,nullptr,&previous,r.excludedFlags);
@@ -494,7 +501,7 @@ Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t trace
     // A route may turn around land before entering water. Shorten its visible
     // portions too; the source triangle identity is not a raster corner.
     for(size_t i=1;i+1<result.points.size();) {
-        if(!smoothingWork||std::chrono::steady_clock::now()>=deadline)break;
+        if(!smoothingWork||std::chrono::steady_clock::now()>=smoothingDeadline)break;
         const auto a=result.points[i-1],middle=result.points[i],b=result.points[i+1];
         bool clear=a.area==middle.area&&middle.area==b.area;
         const int samples=std::max(1,int(std::ceil(Distance(a.position,b.position)/m.profile.cellSize)));
@@ -503,7 +510,7 @@ Route Find(const Mesh &m, const Request &r, [[maybe_unused]] std::uint32_t trace
         Location previous=a;float cost=0;
         std::vector<dtPolyRef> crossed;
         for(int k=1;clear&&k<=samples;++k) {
-            if((k&15)==1&&std::chrono::steady_clock::now()>=deadline){clear=false;break;}
+            if((k&15)==1&&std::chrono::steady_clock::now()>=smoothingDeadline){clear=false;break;}
             const float f=float(k)/samples;Location at;
             clear=Constrain(m,previous.position,{a.position.x+(b.position.x-a.position.x)*f,a.position.y+(b.position.y-a.position.y)*f,a.position.z+(b.position.z-a.position.z)*f},at,height,nullptr,&previous,r.excludedFlags)&&at.area==a.area;
             if(clear){cost+=Distance(previous.position,at.position)*filter.getAreaCost(previous.area);crossed.push_back(at.polygon);previous=at;}

@@ -1368,10 +1368,11 @@ bool CUnitServer::CalcAttackDest(SUnitCommand &cmd, CAIFullRoute *pRes, bool *pP
         if (route.navigationPending)
         {
             Navigation::Location support;
-            const auto from = pWS->aiMap.Navigation().Position(lpUnit, pWS->aiMap);
+            // Look at the height of the place itself: armour on a cliff is far above the hero.
+            const auto &goal = route.navigationGoal.position;
             const float distance = distanceXY2(lpUnit->GetCP(), place);
             if (!lever || found || distance >= bestDistance ||
-                !pWS->aiMap.Navigation().Accessible(lpUnit, {place.x, place.y, from.z}, tolerance, support))
+                !pWS->aiMap.Navigation().Accessible(lpUnit, {place.x, place.y, goal.z}, tolerance, support))
                 return;
             pending = true;
             bestDistance = distance;
