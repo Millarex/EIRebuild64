@@ -61,6 +61,16 @@ void Fill(CombatReport::Side& side, CUnit* unit) {
         }
     }
 }
+// The spell of a weapon is a separate event: its damage or effect arrives after the blow.
+bool enchanting = false;
+
+void ToLog(Strike& strike) {
+    strike.number = ++strikes;
+    strike.tick = Tick();
+    std::lock_guard<std::mutex> guard(queueLock);
+    if (records.size() >= kQueue) records.pop_front();
+    records.push_back(strike);
+}
 void Publish(Strike& strike) {
     strike.number = ++strikes;
     strike.tick = Tick();
@@ -138,6 +148,9 @@ StrikeScope::StrikeScope(CUnit* target, CUnit* attacker, const SRPGAttackPortion
         strike.aimed = strike.landed = (std::min)(int(portion.hl), CombatReport::kAllParts);
         strike.called = portion.bCalledShot; strike.backstab = portion.fBackStabMultiplier;
         strike.rolled = portion.fpDamage;
+        strike.tool = strike.area || strike.kind == CombatReport::Kind::Magic ? CombatReport::Tool::Spell : CombatReport::Tool::Claws;
+        strike.enchant = enchanting && strike.tool == CombatReport::Tool::Spell;
+        for (int i = 0; i < CombatReport::kTypes; ++i) strike.share[i] = portion.fpAttacks[i];
         observed = true;
         active = &strike;
     } catch (...) { observed = false; }
@@ -147,6 +160,9 @@ StrikeScope::~StrikeScope() { active = previous; }
 void StrikeScope::Weapon(const CItemWeapon* weapon, bool left) noexcept try {
     if (!observed || !weapon) return;
     strike.kind = CombatReport::Kind::Weapon; strike.left = left;
+    const auto type = weapon->GetWeaponType();
+    strike.tool = type == RPGWST_BOW || type == RPGWST_CROSSBOW ? CombatReport::Tool::Arrow
+        : type == RPGWST_HANDS3 || type == RPGWST_HANDS7 ? CombatReport::Tool::Staff : CombatReport::Tool::Blade;
     strike.weapon = LPCSTR(weapon->GetShapeEntry()->szName);
     strike.weaponMin = weapon->GetDamageMin(); strike.weaponMax = weapon->GetDamageMax();
 } catch (...) {}
@@ -173,6 +189,11 @@ void StrikeScope::Finish(bool reached, bool damaged) noexcept try {
         strike.hpAfter = server->GetMapObjectServer()->GetCurrentHP();
         strike.killed = victim->IsDead() != FALSE;
         const auto& stats = *server->GetRPGStats();
+        // A blow to the whole body is already measured in health.
+        if (strike.landed < CombatReport::kAllParts) {
+            const auto& place = stats.hls[strike.landed];
+            if (place.fpMaxHP > 0 && place.fpVitality > 0) strike.health = strike.hpMax * place.fpVitality / place.fpMaxHP;
+        }
         for (int i = 0; i < int(RPG_NUM_HIT_LOCATIONS); ++i)
             if (states[i] == RPGALS_ACTIVE && stats.hls[i].state != RPGALS_ACTIVE) strike.newlyLost |= 1u << i;
     }
@@ -189,6 +210,19 @@ void ReportDirect(CUnit* victim, float before, float after, float maximum) noexc
     strike.rolled = before - after; strike.hpBefore = before; strike.hpAfter = after; strike.hpMax = maximum;
     strike.killed = after <= 0;
     Publish(strike);
+} catch (...) {}
+
+EnchantScope::EnchantScope(bool enchant) noexcept : previous(enchanting) { enchanting = enchant; }
+EnchantScope::~EnchantScope() { enchanting = previous; }
+
+void ReportEffect(CUnit* victim, CUnit* caster, const std::string& note, bool friendly) noexcept try {
+    if (!victim || !caster || victim->IsDead()) return;
+    Strike strike;
+    Fill(strike.victim, victim); Fill(strike.attacker, caster);
+    strike.kind = CombatReport::Kind::Magic; strike.tool = CombatReport::Tool::Spell;
+    strike.outcome = CombatReport::Outcome::Effect;
+    strike.enchant = enchanting; strike.friendly = friendly; strike.note = note;
+    ToLog(strike);
 } catch (...) {}
 
 std::vector<Strike> TakeForCaptions() { return Take(captions); }

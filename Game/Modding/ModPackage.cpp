@@ -2073,6 +2073,8 @@ void CModPackage::RememberStrike(const SRPGAttackPortion&ap,const NewCombat::Str
  CriticalRecord record{false,held,left};record.strike=strike;criticalAttacks[&ap]=std::move(record);
 }
 NewCombat::Strike* CModPackage::StrikeOf(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);return i==criticalAttacks.end()||!i->second.strike?nullptr:&*i->second.strike;}
+bool CModPackage::HoldWeaponSpell(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);if(i==criticalAttacks.end()||!i->second.strike)return false;return i->second.weaponSpell=true;}
+bool CModPackage::TakeWeaponSpell(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);if(i==criticalAttacks.end()||!i->second.weaponSpell)return false;i->second.weaponSpell=false;return true;}
 void CModPackage::MoveAttack(const SRPGAttackPortion&from,const SRPGAttackPortion&to){if(&from==&to)return;ForgetAttack(to);auto i=criticalAttacks.find(&from);if(i!=criticalAttacks.end()){criticalAttacks[&to]=std::move(i->second);criticalAttacks.erase(i);}}
 bool CModPackage::AttackIsLeft(const SRPGAttackPortion&ap)const{auto i=criticalAttacks.find(&ap);return i!=criticalAttacks.end()&&i->second.left;}
 std::shared_ptr<CItemWeapon> CModPackage::AttackWeapon(const SRPGAttackPortion&ap)const{auto i=criticalAttacks.find(&ap);return i==criticalAttacks.end()?nullptr:i->second.weapon;}

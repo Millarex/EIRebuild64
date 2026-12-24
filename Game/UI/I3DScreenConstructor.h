@@ -1,6 +1,7 @@
 #pragma once
 
 #include "I3DInventory.h"
+#include "../Rpg/ProgressReset.h"
 #include <vector>
 /////////////////////////////////////////////////////////////////////////////////////
 const int NUM_VISIBLE_ITEMS = 8;
@@ -164,7 +165,13 @@ private:
     int nLock;
     float fTime;
 
+    // Значок сброса прокачки, только на странице навыков.
+    int nResetFigure = -1, nResetArea = -1;
+    bool bResetWide = false;
+    CString szResetTip;
+
 private:
+    void PlaceReset();
     void OutputSkill(CRect &rc, LPCTSTR pszSkillName, int nVal, int nSecondVal = -1);
     void OutputSkill(CRect &rc, LPCTSTR pszSkillName, float nVal);
     void OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &unit, float load);
@@ -184,6 +191,8 @@ public:
     void SetPersonage(int nNewCurPers, LPCTSTR pszName);
     void StopPrimaryRepeat();
     void UpdateStats();
+    void UpdateReset(CPoint point, const ModProgression::ResetOffer &offer);
+    bool IsResetAt(CPoint point) { return nResetArea >= 0 && IsVisible() && HitTest(point) == nResetArea; }
     void UpdateModStats();
     void GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInfo);
 
@@ -230,7 +239,7 @@ private:
 
     int nLock;
     float fTime;
-    bool bResetHover = false;
+    ModProgression::ResetOffer resetOffer;
 
     enum
     {
@@ -250,9 +259,7 @@ private:
     void CopySkillsAndPerks();
     void RestoreSkillsAndPerks();
     bool GetInitialStats(SRPGUnitStats &initial);
-    int GetResetPrice();
-    void DrawResetButton();
-    void ResetProgress();
+    void UpdateResetOffer();
 
 public:
     CI3DObjectPerks(CInterface3D *pI, CI3DItemScreen *pScr)
@@ -264,8 +271,8 @@ public:
     bool IsModified();
     int GetExpTotal();
     int GetExpPrice();
-    void UpdateHover(CPoint point); // подсветка кнопки сброса
-    int GetPendingReset(); // деньги за сброс, который ждёт подтверждения
+    const ModProgression::ResetOffer &GetResetOffer() const { return resetOffer; }
+    void ResetProgress();
     void Confirm(bool bConfirm, bool bForAll = false);
 
     void Init();

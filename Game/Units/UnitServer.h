@@ -628,7 +628,10 @@ private:
     bool DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, float bonus, CombatFeed::RollScope &observed);
     bool DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttacker, float accuracyBonus=0);
     // если в оружии есть спелл он должен быть использован
-    void UseCurrentWeaponSpell(CMapObject *pTarget, CItemWeapon *attackWeapon=nullptr, bool leftHand=false);
+    // delivered: удар был издалека и уже попал, чары действуют у самой цели
+    void UseCurrentWeaponSpell(CMapObject *pTarget, CItemWeapon *attackWeapon=nullptr, bool leftHand=false, bool delivered=false);
+    // оружие, чей удар летит до цели: лук, арбалет, посох
+    static bool IsFlyingBlow(CItemWeapon *weapon);
     void UseArmorSpells(bool bBeforeAttack);
     void UseSpell();
     void UseTrap();

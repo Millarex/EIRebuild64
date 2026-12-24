@@ -10,14 +10,19 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <vector>
 
 namespace owned {
 
-enum class CombatIcon { miss, armor, critical, parry, block };
+// indent is empty: it moves a line to the right. The last seven are one little man with the struck part
+// of the body in red, in the order of the game's hit locations: head, body, left arm, right arm, left leg,
+// right leg and the whole body. He faces the reader, so his left arm is on the right of the picture.
+enum class CombatIcon { miss, armor, critical, parry, block, blade, left_blade, arrow, staff, spell, claws, back, indent,
+    man_head, man_body, man_left_arm, man_right_arm, man_left_leg, man_right_leg, man_whole };
 constexpr int kCombatIconSize = 48;
 constexpr int kCombatIconCount = 2;     // signs in the texture of combat_icon_pixels
-constexpr int kCombatLineIconCount = 5; // signs of combat_line_icon
+constexpr int kCombatLineIconCount = 20; // signs of combat_line_icon
 
 namespace combat_icon_detail {
 struct Point { float x, y; };
@@ -36,7 +41,7 @@ template <std::size_t N> float polygon(Point p, const Point (&points)[N]) {
     }
     return inside ? -distance : distance;
 }
-struct Sample { float shape, line; }; // distances to the white shape and to the dark lines on it
+struct Sample { float shape, line; bool red = false; }; // distances to the white shape and to the dark lines on it
 
 // A blade that swept past: a short sword and the long trail it left in the air.
 inline Sample miss(Point p) {
@@ -89,13 +94,72 @@ inline Sample block(Point p) {
     static constexpr Point star[] = {{25, 11}, {24, 11}, {21.5f, 19.5f}, {14, 22}, {21.5f, 24.5f}, {24, 34}, {25, 34}};
     return {polygon(p, shield), polygon(p, star)};
 }
+// What struck: a blade, an arrow, a staff, a spell or claws. No dark lines, they must read at 12 pixels.
+inline Sample blade(Point p) {
+    static constexpr Point edge[] = {{44, 3}, {43, 13}, {20, 35}, {13, 28}, {35, 5}};
+    const float hilt = (std::min)(segment(p, {9, 25}, {23, 39}) - 2.3f, segment(p, {15, 33}, {6, 42}) - 2.6f);
+    return {(std::min)(polygon(p, edge), hilt), 1e9f};
+}
+inline Sample arrow(Point p) {
+    static constexpr Point tip[] = {{45, 3}, {40, 22}, {33, 15}, {26, 8}};
+    float shape = (std::min)(polygon(p, tip), segment(p, {10, 38}, {34, 14}) - 1.9f);
+    for (float k : {0.f, 7.f}) {
+        shape = (std::min)(shape, segment(p, {8 + k, 40 - k}, {3 + k, 33 - k}) - 1.6f);
+        shape = (std::min)(shape, segment(p, {8 + k, 40 - k}, {15 + k, 45 - k}) - 1.6f);
+    }
+    return {shape, 1e9f};
+}
+inline Sample staff(Point p) {
+    // The head is a hook around a stone.
+    const float x = p.x - 35, y = p.y - 13, angle = std::atan2(y, x);
+    const float hook = angle > .3f && angle < 1.9f ? 1e9f : std::fabs(std::hypot(x, y) - 9.f) - 2.2f;
+    return {(std::min)((std::min)(hook, std::hypot(x, y) - 4.2f), segment(p, {6, 44}, {28, 20}) - 2.5f), 1e9f};
+}
+inline Sample spell(Point p) {
+    static constexpr Point large[] = {{20, 2}, {24, 18}, {40, 22}, {24, 26}, {20, 45}, {16, 26}, {2, 22}, {16, 18}};
+    static constexpr Point little[] = {{39, 29}, {41, 36}, {46, 38}, {41, 40}, {39, 46}, {37, 40}, {31, 38}, {37, 36}};
+    return {(std::min)(polygon(p, large), polygon(p, little)), 1e9f};
+}
+inline Sample claws(Point p) {
+    float shape = 1e9f;
+    for (float x : {0.f, 13.f, 26.f}) {
+        const Point cut[] = {{18 + x, 3}, {15 + x, 22}, {5 + x, 45}, {8 + x, 24}};
+        shape = (std::min)(shape, polygon(p, cut));
+    }
+    return {shape - .5f, 1e9f};
+}
+// A dagger in the back of a man.
+inline Sample back(Point p) {
+    static constexpr Point body[] = {{29, 17}, {41, 17}, {45, 31}, {42, 45}, {28, 45}, {27, 30}};
+    static constexpr Point edge[] = {{33, 30}, {26, 34}, {14, 34}, {14, 26}, {26, 26}};
+    const float dagger = (std::min)(polygon(p, edge), (std::min)(segment(p, {12, 23}, {12, 37}) - 1.9f, segment(p, {4, 30}, {11, 30}) - 2.1f));
+    const float man = (std::min)(polygon(p, body), std::hypot(p.x - 35, p.y - 9) - 6.5f);
+    return {(std::min)(dagger, man), dagger > 0 ? dagger - 2.f : 1e9f};
+}
+inline Sample man(Point p, int struck) {
+    static constexpr Point body[] = {{16, 15}, {32, 15}, {30, 31}, {18, 31}};
+    const float parts[] = {std::hypot(p.x - 24, p.y - 7.5f) - 6.f, polygon(p, body),
+        segment(p, {33, 17}, {42, 30}) - 2.7f, segment(p, {15, 17}, {6, 30}) - 2.7f,
+        segment(p, {28, 33}, {34, 44}) - 3.f, segment(p, {20, 33}, {14, 44}) - 3.f};
+    const auto nearest = std::min_element(std::begin(parts), std::end(parts));
+    return {*nearest, 1e9f, struck == 6 || int(nearest - parts) == struck};
+}
 inline Sample sample(CombatIcon icon, Point p) {
+    if (icon >= CombatIcon::man_head) return man(p, int(icon) - int(CombatIcon::man_head));
     switch (icon) {
+    case CombatIcon::blade: return blade(p);
+    case CombatIcon::left_blade: return blade({48 - p.x, p.y});
+    case CombatIcon::arrow: return arrow(p);
+    case CombatIcon::staff: return staff(p);
+    case CombatIcon::spell: return spell(p);
+    case CombatIcon::claws: return claws(p);
+    case CombatIcon::back: return back(p);
     case CombatIcon::miss: return miss(p);
     case CombatIcon::armor: return armor(p);
     case CombatIcon::critical: return critical(p);
     case CombatIcon::parry: return parry(p);
     case CombatIcon::block: return block(p);
+    default: break; // indent
     }
     return {1e9f, 1e9f};
 }
@@ -130,6 +194,18 @@ inline std::vector<std::uint8_t> combat_line_icon(CombatIcon icon, int size) {
         pixels[std::size_t(y) * size + x] = static_cast<std::uint8_t>(1.5f + white * 254.f);
     }
     return pixels;
+}
+
+// The little man has his own two colours, whatever the colour of the line is.
+inline bool combat_line_icon_coloured(CombatIcon icon) { return icon >= CombatIcon::man_head; }
+constexpr std::uint8_t kCombatManColour[] = {244, 240, 214}, kCombatWoundColour[] = {255, 34, 34};
+// 1 for the pixels of the struck part, the same order as in combat_line_icon.
+inline std::vector<std::uint8_t> combat_line_icon_wound(CombatIcon icon, int size) {
+    std::vector<std::uint8_t> marks(std::size_t(size) * size);
+    const float unit = float(kCombatIconSize) / size;
+    for (int y = 0; y < size; ++y) for (int x = 0; x < size; ++x)
+        marks[std::size_t(y) * size + x] = combat_icon_detail::sample(icon, {(x + .5f) * unit, (y + .5f) * unit}).red;
+    return marks;
 }
 
 } // namespace owned

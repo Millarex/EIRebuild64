@@ -13,6 +13,7 @@ static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "I3DScreenConstructor.h"
 #include "I3DScreenMessageBox.h"
+#include "ResetIcon.h"
 #include "../World/WorldInterface.h"
 #include "../World/WorldClient.h"
 #include "../World/MapObjectManager.h"
@@ -1349,6 +1350,7 @@ void CI3DObjectNameStats::SetScreenMode(EItemScreenModes eCampMode)
     int i;
     while (areas.GetSize() > 2)
         RemoveArea(2);
+    nResetArea = -1;
     for (i = 4; i < figures.GetSize(); i++)
         figures[i]->Show(FALSE);
     switch (eCurMode)
@@ -2595,6 +2597,63 @@ void CI3DObjectNameStats::OnIdle()
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// На широком экране рядом с именем есть место до рамки карточки. На 4:3 карточка вплотную к навыкам,
+// поэтому значок стоит в её нижнем углу, под последней строкой характеристик.
+void CI3DObjectNameStats::PlaceReset()
+{
+    const float size = bResetWide ? 40.f : 34.f;
+    const float left = bResetWide ? 191.f : 150.f, top = bResetWide ? 115.f : 363.f;
+    if (nResetFigure < 0)
+    {
+        nResetFigure = int(figures.GetSize());
+        for (int i = 0; i < 3; i++)
+            AddFigure();
+    }
+    void (*const parts[])(ResetIcon::Mesh &) = {ResetIcon::Frame, ResetIcon::Ring, ResetIcon::Head};
+    for (int i = 0; i < 3; i++)
+    {
+        ResetIcon::Mesh mesh;
+        parts[i](mesh);
+        CI3DFigure::SOutlinePoint points[_countof(mesh.points)];
+        for (int k = 0; k < mesh.pointCount; k++)
+            points[k] = { mesh.points[k].x * size / 40, mesh.points[k].y * size / 40, mesh.points[k].u, mesh.points[k].v };
+        figures[nResetFigure + i]->MakeOutline(5 - i * .1f, 100, left + size / 2, top + size / 2, 1024, points, mesh.pointCount,
+                                               mesh.faces, mesh.faceCount);
+    }
+    if (nResetArea < 0)
+    {
+        nResetArea = int(areas.GetSize());
+        AddArea();
+    }
+    areas[nResetArea]->MakeRect(int(left), int(top), int(left + size), int(top + size));
+    szResetTip.Empty();
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CI3DObjectNameStats::UpdateReset(CPoint point, const ModProgression::ResetOffer &offer)
+{
+    const bool shown = eCurMode == ISM_SPELLS && ModRuntime::Current();
+    if (shown && (nResetArea < 0 || bResetWide != OwnedRender::E4::Active()))
+    {
+        bResetWide = OwnedRender::E4::Active();
+        PlaceReset();
+    }
+    if (nResetFigure < 0)
+        return;
+    const float light = !offer.price ? .35f : IsResetAt(point) ? 1.f : .8f;
+    for (int i = 0; i < 3; i++)
+    {
+        figures[nResetFigure + i]->Show(shown);
+        figures[nResetFigure + i]->SetAmbient(light, light, light);
+    }
+    if (!shown)
+        return;
+    const CString tip = CombatReport::ToCp1251(ModProgression::ResetTip(offer)).c_str();
+    if (tip == szResetTip)
+        return;
+    szResetTip = tip;
+    areas[nResetArea]->SetToolTip(szResetTip.GetString());
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectNameStats::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInfo)
 {
     CPersonage *pPers = pScreen->GetCurrentPers();
@@ -2631,6 +2690,8 @@ void CI3DObjectNameStats::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkil
         return;
     }
     int ht = HitTest(point);
+    if (ht >= 0 && ht == nResetArea)
+        return;
     if (((eCurMode == ISM_SPELLS || eCurMode == ISM_STATS) && ht >= 2) ||
         (eCurMode == ISM_SKIN && ht >= 2 && ht < 5))
     {
@@ -2761,7 +2822,7 @@ void CI3DObjectPerks::Init()
     szStrings.Add(szTmp);
 
     if(ModRuntime::Current()){
-        GetArea(8)->MakeRect(210,207,390,228); // занята сбросом прокачки: этого навыка в моде нет
+        GetArea(8)->MakeRect(0,0,0,0);
         GetArea(9)->MakeRect(0,0,0,0);
     }
     UpdateBackup();
@@ -2796,11 +2857,6 @@ int CI3DObjectPerks::GetExpTotal()
     return int(pBackup->fExperienceCopy + pBackup->fExpPenaltyCopy - pBackup->fSpentExpCopy);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-int CI3DObjectPerks::GetPendingReset()
-{
-    return ModProgression::Index(nCurPers, int(resetPrices.size())) ? resetPrices[nCurPers] : 0;
-}
-/////////////////////////////////////////////////////////////////////////////////////
 int CI3DObjectPerks::GetExpPrice()
 {
     if(!ModProgression::Index(nCurPers,int(backup.size())) || !pScreen || !pScreen->GetCurrentPers())return 0;
@@ -2848,8 +2904,6 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
         return;
     int num;
     int ht = HitTest(point);
-    if (ht == 8 && ModRuntime::Current())
-        return; // сброс прокачки
     if (ht >= 4 && ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS)
     {
         num = ht - 4;
@@ -2904,16 +2958,6 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
     pSkillInfo->nType = -1;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-void CI3DObjectPerks::UpdateHover(CPoint point)
-{
-    const bool over = ModRuntime::Current() && IsVisible() && HitTest(point) == 8;
-    if (over == bResetHover)
-        return;
-    bResetHover = over;
-    if (IsVisible())
-        RedrawPerks();
-}
-/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectPerks::SetPersonage(int nNewCurPers)
 {
     nCurPers = nNewCurPers;
@@ -3022,6 +3066,7 @@ void CI3DObjectPerks::UpdatePerks()
         }
     }
     nCharPoints = int(pStats->fpExperience + pStats->fExpPenalty - pStats->fSpentExp);
+    UpdateResetOffer();
     CheckRanges();
     RedrawPerks();
 }
@@ -3117,9 +3162,6 @@ void CI3DObjectPerks::RedrawPerks()
         rc += shift;
     }
 
-    if (ModRuntime::Current() && ModProgression::Index(nCurPers, int(backup.size())))
-        DrawResetButton();
-
     const int learnedTop = E4CampAccess::LearnedRows(this) == 14 ? 170 : 230;
     rc = CRect(15, learnedTop, 180, learnedTop + 15);
     for (i = 0, n = nPosReal; i < E4CampAccess::LearnedRows(this) && n < perksReal.size(); i++, n++)
@@ -3192,7 +3234,7 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
     }
 
     auto* mod=ModRuntime::Current();
-    if (ht >= 4 && !(ht == 8 && mod)) // у сброса свои звуки
+    if (ht >= 4)
         pI3D->BeginFX("buttons\\camp\\perk.wav");
 
     const bool native=mod && mod->CombatSetting("JMVPerks");
@@ -3200,11 +3242,6 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
     SRPGUnitStats *pStats = &pScreen->GetCurrentPers()->stats;
     SPerksBackup *pBackup = &backup[nCurPers];
 
-    if (ht == 8 && mod)
-    {
-        ResetProgress();
-        return;
-    }
     int num;
     if (ht >= 4 && ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS)
     {
@@ -3395,44 +3432,32 @@ bool CI3DObjectPerks::GetInitialStats(SRPGUnitStats &initial)
     return manager && manager->SetupStats(&common, &initial, IWorldClient.GetParty().people[nCurPers].szPrototype) && initial.fSpentExp > 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// 0, если сбрасывать нечего.
-int CI3DObjectPerks::GetResetPrice()
+// Цена считается от купленного: навыки, которые только набраны и ещё не подтверждены, в неё не входят.
+void CI3DObjectPerks::UpdateResetOffer()
 {
+    resetOffer = {};
     SRPGUnitStats initial;
-    if (resetPrices[nCurPers] || !GetInitialStats(initial))
-        return 0;
-    return ModProgression::ResetPrice(IWorldClient.GetParty().people[nCurPers].stats.fSpentExp - initial.fSpentExp);
-}
-/////////////////////////////////////////////////////////////////////////////////////
-// Кнопка «Сброс прокачки» с ценой под навыками. Если не хватает денег, она серая, а цена красная.
-void CI3DObjectPerks::DrawResetButton()
-{
-    const int price = GetResetPrice();
-    if (!price)
+    if (!ModRuntime::Current() || !ModProgression::Index(nCurPers, int(backup.size())) || !GetInitialStats(initial))
         return;
-    // Та же каменная плашка, что у цен, но края не растягиваются.
-    static const float edges[4][2] = {{210, 124}, {216, 130}, {384, 158}, {390, 164}};
-    for (int i = 0; i < 3; i++)
-        AddFigure()->MakeBar(6, 100, edges[i][0], 207, edges[i + 1][0], 228, edges[i][1], 138, edges[i + 1][1], 153);
-
-    const bool enough = price <= IWorldClient.GetParty().nMoney;
-    const COLORREF color = !enough ? CAMP_COLOR_SKILLS_DIS : bResetHover ? RGB(255, 255, 255) : CAMP_COLOR_SKILLS;
-    const CRect rc(18, 110, 182, 125);
-    surfaces[0]->DrawText(CombatReport::ToCp1251(u8"Сброс прокачки").c_str(), rc, 0, color, DT_LEFT);
-    const std::string cost = CombatReport::ToCp1251(CombatReport::Format(u8"%d мон.", price));
-    surfaces[0]->DrawText(cost.c_str(), rc, 0, enough ? color : RGB(230, 110, 90), DT_RIGHT);
+    const float returned = backup[nCurPers].fSpentExpCopy - initial.fSpentExp;
+    resetOffer.returned = max(0, int(returned));
+    resetOffer.pending = resetPrices[nCurPers];
+    if (!resetOffer.pending)
+        resetOffer.price = ModProgression::ResetPrice(returned);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // Действует как обычная покупка: видно сразу, деньги уходят по кнопке подтверждения, отмена всё возвращает.
+// Без денег сброс тоже можно посмотреть, но кнопка подтверждения погашена. Набранное до сброса отменяется.
 void CI3DObjectPerks::ResetProgress()
 {
     SRPGUnitStats initial;
-    const int price = GetResetPrice();
-    if (!price || price > IWorldClient.GetParty().nMoney || !GetInitialStats(initial))
+    const int price = resetOffer.price;
+    if (!price || !GetInitialStats(initial))
     {
         pI3D->BeginFX("buttons\\MessBox\\Cancel.wav");
         return;
     }
+    RestoreSkillsAndPerks();
     pI3D->BeginFX("buttons\\camp\\perk.wav");
     SRPGUnitStats &stats = IWorldClient.GetParty().people[nCurPers].stats;
     const float oldMaximum = stats.RecalcHP(), oldHealth = stats.CollectHP(oldMaximum);

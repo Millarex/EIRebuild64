@@ -95,6 +95,7 @@ private:
     bool ExtendedAction(int nKind);
     void CreateLightningWithColor(const CPlot3D&src,const CPlot3D&dst,float scale,int color);
     friend bool JMV_CheckExtendedSpellLifecycle();
+    void ReportHarm(int nKind, int nDuration);
     void StartSpell(int nKind);
     void DeliverSpell(int nKind);
     void ActionSpell(int nKind);
@@ -108,6 +109,19 @@ public:
     ~CEffectSpell();
     // returns FALSE if impossible to remove reference on pObject and spell should be deleted
     BOOL RemoveReferencesOn(CMapObject *pObject);
+    // Заклинания, созданные внутри, начинаются в этой точке, а не у головы заклинателя.
+    class LaunchScope
+    {
+        friend class CEffectSpell;
+        static const CPlot3D *current;
+        const CPlot3D *previous;
+
+    public:
+        explicit LaunchScope(const CPlot3D *point) : previous(current) { current = point; }
+        ~LaunchScope() { current = previous; }
+        LaunchScope(const LaunchScope &) = delete;
+        LaunchScope &operator=(const LaunchScope &) = delete;
+    };
     void TargetSpell(CWorldServer *_pWS, CSpell &_spell, CUnit *pCaster, const CPlot3D &ptSrc,
                      CMapObject *pTarg, const CPlot3D &ptTarg, bool _bQuiet);
     //

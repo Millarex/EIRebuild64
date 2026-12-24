@@ -13,6 +13,7 @@
 #include "../AI/ModChase.h"
 #include <cctype>
 #include <cmath>
+#include <functional>
 #include <string>
 #include "../Players/PlayerServer.h"
 #include "../Math/RandomGen.h"
@@ -473,9 +474,22 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
         }
     if (auto* historyOwner=strike ? nullptr : ModRuntime::Current())
         historyOwner->CompensateHitHistory(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,apDefender.nDefense,explicitCustom);
+    std::function<void()> castEnchantment;
     if (lpAttackPortion->fpToHit >= apDefender.nDefense)
     {
         reflection.accepted=true; // accepted hit, before armour and HP delta
+        // Парирование, щит и броня это тоже касание, чары сработают. После удара: сперва он, потом они.
+        std::shared_ptr<CItemWeapon> enchanted;
+        bool enchantedLeft = false;
+        if (auto* owner = ModRuntime::Current(); strike && owner && owner->TakeWeaponSpell(*lpAttackPortion))
+        {
+            enchanted = owner->AttackWeapon(*lpAttackPortion);
+            enchantedLeft = owner->AttackIsLeft(*lpAttackPortion);
+        }
+        castEnchantment = [=]() {
+            auto* source = enchanted && pAttacker && !pAttacker->IsDead() ? dynamic_cast<CUnitServer*>(pAttacker->GetUnitSpecific()) : nullptr;
+            if (source) source->UseCurrentWeaponSpell(lpUnit, enchanted.get(), enchantedLeft, IsFlyingBlow(enchanted.get()));
+        };
         rpgUnitStats.bFlags |= RPGSTAT_SHOWHPFLY;
         AddUpdateMask(CMapObject::VLD_MASK_UNIT_STATS);
         //
@@ -546,6 +560,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
                 }
             }
             observed.Finish(true, true);
+            castEnchantment();
             return completeAttack(TRUE);
         }
     }
@@ -560,6 +575,8 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     GameJournal::ObserveDamage(pAttacker, lpUnit, 0, lpAttackPortion->fpToHit < apDefender.nDefense ? 0 : 2, journalCritical);
     logic.TakeDamage(pAttacker);
     observed.Finish(lpAttackPortion->fpToHit >= apDefender.nDefense, false);
+    if (castEnchantment)
+        castEnchantment();
 
     return completeAttack(FALSE);
 }

@@ -3,6 +3,7 @@
 #include "Game/Items/ModCampRepair.h"
 #include "Game/AI/SocialStealthRules.h"
 #include "Game/Rpg/ProgressReset.h"
+#include "Game/UI/ResetIcon.h"
 
 TEST_SUITE_BEGIN("Лагерь и маскировка");
 
@@ -86,6 +87,41 @@ TEST_CASE("Сброс дорожает с героем, а у новичка с�
     CHECK(ModProgression::ResetPrice(0) == 0);
     CHECK(ModProgression::ResetPrice(150) == 100);
     CHECK(ModProgression::ResetPrice(25200) == 2520);
+}
+
+TEST_CASE("Сброс: строки у галочки и подсказка значка")
+{
+    ModProgression::ResetOffer offer{0, 309, 100};
+    auto lines = ModProgression::ResetSummary(offer, 0);
+    CHECK(lines[0] == u8"Сброс: -100 монет");
+    CHECK(lines[1] == u8"Вернулось опыта: +309");
+    CHECK(ModProgression::ResetSummary(offer, 156)[1] == u8"Опыт: +309, навыки: -156");
+    offer.pending = 80500;
+    offer.returned = 1250000;
+    lines = ModProgression::ResetSummary(offer, 0);
+    CHECK(lines[0] == u8"Сброс: -80к монет");
+    CHECK(lines[1] == u8"Вернулось опыта: +1.2м");
+    CHECK(ModProgression::ResetTip({100, 309, 0}) == u8"Сброс прокачки\nЦена: 100 монет\nВернётся опыта: 309");
+    CHECK(ModProgression::ResetTip({}) == u8"Сброс прокачки\nСбрасывать пока нечего");
+}
+
+TEST_CASE("Значок сброса не выходит за кнопку 40x40 и за атлас")
+{
+    for (auto part : {ResetIcon::Frame, ResetIcon::Ring, ResetIcon::Head})
+    {
+        ResetIcon::Mesh mesh;
+        part(mesh);
+        REQUIRE(mesh.pointCount <= 128);
+        REQUIRE(mesh.faceCount <= 384);
+        for (int i = 0; i < mesh.pointCount; ++i)
+        {
+            const auto &point = mesh.points[i];
+            CHECK((point.x >= -20.01f && point.x <= 20.01f && point.y >= -20.01f && point.y <= 20.01f));
+            CHECK((point.u >= 0 && point.u <= 1024 && point.v >= 0 && point.v <= 1024));
+        }
+        for (int i = 0; i < mesh.faceCount; ++i)
+            CHECK(mesh.faces[i] < mesh.pointCount);
+    }
 }
 
 TEST_SUITE_END();

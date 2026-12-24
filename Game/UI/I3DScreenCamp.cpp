@@ -791,7 +791,7 @@ BOOL CI3DScreenCamp::Draw(CRenderer *pRend)
             pMouseItem = pAssortItems->GetMouseItem(point, nSlotType);
     }
 
-    pPerks->UpdateHover(point);
+    pNameStats->UpdateReset(point, pPerks->GetResetOffer());
     if (pMouseItem)
     {
         if (pItemInfo)
@@ -835,6 +835,11 @@ BOOL CI3DScreenCamp::Draw(CRenderer *pRend)
 void CI3DScreenCamp::OnLButtonDown(UINT nFlags, CPoint point)
 {
     CI3DScreen::OnLButtonDown(nFlags, point);
+    if (pNameStats->IsResetAt(point))
+    {
+        pPerks->ResetProgress();
+        return;
+    }
     int ht = HitTest(point);
     JournalHit(ht);
     switch (ht)
@@ -2045,7 +2050,7 @@ void CI3DScreenCamp::CheckValidTransaction()
         if (bValidCancel)
             szActionToDo = "camp_level_up";
         szAmount = "camp_current_exp";
-        nReset = pPerks->GetPendingReset();
+        nReset = pPerks->GetResetOffer().pending;
         if (nReset > IWorldClient.GetParty().nMoney)
             bValidOK = false;
     }
@@ -2220,22 +2225,28 @@ void CI3DScreenCamp::CheckValidTransaction()
             bValidOK = false;
     }
     else
-        nOutputAmount = pPerks->GetExpTotal();
+        nOutputAmount = pPerks->GetExpTotal() - (nReset ? nPrice : 0); // после сброса сразу видно, сколько опыта свободно
 
     CString szTmp, szOut;
 #ifndef NOGETDC
     CI3DSurface *pSurf = surfaces[0];
     pSurf->GetDC();
     pSurf->Clear();
-    if (!szActionToDo.IsEmpty())
+    if (nReset)
+    {
+        // Четыре строки до самых кнопок, шаг 13.
+        const auto &offer = pPerks->GetResetOffer();
+        const auto lines = ModProgression::ResetSummary(offer, nPrice + offer.returned);
+        const bool enough = nReset <= IWorldClient.GetParty().nMoney;
+        pSurf->DrawText(CombatReport::ToCp1251(lines[0]).c_str(), CRect(0, 23, 200, 40), 1,
+                        enough ? RGB(255, 214, 84) : RGB(255, 110, 90), DT_CENTER);
+        pSurf->DrawText(CombatReport::ToCp1251(lines[1]).c_str(), CRect(0, 36, 200, 53), 1, RGB(150, 222, 130), DT_CENTER);
+    }
+    else if (!szActionToDo.IsEmpty())
     {
         theWorld.GetTextManager()->GetSystemString(szActionToDo, szTmp);
-        if (nReset)
-            szTmp = CombatReport::ToCp1251(u8"Сброс прокачки:").c_str();
         pSurf->DrawText(szTmp, CRect(0, 30, 200, 50), 1, CONSTR_COLOR_PRICE, DT_CENTER);
-        if (nReset)
-            szTmp = CombatReport::ToCp1251(CombatReport::Format(u8"%+d мон., %+d опыта", -nReset, -nPrice)).c_str();
-        else if (nPrice != 0)
+        if (nPrice != 0)
             szTmp.Format("%+d", -nPrice);
         else
             szTmp = "0";

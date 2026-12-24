@@ -600,7 +600,7 @@ private:
 void draw_combat_icon(HDC target, const CombatIconRecord& record) noexcept {
     // Text of one tab uses one size: a line is redrawn far more often than
     // the size changes.
-    static std::array<std::vector<std::uint8_t>, kCombatLineIconCount> shapes;
+    static std::array<std::vector<std::uint8_t>, kCombatLineIconCount> shapes, wounds;
     static int shapes_size = 0;
     try {
         if (shapes_size != record.size) {
@@ -608,19 +608,30 @@ void draw_combat_icon(HDC target, const CombatIconRecord& record) noexcept {
             shapes_size = record.size;
         }
         auto& shape = shapes[static_cast<std::size_t>(record.icon)];
-        if (shape.empty())
-            shape = combat_line_icon(static_cast<CombatIcon>(record.icon), record.size);
+        auto& wound = wounds[static_cast<std::size_t>(record.icon)];
+        const auto icon = static_cast<CombatIcon>(record.icon);
+        const bool coloured = combat_line_icon_coloured(icon);
+        if (shape.empty()) {
+            if (coloured) wound = combat_line_icon_wound(icon, record.size);
+            shape = combat_line_icon(icon, record.size);
+        }
         // The outline is the text shadow's near black: pure black is the colour key.
         const auto mix = [](int value, int channel) {
             return static_cast<BYTE>(8 + (channel - 8) * (value - 1) / 254);
         };
         for (int y = 0; y < record.size; ++y)
             for (int x = 0; x < record.size; ++x)
-                if (const int value = shape[static_cast<std::size_t>(y) * record.size + x])
+                if (const int value = shape[static_cast<std::size_t>(y) * record.size + x]) {
+                    COLORREF color = record.color;
+                    if (coloured) {
+                        const auto& own = wound[static_cast<std::size_t>(y) * record.size + x]
+                                              ? kCombatWoundColour : kCombatManColour;
+                        color = RGB(own[0], own[1], own[2]);
+                    }
                     SetPixelV(target, record.x + x, record.y + y,
-                              RGB(mix(value, GetRValue(record.color)),
-                                  mix(value, GetGValue(record.color)),
-                                  mix(value, GetBValue(record.color))));
+                              RGB(mix(value, GetRValue(color)), mix(value, GetGValue(color)),
+                                  mix(value, GetBValue(color))));
+                }
     } catch (...) {
         shapes_size = 0;  // The line stays readable without its sign.
     }

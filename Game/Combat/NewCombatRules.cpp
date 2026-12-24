@@ -384,7 +384,7 @@ bool PortionOf(const CSpell& spell, bool lasting, SRPGAttackPortion& portion)
     return portion.fpDamage > 0;
 }
 
-// Боевые заклинания врага, которые ИИ умеет выбирать. true: колдует, даже если урон этого заклинания не считается.
+// Боевые заклинания врага, которые ИИ умеет выбирать. true: у врага есть хоть одно заклинание, любое.
 bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, float pool, std::vector<Act>& acts)
 {
     auto* mod = ModRuntime::Current();
@@ -397,9 +397,10 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
         CSpell* spell = unit.GetQSpell(slot);
         ModSkills::Config skill;
         if (!spell || mod->SkillConfig(spell, skill)) continue;
+        casts = true;
         const auto type = ModTactical::SpellType(spell);
         const bool harms = type == ModTactical::Direct || type == ModTactical::Area || type == ModTactical::Continuous;
-        if (!harms && type != ModTactical::Debuff) continue;
+        if (!harms) continue;
         Act act;
         act.spell = true;
         // Существа с магией вместо оружия ману не тратят (CUnitServer::UseSpell).
@@ -409,9 +410,7 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
         if (!(act.mana <= pool)) continue; // не хватит и полного запаса
         SRPGAttackPortion portion;
         const bool lasting = type == ModTactical::Continuous;
-        if (harms && !PortionOf(*spell, lasting, portion)) continue;
-        casts = true;
-        if (!harms) continue;
+        if (!PortionOf(*spell, lasting, portion)) continue;
         act.damage = SpellDamage(enemy, hero, target, portion);
         act.seen = Elemental(spell->GetPower(), hero.GetMapObjectServer()->GetRPGStats()->psAbsorbtions[spell->GetAttackType()].fpEffectiveValue
             - SpellArmor(*hero.GetUnit(), spell->GetAttackType()));

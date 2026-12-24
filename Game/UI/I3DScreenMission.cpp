@@ -314,6 +314,9 @@ bool CI3DScreenMission::Autosave()
 {
     if (bNeedAutosave)
     {
+        // Пока на экране картинка загрузки, снимать нечего. Интерфейс спросит снова в следующем кадре.
+        if (theSettings.nDoAutosave && !OwnedRender::E2LoadRevealSettled(owned::bridge_current_world_epoch()))
+            return false;
         CenterCamera(0);
         if (theSettings.nDoAutosave)
             CI3DScreenSaveLoad::QuickSave("savea", true);
@@ -5441,15 +5444,89 @@ BOOL CI3DObjectInfo::Draw(CRenderer *pRend)
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-bool CI3DObjectInfo::ThreatLabel(CUnit *pEnemy, CString &text, COLORREF &color)
+CUnit *CI3DObjectInfo::ComparedHero()
+{
+    int count = 0, index = -1;
+    CUnit *selected = pScreen->GetSelection(count, index);
+    return selected ? selected : pScreen->GetNumUnits() > 0 ? pScreen->GetUnit(0) : nullptr;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Окно чужого юнита в новом бою, ниже здоровья и концентрации. Только то, что помогает решить, драться или нет.
+void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
+{
+    using CombatReport::Format;
+    const auto draw = [&](const std::string &utf8, COLORREF color = INFO_COLOR) {
+        surfaces[0]->DrawText(CombatReport::ToCp1251(utf8).c_str(), row, 0, color, DT_LEFT);
+        row += CPoint(0, 12);
+    };
+    const auto rules = NewCombat::Current();
+    CUnit *hero = ComparedHero();
+    CUnit *heroUnit = hero ? theWorldServer.GetUnit(hero->GetID()) : nullptr;
+    auto *rival = heroUnit ? dynamic_cast<CUnitServer *>(heroUnit->GetUnitSpecific()) : nullptr;
+    const int leftSlot = ModStats::LeftHand(*server.GetUnit());
+    CItemWeapon *left = leftSlot >= 0 ? server.GetUnit()->GetQWeapon(leftSlot) : nullptr;
+    const bool pair = left && leftSlot != int(server.GetUnit()->GetCurrentWeaponSlotIndex()) && left->GetWeaponType() != RPGWST_HANDS1;
+    // С двумя оружиями строк больше, просветов между частями окна уже не хватает.
+    const auto gap = [&] { if (!pair) row += CPoint(0, 5); };
+
+    if (hero && hero != pUnit)
+    {
+        const float own = hero->GetShowSpeed(UP_RUN), other = pUnit->GetShowSpeed(UP_RUN);
+        draw(std::string(u8"Скорость: ") + (other > own * 1.05f ? u8"быстрее вас" : other < own * .95f ? u8"медленнее вас" : u8"как у вас"));
+    }
+    gap();
+    NewCombat::Forecast there, here;
+    if (rival && rival != &server && NewCombat::Predict(rules, *rival, server, false, NewCombat::Body, there) &&
+        NewCombat::Predict(rules, server, *rival, false, NewCombat::Body, here))
+    {
+        draw(Format(u8"Вы попадёте: %.0f%%", double(there.hit)));
+        draw(Format(u8"По вам попадут: %.0f%%", double(here.hit)));
+    }
+    for (int hand = 0; hand < (pair ? 2 : 1); ++hand)
+    {
+        const auto blow = NewCombat::StrikeOf(rules, server, hand == 1);
+        // Урон бывает смешанным: змея колет и жжёт кислотой.
+        std::string damage;
+        for (int type = 0; type < NewCombat::DamageTypeCount; ++type)
+            if (blow.share[type] > 0)
+                damage += (damage.empty() ? "" : " + ") + std::string(CombatReport::kTypeSigns[type]) +
+                          CombatReport::Range(blow.damage.low * blow.share[type], blow.damage.high * blow.share[type]);
+        draw(u8"Урон: " + (damage.empty() ? "0" : damage));
+        const float power = NewCombat::DamageMultiplier(rules, blow, true, false);
+        if (blow.critChance > 0)
+            draw(Format(u8"Крит %.0f%%: ", double(blow.critChance)) + CombatReport::Range(blow.damage.low * power, blow.damage.high * power));
+    }
+    gap();
+    for (int group = 0; group < 2; ++group)
+    {
+        std::string line = u8"Броня: ";
+        for (int type = group * 3; type < group * 3 + 3; ++type)
+            line += (type % 3 ? "|" : "") + std::string(CombatReport::kTypeSigns[type]) + Format("%d", int(pUnit->GetUserCommonStats().wAbsorbtions[type]));
+        draw(line);
+    }
+    gap();
+    NewCombat::Threat threat;
+    bool casts = false;
+    if (Danger(pUnit, threat, casts))
+    {
+        static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
+        const COLORREF color = colors[int(threat)];
+        const std::string whole = CombatReport::ThreatText(threat, casts);
+        if (pI3D->TextSize(CombatReport::ToCp1251(whole).c_str(), 0).cx <= row.Width())
+            draw(whole, color);
+        else // «очень высокая, колдует» длиннее окна
+        {
+            draw(CombatReport::ThreatText(threat) + ",", color);
+            draw(CombatReport::kCasts, color);
+        }
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+bool CI3DObjectInfo::Danger(CUnit *pEnemy, NewCombat::Threat &threat, bool &casts)
 {
     if (!NewCombat::Enabled() || !ModRuntime::Current() || pScreen->GetNumUnits() <= 0)
         return false;
-    // Сравниваем с выбранным героем, без выбора с первым в отряде.
-    int count = 0, index = -1;
-    CUnit *selected = pScreen->GetSelection(count, index);
-    if (!selected)
-        selected = pScreen->GetUnit(0);
+    CUnit *selected = ComparedHero();
     struct Shown
     {
         DWORD hero = 0, enemy = 0, time = 0;
@@ -5472,10 +5549,8 @@ bool CI3DObjectInfo::ThreatLabel(CUnit *pEnemy, CString &text, COLORREF &color)
     }
     if (!shown.known)
         return false;
-    static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
-    const auto threat = NewCombat::ThreatOf(shown.duel.lostShare);
-    text = CombatReport::ToCp1251(CombatReport::ThreatText(threat, shown.duel.lostShare, shown.duel.casts)).c_str();
-    color = colors[int(threat)];
+    threat = NewCombat::ThreatOf(shown.duel.lostShare);
+    casts = shown.duel.casts;
     return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -5514,8 +5589,11 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
         auto raw=[&](const char*key){CString result;if(text->GetText(key))text->GetLine(result);return result;};
         bool alien=true;for(int i=0;i<pScreen->GetNumUnits();++i)if(pScreen->GetUnit(i)==pUnit){alien=false;break;}
         value.Format("%s %d/%d",static_cast<LPCSTR>(szStrings[HEALTH]),(std::max)(0,pUnit->GetHP()),pUnit->GetMaxHP());draw(value);
-        value.Format("%s %d/%d",static_cast<LPCSTR>(szStrings[MANA]),(std::max)(0,pUnit->GetMP()),pUnit->GetMaxMP());draw(value);
-        if(!pI3D->IsAltDown()) {
+        draw(CombatReport::ToCp1251(CombatReport::Format(u8"Концентрация: %d/%d",(std::max)(0,int(pUnit->GetMP())),int(pUnit->GetMaxMP()))).c_str());
+        const bool newCombat=server&&NewCombat::Enabled();
+        if(alien&&newCombat){DrawStranger(pUnit,*server,row);return;}
+        // По Alt подробности только о своих: лишнего о чужих не показываем.
+        if(alien||!pI3D->IsAltDown()) {
             if(stats->cLocomotion>1&&pUnit->GetShowPose()>1){value.Format("move_%d",int(pUnit->GetShowPose())-1);text->GetSystemString(value,label);}
             value.Format("%s %.1f %s",static_cast<LPCSTR>(szStrings[SPEED]),(alien?pUnit->GetShowSpeed(UP_RUN):pUnit->GetShowSpeed())*FP_CL_MP_SIZE*7.5f,static_cast<LPCSTR>(label));draw(value);
             float night=theWorld.GetNightPowerSlow();
@@ -5525,15 +5603,13 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             night=ModSafetyLookup::NightPower(night,theWorld.IsCaveZone(),finalBattle);
             value.Format("%s %d%s(%d%%)",static_cast<LPCSTR>(szStrings[SIGHT]),MINT(stats->GetSightRange(night)),static_cast<LPCSTR>(szStrings[METERS]),int((stats->cSenses[RPGS_INFRA]*night*.01f+1-night)*100));draw(value);
             SAttackParams params;data.GetAttackParams(params);
-            const bool newCombat=server&&NewCombat::Enabled();const auto rules=NewCombat::Current();
+            const auto rules=NewCombat::Current();
             const NewCombat::Strike ownStrike=newCombat?NewCombat::StrikeOf(rules,*server,false):NewCombat::Strike{};
-            // У чужих это лишь сырьё для шансов ниже, поэтому меткость, уворот и реакция видны по Alt.
-            const bool brief=newCombat&&alien;
-            if(newCombat&&!brief) {
+            if(newCombat) {
                 // Меткость, уворот
                 value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",ownStrike.accuracy);draw(value);
                 value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
-            }else if(!newCombat) {
+            }else {
                 value.Format("%s %d",static_cast<LPCSTR>(szStrings[ATTACK]),params.nAttack);draw(value);
                 value.Format("%s %d",static_cast<LPCSTR>(szStrings[DEFENSE]),params.nDefense);draw(value);
             }
@@ -5586,20 +5662,16 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             }
             // Read effective authoritative actions, not a client byte or UI-only recalculation.
             float actions=server?server->GetRPGStats()->action.fpEffectiveValue:float(stats->cAction);
-            value.Format("%s %.1f(%d%%)",static_cast<LPCSTR>(szStrings[ACTIONS]),actions,int(actions*100/15));if(!brief)draw(value);
+            value.Format("%s %.1f(%d%%)",static_cast<LPCSTR>(szStrings[ACTIONS]),actions,int(actions*100/15));draw(value);
             float absorbs[RPG_NUM_ATTACK_TYPES]={};
             if(IsIDofPersonage(pUnit->GetID()))stats->GetAbsorbtions(&pUnit->GetUserCommonStats(),absorbs,true);
             else for(int i=0;i<RPG_NUM_ATTACK_TYPES;++i)absorbs[i]=pUnit->GetUserCommonStats().wAbsorbtions[i];
             for(int group=0;group<2;++group){CString line;for(int i=0;i<3;++i){int type=group*3+i;CString key;key.Format("dmg_%d",type);value.Format("%s%d",static_cast<LPCSTR>(get(key)),int(absorbs[type]));if(i)line+="|";line+=value;}value.Format("%s %s",static_cast<LPCSTR>(szStrings[ABSORPTION]),static_cast<LPCSTR>(line));draw(value);}
             if(mod->AdvancedUI("useLS_ShowEnemyConsider")&&!pUnit->GetOwner())alien=true;
             if(alien&&pScreen->GetNumUnits()>0){int delta=(std::max)(-25,(std::min)(25,pUnit->GetLevel()-pScreen->GetUnit(0)->GetLevel()));
-                COLORREF threatColor=0;
-                if(ThreatLabel(pUnit,label,threatColor)){value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));draw(value,threatColor);}
-                else {
-                    value.Format(delta>=0?"consider_more%d":"consider_less%d",abs(delta));text->GetSystemString(value,label);
-                    value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));
-                    draw(value,RGB((std::min)(255,delta>0?225+delta*6:0),(std::min)(255,(delta<0?185:215)-delta*6),0));
-                }
+                value.Format(delta>=0?"consider_more%d":"consider_less%d",abs(delta));text->GetSystemString(value,label);
+                value.Format("%s %s",static_cast<LPCSTR>(szStrings[CONSIDER]),static_cast<LPCSTR>(label));
+                draw(value,RGB((std::min)(255,delta>0?225+delta*6:0),(std::min)(255,(delta<0?185:215)-delta*6),0));
             }
 
         }else {
@@ -5636,13 +5708,6 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             if(server&&NewCombat::Enabled()){const auto target=NewCombat::TargetOf(NewCombat::Current(),*server);block=target.blockChance;parry=target.parry;}
             if(block>0){value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_45")),block);draw(value);}
             value.Format("%s %.0f%%",static_cast<LPCSTR>(raw("string infoitem_47")),parry);draw(value);
-            if(alien&&server&&NewCombat::Enabled()) {
-                const auto rules=NewCombat::Current();
-                value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",NewCombat::StrikeOf(rules,*server,false).accuracy);draw(value);
-                value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
-                const float actions=server->GetRPGStats()->action.fpEffectiveValue;
-                value.Format("%s %.1f(%d%%)",static_cast<LPCSTR>(szStrings[ACTIONS]),actions,int(actions*100/15));draw(value);
-            }
         }
         return;
     }
@@ -5880,7 +5945,6 @@ void CI3DObjectInfo::DrawTotalHP(CUnit *pUnit)
         int red = levelDifference > 0 ? (std::min)(255, 225 + levelDifference * 6) : 0;
         int green = (std::min)(255, (levelDifference < 0 ? 185 : 215) - levelDifference * 6);
         COLORREF color = RGB(red, green, 0);
-        ThreatLabel(pUnit, consider, color);
         surfaces[0]->DrawText(consider, CRect(5, 10, 155, 60), 0, color, DT_CENTER);
     }
 }

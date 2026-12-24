@@ -502,12 +502,9 @@ TEST_CASE("Подпись опасности: чем дороже победа, 
     CHECK(ThreatOf(.9f) == Threat::Grave);
     CHECK(ThreatOf(1) == Threat::Deadly);
     CHECK(ThreatOf(1000) == Threat::Deadly);
-    CHECK(CombatReport::ThreatText(Threat::Fair, .346f) == u8"посильный, -35% HP");
-    CHECK(CombatReport::ThreatText(Threat::Weak, .001f) == u8"слабый, -1% HP");
-    CHECK(CombatReport::ThreatText(Threat::Grave, .999f) == u8"грозный, -99% HP");
-    CHECK(CombatReport::ThreatText(Threat::Deadly, 3) == u8"смертельный");
-    CHECK(CombatReport::ThreatText(Threat::Dangerous, .6f, true) == u8"опасный маг, ~60% HP");
-    CHECK(CombatReport::ThreatText(Threat::Deadly, 3, true) == u8"смертельный маг");
+    CHECK(CombatReport::ThreatText(Threat::Weak) == u8"Опасность: низкая");
+    CHECK(CombatReport::ThreatText(Threat::Deadly) == u8"Опасность: смертельная");
+    CHECK(CombatReport::ThreatText(Threat::Dangerous, true) == u8"Опасность: высокая, колдует");
 }
 
 TEST_CASE("Подпись опасности: бой с колдуном идёт по мане и времени чтения")

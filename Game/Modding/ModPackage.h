@@ -151,6 +151,9 @@ public:
     // New combat (Combat/NewCombat.h): the blow keeps its own numbers next to the portion.
     void RememberStrike(const SRPGAttackPortion&,const NewCombat::Strike&,CItemWeapon*,bool left);
     NewCombat::Strike* StrikeOf(const SRPGAttackPortion&);
+    // Новый бой: чары оружия ждут, попадёт ли удар. false: удар старый, чары срабатывают при замахе.
+    bool HoldWeaponSpell(const SRPGAttackPortion&);
+    bool TakeWeaponSpell(const SRPGAttackPortion&);
     void MoveAttack(const SRPGAttackPortion&,const SRPGAttackPortion&);
     void ForgetAttack(const SRPGAttackPortion&);
     std::shared_ptr<CItemWeapon> AttackWeapon(const SRPGAttackPortion&) const;
@@ -299,7 +302,7 @@ private:
     std::map<std::string,std::pair<bool,ModSkills::Config>> skillConfigs;
     ModSkills::Cooldowns skillCooldowns;
     std::map<int,std::shared_ptr<ModDelayedShot>> delayedShots;
-    struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;std::optional<NewCombat::Strike> strike;};
+    struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;std::optional<NewCombat::Strike> strike;bool weaponSpell=false;};
     std::map<const SRPGAttackPortion*,CriticalRecord> criticalAttacks;
     std::map<std::string,std::pair<float,float>> unitCriticals;
     ModCustomLower::CriticalCache customCriticals;

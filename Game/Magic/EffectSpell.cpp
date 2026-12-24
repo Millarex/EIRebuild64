@@ -4,6 +4,7 @@
 #include "ModSpellRules.h"
 #include "ModSpellOwner.h"
 #include "../Combat/ModAttackEvents.h"
+#include "../Combat/CombatFeed.h"
 #include "ModSpellDanger.h"
 #include "ModSpellTextures.h"
 #include "../Modding/ModRuntime.h"
@@ -55,8 +56,10 @@ CEffectSpell::~CEffectSpell()
     ASSERT(!bDangerIsMapped);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+const CPlot3D *CEffectSpell::LaunchScope::current = nullptr;
 BOOL CEffectSpell::Segment()
 {
+    CombatFeed::EnchantScope enchant(spell.IsItemTrigger() != 0); // для журнала боя
     const auto journalSpell = GameJournal::CaptureSpell(static_cast<CMapObject*>(pWho), static_cast<CMapObject*>(pTarget));
     GameJournal::Actor journalActor(journalSpell.actor);
     const int journalPhase=castPhase;
@@ -541,6 +544,26 @@ static void RestoreInspirationMana(float& current, float maximum, float power)
     volatile float sum = current + power;
     current = sum > maximum ? maximum : sum;
 }
+// Строка журнала боя о заклинании, которое мешает врагу, но здоровья не снимает.
+void CEffectSpell::ReportHarm(int nKind, int nDuration)
+{
+    if (pWho.IsEmpty() || pWho->WhoAmI() != HPC_UNIT || pTarget->WhoAmI() != HPC_UNIT ||
+        static_cast<CMapObject *>(pWho) == static_cast<CMapObject *>(pTarget) || !pTarget->HasSpellEffect(nKind))
+        return;
+    const char *name = nullptr;
+    switch (nKind)
+    {
+    case SPELL_ID_WEAKEN: name = u8"ослабление"; break;
+    case SPELL_ID_FEEBLEMIND: name = u8"слабоумие"; break;
+    case SPELL_ID_SLOW: name = u8"замедление"; break;
+    case SPELL_ID_STUN: name = u8"оглушение"; break;
+    case SPELL_ID_STENCH: name = u8"зловоние"; break;
+    case SPELL_ID_SHRINK: name = u8"уменьшение"; break;
+    }
+    if (name)
+        CombatFeed::ReportEffect((CUnit *)(CMapObject *)pTarget, (CUnit *)(CMapObject *)pWho,
+                                 CombatReport::HarmNote(name, nDuration / 15.f), false);
+}
 void CEffectSpell::StartSpell(int nKind)
 {
     if(ModLifeSpellStart(nKind)||ExtendedStart(nKind))return;
@@ -601,6 +624,11 @@ void CEffectSpell::StartSpell(int nKind)
         ptSrc = GetCP();
     else
         ptSrc = ((CUnit *)pWho)->GetUnitHeadPosition();
+    if (LaunchScope::current)
+    {
+        ptSrc = *LaunchScope::current;
+        SetCP(ptSrc);
+    }
     switch (nKind)
     {
     case SPELL_ID_RICKMAGIC:
@@ -793,6 +821,7 @@ void CEffectSpell::StartSpell(int nKind)
             effect.nVisStrength = static_cast<BYTE>(GetShowPower() * 0x10);
             effect.bQuiet = bQuiet;
             pTarget->AddSpellEffect(effect);
+            ReportHarm(nKind, effect.nDuration);
         }
         castPhase = CP_FINISH;
         break;
@@ -890,7 +919,15 @@ void CEffectSpell::StartSpell(int nKind)
         }
         if (pTarget->WhoAmI() == HPC_UNIT)
         {
-            ((CUnitServer *)((CUnit *)pTarget)->GetUnitSpecific())->Heal(GetPower());
+            CUnit *patient = (CUnit *)pTarget;
+            CUnitServer *patientServer = (CUnitServer *)patient->GetUnitSpecific();
+            const float before = patientServer->GetMapObjectServer()->GetCurrentHP();
+            patientServer->Heal(GetPower());
+            const float after = patientServer->GetMapObjectServer()->GetCurrentHP();
+            // Вещи лечат понемногу и всё время, их в журнал не пишем. Чары оружия другое дело: это часть удара.
+            if (after - before >= 1 && !bQuiet && !pWho.IsEmpty() && pWho->WhoAmI() == HPC_UNIT)
+                CombatFeed::ReportEffect(patient, (CUnit *)pWho, CombatReport::HealNote(after - before, after,
+                    patientServer->GetMapObjectServer()->GetRPGStats()->ssHP.fpMax), true);
             CreateParticles(FALSE, PTID_HEALING, CPlot3D(0, 0, 0), GetShowPower(), 1,
                             CPlot3D(0, 0, 0), pTarget); // healing
             if (!bQuiet || pTarget->GetHP() != pTarget->GetMaxHP())

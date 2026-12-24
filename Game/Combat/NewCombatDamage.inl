@@ -64,12 +64,13 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         if (worn > 0) for (int layer = 1; layer < int(RPG_NUM_ARMOR_LAYERS); ++layer)
             if (location.layers[layer].state >= RPGALS_DEAD)
                 ApplyDamageToArmors(unit, part, layer, absorbed * rules.armorWear * location.layers[layer].fpAbsorbtions[type] / worn);
-        if (report) { report->blocked += hit - reached; report->layers += absorbed; report->dealt[type] += passed; }
+        if (report) { report->blocked += hit - reached; report->layers += absorbed; report->dealt[type] += passed;
+            report->incoming[type] += hit; if (!physical) report->warded += absorbed; }
         if (passed <= 0) continue;
         total += passed;
         WoundLocation(unit, location, type, passed);
     }
-    else if (report) report->blocked = raw;
+    else if (report) { report->blocked = raw; for (int type = 0; type < DamageTypeCount; ++type) report->incoming[type] = raw * portion.fpAttacks[type]; }
 
     if (crit && total >= 1) bFlags |= RPGSTAT_CRIT;
     if (strike.backstab) bFlags |= RPGSTAT_BACKSTAB;

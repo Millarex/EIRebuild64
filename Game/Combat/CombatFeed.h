@@ -51,6 +51,18 @@ public:
 // Scripted damage that skips the attack formula.
 void ReportDirect(CUnit* victim, float before, float after, float maximum) noexcept;
 
+// The spell being delivered now belongs to a weapon.
+class EnchantScope {
+    bool previous;
+public:
+    explicit EnchantScope(bool enchant) noexcept;
+    ~EnchantScope();
+    EnchantScope(const EnchantScope&) = delete;
+    EnchantScope& operator=(const EnchantScope&) = delete;
+};
+// A spell that did no damage: a line of the tab, nothing over the head. note is UTF-8.
+void ReportEffect(CUnit* victim, CUnit* caster, const std::string& note, bool friendly) noexcept;
+
 // Reports not taken yet. Each consumer has its own queue, both are bounded.
 std::vector<CombatReport::Strike> TakeForCaptions();
 std::vector<CombatReport::Strike> TakeForLog();

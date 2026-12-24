@@ -11,11 +11,13 @@
 // Texts are UTF-8 (u8 literals); ToCp1251 converts what the game itself draws.
 namespace CombatReport {
 
-enum class Outcome { Miss, Avoid, Parry, Block, Armor, Hit };
+enum class Outcome { Miss, Avoid, Parry, Block, Armor, Hit, Effect }; // Effect: a spell without damage, only a log line
 enum class Kind { Weapon, Magic, Other };
+enum class Tool { Unknown, Blade, Arrow, Staff, Claws, Spell }; // the sign between the two names
 enum class Forced { None, Miss, Hit };
 enum class Sign { None, Miss, Armor };
 constexpr int kTypes = 7;      // RPG_NUM_ATTACK_TYPES
+constexpr int kPhysical = 3;   // the first types are stopped by armour, the others by resistance
 constexpr int kAllParts = 6;   // RPGHL_ALL
 
 struct Side {
@@ -47,6 +49,10 @@ struct Strike {
     Kind kind = Kind::Other;
     Outcome outcome = Outcome::Miss;
     Side attacker, victim;
+    Tool tool = Tool::Unknown;
+    bool enchant = false;   // the spell of the weapon, not cast by the attacker
+    std::string note;       // UTF-8, Outcome::Effect: what the spell did
+    bool friendly = false;  // Outcome::Effect: help, not harm
     std::string weapon; // CP1251 item name from the game data
     float weaponMin = 0, weaponMax = 0;
     bool left = false, skill = false, area = false;
@@ -62,6 +68,10 @@ struct Strike {
     float multiplier = 1;
     float general = 0, blocked = 0, layers = 0;
     float dealt[kTypes] = {};
+    float share[kTypes] = {};    // of the damage types in the blow
+    float incoming[kTypes] = {}; // the same in damage, all zero when only the total was measured
+    float warded = 0;            // the part of layers stopped by resistance, not by armour
+    float health = 1;            // health lost for one point of dealt: a head costs more than a body
     float block = 0, parryChance = 0, overload = 1;
     bool parry = false;
     bool modern = false; // the new combat, NewCombat.h
@@ -87,11 +97,12 @@ struct Strike {
     }
     // Fire on the ground and similar effects strike many times a second.
     bool SameSource(const Strike& other) const {
-        return area && other.area && attacker.id == other.attacker.id && victim.id == other.victim.id;
+        return area && other.area && enchant == other.enchant && attacker.id == other.attacker.id && victim.id == other.victim.id;
     }
     void Accumulate(const Strike& next) {
         general += next.general; blocked += next.blocked; layers += next.layers;
-        for (int i = 0; i < kTypes; ++i) dealt[i] += next.dealt[i];
+        warded += next.warded;
+        for (int i = 0; i < kTypes; ++i) { dealt[i] += next.dealt[i]; incoming[i] += next.incoming[i]; }
         hpAfter = next.hpAfter; hpMax = next.hpMax; killed = killed || next.killed;
         newlyLost |= next.newlyLost; merged += next.merged;
         if (next.outcome == Outcome::Hit) outcome = Outcome::Hit;
@@ -146,30 +157,28 @@ inline std::string Arithmetic(const Strike& strike, bool ascii) {
     return text;
 }
 
+// "15–20", or one number when both ends look the same.
+inline std::string Range(float low, float high) {
+    const std::string from = Number(low), to = Number(high);
+    return from == to ? to : from + u8"–" + to;
+}
 // Next to the cursor: "50% 15–20".
 inline std::string ForecastText(float chance, float low, float high) {
-    const std::string from = Number(low), to = Number(high);
-    return Format("%.0f%% ", double(chance)) + (from == to ? to : from + u8"–" + to);
+    return Format("%.0f%% ", double(chance)) + Range(low, high);
 }
 
-// «посильный, -35% HP»: сколько полного здоровья в среднем стоит победа.
-// «опасный маг, ~60% HP»: враг колдует, число приблизительное.
-inline std::string ThreatText(NewCombat::Threat threat, float lostShare, bool casts = false) {
-    static const char* const words[] = {u8"слабый", u8"посильный", u8"опасный", u8"грозный", u8"смертельный"};
-    std::string text = words[int(threat)];
-    if (casts) text += u8" маг";
-    if (threat != NewCombat::Threat::Deadly)
-        text += Format(casts ? u8", ~%d%% HP" : u8", -%d%% HP", (std::max)(1, (std::min)(99, int(std::lround(lostShare * 100)))));
-    return text;
+// «Опасность: высокая». Числа здесь нет намеренно: слово не обещает исход боя.
+constexpr const char* kCasts = u8"колдует";
+// casts: у врага есть хоть одно заклинание.
+inline std::string ThreatText(NewCombat::Threat threat, bool casts = false) {
+    static const char* const words[] = {u8"низкая", u8"средняя", u8"высокая", u8"очень высокая", u8"смертельная"};
+    return std::string(u8"Опасность: ") + words[int(threat)] + (casts ? std::string(", ") + kCasts : std::string());
 }
 
-// "75 - уворот 12 - голова 20": where the chance of the new combat comes from.
-inline std::string ChanceParts(const Roll& roll, int aimed) {
-    std::string text = Format("%.0f", double(roll.accuracy + roll.bonus));
-    if (roll.dodge >= .5f) text += Format(u8" - уворот %.0f", double(roll.dodge));
-    if (roll.place <= -.5f && aimed >= 0 && aimed < kAllParts) text += Format(" - %s %.0f", PartName(aimed), double(-roll.place));
-    return text;
-}
+// Картинки типов урона, которые есть в самом шрифте игры. ToCp1251 знает их коды.
+// Порядок ERPGAttackTypes: колющий, рубящий, дробящий, огонь, кислота, молния.
+constexpr const char* kTypeSigns[kTypes] = {u8"\u2020", u8"\u2021", u8"\u2022", u8"\u00B5", u8"\u00B6", u8"\u00B7", ""};
+constexpr const char* kWardSign = u8"\u2026"; // сопротивление
 
 struct Caption {
     std::string brief, full; // UTF-8; an empty text is not drawn
@@ -185,6 +194,7 @@ inline Caption Describe(const Strike& strike) {
         else if (strike.roll.known) result.full += Format(" %.0f < %d", double(std::floor(strike.roll.score)), strike.roll.defense);
         break;
     case Outcome::Avoid: result.brief = result.full = u8"уклонение"; break;
+    case Outcome::Effect: break;
     case Outcome::Parry:
         result.brief = result.full = u8"парирование";
         if (strike.blocked >= .5f) result.full += Format(u8" –%s", Number(strike.blocked).c_str());
@@ -215,88 +225,120 @@ inline Caption Describe(const Strike& strike) {
     return result;
 }
 
-// Signs inside a line of the tab, the numbers of owned::CombatIcon (combat_icons.h).
+// What a spell without damage did, for Strike::note.
+inline std::string HarmNote(const char* name, float seconds) {
+    return seconds >= .5f ? Format(u8"%s %.0f сек", name, double(seconds)) : std::string(name);
+}
+inline std::string HealNote(float restored, float now, float maximum) {
+    return Format(u8"лечение +%s HP (%.0f/%.0f)", Number(restored).c_str(), double(std::ceil(now)), double(maximum));
+}
+
+// Signs inside a line of the tab, the numbers of owned::CombatIcon (combat_icons.h) counted from the character '0'.
 // The panel draws \aI<n> as a picture in the colour of the line (CI3DScrollText).
 constexpr const char* kIconMiss = "\aI0", *kIconArmor = "\aI1", *kIconCritical = "\aI2", *kIconParry = "\aI3", *kIconBlock = "\aI4";
+constexpr const char* kIconBlade = "\aI5", *kIconLeftBlade = "\aI6", *kIconArrow = "\aI7", *kIconStaff = "\aI8", *kIconSpell = "\aI9";
+constexpr const char* kIconClaws = "\aI:", *kIconBack = "\aI;", *kIconIndent = "\aI<";
+constexpr char kFirstPartIcon = '='; // seven little men, one for every body part and the last for the whole body
+// Marks for the panel text: the number of a critical blow is golden. CombatCaptions::Log turns them into colours.
+constexpr char kGold = '\x01', kPlain = '\x02';
 
-// "30 - [armor]12 - [shield]4 = 18". Always explains a blow that did nothing.
-inline std::string LogArithmetic(const Strike& strike) {
-    const int a = int(std::lround(strike.Armor())), b = int(std::lround(strike.blocked));
-    const float dealt = strike.Dealt();
-    std::string text;
-    if (a || b) {
-        text = dealt > 0 && dealt < 1 ? Format("%.1f", double(a + b + dealt)) : Format("%d", a + b + int(std::lround(dealt)));
-        if (a) text += Format(" - %s%d", kIconArmor, a);
-        if (b) text += Format(" - %s%d", strike.parry ? kIconParry : kIconBlock, b);
-        text += " = ";
+inline const char* ToolIcon(const Strike& strike) {
+    switch (strike.tool) {
+    case Tool::Arrow: return kIconArrow;
+    case Tool::Staff: return kIconStaff;
+    case Tool::Claws: return kIconClaws;
+    case Tool::Spell: return kIconSpell;
+    case Tool::Blade: return strike.left ? kIconLeftBlade : kIconBlade;
+    default: return strike.kind == Kind::Weapon ? strike.left ? kIconLeftBlade : kIconBlade : kIconSpell;
     }
-    return text + Number(dealt);
+}
+
+// "[back][crit][pierce]30 - [armor]4 [man]x1.3 = -34 HP (56/90)". The incoming number takes the rounding.
+inline std::string Formula(const Strike& strike) {
+    float in[kTypes] = {}, total = 0;
+    int main = 0;
+    for (int i = 0; i < kTypes; ++i) total += strike.incoming[i];
+    for (int i = 0; i < kTypes; ++i) {
+        in[i] = total > 0 ? strike.incoming[i] : strike.Incoming() * strike.share[i];
+        if (in[i] > in[main]) main = i;
+    }
+    const float ward = strike.modern ? strike.warded : main >= kPhysical && main < kTypes - 1 ? strike.Armor() : 0;
+    const int warded = int(std::lround(ward)), armor = int(std::lround(strike.Armor() - ward)), blocked = int(std::lround(strike.blocked));
+    const float dealt = strike.Dealt();
+    const bool fraction = dealt > 0 && dealt < 1;
+    float rest = float(warded + armor + blocked) + (fraction ? dealt : std::round(dealt));
+
+    std::string text;
+    if (strike.critical == 1 || strike.backstab > 1) text += kGold;
+    if (strike.backstab > 1) text += kIconBack;
+    if (strike.critical == 1) text += kIconCritical;
+    std::string others;
+    for (int i = 0; i < kTypes; ++i) {
+        const float value = std::round(in[i]);
+        if (i == main || value < 1 || value > rest) continue;
+        others += Format(" + %s%.0f", kTypeSigns[i], double(value));
+        rest -= value;
+    }
+    text += kTypeSigns[main] + Format(fraction ? "%.1f" : "%.0f", double(rest)) + others;
+    if (strike.critical == 1 || strike.backstab > 1) text += kPlain;
+    if (blocked) text += Format(" - %s%d", strike.parry ? kIconParry : kIconBlock, blocked);
+    if (armor) text += Format(" - %s%d", kIconArmor, armor);
+    if (warded) text += Format(" - %s%d", kWardSign, warded);
+    if (strike.outcome != Outcome::Hit) return text + " = 0";
+    text += std::string(" \aI") + char(kFirstPartIcon + (std::max)(0, (std::min)(strike.landed, kAllParts)));
+    if (std::fabs(strike.health - 1) >= .05f) text += Format("x%.1f", double(strike.health));
+    return text + " = ";
 }
 
 // One line of the "crossed swords" tab, without colour and line end. Every character exists in CP1251.
-// brief: вид нового боя, без арифметики и слагаемых шанса. Они остаются в файле журнала.
-inline std::string LogLine(const Strike& strike, bool brief) {
+// follows: the spell of the weapon right after its blow, the names are in the line above.
+inline std::string LogLine(const Strike& strike, bool follows = false) {
     const auto who = [](const Side& side) {
         return !side.name.empty() ? side.name : side.id > 0 ? std::string(u8"Неизвестный") : std::string();
     };
-    std::string text = who(strike.attacker);
-    if (!text.empty()) text += " > ";
-    text += who(strike.victim) + ": ";
     // A script kills with damage of an astronomical size, its digits say nothing.
     const bool measured = strike.detailed && strike.Incoming() < 1e6f;
+    std::string text;
+    if (strike.enchant) text += std::string(kIconIndent) + ' ';
+    if (!follows) {
+        // A spell cast on oneself needs one name.
+        const std::string attacker = strike.attacker.id != strike.victim.id ? who(strike.attacker) : std::string();
+        if (!attacker.empty()) text += attacker + ' ';
+        if (!attacker.empty() || measured || strike.outcome == Outcome::Effect) text += std::string(ToolIcon(strike)) + ' ';
+        text += who(strike.victim) + ": ";
+    } else text += std::string(ToolIcon(strike)) + ' ';
     switch (strike.outcome) {
     case Outcome::Miss:
         // Сам бросок только в файле журнала: игроку хватает шанса.
-        text += strike.forced == Forced::Miss ? u8"промах после 8 попаданий" : u8"промах";
-        if (strike.roll.chance >= 0) text += Format(u8" при шансе %.0f%%", double(strike.roll.chance));
-        if (strike.roll.modern && !brief) text += Format(" (%s)", ChanceParts(strike.roll, strike.aimed).c_str());
+        text += kIconMiss;
+        text += strike.roll.chance >= 0 ? Format(u8" шанс %.0f%%", double(strike.roll.chance)) : std::string(u8" промах");
+        if (strike.forced == Forced::Miss) text += u8", после 8 попаданий";
         break;
-    case Outcome::Avoid: text += kIconMiss; text += u8"уклонение"; break;
+    case Outcome::Avoid: text += kIconMiss; text += u8" уклонение"; break;
+    case Outcome::Effect: text += strike.note; break;
     case Outcome::Parry: case Outcome::Block: case Outcome::Armor:
-        if (brief && measured && strike.Incoming() >= .5f) {
-            text += strike.outcome == Outcome::Parry ? kIconParry : strike.outcome == Outcome::Block ? kIconBlock : kIconArmor;
-            text += strike.outcome == Outcome::Parry ? u8"парировано " : strike.outcome == Outcome::Block ? u8"блок " : u8"поглощено ";
-            text += Number(strike.Incoming());
-        }
-        else if (measured && strike.Incoming() >= .5f) {
-            text += LogArithmetic(strike);
-            if (strike.modern && strike.outcome == Outcome::Armor) text += u8", поглощено";
-        }
+        if (measured && strike.Incoming() >= .5f) text += Formula(strike);
         else {
             text += strike.outcome == Outcome::Parry ? kIconParry : strike.outcome == Outcome::Block ? kIconBlock : kIconArmor;
-            text += u8"без урона";
+            text += u8" без урона";
         }
         break;
     case Outcome::Hit:
-        if (strike.critical == 1) text += kIconCritical;
-        if (brief && measured) {
-            // «голова -34 HP (7/60), броня -5»: урон один, тот, что снят со здоровья.
-            if (strike.landed != kAllParts) { text += PartName(strike.landed); text += strike.killed ? ", " : " "; }
-            text += strike.killed ? std::string(u8"смерть")
-                : Format("-%s HP (%.0f/%.0f)", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
-            if (strike.Armor() >= .5f) text += Format(u8", %sброня -%.0f", kIconArmor, double(strike.Armor()));
-            if (strike.blocked >= .5f) text += Format(strike.parry ? u8", %sпарировано %.0f" : u8", %sблок -%.0f", strike.parry ? kIconParry : kIconBlock, double(strike.blocked));
-            if (strike.backstab > 1) text += u8", со спины";
-            break;
-        }
-        if (measured) {
-            text += LogArithmetic(strike);
-            if (strike.landed != kAllParts) { text += ' '; text += PartTo(strike.landed); }
-        } else text += strike.kind == Kind::Other ? u8"урон не от удара" : u8"попадание";
-        if (strike.backstab > 1) text += u8" со спины";
-        if (strike.killed) text += u8", смерть";
-        else text += Format(u8", -%s HP (%.0f/%.0f)", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
+        if (measured) text += Formula(strike);
+        else text += strike.kind == Kind::Other ? u8"урон не от удара, " : "";
+        text += strike.killed ? std::string(u8"смерть")
+            : Format("-%s HP (%.0f/%.0f)", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
         break;
     }
     if (strike.forced == Forced::Hit) text += u8", после серии промахов";
     if (strike.merged > 1) text += Format(u8", ударов: %u", strike.merged);
     for (int part = 0; part < kAllParts; ++part)
-        if (!strike.killed && (strike.newlyLost & (1u << part))) text += Format(u8", травма: %s", PartName(part));
+        if (!strike.killed && (strike.newlyLost & (1u << part))) text += part < 2 ? Format(u8", травма: %s", PartName(part)) : part < 4 ? u8", рука выбита" : u8", нога выбита";
     return text;
 }
 
 inline const char* OutcomeKey(Outcome outcome) {
-    static const char* const keys[] = {"miss", "avoid", "parry", "block", "armor", "hit"};
+    static const char* const keys[] = {"miss", "avoid", "parry", "block", "armor", "hit", "effect"};
     return keys[int(outcome)];
 }
 // Fields of one COMBAT/strike journal line. quote is GameJournal::Quote (CP1251 in, UTF-8 out).
@@ -313,6 +355,7 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
     text += Format(" target_squad=%d kind=%s outcome=%s", s.victim.squad ? 1 : 0, kinds[int(s.kind)], OutcomeKey(s.outcome));
     if (s.kind == Kind::Weapon)
         text += " weapon=" + quote(s.weapon.c_str()) + Format(" hand=%s weapon_damage=%.4g..%.4g", s.left ? "left" : "right", double(s.weaponMin), double(s.weaponMax));
+    if (s.enchant) text += " enchant=1";
     text += Format(" skill=%d area=%d aimed=%s landed=%s called=%d backstab=%.4g", s.skill ? 1 : 0, s.area ? 1 : 0,
         part(s.aimed), part(s.landed), s.called ? 1 : 0, double(s.backstab));
     text += Format(" model=%s", s.modern || s.roll.modern ? "new" : "old");
@@ -330,7 +373,7 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
         text += Format(" multiplier=%.4g incoming=%.5g general=%.5g blocked=%.5g layers=%.5g dealt=%.5g block=%.4g parry=%d parry_chance=%.4g overload=%.4g",
             double(s.multiplier), double(s.Incoming()), double(s.general), double(s.blocked), double(s.layers), double(s.Dealt()),
             double(s.block), s.parry ? 1 : 0, double(s.parryChance), double(s.overload));
-        if (s.modern) text += Format(" block_chance=%.4g armor=%.4g", double(s.blockChance), double(s.armorValue));
+        if (s.modern) text += Format(" block_chance=%.4g armor=%.4g warded=%.4g health=%.4g", double(s.blockChance), double(s.armorValue), double(s.warded), double(s.health));
         for (int i = 0; i < kTypes; ++i) if (s.dealt[i] > 0) text += Format(" %s=%.5g", types[i], double(s.dealt[i]));
     }
     text += Format(" critical=%d hp=%.5g>%.5g/%.5g", s.critical, double(s.hpBefore), double(s.hpAfter), double(s.hpMax));
@@ -354,6 +397,10 @@ inline std::string ToCp1251(const std::string& text) {
         else if (code == 0x401) out += char(static_cast<unsigned char>(0xA8));
         else if (code == 0x451) out += char(static_cast<unsigned char>(0xB8));
         else if (code == 0x2013) out += '-';
+        // Places of the game font that hold pictures: damage types and the resistance star.
+        else if (code >= 0x2020 && code <= 0x2022) out += char(static_cast<unsigned char>(code == 0x2020 ? 0x86 : code == 0x2021 ? 0x87 : 0x95));
+        else if (code >= 0xB5 && code <= 0xB7) out += char(static_cast<unsigned char>(code));
+        else if (code == 0x2026) out += char(static_cast<unsigned char>(0x85));
         else out += '?';
     }
     return out;
