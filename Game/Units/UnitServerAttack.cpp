@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "UnitServer.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Combat/CombatFeed.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "../Diagnostics/EngineDiagnostics.h"
@@ -1756,7 +1757,7 @@ BOOL CUnitServer::CreateConditionalRetailAttackPortion(SRPGAttackPortion &ap, BO
     b.metadata=[&](){
         ap.hl=eAttackLocation;ap.bAreaEffect=FALSE;
         ap.fBackStabMultiplier=bBackstab?rpgUnitStats.GetBackstabDamageMultiplier(GetUnit()):1.f;
-        if(lpUnit->GetOwner()&&lpUnit->GetOwner()->bGod>=2)ap.MakeDeadlyAttack();
+        if(lpUnit->GetOwner()&&lpUnit->GetOwner()->bGod>=3)ap.MakeDeadlyAttack();
         ap.bCalledShot=bCalledShot;
     };
     ModConditionalCombat::CreateRetail(ModConditionalCombat::RetailWeapon(personage,slot,weapon!=nullptr),b);
@@ -1810,10 +1811,22 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
     else
         ap.fBackStabMultiplier = 1.0f;
 
-    if (lpUnit->GetOwner() && lpUnit->GetOwner()->bGod >= 2)
+    const bool deadly = lpUnit->GetOwner() && lpUnit->GetOwner()->bGod >= 3;
+    if (deadly)
         ap.MakeDeadlyAttack();
     ap.bCalledShot = bCalledShot;
     if(mod&&mod->CombatSetting("JMVAttacks"))mod->RememberAttack(rpgUnitStats,*lpUnit,ap,roll,leftHand);
+    if (mod && !deadly && NewCombat::Enabled() && eAttackLocation < RPGHL_ALL)
+    {
+        const auto rules = NewCombat::Current();
+        NewCombat::Strike strike = NewCombat::StrikeOf(rules, *this, leftHand);
+        strike.aimed = bCalledShot;
+        strike.part = int(eAttackLocation);
+        strike.critRoll = random.GetFloat(0, 100);
+        memcpy(ap.fpAttacks, strike.share, sizeof(ap.fpAttacks));
+        ap.fpDamage = random.GetFloat(strike.damage.low, strike.damage.high);
+        mod->RememberStrike(ap, strike, selectedWeapon, leftHand);
+    }
     ModFinalGolem::CaptureDamageTypes(lpUnit,ap);
 
     return TRUE;

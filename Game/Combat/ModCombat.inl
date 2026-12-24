@@ -23,6 +23,14 @@ void ModCriticalSound(CUnit*unit,ERPGHitLocations location,ModCombat::Feedback&f
  if(unit->GetTypeID()==MOTID_HUMAN&&int(location)>=0&&int(location)<RPG_NUM_HIT_LOCATIONS){const int layers[]={1,0,0},slots[]={0,0,1};for(int i=0;i<3;i++){auto type=hlArmors[location][layers[i]][slots[i]];if(type==RPGAST_UNKNOWN)continue;auto*armor=unit->GetQArmor(type);if(!armor)continue;DWORD material=armor->GetMaterial();if(material>=DWORD(theItemDatabase.materials.GetNumEntries()))continue;const auto*entry=theItemDatabase.materials.GetEntry(material);if(!entry->szType.IsEmpty()){metal=entry->szType.CompareNoCase("Metal")==0;break;}}}
  CString name="weapons\\pierce\\leather\\1.wav";if(metal)name.Format("weapons\\Blocks\\block blade%d.wav",(fx.Random(2)+1));fx.Sound(unit,name);
 }
+void WoundLocation(CUnit*unit,SRPGHitLocation&hl,int type,float passed){
+ hl.fpHP-=passed;
+ if(((passed>=hl.fpMaxHP)&&(hl.dwCrippleMask&(1<<type)))||hl.fpHP<-10*hl.fpMaxHP){if(hl.state>RPGALS_CRIPPLED){DWORD ack=hl.hlt==RPGHLT_HAND?ACK_HERO_NOTIFY_ARM_CRIPPLED:hl.hlt==RPGHLT_LEG?ACK_HERO_NOTIFY_LEG_CRIPPLED:0;auto*spec=unit->GetUnitSpecific();if(ack&&spec&&spec->WhoAmI()==HPC_UNITSERVERSPECIFIC)static_cast<CUnitServer*>(spec)->InformFailure(ack);}hl.state=RPGALS_CRIPPLED;hl.fpHP=-10*hl.fpMaxHP;}
+ else if(hl.fpHP<=0&&!ModRuntime::Current()->CombatSetting("DisableCrippledHL"))hl.state=RPGALS_DEAD;
+}
+void DropBrokenWeapon(CItem*weapon,CUnit*attacker){
+ if(weapon->IsBroken()&&attacker){attacker->RemoveCrippledItems();if(attacker->GetCurrentWeaponSlotIndex()>=QI_MAX_WEAPONS&&attacker->GetQWeapon(0)){attacker->ChangeWeapon(DWORD(-1));attacker->ChangeWeapon(0);}}
+}
 void ValidateModPortion(const SRPGAttackPortion&ap){if(int(ap.hl)<0||ap.hl>=RPGHL_UNKNOWN||!std::isfinite(ap.fpDamage)||!std::isfinite(ap.fpDamagePercentage)||!std::isfinite(ap.fBackStabMultiplier))throw std::runtime_error("Invalid incoming attack portion");for(float part:ap.fpAttacks)if(!std::isfinite(part))throw std::runtime_error("Invalid attack distribution");}
 }
 BOOL SRPGUnitStats::ProcessModAttackSingle(CUnit*unit,SRPGCommonStats*common,const SRPGAttackPortion*portion,CItem*weapon,CUnit*attacker,const ModCombat::Defense&defense,ModCombat::Feedback&fx,bool allParts){
@@ -41,9 +49,7 @@ BOOL SRPGUnitStats::ProcessModAttackSingle(CUnit*unit,SRPGCommonStats*common,con
  // Reference computes noLayers but still processes hero layers; preserve executed behavior.
  for(int layer=IsIDofPersonage(unit->GetID())?RPG_NUM_ARMOR_LAYERS-1:-1;layer>=0;layer--){if(hl.layers[layer].state<RPGALS_DEAD)continue;passed-=hl.layers[layer].fpAbsorbtions[type]*portion->fpDamagePercentage;ApplyDamageToArmors(unit,portion->hl,layer,Max(0.f,passed*2));if(passed<=0)break;}
  if(report)report->layers+=(beforeLayers-Max(0.f,passed))*backstab*reportScale;
- if(passed<=0)continue;damaged=true;passed*=backstab;if(report)report->dealt[type]+=passed*reportScale;total+=passed;hl.fpHP-=passed;
- if(((passed>=hl.fpMaxHP)&&(hl.dwCrippleMask&(1<<type)))||hl.fpHP<-10*hl.fpMaxHP){if(hl.state>RPGALS_CRIPPLED){DWORD ack=hl.hlt==RPGHLT_HAND?ACK_HERO_NOTIFY_ARM_CRIPPLED:hl.hlt==RPGHLT_LEG?ACK_HERO_NOTIFY_LEG_CRIPPLED:0;auto*spec=unit->GetUnitSpecific();if(ack&&spec&&spec->WhoAmI()==HPC_UNITSERVERSPECIFIC)static_cast<CUnitServer*>(spec)->InformFailure(ack);}hl.state=RPGALS_CRIPPLED;hl.fpHP=-10*hl.fpMaxHP;}
- else if(hl.fpHP<=0&&!ModRuntime::Current()->CombatSetting("DisableCrippledHL"))hl.state=RPGALS_DEAD;
+ if(passed<=0)continue;damaged=true;passed*=backstab;if(report)report->dealt[type]+=passed*reportScale;total+=passed;WoundLocation(unit,hl,type,passed);
  }
  if(ModCombat::CriticalFeedback(defense.critical,damaged,total))bFlags|=RPGSTAT_CRIT;
  if(backstab!=1)bFlags|=RPGSTAT_BACKSTAB;if(defense.parry)bFlags|=RPGSTAT_PARRY;else if(defense.block>.01f)bFlags|=RPGSTAT_BLOCK;
@@ -60,7 +66,7 @@ BOOL SRPGUnitStats::ProcessModAttackPortion(CUnit*unit,SRPGCommonStats*common,co
  if(!std::isfinite(ap.fpDamage))throw std::runtime_error("Incoming damage overflow");if(ap.fpDamage==0)return FALSE;
  float total=0,reportGeneral=0;auto*report=CombatFeed::Active();float absorption=IsIDofPersonage(unit->GetID())?1:theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
  for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float passed=Max(0.f,ap.fpDamage*ap.fpAttacks[type]-common->psAbsorbtions[type].fpEffectiveValue*ap.fpDamagePercentage*absorption);reportGeneral+=Max(0.f,ap.fpDamage*ap.fpAttacks[type])-passed;total+=passed;ap.fpAttacks[type]=passed/ap.fpDamage;
- if(portion->hl!=RPGHL_ALL&&weapon){float wear=Min(1000.f,Max(0.f,portion->fpAttacks[type]*portion->fpDamage));DamageItem(weapon,unit,wear,ACK_HERO_NOTIFY_WEAPON_CRIPPLED,ACK_HERO_NOTIFY_WEAPON_CRITICAL);if(weapon->IsBroken()&&attacker){attacker->RemoveCrippledItems();if(attacker->GetCurrentWeaponSlotIndex()>=QI_MAX_WEAPONS&&attacker->GetQWeapon(0)){attacker->ChangeWeapon(DWORD(-1));attacker->ChangeWeapon(0);}}}
+ if(portion->hl!=RPGHL_ALL&&weapon){float wear=Min(1000.f,Max(0.f,portion->fpAttacks[type]*portion->fpDamage));DamageItem(weapon,unit,wear,ACK_HERO_NOTIFY_WEAPON_CRIPPLED,ACK_HERO_NOTIFY_WEAPON_CRITICAL);DropBrokenWeapon(weapon,attacker);}
  }
  if(report){report->detailed=true;report->general=reportGeneral*(ap.hl==RPGHL_ALL?1.f:(ap.fBackStabMultiplier<=0?1.f:ap.fBackStabMultiplier)*(defense.scaleSingle?1.f:defense.damageMultiplier));}
  if(!(total>0)){unit->RemoveCrippledItems();if(unit->GetCurrentWeaponSlotIndex()==DWORD(-1)&&unit->GetQWeapon(0)){unit->ChangeWeapon(DWORD(-1));unit->ChangeWeapon(0);}return FALSE;}

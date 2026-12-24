@@ -36,6 +36,9 @@ struct Roll {
     float damageMin = 0, damageMax = 0;                     // the attacker's damage range after skills
     float chance = -1;                                      // percent, -1 when unknown
     bool avoided = false;
+    // The new combat: chance = accuracy + bonus + place - dodge, score is the roll from 0 to 100.
+    bool modern = false;
+    float accuracy = 0, dodge = 0;
 };
 
 struct Strike {
@@ -60,6 +63,8 @@ struct Strike {
     float dealt[kTypes] = {};
     float block = 0, parryChance = 0, overload = 1;
     bool parry = false;
+    bool modern = false; // the new combat, NewCombat.h
+    float blockChance = 0, armorValue = 0;
     int critical = -1;
     float hpBefore = 0, hpAfter = 0, hpMax = 0;
     bool killed = false;
@@ -140,6 +145,20 @@ inline std::string Arithmetic(const Strike& strike, bool ascii) {
     return text;
 }
 
+// Next to the cursor: "50% 15–20".
+inline std::string ForecastText(float chance, float low, float high) {
+    const std::string from = Number(low), to = Number(high);
+    return Format("%.0f%% ", double(chance)) + (from == to ? to : from + u8"–" + to);
+}
+
+// "75 - уворот 12 - голова 20": where the chance of the new combat comes from.
+inline std::string ChanceParts(const Roll& roll, int aimed) {
+    std::string text = Format("%.0f", double(roll.accuracy + roll.bonus));
+    if (roll.dodge >= .5f) text += Format(u8" - уворот %.0f", double(roll.dodge));
+    if (roll.place <= -.5f && aimed >= 0 && aimed < kAllParts) text += Format(" - %s %.0f", PartName(aimed), double(-roll.place));
+    return text;
+}
+
 struct Caption {
     std::string brief, full; // UTF-8; an empty text is not drawn
 };
@@ -150,6 +169,7 @@ inline Caption Describe(const Strike& strike) {
     case Outcome::Miss:
         result.brief = result.full = u8"промах";
         if (strike.forced == Forced::Miss) result.full += u8" (серия)";
+        else if (strike.roll.modern) result.full += Format(u8", шанс %.0f%%", double(strike.roll.chance));
         else if (strike.roll.known) result.full += Format(" %.0f < %d", double(std::floor(strike.roll.score)), strike.roll.defense);
         break;
     case Outcome::Avoid: result.brief = result.full = u8"уклонение"; break;
@@ -163,8 +183,8 @@ inline Caption Describe(const Strike& strike) {
         break;
     case Outcome::Armor:
         if (strike.Incoming() < .05f) { result.brief = result.full = u8"без урона"; break; }
-        result.brief = u8"броня";
-        result.full = strike.kind == Kind::Magic ? u8"защита от магии" : u8"броня";
+        result.brief = strike.modern ? u8"поглощено" : u8"броня";
+        result.full = strike.modern ? u8"поглощено" : strike.kind == Kind::Magic ? u8"защита от магии" : u8"броня";
         if (strike.detailed) result.full += Format(u8" –%s", Number(strike.Incoming()).c_str());
         break;
     case Outcome::Hit: {
@@ -215,13 +235,20 @@ inline std::string LogLine(const Strike& strike) {
     case Outcome::Miss:
         text += kIconMiss;
         if (strike.forced == Forced::Miss) text += u8"после 8 попаданий";
+        else if (strike.roll.modern) {
+            text += Format(u8"%.0f при шансе %.0f%% (%s)", double(std::floor(strike.roll.score)), double(strike.roll.chance), ChanceParts(strike.roll, strike.aimed).c_str());
+            break;
+        }
         else if (strike.roll.known) text += Format(u8"%.0f против %d", double(std::floor(strike.roll.score)), strike.roll.defense);
         else text += u8"промах";
         if (strike.roll.chance >= 0) text += Format(u8", шанс %.0f%%", double(strike.roll.chance));
         break;
     case Outcome::Avoid: text += kIconMiss; text += u8"уклонение"; break;
     case Outcome::Parry: case Outcome::Block: case Outcome::Armor:
-        if (measured && strike.Incoming() >= .5f) text += LogArithmetic(strike);
+        if (measured && strike.Incoming() >= .5f) {
+            text += LogArithmetic(strike);
+            if (strike.modern && strike.outcome == Outcome::Armor) text += u8", поглощено";
+        }
         else {
             text += strike.outcome == Outcome::Parry ? kIconParry : strike.outcome == Outcome::Block ? kIconBlock : kIconArmor;
             text += u8"без урона";
@@ -265,7 +292,11 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
         text += " weapon=" + quote(s.weapon.c_str()) + Format(" hand=%s weapon_damage=%.4g..%.4g", s.left ? "left" : "right", double(s.weaponMin), double(s.weaponMax));
     text += Format(" skill=%d area=%d aimed=%s landed=%s called=%d backstab=%.4g", s.skill ? 1 : 0, s.area ? 1 : 0,
         part(s.aimed), part(s.landed), s.called ? 1 : 0, double(s.backstab));
-    if (s.roll.known)
+    text += Format(" model=%s", s.modern || s.roll.modern ? "new" : "old");
+    if (s.roll.modern)
+        text += Format(" accuracy=%.4g bonus=%.4g dodge=%.4g place=%.4g chance=%.4g dice=%.4g", double(s.roll.accuracy), double(s.roll.bonus),
+            double(s.roll.dodge), double(s.roll.place), double(s.roll.chance), double(s.roll.score));
+    else if (s.roll.known)
         text += Format(" attack=%d spread=%.4g jitter=%.4g distance=%.4g weight=%.4g place=%.4g bonus=%.4g score=%.5g defense=%d chance=%.4g",
             s.roll.attack, double(s.roll.spread), double(s.roll.jitter), double(-s.roll.distance), double(s.roll.weight),
             double(s.roll.place), double(s.roll.bonus), double(s.roll.score), s.roll.defense, double(s.roll.chance)) +
@@ -276,6 +307,7 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
         text += Format(" multiplier=%.4g incoming=%.5g general=%.5g blocked=%.5g layers=%.5g dealt=%.5g block=%.4g parry=%d parry_chance=%.4g overload=%.4g",
             double(s.multiplier), double(s.Incoming()), double(s.general), double(s.blocked), double(s.layers), double(s.Dealt()),
             double(s.block), s.parry ? 1 : 0, double(s.parryChance), double(s.overload));
+        if (s.modern) text += Format(" block_chance=%.4g armor=%.4g", double(s.blockChance), double(s.armorValue));
         for (int i = 0; i < kTypes; ++i) if (s.dealt[i] > 0) text += Format(" %s=%.5g", types[i], double(s.dealt[i]));
     }
     text += Format(" critical=%d hp=%.5g>%.5g/%.5g", s.critical, double(s.hpBefore), double(s.hpAfter), double(s.hpMax));

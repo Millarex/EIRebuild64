@@ -13,6 +13,7 @@
 #include "../Items/ModNpcEquipment.h"
 #include "../Combat/ModHitHistory.h"
 #include "../Combat/CombatFeed.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Rpg/ModCampStats.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/SocialStealthLua.h"
@@ -337,6 +338,8 @@ bool CModPackage::Regenerate(SRPGCommonStats&common,SRPGUnitStats&stats,CUnit*un
  bool changed=lua_toboolean(state,-1)!=0;
  if(!std::isfinite(stagedCommon.ssHP.fpCurrent)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpCurrent)||!std::isfinite(stagedCommon.ssMP.fpMax))throw std::runtime_error("Invalid regenerated resource");
  for(const auto&h:staged.hls)if(!std::isfinite(h.fpHP))throw std::runtime_error("Invalid regenerated hit location");
+ // New combat: running is free, but concentration does not come back meanwhile.
+ if(NewCombat::Enabled()&&unit->GetOwner()&&unit->IsMoving()&&unit->GetShowPose()==UP_RUN)stagedCommon.ssMP.fpCurrent=(std::min)(common.ssMP.fpCurrent,stagedCommon.ssMP.fpMax);
  frame.scope->CommitItems();stats=staged;common=stagedCommon;
  JMV_NpcConsumablesUpdate(&common,unit);
  // Publish both native masks when only MP changed; missing/changed proof uses full recalc.
@@ -510,7 +513,11 @@ float CModPackage::GetModifiedHealth(SRPGUnitStats&stats,const CUnit&unit,float 
  double value=Number(state,"GetModifiedHealth");if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("Modified HP overflow");stats=staged;return float(value);
 }
 float CModPackage::CalcBaseHealth(const SRPGUnitStats&s){return StatsNumber("CalcBaseHealth",s);}
-float CModPackage::CalcBaseMana(const SRPGUnitStats&s){return StatsNumber("CalcBaseMana",s);}
+float CModPackage::CalcBaseMana(const SRPGUnitStats&s){
+ // New combat: the pool is concentration and grows with intelligence. The formula stays the mod's own.
+ if(!NewCombat::Enabled())return StatsNumber("CalcBaseMana",s);
+ SRPGUnitStats concentration=s;concentration.psDexterity=s.psIntelligence;return StatsNumber("CalcBaseMana",concentration);
+}
 void CModPackage::RedistributeResources(SRPGUnitStats&stats,SRPGCommonStats&common,CUnit&unit){
  CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
  auto npcNumber=[&](const char*callback){BeginCallback(callback);ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushstring(state,unit.GetPrototype()->szName);Call(3,1);double value=Number(state,callback);if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("NPC resource overflow");lua_pop(state,1);return float(value);};
@@ -1645,6 +1652,7 @@ bool InspectModPackageCommandLine(int &result){
  bool startup=argc>=2&&wcscmp(argv[1],L"--inspect-mod-startup")==0;
  bool hdEquipmentLayer=argc>=2&&wcscmp(argv[1],L"--inspect-hd-equipment-layer")==0;
  if(argc<2||(!mob&&!defaults&&!economy&&!startup&&!hdEquipmentLayer&&!uiRange&&!spellTooltips&&!campSpellInfo&&!campStats&&!fullDescriptions&&!idleTooltips&&!assortment&&!hudAssignment&&!progression&&!safetyLookup&&!equipmentSwitch&&!campEquipment&&!campRepair&&!campItemPrice&&!campSale&&!secondaryAtlas&&!primaryAtlas&&!textureMemory&&!memoryOutputAllocation&&!conditionalCombat&&!attackCreation&&!downstreamOwner&&!modalFade&&!meleeTiming&&!preparedAttack&&!lruAccounting&&!consoleDrawAll&&!spellTargeting&&!spellMapping&&!spellOwner&&!spellLoad&&!spellPhase&&!campReferences&&!uiDescriptions&&!itemInfo&&!itemDetails&&!constructorLifetime&&!constructorContext&&!playerNumbers&&wcscmp(argv[1],L"--inspect-addon")!=0)){LocalFree(argv);return false;}
+ NewCombat::State().enabled=false; // these checks compare with the original rules of the mod
  result=2;Json report;std::wstring output;
  if(mob&&argc==5){output=argv[4];try{
   ModRuntime::Host host(Ansi(argv[2]));std::ifstream file(fs::path(argv[3]),std::ios::binary);
@@ -1865,12 +1873,16 @@ void CModPackage::CampInfo(CPersonage&pers,CUnit*unit,int&capacity,float&seconds
  float points=actions;int attacks=1;
  if(right&&(CombatSetting("JMVAttacks")||(unit&&IsIDofPersonage(unit->GetID()))))points=float(right->GetActionPoints());
  if(CombatSetting("JMVAttacks")&&right&&off&&off->GetWeaponType()!=RPGWST_HANDS1){
-  points=(right->GetActionPoints()+off->GetActionPoints())*.5f;attacks=2;
+  const float rightPoints=float(right->GetActionPoints()),leftPoints=float(off->GetActionPoints());
+  points=(rightPoints+leftPoints)*.5f;attacks=2;
   int rt=right->GetWeaponType(),lt=off->GetWeaponType(),delta=abs(weight(right)-weight(off));
   if(rt==lt&&!delta){if(rt==RPGWST_DAGGER){points*=3;attacks=6;}else if(rt==RPGWST_SWORD||rt==RPGWST_AXE){points*=2;attacks=4;}}
   points*=1+delta*.125f;points*=1+float(rt!=lt)*.25f;
+  if(NewCombat::Enabled()){points=NewCombat::PairPoints(NewCombat::Current(),rightPoints,leftPoints);attacks=1;}
  }
- seconds=int(points*(fabs(actions)>.00001f?15/actions:1))/15.0f/attacks;
+ float cycle=points*(fabs(actions)>.00001f?15/actions:1);
+ if(NewCombat::Enabled()&&right&&capacity>0)cycle/=NewCombat::SpeedMultiplier(NewCombat::Current(),float(pers.GetItemsWeight())/capacity);
+ seconds=int(cycle)/15.0f/attacks;
 }
 int CModPackage::AttackCycle(const SRPGUnitStats&stats,const CUnit&unit,bool attack){
  float cycle=15,action=stats.action.fpEffectiveValue;if(fabs(action)>.00001f)action=15/action;
@@ -1878,8 +1890,10 @@ int CModPackage::AttackCycle(const SRPGUnitStats&stats,const CUnit&unit,bool att
  if(right&&(CombatSetting("JMVAttacks")||IsIDofPersonage(unit.GetID()))){points=float(right->GetActionPoints());
  if(CombatSetting("JMVAttacks")){int slot=ModStats::LeftHand(unit);auto*left=slot>=0?unit.GetQWeapon(slot):nullptr;if(left&&left->GetWeaponType()!=RPGWST_HANDS1){float rightPoints=points,leftPoints=float(left->GetActionPoints());int rt=right->GetWeaponType(),lt=left->GetWeaponType();points=(rightPoints+leftPoints)*.5f;if(rt==lt){if(lt==RPGWST_DAGGER)points*=3;else if(lt==RPGWST_SWORD||lt==RPGWST_AXE)points*=2;}
  auto weight=[&](CItemWeapon*w){auto value=Lookup("WeaponProp",std::string(w->GetShapeEntry()->szName),7,0);if(!value.is_number())throw std::runtime_error("Invalid weapon weight class");return int(value.get<double>());};int delta=abs(weight(right)-weight(left));if(delta>0)points=(rightPoints+leftPoints)*.5f;points+=points*(float(delta)*.125f);points+=points*(float(rt!=lt)*.25f);
+ if(NewCombat::Enabled())points=NewCombat::PairPoints(NewCombat::Current(),rightPoints,leftPoints);
  }}}
- cycle=points*action;}
+ cycle=points*action;
+ if(NewCombat::Enabled()&&IsIDofPersonage(unit.GetID())&&stats.fpMaxEncumbrance>0)cycle/=NewCombat::SpeedMultiplier(NewCombat::Current(),float(unit.GetItemsWeight())/stats.fpMaxEncumbrance);}
  if(!std::isfinite(cycle)||cycle<INT_MIN||cycle>INT_MAX)throw std::runtime_error("Attack cycle out of range");return int(cycle);
 }
 
@@ -2032,6 +2046,11 @@ void CModPackage::RememberAttack(const SRPGUnitStats&stats,const CUnit&unit,cons
 }
 bool CModPackage::ConsumeCritical(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);if(i==criticalAttacks.end())return false;bool result=i->second.critical;criticalAttacks.erase(i);return result;}
 void CModPackage::ForgetAttack(const SRPGAttackPortion&ap){criticalAttacks.erase(&ap);}
+void CModPackage::RememberStrike(const SRPGAttackPortion&ap,const NewCombat::Strike&strike,CItemWeapon*weapon,bool left){
+ std::shared_ptr<CItemWeapon> held;if(weapon){weapon->AddRef();held=std::shared_ptr<CItemWeapon>(weapon,[](CItemWeapon*p){p->Release();});}
+ CriticalRecord record{false,held,left};record.strike=strike;criticalAttacks[&ap]=std::move(record);
+}
+NewCombat::Strike* CModPackage::StrikeOf(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);return i==criticalAttacks.end()||!i->second.strike?nullptr:&*i->second.strike;}
 void CModPackage::MoveAttack(const SRPGAttackPortion&from,const SRPGAttackPortion&to){if(&from==&to)return;ForgetAttack(to);auto i=criticalAttacks.find(&from);if(i!=criticalAttacks.end()){criticalAttacks[&to]=std::move(i->second);criticalAttacks.erase(i);}}
 bool CModPackage::AttackIsLeft(const SRPGAttackPortion&ap)const{auto i=criticalAttacks.find(&ap);return i!=criticalAttacks.end()&&i->second.left;}
 std::shared_ptr<CItemWeapon> CModPackage::AttackWeapon(const SRPGAttackPortion&ap)const{auto i=criticalAttacks.find(&ap);return i==criticalAttacks.end()?nullptr:i->second.weapon;}

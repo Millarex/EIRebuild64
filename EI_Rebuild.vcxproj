@@ -339,6 +339,7 @@
     <ClCompile Include="Game\Units\UnitServerCommands.cpp" />
     <ClCompile Include="Game\Units\UnitServerDamage.cpp" />
     <ClCompile Include="Game\Combat\CombatFeed.cpp" />
+    <ClCompile Include="Game\Combat\NewCombatRules.cpp" />
     <ClCompile Include="Game\Units\UnitServerMotion.cpp" />
     <ClCompile Include="Game\Units\UnitServerSpells.cpp" />
     <ClCompile Include="Game\Units\UnitServerStats.cpp" />
@@ -637,9 +638,14 @@
     <ClInclude Include="Game\Combat\CombatReport.h" />
     <ClInclude Include="Game\Combat\CombatCaptions.h" />
     <ClInclude Include="Game\Combat\CombatFeed.h" />
+    <ClInclude Include="Game\Combat\NewCombat.h" />
+    <ClInclude Include="Game\Combat\NewCombatMastery.h" />
+    <ClInclude Include="Game\Combat\NewCombatSettings.h" />
+    <ClInclude Include="Game\Combat\NewCombatRules.h" />
     <ClInclude Include="Game\Combat\CombatRolls.h" />
     <ClInclude Include="Game\Combat\ModCombat.h" />
     <None Include="Game\Combat\ModCombat.inl" />
+    <None Include="Game\Combat\NewCombatDamage.inl" />
     <ClInclude Include="Game\Combat\ModConditionalCombat.h" />
     <ClInclude Include="Game\Combat\ModCriticalLifecycle.h" />
     <ClInclude Include="Game\Combat\ModHitHistory.h" />
@@ -904,6 +910,7 @@
     <ClInclude Include="Game\Rpg\ModOutOfCombatRegeneration.h" />
     <None Include="Game\Rpg\ModOutOfCombatRegeneration.inl" />
     <ClInclude Include="Game\Rpg\ModProgression.h" />
+    <ClInclude Include="Game\Rpg\ProgressReset.h" />
     <None Include="Game\Rpg\ModProgressionCheck.inl" />
     <ClInclude Include="Game\Rpg\ModStatInitialization.h" />
     <ClInclude Include="Game\Rpg\ModStatRules.h" />

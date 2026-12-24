@@ -3,6 +3,7 @@
 // Удар и прогноз под курсором берут числа отсюда, тесты: tests/unit/NewCombatTests.cpp.
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace NewCombat {
 
@@ -139,6 +140,18 @@ inline float EnemyDodge(const Settings& s, float defense, float legs, float grac
 
 inline float SpeedMultiplier(const Settings& s, float load) { return Clamp(1 - Overload(s, load) * .01f, .1f, 1); }
 
+// Великана парировать нечем, такой удар держит только щит. Имена рас из базы юнитов.
+inline bool IsGiant(const char* race)
+{
+    static const char* const names[] = {"Cyclope", "Dragon", "Ogre", "Troll", "Golem", "FinalGolem", "Elemental",
+        "RubyMechanism", "BoneHorror"};
+    for (const char* name : names) if (race && !std::strncmp(race, name, std::strlen(name))) return true;
+    return false;
+}
+
+// Глефа в базе колющая, а должна рубить.
+inline int WeaponType(const char* shape, int type) { return shape && !std::strcmp(shape, "2h guan dao") && type == Piercing ? int(Slashing) : type; }
+
 // Очки действия одного удара парой: среднее двух рук, на pairSpeed чаще.
 inline float PairPoints(const Settings& s, float right, float left) { return (right + left) * .5f / (1 + s.pairSpeed * .01f); }
 
@@ -228,6 +241,7 @@ struct Strike {
     bool unparried = false;                  // стрела или великан
     bool aimed = false;
     int part = Body;
+    float critRoll = 100;                    // бросок крита делается при замахе, сравнивается при ударе
 };
 
 struct Target {

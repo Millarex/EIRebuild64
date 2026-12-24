@@ -3,6 +3,7 @@
 #include "ModStaticLookupCache.h"
 #include "../AI/SocialStealthRules.h"
 #include "../Combat/ModWeaponSkills.h"
+#include "../Combat/NewCombat.h"
 #include "../UI/ModCampDescriptions.h"
 #include "../Graphics/ModCustomLower.h"
 #include "ModSettingsPolicy.h"
@@ -123,6 +124,7 @@ public:
     float ManaBonus(const SRPGUnitStats&);
     // IEEE multiplier only for SpellAddon f18/f29; never populates the strict cache.
     float SpellAddonManaBonus(const SRPGUnitStats&);
+    bool NpcArmorByParts() const { return npcArmorCalculation; }
     bool NpcArmorPercepts(CUnit&,CUnit*,float& sight,float& hearing);
     float ManaBonus(const SRPGUserUnitStats&);
     float ChargeExperience(float exp,int count) const { return settingsProfile.Experience(exp,count); }
@@ -145,6 +147,9 @@ public:
     void CompensateHitHistory(const SRPGUnitStats& defender,CUnit& victim,CUnit* attacker,SRPGAttackPortion&,int defense,bool directCustom);
     void RememberAttack(const SRPGUnitStats&,const CUnit&,const SRPGAttackPortion&,float roll,bool left=false);
     bool ConsumeCritical(const SRPGAttackPortion&);
+    // New combat (Combat/NewCombat.h): the blow keeps its own numbers next to the portion.
+    void RememberStrike(const SRPGAttackPortion&,const NewCombat::Strike&,CItemWeapon*,bool left);
+    NewCombat::Strike* StrikeOf(const SRPGAttackPortion&);
     void MoveAttack(const SRPGAttackPortion&,const SRPGAttackPortion&);
     void ForgetAttack(const SRPGAttackPortion&);
     std::shared_ptr<CItemWeapon> AttackWeapon(const SRPGAttackPortion&) const;
@@ -291,7 +296,7 @@ private:
     std::map<std::string,std::pair<bool,ModSkills::Config>> skillConfigs;
     ModSkills::Cooldowns skillCooldowns;
     std::map<int,std::shared_ptr<ModDelayedShot>> delayedShots;
-    struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;};
+    struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;std::optional<NewCombat::Strike> strike;};
     std::map<const SRPGAttackPortion*,CriticalRecord> criticalAttacks;
     ModCustomLower::CriticalCache customCriticals;
     CMappedResource &Open(const std::string &path);

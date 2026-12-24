@@ -2,6 +2,8 @@
 #include "../OwnedRender/E4Camp.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Modding/ModPackage.h"
+#include "../Combat/NewCombatRules.h"
+#include "../Combat/CombatReport.h"
 #include "../Rpg/ModCampStats.h"
 #include "../Rpg/ModStatRules.h"
 #include "../Rpg/ModProgression.h"
@@ -13,6 +15,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "I3DScreenMessageBox.h"
 #include "../World/WorldInterface.h"
 #include "../World/WorldClient.h"
+#include "../World/MapObjectManager.h"
 #include "TextManager.h"
 #include "../Items/ItemManager.h"
 #include "../Magic/SpellManager.h"
@@ -1421,6 +1424,8 @@ void CI3DObjectNameStats::SetScreenMode(EItemScreenModes eCampMode)
         {
             AddArea()->MakeRect(rc);
             rc += shift;
+            if (i < 3 && NewCombat::Enabled() && ModRuntime::Current())
+                rc += shift; // строка «+1» под характеристикой
             if (i == 2)
                 rc += shift;
         }
@@ -1429,6 +1434,98 @@ void CI3DObjectNameStats::SetScreenMode(EItemScreenModes eCampMode)
     UpdateStats();
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Новый бой: шесть строк о выбранном оружии вместо «Атаки» и «Защиты», все числа из Combat/NewCombat.h.
+void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &unit, float load)
+{
+    const CPoint shift(0, 15);
+    const COLORREF lacking = RGB(240, 150, 110);
+    auto *mod = ModRuntime::Current();
+    const auto rules = NewCombat::Current();
+    const auto weaponAt = [&pers](int slot) -> CItemWeapon * {
+        return slot >= 0 && slot < pers.weapons.GetSize() ? pers.weapons[slot] : nullptr;
+    };
+    const int slot = int(pers.dwCurrentWeapon), leftSlot = ModStats::LeftHand(unit);
+    CItemWeapon *weapon = weaponAt(slot), *left = weaponAt(leftSlot);
+    const auto hero = NewCombat::StatsOf(pers.stats);
+    const auto sheet = NewCombat::SheetOf(rules, hero, weapon, left);
+    const auto line = [&](const char *name, const std::string &value, COLORREF color) {
+        const std::string label = CombatReport::ToCp1251(std::string("     ") + name);
+        surfaces[0]->DrawText(label.c_str(), rc, 0, color, DT_LEFT);
+        surfaces[0]->DrawText(CombatReport::ToCp1251(value).c_str(), rc, 0, color, DT_RIGHT);
+        rc += shift;
+    };
+    const auto damage = [&](CItemWeapon *item, const NewCombat::WeaponSheet &own, int itemSlot, bool offHand) {
+        CString key, type, label;
+        key.Format("damage_%d", own.type);
+        theWorld.GetTextManager()->GetSystemString(key, type);
+        float low = own.damage.low, high = own.damage.high;
+        if (NewCombat::OldDamage(item))
+        {
+            low = mod->PanelDamage(unit, item->GetDamageMin(), itemSlot, offHand);
+            high = mod->PanelDamage(unit, item->GetDamageMax(), itemSlot, offHand);
+        }
+        else
+        {
+            const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
+            low *= difficulty;
+            high *= difficulty;
+        }
+        label.Format("     %s %s", szStrings[DAMAGE].GetString(), type.GetString());
+        surfaces[0]->DrawText(label, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
+        surfaces[0]->DrawText(CombatReport::Format("%.0f-%.0f", low, high).c_str(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
+        rc += shift;
+    };
+    if (weapon)
+        surfaces[0]->DrawText(szStrings[CURWEAPON].GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
+    rc += shift;
+    line(u8"Меткость", CombatReport::Format("%.0f%%", sheet.accuracy), CAMP_COLOR_SKILLS);
+    line(u8"Мастерство", CombatReport::Format(u8"%d из %d", sheet.skill, sheet.recommended),
+         sheet.skill < sheet.recommended ? lacking : CAMP_COLOR_SKILLS);
+    const float dodge = NewCombat::HeroDodge(rules, hero.dexterity, NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit)), load, 1, 0);
+    line(u8"Уворот", CombatReport::Format("%.0f%%", dodge), CAMP_COLOR_SKILLS);
+    line(u8"Парирование", CombatReport::Format("%.0f%%", sheet.parry), CAMP_COLOR_SKILLS);
+    // Две строки урона всегда: вторая для левой руки, у одного оружия она пустая.
+    const int damageTop = rc.top;
+    if (weapon)
+        damage(weapon, sheet, slot, false);
+    if (weapon && left && left->GetWeaponType() != RPGWST_HANDS1)
+        damage(left, NewCombat::SheetOf(rules, hero, left, weapon), leftSlot, true);
+    rc.OffsetRect(0, damageTop + 2 * shift.y - rc.top);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// «+1: урон +2%, здоровье +2» под характеристикой. Считается разницей тех же формул.
+void CI3DObjectNameStats::OutputNewPrimary(CRect &rc, int primary, CPersonage &pers, CUnit &unit, float load)
+{
+    if (!NewCombat::Enabled())
+        return;
+    rc += CPoint(0, 15);
+    auto *mod = ModRuntime::Current();
+    const auto rules = NewCombat::Current();
+    SRPGUnitStats next = pers.stats;
+    std::string text;
+    if (primary == 0)
+    {
+        next.psStrength.fpEffectiveValue += 1;
+        const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
+        text = CombatReport::Format(u8"+1: урон +%.3g%%, здоровье +%.1f", rules.strengthDamage,
+                                    (mod->CalcBaseHealth(next) - mod->CalcBaseHealth(pers.stats)) * difficulty);
+    }
+    else if (primary == 1)
+    {
+        const float dexterity = pers.stats.psDexterity.fpEffectiveValue;
+        const float armor = NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit));
+        const float dodge = NewCombat::HeroDodge(rules, dexterity + 1, armor, load, 1, 0) -
+                            NewCombat::HeroDodge(rules, dexterity, armor, load, 1, 0);
+        text = CombatReport::Format(u8"+1: уворот +%.3g%%, скорость +%.1f%%", dodge, 20 / (10 + dexterity * .2f));
+    }
+    else
+    {
+        next.psIntelligence.fpEffectiveValue += 1;
+        text = CombatReport::Format(u8"+1: магия +1, концентрация +%.1f", mod->CalcBaseMana(next) - mod->CalcBaseMana(pers.stats));
+    }
+    surfaces[0]->DrawText(CombatReport::ToCp1251("  " + text).c_str(), rc, 0, RGB(150, 200, 120), DT_LEFT);
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectNameStats::UpdateModStats()
 {
 #ifndef NOGETDC
@@ -1463,8 +1560,9 @@ void CI3DObjectNameStats::UpdateModStats()
         rc += shift;
         OutputHLAbsorb(rc, "legs", RPGHL_LLEG);
         rc += shift;
-        rc += shift;
-		if (pPers->dwCurrentWeapon != -1 && pPers->weapons.GetSize() != 0)
+		if (NewCombat::Enabled())
+			OutputNewCombat(rc, *pPers, *pUnit, nEncumbr > 0 ? float(nWeight) / nEncumbr : 0);
+		else if (rc += shift; pPers->dwCurrentWeapon != -1 && pPers->weapons.GetSize() != 0)
 		{
 			pSurf->DrawText(szStrings[CURWEAPON].GetString(), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
 			rc += shift;
@@ -1895,6 +1993,8 @@ void CI3DObjectNameStats::UpdateModStats()
 				attackCycle = (int)(actionPoints * action);
 			}
 			float result = attackCycle / 15.0f / numAttacksInCycle;
+			if (NewCombat::Enabled())
+				result = seconds;
 			if (pTxtMng->GetText("string infounit_18")) pTxtMng->GetLine(szTmp);
 			if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
 			szOut.Format("%s %.1f%s" , szTmp.GetString(), result, szTmp2.GetString());
@@ -1907,11 +2007,15 @@ void CI3DObjectNameStats::UpdateModStats()
 	{
 		rc = CRect(20, 65, 180, 80);
 		CString name = pUnit->GetPrototype()->szName;
+		const float realLoad = nEncumbr > 0 ? float(pPers->GetItemsWeight()) / nEncumbr : 0;
 		OutputSkill(rc, "Strength" , (int)pUnit->GetUserUnitStats()->cStrength);
+		OutputNewPrimary(rc, 0, *pPers, *pUnit, realLoad);
 		rc += shift;
 		OutputSkill(rc, "Dexterity" , (int)pUnit->GetUserUnitStats()->cDexterity);
+		OutputNewPrimary(rc, 1, *pPers, *pUnit, realLoad);
 		rc += shift;
 		OutputSkill(rc, "Intelligence" , (int)pUnit->GetUserUnitStats()->cIntelligence);
+		OutputNewPrimary(rc, 2, *pPers, *pUnit, realLoad);
 		rc += shift;
 		rc += shift;
 		float val;
@@ -1919,7 +2023,8 @@ void CI3DObjectNameStats::UpdateModStats()
 		OutputSkill(rc, "Health" , int(pUnit->GetMaxHP() * dificulty_mod));
 		rc += shift;
 		val = pStats->RecalcMP() * ovrldManacost;
-		OutputSkill(rc, "Mana" , (int)val);
+		// Концентрация
+		OutputSkill(rc, NewCombat::Enabled() ? "\xCA\xEE\xED\xF6\xE5\xED\xF2\xF0\xE0\xF6\xE8\xFF" : "Mana" , (int)val);
 		rc += shift;
 		float actionsbase = static_cast<float>(10 + pStats->psDexterity.fpEffectiveValue * 0.2);
 		float actions_perk_mod = static_cast<float>((pStats->GetPerkModifier(14)) * 0.01);
@@ -2504,8 +2609,13 @@ void CI3DObjectNameStats::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkil
             point.y=int(std::floor(src.top+(point.y-dst.top)*src.height()/dst.height()));
         }
         if(point.x<20||point.x>=180||point.y<165||point.y>=400)return;
-        const int row=(point.y-165)/15,slot=int(pPers->dwCurrentWeapon);
-        const bool weapon=slot>=0&&slot<pPers->weapons.GetSize()&&pPers->weapons[slot];
+        int row=(point.y-165)/15;
+        if(NewCombat::Enabled()) {
+            // Подсказки о старых формулах не показываем: остаются броня, нагрузка и магия.
+            if(row==12)row=11;else if(row==14)row=13;else if(row<1||row>4)return;
+        }
+        const int slot=int(pPers->dwCurrentWeapon);
+        const bool weapon=!NewCombat::Enabled()&&slot>=0&&slot<pPers->weapons.GetSize()&&pPers->weapons[slot];
         const auto display=ModRuntime::Current()->CampDescriptions(*pPers,*pSkillInfo->pUnit);
         pSkillInfo->nType=ModCampDescriptions::WeaponHover(row,weapon,int(display.damages.size()));
         if(pSkillInfo->nType==4){
@@ -2649,7 +2759,7 @@ void CI3DObjectPerks::Init()
     szStrings.Add(szTmp);
 
     if(ModRuntime::Current()){
-        GetArea(8)->MakeRect(0,0,0,0);
+        GetArea(8)->MakeRect(215,210,390,225); // занята сбросом прокачки: этого навыка в моде нет
         GetArea(9)->MakeRect(0,0,0,0);
     }
     UpdateBackup();
@@ -2661,10 +2771,12 @@ void CI3DObjectPerks::Init()
 void CI3DObjectPerks::UpdateBackup()
 {
     backup.clear();
+    resetPrices.clear();
     SPerksBackup entry;
     for (int i = 0; i < IWorldClient.GetParty().people.GetSize(); i++)
     {
         backup.push_back(entry);
+        resetPrices.push_back(0);
         nCurPers = i;
         CopySkillsAndPerks();
     }
@@ -2709,6 +2821,10 @@ void CI3DObjectPerks::Confirm(bool bConfirm, bool bForAll)
     }
     else if (backup[nCurPers].bModified)
     {
+        if (bConfirm && resetPrices[nCurPers] > IWorldClient.GetParty().nMoney)
+            return;
+        if (bConfirm)
+            IWorldClient.GetParty().nMoney -= resetPrices[nCurPers];
         if (bConfirm)
             CopySkillsAndPerks();
         else
@@ -2725,6 +2841,8 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
         return;
     int num;
     int ht = HitTest(point);
+    if (ht == 8 && ModRuntime::Current())
+        return; // сброс прокачки
     if (ht >= 4 && ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS)
     {
         num = ht - 4;
@@ -2982,6 +3100,17 @@ void CI3DObjectPerks::RedrawPerks()
         rc += shift;
     }
 
+    if (const int price = ModRuntime::Current() && ModProgression::Index(nCurPers, int(backup.size())) ? GetResetPrice() : 0)
+    {
+        rc = CRect(15, 110, 180, 125);
+        const bool enough = price <= IWorldClient.GetParty().nMoney;
+        const std::string label = CombatReport::ToCp1251(u8"Сбросить прокачку");
+        cr = enough ? RGB(150, 200, 120) : CAMP_COLOR_SKILLS_DIS;
+        pSurf->DrawText(label.c_str(), rc, 0, cr, DT_LEFT);
+        const std::string cost = CombatReport::ToCp1251(CombatReport::Format(u8"%d мон.", price));
+        pSurf->DrawText(cost.c_str(), rc, 0, cr, DT_RIGHT);
+    }
+
     const int learnedTop = E4CampAccess::LearnedRows(this) == 14 ? 170 : 230;
     rc = CRect(15, learnedTop, 180, learnedTop + 15);
     for (i = 0, n = nPosReal; i < E4CampAccess::LearnedRows(this) && n < perksReal.size(); i++, n++)
@@ -3061,6 +3190,11 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
     SRPGUnitStats *pStats = &pScreen->GetCurrentPers()->stats;
     SPerksBackup *pBackup = &backup[nCurPers];
 
+    if (ht == 8 && mod)
+    {
+        ResetProgress();
+        return;
+    }
     int num;
     if (ht >= 4 && ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS)
     {
@@ -3215,6 +3349,7 @@ void CI3DObjectPerks::CopySkillsAndPerks()
     SPerksBackup *pBackup = &backup[nCurPers];
     SRPGUnitStats *pStats = &IWorldClient.GetParty().people[nCurPers].stats;
     ModProgression::Copy(*pStats,*pBackup);
+    resetPrices[nCurPers] = 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectPerks::RestoreSkillsAndPerks()
@@ -3229,6 +3364,7 @@ void CI3DObjectPerks::RestoreSkillsAndPerks()
     float fOldCurHP = pStats->CollectHP(fOldMaxHP);
 
     ModProgression::Restore(*pStats,*pBackup);
+    resetPrices[nCurPers] = 0;
 
     float fNewMaxHP = pStats->RecalcHP();
     if ((fOldMaxHP > 1) && (fNewMaxHP > 1))
@@ -3237,6 +3373,48 @@ void CI3DObjectPerks::RestoreSkillsAndPerks()
         float fNewCurHP = pStats->CollectHP(fNewMaxHP);
         pStats->Heal(fNewMaxHP, fNewMaxHP * fPercentage - fNewCurHP);
     }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Каким этот персонаж пришёл в отряд: навыки, умения и опыт, который считается потраченным.
+bool CI3DObjectPerks::GetInitialStats(SRPGUnitStats &initial)
+{
+    if (!ModProgression::Index(nCurPers, static_cast<int>(IWorldClient.GetParty().people.GetSize())))
+        return false;
+    auto *manager = static_cast<CMapObjectManager *>(theWorld.GetMapObjectManager());
+    SRPGCommonStats common;
+    return manager && manager->SetupStats(&common, &initial, IWorldClient.GetParty().people[nCurPers].szPrototype) && initial.fSpentExp > 0;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// 0, если сбрасывать нечего.
+int CI3DObjectPerks::GetResetPrice()
+{
+    SRPGUnitStats initial;
+    if (resetPrices[nCurPers] || !GetInitialStats(initial))
+        return 0;
+    return ModProgression::ResetPrice(IWorldClient.GetParty().people[nCurPers].stats.fSpentExp - initial.fSpentExp);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Действует как обычная покупка: видно сразу, деньги уходят по кнопке подтверждения, отмена всё возвращает.
+void CI3DObjectPerks::ResetProgress()
+{
+    SRPGUnitStats initial;
+    const int price = GetResetPrice();
+    if (!price || price > IWorldClient.GetParty().nMoney || !GetInitialStats(initial))
+    {
+        pI3D->BeginFX("buttons\\MessBox\\Cancel.wav");
+        return;
+    }
+    SRPGUnitStats &stats = IWorldClient.GetParty().people[nCurPers].stats;
+    const float oldMaximum = stats.RecalcHP(), oldHealth = stats.CollectHP(oldMaximum);
+    const float returned = ModProgression::Reset(stats, initial);
+    const float newMaximum = stats.RecalcHP();
+    if (oldMaximum > 1 && newMaximum > 1)
+        stats.Heal(newMaximum, newMaximum * oldHealth / oldMaximum - stats.CollectHP(newMaximum));
+    resetPrices[nCurPers] = price;
+    backup[nCurPers].bModified = true;
+    GameJournal::Event("CAMP", "progress_reset", "hero=%d returned=%.0f price=%d", nCurPers, returned, price);
+    UpdatePerks();
+    pScreen->RefreshProgression();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DTradeTable::Init(CItemsArray *pItBuy, CItemsArray *pItSell, bool bSpell, bool bEx)

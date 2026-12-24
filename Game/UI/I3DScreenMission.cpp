@@ -60,6 +60,7 @@ bool ModSpellAddonAllowsSave();
 #include "TextManager.h"
 #include "CombatTabIcon.h"
 #include "../Combat/CombatFeed.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Items/ItemManager.h"
 #include "../Graphics/LightManager.h"
 #include "../Graphics/TextureManager.h"
@@ -1602,6 +1603,41 @@ void CI3DScreenMission::OnMouseMove(UINT nFlags, CPoint point)
     CheckAction(pU, point);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Новый бой: шанс и урон справа от курсора. Считает та же функция, что и удар (Combat/NewCombat.h).
+void CI3DScreenMission::ShowForecast(CUnit *pHero, CUnit *pTarget)
+{
+    if (!NewCombat::Enabled() || !NewCombat::State().forecast.load(std::memory_order_relaxed))
+        return;
+    if (!pHero || !pTarget || pHero->IsDead() || pTarget->IsDead() || !pHero->IsEnemy(pTarget))
+        return;
+    struct Shown
+    {
+        DWORD hero = 0, target = 0, time = 0;
+        int part = -1;
+        std::string text;
+    };
+    static Shown shown;
+    const DWORD now = GetTickCount();
+    const int part = GetCShotState();
+    // Пара пересчётов в секунду успевает за ранами, оружием и ползунками и не стоит кадров.
+    if (shown.hero != pHero->GetID() || shown.target != pTarget->GetID() || shown.part != part || now - shown.time > 400)
+    {
+        shown.hero = pHero->GetID();
+        shown.target = pTarget->GetID();
+        shown.part = part;
+        shown.time = now;
+        shown.text.clear();
+        CUnit *hero = theWorldServer.GetUnit(pHero->GetID()), *target = theWorldServer.GetUnit(pTarget->GetID());
+        auto *attacker = hero ? dynamic_cast<CUnitServer *>(hero->GetUnitSpecific()) : nullptr;
+        auto *victim = target ? dynamic_cast<CUnitServer *>(target->GetUnitSpecific()) : nullptr;
+        NewCombat::Forecast forecast;
+        if (attacker && victim && NewCombat::Predict(NewCombat::Current(), *attacker, *victim, part < RPGHL_ALL, part, forecast))
+            shown.text = CombatReport::ForecastText(forecast.chance, forecast.low, forecast.high);
+    }
+    if (!shown.text.empty())
+        owned::combat_ui_publish_forecast(shown.text);
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
 {
 #ifdef TRACY_ENABLE
@@ -1654,6 +1690,7 @@ void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
         if (bHLButtonDown[i])
         {
             theCursor.SetMode(CT_ATTACK_HD + i);
+            ShowForecast(pHero, pU);
             return;
         }
     // forcing swarm or move
@@ -1675,6 +1712,7 @@ void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
             }
             if (pUnits.GetSize() && pUnits[0] && pUnits[0]->IsEnemy(pU))
                 theCursor.SetMode(CT_ATTACK);
+            ShowForecast(pHero, pU);
         }
         else
         {
@@ -5443,14 +5481,29 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             night=ModSafetyLookup::NightPower(night,theWorld.IsCaveZone(),finalBattle);
             value.Format("%s %d%s(%d%%)",static_cast<LPCSTR>(szStrings[SIGHT]),MINT(stats->GetSightRange(night)),static_cast<LPCSTR>(szStrings[METERS]),int((stats->cSenses[RPGS_INFRA]*night*.01f+1-night)*100));draw(value);
             SAttackParams params;data.GetAttackParams(params);
-            value.Format("%s %d",static_cast<LPCSTR>(szStrings[ATTACK]),params.nAttack);draw(value);
-            value.Format("%s %d",static_cast<LPCSTR>(szStrings[DEFENSE]),params.nDefense);draw(value);
+            const bool newCombat=server&&NewCombat::Enabled();const auto rules=NewCombat::Current();
+            const NewCombat::Strike ownStrike=newCombat?NewCombat::StrikeOf(rules,*server,false):NewCombat::Strike{};
+            if(newCombat&&!alien) {
+                // Меткость, уворот
+                value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",ownStrike.accuracy);draw(value);
+                value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
+            }else {
+                value.Format("%s %d",static_cast<LPCSTR>(szStrings[ATTACK]),params.nAttack);draw(value);
+                value.Format("%s %d",static_cast<LPCSTR>(szStrings[DEFENSE]),params.nDefense);draw(value);
+            }
             int selectionCount=0,selectionIndex=-1;auto*selected=pScreen->GetSelection(selectionCount,selectionIndex);
             auto*comparison=selected?theWorldServer.GetUnit(selected->GetID()):nullptr;
             if(serverUnit&&comparison&&serverUnit!=comparison){
                 SAttackParams other;comparison->GetAttackParams(other);float incoming=0,outgoing=0;
                 float distance=sqrtf(sqr(serverUnit->GetCP().x-comparison->GetCP().x)+sqr(serverUnit->GetCP().y-comparison->GetCP().y)+sqr(serverUnit->GetCP().z-comparison->GetCP().z));
-                if(LS_InfoPhysicalHitChance(serverUnit,comparison,params,other,distance,0,incoming)&&
+                auto*rival=dynamic_cast<CUnitServer*>(comparison->GetUnitSpecific());
+                bool known=false;
+                if(newCombat&&rival) {
+                    NewCombat::Forecast there,here;
+                    known=NewCombat::Predict(rules,*rival,*server,false,NewCombat::Body,there)&&NewCombat::Predict(rules,*server,*rival,false,NewCombat::Body,here);
+                    outgoing=there.hit;incoming=here.hit;
+                }
+                if(known||LS_InfoPhysicalHitChance(serverUnit,comparison,params,other,distance,0,incoming)&&
                    LS_InfoPhysicalHitChance(comparison,serverUnit,other,params,distance,1,outgoing)){
                     value.Format("\xCF\xEE\xEF\xE0\xE4\xE0\xED\xE8\xE5 \xEF\xEE \xE2\xF0\xE0\xE3\xF3: %.0f%%",outgoing);draw(value);
                     value.Format("\xCF\xEE\xEF\xE0\xE4\xE0\xED\xE8\xE5 \xEF\xEE \xED\xE0\xEC: %.0f%%",incoming);draw(value);
@@ -5460,6 +5513,12 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
                 if(type<RPG_NUM_ATTACK_TYPES){value.Format("dmg_%d",type);text->GetSystemString(value,label);}
                 float lo=mod->PanelDamage(data,minimum,slot,left),hi=mod->PanelDamage(data,maximum,slot,left);
                 float chance=mod->PanelCritical(data,slot,left,false),critical=mod->PanelCritical(data,slot,left,true)*.01f;
+                if(newCombat) {
+                    const auto blow=left?NewCombat::StrikeOf(rules,*server,true):ownStrike;
+                    lo=blow.damage.low;hi=blow.damage.high;chance=blow.critChance;
+                    critical=NewCombat::DamageMultiplier(rules,NewCombat::MainType(blow),true,false)-1;
+                    if(type<RPG_NUM_ATTACK_TYPES&&slot>=0&&NewCombat::MainType(blow)!=type){value.Format("dmg_%d",NewCombat::MainType(blow));text->GetSystemString(value,label);}
+                }
                 if(fabs(lo-hi)<.0001f){
                     if(chance>0)value.Format("%s %s%.0f[%.0f%%]%.0f",static_cast<LPCSTR>(szStrings[DAMAGE]),static_cast<LPCSTR>(label),lo,chance,lo+lo*critical);
                     else value.Format("%s %s%.0f",static_cast<LPCSTR>(szStrings[DAMAGE]),static_cast<LPCSTR>(label),lo);

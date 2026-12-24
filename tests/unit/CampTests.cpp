@@ -2,6 +2,7 @@
 #include "Game/Items/ModCampItemPrice.h"
 #include "Game/Items/ModCampRepair.h"
 #include "Game/AI/SocialStealthRules.h"
+#include "Game/Rpg/ProgressReset.h"
 
 TEST_SUITE_BEGIN("Лагерь и маскировка");
 
@@ -51,6 +52,40 @@ TEST_CASE("Маскировка с неизвестной вещью в наст
     SocialStealth::Compile(profile, {1, {"no such armor"}}, {{"goblin helm", 1}});
     CHECK_FALSE(profile.valid);
     CHECK(profile.error.find("no such armor") != std::string::npos);
+}
+
+namespace {
+struct Progress {
+    int cAutoSkills[6] = {}, cManualSkills[1] = {}, cPerks[32] = {};
+    float fpExperience = 0, fSpentExp = 0;
+};
+}
+
+TEST_CASE("Сброс прокачки возвращает весь потраченный опыт и не трогает полученный")
+{
+    Progress start, hero;
+    start.cAutoSkills[0] = start.cManualSkills[0] = 5;
+    start.fSpentExp = start.fpExperience = 3800;
+    hero = start;
+    hero.cAutoSkills[0] = 40;
+    hero.cManualSkills[0] = 12;
+    hero.cPerks[1] = 2;
+    hero.fpExperience = 30000;
+    hero.fSpentExp = 29000;
+    const float returned = ModProgression::Reset(hero, start);
+    CHECK(returned == 25200);
+    CHECK(hero.fpExperience - hero.fSpentExp == 26200);
+    CHECK(hero.fpExperience == 30000);
+    CHECK(hero.cAutoSkills[0] == 5);
+    CHECK(hero.cManualSkills[0] == 5);
+    CHECK(hero.cPerks[1] == 0);
+}
+
+TEST_CASE("Сброс дорожает с героем, а у новичка сбрасывать нечего")
+{
+    CHECK(ModProgression::ResetPrice(0) == 0);
+    CHECK(ModProgression::ResetPrice(150) == 100);
+    CHECK(ModProgression::ResetPrice(25200) == 2520);
 }
 
 TEST_SUITE_END();

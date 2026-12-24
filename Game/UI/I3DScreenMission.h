@@ -167,6 +167,7 @@ public:
     void GetInputMode(int &nMode, int &nQSlot);
     bool GetAreaTargetPreview(CWorldClient& world,CPlot3D& center,float& radius) const;
     void CheckAction(CUnit *pU, CPoint point);
+    void ShowForecast(CUnit *pHero, CUnit *pTarget);
     void PerformAction(CUnit *pU, CPoint point);
     void GetUnitName(CUnit *pUnit, CString &szOut);
 

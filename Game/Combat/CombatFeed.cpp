@@ -113,6 +113,14 @@ void RollScope::Finish(bool magic, float bonus, float score, int defense, float 
     prepared.Add(attacker, victim, Tick(), roll);
 } catch (...) {}
 
+void RollScope::Modern(float accuracy, float bonus, float place, float dodge, float chance, float rolled) noexcept try {
+    roll = {};
+    roll.known = roll.modern = true;
+    roll.accuracy = accuracy; roll.bonus = bonus; roll.place = -place; roll.dodge = dodge; roll.chance = chance; roll.score = rolled;
+    baseKnown = false;
+    prepared.Add(attacker, victim, Tick(), roll);
+} catch (...) {}
+
 StrikeScope::StrikeScope(CUnit* target, CUnit* attacker, const SRPGAttackPortion& portion, bool skill) noexcept
     : previous(active), victim(target), states{}, observed(false) {
     // A nested blow that is not reported must not write into the outer report.

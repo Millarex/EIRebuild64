@@ -172,6 +172,39 @@ TEST_CASE("Удар без урона в журнале объясняется �
     CHECK(LogLine(strike) == u8"Зак > Волк: \aI1""без урона");
 }
 
+TEST_CASE("Новый бой: журнал раскладывает шанс, а полностью остановленный удар поглощён")
+{
+    Strike miss = Blow();
+    miss.roll.known = miss.roll.modern = true;
+    miss.roll.accuracy = 75;
+    miss.roll.dodge = 12;
+    miss.roll.place = -20;
+    miss.roll.chance = 43;
+    miss.roll.score = 80.6f;
+    miss.aimed = 0;
+    CHECK(LogLine(miss) == u8"Зак > Волк: \aI0""80 при шансе 43% (75 - уворот 12 - голова 20)");
+    CHECK(Describe(miss).full == u8"промах, шанс 43%");
+    const auto quote = [](const char* text) { return std::string(text); };
+    CHECK(Contains(JournalLine(miss, quote), "model=new accuracy=75 bonus=0 dodge=12 place=-20 chance=43"));
+    CHECK(Contains(JournalLine(Hit(1, 0, 2), quote), "model=old"));
+
+    Strike stopped = Hit(20, 0, 0);
+    stopped.modern = true;
+    stopped.armorValue = 90;
+    stopped.outcome = Stopped(stopped);
+    CHECK(Describe(stopped).full == u8"поглощено –20");
+    CHECK(LogLine(stopped) == u8"Зак > Волк: 20 - \aI1""20 = 0, поглощено");
+    CHECK(Contains(JournalLine(stopped, quote), "armor=90"));
+}
+
+TEST_CASE("Прогноз у курсора: шанс и урон, без лишнего")
+{
+    CHECK(ForecastText(49.6f, 15.2f, 19.8f) == u8"50% 15–20");
+    CHECK(ForecastText(100, 0, 0) == "100% 0");
+    CHECK(ForecastText(30, 0, .4f) == u8"30% 0–0.4");
+    CHECK(ForecastText(30, 7.1f, 6.9f) == "30% 7");
+}
+
 TEST_CASE("Убийство скриптом не печатает астрономический урон")
 {
     Strike strike = Hit(0, 0, 3.4e36f);

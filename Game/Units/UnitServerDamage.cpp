@@ -8,6 +8,7 @@
 #include "../Combat/ModCombat.h"
 #include "../Combat/ModConditionalCombat.h"
 #include "../Combat/CombatFeed.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Scripting/ModScriptMotion.h"
 #include "../AI/ModChase.h"
 #include <cctype>
@@ -204,11 +205,33 @@ void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
     L1NeedPlaySuffer(CalcSufferDirection(pAttacker, bAreaSpell));
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Новый бой: один бросок, без серий. Правила: Combat/NewCombat.h.
+bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, float bonus,
+                                  CombatFeed::RollScope &observed)
+{
+    // Насторожённого врасплох не застать.
+    if (IsAggressive())
+        portion.fBackStabMultiplier = 1;
+    strike.backstab = portion.fBackStabMultiplier > 1;
+    strike.accuracyBonus = bonus;
+    const auto rules = NewCombat::Current();
+    const auto target = NewCombat::TargetOf(rules, *this);
+    const float chance = NewCombat::HitChance(rules, strike.accuracy + bonus, target.dodge, strike.part, strike.aimed, strike.backstab);
+    const float roll = random.GetFloat(0, 100);
+    const bool hit = roll < chance;
+    observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge, chance, roll);
+    portion.fpToHit = hit ? FLT_MAX : -FLT_MAX;
+    return hit;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // warning, non magic attack will be modified by this function, use with care
 bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttacker,float accuracyBonus)
 {
     ASSERT(fabs(pAttackPortion->fpToHit) < FLT_MAX);
     CombatFeed::RollScope observedRoll(pAttacker, lpUnit);
+    if (auto *owner = ModRuntime::Current())
+        if (NewCombat::Strike *strike = owner->StrikeOf(*pAttackPortion))
+            return DetermineNewHit(*pAttackPortion, *strike, Max(0.f, accuracyBonus), observedRoll);
     float fToHit = FLT_MAX;
     bool bMagicAttack = pAttackPortion->IsMagicAttack();
     if(auto* owner=ModRuntime::Current();owner&&!owner->CombatSetting("JMVAttacks")&&owner->CombatSetting("JMVShit"))
@@ -288,7 +311,7 @@ bool CUnitServer::ApplyDirectDamage(float amount)
         return lpUnit->IsDead() != FALSE;
     };
     // A preceding native contact can leave a live actor with zero HP.
-    if (before <= 0) return owner && owner->bGod ? false : finishDeath();
+    if (before <= 0) return owner && owner->bGod >= 2 ? false : finishDeath();
     float saved[RPG_NUM_HIT_LOCATIONS];
     int active = 0;
     for (unsigned i = 0; i < RPG_NUM_HIT_LOCATIONS; ++i) {
@@ -302,7 +325,7 @@ bool CUnitServer::ApplyDirectDamage(float amount)
     }
     if (!active) return false;
     float target = (std::fmax)(0.f, before - amount);
-    if (target == 0 && owner && owner->bGod) target = (std::min)(before, 1.f);
+    if (target == 0 && owner && owner->bGod >= 2) target = (std::min)(before, 1.f);
     const float initial = rpgUnitStats.CollectHP(maximum);
     if (!std::isfinite(initial) || initial < target - .001f) return false;
     float low = 0, high = 1;
@@ -433,7 +456,8 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     //
     if (lpAttackPortion->fBackStabMultiplier > 1)
         apDefender.nDefense = 0;
-    if (ModConditionalCombat::CustomEquipmentPolicy(inheritedDefense))
+    NewCombat::Strike* strike = ModRuntime::Current() ? ModRuntime::Current()->StrikeOf(*lpAttackPortion) : nullptr;
+    if (!strike && ModConditionalCombat::CustomEquipmentPolicy(inheritedDefense))
     if (CModPackage *mod = ModRuntime::Current())
         if (!mod->CombatSetting("JMVBackstabDefenderEquipment"))
         {
@@ -446,7 +470,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
                     lpAttackPortion->fBackStabMultiplier = 1.0f;
             }
         }
-    if (auto* historyOwner=ModRuntime::Current())
+    if (auto* historyOwner=strike ? nullptr : ModRuntime::Current())
         historyOwner->CompensateHitHistory(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,apDefender.nDefense,explicitCustom);
     if (lpAttackPortion->fpToHit >= apDefender.nDefense)
     {
@@ -458,7 +482,19 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
         CItemWeapon *pAttackerWeapon = pAttacker != 0 ? pAttacker->GetCurrentQWeapon() : 0;
         auto* mod=ModRuntime::Current();
         BOOL damageApplied;
-        if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();observed.Weapon(weapon.get(),mod->AttackIsLeft(*lpAttackPortion));defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
+        if (strike)
+        {
+            // Удар забирает свои числа и оружие: запись исчезнет вместе с ним.
+            const NewCombat::Strike blow = *strike;
+            const auto weapon = mod->AttackWeapon(*lpAttackPortion);
+            pAttackerWeapon = weapon.get();
+            observed.Weapon(pAttackerWeapon, mod->AttackIsLeft(*lpAttackPortion));
+            mod->ForgetAttack(*lpAttackPortion);
+            const auto rules = NewCombat::Current();
+            damageApplied = rpgUnitStats.ProcessNewStrike(lpUnit, GetMapObjectServer()->GetRPGStats(), *lpAttackPortion, pAttackerWeapon,
+                pAttacker, rules, blow, NewCombat::TargetOf(rules, *this), journalCritical);
+        }
+        else if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();observed.Weapon(weapon.get(),mod->AttackIsLeft(*lpAttackPortion));defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
         else if(mod&&ModCustomLower::Custom0(false,explicitCustom)){
             if(pAttacker&&pAttackerWeapon){int leftSlot=mod->CustomLeft(*pAttacker);auto*left=leftSlot>=0?pAttacker->GetQWeapon(leftSlot):nullptr;
                 bool valid=left&&!left->IsBroken()&&left->GetWeaponType()!=RPGWST_HANDS1;

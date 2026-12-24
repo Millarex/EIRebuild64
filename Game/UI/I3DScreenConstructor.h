@@ -167,6 +167,8 @@ private:
 private:
     void OutputSkill(CRect &rc, LPCTSTR pszSkillName, int nVal, int nSecondVal = -1);
     void OutputSkill(CRect &rc, LPCTSTR pszSkillName, float nVal);
+    void OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &unit, float load);
+    void OutputNewPrimary(CRect &rc, int primary, CPersonage &pers, CUnit &unit, float load);
     void OutputHLAbsorb(CRect &rc, LPCTSTR pszHLName, ERPGHitLocations eHL);
 
 public:
@@ -224,6 +226,7 @@ private:
     std::vector<SPerkLineDesc> skillsManual;
     int nCharPoints;
     std::vector<SPerksBackup> backup;
+    std::vector<int> resetPrices; // рядом с backup: деньги за сброс прокачки, снимаются при подтверждении
 
     int nLock;
     float fTime;
@@ -245,6 +248,9 @@ private:
 
     void CopySkillsAndPerks();
     void RestoreSkillsAndPerks();
+    bool GetInitialStats(SRPGUnitStats &initial);
+    int GetResetPrice();
+    void ResetProgress();
 
 public:
     CI3DObjectPerks(CInterface3D *pI, CI3DItemScreen *pScr)

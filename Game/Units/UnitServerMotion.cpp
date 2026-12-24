@@ -4,6 +4,7 @@
 #include "../Diagnostics/CorePerf.h"
 #include "../Modding/ModPackage.h"
 #include "../Combat/ModAttackTiming.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Scripting/ModScriptMotion.h"
 #include <cmath>
 #include <sstream>
@@ -576,7 +577,8 @@ void CUnitServer::L1ExecMove()
     if(auto* rider=lpUnit->MountedRider())wishPose.bRun=rider->GetShowPose()==UP_RUN;
     if (currentPose.pose != UP_STAND || wishPose.pose != UP_STAND)
         return;
-    if (currentPose.bRun && lpUnit->GetOwner() && !lpUnit->GetOwner()->bGod &&
+    // В новом бою бег бесплатный, за него платит только остановленное восстановление.
+    if (!NewCombat::Enabled() && currentPose.bRun && lpUnit->GetOwner() && !lpUnit->GetOwner()->bGod &&
         theWorldServer.curInterface != IFACE_BASE)
     {
         // вычтем ману за трудоемкие усилия по передвижению бегом у юнитов под управлением игрока :)
@@ -638,7 +640,7 @@ void CUnitServer::L1CheckRun()
         CPlayer *pOwner = lpUnit->GetOwner();
         BOOL bGod = pOwner ? pOwner->bGod : 1;
         if (currentPose.pose == UP_STAND && wishPose.WantRun() &&
-            (bGod || stats.ssMP.fpCurrent > 0) && pWS->aiMap.CanRun(lpUnit) && (ecr == ECR_CAN_RUN))
+            (bGod || NewCombat::Enabled() || stats.ssMP.fpCurrent > 0) && pWS->aiMap.CanRun(lpUnit) && (ecr == ECR_CAN_RUN))
         {
             nL1RunFailCounter = 0;
             currentPose.SetRun(1);
