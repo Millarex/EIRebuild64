@@ -225,6 +225,7 @@ public:
     void CampInfo(class CPersonage&, CUnit*, int &capacity, float &attackSeconds, float *displayActions=nullptr, float *displayMana=nullptr, bool baseStats=false);
     float CampDisplayMana(const SRPGUnitStats&,int carried,int capacity,bool baseStats);
     int CampSkillCapacity(class CPersonage&,CUnit*);
+    std::pair<float,float> UnitCritical(const CUnit&); // собственный крит прототипа: шанс и прибавка к урону, в процентах
     float ModifiedDamage(const SRPGUnitStats&, const CUnit&, float damage, float roll, int leftSlot=-1, bool left=false);
     float ModifiedDamage(const SRPGUserUnitStats&, const CUnit&, float damage);
     void AttackParams(const SRPGUnitStats&, CUnit&, SAttackParams&, float roll);
@@ -298,6 +299,7 @@ private:
     std::map<int,std::shared_ptr<ModDelayedShot>> delayedShots;
     struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;std::optional<NewCombat::Strike> strike;};
     std::map<const SRPGAttackPortion*,CriticalRecord> criticalAttacks;
+    std::map<std::string,std::pair<float,float>> unitCriticals;
     ModCustomLower::CriticalCache customCriticals;
     CMappedResource &Open(const std::string &path);
 };

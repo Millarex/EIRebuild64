@@ -49,6 +49,7 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_crit_piercing", "Damage", "Critical chance: piercing", &Settings::critPiercing, 0, 60, 1, "%.0f%%"},
     {"combat_new_crit_slashing", "Damage", "Critical chance: slashing", &Settings::critSlashing, 0, 60, 1, "%.0f%%"},
     {"combat_new_crit_crushing", "Damage", "Critical chance: crushing", &Settings::critCrushing, 0, 60, 1, "%.0f%%"},
+    {"combat_new_enemy_crit", "Damage", "Enemies' own critical chance", &Settings::enemyCrit, 0, 300, 5, "%.0f%%"},
     {"combat_new_crit_damage", "Damage", "Critical damage", &Settings::critDamage, 0, 300, 5, "+%.0f%%"},
     {"combat_new_crit_piercing_damage", "Damage", "Critical damage: piercing", &Settings::critPiercingDamage, 0, 300, 5, "+%.0f%%"},
     {"combat_new_pair_speed", "Damage", "Two weapons strike more often", &Settings::pairSpeed, 0, 150, 5, "+%.0f%%"},

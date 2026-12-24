@@ -41,6 +41,7 @@ struct Settings {
     float pairSpeed = 30, pairMastery = 15;
     // Ручки для подбора сложности, сейчас ничего не меняют
     float enemyDamage = 100;                         // урон врагов, процент от нынешнего
+    float enemyCrit = 100;                           // собственный крит врага из мода, процент от его шанса
     float bowMastery = 0;                            // прибавка к рекомендованному мастерству лука и арбалета
 };
 
@@ -240,6 +241,7 @@ struct Strike {
     Damage damage;                           // после силы, мастерства и заклинаний
     float share[DamageTypeCount] = {1};      // доли типов урона
     float critChance = 0;
+    float critPower = -1;                    // собственная сила крита врага, меньше нуля = по типу урона
     bool backstab = false, backstabPays = true, backstabCrits = false; // двуручное, лук, посох; кинжал
     bool unparried = false;                  // стрела или великан
     bool aimed = false;
@@ -256,6 +258,24 @@ inline int MainType(const Strike& strike)
 {
     return int(std::max_element(strike.share, strike.share + DamageTypeCount) - strike.share);
 }
+
+// Собственный крит врага из таблиц мода. Берётся, если он чаще, чем крит оружия: шансы не складываются.
+inline void OwnCrit(const Settings& s, Strike& strike, float chance, float power)
+{
+    chance = Clamp(chance * s.enemyCrit * .01f, 0, 100);
+    if (chance <= strike.critChance) return;
+    strike.critChance = chance;
+    strike.critPower = (std::max)(0.f, power);
+}
+
+// Удар целиком: крит и удар в спину складываются. Половину брони не видит только крит оружия.
+inline float DamageMultiplier(const Settings& s, const Strike& strike, bool crit, bool backstab)
+{
+    const bool pays = backstab && strike.backstabPays;
+    if (crit && strike.critPower >= 0) return DamageMultiplier(s, MainType(strike), false, pays) + strike.critPower * .01f;
+    return DamageMultiplier(s, MainType(strike), crit, pays);
+}
+inline bool CritPierces(const Strike& strike, bool crit) { return crit && strike.critPower < 0; }
 
 inline float CritChance(const Strike& strike)
 {
@@ -287,7 +307,7 @@ inline float Pass(const Settings& s, const Strike& strike, const Target& target,
         const float hit = raw * strike.share[type];
         if (hit <= 0) continue;
         if (type < PhysicalCount) {
-            const Passed passed = Physical(s, hit - block, target.armor[part][type], type, crit);
+            const Passed passed = Physical(s, hit - block, target.armor[part][type], type, CritPierces(strike, crit));
             total += passed.damage;
             if (absorbed) *absorbed += passed.absorbed;
         } else total += Elemental(hit - block * .5f, target.armor[part][type]);
@@ -310,7 +330,7 @@ template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, co
     result.part = strike.aimed ? strike.part : RandomPart(int(roll() * .2f));
     result.crit = roll() < CritChance(strike);
     result.raw = (strike.damage.low + (strike.damage.high - strike.damage.low) * roll() * .01f)
-        * DamageMultiplier(s, MainType(strike), result.crit, strike.backstab && strike.backstabPays);
+        * DamageMultiplier(s, strike, result.crit, strike.backstab);
     result.hit = roll() < HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, result.part, strike.aimed, strike.backstab);
     if (!result.hit) return result;
     result.parried = roll() < (strike.unparried || strike.backstab ? 0 : target.parry);

@@ -50,6 +50,7 @@ bool ModSpellAddonAllowsSave();
 #include "I3DInventory.h"
 #include "I3DMain.h"
 #include "../OwnedRender/PreviewComposition.h"
+#include "../OwnedRender/E2LoadReveal.h"
 #include "A3Cursor.h"
 #include "I3DScrollText.h"
 #include "Console.h"
@@ -1113,7 +1114,9 @@ void CI3DScreenMission::OnIdle()
 
     CI3DScreen::OnIdle();
 
-    pI3D->CheckMissionTutorials();
+    // Подсказка ждёт, пока уйдёт картинка загрузки, иначе она вклинивается посреди неё.
+    if (OwnedRender::E2LoadRevealSettled(owned::bridge_current_world_epoch()))
+        pI3D->CheckMissionTutorials();
 
     if (bDoCheckExit)
     {
@@ -5516,7 +5519,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
                 if(newCombat) {
                     const auto blow=left?NewCombat::StrikeOf(rules,*server,true):ownStrike;
                     lo=blow.damage.low;hi=blow.damage.high;chance=blow.critChance;
-                    critical=NewCombat::DamageMultiplier(rules,NewCombat::MainType(blow),true,false)-1;
+                    critical=NewCombat::DamageMultiplier(rules,blow,true,false)-1;
                     if(type<RPG_NUM_ATTACK_TYPES&&slot>=0&&NewCombat::MainType(blow)!=type){value.Format("dmg_%d",NewCombat::MainType(blow));text->GetSystemString(value,label);}
                 }
                 if(fabs(lo-hi)<.0001f){

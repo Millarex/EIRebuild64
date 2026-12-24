@@ -21,7 +21,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     const bool blocked = !parried && !strike.backstab && random.GetFloat(0, 100) < target.blockChance;
     const float block = blocked ? target.block : 0;
     const int main = MainType(strike);
-    const float raw = portion.fpDamage * DamageMultiplier(rules, main, crit, strike.backstab && strike.backstabPays);
+    const float raw = portion.fpDamage * DamageMultiplier(rules, strike, crit, strike.backstab);
     if (!std::isfinite(raw)) throw std::runtime_error("New combat damage overflow");
     critical = crit ? 1 : 0;
 
@@ -50,7 +50,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         const bool physical = type < PhysicalCount;
         const float reached = (std::max)(0.f, hit - (physical ? block : block * .5f));
         const float armor = target.armor[part][type] * portion.fpDamagePercentage;
-        const float passed = physical ? Physical(rules, reached, armor, type, crit).damage : Elemental(reached, armor);
+        const float passed = physical ? Physical(rules, reached, armor, type, CritPierces(strike, crit)).damage : Elemental(reached, armor);
         const float absorbed = reached - passed;
         if (hit > reached) {
             const int slot = ModStats::LeftHand(*unit);

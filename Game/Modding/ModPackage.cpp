@@ -1697,6 +1697,19 @@ void RawWeaponAttack(CUnit&unit,const SRPGUnitStats&stats,SAttackParams&p){
  p.fToHitRandom=stats.fpNAWToHitRandom;
 }
 }
+std::pair<float,float> CModPackage::UnitCritical(const CUnit&unit){
+ // Таблица UnitStat после загрузки мода не меняется, а прогноз спрашивает её несколько раз в секунду.
+ const std::string name(static_cast<LPCSTR>(unit.GetPrototype()->szName));
+ if(const auto known=unitCriticals.find(name);known!=unitCriticals.end())return known->second;
+ const auto read=[&](const char*field){
+  CallbackFrame frame(state);
+  BeginCallback("GetUnitStats");lua_pushboolean(state,true);lua_pushstring(state,name.c_str());
+  lua_getglobal(state,"UnitStatType");lua_getfield(state,-1,field);lua_remove(state,-2);Call(3,1);
+  return float(Number(state,"Unit critical"));
+ };
+ const float chance=read("CriticalChance");
+ return unitCriticals[name]={chance,read("CriticalDamage")};
+}
 float CModPackage::ModifiedDamage(const SRPGUnitStats&stats,const CUnit&unit,float damage,float roll,int leftSlot,bool left){
  if(!std::isfinite(damage)||!std::isfinite(roll))throw std::runtime_error("Invalid damage input");
  CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;

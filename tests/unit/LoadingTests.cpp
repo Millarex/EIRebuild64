@@ -1,4 +1,5 @@
 #include "doctest/doctest.h"
+#include "Game/OwnedRender/E2LoadReveal.h"
 #include "Game/Media/LoadingProgress.h"
 #include <vector>
 
@@ -148,4 +149,40 @@ TEST_CASE("На глобальной карте мира нет, экран за
     while (!gate.Presented(true, 7) && frames < 100) ++frames;
     CHECK(frames < 10);
 }
+TEST_CASE("Подсказка миссии ждёт, пока уйдёт картинка загрузки и её пауза")
+{
+    OwnedRender::LoadRevealPause pause;
+    const auto set = [](bool) { return true; };
+    unsigned draws = 0;
+    const auto frame = [&](std::uint64_t epoch, bool hold, bool paused) {
+        pause.Update(++draws, epoch, hold, true, paused, set);
+        return pause.Settled(epoch);
+    };
+    CHECK(!pause.Settled(1));
+    CHECK(!frame(1, true, false));  // картинка на экране, просим паузу
+    CHECK(!frame(1, true, true));
+    CHECK(!frame(1, false, true));  // картинка ушла, пауза ещё не снята
+    CHECK(!frame(1, false, true));
+    CHECK(frame(1, false, false));
+    CHECK(!pause.Settled(2));       // новая загрузка: снова ждать
+    CHECK(frame(2, false, false));  // загрузка без картинки ничего не задерживает
+
+    CHECK(!frame(3, true, true));   // игра уже стояла на паузе
+    CHECK(frame(3, false, true));
+
+    // Рендер завис: через 30 кадров пауза снимается, и подсказка не теряется.
+    bool settled = false;
+    const auto stalled = draws + 1;
+    for (int i = 0; i < 40; ++i) {
+        pause.Update(stalled, 4, true, true, i > 0 && i < 32, set);
+        settled = pause.Settled(4);
+    }
+    CHECK(settled);
+
+    // Игрок сам нажал паузу в тот же миг: ждём не вечно.
+    frame(5, true, false);
+    for (int i = 0; i < 70; ++i) settled = frame(5, false, true);
+    CHECK(settled);
+}
+
 TEST_SUITE_END();

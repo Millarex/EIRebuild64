@@ -222,6 +222,10 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand)
 
     const int main = MainType(strike);
     strike.critChance = WeaponCrit(s, weapon, main);
+    if (!hero && mod) {
+        const auto own = mod->UnitCritical(unit);
+        OwnCrit(s, strike, own.first, own.second);
+    }
     strike.backstabCrits = weapon && type == RPGWST_DAGGER;
     strike.backstabPays = !weapon || !(IsTwoHanded(type) || IsShooter(type) || IsStaff(type));
     const auto* race = unit.GetRaceModel();
@@ -295,7 +299,7 @@ bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, int& ste
     const auto pressure = [&](CUnitServer& attacker, CUnitServer& victim) {
         const Strike strike = StrikeOf(s, attacker, false);
         const Forecast blow = Predict(s, strike, TargetOf(s, victim));
-        const float crit = 1 + strike.critChance * (DamageMultiplier(s, MainType(strike), true, false) - 1) * .01f;
+        const float crit = 1 + strike.critChance * (DamageMultiplier(s, strike, true, false) - 1) * .01f;
         const int cycle = mod->AttackCycle(*attacker.GetRPGStats(), *attacker.GetUnit(), true);
         return cycle > 0 ? blow.chance * .01f * (blow.low + blow.high) * .5f * crit / cycle : 0.f;
     };

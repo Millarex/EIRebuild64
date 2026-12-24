@@ -275,6 +275,37 @@ TEST_CASE("Крит по типу урона складывается с уда�
     CHECK(CritChance(back) == Approx(100));
 }
 
+TEST_CASE("Собственный крит врага: шанс и сила из мода")
+{
+    Strike snake; // прокол и кислота, 25% на двойной урон
+    snake.share[Piercing] = snake.share[4] = .75f;
+    OwnCrit(s, snake, 25, 100);
+    CHECK(CritChance(snake) == Approx(25));
+    CHECK(DamageMultiplier(s, snake, true, false) == Approx(2));
+    CHECK(DamageMultiplier(s, snake, true, true) == Approx(2.5)); // со спины складывается
+    CHECK(DamageMultiplier(s, snake, false, false) == Approx(1));
+    CHECK(!CritPierces(snake, true)); // мимо брони бьёт только крит оружия
+
+    Strike armed;
+    armed.critChance = 15;
+    OwnCrit(s, armed, 8, 66); // реже, чем у оружия: остаётся правило оружия
+    CHECK(armed.critChance == Approx(15));
+    CHECK(DamageMultiplier(s, armed, true, false) == Approx(1.25));
+    CHECK(CritPierces(armed, true));
+    OwnCrit(s, armed, 23, 56);
+    CHECK(armed.critChance == Approx(23));
+    CHECK(DamageMultiplier(s, armed, true, false) == Approx(1.56));
+
+    Settings off;
+    off.enemyCrit = 0;
+    Strike wolf;
+    OwnCrit(off, wolf, 16, 78);
+    CHECK(CritChance(wolf) == Approx(0));
+    off.enemyCrit = 300;
+    OwnCrit(off, wolf, 50, 78);
+    CHECK(CritChance(wolf) == Approx(100));
+}
+
 TEST_CASE("Броня: прошло = удар² / (удар + 2 × броня)")
 {
     CHECK(Physical(s, 20, 0, Slashing, false).damage == Approx(20));
