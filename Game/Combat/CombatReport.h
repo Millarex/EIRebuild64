@@ -169,13 +169,6 @@ inline std::string ChanceParts(const Roll& roll, int aimed) {
     return text;
 }
 
-// Бросок от 0 до 100 попадает, когда он меньше шанса. Рядом с границей нужны десятые, иначе вышло бы «71, нужно меньше 72».
-inline std::string MissRoll(const Roll& roll) {
-    const float rolled = std::floor(roll.score), needed = std::round(roll.chance);
-    return rolled >= needed ? Format(u8"промах: выпало %.0f, нужно меньше %.0f", double(rolled), double(needed))
-                            : Format(u8"промах: выпало %.1f, нужно меньше %.1f", double(roll.score), double(roll.chance));
-}
-
 struct Caption {
     std::string brief, full; // UTF-8; an empty text is not drawn
 };
@@ -250,14 +243,10 @@ inline std::string LogLine(const Strike& strike) {
     const bool measured = strike.detailed && strike.Incoming() < 1e6f;
     switch (strike.outcome) {
     case Outcome::Miss:
-        if (strike.forced == Forced::Miss) text += u8"промах после 8 попаданий";
-        else if (strike.roll.modern) {
-            text += MissRoll(strike.roll) + Format(" (%s)", ChanceParts(strike.roll, strike.aimed).c_str());
-            break;
-        }
-        else if (strike.roll.known) text += Format(u8"промах: бросок %.0f против защиты %d", double(std::floor(strike.roll.score)), strike.roll.defense);
-        else text += u8"промах";
-        if (strike.roll.chance >= 0) text += Format(u8", шанс %.0f%%", double(strike.roll.chance));
+        // Сам бросок только в файле журнала: игроку хватает шанса.
+        text += strike.forced == Forced::Miss ? u8"промах после 8 попаданий" : u8"промах";
+        if (strike.roll.chance >= 0) text += Format(u8" при шансе %.0f%%", double(strike.roll.chance));
+        if (strike.roll.modern) text += Format(" (%s)", ChanceParts(strike.roll, strike.aimed).c_str());
         break;
     case Outcome::Avoid: text += kIconMiss; text += u8"уклонение"; break;
     case Outcome::Parry: case Outcome::Block: case Outcome::Armor:
