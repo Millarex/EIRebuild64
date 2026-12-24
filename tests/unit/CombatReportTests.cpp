@@ -2,6 +2,7 @@
 #include "Game/Combat/CombatCaptions.h"
 #include "Game/UI/CombatTabIcon.h"
 #include "external/owned-renderer/Source/combat_caption_layout.h"
+#include "external/owned-renderer/Source/combat_icons.h"
 #include <cmath>
 
 using namespace CombatReport;
@@ -186,6 +187,46 @@ TEST_CASE("Подписи не накрывают друг друга и не у
     }
     CHECK(shown > 6);
     CHECK(boxes.back().shown); // the newest always finds its place first
+}
+
+TEST_CASE("Над головой свой значок только там, где у игры его нет")
+{
+    CHECK(Blow().Overhead() == Sign::Miss);
+    CHECK(Hit(12, 0, 18).Overhead() == Sign::None); // the number is enough
+    Strike stopped = Hit(20, 0, 0);
+    stopped.outcome = Outcome::Armor;
+    CHECK(stopped.Overhead() == Sign::Armor);
+    stopped.block = 5; // the game draws its shield
+    CHECK(stopped.Overhead() == Sign::None);
+    stopped.block = 0;
+    stopped.parry = true; // and its crossed swords
+    CHECK(stopped.Overhead() == Sign::None);
+    Strike foreign = Blow();
+    foreign.attacker.squad = false;
+    CHECK(foreign.Overhead() == Sign::None);
+}
+
+TEST_CASE("Значки промаха и брони: белые в чёрной обводке, помещаются в свою клетку")
+{
+    const auto pixels = owned::combat_icon_pixels();
+    const int size = owned::kCombatIconSize, width = size * owned::kCombatIconCount;
+    REQUIRE(pixels.size() == std::size_t(width * size * 4));
+    for (int icon = 0; icon < owned::kCombatIconCount; ++icon)
+    {
+        CAPTURE(icon);
+        int white = 0, black = 0;
+        for (int y = 0; y < size; ++y)
+            for (int x = 0; x < size; ++x)
+            {
+                const auto *pixel = &pixels[(y * width + icon * size + x) * 4];
+                white += pixel[3] == 255 && pixel[0] == 255;
+                black += pixel[3] == 255 && pixel[0] == 0;
+                if (x == 0 || y == 0 || x == size - 1 || y == size - 1)
+                    CHECK(pixel[3] == 0); // nothing leaks into the neighbour
+            }
+        CHECK(white > 250);
+        CHECK(black > 150);
+    }
 }
 
 TEST_CASE("Скрещённые мечи помещаются в кнопку 30x20")

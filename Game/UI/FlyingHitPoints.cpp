@@ -47,12 +47,28 @@ void CFlyingHitPoints::ReceiveDamage(int nUnitID, int nAmount, DWORD dwDamageFla
 }
 
 /////////////////////////////////////////////////////////////////////////////////////
+// A miss and a blow stopped by armour change no health, so the unit update never tells about them.
+void CFlyingHitPoints::AddSign(const CombatReport::Strike& strike, DWORD now)
+{
+    const DWORD flag = strike.Overhead() == CombatReport::Sign::Miss ? HLDAMAGE_MISS :
+        strike.Overhead() == CombatReport::Sign::Armor ? HLDAMAGE_ARMOR : 0;
+    if (!flag) return;
+    // Several blows at once show one sign, otherwise a crowd covers the hero with them.
+    for (const auto& other : damages)
+        if (other.nUnitID == strike.victim.id && other.dwDamageFlags == flag && now - other.dwTime < 400) return;
+    damages.push_back({ strike.victim.id, 0, flag, now });
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // Texts next to the numbers. The renderer places them so that they do not cover each other.
 void CFlyingHitPoints::PublishCaptions(DWORD now, float width, float height)
 {
     const auto strikes = CombatFeed::TakeForCaptions();
     if (theSettings.nDrawFlyingHP)
-        for (const auto& strike : strikes) captions.Add(strike, now);
+        for (const auto& strike : strikes)
+        {
+            captions.Add(strike, now);
+            AddSign(strike, now);
+        }
     else
         captions.Clear();
     captions.Expire(now);

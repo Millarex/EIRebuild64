@@ -23,6 +23,7 @@
 //   drawn; each entry's quads scale by combat_text_scale around their own
 //   bounding-box centre (the renderer's independent text size setting).
 
+#include "combat_icons.h"
 #include "game_particles.h"
 
 #include <algorithm>
@@ -207,6 +208,26 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
     if (e.flags & kCombatTextExperience) label(5);
     combat_text_scale_group(out, first, scale);
     return out.size() > first;
+}
+
+// Signs missing in that atlas, from the texture of combat_icons.h. They fly, scale and
+// take their colour as the parry icon above does; an entry has one sign and no number.
+constexpr std::uint32_t kAddonTextMiss = 2048u, kAddonTextArmor = 4096u;
+
+inline bool combat_text_layout_sign(const CombatTextEntry& e, float screen_w, float screen_h, float scale,
+                                    std::vector<GameParticleGpu>& out) {
+    if (!(e.flags & (kAddonTextMiss | kAddonTextArmor))) return false;
+    const float x = static_cast<float>(e.anchor_x + static_cast<int>(e.progress * 120.0f));
+    const float y = static_cast<float>(e.anchor_y + static_cast<int>(e.progress * -100.0f));
+    if (x < 0 || x > screen_w || y < 0 || y > screen_h) return false;
+    const std::uint32_t alpha = static_cast<std::uint32_t>(static_cast<int>((1.0f - e.progress) * 255.0f)) & 0xffu;
+    const float cell = 1.0f / kCombatIconCount;
+    const float u = cell * static_cast<float>(int((e.flags & kAddonTextMiss) ? CombatIcon::miss : CombatIcon::armor));
+    const std::size_t first = out.size();
+    combat_text_quad(x - 2.0f, y, 22.5f, 23.0f, u, 0.0f, u + cell, 1.0f, 0.0f,
+                     alpha << 24 | (e.owned_unit ? 0xff4a4au : 0x4aff4au), out);
+    combat_text_scale_group(out, first, scale);
+    return true;
 }
 
 }  // namespace owned

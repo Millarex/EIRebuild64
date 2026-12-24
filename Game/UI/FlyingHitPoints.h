@@ -48,7 +48,8 @@ class CFlyingHitPoints
 private:
     CTexture *pTexture;
     std::list<SFlyingHPDesc> damages;
-    CombatCaptions::List captions; // why the damage is what it is
+    CombatCaptions::List captions; // why the damage is what it is, off by default (F10)
+    void AddSign(const CombatReport::Strike &strike, DWORD now);
     void PublishCaptions(DWORD now, float width, float height);
 
 public:

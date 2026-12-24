@@ -528,8 +528,8 @@ bool combat_ui_needs_plate(std::int32_t id) noexcept {
     return found != s.units.end() && plate_opacity(s,found->second)>0;
 }
 void register_combat_ui_options(RendererConfig& config) {
-    config.register_boolean("combat_captions", "Explain blows over heads", "Combat UI", true, false,
-        "Tell why the damage is what it is: miss, evasion, parry, block, armour. Only for fights of your squad.");
+    config.register_boolean("combat_captions", "Explain blows over heads", "Combat UI", false, false,
+        "Text next to the icons and numbers: tell why the damage is what it is: miss, evasion, parry, block, armour. Only for fights of your squad.");
     config.register_boolean("combat_captions_full", "Full arithmetic of a blow", "Combat UI", true, false,
         "Show the whole calculation with the body part. Off: one or two words.");
     config.register_integer("combat_caption_size", "Blow text size", "Combat UI", 17, 10, 32, 1, false,

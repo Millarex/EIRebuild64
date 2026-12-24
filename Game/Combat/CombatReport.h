@@ -13,6 +13,7 @@ namespace CombatReport {
 enum class Outcome { Miss, Avoid, Parry, Block, Armor, Hit };
 enum class Kind { Weapon, Magic, Other };
 enum class Forced { None, Miss, Hit };
+enum class Sign { None, Miss, Armor };
 constexpr int kTypes = 7;      // RPG_NUM_ATTACK_TYPES
 constexpr int kAllParts = 6;   // RPGHL_ALL
 
@@ -70,6 +71,14 @@ struct Strike {
     float Incoming() const { return Armor() + blocked + Dealt(); }
     float Lost() const { return (std::max)(0.f, hpBefore - hpAfter); }
     bool Squad() const { return attacker.squad || victim.squad; }
+    // What to show over the head besides the number and the icons the game has itself:
+    // it draws crossed swords for a parry and a shield whenever a block took part.
+    Sign Overhead() const {
+        if (!Squad()) return Sign::None;
+        if (outcome == Outcome::Miss) return Sign::Miss;
+        const bool shield = !area && (parry || block > .01f);
+        return outcome == Outcome::Armor && !shield && Incoming() >= .05f ? Sign::Armor : Sign::None;
+    }
     // Fire on the ground and similar effects strike many times a second.
     bool SameSource(const Strike& other) const {
         return area && other.area && attacker.id == other.attacker.id && victim.id == other.victim.id;
