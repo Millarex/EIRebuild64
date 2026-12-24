@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "UnitServer.h"
+#include "../Combat/CombatFeed.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "../Diagnostics/EngineDiagnostics.h"
 #include "../Modding/ModPackage.h"
@@ -1956,6 +1957,7 @@ float CUnitServer::GetToHit(CUnitServer *pAttacker, bool bBackstab) const
                                          rangeDivisor, lpUnit->GetAttackDistance())
             : fabs(lpUnit->GetCP()-pAttacker->lpUnit->GetCP())*2.f/(RPG_CONST_Z*lpUnit->GetAttackDistance()*2.f);
         float jitter=apAttacker.fToHitRandom>0?2.f*random.Get(MINT(apAttacker.fToHitRandom))-(apAttacker.fToHitRandom+1):0.f;
+        CombatFeed::NoteBase(apAttacker.nAttack,apAttacker.fToHitRandom,jitter,distance,0,apAttacker.fDamageMin,apAttacker.fDamageMax);
         return ModConditionalCombat::Base(float(apAttacker.nAttack),jitter,distance);
     }
     pAttacker->GetAttackParams(apAttacker);
@@ -1977,8 +1979,11 @@ float CUnitServer::GetToHit(CUnitServer *pAttacker, bool bBackstab) const
 
     if(!jmv)if(auto*mod=ModRuntime::Current()){if(mod->CombatSetting("DistanceModifier"))fDistanceModifier=0;if(mod->CombatSetting("WeightBonus"))fWeightBonus=0;}
     float fToHit = static_cast<float>(apAttacker.nAttack) + fToHitRandom - fDistanceModifier;
-    if (!jmv&&!bBackstab && spellAddonHitMode != 2)
+    const bool bUseWeight = !jmv&&!bBackstab && spellAddonHitMode != 2;
+    if (bUseWeight)
         fToHit += fWeightBonus;
+    CombatFeed::NoteBase(apAttacker.nAttack, apAttacker.fToHitRandom, fToHitRandom, fDistanceModifier,
+                         bUseWeight ? fWeightBonus : 0.f, apAttacker.fDamageMin, apAttacker.fDamageMax);
 
     return Max(0.0f, fToHit);
 }

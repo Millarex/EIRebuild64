@@ -58,6 +58,8 @@ bool ModSpellAddonAllowsSave();
 #include "../World/Object3DClientSpecific.h"
 #include "../Rpg/ScenarioTracker.h"
 #include "TextManager.h"
+#include "CombatTabIcon.h"
+#include "../Combat/CombatFeed.h"
 #include "../Items/ItemManager.h"
 #include "../Graphics/LightManager.h"
 #include "../Graphics/TextureManager.h"
@@ -6484,6 +6486,10 @@ void CI3DObjectOutput::Init(int iMode, bool bClosed)
     pArea = AddArea();
     pArea->MakeRect(215, 0, 245, 20);
     pArea->SetToolTip(10202, 1, KA_TEXT2);
+    pArea = AddArea();
+    pArea->MakeRect(245, 0, 275, 20);
+    // "Боевой журнал"
+    pArea->SetToolTip("\xC1\xEE\xE5\xE2\xEE\xE9 \xE6\xF3\xF0\xED\xE0\xEB", 1, 0);
     // all
     AddArea()->MakeRect(180, 0, 620, 100);
 
@@ -6513,11 +6519,30 @@ void CI3DObjectOutput::Init(int iMode, bool bClosed)
     // text
     pFig = AddFigure();
     pFig->MakeBar(10, 80, 215, 0, 245, 20, 2, 150, 32, 170);
+    // combat: stone and two swords, each a little closer to the camera than the previous one
+    CI3DFigure::SOutlinePoint sword[CombatTabIcon::kSwordPoints], stone[_countof(CombatTabIcon::kStone)];
+    for (int i = 0; i < int(_countof(stone)); i++)
+        stone[i] = { CombatTabIcon::kStone[i].x, CombatTabIcon::kStone[i].y, CombatTabIcon::kStone[i].u,
+                     CombatTabIcon::kStone[i].v };
+    pFig = AddFigure();
+    pFig->MakeOutline(10, 80, 260, 10, 1024, stone, _countof(stone), CombatTabIcon::kStoneFaces,
+                      _countof(CombatTabIcon::kStoneFaces));
+    for (int iSword = 0; iSword < 2; iSword++)
+    {
+        CombatTabIcon::Point points[CombatTabIcon::kSwordPoints];
+        CombatTabIcon::Sword(iSword ? 1.f : -1.f, points);
+        for (int i = 0; i < CombatTabIcon::kSwordPoints; i++)
+            sword[i] = { points[i].x, points[i].y, points[i].u, points[i].v };
+        pFig = AddFigure();
+        pFig->MakeOutline(iSword ? 9.8f : 9.9f, 80, 260, 10, 1024, sword, CombatTabIcon::kSwordPoints,
+                          CombatTabIcon::kSwordFaces, _countof(CombatTabIcon::kSwordFaces));
+    }
 
     pFig = AddFigure();
     // The frame is emitted by the renderer primitive pass.
 
-    nMode = iMode;
+    // The value comes from a save, which may be written by another version.
+    nMode = iMode >= OUTPUT_MESSAGES && iMode <= OUTPUT_COMBAT ? iMode : OUTPUT_MESSAGES;
     ScrollFigures();
     ShowCurrentMode();
     // Like StockOutputMessages, bind only after native panel initialization.
@@ -6556,6 +6581,7 @@ void CI3DObjectOutput::OnIdle()
 {
     auto messages=ModMessages::queue.Take(this);
     for(const auto&message:messages)AddOutput(message.c_str());
+    UpdateCombat();
     float fPart;
 
     if (slide_bIsSlide)
@@ -6617,6 +6643,11 @@ void CI3DObjectOutput::OnLButtonUp(UINT nFlags, CPoint point)
         ShowCurrentMode();
         pI3D->BeginFX("buttons\\battle\\click.wav");
         break;
+    case 3:
+        nMode = OUTPUT_COMBAT;
+        ShowCurrentMode();
+        pI3D->BeginFX("buttons\\battle\\click.wav");
+        break;
     }
     if (ht >= 0)
         SetProcessed();
@@ -6644,7 +6675,15 @@ void CI3DObjectOutput::ShowCurrentMode()
         else
             figures[i + 3]->SetAmbient(.5f, .5f, .5f);
     }
-    if (nMode == 0)
+    const float fCombat = nMode == OUTPUT_COMBAT ? 1.f : .5f;
+    for (int i = 5; i < 8; i++)
+        figures[i]->SetAmbient(fCombat, fCombat, fCombat);
+    if (nMode == OUTPUT_COMBAT)
+    {
+        nCombatShown = -1;
+        UpdateCombat();
+    }
+    else if (nMode == 0)
     {
         ((CI3DScrollText *)pScreen->GetObject(9))->SetText(szOutputText);
         ((CI3DScrollText *)pScreen->GetObject(9))->SetPosToEnd();
@@ -6668,6 +6707,57 @@ void CI3DObjectOutput::ClearOutput()
         ((CI3DScrollText *)pScreen->GetObject(9))->SetText("");
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// New blows of the squad. The text itself outlives the panel, which is created again on every map.
+void CI3DObjectOutput::UpdateCombat()
+{
+    auto &log = pI3D->combatLog;
+    const DWORD dwNow = GetTickCount();
+    for (auto &strike : CombatFeed::TakeForLog())
+    {
+        if (!strike.Squad())
+            continue;
+        for (auto *side : { &strike.attacker, &strike.victim })
+            if (CUnit *pSide = side->id > 0 ? IWorldClient.GetUnit(side->id) : NULL)
+            {
+                CString szName;
+                pScreen->GetUnitName(pSide, szName);
+                side->name = CombatReport::FromCp1251(szName);
+            }
+        log.Add(strike, dwNow);
+    }
+    log.Update(dwNow);
+    if (nMode != OUTPUT_COMBAT)
+        return;
+    auto *pText = static_cast<CI3DScrollText *>(pScreen->GetObject(9));
+    const std::string &text = log.Text();
+    if (nCombatShown < 0)
+    {
+        pText->SetText(text.empty() ? "\xC1\xEE\xB8\xE2 \xE5\xF9\xB8 \xED\xE5 \xE1\xFB\xEB\xEE\n" : text.c_str()); // "Боёв ещё не было"
+        pText->SetPosToEnd();
+    }
+    else
+    {
+        // Every change lays out the whole text again, a crowd must not do it each frame.
+        if (nCombatRevision == log.Revision() || dwNow - dwCombatShown < 250)
+            return;
+        const int nPos = pText->CurrentPosition();
+        const bool bReading = nPos < pText->GetRange(); // scrolled up: keep the place
+        const bool bAppend = nCombatShown > 0 && nCombatTrims == log.Trims();
+        if (bAppend)
+            pText->AddText(text.c_str() + nCombatShown);
+        else
+            pText->SetText(text.c_str());
+        if (bAppend && bReading)
+            pText->SetPos(nPos);
+        else
+            pText->SetPosToEnd();
+    }
+    dwCombatShown = dwNow;
+    nCombatShown = static_cast<int>(text.size());
+    nCombatRevision = log.Revision();
+    nCombatTrims = log.Trims();
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectOutput::RestoreOutput(LPCTSTR text)
 {
     AddOutput(text);

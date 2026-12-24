@@ -1,4 +1,5 @@
 #include "combat_ui.h"
+#include "combat_caption_layout.h"
 #include "embedded_process_policy.h"
 #include "widescreen.h"
 #ifdef EID3D11_EMBEDDED
@@ -52,6 +53,7 @@ struct State {
     std::unordered_map<std::int32_t, unsigned> incoming;
     std::vector<PlateAnchor> plates;
     std::vector<CombatPortraitAnchor> portraits;
+    std::vector<CombatCaptionValue> captions;
     // One list per recent frame serial. With the render thread the game
     // thread publishes frame N+1's pane while the scene thread still places
     // and draws frame N; one shared list made frame N find N+1's values and
@@ -251,6 +253,10 @@ bool contains(ImVec2 lo,ImVec2 hi,ImVec2 point,float margin=0) {
 }
 } // namespace
 
+void combat_ui_publish_captions(std::vector<CombatCaptionValue> captions) noexcept {
+    auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
+    if (s.mission) s.captions.swap(captions); else s.captions.clear();
+}
 void combat_ui_publish_unit(const CombatUnitValue& value) noexcept {
     game_changed();
     try {
@@ -283,12 +289,12 @@ void combat_ui_retire_unit(std::int32_t id, std::uint64_t incarnation) noexcept 
 void combat_ui_begin_embedded_frame(bool paused) noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
     // Anchors belong to this world draw, even if its colour pass is rejected.
-    s.plates.clear();
+    s.plates.clear(); s.captions.clear();
     s.paused = s.mission && paused;
 }
 void combat_ui_retire_embedded_world() noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
-    s.units.clear(); s.incoming.clear(); s.plates.clear(); s.portraits.clear();
+    s.units.clear(); s.incoming.clear(); s.plates.clear(); s.portraits.clear(); s.captions.clear();
     s.spell_lists = {}; s.paused = false; s.hover_id = 0; s.hover_incarnation = 0;
 }
 bool combat_ui_embedded_portrait(std::int32_t id, unsigned slot,
@@ -374,7 +380,7 @@ void combat_ui_set_mission(bool active) noexcept {
     s.mission = active;
     s.plates.clear(); s.portraits.clear();
     if (!active) {
-        s.units.clear(); s.incoming.clear(); s.spell_lists={};
+        s.units.clear(); s.incoming.clear(); s.spell_lists={}; s.captions.clear();
         s.paused=false; s.hover_id=0; s.hover_incarnation=0;
     }
 }
@@ -511,7 +517,7 @@ bool combat_ui_decode_game(const std::uint8_t* data, std::size_t size) noexcept 
 bool combat_ui_has_output() noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
     const auto* list=s.current_spell_list();
-    return s.mission && (s.plates_enabled || s.portraits_enabled || (list && list->unit.effect_count));
+    return s.mission && (s.plates_enabled || s.portraits_enabled || !s.captions.empty() || (list && list->unit.effect_count));
 }
 bool combat_ui_needs_plate(std::int32_t id) noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
@@ -522,6 +528,12 @@ bool combat_ui_needs_plate(std::int32_t id) noexcept {
     return found != s.units.end() && plate_opacity(s,found->second)>0;
 }
 void register_combat_ui_options(RendererConfig& config) {
+    config.register_boolean("combat_captions", "Explain blows over heads", "Combat UI", true, false,
+        "Tell why the damage is what it is: miss, evasion, parry, block, armour. Only for fights of your squad.");
+    config.register_boolean("combat_captions_full", "Full arithmetic of a blow", "Combat UI", true, false,
+        "Show the whole calculation with the body part. Off: one or two words.");
+    config.register_integer("combat_caption_size", "Blow text size", "Combat UI", 17, 10, 32, 1, false,
+        "Size of these texts at 1080p, using the selected game font.");
     config.register_boolean("combat_portrait_effects", "Portrait buffs / debuffs", "Combat UI", true, false,
         "Show active effect icons above character portraits.");
     config.register_boolean("combat_healthplates", "Combat healthplates", "Combat UI", true, false,
@@ -597,6 +609,8 @@ struct CombatUiRenderer::Implementation {
     bool health_art_ready = false;
     std::uint64_t catalog_revision = ~std::uint64_t{0};
     std::vector<DrawUnit> draw_units;
+    std::vector<CombatCaptionValue> captions;
+    std::vector<CombatCaptionBox> caption_boxes;
     struct Lane { std::array<unsigned,256> shown{},hidden{}; unsigned count=0,overflow=0; };
     struct PlateLayout {
         float x=0,bar_top=0,bar_bottom=0;
@@ -768,6 +782,8 @@ struct CombatUiRenderer::Implementation {
         auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
         const bool changed = catalog_revision != s.catalog_revision;
         if (changed) { catalog = s.catalog; catalog_revision = s.catalog_revision; }
+        // Like the plates below: only what the game sent for this frame.
+        captions.swap(s.captions); s.captions.clear();
         std::size_t count = 0;
         const auto append = [&](std::int32_t id, float x, float y, float width, bool portrait) {
             const auto found = s.units.find(id);
@@ -882,11 +898,45 @@ bool CombatUiRenderer::prepare(RendererConfig& config) {
     if (catalog_changed) for (unsigned id = 0; id < s.catalog.size(); ++id) s.request(id, false);
     s.upload();
     if (!visible) { s.popup={}; s.popup_wheel=0; }
-    return visible;
+    if (!config.find("combat_captions")->boolean_value) s.captions.clear();
+    return visible || !s.captions.empty();
+}
+void CombatUiRenderer::draw_captions(RendererConfig& config) {
+    auto& s=*implementation_;
+    if (s.captions.empty() || !s.font) return;
+    const auto output=ImGui::GetIO().DisplaySize;
+    const float dpi=std::clamp(output.y/1080.f,.65f,2.5f);
+    const float size=float(config.find("combat_caption_size")->integer_value)*dpi;
+    const bool full=config.find("combat_captions_full")->boolean_value;
+    const auto text=[&](const CombatCaptionValue& value) { return full ? value.full.c_str() : value.brief.c_str(); };
+    s.caption_boxes.clear();
+    for (const auto& value:s.captions) {
+        CombatCaptionBox box;
+        const auto extent=*text(value) ? s.font->CalcTextSizeA(size,FLT_MAX,0,text(value)) : ImVec2(0,0);
+        box.anchor_x=value.x*output.x; box.anchor_y=value.y*output.y;
+        box.width=extent.x; box.height=extent.y; box.age=value.age; box.order=value.order;
+        // An empty text takes no place: the layout skips an anchor outside the screen.
+        if (extent.x<=0) box.anchor_x=-1;
+        s.caption_boxes.push_back(box);
+    }
+    combat_caption_layout(s.caption_boxes,output.x,output.y,dpi);
+    auto* draw=ImGui::GetBackgroundDrawList();
+    for (std::size_t i=0;i<s.captions.size();++i) {
+        const auto& value=s.captions[i]; const auto& box=s.caption_boxes[i];
+        if (!box.shown) continue;
+        // Readable for most of its life, then a quick fade.
+        const unsigned alpha=unsigned(255.f*std::clamp((1.f-value.age)*4.f,0.f,1.f));
+        const ImU32 color=IM_COL32((value.rgb>>16)&255,(value.rgb>>8)&255,value.rgb&255,alpha),shade=IM_COL32(0,0,0,alpha*4/5);
+        const float edge=(std::max)(1.f,dpi);
+        for (const auto& offset:{ImVec2(-edge,0),ImVec2(edge,0),ImVec2(0,-edge),ImVec2(0,edge)})
+            draw->AddText(s.font,size,ImVec2(box.left+offset.x,box.top+offset.y),shade,text(value));
+        draw->AddText(s.font,size,ImVec2(box.left,box.top),color,text(value));
+    }
 }
 void CombatUiRenderer::draw(RendererConfig& config,bool interactive) {
     if (!implementation_) return;
     auto& s=*implementation_;
+    draw_captions(config);
     if (s.draw_units.empty() && !s.spell_list.placed) { s.popup={}; s.list_drag=false; return; }
     const auto& io=ImGui::GetIO(); const auto output=io.DisplaySize;
     const auto& canvas=widescreen_layout();

@@ -3,6 +3,7 @@
 #include "../Media/SoundTypes.h"
 #include "../World/ServerConsts.h"
 #include "../Graphics/Renderer.h"
+#include "../Combat/CombatCaptions.h"
 #include <vector>
 #include <map>
 /////////////////////////////////////////////////////////////////////////////////////
@@ -97,6 +98,7 @@ public:
     int nInfoMode;
     int nTextMode;
     int nSpeed;
+    CombatCaptions::Log combatLog; // text of the combat tab, not saved
 
     std::map<CString, int> tutorials;
     CString szLastMissionTutorial;

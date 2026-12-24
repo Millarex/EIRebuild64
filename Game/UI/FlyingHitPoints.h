@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <list>
+#include "../Combat/CombatCaptions.h"
 /////////////////////////////////////////////////////////////////////////////////////
 const int FHP_FLYTIME = 3000;
 const DWORD BRIEFING_TO_SAY = 0x80000000;
@@ -47,6 +48,8 @@ class CFlyingHitPoints
 private:
     CTexture *pTexture;
     std::list<SFlyingHPDesc> damages;
+    CombatCaptions::List captions; // why the damage is what it is
+    void PublishCaptions(DWORD now, float width, float height);
 
 public:
     CFlyingHitPoints();

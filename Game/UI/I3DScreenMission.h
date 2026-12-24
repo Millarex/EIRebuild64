@@ -629,14 +629,20 @@ private:
     float slide_fCurTime;   // current time ( 0..1 )
     float slide_dir;        // 1 show, -1 hide
 
+    enum { OUTPUT_MESSAGES = 0, OUTPUT_ITEMS, OUTPUT_COMBAT };
     int nMode;
 
     CString szOutputText;
     CString szHooverText;
 
+    // What of the combat log is already in the text control: bytes, -1 forces a full refresh.
+    int nCombatShown = -1;
+    DWORD nCombatRevision = 0, nCombatTrims = 0, dwCombatShown = 0;
+
 private:
     void ShowCurrentMode();
     void ScrollFigures();
+    void UpdateCombat();
 
 public:
     CI3DObjectOutput(CInterface3D *pI, CI3DScreenMission *pScr)

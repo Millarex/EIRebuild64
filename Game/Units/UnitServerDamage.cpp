@@ -7,6 +7,7 @@
 #include "../Magic/ModSpellRules.h"
 #include "../Combat/ModCombat.h"
 #include "../Combat/ModConditionalCombat.h"
+#include "../Combat/CombatFeed.h"
 #include "../Scripting/ModScriptMotion.h"
 #include "../AI/ModChase.h"
 #include <cctype>
@@ -207,6 +208,7 @@ void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
 bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttacker,float accuracyBonus)
 {
     ASSERT(fabs(pAttackPortion->fpToHit) < FLT_MAX);
+    CombatFeed::RollScope observedRoll(pAttacker, lpUnit);
     float fToHit = FLT_MAX;
     bool bMagicAttack = pAttackPortion->IsMagicAttack();
     if(auto* owner=ModRuntime::Current();owner&&!owner->CombatSetting("JMVAttacks")&&owner->CombatSetting("JMVShit"))
@@ -223,6 +225,7 @@ bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttack
             fToHit = GetToHit(static_cast<CUnitServer *>(pAttacker->GetUnitSpecific()),
                               pAttackPortion->fBackStabMultiplier > 1);
         // Пенальти за избранный удар - 10, при ударе в голову - 25
+        const float fBeforePlace = fToHit;
         if (pAttackPortion->bCalledShot)
         {
             if(mod&&(conditional||mod->CombatSetting("JMVAttacks")))fToHit=ModConditionalCombat::Location(fToHit,mod->HitLocationModifier(int(pAttackPortion->hl)));
@@ -231,6 +234,7 @@ bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttack
             else if (pAttackPortion->hl != RPGHL_BODY)
                 fToHit = Max(0.0f, fToHit - 10.0f);
         }
+        observedRoll.Place(fBeforePlace, fToHit);
     }
     //
     if(!bMagicAttack)fToHit+=Max(0.f,accuracyBonus);
@@ -240,16 +244,21 @@ bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttack
     if (pAttackPortion->fBackStabMultiplier > 1)
         apDefender.nDefense = 0;
     //
+    const float fObservedScore = fToHit;
     if (fToHit >= apDefender.nDefense)
         fToHit = FLT_MAX;
     else
         fToHit = -FLT_MAX;
+    float observedAvoidance=0;bool observedAvoidable=false,observedAvoided=false;
     if(mod&&(conditional||mod->CombatSetting("JMVAttacks"))){
         float avoidance=0;bool avoid=false,stun=false;
         const auto&effects=lpUnit->GetSpellEffects();for(int i=0;i<effects.GetSize();++i){const auto&e=effects[i];if(e.nSpellID==SPELL_ID_STUN)stun=true;if(e.nSpellID==SPELL_ID_SHRINK){avoid=true;avoidance=Max(avoidance,e.fpPower);}}
         // The shared predicate retains the unconditional native CRT draw.
-        if(ModConditionalCombat::Avoidance(avoid,avoidance,pAttackPortion->fBackStabMultiplier,stun,[](){return float((rand()*100/RAND_MAX)%100);})){fToHit=-FLT_MAX;rpgUnitStats.bFlags|=RPGSTAT_SHOWHPFLY|RPGSTAT_PARRY;if(auto*sound=theWorld.GetSoundManager())sound->BeginFX("weapons\\miss.wav",1000,lpUnit->GetCP(),8,40,FALSE);}
+        if(ModConditionalCombat::Avoidance(avoid,avoidance,pAttackPortion->fBackStabMultiplier,stun,[](){return float((rand()*100/RAND_MAX)%100);})){fToHit=-FLT_MAX;observedAvoided=true;rpgUnitStats.bFlags|=RPGSTAT_SHOWHPFLY|RPGSTAT_PARRY;if(auto*sound=theWorld.GetSoundManager())sound->BeginFX("weapons\\miss.wav",1000,lpUnit->GetCP(),8,40,FALSE);}
+        observedAvoidance=avoidance;observedAvoidable=avoid&&!stun&&pAttackPortion->fBackStabMultiplier<=1;
     }
+    observedRoll.Finish(bMagicAttack, Max(0.f,accuracyBonus), fObservedScore, apDefender.nDefense,
+                        observedAvoidance, observedAvoidable, observedAvoided);
     pAttackPortion->fpToHit = fToHit; // store new 'to-hit' value in the attack portion
     return fToHit > 0;
 }
@@ -315,6 +324,7 @@ bool CUnitServer::ApplyDirectDamage(float amount)
     common->ssHP.fpCurrent = target;
     publish();
     GameJournal::ObserveDamage(nullptr, lpUnit, before - target, 1, -1);
+    CombatFeed::ReportDirect(lpUnit, before, target, maximum);
     if (target == 0) return finishDeath();
     return true;
 }
@@ -354,12 +364,14 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     ModInvincible::ScopedChannels protectedChannels(*lpAttackPortion, ModInvincible::Mask(lpUnit) & 0x7f, chaseBlocked);
     ModCurseEncounter::DamageScope curseDamage(lpUnit,policyAuthor,*lpAttackPortion);
     int journalCritical = -1;
+    CombatFeed::StrikeScope observed(lpUnit, pAttacker ? pAttacker : policyAuthor, *lpAttackPortion, skillImpact != 0);
     BOOL bWasCorpse = GetUnit()->IsDead();
     bool bHadOwner = GetUnit()->GetOwner() != 0;
     //
     // if ToHit is not initiated then calc it
     if (fabs(lpAttackPortion->fpToHit) < FLT_MAX)
         DetermineHit(lpAttackPortion, pAttacker);
+    observed.TakeRoll();
     //
     if (!bWasCorpse)
     {
@@ -446,7 +458,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
         CItemWeapon *pAttackerWeapon = pAttacker != 0 ? pAttacker->GetCurrentQWeapon() : 0;
         auto* mod=ModRuntime::Current();
         BOOL damageApplied;
-        if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
+        if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();observed.Weapon(weapon.get(),mod->AttackIsLeft(*lpAttackPortion));defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
         else if(mod&&ModCustomLower::Custom0(false,explicitCustom)){
             if(pAttacker&&pAttackerWeapon){int leftSlot=mod->CustomLeft(*pAttacker);auto*left=leftSlot>=0?pAttacker->GetQWeapon(leftSlot):nullptr;
                 bool valid=left&&!left->IsBroken()&&left->GetWeaponType()!=RPGWST_HANDS1;
@@ -454,6 +466,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
             }
             auto defense=mod->IncomingCustomAttack0(rpgUnitStats,*lpUnit,pExpDest,*lpAttackPortion);
             journalCritical=defense.critical?1:0;
+            observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);
             damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pExpDest,defense);
         }
         else damageApplied=rpgUnitStats.ProcessAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon);
@@ -495,6 +508,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
                     else pWS->GainExperience(pExpDest->GetOwner(), GetUnit()->GetPrototype()->fExp);
                 }
             }
+            observed.Finish(true, true);
             return completeAttack(TRUE);
         }
     }
@@ -508,6 +522,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     //
     GameJournal::ObserveDamage(pAttacker, lpUnit, 0, lpAttackPortion->fpToHit < apDefender.nDefense ? 0 : 2, journalCritical);
     logic.TakeDamage(pAttacker);
+    observed.Finish(lpAttackPortion->fpToHit >= apDefender.nDefense, false);
 
     return completeAttack(FALSE);
 }

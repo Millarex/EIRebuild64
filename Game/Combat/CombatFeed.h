@@ -1,0 +1,57 @@
+#pragma once
+#include "CombatReport.h"
+#include "../Rpg/RPGSystem.h"
+#include <vector>
+
+// Observes blows while the server computes them and hands the finished reports to the
+// captions, the "crossed swords" tab and the diagnostic journal. Observation only: it never
+// draws random numbers, calls Lua or writes to a unit, so a fight goes the same with or without it.
+class CUnit;
+class CUnitServer;
+class CItemWeapon;
+namespace CombatFeed {
+
+// The blow being processed right now, or null (previews and other callers of the same formulas).
+CombatReport::Strike* Active() noexcept;
+
+// Called by GetToHit and DetermineHit with the numbers they have just used.
+void NoteBase(int attack, float spread, float jitter, float distance, float weight, float damageMin, float damageMax) noexcept;
+class RollScope {
+    CombatReport::Roll roll;
+    int attacker, victim;
+public:
+    RollScope(const CUnit* attacker, const CUnit* victim) noexcept;
+    // Location changes the score between the two calls, bonus is added after them.
+    void Place(float before, float after) noexcept { roll.place = after - before; }
+    void Finish(bool magic, float bonus, float score, int defense, float avoidance, bool avoidable, bool avoided) noexcept;
+};
+
+// One ProcessAttackPortion of a unit. Publishes the report when finished, unless cancelled.
+class StrikeScope {
+    CombatReport::Strike strike;
+    CombatReport::Strike* previous;
+    CUnit* victim;
+    int states[RPG_NUM_HIT_LOCATIONS];
+    bool observed, done = false;
+public:
+    StrikeScope(CUnit* victim, CUnit* attacker, const SRPGAttackPortion& portion, bool skill) noexcept;
+    ~StrikeScope();
+    StrikeScope(const StrikeScope&) = delete;
+    StrikeScope& operator=(const StrikeScope&) = delete;
+    void Weapon(const CItemWeapon* weapon, bool left) noexcept;
+    void TakeRoll() noexcept; // after DetermineHit had its chance to run
+    void Defense(float block, float parryChance, float multiplier, bool parry, int critical) noexcept;
+    // Health already changed and death is decided. reached: the roll succeeded; damaged: something got through.
+    void Finish(bool reached, bool damaged) noexcept;
+    void Cancel() noexcept { observed = false; }
+};
+
+// Scripted damage that skips the attack formula.
+void ReportDirect(CUnit* victim, float before, float after, float maximum) noexcept;
+
+// Reports not taken yet. Each consumer has its own queue, both are bounded.
+std::vector<CombatReport::Strike> TakeForCaptions();
+std::vector<CombatReport::Strike> TakeForLog();
+void Clear() noexcept; // another world is about to start
+
+} // namespace CombatFeed

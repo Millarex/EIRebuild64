@@ -33,14 +33,14 @@ thread_local CI3DSurface* drawingSurface=nullptr;
 // header docking, scaling and preview layout remain in the renderer library.
 struct E3HudAccess {
     static void RefreshMessages(CI3DObjectOutput* output) {
-        if(!output || output->figures.GetSize()<6 ||
+        if(!output || output->figures.GetSize()<9 ||
            theInterface.GetScreensNum()!=1 || theInterface.GetCurrentScreen()!=output->pScreen)return;
         auto* text=output->pScreen->pScrollText;if(!text)return;
         text->messageOutput=output;messageTextOwner=text;inputOwners[7]=output;
         auto& context=owned::embedded_hud_layout();
         context.publish_canvas(theInterface.GetWidth(),theInterface.GetHeight());
         const auto publish=[&] {
-            owned::HudNativePanel panel;Copy(panel,output);Shell(panel,output,5,2);
+            owned::HudNativePanel panel;Copy(panel,output);Shell(panel,output,8,2);
             panel.slide=Slide(output->slide_nCurPixels,output->slide_nTotalPixels);
             panel.slide_pixels=output->slide_nCurPixels;panel.slide_closing=output->slide_dir>0.f;
             context.publish_message(std::move(panel));
@@ -58,15 +58,19 @@ struct E3HudAccess {
             output->figures[1]->MakeBar(20,100,title.left,title.top,title.right,title.bottom);
         }
         output->SetRect(CRect(geometry.panel));
-        output->areas[3]->MakeRect(geometry.panel.left,geometry.panel.top,geometry.panel.right,geometry.panel.bottom);
+        output->areas[4]->MakeRect(geometry.panel.left,geometry.panel.top,geometry.panel.right,geometry.panel.bottom);
         output->figures[0]->SetRelativeToScreen(geometry.background_x,geometry.background_y,20);
         output->figures[1]->SetRelativeToScreen(geometry.centre_x,10,20);
         output->figures[3]->SetRelativeToScreen(200,10,10);
         output->figures[4]->SetRelativeToScreen(230,10,10);
-        output->figures[5]->SetRelativeToScreen(geometry.centre_x,geometry.frame_height*.5f,18);
+        // Combat tab: stone and two swords (CI3DObjectOutput::Init).
+        output->figures[5]->SetRelativeToScreen(260,10,10);
+        output->figures[6]->SetRelativeToScreen(260,10,9.9f);
+        output->figures[7]->SetRelativeToScreen(260,10,9.8f);
+        output->figures[8]->SetRelativeToScreen(geometry.centre_x,geometry.frame_height*.5f,18);
         output->figures[2]->SetOrientation(output->slide_dir<0?CQuaternion(CPlot3D(0,0,1),FP_PI):QNULL);
         output->figures[2]->SetRelativeToScreen(400,output->slide_dir<0?-52.f:83.f,8.106086f);
-        for(int i=1;i<4;++i)output->areas[i]->SetShift(0,0);
+        for(int i=1;i<5;++i)output->areas[i]->SetShift(0,0);
         text->SetTextLayout(CRect(geometry.text),scale);
         output->ownedMessageGeometry=geometry;output->ownedMessageLayout=true;
         publish();
@@ -410,7 +414,7 @@ struct E3HudAccess {
             }
             Shell(p[2],mission->pMap,9,5);
             Shell(p[3],mission->pInfo,7,2);
-            Shell(p[7],mission->pOutput,5,2);
+            Shell(p[7],mission->pOutput,8,2);
             p[2].slide=Slide(mission->pMap->slide_nCurPixels,mission->pMap->slide_nTotalPixels);
             p[3].slide=Slide(mission->pInfo->slide_nCurPixels,mission->pInfo->slide_nTotalPixels);
             p[7].slide=Slide(mission->pOutput->slide_nCurPixels,mission->pOutput->slide_nTotalPixels);

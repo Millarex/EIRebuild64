@@ -4,6 +4,8 @@
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "FlyingHitPoints.h"
+#include "../Combat/CombatFeed.h"
+#include "combat_ui.h"
 
 #include "../World/WorldInterface.h"
 #include "../Graphics/Texture.h"
@@ -18,6 +20,7 @@ namespace owned { void bridge_note_combat_hit() noexcept; }
 CFlyingHitPoints::CFlyingHitPoints()
 {
     pTexture = 0;
+    CombatFeed::Clear(); // blows of the previous world
 }
 /////////////////////////////////////////////////////////////////////////////////////
 CFlyingHitPoints::~CFlyingHitPoints()
@@ -43,12 +46,56 @@ void CFlyingHitPoints::ReceiveDamage(int nUnitID, int nAmount, DWORD dwDamageFla
     }
 }
 
+/////////////////////////////////////////////////////////////////////////////////////
+// Texts next to the numbers. The renderer places them so that they do not cover each other.
+void CFlyingHitPoints::PublishCaptions(DWORD now, float width, float height)
+{
+    const auto strikes = CombatFeed::TakeForCaptions();
+    if (theSettings.nDrawFlyingHP)
+        for (const auto& strike : strikes) captions.Add(strike, now);
+    else
+        captions.Clear();
+    captions.Expire(now);
+    std::vector<owned::CombatCaptionValue> values;
+    values.reserve(captions.Items().size());
+    for (const auto& item : captions.Items())
+    {
+        CUnit* unit = IWorldClient.GetUnit(item.strike.victim.id);
+        if (!unit || !unit->CheckFlag(OBJ_VISIBLE) || unit->CheckFlag(OBJ_HIDDEN) || !unit->CheckFlag(UNIT_VISIBLE)) continue;
+        CRect rect = unit->GetScreenRect();
+        CFigure* figure = unit->MatchFigure("hd");
+        if (!figure) figure = unit->MatchFigure("bd");
+        if (figure && figure->CheckFlag(FIG_VISIBLE))
+            if (auto* specific = static_cast<CFigureClientSpecific*>(figure->GetFigureSpecific())) rect = specific->Get2DClipRect();
+        owned::CombatCaptionValue value;
+        value.x = float(rect.left + rect.right) * .5f / width;
+        value.y = float(rect.top) / height;
+        // The text stays in place while it is being updated and fades after the last blow.
+        value.age = float(now - item.touched) / float(CombatCaptions::kLife);
+        const bool own = item.strike.victim.squad;
+        switch (item.strike.outcome)
+        {
+        case CombatReport::Outcome::Hit: value.rgb = own ? 0xFF9C84 : 0xB4F0A0; break;
+        case CombatReport::Outcome::Miss: value.rgb = 0xD8D4C8; break;
+        default: value.rgb = 0xA8CCF0; break; // stopped by the target
+        }
+        value.order = item.order;
+        value.brief = CombatCaptions::List::Text(item, false);
+        value.full = CombatCaptions::List::Text(item, true);
+        values.push_back(std::move(value));
+    }
+    owned::combat_ui_publish_captions(std::move(values));
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // The renderer owns anchor selection, layout, glyph geometry and scale.
 BOOL CFlyingHitPoints::Draw(CRenderer *pRend)
 {
     if (!pTexture) return FALSE;
     const double gameTime = theWorld.GetRenderTimeSegments();
     const DWORD now = owned::embedded_combat_text_clock_ms(gameTime);
+    DWORD width, height;
+    pRend->GetCurrentMode(width, height);
+    if (width && height) PublishCaptions(now, float(width), float(height));
     damages.remove_if([now](const SFlyingHPDesc& event) {
         return owned::embedded_combat_text_expired(now, event.dwTime);
     });
@@ -86,8 +133,6 @@ BOOL CFlyingHitPoints::Draw(CRenderer *pRend)
         }
         events.push_back(event);
     }
-    DWORD width, height;
-    pRend->GetCurrentMode(width, height);
     owned::EmbeddedCombatTextInput input;
     input.events = events.data(); input.count = static_cast<std::uint32_t>(events.size());
     input.game_time_segments = gameTime; input.screen_width = float(width); input.screen_height = float(height);

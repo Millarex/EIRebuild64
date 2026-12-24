@@ -144,7 +144,7 @@ bool HudLayoutContext::control_composition(HudPanel panel,unsigned area,widescre
     if(!object || area>=object->slots.size() || (area!=0 && object->slide>=1.f))return false;
     if(panel==HudPanel::minimap) {if(area!=0 && area!=3 && area!=4 && area!=5)return false;}
     else if(panel==HudPanel::character_info) {if(area>=5)return false;}
-    else if(panel==HudPanel::messages) {if(area>=3)return false;}
+    else if(panel==HudPanel::messages) {if(area>=4)return false;}
     else return false;
     widescreen::HudComposition h;
     if(panel==HudPanel::messages) {
@@ -179,11 +179,13 @@ bool HudLayoutContext::figure_composition(HudPanel panel,unsigned figure,int slo
     const bool map=panel==HudPanel::minimap,info=panel==HudPanel::character_info;
     const bool message=panel==HudPanel::messages;
     if(!map && !info && !message)return body_composition(panel,out);
-    const unsigned frame=map?9:info?7:5,arrow=map?5:2,title=map?4:1;
+    const unsigned frame=map?9:info?7:8,arrow=map?5:2,title=map?4:1;
     if(figure==frame || (info && figure==8) || (figure!=arrow && object->slide>=1.f))return false;
     int area=-1;
     if(figure==arrow)area=0;
     else if(map) {if(figure==6)area=3;else if(figure==7)area=4;else if(figure==11)area=5;}
+    // Messages: two one-piece tabs, then the combat tab of three figures.
+    else if(message && figure>=5)area=3;
     else if(figure>=3 && figure<=unsigned(info?6:4))area=int(figure)-2;
     if(area>=0)return control_composition(panel,unsigned(area),out,figure==arrow);
     if(figure!=title) {
@@ -469,7 +471,7 @@ void HudLayoutContext::header_control_target(HudPanel panel,unsigned area,const 
     const bool vertical=header.side==DockSide::left || header.side==DockSide::right;
     const float unit=g_layout.unit*header.scale;
     const float cell_w=panel==HudPanel::messages?30.f:20.f,cell_h=panel==HudPanel::messages?20.f:30.f;
-    const int slot=panel==HudPanel::messages?(area==0?2:int(area)-1):panel==HudPanel::minimap?(area==0?0:area==5?1:area==3?2:3):int(area);
+    const int slot=panel==HudPanel::messages?(area==0?3:int(area)-1):panel==HudPanel::minimap?(area==0?0:area==5?1:area==3?2:3):int(area);
 
     x=header.left+(vertical?(header.side==DockSide::left?cell_w*.5f*unit:header.width-cell_w*.5f*unit):(cell_w*.5f+cell_w*slot)*unit);
     y=header.top+(vertical?(cell_h*.5f+cell_h*slot)*unit:header.height*.5f);
@@ -479,7 +481,7 @@ void HudLayoutContext::header_control_target(HudPanel panel,unsigned area,const 
         if(panel==HudPanel::minimap)y=header.top+(area==0?15.f:area==5?85.f:area==3?115.f:145.f)*unit;
         else if(panel==HudPanel::character_info)y=header.top+(area==0?15.f:85.f+30.f*area)*unit;
         else if(area==0)x=header.left+header.width*.5f;
-        else x=header.left+(area==1?20.f:50.f)*unit;
+        else x=header.left+(area==1?20.f:area==2?50.f:80.f)*unit;
     }
     // Signed gaps may overlap the frame. Keep complete controls on the window,
     // and use these exact centres for drawing and native hit inversion.
@@ -491,11 +493,11 @@ MessagePanelBounds HudLayoutContext::message_panel_bounds() noexcept {
     const float width = (std::min)(g_layout.width, 440.f*g_layout.unit*g_layout.scale*g_message_panel.width_percent/100.f);
     float height = (std::min)(g_layout.height, 100.f*g_layout.unit*g_layout.scale*g_message_panel.height_percent/100.f);
     const float left=std::clamp(g_layout.width*g_message_panel.centre_x_percent/100.f-width*.5f,0.f,g_layout.width-width);
-    // Explicit side overrides use the same scaled three-cell footprint as docking.
+    // Explicit side overrides use the same scaled four-cell footprint as docking.
     const int side=button_side(HudPanel::messages);
     const bool vertical=side==2 || side==3 || (side==0 && (left<=.5f || left+width>=g_layout.width-.5f));
     const float unit=g_layout.unit*g_layout.scale,buttons=button_multiplier(HudPanel::messages);
-    if(vertical)height=(std::max)(height,(std::min)(g_layout.height,60.f*unit*buttons));
+    if(vertical)height=(std::max)(height,(std::min)(g_layout.height,80.f*unit*buttons));
     // Horizontal controls must leave a positive text/scrollbar aperture at
     // the smallest editor size, including independently enlarged buttons.
     else {
@@ -585,7 +587,7 @@ bool HudLayoutContext::widescreen_hud_header_bounds(HudPanel panel,HudPanelBound
     if(!closed) {
         left=(std::min)(left,h.left);top=(std::min)(top,h.top);right=(std::max)(right,h.left+h.width);bottom=(std::max)(bottom,h.top+h.height);
         const unsigned map_areas[]={5,3,4};
-        const unsigned count=panel==HudPanel::minimap?3u:panel==HudPanel::character_info?4u:2u;
+        const unsigned count=panel==HudPanel::minimap?3u:panel==HudPanel::character_info?4u:3u;
         for(unsigned i=0;i<count;++i){header_control_target(panel,panel==HudPanel::minimap?map_areas[i]:i+1,h,x,y);
             left=(std::min)(left,x-cw*.5f);top=(std::min)(top,y-ch*.5f);right=(std::max)(right,x+cw*.5f);bottom=(std::max)(bottom,y+ch*.5f);}
     }

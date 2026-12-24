@@ -678,6 +678,43 @@ void CI3DFigure::MakeTriangle(float fDepth, float fPixInMeter, float fX1, float 
     MapAfterModify();
 }
 /////////////////////////////////////////////////////////////////////////////////////
+void CI3DFigure::MakeOutline(float fDepth, float fPixInMeter, float fX, float fY, float fTextureSize,
+                             const SOutlinePoint *pPoints, int nPoints, const BYTE *pIndices, int nIndices)
+{
+    fX = WideScreen::PlaceX(fX);
+    fY = WideScreen::PlaceY(fY);
+    WideScreen::RawScope raw;
+    SetFlatNorms();
+    colors.SetSize(nPoints);
+    speculars.SetSize(nPoints);
+    components.SetSize(nPoints);
+    maps.SetSize(nPoints);
+    SetPlotsSize((nPoints + 3) / 4);
+    for (int i = 0; i < int(plots4.GetSize()) * 4; i++)
+        SetPlot(i / 4, i % 4, 0, 0);
+    for (int i = 0; i < nPoints; i++)
+    {
+        components[i].gv = static_cast<WORD>(i);
+        components[i].tv = static_cast<WORD>(i);
+        components[i].nv = 0;
+        SetMap(i, pPoints[i].u / fTextureSize, pPoints[i].v / fTextureSize);
+        SetPlot(i / 4, i % 4, pPoints[i].x / fPixInMeter, pPoints[i].y / fPixInMeter);
+    }
+    indices.RemoveAll();
+    for (int i = 0; i + 2 < nIndices; i += 3)
+    {
+        // The same winding as in MakeBar, or the triangle would be culled. A mirrored outline has the opposite one.
+        const SOutlinePoint &a = pPoints[pIndices[i]], &b = pPoints[pIndices[i + 1]], &c = pPoints[pIndices[i + 2]];
+        const bool bFlip = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0;
+        indices.Add(pIndices[i]);
+        indices.Add(pIndices[bFlip ? i + 2 : i + 1]);
+        indices.Add(pIndices[bFlip ? i + 1 : i + 2]);
+    }
+    SetRelativeToScreen(fX, fY, fDepth);
+    SetScale(fDepth * fPixInMeter / 400 * VIEWING_ANGLE_TAN);
+    MapAfterModify();
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DFigure::SetFlatNorms()
 {
     CI3DFigure *pFig = this;

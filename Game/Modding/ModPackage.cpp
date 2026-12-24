@@ -12,6 +12,7 @@
 #include "../Core/SettingsProfile.h"
 #include "../Items/ModNpcEquipment.h"
 #include "../Combat/ModHitHistory.h"
+#include "../Combat/CombatFeed.h"
 #include "../Rpg/ModCampStats.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/SocialStealthLua.h"
@@ -1896,7 +1897,7 @@ ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&u
  float jewelry=0;for(int i=0;i<4;i++)if(auto*q=unit.GetQItem(i)){auto value=Lookup("JewelryProp",std::string(q->GetShapeEntry()->szName),12,0);if(!value.is_number())throw std::runtime_error("Invalid jewelry encumbrance");jewelry+=float(value.get<double>())*.01f;}
  float capacity=float(unit.GetUserUnitStats()->cStrength)*12;capacity+=capacity*stats.GetPerkModifier(CombatSetting("JMVPerks")?1:RPGPRK_LIFT)*.01f;
  int maxWeight=CombatInt(capacity*(1+jewelry)*unitNumber("GetSetsEncumbrance",unit)),weight=CombatInt(unit.GetItemsWeight());
- if(rw){BeginCallback("GetOverloadParryOnServer");lua_pushinteger(state,weight);lua_pushinteger(state,maxWeight);float overload=finish("GetOverloadParryOnServer",2);float right=clientNumber("GetWeaponParryChance",current)*overload;d.parryChance=left<0?right:ModCombat::ParryUnion(right,clientNumber("GetWeaponParryChance",left)*overload);}
+ if(rw){BeginCallback("GetOverloadParryOnServer");lua_pushinteger(state,weight);lua_pushinteger(state,maxWeight);float overload=finish("GetOverloadParryOnServer",2);if(auto*report=CombatFeed::Active())report->overload=overload;float right=clientNumber("GetWeaponParryChance",current)*overload;d.parryChance=left<0?right:ModCombat::ParryUnion(right,clientNumber("GetWeaponParryChance",left)*overload);}
  d.parry=CombatInt(d.parryChance)>roll;
  if(ap.fBackStabMultiplier!=1||unit.HasSpellEffect(SPELL_ID_STUN)){d.block=0;d.parry=false;}
  if(attacker){
@@ -2017,6 +2018,10 @@ void ModHitHistory::ClearRuntimeHitHistory(const char* reason){
 void CModPackage::CompensateHitHistory(const SRPGUnitStats&stats,CUnit&victim,CUnit*attacker,SRPGAttackPortion&ap,int defense,bool directCustom){
  const float before=ap.fpToHit;auto result=ModHitHistory::State().Observe(ModHitHistory::Enabled(CombatSetting("JMVAttacks")!=0,directCustom),attacker!=nullptr,attacker?attacker->GetID():0,victim.GetID(),ap.hl==RPGHL_ALL,before,defense,[&]{return StatsNumber("GetWeaponsMasterLS",stats);});
  ap.fpToHit=result.score;
+ if(auto*report=CombatFeed::Active()){
+  report->hitsBefore=result.before.hits;report->missesBefore=result.before.misses;report->hitsAfter=result.after.hits;report->missesAfter=result.after.misses;
+  report->forced=result.zero&&before>=defense?CombatReport::Forced::Miss:result.maximum&&before<defense?CombatReport::Forced::Hit:CombatReport::Forced::None;
+ }
  static unsigned notes=0;if(result.reason!=ModHitHistory::Reason::Disabled && notes++<32)EngineDiagnostics::Event("P04 hit history attacker=%d victim=%d reason=%d all=%d score=%g->%g defense=%d counts=%d/%d->%d/%d zero=%d maximum=%d missCap=%d",attacker?int(attacker->GetID()):-1,victim.GetID(),int(result.reason),ap.hl==RPGHL_ALL,double(before),double(ap.fpToHit),defense,result.before.hits,result.before.misses,result.after.hits,result.after.misses,result.zero,result.maximum,result.missCap);
 }
 void CModPackage::RememberAttack(const SRPGUnitStats&stats,const CUnit&unit,const SRPGAttackPortion&ap,float roll,bool left){

@@ -303,6 +303,9 @@
     <ClCompile Include="Game\Units\UnitServerDamage.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Combat\CombatFeed.cpp">
+      <Filter>Game\Combat</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Units\UnitServerMotion.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>
@@ -880,6 +883,9 @@
       <Filter>Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Game\UI\I3DEffects.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\CombatTabIcon.h">
       <Filter>Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Game\UI\I3DFigure.h">
@@ -1729,6 +1735,15 @@
       <Filter>Game\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Game\Combat\ModAttackTiming.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\CombatReport.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\CombatCaptions.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\CombatFeed.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Game\Combat\ModCombat.h">

@@ -285,6 +285,7 @@ void CInterface3D::ClearStates()
     nInfoMode = 0;
     nTextMode = 0;
     nSpeed = 0;
+    combatLog.Clear();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CInterface3D::Draw()
