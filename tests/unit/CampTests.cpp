@@ -99,10 +99,23 @@ TEST_CASE("Сброс: строки у галочки и подсказка зн
     offer.pending = 80500;
     offer.returned = 1250000;
     lines = ModProgression::ResetSummary(offer, 0);
-    CHECK(lines[0] == u8"Сброс: -80к монет");
+    CHECK(lines[0] == u8"Сброс: -80.5к монет");
     CHECK(lines[1] == u8"Вернулось опыта: +1.2м");
     CHECK(ModProgression::ResetTip({100, 309, 0}) == u8"Сброс прокачки\nЦена: 100 монет\nВернётся опыта: 309");
     CHECK(ModProgression::ResetTip({}) == u8"Сброс прокачки\nСбрасывать пока нечего");
+}
+
+TEST_CASE("Опыт и цена навыков внизу лагеря пишутся коротко")
+{
+    using ModProgression::ShortNumber;
+    CHECK(ShortNumber(0) == "0");
+    CHECK(ShortNumber(9999) == "9999");
+    CHECK(ShortNumber(10000) == u8"10к");
+    CHECK(ShortNumber(12345) == u8"12.3к");
+    CHECK(ShortNumber(99999) == u8"99.9к");
+    CHECK(ShortNumber(960400) == u8"960к");
+    CHECK(ShortNumber(1419831040) == u8"1419.8м");
+    CHECK(ShortNumber(-12345) == u8"-12.3к");
 }
 
 TEST_CASE("Значок сброса не выходит за кнопку 40x40 и за атлас")

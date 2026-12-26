@@ -397,6 +397,9 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     if (fabs(lpAttackPortion->fpToHit) < FLT_MAX)
         DetermineHit(lpAttackPortion, pAttacker);
     observed.TakeRoll();
+    // И у промаха: иначе журнал не знал, чем били, и рисовал другой значок.
+    if (auto* owner = ModRuntime::Current())
+        observed.Weapon(owner->AttackWeapon(*lpAttackPortion).get(), owner->AttackIsLeft(*lpAttackPortion));
     //
     if (!bWasCorpse)
     {
@@ -503,13 +506,12 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
             const NewCombat::Strike blow = *strike;
             const auto weapon = mod->AttackWeapon(*lpAttackPortion);
             pAttackerWeapon = weapon.get();
-            observed.Weapon(pAttackerWeapon, mod->AttackIsLeft(*lpAttackPortion));
             mod->ForgetAttack(*lpAttackPortion);
             const auto rules = NewCombat::Current();
             damageApplied = rpgUnitStats.ProcessNewStrike(lpUnit, GetMapObjectServer()->GetRPGStats(), *lpAttackPortion, pAttackerWeapon,
                 pAttacker, rules, blow, NewCombat::TargetOf(rules, *this), journalCritical);
         }
-        else if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();observed.Weapon(weapon.get(),mod->AttackIsLeft(*lpAttackPortion));defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
+        else if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
         else if(mod&&ModCustomLower::Custom0(false,explicitCustom)){
             if(pAttacker&&pAttackerWeapon){int leftSlot=mod->CustomLeft(*pAttacker);auto*left=leftSlot>=0?pAttacker->GetQWeapon(leftSlot):nullptr;
                 bool valid=left&&!left->IsBroken()&&left->GetWeaponType()!=RPGWST_HANDS1;

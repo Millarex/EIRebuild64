@@ -2227,6 +2227,10 @@ void CI3DScreenCamp::CheckValidTransaction()
     else
         nOutputAmount = pPerks->GetExpTotal() - (nReset ? nPrice : 0); // после сброса сразу видно, сколько опыта свободно
 
+    // На вкладке навыков счёт идёт на сотни тысяч: пишем 96к, как на кнопках. В торговле цены полные.
+    const auto amount = [&](int value) {
+        return eScreenMode == ISM_SPELLS ? CombatReport::ToCp1251(ModProgression::ShortNumber(value)) : std::to_string(value);
+    };
     CString szTmp, szOut;
 #ifndef NOGETDC
     CI3DSurface *pSurf = surfaces[0];
@@ -2247,19 +2251,19 @@ void CI3DScreenCamp::CheckValidTransaction()
         theWorld.GetTextManager()->GetSystemString(szActionToDo, szTmp);
         pSurf->DrawText(szTmp, CRect(0, 30, 200, 50), 1, CONSTR_COLOR_PRICE, DT_CENTER);
         if (nPrice != 0)
-            szTmp.Format("%+d", -nPrice);
+            szTmp.Format("%s%s", nPrice < 0 ? "+" : "", amount(-nPrice).c_str());
         else
             szTmp = "0";
         pSurf->DrawText(szTmp, CRect(0, 50, 200, 70), 1, CONSTR_COLOR_PRICE, DT_CENTER);
     }
     theWorld.GetTextManager()->GetSystemString(szAmount, szTmp);
-    szOut.Format("%s %d", szTmp.GetString(), nOutputAmount);
+    szOut.Format("%s %s", szTmp.GetString(), amount(nOutputAmount).c_str());
     pSurf->DrawText(szOut, CRect(0, 10, 200, 30), 1, CONSTR_COLOR_PRICE, DT_CENTER);
     if (ModRuntime::Current() && eScreenMode == ISM_SPELLS)
     {
         // Здесь внизу показан опыт, а сброс прокачки стоит денег: деньги вместо числа вещей в обозе.
         theWorld.GetTextManager()->GetSystemString("camp_current_money", szTmp);
-        szOut.Format("%s %d", szTmp.GetString(), IWorldClient.GetParty().nMoney);
+        szOut.Format("%s %s", szTmp.GetString(), amount(IWorldClient.GetParty().nMoney).c_str());
         pSurf->DrawText(szOut, CRect(0, -3, 200, 14), 1, CONSTR_COLOR_PRICE, DT_CENTER);
     }
     else if(ModRuntime::Current()&&theWorld.GetTextManager()->GetText("camphelp 22")){

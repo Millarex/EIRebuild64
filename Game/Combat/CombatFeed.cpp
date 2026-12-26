@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "CombatFeed.h"
 #include "CombatRolls.h"
+#include "ModMonsterProjectiles.h"
 #include "ModPhysicalHitChance.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Items/Item.h"
@@ -148,7 +149,8 @@ StrikeScope::StrikeScope(CUnit* target, CUnit* attacker, const SRPGAttackPortion
         strike.aimed = strike.landed = (std::min)(int(portion.hl), CombatReport::kAllParts);
         strike.called = portion.bCalledShot; strike.backstab = portion.fBackStabMultiplier;
         strike.rolled = portion.fpDamage;
-        strike.tool = strike.area || strike.kind == CombatReport::Kind::Magic ? CombatReport::Tool::Spell : CombatReport::Tool::Claws;
+        strike.tool = strike.area || strike.kind == CombatReport::Kind::Magic ? CombatReport::Tool::Spell
+            : attacker && ModMonsterProjectiles::Classify(attacker->GetPrototype()->szName).ranged ? CombatReport::Tool::Arrow : CombatReport::Tool::Blade;
         strike.enchant = enchanting && strike.tool == CombatReport::Tool::Spell;
         for (int i = 0; i < CombatReport::kTypes; ++i) strike.share[i] = portion.fpAttacks[i];
         observed = true;
@@ -162,7 +164,7 @@ void StrikeScope::Weapon(const CItemWeapon* weapon, bool left) noexcept try {
     strike.kind = CombatReport::Kind::Weapon; strike.left = left;
     const auto type = weapon->GetWeaponType();
     strike.tool = type == RPGWST_BOW || type == RPGWST_CROSSBOW ? CombatReport::Tool::Arrow
-        : type == RPGWST_HANDS3 || type == RPGWST_HANDS7 ? CombatReport::Tool::Staff : CombatReport::Tool::Blade;
+        : type == RPGWST_HANDS3 || type == RPGWST_HANDS7 ? CombatReport::Tool::Spell : CombatReport::Tool::Blade;
     strike.weapon = LPCSTR(weapon->GetShapeEntry()->szName);
     strike.weaponMin = weapon->GetDamageMin(); strike.weaponMax = weapon->GetDamageMax();
 } catch (...) {}

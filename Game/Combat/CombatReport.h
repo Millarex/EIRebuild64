@@ -13,7 +13,7 @@ namespace CombatReport {
 
 enum class Outcome { Miss, Avoid, Parry, Block, Armor, Hit, Effect }; // Effect: a spell without damage, only a log line
 enum class Kind { Weapon, Magic, Other };
-enum class Tool { Unknown, Blade, Arrow, Staff, Claws, Spell }; // the sign between the two names
+enum class Tool { Unknown, Blade, Arrow, Spell }; // the sign between the two names
 enum class Forced { None, Miss, Hit };
 enum class Sign { None, Miss, Armor };
 constexpr int kTypes = 7;      // RPG_NUM_ATTACK_TYPES
@@ -236,17 +236,15 @@ inline std::string HealNote(float restored, float now, float maximum) {
 // Signs inside a line of the tab, the numbers of owned::CombatIcon (combat_icons.h) counted from the character '0'.
 // The panel draws \aI<n> as a picture in the colour of the line (CI3DScrollText).
 constexpr const char* kIconMiss = "\aI0", *kIconArmor = "\aI1", *kIconCritical = "\aI2", *kIconParry = "\aI3", *kIconBlock = "\aI4";
-constexpr const char* kIconBlade = "\aI5", *kIconLeftBlade = "\aI6", *kIconArrow = "\aI7", *kIconStaff = "\aI8", *kIconSpell = "\aI9";
-constexpr const char* kIconClaws = "\aI:", *kIconBack = "\aI;", *kIconIndent = "\aI<";
-constexpr char kFirstPartIcon = '='; // seven little men, one for every body part and the last for the whole body
+constexpr const char* kIconBlade = "\aI5", *kIconLeftBlade = "\aI6", *kIconArrow = "\aI7", *kIconSpell = "\aI8";
+constexpr const char* kIconBack = "\aI9", *kIconIndent = "\aI:";
+constexpr char kFirstPartIcon = ';'; // seven little men, one for every body part and the last for the whole body
 // Marks for the panel text: the number of a critical blow is golden. CombatCaptions::Log turns them into colours.
 constexpr char kGold = '\x01', kPlain = '\x02';
 
 inline const char* ToolIcon(const Strike& strike) {
     switch (strike.tool) {
     case Tool::Arrow: return kIconArrow;
-    case Tool::Staff: return kIconStaff;
-    case Tool::Claws: return kIconClaws;
     case Tool::Spell: return kIconSpell;
     case Tool::Blade: return strike.left ? kIconLeftBlade : kIconBlade;
     default: return strike.kind == Kind::Weapon ? strike.left ? kIconLeftBlade : kIconBlade : kIconSpell;
@@ -333,7 +331,7 @@ inline std::string LogLine(const Strike& strike, bool follows = false) {
     if (strike.forced == Forced::Hit) text += u8", после серии промахов";
     if (strike.merged > 1) text += Format(u8", ударов: %u", strike.merged);
     for (int part = 0; part < kAllParts; ++part)
-        if (!strike.killed && (strike.newlyLost & (1u << part))) text += part < 2 ? Format(u8", травма: %s", PartName(part)) : part < 4 ? u8", рука выбита" : u8", нога выбита";
+        if (!strike.killed && (strike.newlyLost & (1u << part))) text += part < 2 ? Format(u8", травма: %s", PartName(part)) : part < 4 ? u8", рука травмирована" : u8", нога травмирована";
     return text;
 }
 

@@ -117,7 +117,7 @@ TEST_CASE("Урон по площади собирается в одну стр�
     CHECK(log.Lines() == 0);
     log.Update(1000 + CombatCaptions::Log::kAreaWindow);
     CHECK(log.Lines() == 1);
-    CHECK(Contains(log.Text(), "15 - \aI1""5 \aI= = "));
+    CHECK(Contains(log.Text(), "15 - \aI1""5 \aI; = "));
     CHECK(Contains(log.Text(), ToCp1251(u8"ударов: 5").c_str()));
 }
 
@@ -140,21 +140,21 @@ TEST_CASE("Журнал в игре не растёт бесконечно и о
 
 TEST_CASE("Строка журнала: удар, урон, защита, часть тела, итог")
 {
-    CHECK(LogLine(Hit(12, 0, 18)) == u8"Зак " + std::string(kIconBlade) + u8" Волк: " + kTypeSigns[0] + "30 - \aI1""12 \aI= = -18 HP (32/60)");
-    CHECK(Contains(LogLine(Hit(12, 4, 14)), "30 - \aI4""4 - \aI1""12 \aI= = -14 HP (36/60)"));
-    CHECK(Contains(LogLine(Hit(0, 0, 18)), "18 \aI= = -18 HP (32/60)"));
+    CHECK(LogLine(Hit(12, 0, 18)) == u8"Зак " + std::string(kIconBlade) + u8" Волк: " + kTypeSigns[0] + "30 - \aI1""12 \aI; = -18 HP (32/60)");
+    CHECK(Contains(LogLine(Hit(12, 4, 14)), "30 - \aI4""4 - \aI1""12 \aI; = -14 HP (36/60)"));
+    CHECK(Contains(LogLine(Hit(0, 0, 18)), "18 \aI; = -18 HP (32/60)"));
     // Округление забирает первое число: видимая арифметика сходится.
-    CHECK(Contains(LogLine(Hit(12.4f, 0, 17.4f)), "29 - \aI1""12 \aI= ="));
+    CHECK(Contains(LogLine(Hit(12.4f, 0, 17.4f)), "29 - \aI1""12 \aI; ="));
     Strike head = Hit(4, 0, 26);
     head.health = 1.3f;
-    CHECK(Contains(LogLine(head), "30 - \aI1""4 \aI=x1.3 = "));
+    CHECK(Contains(LogLine(head), "30 - \aI1""4 \aI;x1.3 = "));
     Strike leg = Hit(0, 0, 18);
     leg.landed = 5;
     leg.newlyLost = 1u << 5;
-    CHECK(Contains(LogLine(leg), "18 \aIB = -18 HP"));
-    CHECK(Contains(LogLine(leg), u8", нога выбита"));
+    CHECK(Contains(LogLine(leg), "18 \aI@ = -18 HP"));
+    CHECK(Contains(LogLine(leg), u8", нога травмирована"));
     leg.landed = kAllParts;
-    CHECK(Contains(LogLine(leg), "18 \aIC = -18 HP"));
+    CHECK(Contains(LogLine(leg), "18 \aIA = -18 HP"));
     CHECK_FALSE(Contains(ToCp1251(LogLine(leg)), "?"));
 }
 
@@ -166,8 +166,8 @@ TEST_CASE("Строка журнала: чем бьют, видно по зна�
     CHECK(std::string(ToolIcon(strike)) == kIconLeftBlade);
     strike.tool = Tool::Arrow;
     CHECK(std::string(ToolIcon(strike)) == kIconArrow);
-    strike.tool = Tool::Claws;
-    CHECK(std::string(ToolIcon(strike)) == kIconClaws);
+    strike.tool = Tool::Spell;
+    CHECK(std::string(ToolIcon(strike)) == kIconSpell);
     strike.tool = Tool::Unknown;
     strike.kind = Kind::Magic;
     CHECK(std::string(ToolIcon(strike)) == kIconSpell);
@@ -180,7 +180,7 @@ TEST_CASE("Строка журнала: змея кусает двумя вид�
     bite.warded = 2;
     bite.incoming[0] = 20;
     bite.incoming[4] = 10;
-    CHECK(Contains(LogLine(bite), (std::string(kTypeSigns[0]) + "20 + " + kTypeSigns[4] + "10 - \aI1""3 - " + kWardSign + "2 \aI= = -25 HP").c_str()));
+    CHECK(Contains(LogLine(bite), (std::string(kTypeSigns[0]) + "20 + " + kTypeSigns[4] + "10 - \aI1""3 - " + kWardSign + "2 \aI; = -25 HP").c_str()));
     CHECK_FALSE(Contains(ToCp1251(LogLine(bite)), "?"));
 }
 
@@ -198,7 +198,7 @@ TEST_CASE("Строка журнала: убийца бьёт в спину кр
     fire.dealt[3] = fire.incoming[3] = 12;
     fire.killed = true;
     CHECK(Contains(LogLine(stab), (std::string(1, kGold) + kIconBack + kIconCritical + kTypeSigns[0] + "34" + kPlain + " - \aI1""4").c_str()));
-    CHECK(LogLine(fire, true) == std::string(kIconIndent) + ' ' + kIconSpell + ' ' + kTypeSigns[3] + u8"12 \aIC = смерть");
+    CHECK(LogLine(fire, true) == std::string(kIconIndent) + ' ' + kIconSpell + ' ' + kTypeSigns[3] + u8"12 \aIA = смерть");
     log.Add(stab, 1000);
     log.Add(fire, 1010);
     CHECK(log.Lines() == 2);
@@ -216,12 +216,12 @@ TEST_CASE("Строка журнала: заклинание без урона �
     slow.kind = Kind::Magic;
     slow.outcome = Outcome::Effect;
     slow.note = HarmNote(u8"замедление", 12.2f);
-    CHECK(LogLine(slow) == u8"Зак \aI9 Волк: замедление 12 сек");
+    CHECK(LogLine(slow) == u8"Зак \aI8 Волк: замедление 12 сек");
     Strike heal = slow;
     heal.victim = heal.attacker;
     heal.friendly = true;
     heal.note = HealNote(20, 51.2f, 60);
-    CHECK(LogLine(heal) == u8"\aI9 Зак: лечение +20 HP (52/60)");
+    CHECK(LogLine(heal) == u8"\aI8 Зак: лечение +20 HP (52/60)");
     CombatCaptions::Log log;
     log.Add(heal, 1000);
     CHECK(log.Text().compare(0, 5, "\aC\x9A\xDC\x82") == 0); // помощь отряду зелёная
@@ -397,7 +397,9 @@ TEST_CASE("Значки в строке журнала читаются в ме�
     CHECK(std::string(kIconParry) == "\aI" + std::to_string(int(owned::CombatIcon::parry)));
     CHECK(std::string(kIconBlock) == "\aI" + std::to_string(int(owned::CombatIcon::block)));
     CHECK(std::string(kIconBlade) == std::string("\aI") + char('0' + int(owned::CombatIcon::blade)));
-    CHECK(std::string(kIconClaws) == std::string("\aI") + char('0' + int(owned::CombatIcon::claws)));
+    CHECK(std::string(kIconArrow) == std::string("\aI") + char('0' + int(owned::CombatIcon::arrow)));
+    CHECK(std::string(kIconSpell) == std::string("\aI") + char('0' + int(owned::CombatIcon::spell)));
+    CHECK(std::string(kIconBack) == std::string("\aI") + char('0' + int(owned::CombatIcon::back)));
     CHECK(std::string(kIconIndent) == std::string("\aI") + char('0' + int(owned::CombatIcon::indent)));
     CHECK(kFirstPartIcon == char('0' + int(owned::CombatIcon::man_head)));
     CHECK(kFirstPartIcon + kAllParts == '0' + int(owned::CombatIcon::man_whole));

@@ -18,11 +18,11 @@ namespace owned {
 // indent is empty: it moves a line to the right. The last seven are one little man with the struck part
 // of the body in red, in the order of the game's hit locations: head, body, left arm, right arm, left leg,
 // right leg and the whole body. He faces the reader, so his left arm is on the right of the picture.
-enum class CombatIcon { miss, armor, critical, parry, block, blade, left_blade, arrow, staff, spell, claws, back, indent,
+enum class CombatIcon { miss, armor, critical, parry, block, blade, left_blade, arrow, spell, back, indent,
     man_head, man_body, man_left_arm, man_right_arm, man_left_leg, man_right_leg, man_whole };
 constexpr int kCombatIconSize = 48;
 constexpr int kCombatIconCount = 2;     // signs in the texture of combat_icon_pixels
-constexpr int kCombatLineIconCount = 20; // signs of combat_line_icon
+constexpr int kCombatLineIconCount = 18; // signs of combat_line_icon
 
 namespace combat_icon_detail {
 struct Point { float x, y; };
@@ -94,7 +94,7 @@ inline Sample block(Point p) {
     static constexpr Point star[] = {{25, 11}, {24, 11}, {21.5f, 19.5f}, {14, 22}, {21.5f, 24.5f}, {24, 34}, {25, 34}};
     return {polygon(p, shield), polygon(p, star)};
 }
-// What struck: a blade, an arrow, a staff, a spell or claws. No dark lines, they must read at 12 pixels.
+// What struck: a blade, an arrow or a spell. No dark lines, they must read at 12 pixels.
 inline Sample blade(Point p) {
     static constexpr Point edge[] = {{44, 3}, {43, 13}, {20, 35}, {13, 28}, {35, 5}};
     const float hilt = (std::min)(segment(p, {9, 25}, {23, 39}) - 2.3f, segment(p, {15, 33}, {6, 42}) - 2.6f);
@@ -109,24 +109,10 @@ inline Sample arrow(Point p) {
     }
     return {shape, 1e9f};
 }
-inline Sample staff(Point p) {
-    // The head is a hook around a stone.
-    const float x = p.x - 35, y = p.y - 13, angle = std::atan2(y, x);
-    const float hook = angle > .3f && angle < 1.9f ? 1e9f : std::fabs(std::hypot(x, y) - 9.f) - 2.2f;
-    return {(std::min)((std::min)(hook, std::hypot(x, y) - 4.2f), segment(p, {6, 44}, {28, 20}) - 2.5f), 1e9f};
-}
 inline Sample spell(Point p) {
     static constexpr Point large[] = {{20, 2}, {24, 18}, {40, 22}, {24, 26}, {20, 45}, {16, 26}, {2, 22}, {16, 18}};
     static constexpr Point little[] = {{39, 29}, {41, 36}, {46, 38}, {41, 40}, {39, 46}, {37, 40}, {31, 38}, {37, 36}};
     return {(std::min)(polygon(p, large), polygon(p, little)), 1e9f};
-}
-inline Sample claws(Point p) {
-    float shape = 1e9f;
-    for (float x : {0.f, 13.f, 26.f}) {
-        const Point cut[] = {{18 + x, 3}, {15 + x, 22}, {5 + x, 45}, {8 + x, 24}};
-        shape = (std::min)(shape, polygon(p, cut));
-    }
-    return {shape - .5f, 1e9f};
 }
 // A dagger in the back of a man.
 inline Sample back(Point p) {
@@ -150,9 +136,7 @@ inline Sample sample(CombatIcon icon, Point p) {
     case CombatIcon::blade: return blade(p);
     case CombatIcon::left_blade: return blade({48 - p.x, p.y});
     case CombatIcon::arrow: return arrow(p);
-    case CombatIcon::staff: return staff(p);
     case CombatIcon::spell: return spell(p);
-    case CombatIcon::claws: return claws(p);
     case CombatIcon::back: return back(p);
     case CombatIcon::miss: return miss(p);
     case CombatIcon::armor: return armor(p);

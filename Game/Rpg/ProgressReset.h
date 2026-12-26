@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <iterator>
+#include <limits>
 #include <string>
 
 // Сброс прокачки в лагере. Без движка, проверяется тестами: tests/unit/CampTests.cpp.
@@ -27,12 +28,13 @@ struct ResetOffer {
     int price = 0, returned = 0, pending = 0;
 };
 
-// Длинные числа не помещаются в строку под картой навыков: 96к, 1.2м.
+// Длинные числа не помещаются в строку под картой навыков: 12.3к, 960к, 1.2м. Округление вниз: лишнего не обещаем.
 inline std::string ShortNumber(int value)
 {
     const auto tenths = [](int whole, int part) { return std::to_string(whole) + (part ? "." + std::to_string(part) : ""); };
+    if (value < 0) return value == (std::numeric_limits<int>::min)() ? std::to_string(value) : "-" + ShortNumber(-value);
     if (value < 10000) return std::to_string(value);
-    if (value < 1000000) return std::to_string(value / 1000) + "\xD0\xBA"; // к
+    if (value < 1000000) return tenths(value / 1000, value < 100000 ? value / 100 % 10 : 0) + "\xD0\xBA"; // к
     return tenths(value / 1000000, value / 100000 % 10) + "\xD0\xBC";       // м
 }
 
