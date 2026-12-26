@@ -25,3 +25,13 @@ Units/UnitServerStats.cpp, RecalcAIParams, GetVisionDetect, GetFSSoundDetect и 
 |Стоя без движения|20|0|
 
 AI/aiScanUnits.cpp, ProduceSoundFootstep проверяет RollDetect по расстоянию и силе звука × GetFSSoundSense без угла. При интересе ≥ 900 шаг пропускается. Например, занятый точкой силы 1000 страж на такой шорох не переключится. Прямой поправки за броню в RecalcAIParams не найдено. Влияние через характеристики вещей не установлено.
+
+## 3. Тревога
+
+CAIUnitLogic::CallForHelp ищет союзников вокруг зовущего, исключает его самого и передаёт HearSound(ptPoint, AI_HEAR_CALL_FOR_HELP_DELAY = 26) без проверки направления. Радиус fpCallForHelpRadius при создании 10 (AI/aiSensesConst.h), PatchCallForHelpRadius заменяет значение, равное fpCallForHelpRadiusDefault, на fpCallForHelpRadius общих настроек (оба исходно 7, AI/aiSettings.cpp, CAIGeneralSettings). При радиусе 7 сосед в 6 м от жертвы может услышать о стрелке в 20 м.
+
+CAIUnitLogic::TakeDamage записывает pHitBy. Для известного несоюзника передаёт его позицию, для неизвестного источника — свою. Для HPC_UNIT вызывает AddVisibleUnit даже без обычного броска зрения. Например, удар из темноты раскрывает нападающего, если обработчик получил его объект. AC_IS_ATTACKED вызывает InvokeAlarm, если тревоги ещё не было.
+
+Units/UnitServerAttack.cpp, CUnitServer::UseAttack при fBackStabMultiplier == 1 создаёт шум у атакующего с силой GetFSSoundNativeDetect() × 2. Поэтому при выстреле стоит различать шум стрелка и попадание. Отдельной реакции на падение промахнувшейся стрелы не найдено.
+
+AI/aiScanUnits.cpp, CAIMarkManager::Feel переносит умершего видимого союзника в seenCorpses и добавляет точку интереса 800 с изменением −3 (AI/aiSensesConst.h). Например, место гибели напарника уступает свежему шуму 900. Автоматический вызов всей группы из этой ветки не найден.
