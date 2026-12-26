@@ -13,6 +13,7 @@
 #include "../Items/ModNpcEquipment.h"
 #include "../Combat/ModHitHistory.h"
 #include "../Combat/CombatFeed.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Rpg/ModCampStats.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/SocialStealthLua.h"
@@ -337,6 +338,8 @@ bool CModPackage::Regenerate(SRPGCommonStats&common,SRPGUnitStats&stats,CUnit*un
  bool changed=lua_toboolean(state,-1)!=0;
  if(!std::isfinite(stagedCommon.ssHP.fpCurrent)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpCurrent)||!std::isfinite(stagedCommon.ssMP.fpMax))throw std::runtime_error("Invalid regenerated resource");
  for(const auto&h:staged.hls)if(!std::isfinite(h.fpHP))throw std::runtime_error("Invalid regenerated hit location");
+ // New combat: running is free, but concentration does not come back meanwhile.
+ if(NewCombat::Enabled()&&unit->GetOwner()&&unit->IsMoving()&&unit->GetShowPose()==UP_RUN)stagedCommon.ssMP.fpCurrent=(std::min)(common.ssMP.fpCurrent,stagedCommon.ssMP.fpMax);
  frame.scope->CommitItems();stats=staged;common=stagedCommon;
  JMV_NpcConsumablesUpdate(&common,unit);
  // Publish both native masks when only MP changed; missing/changed proof uses full recalc.
@@ -510,7 +513,11 @@ float CModPackage::GetModifiedHealth(SRPGUnitStats&stats,const CUnit&unit,float 
  double value=Number(state,"GetModifiedHealth");if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("Modified HP overflow");stats=staged;return float(value);
 }
 float CModPackage::CalcBaseHealth(const SRPGUnitStats&s){return StatsNumber("CalcBaseHealth",s);}
-float CModPackage::CalcBaseMana(const SRPGUnitStats&s){return StatsNumber("CalcBaseMana",s);}
+float CModPackage::CalcBaseMana(const SRPGUnitStats&s){
+ // New combat: the pool is concentration and grows with intelligence. The formula stays the mod's own.
+ if(!NewCombat::Enabled())return StatsNumber("CalcBaseMana",s);
+ SRPGUnitStats concentration=s;concentration.psDexterity=s.psIntelligence;return StatsNumber("CalcBaseMana",concentration);
+}
 void CModPackage::RedistributeResources(SRPGUnitStats&stats,SRPGCommonStats&common,CUnit&unit){
  CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
  auto npcNumber=[&](const char*callback){BeginCallback(callback);ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushstring(state,unit.GetPrototype()->szName);Call(3,1);double value=Number(state,callback);if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("NPC resource overflow");lua_pop(state,1);return float(value);};
@@ -1645,6 +1652,7 @@ bool InspectModPackageCommandLine(int &result){
  bool startup=argc>=2&&wcscmp(argv[1],L"--inspect-mod-startup")==0;
  bool hdEquipmentLayer=argc>=2&&wcscmp(argv[1],L"--inspect-hd-equipment-layer")==0;
  if(argc<2||(!mob&&!defaults&&!economy&&!startup&&!hdEquipmentLayer&&!uiRange&&!spellTooltips&&!campSpellInfo&&!campStats&&!fullDescriptions&&!idleTooltips&&!assortment&&!hudAssignment&&!progression&&!safetyLookup&&!equipmentSwitch&&!campEquipment&&!campRepair&&!campItemPrice&&!campSale&&!secondaryAtlas&&!primaryAtlas&&!textureMemory&&!memoryOutputAllocation&&!conditionalCombat&&!attackCreation&&!downstreamOwner&&!modalFade&&!meleeTiming&&!preparedAttack&&!lruAccounting&&!consoleDrawAll&&!spellTargeting&&!spellMapping&&!spellOwner&&!spellLoad&&!spellPhase&&!campReferences&&!uiDescriptions&&!itemInfo&&!itemDetails&&!constructorLifetime&&!constructorContext&&!playerNumbers&&wcscmp(argv[1],L"--inspect-addon")!=0)){LocalFree(argv);return false;}
+ NewCombat::State().enabled=false; // these checks compare with the original rules of the mod
  result=2;Json report;std::wstring output;
  if(mob&&argc==5){output=argv[4];try{
   ModRuntime::Host host(Ansi(argv[2]));std::ifstream file(fs::path(argv[3]),std::ios::binary);
@@ -1689,9 +1697,22 @@ void RawWeaponAttack(CUnit&unit,const SRPGUnitStats&stats,SAttackParams&p){
  p.fToHitRandom=stats.fpNAWToHitRandom;
 }
 }
-float CModPackage::ModifiedDamage(const SRPGUnitStats&stats,const CUnit&unit,float damage,float roll,int leftSlot,bool left){
+std::pair<float,float> CModPackage::UnitCritical(const CUnit&unit){
+ // Таблица UnitStat после загрузки мода не меняется, а прогноз спрашивает её несколько раз в секунду.
+ const std::string name(static_cast<LPCSTR>(unit.GetPrototype()->szName));
+ if(const auto known=unitCriticals.find(name);known!=unitCriticals.end())return known->second;
+ const auto read=[&](const char*field){
+  CallbackFrame frame(state);
+  BeginCallback("GetUnitStats");lua_pushboolean(state,true);lua_pushstring(state,name.c_str());
+  lua_getglobal(state,"UnitStatType");lua_getfield(state,-1,field);lua_remove(state,-2);Call(3,1);
+  return float(Number(state,"Unit critical"));
+ };
+ const float chance=read("CriticalChance");
+ return unitCriticals[name]={chance,read("CriticalDamage")};
+}
+float CModPackage::ModifiedDamage(const SRPGUnitStats&stats,const CUnit&unit,float damage,float roll,int leftSlot,bool left,bool ignoreEffects){
  if(!std::isfinite(damage)||!std::isfinite(roll))throw std::runtime_error("Invalid damage input");
- CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
+ CallbackFrame frame(state);frame.scope->ignoreEffects=ignoreEffects;SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
  int slot=int(unit.GetCurrentWeaponSlotIndex());auto*weapon=slot>=0&&slot<int(QI_MAX_WEAPONS)?frame.scope->Weapon(unit,slot):nullptr;
  BeginCallback("GetModifiedDamageOnServerJmv");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushnumber(state,damage);lua_pushnumber(state,roll);lua_pushinteger(state,leftSlot);lua_pushboolean(state,left);lua_pushstring(state,unit.GetPrototype()->szName);lua_pushinteger(state,weapon?weapon->GetShapeEntry()->dwTypeID:0);lua_pushinteger(state,weapon?slot:-1);lua_pushboolean(state,IsIDofPersonage(unit.GetID())&&unit.GetTypeID()!=MOTID_ANIMAL&&unit.GetTypeID()!=MOTID_MONSTER);lua_pushboolean(state,CombatSetting("JMVFixCriticalHitSoundTrigger")!=0);Call(11,1);
  double value=Number(state,"Modified server damage");if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("Damage overflow");return float(value);
@@ -1702,13 +1723,15 @@ float CModPackage::ModifiedDamage(const SRPGUserUnitStats&stats,const CUnit&unit
  BeginCallback("GetModifiedDamageOnClientJmv");ModLua::Push(state,&stats,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushnumber(state,damage);lua_pushnumber(state,0);lua_pushstring(state,unit.GetPrototype()->szName);lua_pushinteger(state,weapon?weapon->GetShapeEntry()->dwTypeID:0);lua_pushinteger(state,weapon?slot:-1);lua_pushboolean(state,IsIDofPersonage(unit.GetID())&&unit.GetTypeID()!=MOTID_ANIMAL&&unit.GetTypeID()!=MOTID_MONSTER);lua_pushboolean(state,CombatSetting("JMVFixCriticalHitSoundTrigger")!=0);Call(9,1);
  double value=Number(state,"Modified client damage");if(fabs(value)>(std::numeric_limits<float>::max)())throw std::runtime_error("Damage overflow");return float(value);
 }
-void CModPackage::AttackParams(const SRPGUnitStats&stats,CUnit&unit,SAttackParams&result,float roll){
- CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;SAttackParams p={};
+void CModPackage::AttackParams(const SRPGUnitStats&stats,CUnit&unit,SAttackParams&result,float roll,bool ignoreEffects){
+ CallbackFrame frame(state);frame.scope->ignoreEffects=ignoreEffects;SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;SAttackParams p={};
  if(!IsIDofPersonage(unit.GetID())){auto*server=AuthoritativeServer(&unit);if(server&&server->GetMapObjectServer()){SRPGCommonStats common=*server->GetMapObjectServer()->GetRPGStats();BeginCallback("RecalcInitialJmvStatsExt");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&common,frame.scope);ModLua::Push(state,&unit,frame.scope);lua_pushstring(state,unit.GetPrototype()->szName);Call(4,0);}}
  RawWeaponAttack(unit,staged,p);
- p.fDamageMax=ModifiedDamage(staged,unit,p.fDamageMax,roll);p.fDamageMin=ModifiedDamage(staged,unit,p.fDamageMin,roll);
+ p.fDamageMax=ModifiedDamage(staged,unit,p.fDamageMax,roll,-1,false,ignoreEffects);p.fDamageMin=ModifiedDamage(staged,unit,p.fDamageMin,roll,-1,false,ignoreEffects);
  p.ApplyDifficultyLevel(IsIDofPersonage(unit.GetID()));float effects[53]={};CombatEffects(unit,effects);
- BeginCallback("CalcAttackParamsOnServer");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::Push(state,&p,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);Call(4,0);CheckAttack(p);result=p;
+ // Lua drops the unit's own defense when its remembered stun is above 5; the other terms are added after that.
+ const int stunnedDefense=ignoreEffects&&effects[SPELL_ID_STUN]>5?p.nDefense:0;if(ignoreEffects)std::fill(std::begin(effects),std::end(effects),0.f);
+ BeginCallback("CalcAttackParamsOnServer");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::Push(state,&p,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);Call(4,0);p.nDefense+=stunnedDefense;CheckAttack(p);result=p;
 }
 float CModPackage::ConditionalRetailDamage(SRPGUnitStats& stats,CUnit& unit,float damage){
  CallbackFrame frame(state);frame.scope->unit=&unit;frame.scope->stagedStats=&stats;
@@ -1865,12 +1888,16 @@ void CModPackage::CampInfo(CPersonage&pers,CUnit*unit,int&capacity,float&seconds
  float points=actions;int attacks=1;
  if(right&&(CombatSetting("JMVAttacks")||(unit&&IsIDofPersonage(unit->GetID()))))points=float(right->GetActionPoints());
  if(CombatSetting("JMVAttacks")&&right&&off&&off->GetWeaponType()!=RPGWST_HANDS1){
-  points=(right->GetActionPoints()+off->GetActionPoints())*.5f;attacks=2;
+  const float rightPoints=float(right->GetActionPoints()),leftPoints=float(off->GetActionPoints());
+  points=(rightPoints+leftPoints)*.5f;attacks=2;
   int rt=right->GetWeaponType(),lt=off->GetWeaponType(),delta=abs(weight(right)-weight(off));
   if(rt==lt&&!delta){if(rt==RPGWST_DAGGER){points*=3;attacks=6;}else if(rt==RPGWST_SWORD||rt==RPGWST_AXE){points*=2;attacks=4;}}
   points*=1+delta*.125f;points*=1+float(rt!=lt)*.25f;
+  if(NewCombat::Enabled()){points=NewCombat::PairPoints(NewCombat::Current(),rightPoints,leftPoints);attacks=1;}
  }
- seconds=int(points*(fabs(actions)>.00001f?15/actions:1))/15.0f/attacks;
+ float cycle=points*(fabs(actions)>.00001f?15/actions:1);
+ if(NewCombat::Enabled()&&right&&capacity>0)cycle/=NewCombat::SpeedMultiplier(NewCombat::Current(),float(pers.GetItemsWeight())/capacity);
+ seconds=int(cycle)/15.0f/attacks;
 }
 int CModPackage::AttackCycle(const SRPGUnitStats&stats,const CUnit&unit,bool attack){
  float cycle=15,action=stats.action.fpEffectiveValue;if(fabs(action)>.00001f)action=15/action;
@@ -1878,14 +1905,25 @@ int CModPackage::AttackCycle(const SRPGUnitStats&stats,const CUnit&unit,bool att
  if(right&&(CombatSetting("JMVAttacks")||IsIDofPersonage(unit.GetID()))){points=float(right->GetActionPoints());
  if(CombatSetting("JMVAttacks")){int slot=ModStats::LeftHand(unit);auto*left=slot>=0?unit.GetQWeapon(slot):nullptr;if(left&&left->GetWeaponType()!=RPGWST_HANDS1){float rightPoints=points,leftPoints=float(left->GetActionPoints());int rt=right->GetWeaponType(),lt=left->GetWeaponType();points=(rightPoints+leftPoints)*.5f;if(rt==lt){if(lt==RPGWST_DAGGER)points*=3;else if(lt==RPGWST_SWORD||lt==RPGWST_AXE)points*=2;}
  auto weight=[&](CItemWeapon*w){auto value=Lookup("WeaponProp",std::string(w->GetShapeEntry()->szName),7,0);if(!value.is_number())throw std::runtime_error("Invalid weapon weight class");return int(value.get<double>());};int delta=abs(weight(right)-weight(left));if(delta>0)points=(rightPoints+leftPoints)*.5f;points+=points*(float(delta)*.125f);points+=points*(float(rt!=lt)*.25f);
+ if(NewCombat::Enabled())points=NewCombat::PairPoints(NewCombat::Current(),rightPoints,leftPoints);
  }}}
- cycle=points*action;}
+ cycle=points*action;
+ if(NewCombat::Enabled()&&IsIDofPersonage(unit.GetID())&&stats.fpMaxEncumbrance>0)cycle/=NewCombat::SpeedMultiplier(NewCombat::Current(),float(unit.GetItemsWeight())/stats.fpMaxEncumbrance);}
  if(!std::isfinite(cycle)||cycle<INT_MIN||cycle>INT_MAX)throw std::runtime_error("Attack cycle out of range");return int(cycle);
 }
 
 namespace {
 float CombatNumber(lua_State*s,const char*name){double n=Number(s,name);if(fabs(n)>(std::numeric_limits<float>::max)())throw std::runtime_error("Combat number overflow");return float(n);}
 int CombatInt(float n){if(!std::isfinite(n)||double(n)<INT_MIN||double(n)>INT_MAX)throw std::runtime_error("Combat integer out of range");return int(n);}
+}
+// Skill, perks and intelligence of the caster; the target takes no part in it.
+float CModPackage::MagicMultiplier(CUnit&attacker,const SRPGAttackPortion&ap){
+ CallbackFrame frame(state);frame.scope->unit=&attacker;int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}int perkType=type==4?5:type==5?4:type;auto*client=attacker.GetUserUnitStats();float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL])+client->GetPerkModifier(RPGPRK_FIRE+perkType-3)+int(client->cIntelligence)-25;
+ auto finish=[&](const char*fn,int n){Call(n,1);float result=CombatNumber(state,fn);lua_pop(state,1);return result;};
+ auto*server=AuthoritativeServer(&attacker);if(!server)throw std::runtime_error("Magic attacker has no server stats");SRPGUnitStats attackStats=*server->GetRPGStats();BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,&attacker,frame.scope);ModLua::Push(state,&attackStats,frame.scope);lua_pushnumber(state,attackStats.psIntelligence.fpEffectiveValue);float wise=finish("GetWiseManDamageModiferLS",3);
+ BeginCallback("GetComplexSummStats");ModLua::Push(state,&attacker,frame.scope);lua_pushinteger(state,12);const float complex=finish("GetComplexSummStats",2);
+ const float multiplier=wise*(.8f+(CombatInt(skill)*30.f/120.f)/100.f)*(attacker.GetOwner()?1+theSettings.nDifficultyLevel*.25f:1)*(1+complex);
+ if(!std::isfinite(multiplier))throw std::runtime_error("Invalid magic multiplier");return multiplier;
 }
 ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&unit,CUnit*attacker,const SRPGAttackPortion&ap,int roll){
  CallbackFrame frame(state);ModCombat::Defense d;SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
@@ -1902,9 +1940,7 @@ ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&u
  if(ap.fBackStabMultiplier!=1||unit.HasSpellEffect(SPELL_ID_STUN)){d.block=0;d.parry=false;}
  if(attacker){
  auto complex=[&](int field){BeginCallback("GetComplexSummStats");ModLua::Push(state,attacker,frame.scope);lua_pushinteger(state,field);return finish("GetComplexSummStats",2);};
- if(ap.hl==RPGHL_ALL){int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}int perkType=type==4?5:type==5?4:type;auto*client=attacker->GetUserUnitStats();float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL])+client->GetPerkModifier(RPGPRK_FIRE+perkType-3)+int(client->cIntelligence)-25;
- auto*server=AuthoritativeServer(attacker);if(!server)throw std::runtime_error("Magic attacker has no server stats");SRPGUnitStats attackStats=*server->GetRPGStats();BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,attacker,frame.scope);ModLua::Push(state,&attackStats,frame.scope);lua_pushnumber(state,attackStats.psIntelligence.fpEffectiveValue);float wise=finish("GetWiseManDamageModiferLS",3);
- d.damageMultiplier=wise*(.8f+(CombatInt(skill)*30.f/120.f)/100.f)*(attacker->GetOwner()?1+theSettings.nDifficultyLevel*.25f:1)*(1+complex(12));
+ if(ap.hl==RPGHL_ALL){d.damageMultiplier=MagicMultiplier(*attacker,ap);
  }else if(ap.hl==RPGHL_HEAD||(CombatSetting("JMVAnatomyLimbDamage")&&ap.hl>=RPGHL_LHAND&&ap.hl<=RPGHL_RLEG)){d.damageMultiplier=1+attacker->GetUserUnitStats()->GetPerkModifier(20)*.01f;if(ap.hl==RPGHL_HEAD)d.damageMultiplier*=1+complex(19)*.01f;}
  }
  if(!std::isfinite(d.block)||!std::isfinite(d.parryChance)||!std::isfinite(d.damageMultiplier))throw std::runtime_error("Invalid incoming combat result");return d;
@@ -2032,6 +2068,13 @@ void CModPackage::RememberAttack(const SRPGUnitStats&stats,const CUnit&unit,cons
 }
 bool CModPackage::ConsumeCritical(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);if(i==criticalAttacks.end())return false;bool result=i->second.critical;criticalAttacks.erase(i);return result;}
 void CModPackage::ForgetAttack(const SRPGAttackPortion&ap){criticalAttacks.erase(&ap);}
+void CModPackage::RememberStrike(const SRPGAttackPortion&ap,const NewCombat::Strike&strike,CItemWeapon*weapon,bool left){
+ std::shared_ptr<CItemWeapon> held;if(weapon){weapon->AddRef();held=std::shared_ptr<CItemWeapon>(weapon,[](CItemWeapon*p){p->Release();});}
+ CriticalRecord record{false,held,left};record.strike=strike;criticalAttacks[&ap]=std::move(record);
+}
+NewCombat::Strike* CModPackage::StrikeOf(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);return i==criticalAttacks.end()||!i->second.strike?nullptr:&*i->second.strike;}
+bool CModPackage::HoldWeaponSpell(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);if(i==criticalAttacks.end()||!i->second.strike)return false;return i->second.weaponSpell=true;}
+bool CModPackage::TakeWeaponSpell(const SRPGAttackPortion&ap){auto i=criticalAttacks.find(&ap);if(i==criticalAttacks.end()||!i->second.weaponSpell)return false;i->second.weaponSpell=false;return true;}
 void CModPackage::MoveAttack(const SRPGAttackPortion&from,const SRPGAttackPortion&to){if(&from==&to)return;ForgetAttack(to);auto i=criticalAttacks.find(&from);if(i!=criticalAttacks.end()){criticalAttacks[&to]=std::move(i->second);criticalAttacks.erase(i);}}
 bool CModPackage::AttackIsLeft(const SRPGAttackPortion&ap)const{auto i=criticalAttacks.find(&ap);return i!=criticalAttacks.end()&&i->second.left;}
 std::shared_ptr<CItemWeapon> CModPackage::AttackWeapon(const SRPGAttackPortion&ap)const{auto i=criticalAttacks.find(&ap);return i==criticalAttacks.end()?nullptr:i->second.weapon;}

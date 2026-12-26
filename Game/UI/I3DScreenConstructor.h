@@ -1,6 +1,7 @@
 #pragma once
 
 #include "I3DInventory.h"
+#include "../Rpg/ProgressReset.h"
 #include <vector>
 /////////////////////////////////////////////////////////////////////////////////////
 const int NUM_VISIBLE_ITEMS = 8;
@@ -164,9 +165,17 @@ private:
     int nLock;
     float fTime;
 
+    // Значок сброса прокачки, только на странице навыков.
+    int nResetFigure = -1, nResetArea = -1;
+    bool bResetWide = false;
+    CString szResetTip;
+
 private:
+    void PlaceReset();
     void OutputSkill(CRect &rc, LPCTSTR pszSkillName, int nVal, int nSecondVal = -1);
     void OutputSkill(CRect &rc, LPCTSTR pszSkillName, float nVal);
+    void OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &unit, float load);
+    void OutputNewPrimary(CRect &rc, int primary, CPersonage &pers, CUnit &unit, float load);
     void OutputHLAbsorb(CRect &rc, LPCTSTR pszHLName, ERPGHitLocations eHL);
 
 public:
@@ -182,6 +191,8 @@ public:
     void SetPersonage(int nNewCurPers, LPCTSTR pszName);
     void StopPrimaryRepeat();
     void UpdateStats();
+    void UpdateReset(CPoint point, const ModProgression::ResetOffer &offer);
+    bool IsResetAt(CPoint point) { return nResetArea >= 0 && IsVisible() && HitTest(point) == nResetArea; }
     void UpdateModStats();
     void GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInfo);
 
@@ -224,9 +235,11 @@ private:
     std::vector<SPerkLineDesc> skillsManual;
     int nCharPoints;
     std::vector<SPerksBackup> backup;
+    std::vector<int> resetPrices; // рядом с backup: деньги за сброс прокачки, снимаются при подтверждении
 
     int nLock;
     float fTime;
+    ModProgression::ResetOffer resetOffer;
 
     enum
     {
@@ -245,6 +258,8 @@ private:
 
     void CopySkillsAndPerks();
     void RestoreSkillsAndPerks();
+    bool GetInitialStats(SRPGUnitStats &initial);
+    void UpdateResetOffer();
 
 public:
     CI3DObjectPerks(CInterface3D *pI, CI3DItemScreen *pScr)
@@ -256,6 +271,8 @@ public:
     bool IsModified();
     int GetExpTotal();
     int GetExpPrice();
+    const ModProgression::ResetOffer &GetResetOffer() const { return resetOffer; }
+    void ResetProgress();
     void Confirm(bool bConfirm, bool bForAll = false);
 
     void Init();

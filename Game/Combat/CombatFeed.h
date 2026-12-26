@@ -23,6 +23,8 @@ public:
     RollScope(const CUnit* attacker, const CUnit* victim) noexcept;
     // Location changes the score between the two calls, bonus is added after them.
     void Place(float before, float after) noexcept { roll.place = after - before; }
+    // The new combat (NewCombat.h): one roll from 0 to 100 against the chance.
+    void Modern(float accuracy, float bonus, float place, float dodge, float chance, float rolled) noexcept;
     void Finish(bool magic, float bonus, float score, int defense, float avoidance, bool avoidable, bool avoided) noexcept;
 };
 
@@ -48,6 +50,18 @@ public:
 
 // Scripted damage that skips the attack formula.
 void ReportDirect(CUnit* victim, float before, float after, float maximum) noexcept;
+
+// The spell being delivered now belongs to a weapon.
+class EnchantScope {
+    bool previous;
+public:
+    explicit EnchantScope(bool enchant) noexcept;
+    ~EnchantScope();
+    EnchantScope(const EnchantScope&) = delete;
+    EnchantScope& operator=(const EnchantScope&) = delete;
+};
+// A spell that did no damage: a line of the tab, nothing over the head. note is UTF-8.
+void ReportEffect(CUnit* victim, CUnit* caster, const std::string& note, bool friendly) noexcept;
 
 // Reports not taken yet. Each consumer has its own queue, both are bounded.
 std::vector<CombatReport::Strike> TakeForCaptions();

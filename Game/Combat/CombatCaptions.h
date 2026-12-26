@@ -1,5 +1,6 @@
 #pragma once
 #include "CombatReport.h"
+#include "NewCombatSettings.h"
 #include <cstdint>
 #include <list>
 #include <vector>
@@ -42,7 +43,7 @@ public:
     }
     void Add(const CombatReport::Strike& strike, std::uint32_t now) {
         Expire(now);
-        if (!strike.Squad()) return; // other fights keep the plain numbers
+        if (!strike.Squad() || strike.outcome == CombatReport::Outcome::Effect) return; // other fights keep the plain numbers
         for (auto& item : items) {
             if (now - item.touched > kMergeWindow) continue;
             if (item.strike.SameSource(strike)) {
@@ -82,12 +83,25 @@ class Log {
     std::uint32_t since = 0;
     bool waiting = false;
 
+    int lastAttacker = -1, lastVictim = -1; // names of the last line
+
     static const char* Colour(const CombatReport::Strike& strike) {
-        if (strike.outcome != CombatReport::Outcome::Hit) return "\aC\xA8\xA8\xA8";
-        return strike.victim.squad ? "\aC\xFF\x84\x68" : "\aC\x9A\xDC\x82";
+        const bool effect = strike.outcome == CombatReport::Outcome::Effect;
+        if (!effect && strike.outcome != CombatReport::Outcome::Hit) return "\aC\xA8\xA8\xA8";
+        return strike.victim.squad && !(effect && strike.friendly) ? "\aC\xFF\x84\x68" : "\aC\x9A\xDC\x82";
     }
     void Write(const CombatReport::Strike& strike) {
-        text += Colour(strike); text += CombatReport::ToCp1251(LogLine(strike)); text += '\n';
+        // The spell of a weapon needs no names right under its blow. After somebody else's line it does.
+        const bool follows = strike.enchant && strike.attacker.id == lastAttacker && strike.victim.id == lastVictim;
+        lastAttacker = strike.attacker.id; lastVictim = strike.victim.id;
+        const char* colour = Colour(strike);
+        text += colour;
+        for (const char c : CombatReport::ToCp1251(LogLine(strike, follows))) {
+            if (c == CombatReport::kGold) text += "\aC\xFF\xD6\x54";
+            else if (c == CombatReport::kPlain) text += colour;
+            else text += c;
+        }
+        text += '\n';
         ++lines; ++revision;
         if (lines <= kMaximum) return;
         // Trim in large steps: every trim makes the panel lay out the whole text again.
@@ -108,7 +122,7 @@ public:
     }
     void Update(std::uint32_t now) { if (waiting && now - since >= kAreaWindow) Finish(); }
     void Finish() { if (waiting) { waiting = false; Write(pending); } }
-    void Clear() { text.clear(); lines = 0; waiting = false; ++revision; ++trims; }
+    void Clear() { text.clear(); lines = 0; lastAttacker = lastVictim = -1; waiting = false; ++revision; ++trims; }
     const std::string& Text() const { return text; }
     std::size_t Lines() const { return lines; }
     // Revision changes with every line, Trims when the beginning of the text went away.

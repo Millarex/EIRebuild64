@@ -3,6 +3,7 @@
 #include <controller_input_state.h>
 #include "embedded_process_policy.h"
 #include "error_report.h"
+#include "battle_settings.h"
 #include "combat_ui.h"
 
 #include "cursor_confinement.h"
@@ -2269,6 +2270,10 @@ void draw_settings_window(DebugOverlay::Implementation& state, RendererConfig& c
             }
             ImGui::EndChild();ImGui::EndTabItem();
           }
+          if(ImGui::BeginTabItem(window_title("Battle","battle").c_str())) {
+            if(ImGui::BeginChild("battle_options",ImVec2(0,-footer),ImGuiChildFlags_Borders))draw_battle_options(config,state.settings_filter);
+            ImGui::EndChild();ImGui::EndTabItem();
+          }
           ImGui::EndTabBar();
         }
 
@@ -2735,6 +2740,7 @@ HRESULT DebugOverlay::render(const RenderProfileSnapshot* profile,
     maintain();
     const bool capture_notice = implementation_->capture_warmup || implementation_->capture_requested ||
         GetTickCount64() < implementation_->capture_notice_until;
+    publish_battle_options(config_);
     const bool combat_visible = implementation_->combat_ui.prepare(config_);
     if (world_map_notice_until_ && GetTickCount64() >= world_map_notice_until_) {
         world_map_notice_.clear(); world_map_notice_until_ = 0;

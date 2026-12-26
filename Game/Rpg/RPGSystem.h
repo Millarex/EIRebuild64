@@ -1,6 +1,7 @@
 #pragma once
 #include "../Save/SaveSchema.h"
 namespace ModCombat {struct Defense;struct Feedback;}
+namespace NewCombat { struct Settings; struct Strike; struct Target; }
 /////////////////////////////////////////////////////////////////////////////////////
 // ******************************************************************************** //
 // **	RPG System structures                                                      ** //
@@ -427,6 +428,9 @@ public:
     float RecalcActionDamageModifier(bool bHero) const;
     ECanRun CanRun(bool bHero) const;
     //
+    // Combat/NewCombatDamage.inl
+    BOOL ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const SRPGAttackPortion &portion, CItem *weapon, CUnit *attacker,
+                          const NewCombat::Settings &rules, const NewCombat::Strike &strike, const NewCombat::Target &target, int &critical);
     BOOL ProcessModAttackPortion(CUnit*,SRPGCommonStats*,const SRPGAttackPortion*,CItem*,CUnit*,const ModCombat::Defense&,ModCombat::Feedback* = nullptr);
     BOOL ProcessAttackPortion(CUnit *pUnit, SRPGCommonStats *pCommonStats,
                               const SRPGAttackPortion *pAttackPortion, CItem *pWeapon = 0);

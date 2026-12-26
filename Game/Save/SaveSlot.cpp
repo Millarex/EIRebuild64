@@ -24,6 +24,7 @@
 #include "../World/Hoover.h"
 #include "../World/Camera.h"
 #include "../UI/I3DMain.h"
+#include "../Combat/CombatFeed.h"
 #include "../UI/2DScreenWait.h"
 #include "../UI/I3DScreenSaveLoad.h"
 #include "../Modding/ModRuntime.h"
@@ -646,7 +647,7 @@ void Slot::Commit(std::unique_ptr<State> state)
             if(current->szLoadedMobs[i].CompareNoCase(current->szMobFileName)!=0)
                 OwnedRender::E1RestoreSavedWorldSource(nullptr,current->szLoadedMobs[i],renderMembers);
     }
-    if(active->fullSlot){active->uiState.Apply();theInterface.AdoptSavedInterface();}
+    if(active->fullSlot){active->uiState.Apply();theInterface.AdoptSavedInterface();CombatFeed::Clear();}
     // Audio handles belong to the retired world. This is a non-throwing
     // best-effort stop, after acceptance, never a reason to reject a staged slot.
     try{IWorldClient.StopAllSounds();}catch(...){GameJournal::AllocationFailureInCatch("Save64 audio retirement");}
@@ -705,6 +706,7 @@ void Slot::SetPresentation(const SSaveSlotDesc &desc,CDXGISurface *surface)
     if(surface){
         std::vector<DWORD> pixels(size_t(surface->GetWidth())*surface->GetHeight());
         if(FAILED(surface->CopyPixelBuffer(pixels.data(),pixels.size())))throw Error(ErrorCode::Stream,"thumbnail capture failed");
+        MakeOpaque(pixels);
         Registry registry;CMemorySave image;
         SaveSchema::Store(image,registry,[&](Writer &w){w.UInt32(surface->GetWidth());w.UInt32(surface->GetHeight());Count(w,pixels.size());for(auto p:pixels)w.UInt32(p);},SlotLimits());
         screenshot=Snapshot(image);

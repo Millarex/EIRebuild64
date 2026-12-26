@@ -54,6 +54,7 @@ struct State {
     std::vector<PlateAnchor> plates;
     std::vector<CombatPortraitAnchor> portraits;
     std::vector<CombatCaptionValue> captions;
+    std::string forecast;
     // One list per recent frame serial. With the render thread the game
     // thread publishes frame N+1's pane while the scene thread still places
     // and draws frame N; one shared list made frame N find N+1's values and
@@ -257,6 +258,10 @@ void combat_ui_publish_captions(std::vector<CombatCaptionValue> captions) noexce
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
     if (s.mission) s.captions.swap(captions); else s.captions.clear();
 }
+void combat_ui_publish_forecast(std::string text) noexcept {
+    auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
+    if (s.mission) s.forecast.swap(text); else s.forecast.clear();
+}
 void combat_ui_publish_unit(const CombatUnitValue& value) noexcept {
     game_changed();
     try {
@@ -289,12 +294,12 @@ void combat_ui_retire_unit(std::int32_t id, std::uint64_t incarnation) noexcept 
 void combat_ui_begin_embedded_frame(bool paused) noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
     // Anchors belong to this world draw, even if its colour pass is rejected.
-    s.plates.clear(); s.captions.clear();
+    s.plates.clear(); s.captions.clear(); s.forecast.clear();
     s.paused = s.mission && paused;
 }
 void combat_ui_retire_embedded_world() noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
-    s.units.clear(); s.incoming.clear(); s.plates.clear(); s.portraits.clear(); s.captions.clear();
+    s.units.clear(); s.incoming.clear(); s.plates.clear(); s.portraits.clear(); s.captions.clear(); s.forecast.clear();
     s.spell_lists = {}; s.paused = false; s.hover_id = 0; s.hover_incarnation = 0;
 }
 bool combat_ui_embedded_portrait(std::int32_t id, unsigned slot,
@@ -380,7 +385,7 @@ void combat_ui_set_mission(bool active) noexcept {
     s.mission = active;
     s.plates.clear(); s.portraits.clear();
     if (!active) {
-        s.units.clear(); s.incoming.clear(); s.spell_lists={}; s.captions.clear();
+        s.units.clear(); s.incoming.clear(); s.spell_lists={}; s.captions.clear(); s.forecast.clear();
         s.paused=false; s.hover_id=0; s.hover_incarnation=0;
     }
 }
@@ -517,7 +522,7 @@ bool combat_ui_decode_game(const std::uint8_t* data, std::size_t size) noexcept 
 bool combat_ui_has_output() noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
     const auto* list=s.current_spell_list();
-    return s.mission && (s.plates_enabled || s.portraits_enabled || !s.captions.empty() || (list && list->unit.effect_count));
+    return s.mission && (s.plates_enabled || s.portraits_enabled || !s.captions.empty() || !s.forecast.empty() || (list && list->unit.effect_count));
 }
 bool combat_ui_needs_plate(std::int32_t id) noexcept {
     auto& s = state(); std::lock_guard<std::mutex> guard(s.lock);
@@ -611,6 +616,7 @@ struct CombatUiRenderer::Implementation {
     std::vector<DrawUnit> draw_units;
     std::vector<CombatCaptionValue> captions;
     std::vector<CombatCaptionBox> caption_boxes;
+    std::string forecast;
     struct Lane { std::array<unsigned,256> shown{},hidden{}; unsigned count=0,overflow=0; };
     struct PlateLayout {
         float x=0,bar_top=0,bar_bottom=0;
@@ -784,6 +790,7 @@ struct CombatUiRenderer::Implementation {
         if (changed) { catalog = s.catalog; catalog_revision = s.catalog_revision; }
         // Like the plates below: only what the game sent for this frame.
         captions.swap(s.captions); s.captions.clear();
+        forecast.swap(s.forecast); s.forecast.clear();
         std::size_t count = 0;
         const auto append = [&](std::int32_t id, float x, float y, float width, bool portrait) {
             const auto found = s.units.find(id);
@@ -899,7 +906,7 @@ bool CombatUiRenderer::prepare(RendererConfig& config) {
     s.upload();
     if (!visible) { s.popup={}; s.popup_wheel=0; }
     if (!config.find("combat_captions")->boolean_value) s.captions.clear();
-    return visible || !s.captions.empty();
+    return visible || !s.captions.empty() || !s.forecast.empty();
 }
 void CombatUiRenderer::draw_captions(RendererConfig& config) {
     auto& s=*implementation_;
@@ -933,10 +940,29 @@ void CombatUiRenderer::draw_captions(RendererConfig& config) {
         draw->AddText(s.font,size,ImVec2(box.left,box.top),color,text(value));
     }
 }
+void CombatUiRenderer::draw_forecast(RendererConfig& config) {
+    auto& s=*implementation_;
+    const auto& io=ImGui::GetIO();
+    if (s.forecast.empty() || !s.font || io.MousePos.x<0 || io.MousePos.y<0 ||
+        io.MousePos.x>io.DisplaySize.x || io.MousePos.y>io.DisplaySize.y) return;
+    const float dpi=std::clamp(io.DisplaySize.y/1080.f,.65f,2.5f);
+    const float size=float(config.find("combat_caption_size")->integer_value+1)*dpi;
+    const auto extent=s.font->CalcTextSizeA(size,FLT_MAX,0,s.forecast.c_str());
+    // Right of the cursor picture; at the right edge of the screen it moves to the left side.
+    ImVec2 at(io.MousePos.x+34.f*dpi,io.MousePos.y+4.f*dpi);
+    if (at.x+extent.x>io.DisplaySize.x) at.x=io.MousePos.x-extent.x-8.f*dpi;
+    if (at.y+extent.y>io.DisplaySize.y) at.y=io.DisplaySize.y-extent.y;
+    auto* draw=ImGui::GetBackgroundDrawList();
+    const float edge=(std::max)(1.f,dpi);
+    for (const auto& offset:{ImVec2(-edge,0),ImVec2(edge,0),ImVec2(0,-edge),ImVec2(0,edge)})
+        draw->AddText(s.font,size,ImVec2(at.x+offset.x,at.y+offset.y),IM_COL32(0,0,0,210),s.forecast.c_str());
+    draw->AddText(s.font,size,at,IM_COL32(244,232,190,255),s.forecast.c_str());
+}
 void CombatUiRenderer::draw(RendererConfig& config,bool interactive) {
     if (!implementation_) return;
     auto& s=*implementation_;
     draw_captions(config);
+    if (interactive) draw_forecast(config);
     if (s.draw_units.empty() && !s.spell_list.placed) { s.popup={}; s.list_drag=false; return; }
     const auto& io=ImGui::GetIO(); const auto output=io.DisplaySize;
     const auto& canvas=widescreen_layout();

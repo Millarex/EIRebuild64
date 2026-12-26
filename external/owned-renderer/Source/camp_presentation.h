@@ -162,7 +162,8 @@ inline bool inside(const Layout& l,Role role,int mode,POINT point) noexcept {
     case Role::wagon:bounds=l.stash;break;
     case Role::vendor:bounds=l.merchant;break;
     case Role::info:case Role::help:case Role::comparison:case Role::blueprint:case Role::none:return false;
-    case Role::stats:bounds=l.stats;break;
+    // До правого края рамки карточки: там значок сброса прокачки.
+    case Role::stats:bounds=l.stats;bounds.right+=110.f/3;break;
     case Role::spells:bounds=l.belt;break;
     case Role::quick:bounds={l.weapons.left,l.character.top,l.quick_items.right,l.character.bottom};break;
     default:bounds=stage(l,mode);break;

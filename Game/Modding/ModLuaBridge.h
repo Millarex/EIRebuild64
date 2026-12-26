@@ -19,6 +19,7 @@ struct PerkHostLifetime {};
 void BindPerkDatabase(lua_State*,const std::shared_ptr<PerkHostLifetime>&);
 struct Scope {
  bool active=true;
+ bool ignoreEffects=false; // unit:spellEffect() reads 0
  const CUnit *unit=nullptr;
  SRPGUnitStats *stagedStats=nullptr;
  std::map<CItem*,float,ObjectIdLess<CItem>> itemRegeneration;

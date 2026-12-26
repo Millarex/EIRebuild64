@@ -5,6 +5,8 @@
 #include "I3DScreen.h"
 #include "../Units/Unit.h"
 #include <map>
+namespace NewCombat { enum class Threat; }
+class CUnitServer;
 /////////////////////////////////////////////////////////////////////////////////////
 class CWorldClient;
 const int MAX_NUM_WEAPONS = 4;
@@ -167,6 +169,7 @@ public:
     void GetInputMode(int &nMode, int &nQSlot);
     bool GetAreaTargetPreview(CWorldClient& world,CPlot3D& center,float& radius) const;
     void CheckAction(CUnit *pU, CPoint point);
+    void ShowForecast(CUnit *pHero, CUnit *pTarget);
     void PerformAction(CUnit *pU, CPoint point);
     void GetUnitName(CUnit *pUnit, CString &szOut);
 
@@ -471,6 +474,10 @@ class CI3DObjectInfo : public CI3DObject
 {
     friend struct E3HudAccess;
 private:
+    // Новый бой: слово об опасности врага и его цвет. false: показывать подпись мода.
+    bool Danger(CUnit *pEnemy, NewCombat::Threat &threat, bool &casts); // насколько опасен бой один на один
+    CUnit *ComparedHero(); // выбранный герой, без выбора первый в отряде
+    void DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row);
     CI3DScreenMission *pScreen;
 
     CUnit *pUnit;

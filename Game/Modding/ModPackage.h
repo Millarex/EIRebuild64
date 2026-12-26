@@ -3,6 +3,7 @@
 #include "ModStaticLookupCache.h"
 #include "../AI/SocialStealthRules.h"
 #include "../Combat/ModWeaponSkills.h"
+#include "../Combat/NewCombat.h"
 #include "../UI/ModCampDescriptions.h"
 #include "../Graphics/ModCustomLower.h"
 #include "ModSettingsPolicy.h"
@@ -123,6 +124,7 @@ public:
     float ManaBonus(const SRPGUnitStats&);
     // IEEE multiplier only for SpellAddon f18/f29; never populates the strict cache.
     float SpellAddonManaBonus(const SRPGUnitStats&);
+    bool NpcArmorByParts() const { return npcArmorCalculation; }
     bool NpcArmorPercepts(CUnit&,CUnit*,float& sight,float& hearing);
     float ManaBonus(const SRPGUserUnitStats&);
     float ChargeExperience(float exp,int count) const { return settingsProfile.Experience(exp,count); }
@@ -134,6 +136,7 @@ public:
     void CampSpellLimits(int shop,int subtype,const std::vector<ModCampSpellLimitInput>& party,int& complexity,int& mana);
     std::string LoadVideo(const char* zoneName);
     bool GenocideMapConfig(const char* mobName, ModGenocideConfig& config);
+    float MagicMultiplier(CUnit& attacker,const SRPGAttackPortion&);
     ModCombat::Defense IncomingAttack(const SRPGUnitStats&,CUnit&,CUnit*,const SRPGAttackPortion&,int parryRoll);
     ModCombat::Defense IncomingCustomAttack0(const SRPGUnitStats&,CUnit&,CUnit*,const SRPGAttackPortion&);
     void RememberCustomAttack0(const SRPGUnitStats&,const CUnit&,const SRPGAttackPortion&,float roll);
@@ -145,6 +148,12 @@ public:
     void CompensateHitHistory(const SRPGUnitStats& defender,CUnit& victim,CUnit* attacker,SRPGAttackPortion&,int defense,bool directCustom);
     void RememberAttack(const SRPGUnitStats&,const CUnit&,const SRPGAttackPortion&,float roll,bool left=false);
     bool ConsumeCritical(const SRPGAttackPortion&);
+    // New combat (Combat/NewCombat.h): the blow keeps its own numbers next to the portion.
+    void RememberStrike(const SRPGAttackPortion&,const NewCombat::Strike&,CItemWeapon*,bool left);
+    NewCombat::Strike* StrikeOf(const SRPGAttackPortion&);
+    // Новый бой: чары оружия ждут, попадёт ли удар. false: удар старый, чары срабатывают при замахе.
+    bool HoldWeaponSpell(const SRPGAttackPortion&);
+    bool TakeWeaponSpell(const SRPGAttackPortion&);
     void MoveAttack(const SRPGAttackPortion&,const SRPGAttackPortion&);
     void ForgetAttack(const SRPGAttackPortion&);
     std::shared_ptr<CItemWeapon> AttackWeapon(const SRPGAttackPortion&) const;
@@ -220,9 +229,11 @@ public:
     void CampInfo(class CPersonage&, CUnit*, int &capacity, float &attackSeconds, float *displayActions=nullptr, float *displayMana=nullptr, bool baseStats=false);
     float CampDisplayMana(const SRPGUnitStats&,int carried,int capacity,bool baseStats);
     int CampSkillCapacity(class CPersonage&,CUnit*);
-    float ModifiedDamage(const SRPGUnitStats&, const CUnit&, float damage, float roll, int leftSlot=-1, bool left=false);
+    std::pair<float,float> UnitCritical(const CUnit&); // собственный крит прототипа: шанс и прибавка к урону, в процентах
+    float ModifiedDamage(const SRPGUnitStats&, const CUnit&, float damage, float roll, int leftSlot=-1, bool left=false, bool ignoreEffects=false);
     float ModifiedDamage(const SRPGUserUnitStats&, const CUnit&, float damage);
-    void AttackParams(const SRPGUnitStats&, CUnit&, SAttackParams&, float roll);
+    // ignoreEffects: as if no spell, stun included, were active on the unit.
+    void AttackParams(const SRPGUnitStats&, CUnit&, SAttackParams&, float roll, bool ignoreEffects=false);
     float ConditionalRetailDamage(SRPGUnitStats&, CUnit&, float damage);
     void ConditionalAttackParams(SRPGUnitStats&, CUnit&, SAttackParams&, bool inherited);
     void AttackParams(const SRPGUserUnitStats&, CUnit&, SAttackParams&);
@@ -291,8 +302,9 @@ private:
     std::map<std::string,std::pair<bool,ModSkills::Config>> skillConfigs;
     ModSkills::Cooldowns skillCooldowns;
     std::map<int,std::shared_ptr<ModDelayedShot>> delayedShots;
-    struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;};
+    struct CriticalRecord {bool critical;std::shared_ptr<CItemWeapon> weapon;bool left;int skillImpact=0;std::optional<NewCombat::Strike> strike;bool weaponSpell=false;};
     std::map<const SRPGAttackPortion*,CriticalRecord> criticalAttacks;
+    std::map<std::string,std::pair<float,float>> unitCriticals;
     ModCustomLower::CriticalCache customCriticals;
     CMappedResource &Open(const std::string &path);
 };

@@ -7,6 +7,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModPackage.h"
 #include "../Magic/ModSpellRules.h"
+#include "../Combat/NewCombatRules.h"
 #include "ModProgression.h"
 
 #include "../AI/aiSettings.h"
@@ -75,6 +76,15 @@ BOOL SRPGScienceStats::CanDisarmTrap() const
 WORD SRPGGeneralAttack::CalcDamage(const SRPGGeneralAttack &def) const
 {
     WORD wRes = 0;
+    if (NewCombat::Enabled())
+    {
+        // Те же формулы, что и у самого удара.
+        const auto rules = NewCombat::Current();
+        for (int i = 0; i < RPG_NUM_ATTACK_TYPES; i++)
+            wRes += WORD(i < NewCombat::PhysicalCount ? NewCombat::Physical(rules, wAttacks[i], def.wAttacks[i], i, false).damage
+                                                      : NewCombat::Elemental(wAttacks[i], def.wAttacks[i]));
+        return wRes;
+    }
     for (int i = 0; i < RPG_NUM_ATTACK_TYPES; i++)
     {
         WORD wTest = wAttacks[i] - def.wAttacks[i], wMask;
@@ -1131,6 +1141,7 @@ BOOL SRPGUnitStats::ProcessAttackPortionSingle(CUnit *pUnit, SRPGCommonStats *lp
 // check for crippling, dead, etc.
 // collect total HP (soul) from all hit location's stats
 #include "../Combat/ModCombat.inl"
+#include "../Combat/NewCombatDamage.inl"
 BOOL SRPGUnitStats::ProcessAttackPortion(CUnit *pUnit, SRPGCommonStats *lpCommonStats,
                                          const SRPGAttackPortion *lpAttackPortion, CItem *pWeapon)
 {

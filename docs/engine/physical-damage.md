@@ -1,5 +1,8 @@
 # Физический удар, слои брони и HP
 
+Здесь описаны прежние правила. С пачки 9 обычные удары по умолчанию считает [новый бой](../specs/022-new-combat.md). Прежние правила работают,
+если выключить его в F10, и всегда для урона по площади, магии и урона сценариев.
+
 Для обычного попадания по юниту native-путь проходит от `CUnitServer::LcAttackCallback`
 через `CUnit::ProcessAttackPortion` к `CUnitServer::ProcessAttackPortionOwned`.
 При попадании сервер передаёт порцию в `SRPGUnitStats::ProcessAttackPortion`. Маршрут относится

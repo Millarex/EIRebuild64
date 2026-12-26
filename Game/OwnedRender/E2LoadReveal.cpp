@@ -38,6 +38,7 @@ bool E2LoadRevealHeld(std::uint64_t epoch) noexcept {
     std::lock_guard<std::mutex> lock(requestLock);
     return rendererHolds(epoch);
 }
+bool E2LoadRevealSettled(std::uint64_t epoch) noexcept { return pause.Settled(epoch); }
 void E2LoadRevealFrame(std::uint64_t epoch, bool localMission, bool paused,
                       SetLoadPause set, void* context) noexcept {
     bool hold = false;

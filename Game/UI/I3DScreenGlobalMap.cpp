@@ -363,13 +363,10 @@ void CI3DScreenGlobalMap::OnActivate()
     OnIdle();
     hSnd = pI3D->BeginFX("buttons\\globalmap\\wind.wav", TRUE);
 
-    if (bNeedAutosave)
-    {
-        if (theSettings.nDoAutosave)
-            CI3DScreenSaveLoad::QuickSave("saveb", true);
-        bNeedAutosave = false;
-    }
-    pI3D->CheckTutorial();
+    // Автозапись делает OnIdle: в первом кадре на экране ещё свет прошлой локации и нет участков карты.
+    nAutosaveFrames = 0;
+    if (!bNeedAutosave)
+        pI3D->CheckTutorial();
     const double activationMs = std::chrono::duration<double, std::milli>(
         std::chrono::steady_clock::now() - activationStart).count();
     PROCESS_MEMORY_COUNTERS_EX memoryAfter = {}; memoryAfter.cb = sizeof(memoryAfter);
@@ -385,6 +382,16 @@ void CI3DScreenGlobalMap::OnActivate()
         memoryValid ? 1u : 0u);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+void CI3DScreenGlobalMap::TakeAutosave()
+{
+    if (!bNeedAutosave)
+        return;
+    bNeedAutosave = false;
+    if (theSettings.nDoAutosave)
+        CI3DScreenSaveLoad::QuickSave("saveb", true);
+    pI3D->CheckTutorial();
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenGlobalMap::OnDeactivate()
 {
     OwnedRender::GlobalMapPreview::Deactivate(this, GetRenderer());
@@ -585,6 +592,8 @@ void CI3DScreenGlobalMap::OnIdle()
         theCursor.SetMode(CT_CAMERA);
     else
         theCursor.SetMode(CT_DEFAULT);
+    if (bNeedAutosave && ++nAutosaveFrames > 10 && fTime > .5f)
+        TakeAutosave();
 }
 int CI3DScreenGlobalMap::HitTestFiguresForCurrentZone(const CPoint point)
 {
@@ -623,6 +632,13 @@ void CI3DScreenGlobalMap::OnLButtonDown(UINT nFlags, CPoint point)
 
     if (bRButDown)
         return;
+    if (bNeedAutosave)
+    {
+        // Игрок опередил автозапись: сначала она, иначе он уйдёт с карты без неё.
+        TakeAutosave();
+        if (pI3D->GetCurrentScreen() != this)
+            return;
+    }
 
     CString szTmp;
     ht = HitTest(point);
@@ -862,6 +878,9 @@ void CI3DScreenGlobalMap::OnMouseMove(UINT nFlags, CPoint point)
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenGlobalMap::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
+    TakeAutosave();
+    if (pI3D->GetCurrentScreen() != this)
+        return;
     CI3DScreen::OnKeyDown(nChar, nRepCnt, nFlags);
     switch (nChar)
     {

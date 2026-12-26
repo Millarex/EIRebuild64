@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "UnitServer.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Combat/CombatFeed.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "../Diagnostics/EngineDiagnostics.h"
@@ -10,6 +11,7 @@
 #include "../Combat/ModAttackTiming.h"
 #include "../Scripting/ModScriptMotion.h"
 #include "../Items/ModItemSpellPolicy.h"
+#include "../Magic/EffectSpell.h"
 #include "../Rpg/ModStatRules.h"
 #include "../World/StuffMapObjects.h"
 #include <cmath>
@@ -38,6 +40,16 @@ bool IsEquippedRangedWeapon(CItemWeapon *weapon)
     return mod && mod->SpellAddon().Feature23() == 1 &&
            (type == RPGWST_HANDS3 || type == RPGWST_HANDS7);
 }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+bool CUnitServer::IsFlyingBlow(CItemWeapon *weapon)
+{
+    if (!weapon)
+        return false;
+    const auto type = weapon->GetWeaponType();
+    const auto *mod = ModRuntime::Current();
+    return IsEquippedRangedWeapon(weapon) ||
+           ((type == RPGWST_HANDS3 || type == RPGWST_HANDS7) && mod && mod->CombatSetting("JMVAttacks"));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // коэффициент прозрачности, начианая с которого возможна атака
@@ -1608,6 +1620,10 @@ void CUnitServer::UseAttack(CMapObject *pTarget, SRPGAttackPortion &attackPortio
         journalSpell = GameJournal::CaptureSpell(lpUnit, pTarget);
         journalPosition = pTarget->GetCP();
     }
+    // В новом бою чары ждут попадания (ProcessAttackPortionOwned), стрела несёт их с собой.
+    if (applyWeaponSpell && origin != AttackCallbackOrigin::Original && mod && pTarget->WhoAmI() == HPC_UNIT &&
+        mod->HoldWeaponSpell(attackPortion))
+        applyWeaponSpell = false;
     // Keep the launch weapon alive through delivery and its trigger spell.
     struct Cleanup{CModPackage*mod;SRPGAttackPortion&ap;~Cleanup(){if(mod)mod->ForgetAttack(ap);}} cleanup{mod,attackPortion};
     // Keep JMV staff projectiles; the retail/ASI path uses an arrow figure.
@@ -1756,7 +1772,7 @@ BOOL CUnitServer::CreateConditionalRetailAttackPortion(SRPGAttackPortion &ap, BO
     b.metadata=[&](){
         ap.hl=eAttackLocation;ap.bAreaEffect=FALSE;
         ap.fBackStabMultiplier=bBackstab?rpgUnitStats.GetBackstabDamageMultiplier(GetUnit()):1.f;
-        if(lpUnit->GetOwner()&&lpUnit->GetOwner()->bGod>=2)ap.MakeDeadlyAttack();
+        if(lpUnit->GetOwner()&&lpUnit->GetOwner()->bGod>=3)ap.MakeDeadlyAttack();
         ap.bCalledShot=bCalledShot;
     };
     ModConditionalCombat::CreateRetail(ModConditionalCombat::RetailWeapon(personage,slot,weapon!=nullptr),b);
@@ -1810,16 +1826,29 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
     else
         ap.fBackStabMultiplier = 1.0f;
 
-    if (lpUnit->GetOwner() && lpUnit->GetOwner()->bGod >= 2)
+    const bool deadly = lpUnit->GetOwner() && lpUnit->GetOwner()->bGod >= 3;
+    if (deadly)
         ap.MakeDeadlyAttack();
     ap.bCalledShot = bCalledShot;
     if(mod&&mod->CombatSetting("JMVAttacks"))mod->RememberAttack(rpgUnitStats,*lpUnit,ap,roll,leftHand);
+    if (mod && !deadly && NewCombat::Enabled() && eAttackLocation < RPGHL_ALL)
+    {
+        const auto rules = NewCombat::Current();
+        NewCombat::Strike strike = NewCombat::StrikeOf(rules, *this, leftHand);
+        strike.aimed = bCalledShot;
+        strike.part = int(eAttackLocation);
+        strike.backstab = bBackstab != FALSE;
+        strike.critRoll = random.GetFloat(0, 100);
+        memcpy(ap.fpAttacks, strike.share, sizeof(ap.fpAttacks));
+        ap.fpDamage = random.GetFloat(strike.damage.low, strike.damage.high);
+        mod->RememberStrike(ap, strike, selectedWeapon, leftHand);
+    }
     ModFinalGolem::CaptureDamageTypes(lpUnit,ap);
 
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-void CUnitServer::UseCurrentWeaponSpell(CMapObject *pTarget, CItemWeapon *attackWeapon, bool leftHand)
+void CUnitServer::UseCurrentWeaponSpell(CMapObject *pTarget, CItemWeapon *attackWeapon, bool leftHand, bool delivered)
 {
     CWorldServer *pWS = (CWorldServer *)GetWorld();
     CItemWeapon *pWeapon;
@@ -1837,8 +1866,23 @@ void CUnitServer::UseCurrentWeaponSpell(CMapObject *pTarget, CItemWeapon *attack
         if(self)
             theWorldServer.CastSpell(pSpell, GetUnit(), GetUnit()->GetCP(), GetUnit(), GetUnit()->GetCP());
         else
+        {
+            // Стрела уже долетела: её чары начинаются у цели, а не летят от стрелка второй раз.
+            CPlot3D source = pTarget->GetCP();
+            if (delivered)
+            {
+                CPlot3D path = GetUnit()->GetCP() - source;
+                path.z = 0;
+                const float length = fabs(path);
+                if (length > 1)
+                    path /= length;
+                source += path;
+                source.z = static_cast<CUnit *>(pTarget)->GetUnitHeadPosition().z;
+            }
+            CEffectSpell::LaunchScope launch(delivered ? &source : nullptr);
             theWorldServer.CastSpell(pSpell, GetUnit(), GetUnit()->GetWeaponCastPoint(pWeapon,leftHand),
                                      pTarget, pTarget->GetCP());
+        }
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////

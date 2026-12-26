@@ -4859,6 +4859,7 @@ private:
     std::vector<std::function<HRESULT()>> deferred_ground_marks_; // draw_game_selection_held, draw_game_print_run_held
     std::vector<std::function<HRESULT()>> deferred_combat_text_; // draw_game_glyphs_held, drawn after the world composite
     std::shared_ptr<SurfaceImage> combat_icon_image_; // combat_icons.h, made at the first miss
+    std::shared_ptr<SurfaceImage> combat_label_image_; // combat_label.h, made at the first surprise attack
     bool drawing_ground_marks_ = false;
     HRESULT create_water_reflection_targets();
     // Half-resolution water reflection targets: 0 rays, 1 water points (the

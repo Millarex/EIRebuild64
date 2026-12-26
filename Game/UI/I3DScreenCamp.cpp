@@ -9,6 +9,7 @@
 #include "../Items/ModCampRepair.h"
 #include "../Items/ModCampItemPrice.h"
 #include "../Items/ModCampSale.h"
+#include "../Combat/CombatReport.h"
 #include "../Items/ModAlchemyItem.h"
 #include "../World/Object3DClientSpecific.h"
 #include "WideScreen.h"
@@ -790,6 +791,7 @@ BOOL CI3DScreenCamp::Draw(CRenderer *pRend)
             pMouseItem = pAssortItems->GetMouseItem(point, nSlotType);
     }
 
+    pNameStats->UpdateReset(point, pPerks->GetResetOffer());
     if (pMouseItem)
     {
         if (pItemInfo)
@@ -833,6 +835,11 @@ BOOL CI3DScreenCamp::Draw(CRenderer *pRend)
 void CI3DScreenCamp::OnLButtonDown(UINT nFlags, CPoint point)
 {
     CI3DScreen::OnLButtonDown(nFlags, point);
+    if (pNameStats->IsResetAt(point))
+    {
+        pPerks->ResetProgress();
+        return;
+    }
     int ht = HitTest(point);
     JournalHit(ht);
     switch (ht)
@@ -2001,6 +2008,7 @@ void CI3DScreenCamp::CheckValidTransaction()
 {
     GameJournal::TradeReset(this);
     CString szActionToDo, szAmount("camp_current_money");
+    int nReset = 0; // деньги за сброс прокачки, ждущий подтверждения
     nPrice = 0;
     bValidOK = false;
     bValidCancel = false;
@@ -2042,6 +2050,9 @@ void CI3DScreenCamp::CheckValidTransaction()
         if (bValidCancel)
             szActionToDo = "camp_level_up";
         szAmount = "camp_current_exp";
+        nReset = pPerks->GetResetOffer().pending;
+        if (nReset > IWorldClient.GetParty().nMoney)
+            bValidOK = false;
     }
     break;
 
@@ -2214,27 +2225,48 @@ void CI3DScreenCamp::CheckValidTransaction()
             bValidOK = false;
     }
     else
-        nOutputAmount = pPerks->GetExpTotal();
+        nOutputAmount = pPerks->GetExpTotal() - (nReset ? nPrice : 0); // после сброса сразу видно, сколько опыта свободно
 
+    // На вкладке навыков счёт идёт на сотни тысяч: пишем 96к, как на кнопках. В торговле цены полные.
+    const auto amount = [&](int value) {
+        return eScreenMode == ISM_SPELLS ? CombatReport::ToCp1251(ModProgression::ShortNumber(value)) : std::to_string(value);
+    };
     CString szTmp, szOut;
 #ifndef NOGETDC
     CI3DSurface *pSurf = surfaces[0];
     pSurf->GetDC();
     pSurf->Clear();
-    if (!szActionToDo.IsEmpty())
+    if (nReset)
+    {
+        // Четыре строки до самых кнопок, шаг 13.
+        const auto &offer = pPerks->GetResetOffer();
+        const auto lines = ModProgression::ResetSummary(offer, nPrice + offer.returned);
+        const bool enough = nReset <= IWorldClient.GetParty().nMoney;
+        pSurf->DrawText(CombatReport::ToCp1251(lines[0]).c_str(), CRect(0, 23, 200, 40), 1,
+                        enough ? RGB(255, 214, 84) : RGB(255, 110, 90), DT_CENTER);
+        pSurf->DrawText(CombatReport::ToCp1251(lines[1]).c_str(), CRect(0, 36, 200, 53), 1, RGB(150, 222, 130), DT_CENTER);
+    }
+    else if (!szActionToDo.IsEmpty())
     {
         theWorld.GetTextManager()->GetSystemString(szActionToDo, szTmp);
         pSurf->DrawText(szTmp, CRect(0, 30, 200, 50), 1, CONSTR_COLOR_PRICE, DT_CENTER);
         if (nPrice != 0)
-            szTmp.Format("%+d", -nPrice);
+            szTmp.Format("%s%s", nPrice < 0 ? "+" : "", amount(-nPrice).c_str());
         else
             szTmp = "0";
         pSurf->DrawText(szTmp, CRect(0, 50, 200, 70), 1, CONSTR_COLOR_PRICE, DT_CENTER);
     }
     theWorld.GetTextManager()->GetSystemString(szAmount, szTmp);
-    szOut.Format("%s %d", szTmp.GetString(), nOutputAmount);
+    szOut.Format("%s %s", szTmp.GetString(), amount(nOutputAmount).c_str());
     pSurf->DrawText(szOut, CRect(0, 10, 200, 30), 1, CONSTR_COLOR_PRICE, DT_CENTER);
-    if(ModRuntime::Current()&&theWorld.GetTextManager()->GetText("camphelp 22")){
+    if (ModRuntime::Current() && eScreenMode == ISM_SPELLS)
+    {
+        // Здесь внизу показан опыт, а сброс прокачки стоит денег: деньги вместо числа вещей в обозе.
+        theWorld.GetTextManager()->GetSystemString("camp_current_money", szTmp);
+        szOut.Format("%s %s", szTmp.GetString(), amount(IWorldClient.GetParty().nMoney).c_str());
+        pSurf->DrawText(szOut, CRect(0, -3, 200, 14), 1, CONSTR_COLOR_PRICE, DT_CENTER);
+    }
+    else if(ModRuntime::Current()&&theWorld.GetTextManager()->GetText("camphelp 22")){
         theWorld.GetTextManager()->GetLine(szTmp);
         szOut.Format("%s %d",(LPCSTR)szTmp,IWorldClient.GetParty().allWagonItems.GetSize());
         pSurf->DrawText(szOut,CRect(0,-3,200,14),1,CONSTR_COLOR_PRICE,DT_CENTER);

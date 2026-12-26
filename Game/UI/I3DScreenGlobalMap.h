@@ -83,6 +83,7 @@ private:
     float fZoneR, fZoneG, fZoneB;
 
     bool bNeedAutosave;
+    int nAutosaveFrames = 0; // сколько кадров карта уже на экране
 
     HSOUND hSnd;
 
@@ -92,6 +93,7 @@ private:
 private:
     bool CheckZonePresence(LPCTSTR pszZoneName);
 
+    void TakeAutosave();
     void GenerateHitTestDDS();
     void RefreshPreviewHitTest();
     void SetZonesColors(int nCurZone = -1, bool bIsBase = false);

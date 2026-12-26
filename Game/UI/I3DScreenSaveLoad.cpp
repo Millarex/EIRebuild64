@@ -882,6 +882,7 @@ void CI3DScreenSaveLoad::ReloadPicture()
             if(width!=surface->GetWidth()||height!=surface->GetHeight()||std::uint64_t(width)*height!=count)
                 throw SaveSchema::Error(SaveSchema::ErrorCode::Invalid,"thumbnail dimensions");
             std::vector<DWORD> pixels(count);for(auto &p:pixels)p=r.UInt32();
+            SaveSchema::Slot::MakeOpaque(pixels); // записи, сделанные раньше
             D3D11_SUBRESOURCE_DATA data{};data.pSysMem=pixels.data();data.SysMemPitch=width*sizeof(DWORD);
             D3D11_BOX region{0,0,0,width,height,1};surface->UpdateTexture(0,&region,&data,MMP_FORMAT_8888);
         });

@@ -1,5 +1,6 @@
 #pragma once
 #include "RPGSystemConsts.h"
+#include "ProgressReset.h"
 #include <optional>
 #include <string>
 

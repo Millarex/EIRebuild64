@@ -200,7 +200,7 @@ int AddPerkRecord(lua_State*s){auto&r=Get(s);int index=CheckedInteger(s,2),level
 }
 int LeftHand(lua_State*s){auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected typed unit for left hand");auto*p=(CUnit*)r.object;if(!p->GetUnitSpecific())return luaL_error(s,"Left hand requires native unit-specific component");lua_pushinteger(s,r.scope->LeftHand(*p));return 1;}
 int UnitWeapon(lua_State*s){auto&r=Get(s);int i=CheckedInteger(s,2);if(r.kind!=Unit||i < -1||i>=QI_MAX_WEAPONS)return luaL_error(s,"Invalid weapon slot");if(i==-1){lua_pushnil(s);return 1;}auto*p=(CUnit*)r.object;if(!p->GetUnitSpecific())return luaL_error(s,"Weapons require native unit-specific component");PushRef(s,r.scope->Weapon(*p,i),Item,r.scope);return 1;}
-int UnitEffect(lua_State*s){auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected unit");int id=CheckedInteger(s,2);if(id<0||id>=53)return luaL_error(s,"Invalid spell effect id");lua_pushnumber(s,((CUnit*)r.object)->GetEffectValue(id));return 1;}
+int UnitEffect(lua_State*s){auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected unit");int id=CheckedInteger(s,2);if(id<0||id>=53)return luaL_error(s,"Invalid spell effect id");lua_pushnumber(s,r.scope&&r.scope->ignoreEffects?0:((CUnit*)r.object)->GetEffectValue(id));return 1;}
 int UnitArmor(lua_State*s){auto&r=Get(s);int index=CheckedInteger(s,2);if(r.kind!=Unit)return luaL_error(s,"Expected unit");if(index<0||index>=RPG_NUM_ARMOR_TYPES){lua_pushnil(s);return 1;}PushRef(s,((CUnit*)r.object)->GetQArmor(index),Item,r.scope);return 1;}
 int UnitSpellValue(lua_State*s,bool addressResult){
  auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected typed unit for spell slot");

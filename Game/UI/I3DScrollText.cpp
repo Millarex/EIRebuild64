@@ -167,6 +167,7 @@ void CI3DScrollText::DrawCurrentTextPart(int nPos)
             nSpace = (m_rectText.Width() - nSpace) / (nLastLexem - nLexem - 1);
 
         rectWord = rectLine;
+        bool bLineStarted = false;
         for (; nLexem < nLastLexem; nLexem++)
         {
             pCurLexem = m_aLexems[nLexem];
@@ -174,6 +175,9 @@ void CI3DScrollText::DrawCurrentTextPart(int nPos)
             {
             case LT_WORD: {
                 SWordLexem *pLexem = (SWordLexem *)pCurLexem;
+                if (pLexem->bGlued && bLineStarted)
+                    rectWord.left -= nSpace;
+                bLineStarted = true;
                 CRect rectText = rectWord;
                 if (pLexem->nIcon >= 0)
                 {
@@ -219,11 +223,16 @@ void CI3DScrollText::AddLexems(const CString &szText)
     ELexemType nLexemType;
     SBasicLexem *pCurLexem;
 
+    bool bIconBefore = false; // the previous word has a sign
+
     for (int nTextPos = 0; nTextPos < szText.GetLength() && nTextPos != -1;)
     {
         pCurLexem = NULL;
+        bool bGlued = nTextPos > 0;
         do
         {
+            if (szText[nTextPos] == ' ' || szText[nTextPos] == '\t' || szText[nTextPos] == '\n')
+                bGlued = false;
             nTextPos = NextLexem(szText, nTextPos, szLexem);
             nLexemType = LT_UNKNOW;
 
@@ -268,7 +277,7 @@ void CI3DScrollText::AddLexems(const CString &szText)
                 else
                     nLexemType = LT_WORD;
             }
-        } while (nLexemType == LT_STYLE);
+        } while (nLexemType == LT_STYLE && nTextPos < szText.GetLength());
 
         if (pCurLexem)
             m_aLexems.Add(pCurLexem); // Add style lexem
@@ -285,6 +294,9 @@ void CI3DScrollText::AddLexems(const CString &szText)
             if (!szLexem.IsEmpty())
                 pWord->nLenght += pI3D->TextSize(szLexem, nCurFont).cx;
             pWord->szWord = szLexem;
+            // Only around signs: older texts rely on the space that a change of colour gives.
+            pWord->bGlued = bGlued && (bIconBefore || pWord->nIcon >= 0);
+            bIconBefore = pWord->nIcon >= 0;
             m_aLexems.Add(pWord); // Add word lexem
         }
     }
@@ -362,9 +374,21 @@ void CI3DScrollText::RecalculateRange()
             {
             case LT_WORD: {
                 SWordLexem *pWord = (SWordLexem *)m_aLexems[i];
-                nWidth += pWord->nLenght + aFontHieght[nFont] / 3; // Word lenght + minimum space
+                nWidth += pWord->nLenght + (pWord->bGlued ? 0 : aFontHieght[nFont] / 3); // Word lenght + minimum space
                 if (nWidth >= nMaxWidth)
                 {
+                    // Signs written together move to the next line together.
+                    int nFirst = i;
+                    for (int n = i; n > pLine->nLexemIndex; n--)
+                    {
+                        if (m_aLexems[n]->m_eType != LT_WORD)
+                            continue;
+                        nFirst = n;
+                        if (!((SWordLexem *)m_aLexems[n])->bGlued)
+                            break;
+                    }
+                    if (nFirst > pLine->nLexemIndex && !((SWordLexem *)m_aLexems[nFirst])->bGlued)
+                        i = nFirst;
                     if (pLine->nLexemIndex != i)
                         i--;
                     nHieght += aFontHieght[nFont];

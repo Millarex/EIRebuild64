@@ -306,6 +306,9 @@
     <ClCompile Include="Game\Combat\CombatFeed.cpp">
       <Filter>Game\Combat</Filter>
     </ClCompile>
+    <ClCompile Include="Game\Combat\NewCombatRules.cpp">
+      <Filter>Game\Combat</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Units\UnitServerMotion.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>
@@ -1752,6 +1755,18 @@
     <ClInclude Include="Game\Combat\CombatFeed.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Combat\NewCombat.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\NewCombatMastery.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\NewCombatSettings.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\NewCombatRules.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Combat\CombatRolls.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
@@ -1759,6 +1774,9 @@
       <Filter>Game\Combat</Filter>
     </ClInclude>
     <None Include="Game\Combat\ModCombat.inl">
+      <Filter>Game\Combat</Filter>
+    </None>
+    <None Include="Game\Combat\NewCombatDamage.inl">
       <Filter>Game\Combat</Filter>
     </None>
     <ClInclude Include="Game\Combat\ModConditionalCombat.h">
@@ -2551,6 +2569,9 @@
       <Filter>Game\Rpg</Filter>
     </None>
     <ClInclude Include="Game\Rpg\ModProgression.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Rpg\ProgressReset.h">
       <Filter>Game\Rpg</Filter>
     </ClInclude>
     <None Include="Game\Rpg\ModProgressionCheck.inl">

@@ -54,6 +54,8 @@ struct CombatCaptionValue {
 
 // The texts of this frame only: the game sends them again with every world frame.
 void combat_ui_publish_captions(std::vector<CombatCaptionValue> captions) noexcept;
+// Chance and damage of the next blow, drawn beside the cursor in this frame (UTF-8).
+void combat_ui_publish_forecast(std::string text) noexcept;
 void combat_ui_publish_unit(const CombatUnitValue& value) noexcept;
 void combat_ui_retire_unit(std::int32_t id, std::uint64_t incarnation = 0) noexcept;
 void combat_ui_publish_catalog(const std::array<CombatEffectDefinition, 256>& catalog) noexcept;
@@ -106,6 +108,7 @@ public:
 private:
     bool start_worker();
     void draw_captions(RendererConfig& config);
+    void draw_forecast(RendererConfig& config);
     struct Implementation;
     std::unique_ptr<Implementation> implementation_;
 };

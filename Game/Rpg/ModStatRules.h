@@ -157,9 +157,8 @@ template<class WeaponAt> inline int LeftHand(const CUnit& unit,WeaponAt weaponAt
 
 inline int LeftHand(const CUnit&unit){return LeftHand(unit,[&](int slot){return unit.GetQWeapon(slot);});}
 
-inline void Armor(SRPGCommonStats& common,CUnit&unit,bool correctedNpc){
- if(unit.GetSubtypeID()>=unsigned(theUnitDatabase.prototypes.GetNumEntries()))throw std::runtime_error("Unit prototype index out of range");
- const auto*prototype=unit.GetPrototype();if(prototype->dwRaceIndex>=unsigned(theUnitDatabase.races.GetNumEntries()))throw std::runtime_error("Unit race index out of range");
+// What the worn armour adds to the general protection of the unit (see Armor below).
+inline void WornShare(CUnit&unit,bool correctedNpc,float (&share)[RPG_NUM_ATTACK_TYPES]){
  float armor[RPG_NUM_HIT_LOCATION_TYPES][RPG_NUM_ATTACK_TYPES]={};
  auto add=[&](int location,CItemArmor*item,int layer){float values[RPG_NUM_ATTACK_TYPES];item->GetAbsorbtions(values,layer);for(int i=0;i<RPG_NUM_ATTACK_TYPES;i++)armor[location][i]+=values[i];};
  for(int slot=0;slot<RPG_NUM_ARMOR_TYPES;slot++){auto*item=unit.GetQArmor(slot);if(!item)continue;switch(slot){
@@ -168,10 +167,17 @@ inline void Armor(SRPGCommonStats& common,CUnit&unit,bool correctedNpc){
  case RPGAST_LEGGINGS:case RPGAST_BOOTS:case RPGAST_PANTS:add(RPGHLT_LEG,item,0);break;
  case RPGAST_GLOVES:add(RPGHLT_HAND,item,0);break;
  }}
- const float weight[]={.1f,.3f,.3f,.3f};auto*race=theUnitDatabase.races.GetEntry(prototype->dwRaceIndex);
+ const float weight[]={.1f,.3f,.3f,.3f};
  bool corrected=correctedNpc && !IsIDofPersonage(unit.GetID());
- for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float base=race->defences[type]*prototype->fpAbsorbtionMultiplier,result=base;
- for(int location=0;location<RPG_NUM_HIT_LOCATION_TYPES;location++)if(corrected)result+=armor[location][type]*weight[location];else result=base+armor[location][type]*weight[location];
+ for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float result=0;
+ for(int location=0;location<RPG_NUM_HIT_LOCATION_TYPES;location++)if(corrected)result+=armor[location][type]*weight[location];else result=armor[location][type]*weight[location];
+ share[type]=result;}
+}
+inline void Armor(SRPGCommonStats& common,CUnit&unit,bool correctedNpc){
+ if(unit.GetSubtypeID()>=unsigned(theUnitDatabase.prototypes.GetNumEntries()))throw std::runtime_error("Unit prototype index out of range");
+ const auto*prototype=unit.GetPrototype();if(prototype->dwRaceIndex>=unsigned(theUnitDatabase.races.GetNumEntries()))throw std::runtime_error("Unit race index out of range");
+ auto*race=theUnitDatabase.races.GetEntry(prototype->dwRaceIndex);float worn[RPG_NUM_ATTACK_TYPES];WornShare(unit,correctedNpc,worn);
+ for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float result=race->defences[type]*prototype->fpAbsorbtionMultiplier+worn[type];
  common.psAbsorbtions[type]={result,result};}
 }
 }

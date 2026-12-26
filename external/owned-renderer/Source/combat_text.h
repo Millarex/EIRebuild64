@@ -24,9 +24,11 @@
 //   bounding-box centre (the renderer's independent text size setting).
 
 #include "combat_icons.h"
+#include "combat_label.h"
 #include "game_particles.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <vector>
@@ -73,9 +75,24 @@ inline void combat_text_scale_group(std::vector<GameParticleGpu>& out, std::size
     }
 }
 
+// The label of a surprise attack. With `labels` the quad belongs to the texture of combat_label.h, two rows
+// tall; without it the row of the game's atlas stays, where the words mean "from behind".
+constexpr float kCombatLabelRow = 10.0f;
+inline int combat_text_surprise_height(const std::vector<GameParticleGpu>* labels) {
+    return static_cast<int>(kCombatLabelRow) * (labels ? kCombatLabelRows : 1);
+}
+// Scales the entry, then moves its label (`label` is its index in out) to the quads of the other texture.
+inline void combat_text_finish(std::vector<GameParticleGpu>& out, std::size_t first, float scale,
+                               std::vector<GameParticleGpu>* labels, std::size_t label) {
+    combat_text_scale_group(out, first, scale);
+    if (!labels || label >= out.size()) return;
+    labels->push_back(out[label]);
+    out.erase(out.begin() + static_cast<std::ptrdiff_t>(label));
+}
+
 // Appends the stock quads of one entry; false when the stock rules draw none.
 inline bool combat_text_layout(const CombatTextEntry& e, float screen_w, float screen_h, float scale,
-                               std::vector<GameParticleGpu>& out) {
+                               std::vector<GameParticleGpu>& out, std::vector<GameParticleGpu>* labels = nullptr) {
     const std::size_t first = out.size();
     if (e.flags & kCombatTextBriefing) {
         const float x = static_cast<float>(e.anchor_x) - 16.0f, y = static_cast<float>(e.anchor_y - 20) - 5.0f;
@@ -90,7 +107,7 @@ inline bool combat_text_layout(const CombatTextEntry& e, float screen_w, float s
     const int length = std::snprintf(digits, sizeof(digits), "%d", e.amount);
     if (length <= 0) return false;
     int width = length * 8, height = 12;
-    if (e.flags & kCombatTextBackstab) { width = (std::max)(width, 64); height += 10; }
+    if (e.flags & kCombatTextBackstab) { width = (std::max)(width, 64); height += combat_text_surprise_height(labels); }
     if (e.flags & kCombatTextCritical) { width = (std::max)(width, 64); height += 10; }
     if (e.flags & kCombatTextExperience) { width = (std::max)(width, 64); height += 10; }
     const float xx = static_cast<float>(px) - static_cast<float>(width) * 0.5f;
@@ -114,10 +131,16 @@ inline bool combat_text_layout(const CombatTextEntry& e, float screen_w, float s
                          1.0f - bottom / 128.0f, shift, color, out);
         y += 10.0f;
     };
-    if (e.flags & kCombatTextBackstab) label(59.0f, 78.0f);
+    std::size_t surprise = static_cast<std::size_t>(-1);
+    if ((e.flags & kCombatTextBackstab) && labels) {
+        surprise = out.size();
+        combat_text_quad(xx + static_cast<float>(width - 64) * 0.5f, y, 64, kCombatLabelRow * kCombatLabelRows, 0.0f, 0.0f, 1.0f, 1.0f,
+                         0.0f, color, out);
+        y += kCombatLabelRow * kCombatLabelRows;
+    } else if (e.flags & kCombatTextBackstab) label(59.0f, 78.0f);
     if (e.flags & kCombatTextCritical) label(78.0f, 97.0f);
     if (e.flags & kCombatTextExperience) label(97.0f, 116.0f);
-    combat_text_scale_group(out, first, scale);
+    combat_text_finish(out, first, scale, labels, surprise);
     return true;
 }
 
@@ -145,7 +168,7 @@ constexpr std::uint32_t kAddonTextCrit = 32u, kAddonTextParry = 64u, kAddonTextB
 constexpr std::uint32_t kAddonTextChest = 256u, kAddonTextPotion = 512u, kAddonTextAvoid = 1024u;
 
 inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, float screen_h, float scale,
-                                     std::vector<GameParticleGpu>& out) {
+                                     std::vector<GameParticleGpu>& out, std::vector<GameParticleGpu>* labels = nullptr) {
     const std::size_t first = out.size();
     constexpr int glyph_w = 15, glyph_h = 23;
     constexpr float row = 20.0f / 128.0f, glyph_v = 19.0f / 128.0f, shift = 1.0f / 512.0f;
@@ -167,7 +190,7 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
     if (length <= 0) return false;
     int width = (length + icon_count) * glyph_w, height = glyph_h;
     if (e.amount < 1) { length = 0; width = 0; height = 0; }
-    if (e.flags & kCombatTextBackstab) { width = (std::max)(width, 64); height += 10; }
+    if (e.flags & kCombatTextBackstab) { width = (std::max)(width, 64); height += combat_text_surprise_height(labels); }
     if (e.flags & kCombatTextCritical) { width = (std::max)(width, 64); height += 10; }
     if (e.flags & kCombatTextExperience) { width = (std::max)(width, 64); height += 10; }
     if (e.flags & kCombatTextBriefing) { width = (std::max)(width, 64); height += 10; }
@@ -203,11 +226,18 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
                          shift, color, out);
         y += 10.0f;
     };
-    if (e.flags & kCombatTextBackstab) label(3);
+    std::size_t surprise = static_cast<std::size_t>(-1);
+    if ((e.flags & kCombatTextBackstab) && labels) {
+        surprise = out.size();
+        combat_text_quad(xx + static_cast<float>(width - 64) / 2.0f, y, 64, kCombatLabelRow * kCombatLabelRows, 0.0f, 0.0f, 1.0f, 1.0f,
+                         0.0f, color, out);
+        y += kCombatLabelRow * kCombatLabelRows;
+    } else if (e.flags & kCombatTextBackstab) label(3);
     if (e.flags & kCombatTextCritical) label(4);
     if (e.flags & kCombatTextExperience) label(5);
-    combat_text_scale_group(out, first, scale);
-    return out.size() > first;
+    const bool drawn = out.size() > first;
+    combat_text_finish(out, first, scale, labels, surprise);
+    return drawn;
 }
 
 // Signs missing in that atlas, from the texture of combat_icons.h. They fly, scale and

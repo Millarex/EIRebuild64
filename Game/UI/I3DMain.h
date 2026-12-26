@@ -140,7 +140,8 @@ public:
     void ExitFromModal(DWORD dwRetValue = 0);
     void DestroyScreens();
     void RetireSavedScreens() noexcept;
-    void AdoptSavedInterface() noexcept { bNeedAutosave=false; bSavedScreenPending=true; }
+    // A loaded save starts with an empty combat tab: its blows belong to the abandoned game.
+    void AdoptSavedInterface() noexcept { bNeedAutosave=false; bSavedScreenPending=true; combatLog.Clear(); }
     bool IsRestoringSavedScreen() const noexcept { return bActivatingSavedScreen; }
     void SetScreensMustDie() { bScreensMustDie = true; }
     void CheckScreensMustDie();

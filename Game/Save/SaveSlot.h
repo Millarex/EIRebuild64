@@ -32,6 +32,8 @@ public:
     static bool HasZone(const char *name);
     static CString Directory();
     static void RecoverHistory(const char *name);
+    // Список загрузки не рисует прозрачное, а кадр карты мира несёт прозрачность облаков.
+    static void MakeOpaque(std::vector<DWORD> &pixels) { for (auto &pixel : pixels) pixel |= 0xff000000u; }
     static void SetPresentation(const SSaveSlotDesc &, CDXGISurface *);
     static bool Presentation(const char *name, SSaveSlotDesc &, Bytes *shot = nullptr);
     static void ApplyCamera();

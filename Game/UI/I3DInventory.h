@@ -371,6 +371,7 @@ public:
     void SetHelp(int nHelpID);
     void SetSkill(SCampSkillMouseInfo *pSkillInfo);
     void SetModSkill(SCampSkillMouseInfo *pSkillInfo);
+    void OutputNewSkill(CRect &rc, CPersonage &pers, bool archery);
 
     void SetItem(CItem *pItem);
     virtual BOOL Draw(CRenderer *pRend);

@@ -48,11 +48,13 @@ struct SWordLexem : SBasicLexem
     CString szWord;
     int nLenght; // with the icon
     int nIcon;   // sign of a blow right before the word, -1 without it
+    bool bGlued; // no space before it: a sign written right after another sign or word
     SWordLexem()
     {
         m_eType = LT_WORD;
         nLenght = 0;
         nIcon = -1;
+        bGlued = false;
     };
     virtual ~SWordLexem() {}
 };
