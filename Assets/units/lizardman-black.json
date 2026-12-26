@@ -1,0 +1,30 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "287cd61e-f259-4648-aaf3-e034ec08d909",
+  "game": "LizardmanBlack",
+  "name": "Чёрный ящер",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0045, "speedRun": 0.23, "speedWalk": 0.117, "speedSneak": 0.093, "speedCrawl": 0.075,
+    "aiClassStay": 5, "aiClassLie": 5, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [1, 1.05, 0.93, 0.93, 1.05, 1, 1], "headWeight": 0.75, "rightArmWeight": 0.7,
+    "rightArmVitality": 0.7, "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.85,
+    "rightLegVitality": 0.85, "leftLegWeight": 0.85, "leftLegVitality": 0.85, "model": "unmoli2",
+    "textures": ["LizardMan02"], "sounds": "monsters\\Lisardman",
+    "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Animals\\Stone", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+    "footprint": 10, "legSegments": 3, "mouthX": 120, "mouthY": 216, "mouthWidth": 56, "mouthHeight": 32
+  },
+  "defaults": {
+    "armor": 3.98, "strength": 43, "dexterity": 25, "intelligence": 13, "critChance": 21, "critPower": 49,
+    "noDeathFear": true, "skillGeneral": 45, "hearing": 5, "bodyTall": 1, "infoScale": 1.1
+  },
+  "prefabs": [
+    { "game": "DragonkinOrcishF5", "name": "Молодой горный ящер", "tier": 10, "health": 86, "attack": 27, "defense": 28, "damage": [22.6, 24.98], "power": 11847, "reward": 36, "drop": ["material.lizard black [1]", "2h stone trident.rock", "wmeat3", "wmeat3"], "strength": 42, "noDeathFear": false, "skillGeneral": 35, "bodyTall": 0.9, "id": "16ee9679-6420-4bee-9c36-a750aa4bac7e" },
+    { "game": "DragonkinOrcishF6", "name": "Молодой горный ящер", "tier": 13, "health": 104, "attack": 37, "defense": 38, "damage": [22.6, 24.98], "power": 28286, "reward": 71, "drop": ["material.lizard black [2]", "2h stone trident.rock", "wmeat4"], "strength": 42, "noDeathFear": false, "skillGeneral": 35, "bodyTall": 0.9, "id": "94e1eec8-28ee-4179-b908-2f156c05b93c" },
+    { "game": "DragonkinOrcishF7", "name": "Горный ящер", "tier": 16, "health": 126, "attack": 45, "defense": 46, "damage": [29.54, 32.64], "power": 64576, "reward": 152, "drop": ["material.lizard black [2]", "2h stone trident.granite", "wmeat5"], "noDeathFear": false, "id": "befeb03c-2901-41d2-ae0f-08c362d34224" },
+    { "game": "DragonkinOrcishF8", "name": "Горный ящер", "tier": 19, "health": 146, "attack": 55, "defense": 56, "damage": [38.41, 42.46], "power": 140728, "reward": 330, "drop": ["material.lizard black [3]", "2h stone trident.silicon", "wmeat5", "wmeat5"], "id": "55044833-8304-4ff9-9945-c3ffc2da0ae4" },
+    { "game": "DragonkinOrcishF9", "name": "Матёрый горный ящер", "tier": 22, "health": 170, "attack": 66, "defense": 67, "damage": [38.92, 43.01], "power": 295350, "reward": 720, "drop": ["material.lizard black [4]", "2h stone trident.silicon", "wmeat6", "wmeat4"], "dexterity": 26, "id": "04140895-a7e8-4b7c-9698-5a45021d2fc2" },
+    { "game": "DragonkinOrcishF10", "name": "Матёрый горный ящер", "tier": 25, "health": 216, "attack": 75, "defense": 76, "damage": [38.92, 43.01], "power": 601964, "reward": 1566, "drop": ["material.lizard black [6]", "2h stone trident.silicon", "wmeat6", "wmeat6", "wmeat5"], "dexterity": 26, "bodyTall": 1.1, "id": "40bc11ac-9d78-4f45-8244-38fde7114cfb" },
+    { "game": "DragonkinOrcishF11", "name": "Горный ящер-вожак", "tier": 26, "health": 234, "attack": 82, "defense": 83, "damage": [38.92, 43.01], "power": 891866, "reward": 2305, "drop": ["material.lizard black [8]", "2h stone trident.silicon", "wmeat6", "wmeat6", "wmeat6"], "dexterity": 26, "bodyTall": 1.1, "id": "e348db95-9def-4f7a-8879-76449f0a5c9d" }
+  ]
+}

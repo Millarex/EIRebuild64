@@ -1,0 +1,27 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "105d41c0-5017-4dc4-892a-e3cd51b6685d",
+  "game": "Elemental Lava",
+  "name": "Элементаль лавы",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0024, "regenerateMana": 0.02, "speedRun": 0.19, "speedWalk": 0.096, "speedSneak": 0.077,
+    "speedCrawl": 0.062, "aiClassStay": 6, "aiClassLie": 5, "attackShare": [0, 0, 0, 1, 0, 0, 0],
+    "defenseShare": [1.15, 1, 0.7, 2.5, 0.85, 1.15, 1], "headWeight": 1, "rightArmWeight": 1, "rightArmVitality": 1.01,
+    "leftArmWeight": 1, "leftArmVitality": 1.01, "rightLegWeight": 1, "leftLegWeight": 1, "model": "unmoel1",
+    "textures": ["Earth02"], "sounds": "monsters\\Elemental",
+    "steps": ["steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental"],
+    "blood": 5, "footprint": 6, "legSegments": 2, "skinSound": "Stone", "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 2.44, "attackCost": 55, "weaponSound": 9, "strength": 72, "dexterity": 16, "intelligence": 5,
+    "vampirism": [2, 0.75, 0.25], "skillGeneral": 60, "sight": 10, "hearing": 2, "seenBySight": 1.5, "seenByLife": 1.5,
+    "bodyTall": 0.75, "infoScale": 1.5, "footShake": 0.2
+  },
+  "prefabs": [
+    { "game": "ElementalLavaF10", "name": "Элементаль лавы", "tier": 18, "health": 240, "attack": 32, "defense": 0, "damage": [30.58, 30.58], "power": 51434, "reward": 249, "drop": ["elementallava00"], "dexterity": 15, "id": "26fa9512-499a-43c9-8d75-b15b7654f281" },
+    { "game": "ElementalLavaF11", "name": "Элементаль лавы", "tier": 21, "health": 280, "armor": 3.15, "attack": 41, "defense": 0, "damage": [39.85, 39.85], "power": 111509, "reward": 550, "drop": ["elementallava01"], "id": "8d0963ab-bede-4078-b6be-2864b233fd89" },
+    { "game": "ElementalLavaF12", "name": "Элементаль лавы", "tier": 33, "health": 552, "armor": 9.04, "attack": 82, "defense": 0, "damage": [68.6, 68.6], "attackCost": 53, "power": 1853102, "reward": 12280, "drop": ["elementallava02"], "strength": 74, "id": "47d1393f-b51b-4926-bd39-faad6ffd4389" },
+    { "game": "ElementalLavaF18", "name": "Элементаль лавы", "tier": 42, "health": 1058, "armor": 12.43, "attack": 106, "defense": 0, "damage": [118.93, 118.93], "attackCost": 51, "power": 12873922, "reward": 117425, "drop": ["elementallava03"], "strength": 77, "dexterity": 18, "bodyTall": 1.8, "id": "0be1c44b-e5ab-4c9e-bd86-654efe25e0e8" }
+  ]
+}

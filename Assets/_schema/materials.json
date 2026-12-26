@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "defaults",
+    "groups"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Основное. Род материала"
+        },
+        "code": {
+          "type": "string",
+          "description": "Внешность. Код для имени текстуры"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Внешность. Номер в наборе текстур"
+        },
+        "price": {
+          "type": "number",
+          "description": "Основное. Множитель цены"
+        },
+        "weight": {
+          "type": "number",
+          "description": "Основное. Множитель веса"
+        },
+        "mana": {
+          "type": "number",
+          "description": "Магия. Множитель запаса маны"
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Гнёзда для заклинаний"
+        },
+        "durability": {
+          "type": "number",
+          "description": "Основное. Множитель прочности"
+        },
+        "skill": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Основное. Требование к навыку"
+        },
+        "damage": {
+          "type": "number",
+          "description": "Бой. Множитель урона"
+        },
+        "absorption": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 7,
+          "maxItems": 7,
+          "description": "Бой. Множители поглощения: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+        },
+        "crippleMask": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Бой. Маска увечий"
+        },
+        "shops": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Торговля. В каких лавках продаётся"
+        },
+        "hasExtra": {
+          "type": "boolean",
+          "description": "Дополнительно. Есть строка в таблице MaterialProp"
+        },
+        "regeneration": {
+          "type": "number",
+          "description": "Дополнительно. Бонус восстановления здоровья"
+        },
+        "restoration": {
+          "type": "number",
+          "description": "Дополнительно. Бонус восстановления маны"
+        },
+        "blockChance": {
+          "type": "number",
+          "description": "Дополнительно. Шанс блока"
+        },
+        "blockPower": {
+          "type": "number",
+          "description": "Дополнительно. Поглощение при блоке"
+        },
+        "critChance": {
+          "type": "number",
+          "description": "Дополнительно. Шанс критического удара"
+        },
+        "critPower": {
+          "type": "number",
+          "description": "Дополнительно. Мощь критического удара"
+        },
+        "parryChance": {
+          "type": "number",
+          "description": "Дополнительно. Шанс парирования"
+        },
+        "runSpeed": {
+          "type": "number",
+          "description": "Дополнительно. Бонус скорости бега"
+        },
+        "strength": {
+          "type": "number",
+          "description": "Дополнительно. Бонус силы"
+        },
+        "dexterity": {
+          "type": "number",
+          "description": "Дополнительно. Бонус ловкости"
+        },
+        "intelligence": {
+          "type": "number",
+          "description": "Дополнительно. Бонус интеллекта"
+        },
+        "sight": {
+          "type": "number",
+          "description": "Дополнительно. Бонус заметности"
+        },
+        "hearing": {
+          "type": "number",
+          "description": "Дополнительно. Бонус слышимости"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "items"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Подпись группы"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          },
+          "defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Основное. Род материала"
+              },
+              "code": {
+                "type": "string",
+                "description": "Внешность. Код для имени текстуры"
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Внешность. Номер в наборе текстур"
+              },
+              "price": {
+                "type": "number",
+                "description": "Основное. Множитель цены"
+              },
+              "weight": {
+                "type": "number",
+                "description": "Основное. Множитель веса"
+              },
+              "mana": {
+                "type": "number",
+                "description": "Магия. Множитель запаса маны"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Гнёзда для заклинаний"
+              },
+              "durability": {
+                "type": "number",
+                "description": "Основное. Множитель прочности"
+              },
+              "skill": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Требование к навыку"
+              },
+              "damage": {
+                "type": "number",
+                "description": "Бой. Множитель урона"
+              },
+              "absorption": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 7,
+                "maxItems": 7,
+                "description": "Бой. Множители поглощения: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+              },
+              "crippleMask": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Бой. Маска увечий"
+              },
+              "shops": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Торговля. В каких лавках продаётся"
+              },
+              "hasExtra": {
+                "type": "boolean",
+                "description": "Дополнительно. Есть строка в таблице MaterialProp"
+              },
+              "regeneration": {
+                "type": "number",
+                "description": "Дополнительно. Бонус восстановления здоровья"
+              },
+              "restoration": {
+                "type": "number",
+                "description": "Дополнительно. Бонус восстановления маны"
+              },
+              "blockChance": {
+                "type": "number",
+                "description": "Дополнительно. Шанс блока"
+              },
+              "blockPower": {
+                "type": "number",
+                "description": "Дополнительно. Поглощение при блоке"
+              },
+              "critChance": {
+                "type": "number",
+                "description": "Дополнительно. Шанс критического удара"
+              },
+              "critPower": {
+                "type": "number",
+                "description": "Дополнительно. Мощь критического удара"
+              },
+              "parryChance": {
+                "type": "number",
+                "description": "Дополнительно. Шанс парирования"
+              },
+              "runSpeed": {
+                "type": "number",
+                "description": "Дополнительно. Бонус скорости бега"
+              },
+              "strength": {
+                "type": "number",
+                "description": "Дополнительно. Бонус силы"
+              },
+              "dexterity": {
+                "type": "number",
+                "description": "Дополнительно. Бонус ловкости"
+              },
+              "intelligence": {
+                "type": "number",
+                "description": "Дополнительно. Бонус интеллекта"
+              },
+              "sight": {
+                "type": "number",
+                "description": "Дополнительно. Бонус заметности"
+              },
+              "hearing": {
+                "type": "number",
+                "description": "Дополнительно. Бонус слышимости"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Постоянный GUID. У копии должен быть новый"
+                },
+                "game": {
+                  "type": "string",
+                  "description": "Имя в исходном моде. У нового ассета его нет"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Подпись по-русски"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Пояснение"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Основное. Род материала"
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Внешность. Код для имени текстуры"
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Внешность. Номер в наборе текстур"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Основное. Множитель цены"
+                },
+                "weight": {
+                  "type": "number",
+                  "description": "Основное. Множитель веса"
+                },
+                "mana": {
+                  "type": "number",
+                  "description": "Магия. Множитель запаса маны"
+                },
+                "slots": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Гнёзда для заклинаний"
+                },
+                "durability": {
+                  "type": "number",
+                  "description": "Основное. Множитель прочности"
+                },
+                "skill": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Основное. Требование к навыку"
+                },
+                "damage": {
+                  "type": "number",
+                  "description": "Бой. Множитель урона"
+                },
+                "absorption": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 7,
+                  "maxItems": 7,
+                  "description": "Бой. Множители поглощения: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+                },
+                "crippleMask": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Бой. Маска увечий"
+                },
+                "shops": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Торговля. В каких лавках продаётся"
+                },
+                "hasExtra": {
+                  "type": "boolean",
+                  "description": "Дополнительно. Есть строка в таблице MaterialProp"
+                },
+                "regeneration": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус восстановления здоровья"
+                },
+                "restoration": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус восстановления маны"
+                },
+                "blockChance": {
+                  "type": "number",
+                  "description": "Дополнительно. Шанс блока"
+                },
+                "blockPower": {
+                  "type": "number",
+                  "description": "Дополнительно. Поглощение при блоке"
+                },
+                "critChance": {
+                  "type": "number",
+                  "description": "Дополнительно. Шанс критического удара"
+                },
+                "critPower": {
+                  "type": "number",
+                  "description": "Дополнительно. Мощь критического удара"
+                },
+                "parryChance": {
+                  "type": "number",
+                  "description": "Дополнительно. Шанс парирования"
+                },
+                "runSpeed": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус скорости бега"
+                },
+                "strength": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус силы"
+                },
+                "dexterity": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус ловкости"
+                },
+                "intelligence": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус интеллекта"
+                },
+                "sight": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус заметности"
+                },
+                "hearing": {
+                  "type": "number",
+                  "description": "Дополнительно. Бонус слышимости"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

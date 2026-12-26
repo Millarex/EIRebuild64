@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "a020dedb-ae26-44b1-be65-566dced0bd71",
+  "game": "DragonBlue2",
+  "name": "Синий дракон, третья модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.06, "locomotion": 2, "speedRun": 0.36, "speedWalk": 0.179,
+    "speedSneak": 0.14, "speedCrawl": 0.114, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1.05, 1.05, 1.05, 1.15, 1.15, 1.35, 1], "rightArmType": "none", "rightArmVitality": 1.01,
+    "leftArmType": "none", "leftArmVitality": 1.01, "rightLegType": "none", "leftLegType": "none", "model": "unmodg",
+    "sounds": "monsters\\dragon",
+    "steps": ["steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon"],
+    "blood": 5, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 77, "attackRange": 5, "attackCost": 60, "weaponSound": 16, "strength": 38, "dexterity": 23,
+    "intelligence": 46, "skillGeneral": 70, "magicElemental": 190, "magicSenses": 190, "magicAstral": 190, "sight": 19,
+    "heatVision": 70, "hearing": 5, "seenBySight": 2, "seenByLife": 2, "bodyTall": 0.6, "infoScale": 7, "altitude": 3,
+    "dialogDistance": 6.1, "dialogHeight": 3, "perkArchery": 110, "perkElemental": 116, "perkLightning": 3
+  },
+  "prefabs": [
+    { "game": "DragonBlueM18", "name": "Матёрый чёрный дракон", "tier": 43, "health": 570, "attack": 108, "defense": 108, "damage": [99.36, 99.36], "power": 30464865, "reward": 152650, "drop": ["headofdragonblue04", "material.dragon black [26]", "material.dragon black bones [22]", "Spell Container[lightning{e2;e3;e2;e2;e2;e2;im2;im2}]", "Spell Container[inv_lit{e2;e2;e2;e2;e1;a2;m2;m1}]"], "spells": ["lightning{e3;e3;e2;e2;e2;e2;im2;im2;rr6}", "inv_lit{e3;e2;e2;e2;e1;a2;m2;m1;rr6}", "litnwall{e3;e3;e3;e3;e1;a0;fe;rr6}", "antimagic{e1;d0;im2;im2}"], "id": "de10361b-896b-448a-b1fe-c66f867cea5b" }
+  ]
+}

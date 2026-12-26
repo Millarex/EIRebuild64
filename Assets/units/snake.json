@@ -1,0 +1,28 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "86568d55-3442-47a0-8e63-421014ba5206",
+  "game": "Snake",
+  "name": "Змея",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "speedRun": 0.27, "speedWalk": 0.13, "speedSneak": 0.108, "speedCrawl": 0.087,
+    "attackShare": [0.75, 0, 0, 0, 0.75, 0, 0], "defenseShare": [1, 1.05, 0.93, 0.93, 1.05, 1, 1],
+    "rightArmType": "none", "leftArmType": "none", "rightLegType": "none", "rightLegVitality": 0.9,
+    "leftLegType": "none", "leftLegVitality": 0.9, "model": "unmosn", "textures": ["smgreensnake00", "smgreensnake01"],
+    "sounds": "monsters\\Snake", "blood": 2, "legSegments": 4, "headHeight": 0.5
+  },
+  "defaults": {
+    "armor": 1.5, "attackCost": 70, "strength": 28, "dexterity": 45, "critChance": 25, "critPower": 100, "skillTame": 80,
+    "sight": 12, "heatVision": 80, "seenBySight": 0.75, "seenByLife": 0.75, "infoScale": 1.2
+  },
+  "prefabs": [
+    { "game": "SnakeF10", "name": "Змея", "tier": 5, "health": 48, "attack": 27, "defense": 27, "damage": [4.2, 6.3], "power": 2951, "reward": 15, "drop": ["snakefang00"], "dexterity": 44, "id": "578c54f2-c4e5-47a1-9607-6fe830e0981a" },
+    { "game": "SnakeF25", "name": "Змея", "tier": 9, "health": 59, "attack": 41, "defense": 41, "damage": [5.43, 8.15], "power": 8287, "reward": 31, "drop": ["snakefang01"], "dexterity": 44, "id": "b2a50658-d001-4cdb-a0ee-4a5accbe79a5" },
+    { "game": "SnakeF40", "name": "Змея", "tier": 14, "health": 75, "attack": 53, "defense": 53, "damage": [7.07, 10.61], "power": 27949, "reward": 90, "drop": ["snakefang02"], "id": "ce874e95-119c-427d-8299-d2628ac8b4c3" },
+    { "game": "SnakeF60", "name": "Змея", "tier": 20, "health": 103, "attack": 71, "defense": 71, "damage": [12.01, 18.01], "attackCost": 67, "power": 137432, "reward": 425, "drop": ["snakefang03"], "critChance": 26, "id": "8b1af108-4a01-4ad7-b9ae-5ee26db3d455" },
+    { "game": "SnakeF80", "name": "Змея", "tier": 26, "health": 143, "armor": 4, "attack": 92, "defense": 92, "damage": [15.62, 23.43], "attackCost": 67, "power": 586530, "reward": 2033, "drop": ["snakefang04"], "strength": 29, "critChance": 26, "id": "d240b265-004e-4777-93b5-1d2ae16f4099" },
+    { "game": "SnakeF100", "name": "Змея", "tier": 32, "health": 188, "armor": 4, "attack": 112, "defense": 112, "damage": [20.27, 30.4], "attackCost": 64, "power": 2285340, "reward": 9448, "drop": ["snakefang05"], "strength": 29, "dexterity": 47, "critChance": 28, "id": "f9ddc45e-9064-4292-abd7-386ce32e3b57" },
+    { "game": "SnakeF120", "name": "Змея", "tier": 38, "health": 244, "armor": 4, "attack": 136, "defense": 136, "damage": [44.64, 66.96], "attackCost": 64, "power": 8405954, "reward": 42786, "drop": ["snakefang06"], "strength": 29, "dexterity": 50, "critChance": 28, "noDeathFear": true, "id": "2e9532f1-ed0c-447f-891b-575b7f429054" },
+    { "game": "SnakeF140", "name": "Змея", "tier": 44, "health": 369, "armor": 4, "attack": 145, "defense": 145, "damage": [71.28, 106.92], "attackCost": 59, "power": 29751869, "reward": 189865, "drop": ["snakefang07"], "strength": 31, "dexterity": 50, "critChance": 33, "critPower": 110, "noDeathFear": true, "sight": 14, "heatVision": 100, "id": "01c70abe-2bbf-4b64-a5c3-ca469a9181fe" }
+  ]
+}

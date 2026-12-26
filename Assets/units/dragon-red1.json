@@ -1,0 +1,24 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "1b574fc8-8667-4080-ade8-bebf4348dd0b",
+  "game": "DragonRed1",
+  "name": "Красный дракон, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.06, "locomotion": 2, "speedRun": 0.38, "speedSneak": 0.154,
+    "speedCrawl": 0.123, "attackShare": [0, 0, 0, 1, 0, 0, 0], "defenseShare": [1.1, 1.1, 1.1, 1.3, 1.1, 1.1, 1],
+    "rightArmType": "none", "rightArmVitality": 1.01, "leftArmType": "none", "leftArmVitality": 1.01,
+    "rightLegType": "none", "leftLegType": "none", "model": "unmodg", "sounds": "monsters\\dragon",
+    "steps": ["steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon"],
+    "blood": 5, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 55, "attackRange": 5, "attackCost": 60, "weaponSound": 16, "strength": 43, "dexterity": 28,
+    "intelligence": 36, "skillGeneral": 80, "magicElemental": 155, "magicSenses": 155, "magicAstral": 155, "sight": 19,
+    "heatVision": 70, "hearing": 5, "seenBySight": 2, "seenByLife": 2, "bodyStrength": 0.7, "bodyTall": 0.8,
+    "infoScale": 7, "altitude": 3, "dialogDistance": 6.1, "dialogHeight": 3, "perkElemental": 115, "perkFire": 3
+  },
+  "prefabs": [
+    { "game": "DragonBrownM18", "name": "Матёрый красный дракон", "tier": 43, "health": 627, "attack": 106, "defense": 106, "damage": [95.65, 95.65], "power": 26174391, "reward": 152650, "drop": ["headofdragonbrown04", "material.dragon red [26]", "material.dragon red bones [22]", "Spell Container[arrow{e2;e2;e2;e2;e2;e2;im2;im2}]]"], "spells": ["arrow{e2;e2;e2;e2;e2;e2;im2;im2;rr7}"], "id": "a1ed4ceb-0a4e-4581-8ac7-eaba1783068a" }
+  ]
+}

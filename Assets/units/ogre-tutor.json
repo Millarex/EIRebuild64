@@ -1,0 +1,17 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "fd1cbc08-b881-4a2e-b613-1875e58ca35e",
+  "game": "OgreTutor",
+  "name": "Огр из обучения",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.015, "language": 2, "speedRun": 0.32, "speedWalk": 0.158,
+    "speedSneak": 0.127, "speedCrawl": 0.101, "aiClassStay": 6, "aiClassLie": 6,
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "rightArmWeight": 0.8, "rightArmVitality": 0.8,
+    "leftArmWeight": 0.8, "leftArmVitality": 0.8, "rightLegWeight": 0.9, "rightLegVitality": 0.9, "leftLegWeight": 0.9,
+    "leftLegVitality": 0.9, "model": "unmoog1", "textures": ["Ogre00", "Ogre01"], "sounds": "monsters\\ogre",
+    "steps": ["steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster"],
+    "idleSoundChance": 15, "footprint": 9, "legSegments": 3
+  },
+  "defaults": {}
+}

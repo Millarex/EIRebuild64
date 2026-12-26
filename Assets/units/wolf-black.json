@@ -1,0 +1,39 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "55fe9b85-756d-4cc4-bf60-91222ac92b8a",
+  "game": "WolfBlack",
+  "name": "Чёрный волк",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.004, "regenerateMana": 0.025
+  },
+  "defaults": {
+    "armor": 3.36, "attackCost": 55, "dexterity": 30, "intelligence": 14, "noDeathFear": true, "skillTame": 99,
+    "bodyStrength": 1.3, "bodyTall": 1.3, "infoScale": 0.62, "altitude": -0.05
+  },
+  "variants": [
+    {
+      "name": "Молодой чёрный волк",
+      "note": "WolfBlackF",
+      "defaults": {
+        "noDeathFear": false, "infoScale": 0.6
+      },
+      "prefabs": [
+        { "game": "WolfBlackF6", "name": "Молодой чёрный волк", "tier": 7, "health": 61, "attack": 21, "defense": 21, "damage": [9.34, 10.86], "power": 5007, "reward": 21, "drop": ["material.black wolf hide [4]", "material.decayed bones [5]", "wmeat"], "strength": 32, "dexterity": 29, "intelligence": 13, "bodyStrength": 0.9, "bodyTall": 0.9, "infoScale": 0.58, "altitude": -0.1, "id": "80f2048e-8df1-41af-bae3-8cf4d68621bb" },
+        { "game": "WolfBlackF8", "name": "Молодой чёрный волк", "tier": 10, "health": 75, "attack": 30, "defense": 30, "damage": [12.44, 14.27], "power": 12102, "reward": 36, "drop": ["material.black wolf hide [5]", "material.decayed bones [3]", "wmeat1", "wmeat"], "bodyStrength": 1.1, "bodyTall": 1.1, "id": "65afb262-07f1-467e-a7f9-e6c403e6e0d0" },
+        { "game": "WolfBlackF10", "name": "Чёрный волк", "tier": 13, "health": 89, "attack": 41, "defense": 41, "damage": [12.44, 14.27], "power": 28974, "reward": 71, "drop": ["material.black wolf hide [6]", "material.dry bones [5]", "wmeat2", "wmeat1"], "id": "1ef03028-d967-486e-978f-24d39a19d1f2" },
+        { "game": "WolfBlackF12", "name": "Матёрый чёрный волк", "tier": 16, "health": 105, "attack": 50, "defense": 50, "damage": [16.38, 19.03], "power": 66210, "reward": 152, "drop": ["material.black wolf hide [7]", "material.dry bones [5]", "wmeat3", "wmeat2"], "noDeathFear": true, "infoScale": 0.62, "id": "9d848d93-b3df-4d26-b4aa-06ec0ee34c92" },
+        { "game": "WolfBlackF13", "name": "Матёрая чёрная волчица", "tier": 17, "health": 115, "attack": 57, "defense": 57, "damage": [16.38, 19.03], "power": 103542, "reward": 223, "drop": ["material.black wolf hide [7]", "material.dry bones [5]", "wmeat3", "wmeat3"], "noDeathFear": true, "infoScale": 0.62, "id": "4678803a-50a9-4810-b40c-a5e0ea6780fe" },
+        { "game": "WolfBlackF14", "name": "Чёрный волк-вожак", "tier": 19, "health": 127, "attack": 61, "defense": 61, "damage": [21.74, 25.26], "power": 148022, "reward": 1330, "drop": ["material.black wolf hide [8]", "material.dry bones [5]", "wmeat4", "wmeat2"], "strength": 34, "dexterity": 31, "intelligence": 15, "noDeathFear": true, "infoScale": 0.64, "id": "e18649ee-b3fe-49db-a50d-dfe063ee4f7d" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "WolfBlackF7F", "name": "Молодая чёрная волчица", "tier": 8, "health": 67, "attack": 26, "defense": 26, "damage": [9.34, 10.86], "power": 8093, "reward": 27, "drop": ["material.black wolf hide [4]", "material.decayed bones [5]", "wmeat1"], "strength": 32, "dexterity": 29, "intelligence": 13, "noDeathFear": false, "bodyStrength": 0.9, "bodyTall": 0.9, "infoScale": 0.58, "altitude": -0.1, "id": "1eadc2f3-4fef-464e-9ba6-b7ed9b56419d" },
+    { "game": "WolfBlackF9F", "name": "Чёрная волчица", "tier": 11, "health": 83, "attack": 36, "defense": 36, "damage": [12.44, 14.27], "power": 19941, "reward": 50, "drop": ["material.black wolf hide [5]", "material.decayed bones [1]", "wmeat2"], "noDeathFear": false, "bodyStrength": 1.1, "bodyTall": 1.1, "infoScale": 0.6, "id": "45ed54e6-54d1-40ea-bf97-912262923a09" },
+    { "game": "WolfBlackF11F", "name": "Чёрная волчица", "tier": 14, "health": 98, "attack": 47, "defense": 47, "damage": [16.16, 18.78], "power": 46571, "reward": 103, "drop": ["material.black wolf hide [6]", "material.dry bones [5]", "wmeat3"], "id": "b823a5eb-d215-46f8-91b8-0b4ce7f8a285" },
+    { "game": "WolfBlackF14Sand", "name": "Чёрный волк-вожак", "tier": 19, "health": 127, "attack": 61, "defense": 61, "damage": [21.74, 25.26], "power": 148022, "reward": 330, "drop": ["material.black wolf hide [8]", "material.dry bones [5]", "wmeat4", "wmeat2"], "strength": 34, "dexterity": 31, "intelligence": 15, "infoScale": 0.64, "id": "e82c3eb5-bc00-415e-acd0-a568993160a7" },
+    { "game": "ICBroodGuard", "name": "Сторож выводка", "tier": 17, "health": 150, "attack": 66, "defense": 57, "damage": [24, 30], "power": 103542, "reward": 420, "drop": ["material.black wolf hide [7]", "material.dry bones [5]", "wmeat3", "wmeat3"], "bodyStrength": 0.64, "bodyGrace": 0.7, "bodyTall": 0.88, "id": "8826bce4-512e-42aa-9d9a-d789598b31f1" },
+    { "game": "ICBlackback", "name": "Черноспин", "tier": 19, "health": 208, "attack": 79, "defense": 68, "damage": [33, 41], "power": 148022, "reward": 1050, "drop": ["material.black wolf hide [8]", "material.dry bones [5]", "wmeat4", "wmeat2"], "strength": 34, "dexterity": 31, "intelligence": 15, "critChance": 18, "critPower": 79, "bodyStrength": 0.73, "bodyGrace": 0.83, "bodyTall": 1, "infoScale": 0.64, "id": "b571bb93-83e3-40de-8949-5c36e62ded52" }
+  ]
+}

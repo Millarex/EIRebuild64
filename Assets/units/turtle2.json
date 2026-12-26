@@ -1,0 +1,16 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "2bf54c66-9f9e-46f8-943f-13c0e0f7cdd2",
+  "game": "Turtle2",
+  "name": "Черепаха, третья модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.007, "regenerateMana": 0.01, "language": 3, "speedRun": 0.223, "speedWalk": 0.1,
+    "speedSneak": 0.095, "speedCrawl": 0.076, "aiClassStay": 7, "aiClassLie": 7,
+    "defenseShare": [1.15, 1.3, 1.1, 1.1, 1, 1.15, 1], "rightArmWeight": 0.9, "leftArmWeight": 0.9, "rightLegWeight": 1,
+    "leftLegWeight": 1, "model": "unanwitu", "textures": ["turtleblue", "turtlebrown", "turtlegreen"],
+    "steps": ["steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental"],
+    "idleSoundChance": 10, "footprint": 4, "legSegments": 2, "firstStepRight": true, "headHeight": 0.5
+  },
+  "defaults": {}
+}

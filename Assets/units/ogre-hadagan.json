@@ -1,0 +1,17 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "a46b186a-9e46-432f-9f8f-4f7cbd3dc13b",
+  "game": "OgreHadagan",
+  "name": "Огр Хадагана",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0008, "regenerateMana": 0.015, "language": 2, "speedRun": 0.32, "speedWalk": 0.158,
+    "speedSneak": 0.127, "speedCrawl": 0.101, "aiClassStay": 6, "aiClassLie": 6,
+    "defenseShare": [1.5, 1.75, 2, 2.5, 2.25, 2, 1], "headWeight": 0.8, "rightArmWeight": 0.7, "rightArmVitality": 0.55,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.55, "rightLegWeight": 0.7, "rightLegVitality": 0.55, "leftLegWeight": 0.7,
+    "leftLegVitality": 0.55, "model": "unmoog2", "textures": ["Ogre02"], "sounds": "monsters\\Ogre",
+    "steps": ["steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster"],
+    "idleSoundChance": 15, "legSegments": 3
+  },
+  "defaults": {}
+}

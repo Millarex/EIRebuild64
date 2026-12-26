@@ -1,0 +1,14 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "6a4f8195-1501-4e48-bf69-7be4db9e5262",
+  "game": "SpiderTutor",
+  "name": "Паук из обучения",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "speedWalk": 0.151, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [1, 1, 1, 1.08, 0.9, 1.1, 1], "headWeight": 0.8, "rightArmType": "none", "leftArmType": "none",
+    "rightLegType": "none", "rightLegVitality": 0.9, "leftLegType": "none", "leftLegVitality": 0.9, "model": "unmosp",
+    "textures": ["Spider00"], "sounds": "monsters\\Spider", "blood": 2, "legSegments": 4, "headHeight": 0.5
+  },
+  "defaults": {}
+}

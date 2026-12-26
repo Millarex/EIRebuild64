@@ -1,0 +1,27 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "80217a48-19ee-4bc8-a59c-9f1a7767f61a",
+  "game": "Beholder 3",
+  "name": "Красный бехолдер",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.02, "locomotion": 2, "speedRun": 0.22, "speedWalk": 0.11,
+    "speedSneak": 0.088, "speedCrawl": 0.07, "aiClassStay": 3, "aiClassLie": 3, "attackShare": [0, 0, 0, 1, 0, 0, 0],
+    "defenseShare": [1, 1, 1, 10400, 6800, 6800, 1], "headWeight": 0, "rightArmType": "none", "rightArmVitality": 0.34,
+    "leftArmType": "none", "leftArmVitality": 0.34, "rightLegType": "none", "rightLegVitality": 0.67,
+    "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmobe1", "textures": ["Beholder01", "Beholder02"],
+    "sounds": "monsters\\Beholder01",
+    "steps": ["steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01"],
+    "blood": 2
+  },
+  "defaults": {
+    "attackRange": 12, "attackCost": 72, "weaponSound": 16, "strength": 23, "dexterity": 35, "intelligence": 36,
+    "skillGeneral": 60, "magicElemental": 60, "magicSenses": 60, "magicAstral": 60, "senseLife": 6, "hearing": 2,
+    "infoScale": 1.2, "altitude": 1
+  },
+  "prefabs": [
+    { "game": "EvileyeRedM12", "name": "Красный злобоглаз", "tier": 32, "health": 181, "attack": 103, "defense": 103, "damage": [83.84, 83.84], "power": 3766102, "reward": 9448, "drop": ["beholdereyes00"], "id": "a13cb2c3-1a04-443c-9060-4661c3273d9b" },
+    { "game": "EvileyeRedM14", "name": "Красный злобоглаз", "tier": 35, "health": 225, "attack": 117, "defense": 117, "damage": [109.21, 109.21], "power": 7266136, "reward": 20164, "drop": ["beholdereyes00_2"], "skillGeneral": 70, "magicElemental": 70, "magicSenses": 70, "magicAstral": 70, "id": "f380620b-3fe1-44cd-83a1-e960aa46f469" },
+    { "game": "EvileyeRedM16", "name": "Красный злобоглаз", "tier": 41, "health": 291, "attack": 135, "defense": 135, "damage": [141.94, 141.94], "attackCost": 63, "power": 26174041, "reward": 90330, "drop": ["beholdereyes00_3"], "dexterity": 40, "skillGeneral": 80, "magicElemental": 80, "magicSenses": 80, "magicAstral": 80, "id": "ba6a3ad0-3ba7-46ba-9e92-440be9e6553b" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "670f28d1-06ff-465d-b595-c577b1e207e2",
+  "game": "Fungus",
+  "name": "Гриб",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0005, "regenerateMana": 0.1, "locomotion": 3, "speedRun": 0.383, "speedWalk": 0.3,
+    "speedSneak": 0.266667, "speedCrawl": 0.133333, "aiClassStay": 3, "aiClassLie": 3,
+    "attackShare": [0, 0, 0, 0, 1, 0, 0], "headWeight": 1, "torsoWeight": 3, "rightArmType": "none",
+    "rightArmVitality": 0.34, "leftArmType": "none", "leftArmVitality": 0.34, "rightLegType": "none",
+    "rightLegVitality": 0.67, "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmomu1",
+    "textures": ["Mushroom01_1"], "sounds": "monsters\\Fungus00",
+    "steps": ["steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps"],
+    "blood": 0
+  },
+  "defaults": {}
+}

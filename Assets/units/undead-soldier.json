@@ -1,0 +1,17 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "50372abe-a0f6-4aa3-84f1-83941256ee84",
+  "game": "UndeadSoldier",
+  "name": "Нежить-солдат",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0005, "regenerateMana": 0.1, "speedRun": 0.306, "speedWalk": 0.0784, "speedSneak": 0.133333,
+    "speedCrawl": 0.133333, "attackShare": [0, 1, 0, 0, 0, 0, 0], "defenseShare": [1.28, 1.2, 0.83, 1.37, 1.62, 0.73, 1],
+    "headWeight": 0.21, "headVitality": 0.21, "rightArmWeight": 0.21, "rightArmVitality": 0.21, "leftArmWeight": 0.21,
+    "leftArmVitality": 0.21, "rightLegWeight": 0.21, "rightLegVitality": 0.21, "leftLegWeight": 0.21,
+    "leftLegVitality": 0.21, "model": "unmozo0", "textures": ["ZombieMale00"], "sounds": "monsters\\Zombie\\Male",
+    "steps": ["steps\\Human\\Grass", "steps\\Human\\Earth", "steps\\Human\\Stone", "steps\\Human\\Sand", "steps\\Human\\Stone", "steps\\Human\\Grass", "steps\\Human\\Water", "steps\\Human\\Earth", "steps", "steps\\Human\\Snow", "steps\\Human\\Snow", "steps\\Human\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Human\\Stone"],
+    "footprint": 0, "legSegments": 3
+  },
+  "defaults": {}
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "60a28069-4fcc-4e26-8df6-c9b2b8d44fbc",
+  "game": "Banshee DgunDL",
+  "name": "Тёмная баньши-маг Джуна",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "locomotion": 2, "speedRun": 0.17, "speedWalk": 0.176, "speedSneak": 0.1, "speedCrawl": 0.066667,
+    "attackShare": [0, 0, 0, 0, 0, 1, 0], "headWeight": 0.34, "headVitality": 0.34, "rightArmWeight": 0.34,
+    "rightArmVitality": 0.34, "leftArmWeight": 0.34, "leftArmVitality": 0.34, "rightLegType": "none",
+    "rightLegVitality": 0.67, "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmoba1",
+    "textures": ["Banshee00", "Banshee01"], "centerShift": 0.25, "sounds": "monsters\\banshee01",
+    "steps": ["steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee"],
+    "blood": 0, "castEffect": 0
+  },
+  "defaults": {}
+}

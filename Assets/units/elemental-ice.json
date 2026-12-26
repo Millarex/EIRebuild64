@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "4cd3dce3-17b6-42ae-a76d-8d8d068c1da9",
+  "game": "Elemental Ice",
+  "name": "Элементаль льда",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0027, "regenerateMana": 0.02, "speedRun": 0.18, "speedWalk": 0.089, "speedSneak": 0.071,
+    "speedCrawl": 0.057, "aiClassStay": 6, "aiClassLie": 5, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [1.15, 1, 0.7, 1.15, 2.5, 1.15, 1], "headWeight": 1, "rightArmWeight": 1, "rightArmVitality": 1.01,
+    "leftArmWeight": 1, "leftArmVitality": 1.01, "rightLegWeight": 1, "leftLegWeight": 1, "model": "unmoel2",
+    "textures": ["Earth01"], "sounds": "monsters\\Elemental",
+    "steps": ["steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental"],
+    "blood": 7, "footprint": 6, "legSegments": 2, "skinSound": "Stone", "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 6.31, "attackCost": 60, "strength": 67, "dexterity": 21, "intelligence": 5, "critChance": 16,
+    "critPower": 55, "vampirism": [2, 0.75, 0.25], "skillGeneral": 55, "sight": 10, "hearing": 2, "seenBySight": 1.5,
+    "seenByLife": 1.5, "infoScale": 1.5, "footShake": 0.1
+  },
+  "prefabs": [
+    { "game": "ElementalIceF9", "name": "Элементаль льда", "tier": 24, "health": 275, "attack": 58, "defense": 0, "damage": [36.78, 42.74], "power": 233579, "reward": 1209, "drop": ["elementalice00"], "dexterity": 20, "vampirism": [2, 0.75, 0, 25], "id": "fcfdee38-2adf-4f38-8c25-6afa75091b8d" },
+    { "game": "ElementalIceF11", "name": "Элементаль льда", "tier": 27, "health": 349, "attack": 68, "defense": 0, "damage": [48.01, 55.8], "power": 475688, "reward": 2639, "drop": ["elementalice00_2"], "skillGeneral": 65, "bodyTall": 0.7, "footShake": 0.2, "id": "97b2fe93-3108-43b2-a99e-40b80a370dcd" },
+    { "game": "ElementalIceF15", "name": "Элементаль льда", "tier": 30, "health": 400, "attack": 78, "defense": 0, "damage": [63, 73.16], "power": 947210, "reward": 5715, "drop": ["elementalice00_3"], "skillGeneral": 85, "bodyTall": 1, "footShake": 0.3, "id": "70b5709e-b722-4eb8-991d-1275dd972d13" }
+  ]
+}

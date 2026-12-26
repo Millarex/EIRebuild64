@@ -1,0 +1,887 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bases"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Постоянный GUID. У копии должен быть новый"
+          },
+          "name": {
+            "type": "string",
+            "description": "Подпись"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          },
+          "extends": {
+            "type": "string",
+            "pattern": "^.+ \\| [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "description": "Ссылка на основу: подпись | GUID"
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "typeId": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Кто это: 50 гуманоид, 51 монстр, 52 зверь"
+              },
+              "regenerateHealth": {
+                "type": "number",
+                "description": "Живучесть. Восстановление здоровья, доля от наибольшего"
+              },
+              "regenerateMana": {
+                "type": "number",
+                "description": "Живучесть. Восстановление маны, доля от наибольшей"
+              },
+              "language": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Поведение. Язык"
+              },
+              "locomotion": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Движение. Передвижение: 0 ходит, 1 парит, 2 стоит, 3 летает"
+              },
+              "visionArc": {
+                "type": "number",
+                "description": "Поведение. Угол обзора, °"
+              },
+              "speedRun": {
+                "type": "number",
+                "description": "Движение. Скорость: бег"
+              },
+              "speedWalk": {
+                "type": "number",
+                "description": "Движение. Скорость: шаг"
+              },
+              "speedSneak": {
+                "type": "number",
+                "description": "Движение. Скорость: крадучись"
+              },
+              "speedCrawl": {
+                "type": "number",
+                "description": "Движение. Скорость: ползком"
+              },
+              "attackDistance": {
+                "type": "number",
+                "description": "Бой. Наименьшая дистанция атаки, м"
+              },
+              "aiClassStay": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Движение. Размер для поиска пути, стоя"
+              },
+              "aiClassLie": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Движение. Размер для поиска пути, лёжа"
+              },
+              "attackShare": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 7,
+                "maxItems": 7,
+                "description": "Бой. Доли урона: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+              },
+              "defenseShare": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 7,
+                "maxItems": 7,
+                "description": "Живучесть. Доли защиты: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+              },
+              "headType": {
+                "type": "string",
+                "description": "Части тела. Голова: тип части тела"
+              },
+              "headIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Служебное. Голова: номер типа, движок считает его сам"
+              },
+              "headWeight": {
+                "type": "number",
+                "description": "Части тела. Голова: доля здоровья"
+              },
+              "headVitality": {
+                "type": "number",
+                "description": "Части тела. Голова: влияние на общее здоровье"
+              },
+              "torsoType": {
+                "type": "string",
+                "description": "Части тела. Тело: тип части тела"
+              },
+              "torsoIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Служебное. Тело: номер типа, движок считает его сам"
+              },
+              "torsoWeight": {
+                "type": "number",
+                "description": "Части тела. Тело: доля здоровья"
+              },
+              "torsoVitality": {
+                "type": "number",
+                "description": "Части тела. Тело: влияние на общее здоровье"
+              },
+              "rightArmType": {
+                "type": "string",
+                "description": "Части тела. Правая рука: тип части тела"
+              },
+              "rightArmIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Служебное. Правая рука: номер типа, движок считает его сам"
+              },
+              "rightArmWeight": {
+                "type": "number",
+                "description": "Части тела. Правая рука: доля здоровья"
+              },
+              "rightArmVitality": {
+                "type": "number",
+                "description": "Части тела. Правая рука: влияние на общее здоровье"
+              },
+              "leftArmType": {
+                "type": "string",
+                "description": "Части тела. Левая рука: тип части тела"
+              },
+              "leftArmIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Служебное. Левая рука: номер типа, движок считает его сам"
+              },
+              "leftArmWeight": {
+                "type": "number",
+                "description": "Части тела. Левая рука: доля здоровья"
+              },
+              "leftArmVitality": {
+                "type": "number",
+                "description": "Части тела. Левая рука: влияние на общее здоровье"
+              },
+              "rightLegType": {
+                "type": "string",
+                "description": "Части тела. Правая нога: тип части тела"
+              },
+              "rightLegIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Служебное. Правая нога: номер типа, движок считает его сам"
+              },
+              "rightLegWeight": {
+                "type": "number",
+                "description": "Части тела. Правая нога: доля здоровья"
+              },
+              "rightLegVitality": {
+                "type": "number",
+                "description": "Части тела. Правая нога: влияние на общее здоровье"
+              },
+              "leftLegType": {
+                "type": "string",
+                "description": "Части тела. Левая нога: тип части тела"
+              },
+              "leftLegIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Служебное. Левая нога: номер типа, движок считает его сам"
+              },
+              "leftLegWeight": {
+                "type": "number",
+                "description": "Части тела. Левая нога: доля здоровья"
+              },
+              "leftLegVitality": {
+                "type": "number",
+                "description": "Части тела. Левая нога: влияние на общее здоровье"
+              },
+              "model": {
+                "type": "string",
+                "description": "Внешность. Маска имени модели"
+              },
+              "textures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Внешность. Основные текстуры"
+              },
+              "textures2": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Внешность. Дополнительные текстуры"
+              },
+              "centerShift": {
+                "type": "number",
+                "description": "Внешность. Сдвиг центра вращения"
+              },
+              "sounds": {
+                "type": "string",
+                "description": "Звук. Папка звуков"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Звук. Звуки шагов по поверхностям"
+              },
+              "animAttack": {
+                "type": "number",
+                "description": "Анимация. Скорость анимации: удар"
+              },
+              "animCast": {
+                "type": "number",
+                "description": "Анимация. Скорость анимации: заклинание"
+              },
+              "animHit": {
+                "type": "number",
+                "description": "Анимация. Скорость анимации: ранение"
+              },
+              "animDeath": {
+                "type": "number",
+                "description": "Анимация. Скорость анимации: смерть"
+              },
+              "animCross": {
+                "type": "number",
+                "description": "Анимация. Скорость анимации: переход"
+              },
+              "animSpecial": {
+                "type": "number",
+                "description": "Анимация. Скорость анимации: особая"
+              },
+              "idleSoundChance": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Звук. Шанс звука в покое"
+              },
+              "attackSoundChance": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Звук. Шанс звука при атаке"
+              },
+              "blood": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Внешность. Тип крови"
+              },
+              "castEffect": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Внешность. Частицы при начале заклинания"
+              },
+              "footprint": {
+                "type": "integer",
+                "description": "Внешность. Тип следа, -1 без следов"
+              },
+              "legSegments": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Внешность. Видимых сегментов ног"
+              },
+              "skinSound": {
+                "type": "string",
+                "description": "Звук. Тип кожи для звука удара"
+              },
+              "firstStepRight": {
+                "type": "boolean",
+                "description": "Анимация. Начинает шаг с правой ноги"
+              },
+              "headHeight": {
+                "type": "number",
+                "description": "Внешность. Высота подбородка относительно роста"
+              },
+              "mouthX": {
+                "type": "integer",
+                "description": "Внешность. Рот на текстуре: X"
+              },
+              "mouthY": {
+                "type": "integer",
+                "description": "Внешность. Рот на текстуре: Y"
+              },
+              "mouthWidth": {
+                "type": "integer",
+                "description": "Внешность. Рот на текстуре: ширина"
+              },
+              "mouthHeight": {
+                "type": "integer",
+                "description": "Внешность. Рот на текстуре: высота"
+              }
+            }
+          },
+          "defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tier": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Ступень"
+              },
+              "health": {
+                "type": "number",
+                "description": "Живучесть. Здоровье"
+              },
+              "mana": {
+                "type": "number",
+                "description": "Живучесть. Мана"
+              },
+              "armor": {
+                "type": "number",
+                "description": "Живучесть. Множитель поглощения урона"
+              },
+              "attack": {
+                "type": "number",
+                "description": "Бой. Атака"
+              },
+              "attackSpread": {
+                "type": "number",
+                "description": "Бой. Случайный разброс атаки"
+              },
+              "defense": {
+                "type": "number",
+                "description": "Бой. Защита"
+              },
+              "damage": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Бой. Урон родным оружием, от и до"
+              },
+              "attackRange": {
+                "type": "number",
+                "description": "Бой. Дальность удара, м"
+              },
+              "attackCost": {
+                "type": "number",
+                "description": "Бой. Очки действия на удар"
+              },
+              "move": {
+                "type": "number",
+                "description": "Бой. Очки движения"
+              },
+              "weaponWeight": {
+                "type": "number",
+                "description": "Бой. Вес родного оружия"
+              },
+              "weaponType": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Бой. Тип родного оружия"
+              },
+              "weaponSound": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Бой. Тип оружия для звука удара"
+              },
+              "power": {
+                "type": "number",
+                "description": "Награда. Сила врага, опыт для расчётов Lua"
+              },
+              "reward": {
+                "type": "number",
+                "description": "Награда. Опыт за убийство"
+              },
+              "drop": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Добыча. Вещи, которые выпадают всегда"
+              },
+              "commonLootChance": {
+                "type": "number",
+                "description": "Добыча. Обычная добыча: шанс, %"
+              },
+              "commonLootMask": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Добыча. Обычная добыча: маска вещей"
+              },
+              "commonLootMin": {
+                "type": "number",
+                "description": "Добыча. Обычная добыча: цена от"
+              },
+              "commonLootMax": {
+                "type": "number",
+                "description": "Добыча. Обычная добыча: цена до"
+              },
+              "rareLootChance": {
+                "type": "number",
+                "description": "Добыча. Редкая добыча: шанс, %"
+              },
+              "rareLootMask": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Добыча. Редкая добыча: маска вещей"
+              },
+              "rareLootMin": {
+                "type": "number",
+                "description": "Добыча. Редкая добыча: цена от"
+              },
+              "rareLootMax": {
+                "type": "number",
+                "description": "Добыча. Редкая добыча: цена до"
+              },
+              "wears": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Снаряжение. Одежда и броня"
+              },
+              "weapon": {
+                "type": "string",
+                "description": "Снаряжение. Оружие в правой руке"
+              },
+              "weapon2": {
+                "type": "string",
+                "description": "Снаряжение. Второе оружие или щит"
+              },
+              "spells": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Снаряжение. Заклинания и приёмы"
+              },
+              "hasStats": {
+                "type": "boolean",
+                "description": "Характеристики. Есть строка в таблице UnitStat"
+              },
+              "strength": {
+                "type": "number",
+                "description": "Характеристики. Сила"
+              },
+              "dexterity": {
+                "type": "number",
+                "description": "Характеристики. Ловкость"
+              },
+              "intelligence": {
+                "type": "number",
+                "description": "Характеристики. Интеллект"
+              },
+              "critChance": {
+                "type": "number",
+                "description": "Характеристики. Шанс критического удара, %"
+              },
+              "critPower": {
+                "type": "number",
+                "description": "Характеристики. Мощь критического удара, %"
+              },
+              "bonusLoad": {
+                "type": "number",
+                "description": "Характеристики. Бонус нагрузки"
+              },
+              "bonusParryChance": {
+                "type": "number",
+                "description": "Характеристики. Бонус парирования"
+              },
+              "bonusRegeneration": {
+                "type": "number",
+                "description": "Характеристики. Бонус восстановления здоровья"
+              },
+              "bonusDamagePhys": {
+                "type": "number",
+                "description": "Характеристики. Бонус физического урона"
+              },
+              "bonusDamageMagic": {
+                "type": "number",
+                "description": "Характеристики. Бонус магического урона"
+              },
+              "bonusDefense": {
+                "type": "number",
+                "description": "Характеристики. Бонус защиты"
+              },
+              "bonusAttack": {
+                "type": "number",
+                "description": "Характеристики. Бонус атаки"
+              },
+              "bonusMana": {
+                "type": "number",
+                "description": "Характеристики. Бонус маны"
+              },
+              "bonusSight": {
+                "type": "number",
+                "description": "Характеристики. Бонус заметности"
+              },
+              "bonusHearing": {
+                "type": "number",
+                "description": "Характеристики. Бонус слышимости"
+              },
+              "bonusActions": {
+                "type": "number",
+                "description": "Характеристики. Бонус действий"
+              },
+              "bonusDamageHead": {
+                "type": "number",
+                "description": "Характеристики. Бонус урона в голову"
+              },
+              "bonusDamageBackstab": {
+                "type": "number",
+                "description": "Характеристики. Бонус урона со спины"
+              },
+              "bonusRestoration": {
+                "type": "number",
+                "description": "Характеристики. Бонус восстановления маны"
+              },
+              "racialArmor": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Живучесть. Расовая броня: колющий, рубящий, дробящий, огонь, молния, вода, %"
+              },
+              "vampirism": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Живучесть. Вампиризм: столбцы таблицы VampSpellAdds после имени"
+              },
+              "noDeathFear": {
+                "type": "boolean",
+                "description": "Живучесть. «Страх смерти» не действует"
+              },
+              "skillGeneral": {
+                "type": "number",
+                "description": "Навыки. Навык по умолчанию"
+              },
+              "skillSteal": {
+                "type": "number",
+                "description": "Навыки. Кража"
+              },
+              "skillTame": {
+                "type": "number",
+                "description": "Навыки. Приручение"
+              },
+              "skillPeripheral": {
+                "type": "number",
+                "description": "Навыки. Боковое зрение"
+              },
+              "magicElemental": {
+                "type": "number",
+                "description": "Навыки. Магия стихий"
+              },
+              "magicSenses": {
+                "type": "number",
+                "description": "Навыки. Магия чувств"
+              },
+              "magicAstral": {
+                "type": "number",
+                "description": "Навыки. Магия астрала"
+              },
+              "sight": {
+                "type": "number",
+                "description": "Чувства. Зрение, м"
+              },
+              "heatVision": {
+                "type": "number",
+                "description": "Чувства. Ночное зрение"
+              },
+              "senseLife": {
+                "type": "number",
+                "description": "Чувства. Чутьё на живое"
+              },
+              "hearing": {
+                "type": "number",
+                "description": "Чувства. Слух"
+              },
+              "smell": {
+                "type": "number",
+                "description": "Чувства. Нюх"
+              },
+              "tracking": {
+                "type": "number",
+                "description": "Чувства. Выслеживание по следам"
+              },
+              "seenBySight": {
+                "type": "number",
+                "description": "Чувства. Заметность для зрения"
+              },
+              "seenByHeat": {
+                "type": "number",
+                "description": "Чувства. Заметность для ночного зрения"
+              },
+              "seenByLife": {
+                "type": "number",
+                "description": "Чувства. Заметность для чутья на живое"
+              },
+              "seenByHearing": {
+                "type": "number",
+                "description": "Чувства. Заметность для слуха"
+              },
+              "seenBySmell": {
+                "type": "number",
+                "description": "Чувства. Заметность для нюха"
+              },
+              "seenByTracks": {
+                "type": "number",
+                "description": "Чувства. Заметность следов"
+              },
+              "skin": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Внешность. Номер текстуры кожи"
+              },
+              "hair": {
+                "type": "integer",
+                "description": "Внешность. Номер причёски"
+              },
+              "bodyStrength": {
+                "type": "number",
+                "description": "Внешность. Телосложение: сила"
+              },
+              "bodyGrace": {
+                "type": "number",
+                "description": "Внешность. Телосложение: стройность"
+              },
+              "bodyTall": {
+                "type": "number",
+                "description": "Внешность. Телосложение: рост"
+              },
+              "infoScale": {
+                "type": "number",
+                "description": "Внешность. Масштаб в окне сведений"
+              },
+              "altitude": {
+                "type": "number",
+                "description": "Внешность. Высота над землёй, м"
+              },
+              "footShake": {
+                "type": "number",
+                "description": "Внешность. Тряска камеры от шагов, м"
+              },
+              "dialogDistance": {
+                "type": "number",
+                "description": "Внешность. Камера в диалоге: расстояние"
+              },
+              "dialogHeight": {
+                "type": "number",
+                "description": "Внешность. Камера в диалоге: высота"
+              },
+              "voice": {
+                "type": "string",
+                "description": "Внешность. Папка голоса"
+              },
+              "raceIndex": {
+                "type": "integer",
+                "description": "Служебное. Номер расы, движок считает его сам"
+              },
+              "hasPerks": {
+                "type": "boolean",
+                "description": "Умения. Есть строка в таблице UnitPerk"
+              },
+              "perkMelee": {
+                "type": "number",
+                "description": "Умения. Навык: ближний бой"
+              },
+              "perkArchery": {
+                "type": "number",
+                "description": "Умения. Навык: дальний бой"
+              },
+              "perkScience": {
+                "type": "number",
+                "description": "Умения. Навык: кража"
+              },
+              "perkStealing": {
+                "type": "number",
+                "description": "Умения. Не используется: Stealing"
+              },
+              "perkTame": {
+                "type": "number",
+                "description": "Умения. Не используется: Tame"
+              },
+              "perkBackstabSkill": {
+                "type": "number",
+                "description": "Умения. Не используется: Backstab"
+              },
+              "perkElemental": {
+                "type": "number",
+                "description": "Умения. Навык: магия"
+              },
+              "perkSenses": {
+                "type": "number",
+                "description": "Умения. Не используется: Senses"
+              },
+              "perkAstral": {
+                "type": "number",
+                "description": "Умения. Не используется: Astral"
+              },
+              "perkStealth": {
+                "type": "number",
+                "description": "Умения. Не используется: Stealth"
+              },
+              "perkAwareness": {
+                "type": "number",
+                "description": "Умения. Не используется: Awareness"
+              },
+              "perkStrength": {
+                "type": "number",
+                "description": "Умения. Сила"
+              },
+              "perkLift": {
+                "type": "number",
+                "description": "Умения. Нагрузка"
+              },
+              "perkHealth": {
+                "type": "number",
+                "description": "Умения. Здоровье"
+              },
+              "perkBlockPower": {
+                "type": "number",
+                "description": "Умения. Мощь блока"
+              },
+              "perkCritPower": {
+                "type": "number",
+                "description": "Умения. Мощь критического удара"
+              },
+              "perkArmory": {
+                "type": "number",
+                "description": "Умения. Ношение доспехов"
+              },
+              "perkWeaponsHeavy": {
+                "type": "number",
+                "description": "Умения. Тяжёлое оружие"
+              },
+              "perkFire": {
+                "type": "number",
+                "description": "Умения. Огонь"
+              },
+              "perkLightning": {
+                "type": "number",
+                "description": "Умения. Молния"
+              },
+              "perkAcid": {
+                "type": "number",
+                "description": "Умения. Вода"
+              },
+              "perkDexterity": {
+                "type": "number",
+                "description": "Умения. Ловкость"
+              },
+              "perkTrickster": {
+                "type": "number",
+                "description": "Умения. Проныра"
+              },
+              "perkCritChance": {
+                "type": "number",
+                "description": "Умения. Шанс критического удара"
+              },
+              "perkBlockChance": {
+                "type": "number",
+                "description": "Умения. Шанс блокирования"
+              },
+              "perkQuickness": {
+                "type": "number",
+                "description": "Умения. Адреналин"
+              },
+              "perkBackstab": {
+                "type": "number",
+                "description": "Умения. Ликвидатор"
+              },
+              "perkWeaponsLight": {
+                "type": "number",
+                "description": "Умения. Лёгкое оружие"
+              },
+              "perkIntelligence": {
+                "type": "number",
+                "description": "Умения. Интеллект"
+              },
+              "perkSpirit": {
+                "type": "number",
+                "description": "Умения. Восстановление"
+              },
+              "perkParryChance": {
+                "type": "number",
+                "description": "Умения. Шанс парирования"
+              },
+              "perkAnatomy": {
+                "type": "number",
+                "description": "Умения. Знание анатомии"
+              },
+              "perkCaster": {
+                "type": "number",
+                "description": "Умения. Опытный заклинатель"
+              },
+              "perkFlow": {
+                "type": "number",
+                "description": "Умения. Управление потоками"
+              },
+              "perkMagic": {
+                "type": "number",
+                "description": "Умения. Запас сил"
+              },
+              "perkWeaponsMiddle": {
+                "type": "number",
+                "description": "Умения. Среднее оружие"
+              },
+              "perkNightVision": {
+                "type": "number",
+                "description": "Умения. Затычка: NightVision"
+              },
+              "perkWeaponsMaster": {
+                "type": "number",
+                "description": "Умения. Мастер оружия"
+              },
+              "perkMagicBlood": {
+                "type": "number",
+                "description": "Умения. Магическая кровь"
+              },
+              "perkDuelist": {
+                "type": "number",
+                "description": "Умения. Дуэлянт"
+              },
+              "perkStrongMan": {
+                "type": "number",
+                "description": "Умения. Силач"
+              },
+              "perkDexMan": {
+                "type": "number",
+                "description": "Умения. Ловкач"
+              },
+              "perkWiseMan": {
+                "type": "number",
+                "description": "Умения. Мудрец"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

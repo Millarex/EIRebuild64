@@ -1,0 +1,18 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "b0001afa-3b92-4fbf-a62c-0511b6213448",
+  "game": "Golem 2",
+  "name": "Голем, модель 2",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.015, "visionArc": 60, "speedRun": 0.18, "speedWalk": 0.076, "speedSneak": 0.06,
+    "speedCrawl": 0.048, "aiClassStay": 6, "aiClassLie": 6, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [1.125, 1.05, 0.9, 1.15, 0.85, 1.15, 1], "headWeight": 0, "rightArmWeight": 0.85,
+    "rightArmVitality": 0.85, "leftArmWeight": 0.85, "leftArmVitality": 0.85, "rightLegType": "none",
+    "rightLegVitality": 0.85, "leftLegType": "none", "leftLegVitality": 0.85, "model": "unmogo2",
+    "textures": ["Golem01"], "sounds": "monsters\\Golem01",
+    "steps": ["steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01"],
+    "blood": 8, "footprint": 5, "legSegments": 3, "skinSound": "Stone"
+  },
+  "defaults": {}
+}

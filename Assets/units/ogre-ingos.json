@@ -1,0 +1,29 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "cbcf80ab-7905-4680-a7b4-1c55f8b3677c",
+  "game": "OgreIngos",
+  "name": "Огр Ингоса",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.015, "language": 2, "speedRun": 0.32, "speedWalk": 0.158,
+    "speedSneak": 0.127, "speedCrawl": 0.101, "aiClassStay": 6, "aiClassLie": 6,
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "rightArmWeight": 0.8, "rightArmVitality": 0.8,
+    "leftArmWeight": 0.8, "leftArmVitality": 0.8, "rightLegWeight": 0.9, "rightLegVitality": 0.9, "leftLegWeight": 0.9,
+    "leftLegVitality": 0.9, "model": "unmoog1", "textures": ["Ogre03"], "sounds": "monsters\\ogre",
+    "steps": ["steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster"],
+    "idleSoundChance": 15, "footprint": 9, "legSegments": 3
+  },
+  "defaults": {
+    "armor": 2.1, "attackRange": 1, "attackCost": 53, "weaponSound": 9, "commonLootMin": 135, "commonLootMax": 155,
+    "rareLootChance": 100, "rareLootMin": 68, "rareLootMax": 1700, "strength": 52, "dexterity": 29, "intelligence": 14,
+    "critChance": 4, "critPower": 15, "skillGeneral": 40, "skillSteal": 0, "magicAstral": 108, "sight": 14,
+    "heatVision": 70, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 0.6, "infoScale": 1.34, "altitude": 0.2,
+    "footShake": 0.5
+  },
+  "prefabs": [
+    { "game": "OgreIngosF14", "name": "Людоед", "tier": 24, "health": 245, "attack": 66, "defense": 66, "damage": [61.08, 62.62], "attackCost": 55, "power": 287984, "reward": 1209, "drop": ["2h bone club.burned bones", "material.tanned thin [12]", "material.ogre snow leather [4]"], "magicAstral": 90, "bodyTall": 0.5, "infoScale": 1.31, "id": "bd384ddc-b085-4f1f-828b-33da89b64912" },
+    { "game": "OgreIngosF16", "name": "Людоед", "tier": 27, "health": 282, "attack": 75, "defense": 75, "damage": [79.42, 81.42], "power": 586530, "reward": 2639, "drop": ["2h bone club.burned bones", "material.tanned thin [13]", "material.ogre snow leather [4]"], "commonLootMin": 245, "commonLootMax": 282, "rareLootMin": 123, "rareLootMax": 3075, "id": "4ec7f83a-b0cc-4100-a2b1-4ebfa57d9e1f" },
+    { "game": "OgreIngosF17", "name": "Матёрый людоед", "tier": 27, "health": 367, "attack": 83, "defense": 83, "damage": [105.72, 108.4], "power": 1168074, "reward": 5715, "drop": ["2h bone club.burned bones", "material.ogre snow leather [6]"], "commonLootMin": 488, "commonLootMax": 561, "rareLootMin": 244, "rareLootMax": 6100, "strength": 54, "noDeathFear": true, "id": "f3e6d0e0-1824-41fb-b410-574a22372db3" },
+    { "game": "OgreIngosF18", "name": "Матёрый людоед", "tier": 33, "health": 420, "armor": 10.31, "attack": 95, "defense": 95, "damage": [105.72, 108.4], "power": 2285341, "reward": 12280, "drop": ["2h bone club.dragon green bones", "material.ogre snow leather [8]"], "commonLootMin": 810, "commonLootMax": 932, "rareLootMin": 405, "rareLootMax": 10125, "strength": 54, "dexterity": 31, "noDeathFear": true, "magicAstral": 130, "bodyTall": 0.7, "infoScale": 1.36, "id": "c923b27e-26e5-4218-8395-f0f7a0133742" }
+  ]
+}

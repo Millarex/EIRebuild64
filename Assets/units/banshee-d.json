@@ -1,0 +1,24 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "a4b25766-46aa-40be-a580-00bf52111629",
+  "game": "BansheeD",
+  "name": "Тёмная баньши",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "locomotion": 2, "speedRun": 0.304, "speedWalk": 0.22, "speedSneak": 0.1214, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [0, 0, 0, 10000, 10000, 10000, 1], "headWeight": 0.34, "headVitality": 0.34, "rightArmWeight": 0.34,
+    "rightArmVitality": 0.34, "leftArmWeight": 0.34, "leftArmVitality": 0.34, "rightLegType": "none",
+    "rightLegVitality": 0.67, "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmoba2",
+    "textures": ["Banshee00", "Banshee01"], "centerShift": 0.25, "sounds": "monsters\\banshee00",
+    "steps": ["steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee"],
+    "blood": 0, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 0.0055, "attackRange": 8, "attackCost": 80, "weaponSound": 16, "strength": 12, "dexterity": 45,
+    "intelligence": 30, "vampirism": [1, 0.75, 0.25], "magicElemental": 40, "magicSenses": 130, "magicAstral": 60,
+    "sight": 8, "senseLife": 9, "hearing": 2, "altitude": 0.2, "perkElemental": 80, "perkAcid": 2
+  },
+  "prefabs": [
+    { "game": "BansheeDarkM12Canyon", "name": "Чёрная баньши", "tier": 29, "health": 74, "attack": 97, "defense": 97, "damage": [50.23, 50.23], "power": 1735110, "reward": 4398, "drop": ["bansheerobe01", "bansheerune01", "Spell Container[acid_ray{e2;e2;m2;im2;im2;im2;im2;im2}]", "Spell Container[acid_fog{e2;fe;m2;m2;im2;im2;im2;im2}]"], "spells": ["acid_ray{e2;e2;m2;im2;im2;im2;im2;im2}", "acid_fog{e2;fe;m2;m2;im2;im2;im2;im2}"], "id": "1c70091d-ee40-4d19-9e68-725983679db3" }
+  ]
+}

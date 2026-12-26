@@ -1,0 +1,15 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "67fb4ddc-b7b6-4f73-8c5c-a9cf4c883837",
+  "game": "OctopusLider",
+  "name": "Вожак осьминогов",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.001, "language": 4, "locomotion": 2, "speedWalk": 0.152, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1, 1, 1, 10000, 10000, 10000, 1], "headWeight": 0.666, "rightArmWeight": 0.25,
+    "rightArmVitality": 0.25, "leftArmWeight": 0.25, "leftArmVitality": 0.25, "rightLegWeight": 0.25,
+    "rightLegVitality": 0.25, "leftLegWeight": 0.25, "leftLegVitality": 0.25, "model": "unmomi",
+    "textures": ["MindFlayer00"], "sounds": "monsters\\Mindflyer", "idleSoundChance": 20, "blood": 3
+  },
+  "defaults": {}
+}

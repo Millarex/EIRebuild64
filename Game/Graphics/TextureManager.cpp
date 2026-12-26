@@ -1111,7 +1111,7 @@ BOOL CTextureManager::ComposeTexture(CString &szResultName, const STextureSetDes
     int nCount = 0;
     if (set.characterAtlas == 4)
     {
-        // Exact source quadrant layout: helm/shield above right/left weapon.
+        // Helm above the right weapon; the left weapon or shield is bottom right.
         std::vector<DWORD> layer(512 * 512);
         for (int slot = 0; slot < 4; ++slot)
         {

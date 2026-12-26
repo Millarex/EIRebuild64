@@ -1,0 +1,64 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "54201722-914b-4421-adad-48177825c322",
+  "game": "Dog",
+  "name": "Собака",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.0035, "regenerateMana": 0.03, "speedRun": 0.33, "speedWalk": 0.165, "speedSneak": 0.132,
+    "speedCrawl": 0.106, "defenseShare": [0.92, 1, 1.1, 0.9, 1.07, 1.1, 1], "model": "unanhodo",
+    "textures": ["Dog00", "Dog01"], "centerShift": -0.293, "sounds": "animals\\dog", "footprint": 25
+  },
+  "defaults": {
+    "armor": 1.14, "attackCost": 45, "strength": 31, "dexterity": 32, "critChance": 15, "critPower": 69,
+    "skillGeneral": 40, "skillTame": 40, "heatVision": 90, "hearing": 5, "bodyTall": 0.8
+  },
+  "variants": [
+    {
+      "name": "Собака",
+      "note": "DogGreyF",
+      "defaults": {
+        "dexterity": 31
+      },
+      "prefabs": [
+        { "game": "DogGreyF1", "name": "Собака", "tier": 1, "health": 33, "attack": 7, "defense": 7, "damage": [4.46, 4.92], "power": 2150, "reward": 12, "drop": ["dogskin00"], "skillGeneral": 30, "skillTame": 30, "sight": 15, "bodyTall": 0.1, "id": "42e8177c-33e9-42ed-af7f-334b8d907811" },
+        { "game": "DogGreyF2", "name": "Собака", "tier": 2, "health": 42, "attack": 10, "defense": 10, "damage": [4.73, 5.23], "power": 2261, "reward": 13, "drop": ["dogskin00"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.1, "id": "80329456-4eb3-4706-839e-3ecbea0fb867" },
+        { "game": "DogGreyF3", "name": "Собака", "tier": 4, "health": 47, "attack": 14, "defense": 14, "damage": [5, 5.53], "power": 2601, "reward": 14, "drop": ["dogskin00"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.1, "id": "ac53714e-f663-49d7-9c7d-1eafa09ef017" },
+        { "game": "DogGreyF4", "name": "Собака", "tier": 5, "health": 52, "attack": 19, "defense": 19, "damage": [6.84, 7.57], "power": 3563, "reward": 17, "drop": ["dogskin00"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.4, "id": "e23a1d2d-2583-4952-bb7c-0ea51084ddda" },
+        { "game": "DogGreyF6", "name": "Собака", "tier": 8, "health": 65, "attack": 28, "defense": 28, "damage": [7.2, 7.96], "power": 7936, "reward": 27, "drop": ["dogskin00"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.6, "id": "3bffe1ea-a54c-42cb-acd8-2fcced5661c1" },
+        { "game": "DogGreyF8", "name": "Собака", "tier": 11, "health": 82, "attack": 39, "defense": 39, "damage": [9.65, 10.66], "power": 19029, "reward": 50, "drop": ["dogskin00"], "strength": 33, "dexterity": 32, "id": "33a177a0-7438-492e-a3d3-b71b9fce385f" },
+        { "game": "DogGreyF10", "name": "Собака", "tier": 14, "health": 97, "attack": 49, "defense": 49, "damage": [12.63, 13.97], "power": 44293, "reward": 103, "drop": ["dogskin00"], "strength": 33, "dexterity": 32, "id": "83b2f100-ab98-43b4-bb22-cf2a5671a660" },
+        { "game": "DogGreyF12", "name": "Собака", "tier": 17, "health": 129, "attack": 59, "defense": 59, "damage": [12.78, 14.12], "power": 98342, "reward": 223, "drop": ["dogskin00"], "strength": 34, "dexterity": 32, "noDeathFear": true, "id": "08a211fb-9d89-4d83-9d8b-53bbd19327e5" },
+        { "game": "DogGreyF13", "name": "Собака", "tier": 19, "health": 138, "attack": 63, "defense": 63, "damage": [17.09, 18.88], "power": 137081, "reward": 330, "drop": ["dogskin00"], "strength": 34, "dexterity": 32, "noDeathFear": true, "id": "8454ca7f-8abb-4c83-9706-1d4980c2178b" },
+        { "game": "DogGreyF14", "name": "Собака", "tier": 20, "health": 150, "attack": 69, "defense": 69, "damage": [17.17, 18.97], "power": 209490, "reward": 487, "drop": ["dogskin00"], "strength": 34, "dexterity": 33, "noDeathFear": true, "id": "f724653e-369d-4f85-a429-07a928b752b3" },
+        { "game": "DogGreyF15", "name": "Собака", "tier": 22, "health": 160, "attack": 71, "defense": 71, "damage": [17.17, 18.97], "power": 285484, "reward": 720, "drop": ["dogskin00"], "strength": 34, "dexterity": 33, "noDeathFear": true, "id": "db3eed15-555a-4ea1-aa8a-5c7e80cf553f" },
+        { "game": "DogGreyF16", "name": "Собака", "tier": 23, "health": 174, "attack": 78, "defense": 78, "damage": [22.33, 24.68], "attackCost": 43, "power": 429814, "reward": 1063, "drop": ["dogskin00"], "strength": 34, "dexterity": 33, "noDeathFear": true, "id": "5582b896-5388-4d3a-abd7-c349d791e1cf" },
+        { "game": "DogGreyF17", "name": "Собака", "tier": 25, "health": 195, "attack": 82, "defense": 82, "damage": [22.33, 24.68], "attackCost": 43, "power": 584230, "reward": 1566, "drop": ["dogskin00"], "strength": 36, "dexterity": 33, "noDeathFear": true, "id": "86076104-6cef-4db1-9afb-229af776050e" }
+      ]
+    },
+    {
+      "name": "Собака",
+      "note": "DogRedF",
+      "defaults": {
+        "armor": 4.56, "attackCost": 43, "strength": 32, "dexterity": 37, "noDeathFear": true, "skillGeneral": 80,
+        "skillTame": 80, "heatVision": 100, "bodyTall": 0.9
+      },
+      "prefabs": [
+        { "game": "DogRedF12", "name": "Собака", "tier": 14, "health": 85, "attack": 53, "defense": 53, "damage": [12.28, 13.57], "attackCost": 45, "power": 44643, "reward": 103, "drop": ["dogskin01"], "strength": 29, "dexterity": 36, "noDeathFear": false, "skillGeneral": 60, "skillTame": 60, "heatVision": 90, "bodyTall": 0.8, "id": "2061d4fc-1ad1-49b4-915a-b6b2b50f2424" },
+        { "game": "DogRedF14", "name": "Собака", "tier": 20, "health": 125, "attack": 71, "defense": 71, "damage": [16.24, 17.94], "attackCost": 45, "power": 209490, "reward": 487, "drop": ["dogskin01"], "strength": 30, "noDeathFear": false, "skillGeneral": 70, "skillTame": 70, "heatVision": 90, "id": "990f2faa-a7ea-43d5-bc28-2063dbdd9430" },
+        { "game": "DogRedF16", "name": "Собака", "tier": 26, "health": 171, "attack": 87, "defense": 87, "damage": [21.64, 23.92], "power": 868803, "reward": 2305, "drop": ["dogskin01"], "id": "6bc6b9dc-36d8-4015-847e-ba2382466131" },
+        { "game": "DogRedF17", "name": "Собака", "tier": 29, "health": 181, "attack": 100, "defense": 100, "damage": [21.86, 24.16], "power": 1712085, "reward": 4965, "drop": ["dogskin01"], "dexterity": 39, "id": "a674e983-10b9-4df6-8169-917c7545e1d5" },
+        { "game": "DogRedF19", "name": "Собака", "tier": 37, "health": 260, "attack": 126, "defense": 126, "damage": [37.5, 41.45], "power": 8405954, "reward": 32914, "drop": ["dogskin01"], "dexterity": 42, "sight": 15, "id": "dffe2ca5-a113-437b-aca1-c0370a7180fa" },
+        { "game": "DogRedF18", "name": "Собака", "tier": 32, "health": 245, "attack": 110, "defense": 110, "damage": [28.36, 31.34], "power": 3321673, "reward": 10628, "drop": ["dogskin01"], "dexterity": 39, "id": "040d296c-75a0-4b97-920f-ae7c729f9f45" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "DogGreyF5F", "name": "Собака", "tier": 7, "health": 59, "attack": 23, "defense": 23, "damage": [7.2, 7.96], "power": 4932, "reward": 21, "drop": ["dogskin00"], "dexterity": 31, "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.6, "id": "74b318c8-23fb-4456-aa9d-97822d461e22" },
+    { "game": "DogGreyF7F", "name": "Собака", "tier": 10, "health": 74, "attack": 33, "defense": 33, "damage": [9.65, 10.66], "power": 11592, "reward": 36, "drop": ["dogskin00"], "strength": 33, "skillGeneral": 35, "skillTame": 35, "bodyTall": 0.7, "id": "48d80a79-5b28-4fdd-a07f-d6e22352470c" },
+    { "game": "DogGreyF9F", "name": "Собака", "tier": 13, "health": 88, "attack": 44, "defense": 44, "damage": [9.65, 10.66], "power": 27598, "reward": 71, "drop": ["dogskin00"], "strength": 33, "id": "9c79dda7-7c4e-41b1-9279-cdaba08326af" },
+    { "game": "DogGreyF11F", "name": "Собака", "tier": 16, "health": 107, "attack": 52, "defense": 52, "damage": [12.78, 14.12], "power": 62933, "reward": 152, "drop": ["dogskin00"], "strength": 34, "id": "bfc174de-5182-4c78-9d82-d36f14858622" },
+    { "game": "DogRedF13F", "name": "Собака", "tier": 16, "health": 92, "armor": 4.56, "attack": 59, "defense": 59, "damage": [12.34, 13.64], "power": 62933, "reward": 152, "drop": ["dogskin01"], "strength": 29, "dexterity": 37, "skillGeneral": 60, "skillTame": 60, "id": "cde8ee86-d711-440d-ad92-011ef333cb24" },
+    { "game": "DogRedF15F", "name": "Собака", "tier": 22, "health": 147, "armor": 4.56, "attack": 75, "defense": 75, "damage": [16.24, 17.94], "power": 287984, "reward": 720, "drop": ["dogskin01"], "strength": 30, "dexterity": 37, "skillGeneral": 70, "skillTame": 70, "heatVision": 100, "bodyTall": 0.9, "id": "7405e0f2-b8ce-4985-8909-7e9ad72af0d0" }
+  ]
+}

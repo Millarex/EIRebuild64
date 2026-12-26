@@ -1,0 +1,24 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "b79ed0fe-8959-4109-9935-456efc25ddbd",
+  "game": "SandMantis",
+  "name": "Песчаный богомол",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.001, "regenerateMana": 0, "speedRun": 0.29, "speedWalk": 0.145, "speedSneak": 0.11,
+    "speedCrawl": 0.08, "attackDistance": 1.2, "aiClassStay": 5, "aiClassLie": 5, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [1.6, 2, 1, 1.6, 0.6, 1, 1], "rightArmWeight": 0.9, "rightArmVitality": 0.9, "leftArmWeight": 0.9,
+    "leftArmVitality": 0.9, "rightLegWeight": 0.6, "rightLegVitality": 0.6, "leftLegWeight": 0.6, "leftLegVitality": 0.6,
+    "model": "unmtis01", "textures": ["sandmantis01"], "centerShift": 0, "sounds": "animals\\Scrab",
+    "steps": ["steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default"],
+    "idleSoundChance": 15, "blood": 2, "footprint": 14, "legSegments": 3, "headHeight": 2.05
+  },
+  "defaults": {
+    "armor": 10, "weaponType": 0, "weaponSound": 0, "strength": 36, "dexterity": 38, "critChance": 0, "critPower": 0,
+    "skillGeneral": 25, "skillTame": 45, "sight": 10, "heatVision": 90, "hearing": 3, "hair": 0, "infoScale": 1.2,
+    "raceIndex": 136, "perkMelee": 60
+  },
+  "prefabs": [
+    { "game": "SandMantisElite", "name": "Песчаный богомол", "tier": 22, "health": 260, "attack": 62, "defense": 42, "damage": [30.24, 36], "power": 62933, "reward": 900, "drop": ["sandmantisclaw"], "weapon": "SandMantisBladeR.dry bones", "weapon2": "SandMantisBladeL.dry bones", "id": "95f28a6f-83d6-4b12-9d04-8f69d29d6e40" }
+  ]
+}

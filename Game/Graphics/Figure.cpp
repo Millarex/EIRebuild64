@@ -50,6 +50,9 @@ void CFigure::operator=(const CFigure &A)
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CFigure::Create()
 {
+    // The manager hands released figures out again without running the constructor.
+    // Cached item figures never set an owner, so a kept one points to a deleted object.
+    lpObject = 0;
     radius = 0;
     lpFigureSpecific = 0;
     ResetAllFlags();

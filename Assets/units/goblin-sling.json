@@ -1,0 +1,16 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "01a30521-442b-48d7-a483-f18e08f45d82",
+  "game": "Goblin_Sling",
+  "name": "Гоблин с пращой",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.015, "language": 2, "speedWalk": 0.151, "aiClassStay": 2,
+    "aiClassLie": 1, "rightArmWeight": 0.65, "rightArmVitality": 0.65, "leftArmWeight": 0.65, "leftArmVitality": 0.65,
+    "rightLegWeight": 0.8, "rightLegVitality": 0.8, "leftLegWeight": 0.8, "leftLegVitality": 0.8, "model": "unmogo",
+    "textures": ["Goblin00L", "Goblin00"], "textures2": ["GoblinSlingBag00"], "sounds": "monsters\\goblin",
+    "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Animals\\Stone", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+    "footprint": 7, "legSegments": 4
+  },
+  "defaults": {}
+}

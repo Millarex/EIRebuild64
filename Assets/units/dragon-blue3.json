@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "abd29b95-4249-40ba-8b36-e35e9f5ddf1d",
+  "game": "DragonBlue3",
+  "name": "Синий дракон, четвёртая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.075, "locomotion": 2, "speedRun": 0.36, "speedWalk": 0.179,
+    "speedSneak": 0.14, "speedCrawl": 0.114, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1.1, 1.1, 1.1, 1.15, 1.15, 1.35, 1], "rightArmType": "none", "rightArmVitality": 1.01,
+    "leftArmType": "none", "leftArmVitality": 1.01, "rightLegType": "none", "leftLegType": "none", "model": "unmodg",
+    "sounds": "monsters\\dragon",
+    "steps": ["steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon"],
+    "blood": 5, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 102, "attackRange": 5, "attackCost": 60, "weaponSound": 16, "strength": 41, "dexterity": 26,
+    "intelligence": 46, "skillGeneral": 70, "magicElemental": 190, "magicSenses": 190, "magicAstral": 190, "sight": 19,
+    "heatVision": 70, "hearing": 5, "seenBySight": 2, "seenByLife": 2, "bodyStrength": 0.8, "bodyTall": 1.4,
+    "infoScale": 7, "altitude": 3, "dialogDistance": 6.1, "dialogHeight": 3, "perkArchery": 120, "perkElemental": 120,
+    "perkLightning": 3, "perkWiseMan": 1
+  },
+  "prefabs": [
+    { "game": "DragonBlueM21", "name": "Древний чёрный дракон", "tier": 50, "health": 1060, "attack": 121, "defense": 121, "damage": [132.37, 132.37], "power": 150730686, "reward": 970860, "drop": ["headofdragonblue05", "material.dragon black [30]", "material.dragon black bones [22]", "Spell Container[lightning{e3;e3;e3;e3;e3;e3;m3}]", "Spell Container[inv_lit{e3;e3;e3;e3;r1;a1;m3;m3}]"], "spells": ["lightning{e3;e3;e3;e3;e3;e3;m3;rr6}", "inv_lit{e3;e3;e3;e3;r1;a1;m3;m3;rr6}", "litnwall{e3;e3;e3;e3;e3;a0;fe;rr6}", "antimagic{e2;d0;im3;im3}", "feeblemind{r0;xa2;im3;im3}"], "id": "ba35fd5a-1248-488c-9a65-b6125b816eb0" }
+  ]
+}

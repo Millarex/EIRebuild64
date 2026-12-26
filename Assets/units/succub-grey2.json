@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "80d3aaee-cd5f-47a3-ad04-856e39da9d02",
+  "game": "SuccubGrey2",
+  "name": "Серая суккуба, третья модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.045, "language": 4, "locomotion": 2, "speedRun": 0.34,
+    "speedSneak": 0.15, "speedCrawl": 0.123, "attackShare": [0, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 10000, 15000, 8000, 1], "rightArmWeight": 0.7, "rightArmVitality": 0.7,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.8, "rightLegVitality": 0.8, "leftLegWeight": 0.8,
+    "leftLegVitality": 0.8, "model": "unmosu", "textures": ["Succubus00", "Succubus01", "Succubus02"],
+    "sounds": "monsters\\Succubus",
+    "steps": ["steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus"]
+  },
+  "defaults": {
+    "armor": 0.007, "attackRange": 6, "attackCost": 42, "weaponSound": 16, "strength": 25, "intelligence": 36,
+    "critChance": 22, "critPower": 81, "skillGeneral": 100, "magicElemental": 100, "magicSenses": 100,
+    "magicAstral": 100, "sight": 17, "heatVision": 70, "infoScale": 1.2, "altitude": 0.8, "perkElemental": 120,
+    "perkAcid": 3
+  },
+  "prefabs": [
+    { "game": "SuccubGreyM20", "name": "Древняя гарпия", "tier": 45, "health": 321, "attack": 130, "defense": 130, "damage": [79.81, 79.81], "power": 69809582, "reward": 274858, "drop": ["succubusgreen00_5", "pell Container[acid_ray{e3;e3;e3;xa4;im3;im3;im3;im3}]", "Spell Container[acid_column{e3;e3;e3;e3;m3;m1;im3;im3}]"], "spells": ["acid_ray{e3;e3;e3;xa4;im3;im3;im3;im3}", "acid_column{e3;e3;e3;e3;m3;m1;im3;im3}"], "id": "6837ec6c-f05e-4370-abd6-eb226672d8b2" }
+  ]
+}

@@ -1,0 +1,82 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace EIRebuild64.Assets;
+
+/// <summary>JSON-схемы для подсказок и проверки в редакторе. Делаются из properties.json.</summary>
+public static class Schema
+{
+    public static readonly JsonSerializerOptions Readable = new() { WriteIndented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    public static IEnumerable<(string File, string Text)> Files(PropertyTable properties)
+    {
+        JsonObject Body() => Object(null, Values(properties["body"]));
+        JsonObject Defaults() => Object(null, Values(properties["units"]));
+        JsonObject Row(string section) => Object(["id"], [.. Card(), .. Values(properties[section])]);
+        JsonObject List(JsonObject item) => new() { ["type"] = "array", ["items"] = item };
+        JsonObject Reference() => new() { ["type"] = "string", ["pattern"] = @"^.+ \| [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", ["description"] = "Ссылка на основу: подпись | GUID" };
+
+        yield return File("species.json", Object(["id", "extends", "body", "defaults"], [("$schema", Text("Схема")), .. Card(), ("extends", Reference()), ("body", Body()), ("defaults", Defaults()),
+            ("variants", List(Object(["name", "prefabs"], [("name", Text("Подпись типа")), ("note", Text("Пояснение")), ("defaults", Defaults()), ("prefabs", List(Row("units")))]))),
+            ("prefabs", List(Row("units")))]));
+        yield return File("bases.json", Object(["bases"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
+            ("bases", List(Object(["id", "name"], [("id", Id()), ("name", Text("Подпись")), ("note", Text("Пояснение")), ("extends", Reference()), ("body", Body()), ("defaults", Defaults())])))]));
+        foreach (var section in new[] { "materials", "weapons" })
+        {
+            yield return File(section + ".json", Object(["defaults", "groups"], [("$schema", Text("Схема")), ("note", Text("Пояснение")), ("defaults", Object(null, Values(properties[section]))),
+                ("groups", List(Object(["name", "items"], [("name", Text("Подпись группы")), ("note", Text("Пояснение")), ("defaults", Object(null, Values(properties[section]))), ("items", List(Row(section)))])))]));
+        }
+    }
+
+    static (string, string) File(string name, JsonObject schema)
+    {
+        var root = new JsonObject { ["$schema"] = "https://json-schema.org/draft/2020-12/schema", ["$comment"] = "Делает сборщик из properties.json, руками не правим." };
+        foreach (var (key, value) in schema.ToArray()) { schema.Remove(key); root[key] = value; }
+        return (name, root.ToJsonString(Readable) + "\n");
+    }
+
+    static JsonObject Id() => new() { ["type"] = "string", ["format"] = "uuid", ["description"] = "Постоянный GUID. У копии должен быть новый" };
+    static JsonObject Text(string description) => new() { ["type"] = "string", ["description"] = description };
+
+    static (string, JsonNode)[] Card() => [("id", Id()), ("game", Text("Имя в исходном моде. У нового ассета его нет")), ("name", Text("Подпись по-русски")), ("note", Text("Пояснение"))];
+
+    static JsonObject Object(string[]? required, params (string Key, JsonNode Value)[] properties)
+    {
+        var result = new JsonObject { ["type"] = "object", ["additionalProperties"] = false };
+        if (required is not null) result["required"] = new JsonArray([.. required.Select(key => (JsonNode)key)]);
+        result["properties"] = new JsonObject(properties.Select(item => KeyValuePair.Create(item.Key, (JsonNode?)item.Value)));
+        return result;
+    }
+
+    static (string, JsonNode)[] Values(IEnumerable<Property> properties) => [.. properties.Select(property =>
+    {
+        var value = Value(property);
+        value["description"] = $"{property.Group}. {property.Name}{(property.Unit.Length > 0 ? $", {property.Unit}" : "")}";
+        return (property.Key, (JsonNode)value);
+    })];
+
+    static JsonObject Value(Property property)
+    {
+        if (property.Array is { } array) return Numbers(array.Item == "float" ? "number" : "integer", array.Count);
+        return property.Type switch
+        {
+            "bool" or "row" or "member" => new() { ["type"] = "boolean" },
+            "string" => new() { ["type"] = "string" },
+            "strings" => new() { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" } },
+            "bits" => Numbers("integer", null),
+            "rowValues" => Numbers("number", null),
+            "range" => Numbers("number", 2),
+            "uint" => new() { ["type"] = "integer", ["minimum"] = 0 },
+            "int" => new() { ["type"] = "integer" },
+            _ => new() { ["type"] = "number" },
+        };
+    }
+
+    static JsonObject Numbers(string type, int? count)
+    {
+        var result = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = type } };
+        if (count is not null) { result["minItems"] = count; result["maxItems"] = count; }
+        return result;
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "5fbbfd73-9348-4846-8a82-885a6b89c1e3",
+  "game": "Shadow1",
+  "name": "Тень, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.06, "locomotion": 2, "speedRun": 0.22, "speedWalk": 0.11, "speedSneak": 0.088,
+    "speedCrawl": 0.07, "aiClassStay": 3, "aiClassLie": 1, "attackShare": [0, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 156000, 180000, 133000, 1], "headType": "none", "headWeight": 0, "headVitality": 0.166666,
+    "rightArmType": "none", "rightArmVitality": 0.166666, "leftArmType": "none", "leftArmVitality": 0.166666,
+    "rightLegType": "none", "rightLegVitality": 0.166666, "leftLegType": "none", "leftLegVitality": 0.166666,
+    "model": "unmosh", "textures": ["Shadow00"], "sounds": "monsters\\Shadow",
+    "steps": ["steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps"],
+    "blood": 0
+  },
+  "defaults": {
+    "armor": 0.001, "attackRange": 5, "attackCost": 50, "weaponSound": 16, "strength": 11, "dexterity": 39,
+    "intelligence": 50, "vampirism": [1, 0.75, 0.25], "skillGeneral": 75, "magicElemental": 75, "magicSenses": 75,
+    "magicAstral": 75, "sight": 10, "senseLife": 10, "hearing": 0, "infoScale": 1.1, "perkElemental": 105, "perkAcid": 3
+  },
+  "prefabs": [
+    { "game": "ShadowM15", "name": "Тень", "tier": 39, "health": 152, "attack": 14, "defense": 14, "damage": [56.75, 56.75], "power": 17036530, "reward": 55618, "drop": ["shadow00_2", "Spell Container[acid_ray{e2;e2;e2;e2;e0;xa3;xa3;im2}]", "Spell Container[acid_fog{e2;e2;e2;e2;a2;xa3;im2;im1}]", "Spell Container[acid_column{e2;e2;e2;e2;e2;a2;m2;m2}]"], "spells": ["acid_ray{e2;e2;e2;e2;e0;xa3;xa3;im2}", "acid_fog{e2;e2;e2;e2;a2;xa3;im2;im1;fe}", "acid_column{e2;e2;e2;e2;e2;a2;m2;m2;fe}"], "id": "b7a7dbe5-896a-4f67-a434-0c1cc36fc229" }
+  ]
+}

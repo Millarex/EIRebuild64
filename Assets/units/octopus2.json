@@ -1,0 +1,37 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "3f763e20-6361-4223-85d2-4a05bce9c840",
+  "game": "Octopus2",
+  "name": "Осьминог, третья модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.001, "regenerateMana": 0.036, "language": 4, "locomotion": 2, "speedWalk": 0.152,
+    "attackShare": [0, 0, 0, 0, 0, 1, 0], "defenseShare": [1, 1, 1, 10000, 10000, 10000, 1], "headWeight": 0.666,
+    "rightArmWeight": 0.25, "rightArmVitality": 0.25, "leftArmWeight": 0.25, "leftArmVitality": 0.25,
+    "rightLegWeight": 0.25, "rightLegVitality": 0.25, "leftLegWeight": 0.25, "leftLegVitality": 0.25, "model": "unmomi",
+    "textures": ["MindFlayer00"], "sounds": "monsters\\Mindflyer", "idleSoundChance": 20, "blood": 3
+  },
+  "defaults": {
+    "armor": 0.007, "attackRange": 6, "weaponSound": 16, "strength": 20, "dexterity": 26, "intelligence": 51,
+    "skillGeneral": 75, "skillSteal": 100, "magicElemental": 75, "magicSenses": 75, "magicAstral": 75, "hearing": 10,
+    "tracking": 10, "altitude": 0.2, "perkElemental": 120, "perkFire": 2, "perkLightning": 3
+  },
+  "variants": [
+    {
+      "name": "Червелицый",
+      "note": "OctopusHadaganM",
+      "defaults": {
+        "strength": 21, "skillGeneral": 65, "magicElemental": 65, "magicSenses": 65, "magicAstral": 65, "perkAcid": 1
+      },
+      "prefabs": [
+        { "game": "OctopusHadaganM13", "name": "Червелицый", "tier": 36, "health": 171, "attack": 94, "defense": 94, "damage": [115.01, 115.01], "power": 9052276, "reward": 26210, "drop": ["Spell Container[lightning{e2;e2;e2;e2;xa3;t1;fe;m1}]", "Spell Container[arrow{e2;e2;e2;e2;e2;e2;m2;im1}]", "Spell Container[acid_ray{e2;e2;e2;xa3;xa3;m2;im2;im0}]"], "spells": ["lightning{e2;e2;e2;e2;xa3;t1;fe;m1}", "arrow{e2;e2;e2;e2;e2;e2;m2;im1}", "acid_ray{e2;e2;e2;xa3;xa3;m2;im2;im0}"], "strength": 20, "perkElemental": 105, "perkLightning": 2, "perkAcid": 0, "id": "8d5e60aa-6a8a-48a8-8f7d-8238d3c4328a" },
+        { "game": "OctopusHadaganM14", "name": "Червелицый", "tier": 39, "health": 224, "armor": 0.008, "attack": 109, "defense": 109, "damage": [150.7, 150.7], "power": 17263650, "reward": 55618, "drop": ["Spell Container[lightning{e2;e2;e2;e2;e2;xa3;t1;fe}]", "Spell Container[arrow{e2;e2;e2;e2;e2;e2;m2;im2}]", "Spell Container[acid_ray{e2;e2;e2;e2;xa3;xa2;m2;im2}]"], "spells": ["lightning{e2;e2;e2;e2;e2;xa3;t1;fe}", "arrow{e2;e2;e2;e2;e2;e2;m2;im2}", "acid_ray{e2;e2;e2;e2;xa3;xa2;m2;im2}"], "skillGeneral": 70, "skillSteal": 110, "magicElemental": 70, "magicSenses": 70, "magicAstral": 70, "perkElemental": 110, "id": "6fee59b3-7ebb-46cc-a896-60b7910a4677" },
+        { "game": "OctopusHadaganM15", "name": "Червелицый", "tier": 42, "health": 255, "armor": 0.0085, "attack": 115, "defense": 115, "damage": [150.7, 150.7], "power": 32610102, "reward": 117425, "drop": ["Spell Container[lightning{e2;e2;e2;e2;e1;r1;m2;im2;ee4}]", "Spell Container[arrow{e2;e2;e2;e2;e2;e2;e1;m2}]", "Spell Container[acid_ray{e2;e2;e2;e2;e1;xa3;xa2;m2}]"], "spells": ["lightning{e2;e2;e2;e2;e1;r1;m2;im2;ee4}", "arrow{e2;e2;e2;e2;e2;e2;e1;m2}", "acid_ray{e2;e2;e2;e2;e1;xa3;xa2;m2}"], "skillGeneral": 75, "skillSteal": 120, "magicElemental": 75, "magicSenses": 75, "magicAstral": 75, "id": "6225927a-d0f5-45d4-92ae-e8173dab9bc5" },
+        { "game": "OctopusHadaganM17", "name": "Червелицый-старейшина", "tier": 45, "health": 345, "armor": 0.009, "attack": 122, "defense": 122, "damage": [199, 199], "power": 61109312, "reward": 246822, "drop": ["Spell Container[lightning{e3;e3;e3;e3;xa3;t2;fe;m2}]", "Spell Container[arrow{e3;e3;e3;e3;e3;e3;m3;im1}]", "Spell Container[acid_ray{e3;e3;e3;e3;e1;xa4;m3;m2}]"], "spells": ["lightning{e3;e3;e3;e3;xa3;t2;fe;m2}", "arrow{e3;e3;e3;e3;e3;e3;m3;im1}", "acid_ray{e3;e3;e3;e3;e1;xa4;m3;m2}"], "strength": 23, "dexterity": 27, "noDeathFear": true, "skillGeneral": 85, "skillSteal": 130, "magicElemental": 85, "magicSenses": 85, "magicAstral": 85, "perkFire": 3, "perkAcid": 2, "id": "490114bd-eb45-45fc-a49c-92261fd1e624" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "OctopusKaniaM15", "name": "Червелицый-князь", "tier": 33, "health": 150, "attack": 84, "defense": 84, "damage": [88.3, 88.3], "power": 4691228, "reward": 12280, "drop": ["Spell Container[lightning{e2;e2;e2;e0;xa3;t1;fe;m2}]", "Spell Container[arrow{e2;e2;e2;e2;e2;e0;m2;m2}]", "Spell Container[acid_ray{e2;e2;e2;xa3;xa3;m2;m2;im1}]"], "spells": ["lightning{e2;e2;e2;e0;xa3;t1;fe;m2}", "arrow{e2;e2;e2;e2;e2;e0;m2;m2}", "acid_ray{e2;e2;e2;xa3;xa3;m2;m2;im1}"], "noDeathFear": true, "skillSteal": 90, "perkElemental": 90, "perkFire": 1, "perkLightning": 2, "id": "af71118c-2732-48af-a314-e116cfef0cd2" }
+  ]
+}

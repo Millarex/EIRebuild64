@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "8cb3d1fa-82b8-4d9d-af8a-01a7fcebb5eb",
+  "game": "UndeadStudent",
+  "name": "Нежить-ученик",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0005, "regenerateMana": 0.1, "speedRun": 0.306, "speedWalk": 0.0784, "speedSneak": 0.133333,
+    "speedCrawl": 0.133333, "attackShare": [0, 1, 0, 0, 0, 0, 0], "defenseShare": [1.28, 1.38, 1.06, 1.32, 1.7, 1.24, 1],
+    "headWeight": 0.21, "headVitality": 0.21, "rightArmWeight": 0.21, "rightArmVitality": 0.21, "leftArmWeight": 0.21,
+    "leftArmVitality": 0.21, "rightLegWeight": 0.21, "rightLegVitality": 0.21, "leftLegWeight": 0.21,
+    "leftLegVitality": 0.21, "model": "unmozo0", "textures": ["ZombieMale00"], "sounds": "monsters\\Zombie\\Male",
+    "steps": ["steps\\Human\\Grass", "steps\\Human\\Earth", "steps\\Human\\Stone", "steps\\Human\\Sand", "steps\\Human\\Stone", "steps\\Human\\Grass", "steps\\Human\\Water", "steps\\Human\\Earth", "steps", "steps\\Human\\Snow", "steps\\Human\\Snow", "steps\\Human\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Human\\Stone"],
+    "blood": 2, "footprint": 0, "legSegments": 3
+  },
+  "defaults": {
+    "armor": 0, "attackCost": 50, "weaponSound": 8, "commonLootMin": 112, "commonLootMax": 1455, "rareLootChance": 100,
+    "hasStats": false, "noDeathFear": true, "skillGeneral": 70, "heatVision": 80, "senseLife": 3, "skin": 22, "hair": -1,
+    "bodyStrength": 0.9, "bodyGrace": 0.7, "bodyTall": 0.7, "voice": "heroes\\GuardsF14"
+  },
+  "prefabs": [
+    { "game": "Human Hadagan Return Police Officer F17", "tier": 25, "health": 0, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 1800, "drop": ["saber.steel", "hadagan high helm.steel", "hadagan high2 plate.steel [healing {it}]", "hadagan high leggins.steel", "hadagan high2 shirt.steel", "kania highest gloves.steel", "hadagan high2 pants.steel", "hadagan high2 boots.steel"], "id": "c7c64ce5-8100-4ad6-9afc-07f141b1793c" },
+    { "game": "Human Hadagan Return ArmyL Officer F18", "tier": 40, "health": 0, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 69487, "drop": ["zombie00_2", "saber.iron", "hadagan highest helm.iron", "hadagan high leggins.iron", "hadagan high2 plate.iron", "hadagan high2 shirt.iron", "kania highest gloves.iron", "hadagan high2 pants.iron", "hadagan high2 boots.iron"], "commonLootMin": 0, "commonLootMax": 0, "skillGeneral": 50, "skin": 30, "bodyStrength": 1.1, "bodyGrace": 0.88, "bodyTall": 0.6, "voice": "", "id": "519398f9-ffdd-4aff-8154-ae3d33ee545c" }
+  ]
+}

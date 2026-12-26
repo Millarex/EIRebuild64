@@ -1,0 +1,19 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "29be9536-cd4b-4724-9b04-d4432380e632",
+  "game": "IngosSmokeRace",
+  "name": "Дымный волк Ингоса",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.004, "regenerateMana": 0.025, "attackDistance": 0.95,
+    "defenseShare": [1.1666666, 1, 1.5, 5.8333335, 0.8333333, 2.9166667, 1], "model": "iwsmoke",
+    "textures": ["iwsmokefur"], "textures2": ["iwredfire"], "centerShift": -0.74, "headHeight": 1
+  },
+  "defaults": {
+    "armor": 12, "attackCost": 52, "strength": 35, "dexterity": 33, "intelligence": 15, "noDeathFear": true,
+    "skillGeneral": 30, "skillTame": 100, "bodyTall": 0.7, "infoScale": 0.4, "dialogHeight": 1.4
+  },
+  "prefabs": [
+    { "game": "IngosSmokeWolf", "name": "Дымный Клык", "tier": 25, "health": 605, "attack": 105, "defense": 92, "damage": [42, 52], "power": 775945, "reward": 0, "id": "82a9bfea-86eb-401a-8bba-4eacc7eed36b" }
+  ]
+}

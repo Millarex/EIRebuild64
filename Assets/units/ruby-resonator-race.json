@@ -1,0 +1,23 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "3bc5b03c-ee87-4356-8ab0-fe72a02a502e",
+  "game": "RubyResonatorRace",
+  "name": "Рубиновый резонатор",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0, "speedRun": 0, "speedWalk": 0, "speedSneak": 0, "speedCrawl": 0, "attackDistance": 0.5,
+    "aiClassStay": 6, "aiClassLie": 6, "defenseShare": [0, 0, 0, 0, 0, 0, 0], "headWeight": 0, "rightArmWeight": 0.85,
+    "rightArmVitality": 0.85, "leftArmWeight": 0.85, "leftArmVitality": 0.85, "rightLegType": "none",
+    "rightLegVitality": 0.85, "leftLegType": "none", "leftLegVitality": 0.85, "model": "rghobelisk",
+    "textures": ["rghparts"], "textures2": ["rghparts"], "sounds": "monsters\\Golem00",
+    "steps": ["steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00"],
+    "idleSoundChance": 0, "blood": 8, "footprint": 5, "legSegments": 3, "skinSound": "Stone"
+  },
+  "defaults": {
+    "armor": 100, "attackCost": 91.3, "commonLootChance": 0, "rareLootChance": 0, "hasStats": false, "skillGeneral": 100,
+    "sight": 10, "hearing": 2, "seenBySight": 1.5, "seenByLife": 1.5, "hair": 0, "hasPerks": false
+  },
+  "prefabs": [
+    { "game": "RubyResonator", "name": "Рубиновый обелиск", "tier": 52, "health": 400, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 0, "id": "ce92ff80-b61a-47c8-9c98-bee7b3fec3e8" }
+  ]
+}

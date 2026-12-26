@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "7a20fe97-a3b9-493d-b4e3-428028bcdd43",
+  "game": "Golem 4",
+  "name": "Голем, модель 4",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.015, "visionArc": 60, "speedRun": 0.18, "speedWalk": 0.076, "speedSneak": 0.06,
+    "speedCrawl": 0.048, "aiClassStay": 6, "aiClassLie": 6, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [1.23, 1.15, 1, 1.15, 0.85, 1.15, 1], "headWeight": 0, "rightArmWeight": 0.85,
+    "rightArmVitality": 0.85, "leftArmWeight": 0.85, "leftArmVitality": 0.85, "rightLegType": "none",
+    "rightLegVitality": 0.85, "leftLegType": "none", "leftLegVitality": 0.85, "model": "unmogo2",
+    "textures": ["Golem01"], "sounds": "monsters\\Golem01",
+    "steps": ["steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01", "steps\\Golem01"],
+    "blood": 8, "footprint": 5, "legSegments": 3, "skinSound": "Stone"
+  },
+  "defaults": {
+    "armor": 145, "attackCost": 75, "strength": 48, "dexterity": 37, "intelligence": 25, "critChance": 19,
+    "critPower": 54, "vampirism": [2, 0.75, 0], "skillGeneral": 100, "sight": 10, "hearing": 2, "seenBySight": 1.5,
+    "seenByLife": 1.5, "bodyTall": 0.1, "infoScale": 1.45
+  },
+  "prefabs": [
+    { "game": "GolemVerticalF20", "name": "Голем", "tier": 52, "health": 1326, "attack": 135, "defense": 135, "damage": [169.02, 215.12], "power": 138488710, "reward": 1401860, "drop": ["golemheart02", "material.meteoric [10]", "material.diamond [20]", "material.rock [30]"], "id": "bbfaf59a-af30-41fe-9a47-1895f1a79bd8" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "fdf99391-aaa8-4981-bd18-7eab1249f8f8",
+  "game": "Pig",
+  "name": "Свинья",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "speedRun": 0.25, "speedWalk": 0.124, "speedSneak": 0.099, "speedCrawl": 0.079, "attackShare": [0, 0, 1, 0, 0, 0, 0],
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "model": "unanhopi", "textures": ["Pig00"],
+    "sounds": "animals\\pig", "idleSoundChance": 20, "footprint": 16, "legSegments": 3
+  },
+  "defaults": {
+    "armor": 3.5, "weaponSound": 8, "strength": 44, "dexterity": 21, "critChance": 14, "critPower": 55, "sight": 10,
+    "heatVision": 80, "hearing": 4
+  },
+  "prefabs": [
+    { "game": "PigF0", "name": "Свинья", "tier": 0, "health": 54, "attack": 1, "defense": 1, "damage": [6.31, 6.47], "power": 2150, "reward": 10, "drop": ["material.thin [1]", "material.decayed bones [3]", "meat"], "id": "ab6fb272-0470-452d-be73-194a5dcfd583" },
+    { "game": "PigF01", "name": "Свинья", "tier": 0, "health": 83, "armor": 4.9, "attack": 13, "defense": 13, "damage": [9.09, 9.32], "power": 4932, "reward": 10, "drop": ["material.thin [1]", "material.thin [1]", "material.decayed bones [3]", "material.decayed bones [2].meat", "meat"], "id": "bba0f169-eec0-4084-9cdf-cc4369b8d300" },
+    { "game": "PigF02", "name": "Свинья", "tier": 0, "health": 118, "armor": 8.6, "attack": 33, "defense": 33, "damage": [11.82, 12.12], "power": 27598, "reward": 10, "drop": ["material.thick [3]", "material.decayed bones [2]", "meat", "meat", "meat"], "id": "8783da40-cdbc-4a1b-8a07-c57e76f8b3fc" }
+  ]
+}

@@ -4839,6 +4839,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 void CI3DObjectItemInfo::SetSkill(SCampSkillMouseInfo *pSkillInfo)
 {
     E4CampAccess::Content publication(this,owned::camp::frontend::HoverKind::skill,pSkillInfo&&pSkillInfo->nType>=0);
+    // До отрисовки: если карточка уронит игру, в журнале останется, какая именно.
+    static int journalType=-1,journalSkill=-1;
+    const int cardType=pSkillInfo?pSkillInfo->nType:-1,cardSkill=cardType>=0&&cardType<=3?pSkillInfo->nSkill:-1;
+    if(cardType!=journalType||cardSkill!=journalSkill){
+        journalType=cardType;journalSkill=cardSkill;
+        if(cardType>=0)GameJournal::Event("RENDER","camp_skill_card","type=%d skill=%d name=%s",cardType,cardSkill,
+            GameJournal::Quote(pSkillInfo->szNonlocalName).c_str());
+    }
     if (auto* mod = ModRuntime::Current(); mod && mod->AdvancedUI("useLS_SetSkill")) {
         SetModSkill(pSkillInfo);
 

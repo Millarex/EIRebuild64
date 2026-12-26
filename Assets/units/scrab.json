@@ -1,0 +1,50 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "8434eb58-a25f-414b-aa26-c8cf305547cb",
+  "game": "Scrab",
+  "name": "Панцирник",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.0015, "speedRun": 0.22, "speedWalk": 0.11, "speedSneak": 0.088, "speedCrawl": 0.07,
+    "aiClassStay": 5, "aiClassLie": 5, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [1, 1, 1, 1.08, 0.9, 1.1, 1], "rightArmWeight": 0.9, "rightArmVitality": 0.9, "leftArmWeight": 0.9,
+    "leftArmVitality": 0.9, "rightLegWeight": 0.6, "rightLegVitality": 0.6, "leftLegWeight": 0.6, "leftLegVitality": 0.6,
+    "model": "unanwicr", "textures": ["Crab00", "Crab01", "Crab02"], "centerShift": 0, "sounds": "animals\\Scrab",
+    "steps": ["steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default"],
+    "idleSoundChance": 15, "footprint": 14, "legSegments": 3, "headHeight": 1
+  },
+  "defaults": {
+    "armor": 10.9, "strength": 59, "dexterity": 20, "critPower": 82, "skillGeneral": 25, "skillTame": 45, "sight": 10,
+    "heatVision": 90, "hearing": 3, "bodyTall": 0.7, "infoScale": 1.5
+  },
+  "variants": [
+    {
+      "name": "Панцирник",
+      "note": "ScrabGreyF",
+      "defaults": {},
+      "prefabs": [
+        { "game": "ScrabGreyF5", "name": "Панцирник", "tier": 9, "health": 112, "attack": 12, "defense": 12, "damage": [12.75, 16.39], "power": 4932, "reward": 27, "drop": ["scrabblood00", "material.dry bones [1]"], "id": "c4621819-d14e-4e99-876b-a147ff297baf" },
+        { "game": "ScrabGreyF6", "name": "Панцирник", "tier": 12, "health": 133, "attack": 21, "defense": 21, "damage": [16.56, 21.29], "power": 11592, "reward": 53, "drop": ["scrabblood01", "material.burned bones [2]"], "id": "2c47a0e3-2442-47de-91cb-3dcce536c992" },
+        { "game": "ScrabGreyF7", "name": "Панцирник", "tier": 15, "health": 159, "attack": 32, "defense": 32, "damage": [16.56, 21.29], "power": 27598, "reward": 113, "drop": ["scrabblood02", "material.scrab bones [1]"], "id": "16c35897-4370-4102-b924-6a296d853cae" },
+        { "game": "ScrabGreyF8", "name": "Панцирник", "tier": 18, "health": 189, "attack": 40, "defense": 40, "damage": [21.89, 28.14], "power": 62933, "reward": 249, "drop": ["scrabblood03", "material.scrab bones [2]"], "strength": 60, "id": "e704e364-1330-4cbb-9c3a-a877d866357c" }
+      ]
+    },
+    {
+      "name": "Панцирник",
+      "note": "ScrabBlueF",
+      "defaults": {
+        "armor": 12, "strength": 62, "dexterity": 17, "bodyTall": 0.5
+      },
+      "prefabs": [
+        { "game": "ScrabBlueF5", "name": "Панцирник", "tier": 9, "health": 118, "attack": 9, "defense": 9, "damage": [11.93, 16.14], "power": 4932, "reward": 27, "drop": ["scrabblood00", "material.dry bones [1]"], "id": "b86c1fdc-853f-4a4f-8289-8544fb5ad664" },
+        { "game": "ScrabBlueF6", "name": "Панцирник", "tier": 12, "health": 140, "attack": 18, "defense": 18, "damage": [15.51, 20.98], "power": 11592, "reward": 53, "drop": ["scrabblood01", "material.burned bones [2]"], "id": "a6827a88-6af1-42b4-b865-73ac2afacf10" },
+        { "game": "ScrabBlueF7", "name": "Панцирник", "tier": 15, "health": 166, "attack": 29, "defense": 29, "damage": [15.51, 20.98], "power": 27598, "reward": 113, "drop": ["scrabblood02", "material.scrab bones [1]"], "id": "463eb534-ca0c-4197-a2e8-ac0c9fce19d2" },
+        { "game": "ScrabBlueF8", "name": "Панцирник", "tier": 18, "health": 199, "attack": 37, "defense": 37, "damage": [20.52, 27.76], "power": 62933, "reward": 249, "drop": ["scrabblood03", "material.scrab bones [2]"], "strength": 63, "noDeathFear": true, "id": "8792ca18-9185-4ca4-aa78-992afb8d3810" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "ScrabMotherPoisonedF6", "name": "Отравленная матка панцирников", "tier": 15, "health": 198, "armor": 7.63, "attack": 41, "defense": 41, "damage": [19, 24.43], "attackRange": 1, "power": 287634, "reward": 113, "drop": ["scrabblood04", "material.scrab bones [4]"], "strength": 25, "dexterity": 5, "intelligence": 5, "skillGeneral": 30, "skillTame": 100, "bodyTall": 2, "infoScale": 2, "footShake": 0.5, "id": "33b2804e-6fd5-457e-b769-707113e5d983" },
+    { "game": "ScrabMotherHealthF20", "name": "Матка панцирников", "tier": 24, "health": 283, "attack": 58, "defense": 58, "damage": [25.87, 33.26], "attackRange": 1, "power": 287634, "reward": 1209, "drop": ["scrabblood05", "material.scrab bones [20]"], "strength": 60, "noDeathFear": true, "skillGeneral": 100, "skillTame": 100, "bodyTall": 2, "infoScale": 2, "footShake": 0.5, "id": "009da648-6f65-4184-8af1-1001f9aa75eb" }
+  ]
+}

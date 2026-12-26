@@ -1,0 +1,24 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "de3f6582-c3bb-4fc9-bc10-058dc58a9bca",
+  "game": "CyclopeBoss",
+  "name": "Вожак циклопов",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.015, "speedRun": 0.33, "speedWalk": 0.165, "speedSneak": 0.132,
+    "speedCrawl": 0.106, "aiClassStay": 7, "aiClassLie": 7, "defenseShare": [0.99, 1.1, 1.155, 0.95, 1, 1.13, 1],
+    "rightArmWeight": 0.7, "rightArmVitality": 0.7, "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.85,
+    "rightLegVitality": 0.85, "leftLegWeight": 0.85, "leftLegVitality": 0.85, "model": "unmocy",
+    "textures": ["Cyclop00"], "centerShift": 0.7, "sounds": "monsters\\Cyclope",
+    "steps": ["steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster"],
+    "footprint": 2, "legSegments": 4
+  },
+  "defaults": {
+    "armor": 29.85, "attackRange": 25, "attackCost": 50, "weaponType": 5, "strength": 54, "dexterity": 31,
+    "intelligence": 28, "noDeathFear": true, "skillGeneral": 90, "sight": 20, "heatVision": 84, "hearing": 3,
+    "seenBySight": 2, "seenByLife": 2, "bodyTall": 0.8, "infoScale": 3.75, "footShake": 2.5
+  },
+  "prefabs": [
+    { "game": "CyclopsA20", "name": "Циклоп-патриарх", "tier": 50, "health": 1145, "attack": 133, "defense": 133, "damage": [288.38, 390.17], "power": 112515406, "reward": 970860, "drop": ["cyclopeye03", "material.ogre black leather [92]"], "id": "26a44ba5-67f9-4639-a283-d95b9eb33c6a" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "ef0da617-14cd-40ef-a4f9-9c589b729905",
+  "game": "Beholder",
+  "name": "Бехолдер",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.02, "locomotion": 2, "speedRun": 0.22, "speedWalk": 0.11,
+    "speedSneak": 0.088, "speedCrawl": 0.07, "aiClassStay": 3, "aiClassLie": 3, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1, 1, 1, 850, 850, 1300, 1], "headWeight": 0, "rightArmType": "none", "rightArmVitality": 0.34,
+    "leftArmType": "none", "leftArmVitality": 0.34, "rightLegType": "none", "rightLegVitality": 0.67,
+    "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmobe0", "textures": ["Beholder00"],
+    "sounds": "monsters\\Beholder00",
+    "steps": ["steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00", "steps\\Beholder00"],
+    "blood": 2
+  },
+  "defaults": {
+    "attackRange": 15, "attackCost": 75, "weaponSound": 16, "strength": 20, "dexterity": 34, "intelligence": 30,
+    "skillGeneral": 25, "magicElemental": 25, "magicSenses": 25, "magicAstral": 25, "senseLife": 6, "hearing": 2,
+    "infoScale": 1.2, "altitude": 1
+  },
+  "prefabs": [
+    { "game": "EvileyeSimpleM5", "name": "Злобоглаз", "tier": 8, "health": 40, "attack": 29, "defense": 29, "damage": [20.28, 20.28], "power": 6636, "reward": 24, "drop": ["beholderbigeye"], "id": "53c31cdf-14d3-4462-91b2-bf1671f9b74b" },
+    { "game": "EvileyeSimpleM6", "name": "Злобоглаз", "tier": 14, "health": 58, "attack": 49, "defense": 49, "damage": [26.84, 26.84], "power": 41016, "reward": 90, "drop": ["beholderbigeye_2"], "intelligence": 31, "skillGeneral": 30, "magicElemental": 30, "magicSenses": 30, "magicAstral": 30, "id": "b483a339-45ce-42e0-ae46-e038377e4aba" },
+    { "game": "EvileyeSimpleM7", "name": "Злобоглаз", "tier": 20, "health": 81, "attack": 65, "defense": 65, "damage": [47.14, 47.14], "power": 213124, "reward": 425, "drop": ["beholderbigeye_3"], "intelligence": 33, "skillGeneral": 35, "magicElemental": 35, "magicSenses": 35, "magicAstral": 35, "id": "8dbe550f-2128-44a2-92a4-2bdc8cf7e2e9" }
+  ]
+}

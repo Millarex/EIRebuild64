@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "e6d265b1-0bcd-4058-a2df-84d679ea8195",
+  "game": "MudCrab",
+  "name": "Грязевой краб",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.001, "speedRun": 0.22, "speedWalk": 0.11, "speedSneak": 0.088, "speedCrawl": 0.07,
+    "aiClassStay": 5, "aiClassLie": 5, "attackShare": [0, 0.4, 0.6, 0, 0, 0, 0],
+    "defenseShare": [1.25, 1.6, 0.6, 0.7, 1.2, 0.5, 1], "rightArmWeight": 0.9, "rightArmVitality": 0.9,
+    "leftArmWeight": 0.9, "leftArmVitality": 0.9, "rightLegWeight": 0.6, "rightLegVitality": 0.6, "leftLegWeight": 0.6,
+    "leftLegVitality": 0.6, "model": "unmdcr01", "textures": ["mudcrab01", "mudcrab02"], "centerShift": 0,
+    "sounds": "animals\\Scrab",
+    "steps": ["steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default"],
+    "idleSoundChance": 15, "blood": 2, "footprint": 14, "legSegments": 3, "headHeight": 1
+  },
+  "defaults": {
+    "armor": 4, "strength": 44, "dexterity": 20, "critChance": 8, "critPower": 35, "skillGeneral": 30, "skillTame": 45,
+    "sight": 10, "heatVision": 90, "hearing": 3, "bodyTall": 0.7, "infoScale": 1.5
+  },
+  "prefabs": [
+    { "game": "MudCrabMedium", "name": "Средний краб", "tier": 10, "health": 76, "attack": 28, "defense": 20, "damage": [12, 15], "power": 11942, "reward": 36, "drop": ["crabmeat", "crabmeat", "crabmeat", "material.dry bones [4]"], "id": "61a5c31e-7af0-435a-99e4-84c793cfa669" },
+    { "game": "MudCrabSmall", "name": "Маленький краб", "tier": 2, "health": 38, "armor": 1.5, "attack": 8, "defense": 5, "damage": [5.5, 6.5], "attackCost": 58, "power": 2264, "reward": 13, "drop": ["crabmeat", "material.decayed bones [2]"], "strength": 32, "dexterity": 22, "critChance": 5, "critPower": 25, "skillGeneral": 10, "skillTame": 30, "skin": 1, "bodyTall": 0, "id": "e8a171bd-c5f2-4ae8-b984-5cca1ca966a8" }
+  ]
+}

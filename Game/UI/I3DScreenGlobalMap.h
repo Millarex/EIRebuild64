@@ -77,6 +77,8 @@ private:
     float fRotBegin;
 
     CString szCurZoneName;
+    int nPanelZone = -1; // чья табличка нарисована на экране, -1 если она скрыта
+    bool bPanelBase = false;
     bool bNeedMergeBaseWithZone;
 
     int nCampState;

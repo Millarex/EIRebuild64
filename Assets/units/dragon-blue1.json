@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "e1d9e3b0-9bd2-447f-bf3f-6b02e8dc191d",
+  "game": "DragonBlue1",
+  "name": "Синий дракон, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.0525, "locomotion": 2, "speedRun": 0.36, "speedWalk": 0.179,
+    "speedSneak": 0.14, "speedCrawl": 0.114, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1, 1, 1, 1.1, 1.1, 1.3, 1], "rightArmType": "none", "rightArmVitality": 1.01, "leftArmType": "none",
+    "leftArmVitality": 1.01, "rightLegType": "none", "leftLegType": "none", "model": "unmodg",
+    "sounds": "monsters\\dragon",
+    "steps": ["steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon"],
+    "blood": 5, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 54, "attackRange": 5, "attackCost": 60, "weaponSound": 16, "hasStats": false, "strength": 36,
+    "dexterity": 23, "intelligence": 43, "skillGeneral": 70, "magicElemental": 190, "magicSenses": 190,
+    "magicAstral": 190, "sight": 19, "heatVision": 70, "hearing": 5, "seenBySight": 2, "seenByLife": 2,
+    "bodyStrength": 0.1, "bodyTall": -1.1, "infoScale": 7, "altitude": 3, "dialogDistance": 6.1, "dialogHeight": 3
+  },
+  "prefabs": [
+    { "game": "DragonBlueM9", "name": "Чёрный дракон", "tier": 28, "health": 250, "attack": 1, "defense": 1, "damage": [43.62, 43.62], "reward": 3428, "drop": ["headofdragonblue02", "material.dragon black [22]", "material.dragon black bones [20]", "Spell Container[lightning{e2;e2;e1;m2;m1;im2;im2;im2}]"], "id": "48762b36-f0e7-4f3d-b870-f0feeb0d9e25" },
+    { "game": "DragonBlueM11", "name": "Чёрный дракон", "tier": 35, "health": 383, "armor": 64, "attack": 1, "defense": 1, "damage": [58.93, 58.93], "power": 1075852, "reward": 23337, "drop": ["headofdragonblue03", "material.dragon black [24]", "material.dragon black bones [22]", "Spell Container[lightning{e2;e2;e2;e1;m2;im2;im2;im2}]", "Spell Container[litnwall{e2;e2;e1;fe;m2;im2;im2;im2}]"], "hasStats": true, "bodyStrength": 0.3, "bodyTall": -0.3, "id": "24051d4a-ce22-47d1-b42e-31299a3e0736" }
+  ]
+}

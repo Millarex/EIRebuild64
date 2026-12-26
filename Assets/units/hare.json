@@ -1,0 +1,42 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "b9ff28f1-5517-4308-882a-9764362df652",
+  "game": "Hare",
+  "name": "Заяц",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.03, "speedRun": 0.38, "speedWalk": 0.193, "speedSneak": 0.154,
+    "speedCrawl": 0.123, "attackShare": [0, 0, 1, 0, 0, 0, 0], "defenseShare": [0.92, 1, 1.1, 0.9, 1.08, 1.1, 1],
+    "rightArmWeight": 0.7, "rightArmVitality": 0.7, "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.8,
+    "rightLegVitality": 0.8, "leftLegWeight": 0.8, "leftLegVitality": 0.8, "model": "unanhoha",
+    "textures": ["Hare00", "Hare01"], "centerShift": -0.169, "sounds": "animals\\Hare",
+    "steps": ["steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps"],
+    "idleSoundChance": 100, "footprint": 22
+  },
+  "defaults": {
+    "armor": 1.5, "attackCost": 50, "weaponSound": 8, "strength": 16, "critChance": 7, "critPower": 38, "bodyTall": 0
+  },
+  "variants": [
+    {
+      "name": "Заяц",
+      "note": "HareF",
+      "defaults": {},
+      "prefabs": [
+        { "game": "HareF0", "name": "Заяц", "tier": 0, "health": 20, "attack": 10, "defense": 10, "damage": [3.93, 4.8], "power": 2150, "reward": 10, "drop": ["meat"], "id": "8beac978-c017-4892-8aea-e31aba00160c" },
+        { "game": "HareF1", "name": "Заяц", "tier": 0, "health": 30, "attack": 27, "defense": 27, "damage": [5.08, 6.21], "power": 4932, "reward": 10, "drop": ["meat", "meat", "meat", "meat"], "id": "02d3341a-bf9f-4bdf-b3c3-f54c4e178b13" },
+        { "game": "HareF2", "name": "Заяц", "tier": 0, "health": 36, "attack": 36, "defense": 36, "damage": [6.6, 8.07], "power": 11592, "reward": 10, "drop": ["meat1", "meat1", "meat", "meat"], "id": "bfcef7bb-49f4-4559-b2fe-b7bddf573f21" },
+        { "game": "HareF3", "name": "Заяц", "tier": 0, "health": 43, "attack": 46, "defense": 46, "damage": [6.6, 8.07], "power": 27598, "reward": 10, "drop": ["meat2", "meat1"], "id": "b6857d97-312e-4b51-8d39-ba53673a9baa" }
+      ]
+    },
+    {
+      "name": "Заяц",
+      "note": "HareIngF",
+      "defaults": {},
+      "prefabs": [
+        { "game": "HareIngF0", "name": "Заяц", "tier": 0, "health": 23, "attack": 10, "defense": 10, "damage": [3.93, 4.8], "power": 2150, "reward": 10, "drop": ["meat"], "id": "51efd395-9522-49cd-ab8e-2b6538758706" },
+        { "game": "HareIngF1", "name": "Заяц", "tier": 0, "health": 30, "attack": 27, "defense": 27, "damage": [5.08, 6.21], "power": 4932, "reward": 10, "drop": ["meat", "meat", "meat", "meat"], "id": "7913207b-fd6e-43c2-a9fc-348935304e26" },
+        { "game": "HareIngF2", "name": "Заяц", "tier": 0, "health": 51, "attack": 54, "defense": 54, "damage": [8.72, 10.66], "power": 62933, "reward": 10, "drop": ["meat", "meat", "meat"], "dexterity": 36, "id": "3f719700-b312-4073-b835-6d354b5ec30b" }
+      ]
+    }
+  ]
+}

@@ -124,6 +124,18 @@ LONG WINAPI Filter(EXCEPTION_POINTERS *info) {
     }
     ExitProcess(code);
 }
+LONG BeforeUnwind(EXCEPTION_POINTERS *info) {
+    const DWORD code = info && info->ExceptionRecord ? info->ExceptionRecord->ExceptionCode : 0;
+    if (code != 0xE06D7363) return EXCEPTION_CONTINUE_SEARCH; // остальное целиком разбирает Filter
+    FrameDiagnostics::Flush();
+    Freeze();
+    if (!CrashEvidence::Capture(info, fullDump, Count, Line).alreadyHandling) {
+        GameJournal::Crash(CrashEvidence::DumpPath(), code, &CrashEvidence::LastDetails());
+        GameJournal::FlushCritical();
+        CrashEvidence::FinishHandling();
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
 void Caught(const char *text, DWORD code) {
     Note(text);
     Note("Caught exception: dump context is the reporting point, not the original throw");

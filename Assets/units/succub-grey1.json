@@ -1,0 +1,38 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "cc8fede8-88a4-4d5b-a6f7-f889abcc81d1",
+  "game": "SuccubGrey1",
+  "name": "Серая суккуба, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.036, "language": 4, "locomotion": 2, "speedRun": 0.34,
+    "speedSneak": 0.15, "speedCrawl": 0.123, "attackShare": [0, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 10000, 15000, 8000, 1], "rightArmWeight": 0.7, "rightArmVitality": 0.7,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.8, "rightLegVitality": 0.8, "leftLegWeight": 0.8,
+    "leftLegVitality": 0.8, "model": "unmosu", "textures": ["Succubus00", "Succubus01", "Succubus02"],
+    "sounds": "monsters\\Succubus",
+    "steps": ["steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus"]
+  },
+  "defaults": {
+    "armor": 0.004, "attackRange": 6, "attackCost": 50, "weaponSound": 16, "strength": 25, "dexterity": 30,
+    "intelligence": 36, "critChance": 22, "critPower": 81, "skillGeneral": 75, "magicElemental": 75, "magicSenses": 75,
+    "magicAstral": 75, "sight": 17, "heatVision": 70, "infoScale": 1.2, "altitude": 0.8, "perkElemental": 100,
+    "perkAcid": 3
+  },
+  "variants": [
+    {
+      "name": "Матёрая гарпия",
+      "note": "SuccubGreyM",
+      "defaults": {
+        "perkAcid": 2
+      },
+      "prefabs": [
+        { "game": "SuccubGreyM15", "name": "Матёрая гарпия", "tier": 35, "health": 204, "attack": 99, "defense": 99, "damage": [46.84, 46.84], "power": 7266136, "reward": 20164, "drop": ["succubusgreen00_2", "Spell Container[acid_ray{e2;e2;e2;e2;xa3;m2;im2;im0}]", "Spell Container[acid_fog{e2;e2;e2;d2;d2;m1;m2;im2}]"], "spells": ["acid_ray{e2;e2;e2;e2;xa3;m2;im2;im0}", "acid_fog{e2;e2;e2;d2;d2;m1;m2;im2}"], "id": "b7de5b23-3803-4509-afde-9f52fbe19bcf" },
+        { "game": "SuccubGreyM17", "name": "Старая гарпия", "tier": 41, "health": 264, "attack": 122, "defense": 122, "damage": [79.81, 79.81], "power": 26174391, "reward": 90330, "drop": ["succubusgreen00_4", "Spell Container[acid_ray{e2;e2;e2;e2;e2;e1;xa3;im2}]", "Spell Container[acid_fog{e2;e2;e2;e2;d2;d2;a2;m2}]"], "spells": ["acid_ray{e2;e2;e2;e2;e2;e1;xa3;im2}", "acid_fog{e2;e2;e2;e2;d2;d2;a2;m2}"], "skillGeneral": 85, "magicElemental": 85, "magicSenses": 85, "magicAstral": 85, "perkElemental": 120, "perkAcid": 3, "id": "fb0615d8-18f4-4ac2-943e-b85be1c05902" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "SuccubGreyRuneM15", "name": "Матёрая гарпия", "tier": 38, "health": 232, "attack": 106, "defense": 106, "damage": [60.98, 60.98], "power": 13856844, "reward": 42786, "drop": ["succubusgreen00_3", "Spell Container[acid_ray{e2;e2;e2;e2;e2;xa3;im2;im2}]", "Spell Container[acid_fog{e2;e2;e2;e2;d2;d2;im2}]"], "spells": ["acid_ray{e2;e2;e2;e2;e2;xa3;im2;im2}", "acid_fog{e2;e2;e2;e2;d2;d2;im2}"], "critChance": 2, "perkElemental": 115, "id": "2c68289c-a371-495f-81a0-ffd15cfb7e64" }
+  ]
+}

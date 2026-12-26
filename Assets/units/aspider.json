@@ -1,0 +1,22 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "4ea6d53d-1904-43c0-8edf-a346a5f71b3b",
+  "game": "ASpider",
+  "name": "Астральный паук",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "speedWalk": 0.151, "attackShare": [0.75, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 1.08, 0.9, 1.1, 1], "headWeight": 0.8, "rightArmType": "none", "leftArmType": "none",
+    "rightLegType": "none", "rightLegVitality": 0.9, "leftLegType": "none", "leftLegVitality": 0.9, "model": "unmosp",
+    "textures": ["Spider01"], "sounds": "monsters\\Spider", "blood": 2, "legSegments": 4, "headHeight": 0.5
+  },
+  "defaults": {
+    "armor": 30, "attackCost": 55, "strength": 43, "dexterity": 36, "intelligence": 9, "skillGeneral": 75, "sight": 11,
+    "seenBySight": 1.1, "seenByLife": 1.1, "infoScale": 1.2
+  },
+  "prefabs": [
+    { "game": "AstralSpiderF12", "name": "Паук", "tier": 27, "health": 230, "attack": 72, "defense": 72, "damage": [28.73, 35.11], "power": 539176, "reward": 2639, "drop": ["spidersting_1"], "id": "3b68b97d-3f0b-4351-b034-9e4bebc7f4b5" },
+    { "game": "AstralSpiderF15", "name": "Паук", "tier": 33, "health": 329, "attack": 103, "defense": 103, "damage": [37.27, 45.57], "power": 2100245, "reward": 12280, "drop": ["spidersting_3"], "id": "a9de681d-93cd-45ca-9013-9e42c9e3d23e" },
+    { "game": "AstralSpiderF17", "name": "Матёрый паук", "tier": 39, "health": 457, "attack": 123, "defense": 123, "damage": [65.31, 79.8], "power": 7724593, "reward": 55618, "drop": ["spidersting_5"], "strength": 46, "dexterity": 38, "noDeathFear": true, "id": "0326b02d-eb47-4f4e-a4c2-338346498429" }
+  ]
+}

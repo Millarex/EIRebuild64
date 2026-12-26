@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "c30541c9-90d9-43eb-ab0d-4f459ecf0aa3",
+  "game": "DriadMageBoss",
+  "name": "Вождь лесовиков",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.033, "language": 3, "speedRun": 0.25, "speedWalk": 0.1242,
+    "speedSneak": 0.11, "speedCrawl": 0.088, "aiClassStay": 1, "aiClassLie": 1, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [2139, 1855, 1482, 7410, 6574, 6297, 1], "rightArmWeight": 0.6, "rightArmVitality": 0.6,
+    "leftArmWeight": 0.6, "leftArmVitality": 0.6, "rightLegWeight": 0.7, "rightLegVitality": 0.7, "leftLegWeight": 0.7,
+    "leftLegVitality": 0.7, "model": "unmodr",
+    "textures": ["Driad00", "Driad00L", "Driad01", "Driad01L", "Driad02", "Driad02L"], "sounds": "monsters\\driad",
+    "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Human\\Dirt", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+    "footprint": 1, "legSegments": 3, "mouthX": 120, "mouthY": 64, "mouthWidth": 40, "mouthHeight": 24
+  },
+  "defaults": {
+    "attackRange": 10, "attackCost": 62, "weaponType": 5, "strength": 13, "dexterity": 26, "intelligence": 28,
+    "critChance": 26, "critPower": 100, "noDeathFear": true, "skillGeneral": 55, "magicElemental": 400,
+    "magicSenses": 400, "magicAstral": 400, "sight": 15, "hearing": 5, "seenBySight": 0.75, "seenByLife": 0.75,
+    "bodyTall": 0.8, "dialogHeight": 0.5, "perkElemental": 80, "perkAcid": 2
+  },
+  "prefabs": [
+    { "game": "DriadDarkM15", "name": "Вождь черного клана", "tier": 28, "health": 85, "attack": 86, "defense": 86, "damage": [30.99, 34.25], "power": 2451365, "reward": 3822, "drop": ["Spell Container[acid_ray{e2;e2;xa3;r0;m2;im2;im2;im2}]", "vhmuniqueingos helm.steel[healing{it;e2;m2;m2;im2;im2;im2;im0}]"], "spells": ["acid_ray{e2;e2;xa3;r0;m2;im2;im2;im2}"], "id": "048942b9-209a-488f-bdfb-8eaadc042a10" }
+  ]
+}

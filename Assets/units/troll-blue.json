@@ -1,0 +1,27 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "7baae8d9-165b-4bd3-b1e3-503dc321f70d",
+  "game": "TrollBlue",
+  "name": "Синий тролль",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.009, "regenerateMana": 0.01, "language": 3, "speedRun": 0.25, "speedWalk": 0.12,
+    "speedSneak": 0.099, "speedCrawl": 0.17, "aiClassStay": 7, "aiClassLie": 7,
+    "defenseShare": [0.85, 1.05, 1.15, 0.9, 0.9, 1, 1], "rightArmWeight": 0.9, "leftArmWeight": 0.9, "rightLegWeight": 1,
+    "leftLegWeight": 1, "textures": ["Troll00", "Troll01"],
+    "steps": ["steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll"],
+    "idleSoundChance": 10, "footprint": 4, "legSegments": 2, "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 29, "weaponSound": 9, "strength": 74, "dexterity": 12, "critChance": 5, "critPower": 23, "skillGeneral": 55,
+    "sight": 12, "heatVision": 70, "hearing": 3, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": -0.2,
+    "infoScale": 1.49, "altitude": -0.1, "footShake": 0.5
+  },
+  "prefabs": [
+    { "game": "TrollBlueF5", "name": "Детёныш синего тролля", "tier": 16, "health": 220, "attack": 24, "defense": 24, "damage": [23.56, 24.77], "power": 27598, "reward": 144, "drop": ["trollblue00", "material.troll blue [5]"], "strength": 73, "id": "c69a417f-d9cb-461e-98b7-247eba8852d0" },
+    { "game": "TrollBlueF7", "name": "Синий тролль", "tier": 19, "health": 293, "armor": 32, "attack": 31, "defense": 31, "damage": [31.07, 32.66], "power": 63283, "reward": 320, "drop": ["trollblue01", "material.troll blue [6]"], "bodyTall": -0.1, "infoScale": 1.58, "id": "d58c0b5a-770b-4d7e-a57f-dcfaab25e8a9" },
+    { "game": "TrollBlueF9", "name": "Синий тролль", "tier": 22, "health": 356, "armor": 35, "attack": 43, "defense": 43, "damage": [40.38, 42.45], "power": 144725, "reward": 712, "drop": ["trollblue02", "material.troll blue [7]"], "sight": 13, "bodyTall": 0, "infoScale": 1.67, "altitude": -0.05, "id": "5b56dcfe-f824-458e-aa9b-70481f3d8b5b" },
+    { "game": "TrollBlueF11", "name": "Матёрый синий тролль", "tier": 28, "health": 509, "armor": 44, "attack": 55, "defense": 55, "damage": [53.09, 55.81], "power": 586530, "reward": 3428, "drop": ["trollblue03", "material.troll blue [13]"], "strength": 76, "skillGeneral": 65, "sight": 13, "bodyTall": 0.25, "infoScale": 1.88, "altitude": 0, "footShake": 1, "id": "977999df-f025-4c2c-a502-25a1127185d8" },
+    { "game": "TrollBlueF12", "name": "Матёрый синий тролль", "tier": 31, "health": 610, "armor": 48, "attack": 70, "defense": 70, "damage": [69.32, 72.87], "power": 1168074, "reward": 7426, "drop": ["trollblue04", "material.troll blue [17]"], "strength": 76, "skillGeneral": 70, "sight": 15, "bodyTall": 0.4, "infoScale": 2, "altitude": 0, "footShake": 1.2, "id": "ae5d870d-cfa0-405f-91f4-e3eb830bc558" }
+  ]
+}

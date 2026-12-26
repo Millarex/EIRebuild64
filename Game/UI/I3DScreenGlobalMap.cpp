@@ -270,6 +270,7 @@ void CI3DScreenGlobalMap::OnActivate()
 
     AddSurface(pSurf = dbgnew CI3DSurface(pI3D, 400, 20, 780, 300));
     pSurf->Show(FALSE);
+    nPanelZone = -1;
 
     // allod info
     pFig = AddFigure();
@@ -815,6 +816,7 @@ void CI3DScreenGlobalMap::OnMouseMove(UINT nFlags, CPoint point)
 
     if (nCurZone == -1)
     {
+        nPanelZone = -1;
         surfaces[0]->Show(FALSE);
         figures[GM_NF + nTotal + 3]->Show(FALSE);
         figures[GM_NF + nTotal + 4]->Show(FALSE);
@@ -824,6 +826,7 @@ void CI3DScreenGlobalMap::OnMouseMove(UINT nFlags, CPoint point)
     {
         if (!bIsBase && zones[nCurZone].state == SCN_ZONE_UNKNOWN)
         {
+            nPanelZone = -1;
             surfaces[0]->Show(FALSE);
             figures[GM_NF + nTotal + 3]->Show(FALSE);
             figures[GM_NF + nTotal + 4]->Show(FALSE);
@@ -831,6 +834,13 @@ void CI3DScreenGlobalMap::OnMouseMove(UINT nFlags, CPoint point)
         }
         else
         {
+            // Мышь шлёт до тысячи сообщений в секунду, а перерисовка таблички стоит около 2,5 мс.
+            // Пока курсор над той же локацией, табличка на экране уже верная.
+            if (nPanelZone == nCurZone && bPanelBase == bIsBase)
+                return;
+            nPanelZone = nCurZone;
+            bPanelBase = bIsBase;
+
             CString szZoneName;
             // non-local
             if (bIsBase)
@@ -964,6 +974,7 @@ void CI3DScreenGlobalMap::GenerateHitTestDDS()
     // render to back buffer
     surfaces[1]->Show(FALSE);
     surfaces[0]->Show(FALSE);
+    nPanelZone = -1; // табличка скрыта, следующее движение мыши нарисует её заново
 
     for (i = 0; i < GM_NF; i++)
         figures[i]->Show(FALSE);

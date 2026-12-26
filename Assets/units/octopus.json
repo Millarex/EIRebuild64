@@ -1,0 +1,22 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "90503d42-1a62-454d-9edb-bec3dd7d589e",
+  "game": "Octopus",
+  "name": "Осьминог",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.001, "language": 4, "locomotion": 2, "speedWalk": 0.152, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1, 1, 1, 10000, 10000, 10000, 1], "headWeight": 0.666, "rightArmWeight": 0.25,
+    "rightArmVitality": 0.25, "leftArmWeight": 0.25, "leftArmVitality": 0.25, "rightLegWeight": 0.25,
+    "rightLegVitality": 0.25, "leftLegWeight": 0.25, "leftLegVitality": 0.25, "model": "unmomi",
+    "textures": ["MindFlayer00"], "sounds": "monsters\\Mindflyer", "idleSoundChance": 20, "blood": 3
+  },
+  "defaults": {
+    "armor": 0.005, "attackRange": 6, "weaponSound": 16, "strength": 20, "dexterity": 26, "intelligence": 48,
+    "skillGeneral": 55, "skillSteal": 60, "magicElemental": 55, "magicSenses": 55, "magicAstral": 55, "hearing": 10,
+    "tracking": 10, "altitude": 0.2, "perkElemental": 65, "perkLightning": 1
+  },
+  "prefabs": [
+    { "game": "OctopusKaniaM11", "name": "Червелицый", "tier": 24, "health": 98, "attack": 56, "defense": 56, "damage": [51.03, 51.03], "power": 565403, "reward": 1209, "drop": ["Spell Container[lightning{e1;e1;e1;e0;xa1;t1;fe;m0}]", "Spell Container[arrow{e1;e1;e1;e1;e1;e0;m1;m1}]"], "spells": ["lightning{e1;e1;e1;e0;xa1;t1;fe;m0}", "arrow{e1;e1;e1;e1;e1;e0;m1;m1}"], "id": "de6b88cc-d67a-4186-a718-64d54aa19355" }
+  ]
+}

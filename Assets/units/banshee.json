@@ -1,0 +1,66 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "15d50fc4-95b0-4b19-96af-05627e27da29",
+  "game": "Banshee",
+  "name": "Баньши",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "locomotion": 2, "speedRun": 0.304, "speedWalk": 0.1518, "speedSneak": 0.1214, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [0, 0, 0, 10000, 10000, 10000, 1], "headWeight": 0.34, "headVitality": 0.34, "rightArmWeight": 0.34,
+    "rightArmVitality": 0.34, "leftArmWeight": 0.34, "leftArmVitality": 0.34, "rightLegType": "none",
+    "rightLegVitality": 0.67, "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmoba2",
+    "textures": ["Banshee00", "Banshee01"], "centerShift": 0.25, "sounds": "monsters\\banshee00",
+    "steps": ["steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee", "steps\\Banshee"],
+    "blood": 0, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 0.001, "attackCost": 80, "dexterity": 50, "intelligence": 22, "critChance": 32, "critPower": 98,
+    "vampirism": [1, 0.75, 0.25], "sight": 8, "senseLife": 9, "hearing": 2, "altitude": 0.2
+  },
+  "variants": [
+    {
+      "name": "Чёрная баньши",
+      "note": "BansheeDarkF",
+      "defaults": {
+        "armor": 0.0048, "attackCost": 77, "strength": 18, "critPower": 103
+      },
+      "prefabs": [
+        { "game": "BansheeDarkF12", "name": "Чёрная баньши", "tier": 32, "health": 120, "attack": 119, "defense": 119, "damage": [56.83, 59.75], "power": 2902321, "reward": 9448, "drop": ["bansheerobe01_3"], "strength": 16, "id": "a42f829e-7a13-4b94-b09f-72b54e3ee894" },
+        { "game": "BansheeDarkF14", "name": "Чёрная баньши", "tier": 35, "health": 168, "armor": 0.0065, "attack": 127, "defense": 127, "damage": [74.84, 78.68], "power": 5599072, "reward": 20164, "drop": ["bansheerobe01_4"], "id": "a8e622f0-5f51-485f-b22e-207d36ecec22" },
+        { "game": "BansheeDarkF16", "name": "Чёрная баньши", "tier": 38, "health": 191, "armor": 0.0091, "attack": 140, "defense": 140, "damage": [97.26, 102.24], "power": 10677159, "reward": 42786, "drop": ["bansheerobe01_5"], "id": "acc076dc-7968-4e30-a382-f3b447e176d3" },
+        { "game": "BansheeDarkF20", "name": "Древняя чёрная баньши", "tier": 41, "health": 216, "armor": 0.013, "attack": 148, "defense": 148, "damage": [130.35, 137.04], "attackCost": 74, "power": 20167728, "reward": 90330, "drop": ["bansheerobe01_6"], "dexterity": 53, "critChance": 38, "critPower": 108, "id": "fa2b54e4-8924-45e5-90f1-5c783859bd3a" }
+      ]
+    },
+    {
+      "name": "Баньши",
+      "note": "BansheeLightF",
+      "defaults": {
+        "armor": 0.0005, "dexterity": 47, "critChance": 29
+      },
+      "prefabs": [
+        { "game": "BansheeLightF2", "name": "Баньши", "tier": 8, "health": 29, "attack": 40, "defense": 40, "damage": [14.63, 15.38], "power": 5534, "reward": 24, "drop": ["bansheerobe00_1"], "id": "12632f99-37dd-4365-ba85-926e05d1192f" },
+        { "game": "BansheeLightF3", "name": "Баньши", "tier": 11, "health": 35, "armor": 0.0007, "attack": 50, "defense": 50, "damage": [19.03, 20.01], "power": 13634, "reward": 44, "drop": ["bansheerobe00_2"], "id": "9aee3e5a-70d2-4ffe-a52b-b258baf0e187" },
+        { "game": "BansheeLightF4", "name": "Баньши", "tier": 14, "health": 42, "armor": 0.001, "attack": 60, "defense": 60, "damage": [19.03, 20.01], "power": 33101, "reward": 90, "drop": ["bansheerobe00_3"], "id": "b3ddaba4-1e74-4437-b461-a46db9ce5bf8" },
+        { "game": "BansheeLightF5", "name": "Баньши", "tier": 17, "health": 49, "armor": 0.0014, "attack": 71, "defense": 71, "damage": [25.15, 26.44], "power": 76076, "reward": 194, "drop": ["bansheerobe00_4"], "dexterity": 48, "id": "7cd0cc69-6e27-45a0-b402-c6bd53db3e78" }
+      ]
+    },
+    {
+      "name": "Баньши",
+      "note": "BansheeLightM",
+      "defaults": {
+        "armor": 0.0008, "attackRange": 8, "weaponSound": 16, "strength": 12, "dexterity": 45, "intelligence": 27,
+        "critChance": 0, "critPower": 0, "magicElemental": 90, "magicSenses": 35, "magicAstral": 35, "perkElemental": 15
+      },
+      "prefabs": [
+        { "game": "BansheeLightM5", "name": "Баньши", "tier": 8, "health": 24, "attack": 35, "defense": 35, "damage": [12.7, 12.7], "power": 6060, "reward": 24, "drop": ["bansheerobe00", "bansheerune00", "Spell Container[acid_ray]"], "spells": ["acid_ray"], "magicElemental": 65, "magicSenses": 25, "magicAstral": 25, "id": "1bab7160-f022-44e9-8f70-2cbfda479af6" },
+        { "game": "BansheeLightM6", "name": "Баньши", "tier": 11, "health": 29, "armor": 0.001, "attack": 42, "defense": 42, "damage": [16.52, 16.52], "power": 15420, "reward": 44, "drop": ["bansheerobe00", "bansheerune00_2", "Spell Container[acid_ray{e0;im0;im0}]"], "spells": ["acid_ray{e0;im0;im0}"], "magicElemental": 75, "magicSenses": 30, "magicAstral": 30, "perkElemental": 25, "id": "f011e153-a9f3-4713-bdbb-20e1f64135f1" },
+        { "game": "BansheeLightM7", "name": "Баньши", "tier": 14, "health": 34, "armor": 0.0016, "attack": 49, "defense": 49, "damage": [16.52, 16.52], "power": 37915, "reward": 90, "drop": ["bansheerobe00", "bansheerune00_3", "Spell Container[acid_ray{e0;e0;im0;im0;im0}]"], "spells": ["acid_ray{e0;e0;im0;im0;im0}"], "perkElemental": 35, "id": "d40b700f-2657-4b52-99d0-c6c0d58b7604" },
+        { "game": "BansheeLightM8", "name": "Баньши", "tier": 17, "health": 41, "armor": 0.0022, "attack": 57, "defense": 57, "damage": [22.02, 22.02], "power": 89218, "reward": 194, "drop": ["bansheerobe00", "bansheerune00_4", "Spell Container[acid_ray {e0;e0;e0;im1}]"], "spells": ["acid_ray{e0;e0;e0;im0;im0;im0;im0}"], "intelligence": 28, "perkElemental": 45, "id": "9ef0c89b-6bca-4c86-aa55-29c8a3d74943" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "BansheeDarkF12Canyon", "name": "Чёрная баньши", "tier": 29, "health": 105, "armor": 0.0034, "attack": 108, "defense": 108, "damage": [56.83, 59.75], "attackCost": 77, "weaponSound": 8, "power": 1483094, "reward": 4398, "drop": ["bansheerobe01_2"], "strength": 16, "id": "b98aa47a-192e-433a-b39f-3098af531142" },
+    { "game": "BansheeTutor", "name": "Баньши", "tier": 0, "health": 0, "armor": 0, "attack": 0, "defense": 0, "damage": [48.4, 55], "reward": 10, "drop": ["bansheerobe00"], "hasStats": false, "vampirism": [], "skillTame": 95, "smell": 8, "id": "d5b109df-0de4-4a8b-bc65-263886614dee" }
+  ]
+}
