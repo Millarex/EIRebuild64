@@ -239,6 +239,7 @@ void SRPGUnitStats::Export(const CUnit *pUnit, SRPGUserUnitStats *lpStats) const
     memcpy(lpStats->cManualSkills, cManualSkills, sizeof(cManualSkills));
     memcpy(lpStats->cAutoSkills, cAutoSkills, sizeof(cAutoSkills));
     memcpy(lpStats->cPerks, cPerks, sizeof(cPerks));
+    memcpy(lpStats->cTalents, cTalents, sizeof(cTalents));
     lpStats->bFlags = static_cast<BYTE>(bFlags);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -406,6 +407,7 @@ void SRPGUnitStats::Clear()
     memset(cManualSkills, 0, sizeof(cManualSkills));
     memset(cAutoSkills, 0, sizeof(cAutoSkills));
     memset(cPerks, 0, sizeof(cPerks));
+    memset(cTalents, 0, sizeof(cTalents));
     bFlags = 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -436,6 +438,7 @@ void SRPGUserUnitStats::Clear()
     memset(cManualSkills, 0, sizeof(cManualSkills));
     memset(cAutoSkills, 0, sizeof(cAutoSkills));
     memset(cPerks, 0, sizeof(cPerks));
+    memset(cTalents, 0, sizeof(cTalents));
     bFlags = 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////

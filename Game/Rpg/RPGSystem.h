@@ -123,6 +123,7 @@ struct SRPGUserUnitStats
     BYTE cAutoSkills[RPG_NUM_AUTO_SKILLS];     // automatic skills
     // perks
     BYTE cPerks[RPG_NUM_PERKS]; //
+    BYTE cTalents[RPG_NUM_TALENTS]; // Talents.h
     BYTE bFlags;                // different flags about unit stats
 public:
     // clearing all values
@@ -364,6 +365,7 @@ public:
     BYTE cAutoSkills[RPG_NUM_AUTO_SKILLS];     // automatic skills
     // perks
     BYTE cPerks[RPG_NUM_PERKS]; //
+    BYTE cTalents[RPG_NUM_TALENTS]; // Talents.h, есть только у купивших: у врагов нули
     DWORD bFlags;               // different flags about unit stats
     // stored RPG values for temporal modifications
     float fBaseHP;

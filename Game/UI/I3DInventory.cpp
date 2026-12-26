@@ -47,6 +47,7 @@ static float ModInfoProperty(const char*callback,const char*name,int property)
 #include "../Items/ModItemDetails.h"
 #include "../Combat/NewCombatRules.h"
 #include "../Combat/CombatReport.h"
+#include "../Rpg/Talents.h"
 #include "../Magic/SpellDatabase.h"
 static void ModInfoAbsorptionStrings(const float *values, CStringArray &rows, bool round)
 {
@@ -4835,17 +4836,61 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 	pSurf->ReleaseDC();
 #endif
 }
+// Карточка умения новой прокачки: что делает, уровень, что дальше и сколько стоит.
+void CI3DObjectItemInfo::SetTalent(SCampSkillMouseInfo *pSkillInfo)
+{
+    SetItem(0);
+#ifndef NOGETDC
+    const int id = pSkillInfo->nSkill;
+    const SRPGUnitStats &stats = *pSkillInfo->pStats;
+    const Talents::Info &info = Talents::Of(id);
+    const COLORREF gold = RGB(255, 214, 84), red = RGB(255, 132, 108), grey = RGB(130, 130, 130);
+    CI3DSurface *pSurf = surfaces[0];
+    pSurf->GetDC();
+    CRect rc(15, 10, 185, 25);
+    const auto line = [&](const std::string &text, COLORREF color) {
+        rc += CPoint(0, 15 * pSurf->DrawMultiText(CombatReport::ToCp1251(text).c_str(), rc, 13, 0, color, DT_CENTER));
+    };
+    line(info.name, INV_COLOR_HEADER);
+    line(Talents::Branch(id), TalentColor(id));
+    rc += CPoint(0, 7);
+    line(Talents::Describe(id, NewCombat::Current()), INV_COLOR_INFO);
+    rc += CPoint(0, 7);
+    const int level = Talents::Level(stats, id), missing = Talents::Missing(stats, id), price = Talents::Price(stats, id);
+    if (missing >= 0)
+    {
+        line(u8"Не хватает: " + (info.need == Talents::Need::Any ? Talents::Branch(id) : std::string(Talents::Of(missing).name)), red);
+        line(u8"Специализация: " + Talents::Spaced(Talents::SpecPrice(Talents::SpecsBought(stats))), INV_COLOR_INFO);
+    }
+    else
+    {
+        if (level || !Talents::IsSpec(id))
+            line(u8"Уровень " + std::to_string(level) + u8" из " + std::to_string(Talents::kLevels), gold);
+        if (level && *info.next)
+            line(u8"Дальше: " + std::string(info.next), INV_COLOR_INFO);
+        if (price)
+            line(u8"Цена: " + Talents::Spaced(price), Talents::CanBuy(stats, id, float(pSkillInfo->nPoints)) ? INV_COLOR_INFO : grey);
+        if (level && price)
+            line(u8"Пока не продаётся", grey);
+    }
+    pSurf->ReleaseDC();
+#endif
+}
 // Native display body above; original-game fallback below.
 void CI3DObjectItemInfo::SetSkill(SCampSkillMouseInfo *pSkillInfo)
 {
     E4CampAccess::Content publication(this,owned::camp::frontend::HoverKind::skill,pSkillInfo&&pSkillInfo->nType>=0);
     // До отрисовки: если карточка уронит игру, в журнале останется, какая именно.
     static int journalType=-1,journalSkill=-1;
-    const int cardType=pSkillInfo?pSkillInfo->nType:-1,cardSkill=cardType>=0&&cardType<=3?pSkillInfo->nSkill:-1;
+    const int cardType=pSkillInfo?pSkillInfo->nType:-1,cardSkill=cardType>=0&&(cardType<=3||cardType==CAMP_SKILL_TALENT)?pSkillInfo->nSkill:-1;
     if(cardType!=journalType||cardSkill!=journalSkill){
         journalType=cardType;journalSkill=cardSkill;
         if(cardType>=0)GameJournal::Event("RENDER","camp_skill_card","type=%d skill=%d name=%s",cardType,cardSkill,
             GameJournal::Quote(pSkillInfo->szNonlocalName).c_str());
+    }
+    if (cardType == CAMP_SKILL_TALENT) {
+        SetTalent(pSkillInfo);
+        return;
     }
     if (auto* mod = ModRuntime::Current(); mod && mod->AdvancedUI("useLS_SetSkill")) {
         SetModSkill(pSkillInfo);

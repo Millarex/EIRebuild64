@@ -1,6 +1,7 @@
 #pragma once
 #include "RPGSystemConsts.h"
 #include "ProgressReset.h"
+#include "Talents.h"
 #include <optional>
 #include <string>
 
@@ -43,6 +44,7 @@ template<class Stats,class Backup> void Copy(const Stats& stats,Backup& backup){
     for(int i=0;i<RPG_NUM_ACTUAL_AUTO_SKILLS;++i)backup.cAutoSkillsCopy[i]=stats.cAutoSkills[i];
     for(int i=0;i<RPG_NUM_ACTUAL_MANUAL_SKILLS;++i)backup.cManualSkillsCopy[i]=stats.cManualSkills[i];
     for(int i=0;i<RPG_NUM_PERKS;++i)backup.cPerksCopy[i]=stats.cPerks[i];
+    for(int i=0;i<RPG_NUM_TALENTS;++i)backup.cTalentsCopy[i]=stats.cTalents[i];
     backup.fExperienceCopy=stats.fpExperience;backup.fSpentExpCopy=stats.fSpentExp;
     backup.fExpPenaltyCopy=stats.fExpPenalty;backup.bModified=false;
 }
@@ -50,6 +52,7 @@ template<class Stats,class Backup> void Restore(Stats& stats,Backup& backup){
     for(int i=0;i<RPG_NUM_ACTUAL_AUTO_SKILLS;++i)stats.cAutoSkills[i]=backup.cAutoSkillsCopy[i];
     for(int i=0;i<RPG_NUM_ACTUAL_MANUAL_SKILLS;++i)stats.cManualSkills[i]=backup.cManualSkillsCopy[i];
     for(int i=0;i<RPG_NUM_PERKS;++i)stats.cPerks[i]=backup.cPerksCopy[i];
+    Talents::Assign(stats,backup.cTalentsCopy); // вместе с характеристикой специализаций
     stats.fpExperience=backup.fExperienceCopy;stats.fSpentExp=backup.fSpentExpCopy;
     stats.fExpPenalty=backup.fExpPenaltyCopy;backup.bModified=false;
 }

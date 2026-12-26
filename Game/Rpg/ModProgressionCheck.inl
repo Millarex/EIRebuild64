@@ -61,7 +61,7 @@ Json CheckProgressionG3(const std::string& directory){
         report["eligibility"].push_back({{"fixture",f},{"available",available},{"additional",upgrade}});
     }
     // Independently checked native backup layout, full36-perk tail and unaffected primary cells.
-    static_assert(sizeof(SPerksBackup)==0x3c && offsetof(SPerksBackup,fExperienceCopy)==0x2c &&
+    static_assert(sizeof(SPerksBackup)==0x54 && offsetof(SPerksBackup,fExperienceCopy)==0x2c &&
         offsetof(SPerksBackup,fSpentExpCopy)==0x30 && offsetof(SPerksBackup,bModified)==0x38,"Native perk backup layout");
     SRPGUnitStats original={};for(int i=0;i<RPG_NUM_ACTUAL_AUTO_SKILLS;++i)original.cAutoSkills[i]=BYTE(20+i);
     original.cManualSkills[0]=111;for(int i=0;i<RPG_NUM_PERKS;++i)original.cPerks[i]=BYTE(i%4);

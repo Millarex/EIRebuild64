@@ -215,6 +215,7 @@ void SRPGUnitStats::Store(SaveSchema::Writer &w) const
     for (const auto &field : cManualSkills) w.UInt8(field);
     for (const auto &field : cAutoSkills) w.UInt8(field);
     for (const auto &field : cPerks) w.UInt8(field);
+    for (const auto &field : cTalents) w.UInt8(field);
     w.UInt32(bFlags);
     w.Float32(fBaseHP);
     w.Float32(fExpPenalty);
@@ -259,6 +260,7 @@ void SRPGUnitStats::Load(SaveSchema::Reader &r)
     for (auto &field : cManualSkills) field = r.UInt8();
     for (auto &field : cAutoSkills) field = r.UInt8();
     for (auto &field : cPerks) field = r.UInt8();
+    for (auto &field : cTalents) field = r.UInt8();
     bFlags = r.UInt32();
     fBaseHP = r.Float32();
     fExpPenalty = r.Float32();

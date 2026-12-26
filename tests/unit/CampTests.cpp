@@ -58,6 +58,8 @@ TEST_CASE("Маскировка с неизвестной вещью в наст
 namespace {
 struct Progress {
     int cAutoSkills[6] = {}, cManualSkills[1] = {}, cPerks[32] = {};
+    unsigned char cTalents[Talents::Count] = {};
+    struct { float fpBaseValue = 25; } psStrength, psDexterity, psIntelligence;
     float fpExperience = 0, fSpentExp = 0;
 };
 }

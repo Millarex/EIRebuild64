@@ -114,7 +114,7 @@ inline void KeyString(std::string& key,const char* value) {
 }
 inline void DamageInputs(std::string& key,const SRPGUserUnitStats& stats) {
  KeyValue(key,stats.cStrength);KeyValue(key,stats.cDexterity);KeyValue(key,stats.cIntelligence);
- KeyValue(key,stats.wEncumbrance);KeyValue(key,stats.cPerks);KeyValue(key,stats.cAutoSkills);
+ KeyValue(key,stats.wEncumbrance);KeyValue(key,stats.cPerks);KeyValue(key,stats.cTalents);KeyValue(key,stats.cAutoSkills);
 }
 inline void ItemKey(std::string& key,const CItem* item,bool transient=false) {
  // Ownerless client weapon views are temporary: key their subtype, not heap address.

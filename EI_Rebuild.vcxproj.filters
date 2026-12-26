@@ -1761,6 +1761,15 @@
     <ClInclude Include="Game\Combat\NewCombatMastery.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Rpg\Talents.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\TalentState.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\TalentWindow.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Combat\NewCombatSettings.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
