@@ -30,12 +30,14 @@
 | Найти код подсистемы               | [Карта кода](architecture/overview.md)                               |
 | Ускорить бой и кадр                | [Игровые циклы и цена боя](architecture/game-loops.md)               |
 | Найти расхождение мира и картинки  | [Обмен клиента и сервера](architecture/client-server.md)             |
+| Поменять данные или баланс         | [Данные игры](architecture/game-data.md)                             |
 | Спланировать изменение структуры   | [План рефакторинга](architecture/refactoring.md)                     |
 | Описать изменение                  | [Правила разработки и документации](../CONTRIBUTING.md)              |
 
 ## Игровые системы
 
-- [Проект конфигурации баланса](engine/balance-config.md)
+- [Данные игры: где что лежит и как менять](architecture/game-data.md), план принят, кода ещё нет
+- [Где правила баланса живут сейчас](engine/balance-config.md)
 
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)
