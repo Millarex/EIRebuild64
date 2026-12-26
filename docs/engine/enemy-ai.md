@@ -130,3 +130,11 @@ ModGroupSearch/Runtime.inl, ModGroupSearch::Update собирает наблюд
 Magic/ModTacticalSpells.h, Score проверяет резерв по цели и эффекту. Например, второй маг может отказаться от уже занятого усиления. Аналогичной общей очереди на удар мечом и назначения мест для окружения не найдено.
 
 Units/UnitServerAttack.cpp, GetHitDist и GetCloseAttackDist используют радиусы тел и FP_MELEE_SPACING для ближнего боя. CAISpellCaster::CanAttackEnemy проверяет достижимость индивидуально. **Предположение** — у двери задний боец может остаться вне дистанции, пока передний не сдвинется. Гарантии обхода с фланга не найдено.
+
+## 9. Герой и спутники
+
+CUMPlayer::CommandUnit в PC_IDLE сначала пробует UpdateCompanionAttack. CUMPlayer::SeekTargets ведёт самостоятельный поиск при PAS_AGGRESSIVE. Если живую прежнюю цель можно атаковать с места, обычный герой продолжает атаку, а при CompanionSkillAI вызывается FindBestTarget для одной цели без подхода. Например, спутник может сменить действие, сохранив противника.
+
+Для нового выбора SeekTargets вызывает GetAggressiveTarget (в PC_SWARM с fpSwarmRadius), отбрасывает цели дальше 1,10 × max(GetVisionSense, GetLifeSense) **самой цели**, затем AddAttackedTargets добавляет цели товарищей. Например, при чувствах врага 10 и 6 дистанция 12 исключает его на первом проходе. На время FindBestTarget ставится UNIT_DONTMOVE. В Units/Unit.cpp, GetMaxAttackPathLength для героя с этим флагом предел min(10,d) × 3 + 10 вместо миллиона.
+
+SeekTargets и GetGroup при вступлении в бой останавливают через DoStop остальных участников группы следования, которые не атакуют и не колдуют. Например, идущий за лучником мечник может остановиться при первом выстреле. Для автоматической атаки очищается pTarget.
