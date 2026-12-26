@@ -1,12 +1,12 @@
 # Магия Dejavu 0.12
 
-Разбор исходников EIRebuild64 и установленного MODS/Dejavu. В игре не проверял. Пути C++ от Game/. Числа из res/database.res → spells.sdb, имена и обещания из res/texts.res → spell <код> и modifier <код>. Magic/SpellDatabase.cpp, SSpellDatabase::Load читает прототипы и руны из блоков 1 и 2. Поля заданы в Formats/sdbFormat.cpp, SSDBSpellPrototype::Serialize и SSDBModifier::Serialize. Ниже все 64 прототипа и 87 модификаторов, включая служебные. Готовые комбинации cspells, carmors, cweapons не отдельные прототипы.
+Разбор исходников EIRebuild64 и установленного MODS/Dejavu. Сверено с кодом и базой 26.12.2026: все 64 прототипа и 87 модификаторов в таблицах совпали. В игре не проверено. Пути C++ от Game/. Числа из res/database.res → spells.sdb, имена и обещания из res/texts.res → spell <код> и modifier <код>. Magic/SpellDatabase.cpp, SSpellDatabase::Load читает прототипы и руны из блоков 1 и 2. Поля заданы в Formats/sdbFormat.cpp, SSDBSpellPrototype::Serialize и SSDBModifier::Serialize. Ниже все 64 прототипа и 87 модификаторов, включая служебные. Готовые комбинации cspells, carmors, cweapons не отдельные прототипы.
 
 ## Как читать числа
 
 - Magic/SpellSystem.cpp, CSpell::Setup и CSpellContainer::Recalculate. P — fpEffect до рун, M — fpMana, цена — fpPrice без торговых поправок, R — fpRange, S — fpArea, T — dwNumTargets. Для положительной площади радиус √(S/π). Сначала применяются руны, затем поправки при доставке. Например, Орлиный взор с e0 даёт 2 × 1,25 + 1 = 3,5.
 - Units/UnitServerSpells.cpp, CUnitServer::UseSpell, Rpg/RPGSystem.cpp, GetSpellAddonManaBonusMultiplier, Modding/ModPackage.cpp, SpellAddonManaBonus, main.lua, GetManaBonusFromIntelligence и GetManaBonusOnServer → lua/default.lua, GetManaBonus. В SPELLADDON.INI npcsmana=4. Для обычных чар списание M × 25 / текущий интеллект. При интеллекте 50 стрела за 28 стоит 14. При rpgNAWWeaponType == RPGWST_MAGIC эта ветка не списывает запас. Предмет расходует свою M. Оружейные приёмы ниже имеют отдельную цену.
-- config/ai.reg, UsePrototypeActionsForMobCast=1. Units/UnitServerSpells.cpp, GetSpellCastTime → Magic/ModSpellRules.h, CastTime. В таблице чтение для action=15, целой головы, без перка и скидки. Реально Float2Int(dwActions × 15/action × perk × k / head). При почти нулевом action вместо 15/action остаётся сам action. head = 0,6 + 0,4 × max(0, HP головы)/максимум, без головы 1. perk = 1 − dwModifier/100 для nPerkExclusive=21, иначе 1. k = 0,8 при наличии владельца и difficulty > 0, иначе 1. Например, 155 превращается в 124 шага (4,092/2,728 с). Units/UnitServerAnimation.cpp, GetCastAnimation определяет кадр выпуска nHit отдельно. Полёт в чтение не включён.
+- config/ai.reg, UsePrototypeActionsForMobCast=1. Units/UnitServerSpells.cpp, GetSpellCastTime → Magic/ModSpellRules.h, CastTime. В таблице чтение для action=15, целой головы, без перка и скидки. Реально Float2Int(dwActions × 15/action × perk × k / head). При почти нулевом action вместо 15/action остаётся сам action. head = 0,6 + 0,4 × max(0, HP головы)/максимум, без головы 1. perk = 1 − dwModifier/100 для nPerkExclusive=21, иначе 1. k = 0,8 при наличии владельца и difficulty > 0, иначе 1. Например, 155 превращается в 124 шага (4,092/2,728 с). Units/UnitServerAnimation.cpp, GetCastAnimation определяет кадр выпуска nHit отдельно. Если действий не больше, чем кадров в движении чтения (у человека 48, 1,584/1,056 с), движение играется целиком. Поэтому ускорять чтение ниже этого предела рунами xa бесполезно. Полёт в чтение не включён.
 - Запись времени **шаги · обычные/быстрые секунды**. SPELLADDON.INI [speed] normal=normalkey=33, fast=fastkey=22, обе замены включены. UI/I3DScreenMission.cpp, ClockSegmentTime. Действие — поле dwDuration, а не время жизни картинки. Единица у разового удара не означает повторный урон.
 - Units/UnitServerSpells.cpp, ScopedRandomSpellPower в UseSpell при MagicRandomLimit ≥ 0 временно меняет P на P × (1 + (rand() − 16384) × limit / 16384). В прочитанных настройках MagicRandom не найден, в таблицах нет разброса.
 
@@ -15,6 +15,21 @@
 Magic/EffectSpell.cpp, CEffectSpell::StartSpell → PrepareControlMagic, Math/NumericPolicy.h, SpellPower и SpellDuration. В SPELLADDON.INI [gameplay] controlmagic=6. В колонке силы P+b число после плюса — фиксированный b из INI. main.lua, GetSpellAdds читает lua/tables.lua, SpellAdds для подсказки через Modding/ModPackage.cpp, SpellTooltip. Не прибавлять его второй раз.
 
 Для stun, weak, feeblemind и slow флаг 11. Если оба участника — юниты, длительность D после рун умножается на 1 + 0,10 × (уровень автора − уровень цели) + 0,06 × (интеллект автора − интеллект цели). Результат ниже 1 даёт ноль, иначе RoundToInt32. Например, при равном уровне и превосходстве на 5 интеллекта парализация длится 39 шагов (1,287/0,858 с). У остальных обработанных эффектов флаг 19 оставляет D как есть.
+
+## Что меняет урон
+
+Modding/ModPackage.cpp, CModPackage::IncomingAttack → MagicMultiplier и Combat/ModCombat.inl, ProcessModAttackPortion. config/ai.reg JMVAttacks=1. Если автор передан и урон идёт по всем частям тела (RPGHL_ALL), урон до защиты умножается на:
+
+- 0,8 + 0,0025 × skill, где skill — автонавык школы + перк стихии + интеллект − 25;
+- множитель main.lua, GetWiseManDamageModiferLS, с перком мудреца 1 + 0,02 × (интеллект − 25);
+- 1 + 0,25 × difficulty для бойцов с владельцем;
+- 1 + бонус комплектов (GetComplexSummStats, 12).
+
+Например, стрела 34 при skill=0 и difficulty=0 даёт 27,2, при skill=80 ровно 34.
+
+- Блок щитом или оружием вычитает из магии половину своей величины (Combat/ModCombat.inl, defense.block × 0,5).
+- У стен и тумана множитель получает только первый импульс. Дальше DW_SPELL_HIDE_CASTER передаёт пустого автора, и расчёт идёт с множителем 1. Слабому магу это выгодно, сильному нет.
+- Лечение и наложенные усиления берут P без этого множителя.
 
 ## Руны
 
@@ -318,7 +333,7 @@ Magic/SpellSystem.cpp, CanInsertToItem ищет it или ic среди вось
 1. res/texts.res, modifier fh, fg, fo, fl обещают оставить выбранную расу. Magic/SpellSystem.cpp, IsValidTarget возвращает false для совпавших масок unhuma/unhufe, unmogo, unorma/unorfe, unmoli соответственно. Например, fh отбрасывает человека. ff и fe проверяются независимо, вместе при известном авторе отсекают обе стороны. Magic/EffectSpell.cpp, InflictDamage при JMVParticles и пустом pWho может вовсе обойти фильтр.
 2. spell teleport говорит о переносе цели. Magic/EffectSpell.cpp, ActionSpell двигает автора. spell feeblemind обещает запрет чар, но SyncNpcMagicState делает исключение для природной магии. spell vamp обещает снижение эффекта по неживым, однако ModLifeSpellStart использует отдельные условия типа и постоянную половину, а не указанные в Lua коэффициенты.
 3. Magic/ModCampSpellInfo.h, Cast и Mana делят действия и длительность на 15. Например, 90 действий там дают 6,0 до поправок, а 90 шагов занимают 2,97/1,98 с. То же различие у cooldownSeconds в таблице приёмов.
-4. Magic/ModSpellTooltip.h, Calculate считает отображаемую силу как (P + additionalEffect) × (0,8 + 0,0025 × skill) × attributeMod × effectDifficulty. skill — целая часть суммы навыка школы, профильного перка и интеллекта минус 25. Для ID 0–8 и 53 при cPerks[31]=1 множитель характеристики max(0, 1 + 0,02 × (интеллект − 25)), иначе 1. Для этих атак множитель сложности 1 + 0,25 × difficulty, для остальных 1. Например, при skill=0 без прочих бонусов подсказка считает 80%. Magic/EffectSpell.cpp, TargetSpell копирует заклинание, CreateAttackPortion берёт GetPower. Эта формула подсказки не доказывает такое же изменение урона. Поздние поправки интерфейса возможны через Modding/ModPackage.cpp, SpellTooltipOverrides.
+4. Magic/ModSpellTooltip.h, Calculate считает отображаемую силу как (P + additionalEffect) × (0,8 + 0,0025 × skill) × attributeMod × effectDifficulty. skill — целая часть суммы навыка школы, профильного перка и интеллекта минус 25. Для ID 0–8 и 53 при cPerks[31]=1 множитель характеристики max(0, 1 + 0,02 × (интеллект − 25)), иначе 1. Для этих атак множитель сложности 1 + 0,25 × difficulty, для остальных 1. Например, при skill=0 без прочих бонусов подсказка считает 80%. Для урона тот же множитель действительно применяется при попадании, см. [что меняет урон](#что-меняет-урон). Для лечения и усилений подсказка расходится с действием: они берут P без множителя. Поздние поправки интерфейса возможны через Modding/ModPackage.cpp, SpellTooltipOverrides.
 5. Нулевой срок при слабом авторе не отменяет сам вызов тревоги для четырёх ослаблений. storm завершает действие без удара acid_column. campfire ведёт счётчик вверх. Основания приведены выше в CastSingleSpell и ActionSpell.
 
 **Не найдено или требует проверки.**
