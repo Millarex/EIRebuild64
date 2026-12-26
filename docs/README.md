@@ -51,6 +51,9 @@
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)
+- [Как думают враги: зрение, тревога, выбор цели](engine/enemy-ai.md)
+- [Магия: урон, мана, чтение, руны, все заклинания](engine/magic.md)
+- [Скрипты карт первого акта: задания и сцены](research/act1-scripts/README.md)
 
 ## Рендеринг
 
