@@ -1,0 +1,54 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "1102d129-fc2f-4acf-839e-a09419423691",
+  "game": "LizardmanGreen",
+  "name": "Зелёный ящер",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.006, "speedRun": 0.23, "speedWalk": 0.117, "speedSneak": 0.093, "speedCrawl": 0.075,
+    "aiClassStay": 5, "aiClassLie": 5, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [1, 1.05, 0.93, 0.93, 1.05, 1, 1], "rightArmWeight": 0.7, "rightArmVitality": 0.7,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.85, "rightLegVitality": 0.85,
+    "leftLegWeight": 0.85, "leftLegVitality": 0.85, "model": "unmoli",
+    "textures": ["LizardMan00", "LizardMan01", "LizardMan02", "LizardMan03"], "sounds": "monsters\\Lisardman",
+    "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Animals\\Stone", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+    "footprint": 10, "legSegments": 3, "mouthX": 120, "mouthY": 216, "mouthWidth": 56, "mouthHeight": 32
+  },
+  "defaults": {
+    "armor": 2.36, "strength": 33, "dexterity": 29, "intelligence": 20, "critChance": 21, "critPower": 49,
+    "skillGeneral": 25, "hearing": 5, "infoScale": 1.1
+  },
+  "variants": [
+    {
+      "name": "Молодой лесной ящер",
+      "note": "DragonkinGreenF",
+      "defaults": {},
+      "prefabs": [
+        { "game": "DragonkinGreenF1", "name": "Молодой лесной ящер", "tier": 4, "health": 47, "attack": 14, "defense": 15, "damage": [13.31, 14.71], "power": 2699, "reward": 14, "drop": ["material.lizard green [1]", "2h stone trident.rock", "wmeat"], "id": "60f4e387-d02f-494b-b05c-0099d1cb5200" },
+        { "game": "DragonkinGreenF2", "name": "Молодой лесной ящер", "tier": 7, "health": 54, "attack": 23, "defense": 24, "damage": [17.31, 19.14], "power": 5534, "reward": 21, "drop": ["material.lizard green [1]", "2h stone trident.rock", "wmeat2", "wmeat"], "id": "593bca60-9f4f-44fb-915e-5136cc2e8c11" },
+        { "game": "DragonkinGreenF3", "name": "Молодой лесной ящер", "tier": 10, "health": 64, "attack": 33, "defense": 34, "damage": [22.65, 25.03], "power": 13634, "reward": 36, "drop": ["material.lizard green [2]", "2h stone trident.rock", "wmeat3", "wmeat3"], "id": "d6b1596c-dd1f-411d-924e-a3922e122944" },
+        { "game": "DragonkinGreenF4", "name": "Лесной ящер", "tier": 13, "health": 77, "attack": 43, "defense": 44, "damage": [22.65, 25.03], "power": 33101, "reward": 71, "drop": ["material.lizard green [3]", "2h stone trident.granite", "wmeat4"], "id": "8a41ab5b-6c8b-4421-b551-d2bf41418af3" },
+        { "game": "DragonkinGreenF5", "name": "Лесной ящер", "tier": 16, "health": 90, "attack": 52, "defense": 53, "damage": [29.82, 32.96], "power": 76076, "reward": 152, "drop": ["material.lizard green [3]", "2h stone trident.granite", "wmeat5"], "dexterity": 30, "bodyTall": 0.7, "id": "0994df8b-a32a-4095-a109-c157c69b898b" },
+        { "game": "DragonkinGreenF6", "name": "Лесной ящер", "tier": 19, "health": 110, "attack": 61, "defense": 62, "damage": [38.4, 42.5], "power": 166256, "reward": 330, "drop": ["material.lizard green [4]", "2h stone trident.silicon", "wmeat5", "wmeat5"], "strength": 34, "dexterity": 30, "noDeathFear": true, "bodyTall": 0.7, "id": "aeafa274-0997-4fa1-a98f-2e3412457eff" },
+        { "game": "DragonkinGreenF7", "name": "Матёрый лесной ящер", "tier": 22, "health": 140, "attack": 71, "defense": 72, "damage": [38.4, 42.5], "power": 349361, "reward": 720, "drop": ["material.lizard green [5]", "2h stone trident.silicon", "wmeat6", "wmeat4"], "strength": 34, "dexterity": 30, "noDeathFear": true, "bodyTall": 0.7, "id": "6f3caa07-5b66-467d-92e6-0d392cf4e0a5" },
+        { "game": "DragonkinGreenF8", "name": "Лесной ящер-вожак", "tier": 26, "health": 176, "attack": 88, "defense": 89, "damage": [40.02, 44.23], "power": 1055762, "reward": 2305, "drop": ["material.lizard green [8]", "2h stone trident.silicon", "wmeat6", "wmeat6", "wmeat6"], "strength": 34, "dexterity": 32, "noDeathFear": true, "skillGeneral": 35, "bodyTall": 0.8, "id": "64e55c80-b451-4d89-8034-7f48f0da9e76" }
+      ]
+    },
+    {
+      "name": "Шаман лесных ящеров",
+      "note": "DragonkinGreenM",
+      "defaults": {
+        "attackCost": 50, "strength": 30, "dexterity": 28, "intelligence": 25, "magicElemental": 25, "magicAstral": 70,
+        "perkElemental": 25
+      },
+      "prefabs": [
+        { "game": "DragonkinGreenM5", "name": "Шаман лесных ящеров", "tier": 10, "health": 56, "attack": 25, "defense": 26, "damage": [16.79, 18.55], "power": 14910, "reward": 36, "drop": ["material.lizard green [3]", "2h stone trident.rock", "wmeat3", "wmeat3", "Spell Container[acid_ray{e0;im0}]"], "spells": ["acid_ray{e0;im0}"], "id": "c61ba40d-c0de-46cb-9a41-33c0a7b2491b" },
+        { "game": "DragonkinGreenM7", "name": "Шаман лесных ящеров", "tier": 16, "health": 80, "attack": 36, "defense": 37, "damage": [21.95, 24.26], "power": 85932, "reward": 152, "drop": ["material.lizard green [3]", "2h stone trident.granite", "wmeat5", "Spell Container[acid_ray{e0;e0;e0;im0;im0;im0}]"], "spells": ["acid_ray{e0;e0;e0;im0;im0;im0}"], "intelligence": 26, "noDeathFear": true, "magicElemental": 45, "perkElemental": 45, "id": "f2f07d71-9b7c-4f62-a092-012ae922be5c" }
+      ]
+    }
+  ],
+  "prefabs": [
+    { "game": "DragonkinGreenF3Cage", "name": "Молодой лесной ящер", "tier": 10, "health": 64, "attack": 33, "defense": 34, "damage": [17.93, 19.81], "reward": 36, "drop": ["material.lizard green [2]", "2h stone trident.rock", "wmeat3", "wmeat3"], "hasStats": false, "seenBySight": 160, "id": "0c351db2-72fd-4708-a5dd-1adf3ceea085" },
+    { "game": "DragonkinBeastmenF3", "name": "Ящер дрессировщик", "tier": 11, "health": 67, "attack": 35, "defense": 36, "damage": [22.22, 24.47], "power": 15634, "reward": 50, "drop": ["material.lizard green [2]", "2h stone trident.rock", "wmeat3", "wmeat3"], "skillGeneral": 15, "skillSteal": 0, "bodyTall": 0.6, "id": "6183c45b-ee29-4111-bcfd-29efdb6cf362" }
+  ]
+}

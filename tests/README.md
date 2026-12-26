@@ -5,6 +5,7 @@
 | Папка | Что проверяет | Как запускать |
 |---|---|---|
 | `unit` | Расчёты и навигацию без игры, [описание](../docs/testing/unit-tests.md) | `tools\test-unit.cmd`, на Mac `tools/test-unit.sh` |
+| `assets` | Данные из `Assets/`: значения, слои, ошибки, установка в мод. Нужен .NET SDK 10 | `dotnet test tests/assets` |
 | `engine` | Ресурсы, владение предметами, геймпад, физика, диагностика, таймеры | `check-*.ps1 -OutputDirectory <папка>` |
 | `renderer` | Функции рендера из `external/owned-renderer` | `check-*.ps1 -OutputDirectory <папка>` |
 | `render-adapter` | Связь игры с рендером, код из `Game/OwnedRender` | [Описано ниже](#проверки-render-adapter) |

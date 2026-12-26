@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "614bd3be-64a1-468f-a43c-c0ac22f38cf3",
+  "game": "GoblinAxe",
+  "name": "Гоблин с топором",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.015, "language": 2, "speedWalk": 0.151, "aiClassStay": 2,
+    "aiClassLie": 1, "attackShare": [0, 1, 0, 0, 0, 0, 0], "rightArmWeight": 0.65, "rightArmVitality": 0.65,
+    "leftArmWeight": 0.65, "leftArmVitality": 0.65, "rightLegWeight": 0.8, "rightLegVitality": 0.8, "leftLegWeight": 0.8,
+    "leftLegVitality": 0.8, "model": "unmogo", "textures": ["Goblin00L", "Goblin00"], "textures2": ["GoblinAxeBag00"],
+    "sounds": "monsters\\goblin",
+    "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Human\\Dirt", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+    "footprint": 7, "legSegments": 4, "mouthX": 24, "mouthY": 152, "mouthWidth": 48, "mouthHeight": 24
+  },
+  "defaults": {
+    "armor": 0, "attackRange": 1, "attackCost": 58, "weaponType": 3, "commonLootMin": 4, "commonLootMax": 5,
+    "rareLootChance": 100, "rareLootMin": 2, "rareLootMax": 100, "strength": 21, "dexterity": 30, "intelligence": 13,
+    "critChance": 8, "critPower": 66, "noDeathFear": true, "skillGeneral": 15, "skillSteal": 45, "heatVision": 70,
+    "tracking": 10, "seenBySight": 0.9, "seenByLife": 0.9, "bodyTall": 0.7, "infoScale": 0.86
+  },
+  "prefabs": [
+    { "game": "GoblinF13", "name": "Гоблин-вожак", "tier": 16, "health": 98, "attack": 62, "defense": 63, "damage": [21.63, 25.12], "power": 141078, "reward": 174, "drop": ["2h stone battle axe.silicon", "tiny potion 2"], "id": "b935ce76-b6f6-4645-9c6e-2c061e6bb6f8" }
+  ]
+}

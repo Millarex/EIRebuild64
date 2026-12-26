@@ -1,0 +1,125 @@
+{
+  "$schema": "../_schema/materials.json",
+  "note": "Материалы. Множители применяются к форме вещи.",
+  "defaults": {
+    "type": "Hide", "code": "br", "index": 49, "skill": 4, "absorption": [0, 0, 0, 0, 0, 0, 0], "crippleMask": 0,
+    "shops": [], "hasExtra": true, "regeneration": 0, "restoration": 0, "blockChance": 1, "blockPower": 1,
+    "critChance": 1, "critPower": 0, "parryChance": 1, "runSpeed": 0, "strength": 0, "dexterity": 0, "intelligence": 0,
+    "sight": 0, "hearing": 0
+  },
+  "groups": [
+    {
+      "name": "Кожа",
+      "defaults": {
+        "type": "Leather", "code": "le", "index": 0, "skill": 1, "absorption": [1.14, 1.2, 1.23, 1.14, 1.2, 1.35, 1.2],
+        "shops": [1], "blockPower": 1.2, "parryChance": 1.09
+      },
+      "items": [
+        { "game": "thin", "name": "Тонкая кожа", "price": 4, "weight": 1.05, "mana": 11, "slots": 6, "durability": 32.94, "damage": 0, "id": "9bbbd522-faef-4cd1-86a1-fed6bf51fb3b" },
+        { "game": "thick", "name": "Грубая кожа", "code": "lt", "index": 1, "price": 7, "weight": 1.1, "mana": 17, "slots": 9, "durability": 42.82, "skill": 2, "damage": 0, "absorption": [1.47, 1.55, 1.59, 1.47, 1.55, 1.74, 1.55], "blockPower": 1.55, "parryChance": 1.17, "id": "06b5dd16-007d-4b8a-b299-3e33ee90e3c3" },
+        { "game": "tanned thin", "name": "Крепкая кожа", "code": "bl", "index": 2, "price": 11, "weight": 1.2, "mana": 23, "slots": 11, "durability": 55.65, "skill": 3, "damage": 0, "absorption": [1.9, 2, 2.05, 1.9, 2, 2.25, 2], "shops": [3, 4], "blockPower": 2, "parryChance": 1.25, "id": "cd11894f-f360-431a-929a-6125e4f6e598" },
+        { "game": "ogre leather", "name": "Толстая кожа", "code": "lo", "index": 40, "price": 30, "weight": 1.4, "mana": 29, "slots": 13, "durability": 72.35, "skill": 4, "damage": 0, "absorption": [2.99, 3.14, 3.22, 2.98, 3.14, 3.54, 3.14], "shops": [3, 4], "blockPower": 3.14, "parryChance": 1.33, "strength": 0.2, "id": "a2b22b52-e817-4c07-9fcb-3a12f3beca98" },
+        { "game": "ogre snow leather", "name": "Сыромятная кожа", "code": "ls", "index": 41, "price": 100, "weight": 1.8, "mana": 81, "slots": 40, "durability": 125.96, "skill": 7, "damage": 0, "absorption": [4.59, 4.84, 4.96, 4.59, 4.84, 5.44, 4.84], "shops": [4], "blockPower": 4.84, "parryChance": 1.63, "strength": 0.4, "id": "320438ca-84e7-4838-a3f4-cfb27976353a" },
+        { "game": "ogre black leather", "name": "Дублёная кожа", "code": "bo", "index": 42, "price": 550, "weight": 2.2, "mana": 104, "slots": 52, "durability": 213.87, "skill": 9, "damage": 0, "absorption": [7.77, 8.18, 8.39, 7.77, 8.18, 9.2, 8.18], "shops": [], "blockPower": 8.18, "parryChance": 1.87, "strength": 0.6, "id": "8313cc37-4781-41f3-bbf3-a4fdef7cd9d1" }
+      ]
+    },
+    {
+      "name": "Шкура",
+      "defaults": {
+        "code": "tg", "index": 3, "absorption": [3.65, 4.25, 4.65, 2.6, 3.1, 3.1, 3.86], "blockPower": 4.24,
+        "parryChance": 1.33, "hearing": 0.03
+      },
+      "items": [
+        { "game": "troll green", "name": "Шкура зелёного тролля", "price": 24, "weight": 1.8, "mana": 26, "slots": 12, "durability": 77.53, "damage": 0, "regeneration": 60, "id": "6975e2a3-2bee-4d6a-8655-75ef77a005f8" },
+        { "game": "troll blue", "name": "Шкура синего тролля", "code": "tb", "index": 4, "price": 300, "weight": 2.6, "mana": 104, "slots": 40, "durability": 221.43, "skill": 8, "damage": 0, "absorption": [5.6, 6.55, 7.15, 4, 4.8, 4.8, 5.94], "regeneration": 70, "blockPower": 6.53, "parryChance": 1.75, "hearing": 0.04, "id": "adb6f237-93ac-44f8-8257-c4aa84ed7187" },
+        { "game": "troll black", "name": "Шкура чёрного тролля", "code": "tk", "index": 5, "price": 1800, "weight": 3.2, "mana": 130, "slots": 50, "durability": 374.21, "skill": 10, "damage": 0, "absorption": [9.45, 11, 12.05, 6.5, 8, 8, 10], "regeneration": 80, "blockPower": 11, "parryChance": 2, "hearing": 0.05, "id": "6b29326f-ae06-492f-a147-712bb75c71e2" },
+        { "game": "dragon red", "name": "Шкура красного дракона", "code": "dr", "index": 6, "price": 300, "weight": 2.6, "mana": 88, "slots": 48, "durability": 199.29, "skill": 8, "damage": 0, "absorption": [5.34, 5.34, 5.34, 7.2, 6.7, 7.2, 5.34], "restoration": 4, "blockPower": 5.34, "parryChance": 1.75, "intelligence": 0.4, "hearing": 0.04, "id": "d2b49b58-f863-4b34-91fa-e127c54d277d" },
+        { "game": "dragon green", "name": "Шкура зелёного дракона", "code": "dg", "index": 7, "price": 24, "weight": 1.8, "mana": 36, "slots": 16, "durability": 69.78, "damage": 0, "absorption": [3.47, 3.47, 3.47, 4.7, 4.35, 4.7, 3.47], "restoration": 3, "blockPower": 1.87, "intelligence": 0.2, "id": "34bee804-e3b7-476f-a6ce-2fdc9f613ce7" },
+        { "game": "dragon black", "name": "Шкура чёрного дракона", "code": "db", "index": 8, "price": 1800, "weight": 3.2, "mana": 110, "slots": 66, "durability": 336.8, "skill": 10, "damage": 0, "absorption": [9, 9, 9, 12.15, 11.25, 12.15, 9], "shops": [5], "restoration": 5, "blockPower": 9, "parryChance": 2, "intelligence": 0.6, "hearing": 0.05, "id": "27905aaf-8961-4679-b9c2-2c1168883e2a" },
+        { "game": "lizard green", "name": "Шкура зелёного ящера", "code": "lg", "index": 37, "price": 3, "weight": 1.4, "mana": 10, "slots": 5, "durability": 35.29, "skill": 1, "damage": 0, "absorption": [1.7, 2.1, 2.31, 1.9, 1.9, 2, 2], "regeneration": 20, "restoration": 2, "blockPower": 2.2, "parryChance": 1.09, "hearing": 0.01, "id": "d6fbd64f-da3b-4b4b-812e-8804fed0d12d" },
+        { "game": "lizard blue", "name": "Шкура синего ящера", "code": "lb", "index": 38, "price": 6, "weight": 1.5, "mana": 15, "slots": 8, "durability": 45.87, "skill": 2, "damage": 0, "absorption": [2.13, 2.63, 2.89, 2.38, 2.38, 2.51, 2.51], "regeneration": 30, "restoration": 1.5, "blockPower": 2.75, "parryChance": 1.17, "hearing": 0.02, "id": "d2e76170-f690-4e72-b2d2-1a6593706890" },
+        { "game": "lizard black", "name": "Шкура чёрного ящера", "code": "pg", "index": 39, "price": 11, "weight": 1.6, "mana": 20, "slots": 10, "durability": 59.64, "skill": 3, "damage": 0, "absorption": [2.55, 3.15, 3.46, 2.85, 2.85, 3.01, 3.01], "regeneration": 40, "restoration": 1, "blockPower": 3.3, "parryChance": 1.25, "id": "f8a5a9a9-db2a-4036-9f9d-7b915b2e2253" }
+      ]
+    },
+    {
+      "name": "Мех",
+      "defaults": {
+        "type": "Fur", "code": "uq", "absorption": [2.856, 3.088, 3.4, 2.776, 3.32, 3.4, 3.088], "runSpeed": 0.7,
+        "sight": -0.007
+      },
+      "items": [
+        { "game": "tiger hide", "name": "Мех тигра", "index": 9, "price": 12, "weight": 1.5, "mana": 35, "slots": 13, "durability": 62.01, "damage": 0, "id": "1ebbc980-b6e7-4c40-b81b-3d03a0945cf9" },
+        { "game": "tiger hide white", "name": "Мех снежного тигра", "code": "uw", "index": 32, "price": 35, "weight": 2, "mana": 98, "slots": 35, "durability": 107.12, "skill": 7, "damage": 0, "absorption": [3.57, 3.86, 4.25, 3.47, 4.15, 4.25, 3.86], "runSpeed": 1, "sight": -0.01, "id": "5ddb00aa-c86e-48f5-9226-a38051c68469" },
+        { "game": "wolf hide", "name": "Мех волка", "code": "wh", "index": 33, "price": 4, "weight": 1.1, "mana": 21, "slots": 7, "durability": 28.22, "skill": 1, "damage": 0, "absorption": [1.25, 1.35, 1.48, 1.21, 1.45, 1.35, 1.35], "shops": [1], "runSpeed": 0.5, "sight": -0.005, "id": "4ae7ddf2-8a49-4dc3-8028-d0f24414aeae" },
+        { "game": "white wolf hide", "name": "Мех белого волка", "code": "ww", "index": 34, "price": 12, "weight": 1.6, "mana": 52, "slots": 19, "durability": 80.63, "skill": 5, "damage": 0, "absorption": [2.11, 2.28, 2.51, 2.05, 2.45, 2.51, 2.28], "shops": [3], "runSpeed": 0.8, "sight": -0.008, "id": "0979a40d-ca9d-49de-8a36-47395db75fab" },
+        { "game": "black wolf hide", "name": "Мех чёрного волка", "code": "ub", "index": 35, "price": 6, "weight": 1.2, "mana": 28, "slots": 10, "durability": 47.71, "skill": 3, "damage": 0, "absorption": [1.63, 1.76, 1.94, 1.58, 1.89, 1.94, 1.76], "runSpeed": 0.6, "sight": -0.006, "id": "36d4a903-e6cb-4804-adb9-ee04f4f8df50" },
+        { "game": "warg hide", "name": "Мех варга", "code": "wo", "index": 36, "price": 100, "weight": 2.2, "mana": 112, "slots": 40, "durability": 140.35, "skill": 8, "damage": 0, "absorption": [4.64, 5.02, 5.52, 4.52, 5.4, 5.02, 5.02], "runSpeed": 1.2, "sight": -0.012, "id": "df0c58f8-a001-4052-ad40-c6813ae84531" },
+        { "game": "leopard hide", "name": "Мех леопарда", "code": "lh", "price": 80, "weight": 2, "mana": 105, "slots": 38, "durability": 125, "damage": 0, "absorption": [4.2, 4.55, 5, 4.05, 4.8, 4.8, 4.55], "shops": [4], "runSpeed": 1.5, "sight": -0.015, "id": "40a092bb-5f9e-43aa-ab03-f613867e4ee6" },
+        { "game": "black panter hide", "name": "Мех чёрной пантеры", "code": "pt", "price": 6, "weight": 1.2, "mana": 36, "slots": 13, "durability": 52.7, "damage": 0, "absorption": [1.46, 1.58, 1.9, 1.34, 1.82, 1.9, 1.58], "hasExtra": false, "id": "1c7a4fd4-c3a2-4cc8-a3ee-925d55a0912c" }
+      ]
+    },
+    {
+      "name": "Кость",
+      "defaults": {
+        "type": "Bone", "code": "bn", "index": 10, "absorption": [1.1, 1.1, 1.1, 1.26, 0.88, 1.21, 1.1],
+        "blockPower": 1.1, "critPower": 1, "parryChance": 1.17
+      },
+      "items": [
+        { "game": "decayed bones", "name": "Хрупкая кость", "price": 2, "weight": 1.3, "mana": 10, "slots": 6, "durability": 23.52, "skill": 1, "damage": 1.1, "shops": [1], "id": "39d78a67-fe5e-4d62-9ca2-f13991d57410" },
+        { "game": "dry bones", "name": "Кость", "code": "bd", "index": 11, "price": 4, "weight": 1.4, "mana": 15, "slots": 10, "durability": 30.58, "skill": 2, "damage": 1.44, "absorption": [1.44, 1.44, 1.44, 1.55, 1.3, 1.58, 1.44], "shops": [1], "blockPower": 1.44, "parryChance": 1.25, "id": "46a80178-a19f-42d8-babb-bbdffed5bdb9" },
+        { "game": "burned bones", "name": "Крепкая кость", "code": "bb", "index": 12, "price": 5, "weight": 1.5, "mana": 17, "slots": 11, "durability": 39.76, "skill": 3, "damage": 1.68, "absorption": [1.68, 1.68, 1.68, 1.8, 1.51, 1.85, 1.68], "blockPower": 1.68, "parryChance": 1.29, "id": "cd34f809-3297-487c-8225-405b8f9224ad" },
+        { "game": "scrab bones", "name": "Панцирная кость", "code": "bs", "index": 13, "price": 6, "weight": 1.6, "mana": 20, "slots": 13, "durability": 47.71, "damage": 1.87, "absorption": [1.87, 1.87, 1.87, 2.01, 1.68, 2.06, 1.87], "blockPower": 1.87, "parryChance": 1.33, "id": "3ad8348e-084c-41ca-8e2e-cf94ba18fbbe" },
+        { "game": "dragon red bones", "name": "Кость красного дракона", "code": "br", "index": 14, "price": 120, "weight": 2.5, "mana": 80, "slots": 52, "durability": 147.62, "skill": 8, "damage": 5.34, "absorption": [5.34, 5.34, 5.34, 5.74, 4.8, 5.87, 5.34], "blockPower": 5.34, "parryChance": 1.75, "id": "76d3a313-25a2-47c1-879f-730d6a2dc9c9" },
+        { "game": "dragon green bones", "name": "Кость зелёного дракона", "code": "bg", "index": 15, "price": 45, "weight": 2, "mana": 25, "slots": 15, "durability": 51.69, "damage": 3.47, "absorption": [3.47, 3.47, 3.47, 3.73, 3.12, 3.81, 3.47], "blockPower": 3.47, "parryChance": 1.5, "id": "aee2187a-26a1-4c18-94d8-90b9a021101a" },
+        { "game": "dragon black bones", "name": "Кость чёрного дракона", "code": "bc", "index": 16, "price": 700, "weight": 3, "mana": 100, "slots": 72, "durability": 249.48, "skill": 10, "damage": 9.03, "absorption": [9.03, 9.03, 9.03, 9.7, 8.13, 9.93, 9.03], "shops": [5], "blockPower": 9.03, "parryChance": 2, "id": "64ea2e3e-d60b-4f66-be1f-a675d77444b6" }
+      ]
+    },
+    {
+      "name": "Камень",
+      "defaults": {
+        "type": "Stone", "code": "rc", "index": 17, "absorption": [1.54, 1.43, 1.21, 1.43, 1.21, 1.64, 1.43],
+        "blockPower": 1.44, "critPower": 1, "parryChance": 1.17
+      },
+      "items": [
+        { "game": "rock", "name": "Камень", "price": 4, "weight": 2.6, "mana": 12, "slots": 4, "durability": 27.44, "skill": 2, "damage": 1.43, "shops": [1], "id": "74e5061f-4fcb-496b-b3f4-d7afe7dfa7c6" },
+        { "game": "granite", "name": "Гранит", "code": "gr", "index": 18, "price": 7, "weight": 2.4, "mana": 18, "slots": 6, "durability": 35.68, "skill": 3, "damage": 1.87, "absorption": [2.01, 1.59, 1.31, 1.59, 1.31, 2.15, 1.87], "shops": [1], "blockPower": 1.68, "parryChance": 1.25, "id": "02c00ac7-2939-447a-818f-3190f9478f92" },
+        { "game": "silicon", "name": "Кремень", "code": "sl", "index": 19, "price": 11, "weight": 2.1, "mana": 24, "slots": 8, "durability": 46.38, "damage": 2.43, "absorption": [2.61, 2.22, 1.7, 2.22, 1.7, 2.79, 2.43], "blockPower": 1.87, "parryChance": 1.33, "id": "ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4" },
+        { "game": "malachite", "name": "Обсидиан", "code": "ob", "index": 20, "price": 50, "weight": 2.1, "mana": 34, "slots": 10, "durability": 34.3, "damage": 3.47, "absorption": [3.73, 3.17, 2.43, 4.51, 2.43, 3.99, 3.47], "blockPower": 3.47, "parryChance": 1.5, "id": "a82b777b-e9ec-44f6-8da4-cba28553d1f5" },
+        { "game": "diamond", "name": "Алмаз", "code": "cd", "index": 27, "price": 1200, "weight": 4.6, "mana": 144, "slots": 40, "durability": 291, "skill": 10, "damage": 11.66, "absorption": [12.53, 10.65, 8.16, 15.16, 8.16, 13.4, 11.66], "shops": [5], "blockPower": 11.66, "parryChance": 2, "id": "2cfb6d75-6694-4129-bdbc-0987929d7593" },
+        { "game": "jadeite", "name": "Малахит", "code": "jd", "index": 43, "price": 100, "weight": 3.1, "mana": 84, "slots": 28, "durability": 132.48, "skill": 7, "damage": 5.34, "absorption": [5.74, 4.88, 3.74, 6.94, 3.74, 6.14, 5.34], "shops": [4], "blockPower": 5.34, "parryChance": 1.63, "id": "3e6a71be-9dc0-4059-b1d1-6725e8003983" },
+        { "game": "astral rock", "name": "Аметист", "code": "ar", "index": 45, "price": 600, "weight": 4.1, "mana": 124, "slots": 36, "durability": 223.89, "skill": 9, "damage": 9.03, "absorption": [9.7, 8.24, 6.32, 11.74, 6.32, 10.38, 9.03], "blockPower": 9.03, "parryChance": 1.86, "id": "51c662ac-869f-4501-8baa-5efa05569d7a" }
+      ]
+    },
+    {
+      "name": "Металл",
+      "defaults": {
+        "type": "Metal", "index": 21, "skill": 6, "blockPower": 2.86, "critPower": 1, "parryChance": 1.43
+      },
+      "items": [
+        { "game": "bronze", "name": "Бронза", "price": 60, "weight": 3, "mana": 52, "slots": 26, "durability": 135, "skill": 5, "damage": 3.5, "absorption": [3.5, 3.25, 2.95, 5, 6, 4.5, 3.5], "shops": [3, 4], "id": "da6702af-574a-41da-8ddc-2ec17a2e9f94" },
+        { "game": "iron", "name": "Железо", "code": "ir", "index": 22, "price": 60, "weight": 2.6, "mana": 45, "slots": 22, "durability": 145.6, "damage": 3.71, "absorption": [3.99, 3.71, 3.34, 4.27, 3.43, 3.15, 3.71], "shops": [4], "blockPower": 3.71, "parryChance": 1.53, "id": "50ae767f-fc81-4dfa-b0f3-d91217d796e3" },
+        { "game": "steel", "name": "Сталь", "code": "st", "index": 23, "price": 165, "weight": 2.7, "mana": 63, "slots": 32, "durability": 189.28, "skill": 7, "damage": 4.82, "absorption": [5.18, 4.82, 4.34, 6.37, 5.12, 4.7, 5.54], "shops": [4], "blockPower": 4.82, "parryChance": 1.63, "id": "97c80786-e976-4e75-bc48-1c6c7fde8b3c" },
+        { "game": "mithrill", "name": "Мифрил", "code": "mt", "index": 24, "price": 413, "weight": 2.2, "mana": 80, "slots": 40, "durability": 160.16, "skill": 8, "damage": 6.27, "absorption": [6.27, 6.74, 5.64, 5.8, 6.27, 6.27, 6.27], "blockPower": 6.27, "parryChance": 1.75, "id": "48a9fe79-16a2-433d-89e2-d8204ca57681" },
+        { "game": "adamantium", "name": "Адамантин", "code": "ad", "index": 25, "price": 1500, "weight": 3.7, "mana": 90, "slots": 45, "durability": 479.82, "skill": 9, "damage": 10.59, "absorption": [11.38, 12.18, 9.53, 12.18, 9.8, 9, 10.59], "blockPower": 10.59, "parryChance": 1.87, "id": "acbf18a2-8008-4d70-aa2e-d73a616575cc" },
+        { "game": "meteoric", "name": "Метеорит", "code": "mr", "index": 26, "price": 2150, "weight": 3.4, "mana": 120, "slots": 60, "durability": 319.88, "skill": 10, "damage": 9.78, "absorption": [10.27, 10.27, 9.78, 10.51, 10.51, 10.51, 9.78], "regeneration": 20, "restoration": 2, "blockPower": 9.78, "parryChance": 2, "runSpeed": 1, "strength": 0.25, "dexterity": 0.25, "intelligence": 0.25, "sight": -0.03, "hearing": -0.03, "id": "fc95a79b-8acc-4931-aff2-d348a575d5b9" },
+        { "game": "astral metall", "name": "Демонит", "code": "am", "index": 46, "price": 6000, "weight": 4.8, "mana": 70, "slots": 40, "durability": 431, "skill": 11, "damage": 12, "absorption": [12, 12, 12, 12, 12, 12, 12], "regeneration": 30, "restoration": 3, "blockPower": 12, "parryChance": 2.14, "runSpeed": 1.25, "strength": 0.4, "dexterity": 0.4, "intelligence": 0.4, "sight": -0.05, "hearing": -0.05, "id": "f0e1ddd5-094a-4490-a787-81b515c41dab" },
+        { "game": "silver", "name": "Серебро", "code": "sv", "index": 47, "price": 138, "weight": 2.4, "mana": 84, "slots": 42, "durability": 140, "damage": 0, "hasExtra": false, "id": "50a11b2c-9bc1-41f7-a989-0b2f3a0f75e8" },
+        { "game": "gold", "name": "Золото", "code": "gd", "index": 48, "price": 311, "weight": 3, "mana": 96, "slots": 48, "durability": 152, "skill": 7, "damage": 0, "hasExtra": false, "id": "cfc4dc36-0d9b-4449-bd75-3407f4aab93e" }
+      ]
+    },
+    {
+      "name": "Ткань",
+      "defaults": {
+        "type": "Cloth", "code": "cw", "index": 28, "skill": 1, "absorption": [0.75, 0.75, 0.79, 0.75, 0.75, 0.79, 0.75],
+        "shops": [3, 4], "hearing": -0.02
+      },
+      "items": [
+        { "game": "wool", "name": "Шерсть", "price": 1, "weight": 0.8, "mana": 6, "slots": 3, "durability": 21.17, "damage": 0, "shops": [3], "id": "52e113da-f782-4801-ac57-4e25e9f2cb3f" },
+        { "game": "cotton", "name": "Хлопок", "code": "cc", "index": 29, "price": 4, "weight": 1, "mana": 24, "slots": 9, "durability": 35.78, "skill": 3, "damage": 0, "absorption": [1.27, 1.27, 1.33, 1.27, 1.27, 1.33, 1.27], "hearing": -0.03, "id": "c7915dc3-a562-49ae-a549-187f7468d85f" },
+        { "game": "silk red", "name": "Красный шёлк", "code": "cr", "index": 30, "price": 9, "weight": 1.15, "mana": 55, "slots": 23, "durability": 60.47, "skill": 5, "damage": 0, "absorption": [2.15, 2.15, 2.26, 2.15, 2.15, 2.26, 2.15], "dexterity": 0.2, "hearing": -0.04, "id": "d84c1bd3-4052-4d63-bfe7-847662478654" },
+        { "game": "silk blue", "name": "Синий шёлк", "code": "cb", "index": 31, "price": 41, "weight": 1.4, "mana": 105, "slots": 44, "durability": 102.19, "skill": 7, "damage": 0, "absorption": [3.63, 3.63, 3.81, 3.63, 3.63, 3.81, 3.63], "shops": [4], "dexterity": 0.4, "hearing": -0.05, "id": "3b356838-3a9a-4075-b358-94ef68acb662" },
+        { "game": "astral thread", "name": "Лиловый шёлк", "code": "at", "index": 44, "price": 103, "weight": 1.6, "mana": 125, "slots": 50, "durability": 132.85, "skill": 8, "damage": 0, "absorption": [4.72, 4.72, 4.96, 4.72, 4.72, 4.96, 4.72], "shops": [], "dexterity": 0.6, "hearing": -0.06, "id": "3c6984ff-ab6b-4d79-ac6f-ac88b0e7890e" }
+      ]
+    }
+  ]
+}

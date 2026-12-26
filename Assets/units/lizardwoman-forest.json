@@ -1,0 +1,27 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "28df72de-3517-46ec-9f0d-63a9ed101fcc",
+  "game": "LizardwomanForest",
+  "name": "Лесная ящерица",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.006, "speedRun": 0.23, "speedWalk": 0.117, "speedSneak": 0.093, "speedCrawl": 0.075,
+    "aiClassStay": 5, "aiClassLie": 5, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [1, 1.05, 0.93, 0.93, 1.05, 1, 1], "rightArmWeight": 0.7, "rightArmVitality": 0.7,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.85, "rightLegVitality": 0.85,
+    "leftLegWeight": 0.85, "leftLegVitality": 0.85, "model": "unmolif01", "textures": ["lizfforest01"],
+    "textures2": ["lizfjav01"], "sounds": "monsters\\Lisardman",
+    "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Animals\\Stone", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+    "footprint": 10, "legSegments": 3, "mouthX": 120, "mouthY": 216, "mouthWidth": 56, "mouthHeight": 32
+  },
+  "defaults": {
+    "armor": 2.36, "attackRange": 10, "weaponType": 5, "strength": 28, "dexterity": 34, "intelligence": 20,
+    "critChance": 21, "critPower": 49, "skillGeneral": 25, "hearing": 5, "bodyTall": 0.45, "infoScale": 1.1
+  },
+  "prefabs": [
+    { "game": "LizardwomanForestF2", "name": "Молодая лесная ящеролюдка", "tier": 7, "health": 50, "attack": 23, "defense": 24, "damage": [17.31, 19.14], "power": 5534, "reward": 21, "drop": ["material.lizard green [1]"], "id": "72c593ab-5b46-4f22-9ff5-71623aff97df" },
+    { "game": "LizardwomanForestF4", "name": "Лесная ящеролюдка", "tier": 13, "health": 67, "attack": 43, "defense": 44, "damage": [22.65, 25.03], "power": 33101, "reward": 71, "drop": ["material.lizard green [2]"], "bodyTall": 0.55, "id": "4c877fa7-8d86-41f3-8ef9-18c1efe21082" },
+    { "game": "LizardwomanForestF6", "name": "Лесная ящеролюдка", "tier": 19, "health": 100, "attack": 61, "defense": 62, "damage": [38.4, 42.5], "power": 166256, "reward": 330, "drop": ["material.lizard green [3]"], "strength": 29, "dexterity": 35, "noDeathFear": true, "bodyTall": 0.65, "id": "a163489c-5fd8-4b0f-a6b5-c29b45227d67" },
+    { "game": "LizardwomanForestF7", "name": "Лесная матрона", "tier": 22, "health": 128, "attack": 71, "defense": 72, "damage": [38.4, 42.5], "power": 349361, "reward": 720, "drop": ["material.lizard green [4]"], "strength": 29, "dexterity": 35, "noDeathFear": true, "bodyTall": 0.75, "id": "f46a90c7-0c96-4d5e-9e89-4a1d9ae41cbb" }
+  ]
+}

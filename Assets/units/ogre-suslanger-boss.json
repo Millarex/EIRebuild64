@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "f8ced0e1-d44a-487c-9a0d-191747740f7a",
+  "game": "OgreSuslangerBoss",
+  "name": "Вожак огров Суслангера",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.015, "language": 2, "speedRun": 0.32, "speedWalk": 0.158,
+    "speedSneak": 0.127, "speedCrawl": 0.101, "aiClassStay": 6, "aiClassLie": 6,
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "rightArmWeight": 0.8, "rightArmVitality": 0.8,
+    "leftArmWeight": 0.8, "leftArmVitality": 0.8, "rightLegWeight": 0.9, "rightLegVitality": 0.9, "leftLegWeight": 0.9,
+    "leftLegVitality": 0.9, "model": "unmoog1", "textures": ["Ogre03"], "sounds": "monsters\\UndeadOgre",
+    "steps": ["steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster"],
+    "idleSoundChance": 15, "footprint": 9, "legSegments": 3
+  },
+  "defaults": {
+    "armor": 22.5, "attackRange": 1, "attackCost": 53, "weaponSound": 9, "commonLootMin": 18750, "commonLootMax": 21563,
+    "rareLootChance": 100, "rareLootMin": 9375, "rareLootMax": 234375, "strength": 74, "dexterity": 26,
+    "intelligence": 5, "critChance": 2, "critPower": 8, "noDeathFear": true, "skillGeneral": 85, "skillSteal": 0,
+    "sight": 14, "heatVision": 70, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 1.7, "infoScale": 1.49,
+    "altitude": 0.2, "footShake": 1
+  },
+  "prefabs": [
+    { "game": "OgreHadaganF21", "name": "Людоед-вождь", "tier": 48, "health": 1306, "attack": 123, "defense": 124, "damage": [318.95, 327.02], "power": 44901112, "reward": 516794, "drop": ["2h slander.adamantium", "material.ogre black leather [18]"], "id": "1540d689-7bf4-4d6b-91c5-839b467a4848" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "30bfe35f-0a3f-4c0d-bdd7-49581943b08e",
+  "game": "Skeleton ArmoredF",
+  "name": "Скелет в доспехах",
+  "extends": "Гуманоид | ed4e217b-7f33-4319-9b93-caf8dab3ed31",
+  "body": {
+    "speedWalk": 0.1518, "speedSneak": 0.12, "speedCrawl": 0.097, "attackShare": [0, 0, 0, 0, 0, 0, 0],
+    "rightArmIndex": 1598044338, "leftArmIndex": 1598038876, "textures": ["skeleton01n3"], "blood": 8, "headHeight": 0.9
+  },
+  "defaults": {}
+}

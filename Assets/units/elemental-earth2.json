@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "e3e2d62a-116e-4209-9f3b-e9a3059d3be7",
+  "game": "Elemental Earth2",
+  "name": "Элементаль земли, третья модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.02, "speedRun": 0.17, "speedWalk": 0.082, "speedSneak": 0.066,
+    "speedCrawl": 0.053, "aiClassStay": 6, "aiClassLie": 5, "defenseShare": [1.45, 1.35, 1, 1.15, 0.85, 1.15, 1],
+    "headWeight": 1, "rightArmWeight": 1, "rightArmVitality": 1.01, "leftArmWeight": 1, "leftArmVitality": 1.01,
+    "rightLegWeight": 1, "leftLegWeight": 1, "model": "unmoel0", "textures": ["Earth00", "Earth07", "Earth10"],
+    "sounds": "monsters\\Elemental",
+    "steps": ["steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental"],
+    "blood": 8, "footprint": 6, "legSegments": 2, "skinSound": "Stone", "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 78.04, "strength": 82, "dexterity": 10, "intelligence": 5, "vampirism": [2, 0.75, 0.25], "skillGeneral": 40,
+    "sight": 10, "hearing": 2, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 1.5, "infoScale": 1.5,
+    "footShake": 0.1
+  },
+  "prefabs": [
+    { "game": "ElementalEarthF19", "name": "Элементаль земли", "tier": 42, "health": 890, "attack": 114, "defense": 0, "damage": [127.55, 134.09], "power": 12873922, "reward": 117425, "drop": ["earthelemheart05", "material.astral rock [30]"], "id": "0517d92f-1a11-4fdc-9228-4e1452c725af" },
+    { "game": "ElementalEarthF20", "name": "Гигантский элементаль земли", "tier": 46, "health": 1447, "armor": 131.9, "attack": 120, "defense": 0, "damage": [165.8, 174.3], "attackCost": 60, "power": 44901112, "reward": 357312, "drop": ["earthelemheart06", "material.diamond [30]"], "dexterity": 13, "sight": 12, "bodyTall": 2, "id": "98eda0ba-8da6-472c-aa9a-0cde0e045d63" }
+  ]
+}

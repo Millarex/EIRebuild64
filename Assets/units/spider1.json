@@ -1,0 +1,20 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "62996da1-5942-4539-8371-97e95463542f",
+  "game": "Spider1",
+  "name": "Паук, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "speedWalk": 0.151, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [1.1, 1.1, 1.1, 1.08, 0.9, 1.1, 1], "headWeight": 0.8, "rightArmType": "none", "leftArmType": "none",
+    "rightLegType": "none", "rightLegVitality": 0.9, "leftLegType": "none", "leftLegVitality": 0.9, "model": "unmosp",
+    "textures": ["Spider00"], "sounds": "monsters\\Spider", "blood": 2, "legSegments": 4, "headHeight": 0.5
+  },
+  "defaults": {
+    "armor": 30, "attackCost": 55, "strength": 51, "dexterity": 36, "intelligence": 9, "critChance": 11, "critPower": 31,
+    "noDeathFear": true, "skillGeneral": 75, "sight": 11, "seenBySight": 1.1, "seenByLife": 1.1, "infoScale": 1.2
+  },
+  "prefabs": [
+    { "game": "SpiderF18F", "name": "Паук", "tier": 44, "health": 815, "attack": 131, "defense": 131, "damage": [89.08, 108.87], "power": 27339759, "reward": 189865, "drop": ["spidersting_7"], "id": "fe585ea2-4360-4ec6-9089-43702c32daf1" }
+  ]
+}

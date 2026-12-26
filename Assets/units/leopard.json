@@ -1,0 +1,22 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "fcb05bfb-9536-4276-b61a-ad5f02d56255",
+  "game": "Leopard",
+  "name": "Леопард",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "speedRun": 0.444, "speedSneak": 0.18, "speedCrawl": 0.144, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "model": "unanwile", "textures": ["jaguar00", "jaguar01"], "centerShift": -0.47, "sounds": "animals\\Tiger",
+    "idleSoundChance": 10, "footprint": 21
+  },
+  "defaults": {
+    "armor": 3, "attackCost": 50, "dexterity": 45, "critChance": 25, "critPower": 85, "skillGeneral": 10,
+    "skillTame": 10, "smell": 2, "tracking": 10, "bodyTall": 0.3
+  },
+  "prefabs": [
+    { "game": "Leopard80", "name": "Леопард", "tier": 26, "health": 168, "attack": 92, "defense": 92, "damage": [22.33, 28.71], "power": 586530, "reward": 2033, "drop": ["wmeat6", "wmeat5", "material.leopard hide[2]"], "strength": 31, "seenBySight": 0.75, "seenByLife": 0.75, "id": "787b8136-b404-4a6c-b34e-471b8bcf0037" },
+    { "game": "Leopard100", "name": "Леопард", "tier": 32, "health": 257, "attack": 112, "defense": 112, "damage": [29.73, 38.22], "power": 2285340, "reward": 9448, "drop": ["wmeat7", "wmeat6", "material.leopard hide[3]"], "id": "a678ef72-23de-419a-834f-0ce8850296ec" },
+    { "game": "Leopard120", "name": "Леопард", "tier": 38, "health": 333, "attack": 135, "defense": 135, "damage": [51.23, 65.86], "power": 8405954, "reward": 42786, "drop": ["wmeat8", "wmeat7", "wmeat6", "wmeat6", "material.leopard hide[4]"], "dexterity": 48, "noDeathFear": true, "id": "54b3baab-e837-47b1-bd62-fa1fe5331a09" },
+    { "game": "Leopard140", "name": "Пантера", "tier": 44, "health": 585, "attack": 143, "defense": 143, "damage": [68.63, 88.24], "power": 29751869, "reward": 189865, "drop": ["wmeat9", "wmeat8", "wmeat8", "wmeat7", "material.leopard hide[5]"], "strength": 36, "dexterity": 48, "critChance": 28, "critPower": 94, "noDeathFear": true, "id": "68dc8cac-5f97-4f6f-8579-08e529d4cb93" }
+  ]
+}

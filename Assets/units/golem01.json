@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "1450f278-398b-422c-8fe9-70f65909fa9c",
+  "game": "Golem01",
+  "name": "Голем, модель 01",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.015, "speedRun": 0.18, "speedWalk": 0.076, "speedSneak": 0.06, "speedCrawl": 0.048,
+    "aiClassStay": 6, "aiClassLie": 6, "attackShare": [0, 1, 0, 0, 0, 0, 0],
+    "defenseShare": [0.9, 0.85, 0.75, 1.45, 1.3, 1.45, 1], "headWeight": 0, "rightArmWeight": 0.85,
+    "rightArmVitality": 0.85, "leftArmWeight": 0.85, "leftArmVitality": 0.85, "rightLegType": "none",
+    "rightLegVitality": 0.85, "leftLegType": "none", "leftLegVitality": 0.85, "model": "unmogo1",
+    "textures": ["Golem00"], "sounds": "monsters\\Golem00",
+    "steps": ["steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00", "steps\\Golem00"],
+    "blood": 8, "footprint": 5, "legSegments": 3, "skinSound": "Stone"
+  },
+  "defaults": {
+    "armor": 65, "attackCost": 63, "strength": 54, "dexterity": 21, "intelligence": 25, "critChance": 13,
+    "critPower": 26, "vampirism": [2, 0.5, 0], "skillGeneral": 100, "sight": 10, "hearing": 2, "seenBySight": 1.5,
+    "seenByLife": 1.5, "bodyTall": 0.3, "infoScale": 1.45
+  },
+  "prefabs": [
+    { "game": "GolemHorizontalF12", "name": "Потрескавшийся голем", "tier": 31, "health": 446, "attack": 83, "defense": 83, "damage": [52.27, 63.88], "power": 1577600, "reward": 3443, "drop": ["golemheart00", "material.bronze [10]", "material.rock [50]"], "id": "719a3053-f8d3-4e25-a438-d4cde8a5884e" }
+  ]
+}

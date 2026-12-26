@@ -1,0 +1,11 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "be166aa8-fdba-41cb-a3a9-82abcef6cca4",
+  "game": "WolfTutorWOLoot",
+  "name": "Волк из обучения без добычи",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.004, "regenerateMana": 0.025
+  },
+  "defaults": {}
+}

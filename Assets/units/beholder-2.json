@@ -1,0 +1,27 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "e8c771a9-1cd4-419c-a3b2-79c3ea6d06b7",
+  "game": "Beholder 2",
+  "name": "Зелёный бехолдер",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.0025, "regenerateMana": 0.02, "locomotion": 2, "speedRun": 0.22, "speedWalk": 0.11,
+    "speedSneak": 0.088, "speedCrawl": 0.07, "aiClassStay": 3, "aiClassLie": 3, "attackShare": [0, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 3400, 5200, 3400, 1], "headWeight": 0, "rightArmType": "none", "rightArmVitality": 0.34,
+    "leftArmType": "none", "leftArmVitality": 0.34, "rightLegType": "none", "rightLegVitality": 0.67,
+    "leftLegType": "none", "leftLegVitality": 0.67, "model": "unmobe1", "textures": ["Beholder01", "Beholder02"],
+    "sounds": "monsters\\Beholder01",
+    "steps": ["steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01", "steps\\Beholder01"],
+    "blood": 2
+  },
+  "defaults": {
+    "attackRange": 10, "attackCost": 72, "weaponSound": 16, "strength": 21, "dexterity": 35, "intelligence": 33,
+    "skillGeneral": 65, "magicElemental": 65, "magicSenses": 65, "magicAstral": 65, "senseLife": 6, "hearing": 2,
+    "infoScale": 1.2, "altitude": 1
+  },
+  "prefabs": [
+    { "game": "EvileyeGreenM13", "name": "Зелёный злобограз", "tier": 23, "health": 108, "attack": 76, "defense": 76, "damage": [47.25, 47.25], "attackCost": 75, "power": 450016, "reward": 933, "drop": ["beholdereyes01"], "dexterity": 34, "id": "8d8ba16f-318c-4336-a1dd-3e3fe0f05a82" },
+    { "game": "EvileyeGreenM15", "name": "Зелёный злобограз", "tier": 26, "health": 125, "attack": 86, "defense": 86, "damage": [61.44, 61.44], "power": 918006, "reward": 2033, "drop": ["beholdereyes01_2"], "skillGeneral": 75, "magicElemental": 75, "magicSenses": 75, "magicAstral": 75, "id": "578556a0-8742-4cd4-b5ec-69184ccc3aa4" },
+    { "game": "EvileyeGreenM17", "name": "Зелёный злобограз", "tier": 29, "health": 157, "attack": 97, "defense": 97, "damage": [79.73, 79.73], "power": 1829616, "reward": 4398, "drop": ["beholdereyes01_3"], "strength": 23, "skillGeneral": 85, "magicElemental": 85, "magicSenses": 85, "magicAstral": 85, "id": "2869a3f3-3a79-4a1d-8358-99b239984990" }
+  ]
+}

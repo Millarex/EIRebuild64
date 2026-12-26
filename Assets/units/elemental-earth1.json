@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "60113b9c-2989-45ac-8601-8cfe2356f205",
+  "game": "Elemental Earth1",
+  "name": "Элементаль земли, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.02, "speedRun": 0.17, "speedWalk": 0.082, "speedSneak": 0.066,
+    "speedCrawl": 0.053, "aiClassStay": 6, "aiClassLie": 5, "defenseShare": [1.2, 1.05, 0.75, 1.15, 0.85, 1.15, 1],
+    "headWeight": 1, "rightArmWeight": 1, "rightArmVitality": 1.01, "leftArmWeight": 1, "leftArmVitality": 1.01,
+    "rightLegWeight": 1, "leftLegWeight": 1, "model": "unmoel0", "textures": ["Earth00", "Earth07", "Earth10"],
+    "sounds": "monsters\\Elemental",
+    "steps": ["steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental", "steps\\Elemental"],
+    "blood": 8, "footprint": 6, "legSegments": 2, "skinSound": "Stone", "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 21.04, "strength": 77, "dexterity": 10, "intelligence": 5, "vampirism": [2, 0.75, 0.25], "skillGeneral": 40,
+    "sight": 10, "hearing": 2, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 1.3, "infoScale": 1.5,
+    "footShake": 0.1
+  },
+  "prefabs": [
+    { "game": "ElementalEarthF16", "name": "Элементаль земли", "tier": 24, "health": 348, "attack": 81, "defense": 0, "damage": [43, 45.2], "power": 233974, "reward": 1209, "drop": ["earthelemheart03", "material.malachite [8]"], "id": "05036b52-d3c1-48a3-8ea6-41c37e48015b" },
+    { "game": "ElementalEarthF17", "name": "Элементаль земли", "tier": 30, "health": 566, "armor": 46.19, "attack": 98, "defense": 0, "damage": [73.96, 77.75], "power": 947560, "reward": 5715, "drop": ["earthelemheart04", "material.jadeite [8]"], "strength": 79, "bodyTall": 1.5, "id": "6db8c8ac-fd7a-4c44-8783-94dad8d276e5" }
+  ]
+}

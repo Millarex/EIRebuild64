@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "e3748814-965a-4732-8d5e-eb4c2d4e5c89",
+  "game": "SuccubBlue1",
+  "name": "Синяя суккуба, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.033, "language": 4, "locomotion": 2, "speedRun": 0.34,
+    "speedSneak": 0.15, "speedCrawl": 0.123, "attackShare": [0, 0, 0, 0, 0, 1, 0],
+    "defenseShare": [1, 1, 1, 10000, 15000, 20000, 1], "rightArmWeight": 0.7, "rightArmVitality": 0.7,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.8, "rightLegVitality": 0.8, "leftLegWeight": 0.8,
+    "leftLegVitality": 0.8, "model": "unmosu", "textures": ["Succubus00", "Succubus01", "Succubus02"],
+    "sounds": "monsters\\Succubus",
+    "steps": ["steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus"]
+  },
+  "defaults": {
+    "armor": 0.002, "attackRange": 6, "attackCost": 50, "weaponSound": 16, "strength": 25, "dexterity": 29,
+    "intelligence": 33, "critChance": 22, "critPower": 81, "skillGeneral": 55, "magicElemental": 55, "magicSenses": 55,
+    "magicAstral": 55, "sight": 17, "heatVision": 70, "infoScale": 1.2, "altitude": 0.8, "perkElemental": 65,
+    "perkLightning": 2
+  },
+  "prefabs": [
+    { "game": "SuccubBlueM11", "name": "Гарпия", "tier": 26, "health": 135, "attack": 68, "defense": 68, "damage": [31.74, 31.74], "power": 917656, "reward": 2033, "drop": ["succubusblue00_2", "Spell Container[lightning{e1;e1;e1;xa2;xa2;m1;im1;im0}]"], "spells": ["lightning{e1;e1;e1;xa2;xa2;m1;im1;im0}"], "id": "ed2aba38-9716-426a-993f-a1589622a221" },
+    { "game": "SuccubBlueM17", "name": "Матёрая гарпия", "tier": 29, "health": 155, "armor": 0.003, "attack": 83, "defense": 83, "damage": [30.6, 30.6], "power": 1829266, "reward": 4398, "drop": ["succubusblue00_3", "Spell Container[lightning{e2;e2;e1;xa3;m2;im2;im2;im1}]"], "spells": ["lightning{e2;e2;e1;xa3;m2;im2;im2;im1}"], "skillGeneral": 85, "magicElemental": 85, "magicSenses": 85, "magicAstral": 85, "perkElemental": 80, "id": "6d7b45fa-a255-4329-8182-a05ff92d1a2e" }
+  ]
+}

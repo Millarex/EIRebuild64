@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "089828c5-fe9d-44e0-9a10-220822f937f6",
+  "game": "SuccubGrey",
+  "name": "Серая суккуба",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "regenerateMana": 0.033, "language": 4, "locomotion": 2, "speedRun": 0.34,
+    "speedSneak": 0.15, "speedCrawl": 0.123, "attackShare": [0, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 10000, 15000, 8000, 1], "rightArmWeight": 0.7, "rightArmVitality": 0.7,
+    "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.8, "rightLegVitality": 0.8, "leftLegWeight": 0.8,
+    "leftLegVitality": 0.8, "model": "unmosu", "textures": ["Succubus00", "Succubus01", "Succubus02"],
+    "sounds": "monsters\\Succubus",
+    "steps": ["steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus"]
+  },
+  "defaults": {
+    "armor": 0.004, "attackRange": 6, "attackCost": 50, "weaponSound": 16, "strength": 25, "dexterity": 29,
+    "intelligence": 33, "critChance": 22, "critPower": 81, "skillGeneral": 65, "magicElemental": 65, "magicSenses": 65,
+    "magicAstral": 65, "sight": 17, "heatVision": 70, "infoScale": 1.2, "altitude": 0.8, "perkElemental": 80,
+    "perkAcid": 2
+  },
+  "prefabs": [
+    { "game": "SuccubGreyM13Canyon", "name": "Гарпия", "tier": 29, "health": 155, "attack": 83, "defense": 83, "damage": [41.24, 41.24], "power": 1829616, "reward": 4398, "drop": ["succubusgreen00", "Spell Container[acid_ray{e2;e2;e2;xa3;m2;m0;im2;im2}]", "Spell Container[acid_fog{e2;e2;e2;d2;a1;m2;m2;m2}]"], "spells": ["acid_ray{e2;e2;e2;xa3;m2;m0;im2;im2}", "acid_fog{e2;e2;e2;d2;a1;m2;m2;m2}"], "id": "c2a8828b-b20f-4701-8da8-2716026ec814" },
+    { "game": "SuccubGreyM13", "name": "Гарпия", "tier": 32, "health": 179, "attack": 84, "defense": 84, "damage": [36.05, 36.05], "power": 3766102, "reward": 9448, "drop": ["succubusgreen00_1", "Spell Container[acid_ray{e2;e2;e2;xa3;m1;im2;im2;im2}]", "Spell Container[acid_fog{e2;e2;e2;d2;d1;m2;m2;im2}]"], "spells": ["acid_ray{e2;e2;e2;xa3;m1;im2;im2;im2}", "acid_fog{e2;e2;e2;d2;d1;m2;m2;im2}"], "intelligence": 36, "perkElemental": 90, "id": "5527fccc-6d74-4c03-b263-e7da8aa5fa4c" }
+  ]
+}

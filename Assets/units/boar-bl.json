@@ -1,0 +1,13 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "d34ac52c-3f15-4ded-946b-4ee4db35a2d8",
+  "game": "BoarBl",
+  "name": "Чёрный кабан",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "speedRun": 0.25, "speedWalk": 0.12, "speedSneak": 0.099, "speedCrawl": 0.079,
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "model": "unanwibo", "textures": ["Boar00", "Boar01"],
+    "centerShift": -0.312, "sounds": "animals\\boar", "idleSoundChance": 20, "footprint": 18
+  },
+  "defaults": {}
+}

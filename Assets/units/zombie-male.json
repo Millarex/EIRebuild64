@@ -1,0 +1,17 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "63b9534e-e03d-45d6-8a58-946702c154e4",
+  "game": "Zombie Male",
+  "name": "Зомби, прежняя модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.015, "speedRun": 0.218, "speedWalk": 0.096, "speedSneak": 0.077, "speedCrawl": 0.062,
+    "defenseShare": [20000, 1000, 30000, 10000, 10000, 20000, 1], "headWeight": 0.21, "headVitality": 0.21,
+    "rightArmWeight": 0.21, "rightArmVitality": 0.21, "leftArmWeight": 0.21, "leftArmVitality": 0.21,
+    "rightLegWeight": 0.21, "rightLegVitality": 0.21, "leftLegWeight": 0.21, "leftLegVitality": 0.21, "model": "unmozo0",
+    "textures": ["ZombieMale00"], "sounds": "monsters\\Zombie\\Male",
+    "steps": ["steps\\Human\\Grass", "steps\\Human\\Earth", "steps\\Human\\Stone", "steps\\Human\\Sand", "steps\\Human\\Stone", "steps\\Human\\Grass", "steps\\Human\\Water", "steps\\Human\\Earth", "steps", "steps\\Human\\Snow", "steps\\Human\\Snow", "steps\\Human\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Human\\Stone"],
+    "blood": 2, "footprint": 11, "legSegments": 3
+  },
+  "defaults": {}
+}

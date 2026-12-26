@@ -1,0 +1,17 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "33ad9f1c-d8cd-4b92-b47d-8e90f941e4bb",
+  "game": "IngosGhostRace",
+  "name": "Призрачный волк Ингоса",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.004, "regenerateMana": 0.025, "model": "iwghost", "textures": ["iwghostfur"]
+  },
+  "defaults": {
+    "armor": 5.68, "attackCost": 52, "strength": 35, "dexterity": 33, "intelligence": 15, "critChance": 76,
+    "noDeathFear": true, "skillGeneral": 30, "skillTame": 100, "bodyTall": 0.7, "infoScale": 0.68
+  },
+  "prefabs": [
+    { "game": "IngosGhostWolf", "name": "Призрачный волк", "tier": 22, "health": 120, "attack": 86, "defense": 80, "damage": [21.74, 25.26], "power": 775945, "reward": 0, "id": "921eb784-2996-4964-b7b0-65f0f4ab0363" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "e4af9297-aec9-4aef-bacf-42f86c351cdd",
+  "game": "Cow",
+  "name": "Корова",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "speedRun": 0.22, "speedWalk": 0.11, "speedSneak": 0.165, "speedCrawl": 0.07, "aiClassStay": 5, "aiClassLie": 5,
+    "attackShare": [0, 0, 1, 0, 0, 0, 0], "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "leftArmWeight": 0.6,
+    "leftArmVitality": 0.45, "rightLegWeight": 0.6, "rightLegVitality": 0.45, "leftLegWeight": 0.6,
+    "leftLegVitality": 0.45, "model": "unanhoco", "textures": ["Cow00"], "centerShift": -0.672, "sounds": "animals\\cow",
+    "steps": ["steps\\Horse\\Grass", "steps\\Horse\\Grass", "steps\\Horse\\Stone", "steps\\Horse\\Sand", "steps\\Horse\\Stone", "steps\\Horse\\Grass", "steps\\Human\\Water", "steps\\Horse\\Grass", "steps", "steps\\Horse\\Snow", "steps\\Horse\\Snow", "steps\\Horse\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Horse\\Stone"],
+    "idleSoundChance": 30, "footprint": 19, "headHeight": 1
+  },
+  "defaults": {
+    "armor": 2.7, "attackCost": 75, "weaponSound": 8, "strength": 47, "dexterity": 18, "critChance": 2, "critPower": 18,
+    "heatVision": 70, "hearing": 4
+  },
+  "prefabs": [
+    { "game": "CowF0", "name": "Корова", "tier": 0, "health": 80, "attack": 1, "defense": 1, "damage": [12.29, 12.92], "power": 2150, "reward": 10, "drop": ["meat", "meat"], "id": "78c93fcf-2b88-4649-903a-583b8ed2df1f" },
+    { "game": "CowF01", "name": "Корова", "tier": 0, "health": 89, "armor": 3.6, "attack": 6, "defense": 6, "damage": [15.9, 16.71], "power": 3563, "reward": 10, "drop": ["meat", "meat", "meat", "meat", "meat"], "id": "5e5f1782-be65-4177-a1b1-02ffecac5099" },
+    { "game": "CowF02", "name": "Корова", "tier": 0, "health": 113, "armor": 5.41, "attack": 18, "defense": 18, "damage": [20.67, 21.73], "power": 11592, "reward": 10, "drop": ["meat1", "meat1", "meat1", "meat1"], "strength": 50, "id": "976f772a-c0ee-447f-9464-4d9ad419bcd2" },
+    { "game": "CowF03", "name": "Корова", "tier": 0, "health": 147, "armor": 7, "attack": 34, "defense": 34, "damage": [27.04, 28.43], "power": 44293, "reward": 10, "drop": ["meat2", "meat2", "meat2", "meat2"], "strength": 50, "id": "ddb58e05-50ff-4ff7-a64f-0e905f914a00" }
+  ]
+}

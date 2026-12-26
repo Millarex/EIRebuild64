@@ -1,0 +1,550 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "defaults",
+    "groups"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Основное. Класс оружия"
+        },
+        "typeId": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Основное. Номер класса"
+        },
+        "materialType": {
+          "type": "string",
+          "description": "Основное. Род материала"
+        },
+        "materialIndex": {
+          "type": "integer",
+          "description": "Служебное. Номер рода материала"
+        },
+        "texture": {
+          "type": "integer",
+          "description": "Внешность. Номер текстуры"
+        },
+        "texture2": {
+          "type": "integer",
+          "description": "Внешность. Второй номер текстуры"
+        },
+        "price": {
+          "type": "number",
+          "description": "Основное. Цена"
+        },
+        "weight": {
+          "type": "number",
+          "description": "Основное. Вес"
+        },
+        "size": {
+          "type": "number",
+          "description": "Основное. Размер"
+        },
+        "mana": {
+          "type": "number",
+          "description": "Магия. Запас маны"
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Гнёзда для заклинаний"
+        },
+        "durability": {
+          "type": "number",
+          "description": "Основное. Прочность"
+        },
+        "components": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Основное. Сколько материала нужно"
+        },
+        "shops": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Торговля. В каких лавках продаётся"
+        },
+        "deconstructable": {
+          "type": "boolean",
+          "description": "Торговля. Можно разобрать"
+        },
+        "damage": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Бой. Урон, от и до"
+        },
+        "damageShare": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 7,
+          "maxItems": 7,
+          "description": "Бой. Доли урона: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Бой. Очки действия на удар"
+        },
+        "range": {
+          "type": "number",
+          "description": "Бой. Дальность, м"
+        },
+        "attack": {
+          "type": "number",
+          "description": "Бой. Бонус атаки"
+        },
+        "defense": {
+          "type": "number",
+          "description": "Бой. Бонус защиты"
+        },
+        "statModifiers": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Бой. Номера изменяемых характеристик"
+        },
+        "manualSkills": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Бой. Прибавки к навыкам, которые применяют вручную"
+        },
+        "autoSkills": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 8,
+          "maxItems": 8,
+          "description": "Бой. Прибавки к боевым и магическим навыкам"
+        },
+        "hasExtra": {
+          "type": "boolean",
+          "description": "Дополнительно. Есть строка в таблице WeaponProp"
+        },
+        "blockChance": {
+          "type": "number",
+          "description": "Дополнительно. Шанс блока"
+        },
+        "blockPower": {
+          "type": "number",
+          "description": "Дополнительно. Поглощение при блоке"
+        },
+        "critChance": {
+          "type": "number",
+          "description": "Дополнительно. Шанс критического удара"
+        },
+        "critPower": {
+          "type": "number",
+          "description": "Дополнительно. Мощь критического удара"
+        },
+        "parryChance": {
+          "type": "number",
+          "description": "Дополнительно. Шанс парирования"
+        },
+        "weightClass": {
+          "type": "number",
+          "description": "Дополнительно. Весовая категория"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "items"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Подпись группы"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          },
+          "defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Основное. Класс оружия"
+              },
+              "typeId": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Номер класса"
+              },
+              "materialType": {
+                "type": "string",
+                "description": "Основное. Род материала"
+              },
+              "materialIndex": {
+                "type": "integer",
+                "description": "Служебное. Номер рода материала"
+              },
+              "texture": {
+                "type": "integer",
+                "description": "Внешность. Номер текстуры"
+              },
+              "texture2": {
+                "type": "integer",
+                "description": "Внешность. Второй номер текстуры"
+              },
+              "price": {
+                "type": "number",
+                "description": "Основное. Цена"
+              },
+              "weight": {
+                "type": "number",
+                "description": "Основное. Вес"
+              },
+              "size": {
+                "type": "number",
+                "description": "Основное. Размер"
+              },
+              "mana": {
+                "type": "number",
+                "description": "Магия. Запас маны"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Гнёзда для заклинаний"
+              },
+              "durability": {
+                "type": "number",
+                "description": "Основное. Прочность"
+              },
+              "components": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Сколько материала нужно"
+              },
+              "shops": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Торговля. В каких лавках продаётся"
+              },
+              "deconstructable": {
+                "type": "boolean",
+                "description": "Торговля. Можно разобрать"
+              },
+              "damage": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Бой. Урон, от и до"
+              },
+              "damageShare": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 7,
+                "maxItems": 7,
+                "description": "Бой. Доли урона: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+              },
+              "actions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Бой. Очки действия на удар"
+              },
+              "range": {
+                "type": "number",
+                "description": "Бой. Дальность, м"
+              },
+              "attack": {
+                "type": "number",
+                "description": "Бой. Бонус атаки"
+              },
+              "defense": {
+                "type": "number",
+                "description": "Бой. Бонус защиты"
+              },
+              "statModifiers": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Бой. Номера изменяемых характеристик"
+              },
+              "manualSkills": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Бой. Прибавки к навыкам, которые применяют вручную"
+              },
+              "autoSkills": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 8,
+                "maxItems": 8,
+                "description": "Бой. Прибавки к боевым и магическим навыкам"
+              },
+              "hasExtra": {
+                "type": "boolean",
+                "description": "Дополнительно. Есть строка в таблице WeaponProp"
+              },
+              "blockChance": {
+                "type": "number",
+                "description": "Дополнительно. Шанс блока"
+              },
+              "blockPower": {
+                "type": "number",
+                "description": "Дополнительно. Поглощение при блоке"
+              },
+              "critChance": {
+                "type": "number",
+                "description": "Дополнительно. Шанс критического удара"
+              },
+              "critPower": {
+                "type": "number",
+                "description": "Дополнительно. Мощь критического удара"
+              },
+              "parryChance": {
+                "type": "number",
+                "description": "Дополнительно. Шанс парирования"
+              },
+              "weightClass": {
+                "type": "number",
+                "description": "Дополнительно. Весовая категория"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Постоянный GUID. У копии должен быть новый"
+                },
+                "game": {
+                  "type": "string",
+                  "description": "Имя в исходном моде. У нового ассета его нет"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Подпись по-русски"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Пояснение"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Основное. Класс оружия"
+                },
+                "typeId": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Основное. Номер класса"
+                },
+                "materialType": {
+                  "type": "string",
+                  "description": "Основное. Род материала"
+                },
+                "materialIndex": {
+                  "type": "integer",
+                  "description": "Служебное. Номер рода материала"
+                },
+                "texture": {
+                  "type": "integer",
+                  "description": "Внешность. Номер текстуры"
+                },
+                "texture2": {
+                  "type": "integer",
+                  "description": "Внешность. Второй номер текстуры"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Основное. Цена"
+                },
+                "weight": {
+                  "type": "number",
+                  "description": "Основное. Вес"
+                },
+                "size": {
+                  "type": "number",
+                  "description": "Основное. Размер"
+                },
+                "mana": {
+                  "type": "number",
+                  "description": "Магия. Запас маны"
+                },
+                "slots": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Гнёзда для заклинаний"
+                },
+                "durability": {
+                  "type": "number",
+                  "description": "Основное. Прочность"
+                },
+                "components": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Основное. Сколько материала нужно"
+                },
+                "shops": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Торговля. В каких лавках продаётся"
+                },
+                "deconstructable": {
+                  "type": "boolean",
+                  "description": "Торговля. Можно разобрать"
+                },
+                "damage": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Бой. Урон, от и до"
+                },
+                "damageShare": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 7,
+                  "maxItems": 7,
+                  "description": "Бой. Доли урона: колющий, рубящий, дробящий, огонь, кислота, молния, общий"
+                },
+                "actions": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Бой. Очки действия на удар"
+                },
+                "range": {
+                  "type": "number",
+                  "description": "Бой. Дальность, м"
+                },
+                "attack": {
+                  "type": "number",
+                  "description": "Бой. Бонус атаки"
+                },
+                "defense": {
+                  "type": "number",
+                  "description": "Бой. Бонус защиты"
+                },
+                "statModifiers": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Бой. Номера изменяемых характеристик"
+                },
+                "manualSkills": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Бой. Прибавки к навыкам, которые применяют вручную"
+                },
+                "autoSkills": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 8,
+                  "maxItems": 8,
+                  "description": "Бой. Прибавки к боевым и магическим навыкам"
+                },
+                "hasExtra": {
+                  "type": "boolean",
+                  "description": "Дополнительно. Есть строка в таблице WeaponProp"
+                },
+                "blockChance": {
+                  "type": "number",
+                  "description": "Дополнительно. Шанс блока"
+                },
+                "blockPower": {
+                  "type": "number",
+                  "description": "Дополнительно. Поглощение при блоке"
+                },
+                "critChance": {
+                  "type": "number",
+                  "description": "Дополнительно. Шанс критического удара"
+                },
+                "critPower": {
+                  "type": "number",
+                  "description": "Дополнительно. Мощь критического удара"
+                },
+                "parryChance": {
+                  "type": "number",
+                  "description": "Дополнительно. Шанс парирования"
+                },
+                "weightClass": {
+                  "type": "number",
+                  "description": "Дополнительно. Весовая категория"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

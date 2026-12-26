@@ -1,0 +1,24 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "9467eba6-b36c-4cf9-89bf-1fef7ee6944e",
+  "game": "TrollBlack",
+  "name": "Чёрный тролль",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.006, "regenerateMana": 0.01, "language": 3, "speedRun": 0.23, "speedWalk": 0.103,
+    "speedSneak": 0.08, "speedCrawl": 0.066, "aiClassStay": 7, "aiClassLie": 7,
+    "defenseShare": [0.89, 1.07, 1.18, 1, 0.9, 0.9, 1], "rightArmWeight": 0.9, "leftArmWeight": 0.9, "rightLegWeight": 1,
+    "leftLegWeight": 1, "textures": ["Troll02"],
+    "steps": ["steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll"],
+    "idleSoundChance": 10, "footprint": 4, "legSegments": 2, "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 81, "weaponSound": 9, "strength": 77, "dexterity": 10, "critChance": 5, "critPower": 23, "skillGeneral": 80,
+    "heatVision": 70, "hearing": 3, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 0, "infoScale": 1.67,
+    "altitude": -0.05, "footShake": 1.5
+  },
+  "prefabs": [
+    { "game": "TrollBlackF9", "name": "Чёрный тролль", "tier": 25, "health": 414, "attack": 50, "defense": 50, "damage": [41.14, 43.25], "power": 287984, "reward": 1569, "drop": ["material.troll black [9]"], "id": "e336e6d1-9d31-4b2b-b597-97970afeaf63" },
+    { "game": "TrollBlackF18", "name": "Чёрный тролль", "tier": 43, "health": 1373, "armor": 100, "attack": 103, "defense": 103, "damage": [122.32, 128.59], "power": 17164396, "reward": 152650, "drop": ["trollblack02", "material.troll black [23]"], "strength": 82, "intelligence": 15, "sight": 15, "bodyTall": 0.8, "infoScale": 2.18, "altitude": 0, "id": "06b62cd2-3a05-4ca8-98b1-d18a580a14c0" }
+  ]
+}

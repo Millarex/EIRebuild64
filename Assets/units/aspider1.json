@@ -1,0 +1,20 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "58a08202-76c6-42f0-b422-efb5c65d36af",
+  "game": "ASpider1",
+  "name": "Астральный паук, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "speedWalk": 0.151, "attackShare": [0.75, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1.1, 1.1, 1.1, 1.08, 0.9, 1.1, 1], "headWeight": 0.8, "rightArmType": "none", "leftArmType": "none",
+    "rightLegType": "none", "rightLegVitality": 0.9, "leftLegType": "none", "leftLegVitality": 0.9, "model": "unmosp",
+    "textures": ["Spider01"], "sounds": "monsters\\Spider", "blood": 2, "legSegments": 4, "headHeight": 0.5
+  },
+  "defaults": {
+    "armor": 30, "attackCost": 55, "strength": 46, "dexterity": 41, "intelligence": 9, "noDeathFear": true,
+    "skillGeneral": 75, "sight": 11, "seenBySight": 1.1, "seenByLife": 1.1, "infoScale": 1.2
+  },
+  "prefabs": [
+    { "game": "AstralSpiderF20", "name": "Древний паук", "tier": 45, "health": 735, "attack": 136, "defense": 136, "damage": [86.58, 105.81], "power": 27339759, "reward": 246822, "drop": ["spidersting_7"], "id": "1550506e-6fb2-479e-bd34-07e9986d86bd" }
+  ]
+}

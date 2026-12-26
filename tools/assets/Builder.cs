@@ -1,0 +1,133 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace EIRebuild64.Assets;
+
+/// <summary>Файлы версии мода, от которой мы отталкиваемся: Assets/_author/версия.</summary>
+public sealed class AuthorFiles(string assets)
+{
+    public const string Version = "0.12";
+    static readonly UTF8Encoding Utf8 = new(false, true);
+
+    public byte[] Units { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "units.udb"));
+    public byte[] Items { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "items.idb"));
+    public byte[] Tables { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "tables.lua"));
+    /// <summary>Знак BOM в начале остаётся частью текста, поэтому запись вернёт те же байты.</summary>
+    public string TablesText => Utf8.GetString(Tables);
+}
+
+public sealed record BuildOutput(byte[] Units, byte[] Items, byte[] Tables)
+{
+    public static readonly string[] Names = ["units.udb", "items.idb", "tables.lua"];
+    public IEnumerable<(string Name, byte[] Data)> Files => Names.Zip([Units, Items, Tables]);
+}
+
+/// <summary>Собирает из ассетов базы и таблицы Lua. Всё, что ещё не переехало в Assets, берёт из файлов автора.</summary>
+public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problems problems)
+{
+    const byte Species = 2, Prefabs = 3, Materials = 1, Weapons = 2;
+
+    public BuildOutput Build()
+    {
+        var units = new Database(author.Units);
+        var items = new Database(author.Items);
+        items.Replace(Materials, assets["materials"].Select(asset => Record(asset, "materials")));
+        items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
+        CheckItemNames(units, items);
+        units.Replace(Species, assets["species"].Select(asset => Record(asset, "body")));
+        units.Replace(Prefabs, assets["prefabs"].Select(asset => Record(asset, "units")));
+        problems.ThrowIfAny();
+        return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()));
+    }
+
+    byte[] Record(Asset asset, string section)
+    {
+        var fields = new SortedDictionary<byte, byte[]> { [0] = Tlv.String(asset.RowName) };
+        if (asset.Species is not null) fields[1] = Tlv.String(asset.Species.RowName);
+        var nested = new SortedDictionary<byte, SortedDictionary<byte, byte[]>>();
+        var numbers = new SortedDictionary<byte, SortedDictionary<int, byte[]>>();
+        foreach (var property in assets.Properties[section].Where(property => !property.InLua))
+        {
+            foreach (var (address, data) in property.Fields.Zip(property.Encode(asset.Values[property.Key])))
+            {
+                if (address.Nested is { } inner) Inside(nested, address.Field).Add(inner, data);
+                else if (address.Index is { } index) Inside(numbers, address.Field).Add(index, data);
+                else fields.Add(address.Field, data);
+            }
+        }
+        foreach (var (field, inner) in nested) fields.Add(field, Tlv.Write(inner.Select(item => (item.Key, item.Value))));
+        foreach (var (field, list) in numbers) fields.Add(field, [.. list.Values.SelectMany(item => item)]);
+        return Tlv.Write(fields.Select(item => (item.Key, item.Value)));
+    }
+
+    static SortedDictionary<TKey, byte[]> Inside<TKey>(SortedDictionary<byte, SortedDictionary<TKey, byte[]>> all, byte field) where TKey : notnull
+    {
+        if (!all.TryGetValue(field, out var inner)) all.Add(field, inner = []);
+        return inner;
+    }
+
+    string Tables()
+    {
+        var text = author.TablesText;
+        foreach (var (kind, section) in new[] { ("prefabs", "units"), ("materials", "materials"), ("weapons", "weapons") })
+        {
+            foreach (var table in assets.Properties[section].Where(property => property.InLua).GroupBy(property => property.LuaTable))
+            {
+                var rows = assets[kind].Select(asset => Row(asset, [.. table])).OfType<string>();
+                text = LuaTables.Replace(text, table.Key, LuaTables.Body(rows));
+            }
+        }
+        return text;
+    }
+
+    string? Row(Asset asset, Property[] properties)
+    {
+        var name = LuaTables.Quote(asset.RowName);
+        var first = asset.Values.GetValueOrDefault(properties[0].Key);
+        if (properties[0].Type == "member") return first.GetBoolean() ? $"[{name}] = true" : null;
+        if (properties[0].Type == "rowValues") return first.GetArrayLength() == 0 ? null : $"{{{name},{string.Join(',', first.EnumerateArray().Select(Number))}}}";
+        if (!assets.HasLuaRow(asset, properties.First(property => property.Type != "row"))) return null;
+        var columns = properties.Where(property => property.Type != "row").OrderBy(property => property.LuaColumn).ToArray();
+        for (var i = 0; i < columns.Length; i++)
+            if (columns[i].LuaColumn != i + 2) throw new AssetException($"properties.json: в таблице {columns[i].LuaTable} пропущен столбец {i + 2}");
+        return $"{{{name},{string.Join(',', columns.Select(column => Number(asset.Values[column.Key])))}}}";
+    }
+
+    static string Number(JsonElement value) => value.GetRawText();
+
+    // Вещи в добыче и снаряжении пока записаны именами мода. Проверяем, что форма и материал существуют.
+
+    [GeneratedRegex(@"\s*[\[{].*$")] private static partial Regex Suffix();
+    static readonly string[] ItemProperties = ["drop", "wears", "weapon", "weapon2"];
+    // Нетипичные начала имён: добыча материалом, а не вещью.
+    static readonly string[] Special = ["material", "quest", "item"];
+
+    void CheckItemNames(Database authorUnits, Database items)
+    {
+        var forms = new HashSet<string>(Special, StringComparer.OrdinalIgnoreCase);
+        for (byte table = 2; table <= 6; table++) forms.UnionWith(items.Names(table));
+        var materials = new HashSet<string>(items.Names(Materials), StringComparer.OrdinalIgnoreCase);
+        // Имена, которые не нашлись, но так записаны у автора, оставляем: в этом шаге игра не должна измениться.
+        var known = new HashSet<string>(authorUnits.Table(Prefabs).SelectMany(record => Tlv.Read(record.Data)).SelectMany(field => field.Id switch
+        {
+            29 or 32 => Tlv.Read(field.Data).Select(item => Tlv.String(item.Data)),
+            33 or 42 => [Tlv.String(field.Data)],
+            _ => [],
+        }));
+        foreach (var asset in assets["prefabs"])
+        {
+            foreach (var key in ItemProperties)
+            {
+                var value = asset.Values[key];
+                foreach (var name in value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Select(item => item.GetString()!) : [value.GetString()!])
+                {
+                    if (name.Length == 0 || known.Contains(name)) continue;
+                    var parts = Suffix().Replace(name, "").Split('.', 2);
+                    if (!forms.Contains(parts[0])) problems.Error(asset.Where, $"{key}: вещи \"{parts[0]}\" нет в базе (\"{name}\")");
+                    else if (parts.Length > 1 && !materials.Contains(parts[1])) problems.Error(asset.Where, $"{key}: материала \"{parts[1]}\" нет в базе (\"{name}\")");
+                }
+            }
+        }
+    }
+}

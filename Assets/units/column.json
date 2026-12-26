@@ -1,0 +1,28 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "90e8a04d-d9a9-4b2f-8708-a36a2bc1fd33",
+  "game": "Column",
+  "name": "Колонна",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.1, "speedRun": 0, "speedWalk": 0, "speedSneak": 0, "speedCrawl": 0, "aiClassStay": 1,
+    "aiClassLie": 1, "attackShare": [0, 0, 0, 0, 0, 0, 0], "headWeight": 1, "torsoWeight": 3, "rightArmType": "leg",
+    "rightArmWeight": 1, "rightArmVitality": 0.51, "leftArmType": "leg", "leftArmWeight": 1, "leftArmVitality": 0.51,
+    "rightLegWeight": 2, "rightLegVitality": 0.51, "leftLegWeight": 2, "leftLegVitality": 0.51, "model": "unmoco2",
+    "textures": ["MainMenu00"], "textures2": ["mainMenu00labels"], "sounds": "",
+    "steps": ["steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps", "steps"],
+    "blood": 4, "castEffect": 0, "footprint": 0, "legSegments": 4, "skinSound": "Stone"
+  },
+  "defaults": {
+    "armor": 0, "attackCost": 51, "weaponType": 16, "weaponSound": 16, "rareLootChance": 100, "hasStats": false,
+    "strength": 25, "dexterity": 5, "intelligence": 5, "skillGeneral": 125, "skillSteal": 200, "magicElemental": 125,
+    "magicSenses": 125, "magicAstral": 125, "sight": 25, "senseLife": 25, "smell": 2, "tracking": 10, "seenBySight": 3,
+    "seenByHeat": 3, "seenByLife": 3, "seenByHearing": 3, "seenBySmell": 3, "seenByTracks": 3, "infoScale": 3,
+    "altitude": 3
+  },
+  "prefabs": [
+    { "game": "Svalka", "tier": 59, "health": 700, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 7865170, "id": "7fef0b65-4c9d-48ae-b3ec-c120b4e7bfd8" },
+    { "game": "Lab", "tier": 59, "health": 700, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 7865170, "id": "99edfacb-d61a-4828-a21a-491154949206" },
+    { "game": "MainMenu", "name": "главное меню", "tier": 59, "health": 700, "attack": 0, "defense": 0, "damage": [0, 0], "power": 500, "reward": 7865170, "hasStats": true, "perkMelee": 25, "perkArchery": 59, "perkScience": 41, "id": "31a3c0c6-d9a6-458b-8635-8ae86dd33d33" }
+  ]
+}

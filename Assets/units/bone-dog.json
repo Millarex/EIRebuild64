@@ -1,0 +1,20 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "1722fe99-66bc-49fa-a9ff-6828b09fdfb8",
+  "game": "BoneDog",
+  "name": "Костяной пёс",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0, "regenerateMana": 0.03, "speedRun": 0.33, "speedWalk": 0.165, "speedSneak": 0.132,
+    "speedCrawl": 0.106, "defenseShare": [8, 0, 0, 16, 8, 20, 1], "model": "unskdo01", "textures": ["skdobone01"],
+    "centerShift": -0.293, "sounds": "animals\\dog", "blood": 8, "footprint": 25
+  },
+  "defaults": {
+    "armor": 1, "attackCost": 50, "strength": 22, "intelligence": 0, "critChance": 5, "critPower": 30,
+    "vampirism": [1, 0.75, 0.25], "skillGeneral": 15, "skillTame": 100, "sight": 15, "heatVision": 90, "hearing": 5,
+    "bodyTall": 0.1, "hasPerks": false
+  },
+  "prefabs": [
+    { "game": "BoneDog", "name": "Костяной пёс", "tier": 8, "health": 48, "attack": 20, "defense": 18, "damage": [7.5, 8.5], "power": 7500, "reward": 25, "drop": ["material.decayed bones [4]"], "id": "aee27f9e-509b-45b2-b25c-b04999acb1ae" }
+  ]
+}

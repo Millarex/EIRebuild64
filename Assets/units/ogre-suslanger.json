@@ -1,0 +1,28 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "7114884d-aaeb-4947-956d-bc47f1644e38",
+  "game": "OgreSuslanger",
+  "name": "Огр Суслангера",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.015, "language": 2, "speedRun": 0.32, "speedWalk": 0.158,
+    "speedSneak": 0.127, "speedCrawl": 0.101, "aiClassStay": 6, "aiClassLie": 6,
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "rightArmWeight": 0.8, "rightArmVitality": 0.8,
+    "leftArmWeight": 0.8, "leftArmVitality": 0.8, "rightLegWeight": 0.9, "rightLegVitality": 0.9, "leftLegWeight": 0.9,
+    "leftLegVitality": 0.9, "model": "unmoog1", "textures": ["Ogre03"], "sounds": "monsters\\ogre",
+    "steps": ["steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster", "steps\\Monster"],
+    "idleSoundChance": 15, "footprint": 9, "legSegments": 3
+  },
+  "defaults": {
+    "armor": 3.7, "attackRange": 1, "attackCost": 53, "weaponSound": 9, "commonLootMin": 810, "commonLootMax": 932,
+    "rareLootChance": 100, "rareLootMin": 405, "rareLootMax": 10125, "strength": 54, "dexterity": 31, "intelligence": 14,
+    "critChance": 4, "critPower": 15, "skillGeneral": 85, "skillSteal": 0, "sight": 14, "heatVision": 70,
+    "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 0.8, "infoScale": 1.36, "altitude": 0.2, "footShake": 1
+  },
+  "prefabs": [
+    { "game": "OgreHadaganF13", "name": "Молодой людоед", "tier": 33, "health": 420, "attack": 95, "defense": 95, "damage": [105.72, 108.4], "power": 2285341, "reward": 12280, "drop": ["2h bone club.burned bones", "material.ogre snow leather [14]"], "skillGeneral": 65, "footShake": 0.5, "id": "bf8c13c2-3277-46a4-86bd-146a67e8bdda" },
+    { "game": "OgreHadaganF15", "name": "Людоед", "tier": 36, "health": 484, "attack": 107, "defense": 107, "damage": [137.43, 140.9], "power": 4646464, "reward": 26210, "drop": ["2h bone club.burned bones", "material.ogre snow leather [15]"], "commonLootMin": 1500, "commonLootMax": 1725, "rareLootMin": 750, "rareLootMax": 18750, "skillGeneral": 75, "bodyTall": 1.1, "infoScale": 1.39, "footShake": 0.7, "id": "04a63a37-6feb-41e6-bf88-1d48260a8ccc" },
+    { "game": "OgreHadaganF17", "name": "Людоед", "tier": 39, "health": 575, "attack": 116, "defense": 116, "damage": [142.66, 146.27], "power": 8405954, "reward": 55618, "drop": ["2h bone club.dragon green bones", "material.ogre black leather [10]"], "commonLootMin": 3050, "commonLootMax": 3508, "rareLootMin": 1525, "rareLootMax": 38125, "strength": 57, "bodyTall": 1.3, "infoScale": 1.42, "id": "9eb39e65-1730-4964-b6dc-690d95fd2c2f" },
+    { "game": "OgreHadaganF20", "name": "Матёрый людоед", "tier": 42, "health": 817, "armor": 11.3, "attack": 123, "defense": 123, "damage": [241.69, 247.81], "attackCost": 51, "power": 15877253, "reward": 117425, "drop": ["2h bone club.dragon red bones", "material.ogre black leather [15]"], "commonLootMin": 5063, "commonLootMax": 5822, "rareLootMin": 2532, "rareLootMax": 63300, "strength": 57, "noDeathFear": true, "bodyTall": 1.7, "infoScale": 1.46, "id": "e9009088-bc2f-4c1c-8b96-dfab4c7ba889" }
+  ]
+}

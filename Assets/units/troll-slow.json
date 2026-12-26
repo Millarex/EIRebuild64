@@ -1,0 +1,23 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "1f09dab6-8be9-4181-a79c-110913b4e4f7",
+  "game": "Troll Slow",
+  "name": "Медленный тролль",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.01, "regenerateMana": 0.01, "language": 3, "speedRun": 0.22, "speedWalk": 0.096,
+    "speedSneak": 0.077, "speedCrawl": 0.062, "aiClassStay": 7, "aiClassLie": 7,
+    "defenseShare": [0.85, 1.05, 1.15, 0.9, 1, 0.9, 1], "rightArmWeight": 0.9, "leftArmWeight": 0.9, "rightLegWeight": 1,
+    "leftLegWeight": 1, "textures": ["Troll01", "Troll02"],
+    "steps": ["steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll"],
+    "idleSoundChance": 10, "footprint": 4, "legSegments": 2, "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 16, "weaponSound": 9, "strength": 73, "dexterity": 16, "critChance": 5, "critPower": 23, "skillGeneral": 80,
+    "sight": 9, "heatVision": 70, "hearing": 3, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 0.7,
+    "infoScale": 2.135, "footShake": 1.5
+  },
+  "prefabs": [
+    { "game": "TrollBlackSlowF16", "name": "Старый зелёный тролль", "tier": 31, "health": 565, "attack": 72, "defense": 72, "damage": [68.56, 72.08], "power": 1167724, "reward": 7426, "drop": ["trollgreen05", "material.troll green [17]"], "id": "c90304df-de99-4139-885a-26957d6df34b" }
+  ]
+}

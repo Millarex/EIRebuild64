@@ -1,0 +1,23 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "7ff4359f-02ca-42da-9955-50d147cff838",
+  "game": "TrollGreen1",
+  "name": "Зелёный тролль, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.012, "regenerateMana": 0.01, "language": 3, "speedRun": 0.29, "speedWalk": 0.145,
+    "speedSneak": 0.11, "speedCrawl": 0.079, "aiClassStay": 7, "aiClassLie": 7,
+    "defenseShare": [0.87, 1.08, 1.18, 0.9, 1, 0.9, 1], "rightArmWeight": 0.9, "leftArmWeight": 0.9, "rightLegWeight": 1,
+    "leftLegWeight": 1, "textures": ["Troll00", "Troll01"],
+    "steps": ["steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll", "steps\\Troll"],
+    "idleSoundChance": 10, "footprint": 4, "legSegments": 2, "firstStepRight": true
+  },
+  "defaults": {
+    "armor": 18, "weaponSound": 9, "strength": 73, "dexterity": 18, "critChance": 5, "critPower": 23, "sight": 15,
+    "heatVision": 70, "hearing": 3, "seenBySight": 1.5, "seenByLife": 1.5, "bodyTall": 0.6, "infoScale": 2.09,
+    "footShake": 0.8
+  },
+  "prefabs": [
+    { "game": "TrollGreenF16", "name": "Зелёный тролль", "tier": 35, "health": 692, "attack": 90, "defense": 90, "damage": [89.79, 94.39], "power": 3321673, "reward": 23337, "drop": ["trollgreen06", "material.troll green [19]"], "id": "124297d8-a0f3-4a13-9949-bad8512ed2c9" }
+  ]
+}

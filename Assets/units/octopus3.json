@@ -1,0 +1,23 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "4e7fad59-5c67-43af-9cdf-31e697ae8365",
+  "game": "Octopus3",
+  "name": "Осьминог, четвёртая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.001, "regenerateMana": 0.045, "language": 4, "locomotion": 2, "speedWalk": 0.152,
+    "attackShare": [0, 0, 0, 0, 0, 1, 0], "defenseShare": [1, 1, 1, 10000, 10000, 10000, 1], "headWeight": 0.666,
+    "rightArmWeight": 0.25, "rightArmVitality": 0.25, "leftArmWeight": 0.25, "leftArmVitality": 0.25,
+    "rightLegWeight": 0.25, "rightLegVitality": 0.25, "leftLegWeight": 0.25, "leftLegVitality": 0.25, "model": "unmomi",
+    "textures": ["MindFlayer00"], "sounds": "monsters\\Mindflyer", "idleSoundChance": 20, "blood": 3
+  },
+  "defaults": {
+    "armor": 0.0095, "attackRange": 6, "weaponSound": 16, "strength": 23, "dexterity": 29, "intelligence": 51,
+    "noDeathFear": true, "skillGeneral": 85, "skillSteal": 140, "magicElemental": 85, "magicSenses": 85,
+    "magicAstral": 85, "hearing": 10, "tracking": 10, "altitude": 0.2, "perkElemental": 120, "perkFire": 3,
+    "perkLightning": 3, "perkAcid": 3
+  },
+  "prefabs": [
+    { "game": "OctopusHadaganM20", "name": "Подземный повелитель", "tier": 49, "health": 419, "attack": 124, "defense": 124, "damage": [199, 199], "power": 161345347, "reward": 746818, "drop": ["Spell Container[lightning{e3;e3;e3;e3;xa3;t2;fe;m2}]", "Spell Container[arrow{e3;e3;e3;e3;e3;e3;m3;im1}]", "Spell Container[acid_ray{e3;e3;e3;e3;e3;xa4;m3;im1}]", "Spell Container[inv_lit{e3;e3;e3;e2;a1;xa4;m3;m3}]"], "spells": ["lightning{e3;e3;e3;e3;xa3;t2;fe;m2}", "arrow{e3;e3;e3;e3;e3;e3;m3;im1}", "acid_ray{e3;e3;e3;e3;e3;xa4;m3;im1}", "inv_lit{e3;e3;e3;e2;a1;xa4;m3;m3}"], "id": "e8559c9b-cfa5-46ef-ba54-dc48120142f0" }
+  ]
+}

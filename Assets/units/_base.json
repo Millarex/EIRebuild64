@@ -1,0 +1,100 @@
+{
+  "$schema": "../_schema/bases.json",
+  "note": "Основа. Значения отсюда получают все виды, пока вид, тип или префаб не зададут своё.",
+  "bases": [
+    {
+      "id": "e8ead6df-f15a-4353-96f2-0e5ee437cd04",
+      "name": "Существо",
+      "body": {
+        "typeId": 51, "regenerateHealth": 0, "regenerateMana": 0.015, "language": 0, "locomotion": 1, "visionArc": 180,
+        "speedRun": 0.3, "speedWalk": 0.193, "speedSneak": 0.12, "speedCrawl": 0.097, "attackDistance": 0.4,
+        "aiClassStay": 0, "aiClassLie": 1, "attackShare": [0, 0, 1, 0, 0, 0, 0], "defenseShare": [1, 1, 1, 1, 1, 1, 1],
+        "headType": "skull", "headIndex": 0, "headWeight": 0.769, "headVitality": 1.01, "torsoType": "torso",
+        "torsoIndex": 4, "torsoWeight": 1, "torsoVitality": 1.01, "rightArmType": "arm", "rightArmIndex": 1943617913,
+        "rightArmWeight": 0.85, "rightArmVitality": 0.85, "leftArmType": "arm", "leftArmIndex": 1943607797,
+        "leftArmWeight": 0.85, "leftArmVitality": 0.85, "rightLegType": "leg", "rightLegIndex": 0, "rightLegWeight": 0,
+        "rightLegVitality": 0.85, "leftLegType": "leg", "leftLegIndex": 0, "leftLegWeight": 0, "leftLegVitality": 0.85,
+        "model": "unmotr", "textures": ["Dragon00", "Dragon01", "Dragon02"], "textures2": [], "centerShift": 0,
+        "sounds": "monsters\\troll",
+        "steps": ["steps\\Animals\\Grass", "steps\\Animals\\Earth", "steps\\Animals\\Stone", "steps\\Animals\\Sand", "steps\\Animals\\Stone", "steps\\Animals\\Grass", "steps\\Animals\\Water", "steps\\Animals\\Earth", "steps", "steps\\Animals\\Snow", "steps\\Animals\\Snow", "steps\\Animals\\Grass", "steps\\Animals\\Snow", "steps\\Human\\Dirt", "steps\\Animals\\Dirt", "steps\\Animals\\Stone"],
+        "animAttack": 1, "animCast": 1, "animHit": 1, "animDeath": 1, "animCross": 1, "animSpecial": 1,
+        "idleSoundChance": 100, "attackSoundChance": 100, "blood": 1, "castEffect": 1, "footprint": -1, "legSegments": 3,
+        "skinSound": "Leather", "firstStepRight": false, "headHeight": 1, "mouthX": 56, "mouthY": 156, "mouthWidth": 32,
+        "mouthHeight": 16
+      },
+      "defaults": {
+        "mana": 0, "armor": 0, "attackSpread": 25, "attackRange": 0, "attackCost": 50, "move": 1, "weaponWeight": 1,
+        "weaponType": 8, "weaponSound": 8, "drop": [], "commonLootChance": 100, "commonLootMask": 0, "commonLootMin": 0,
+        "commonLootMax": 0, "rareLootChance": 100, "rareLootMask": 0, "rareLootMin": 0, "rareLootMax": 0, "wears": [],
+        "weapon": "", "weapon2": "", "spells": [], "hasStats": true, "strength": 25, "dexterity": 29, "intelligence": 12,
+        "critChance": 0, "critPower": 0, "bonusLoad": 0, "bonusParryChance": 0, "bonusRegeneration": 0,
+        "bonusDamagePhys": 0, "bonusDamageMagic": 0, "bonusDefense": 0, "bonusAttack": 0, "bonusMana": 0,
+        "bonusSight": 0, "bonusHearing": 0, "bonusActions": 0, "bonusDamageHead": 0, "bonusDamageBackstab": 0,
+        "bonusRestoration": 0, "racialArmor": [], "vampirism": [], "noDeathFear": false, "skillGeneral": 15,
+        "skillSteal": 250, "skillTame": 100, "skillPeripheral": 1, "magicElemental": 0, "magicSenses": 0,
+        "magicAstral": 0, "sight": 13, "heatVision": 60, "senseLife": 0, "hearing": 4, "smell": 0, "tracking": 0,
+        "seenBySight": 1, "seenByHeat": 1, "seenByLife": 1, "seenByHearing": 1, "seenBySmell": 1, "seenByTracks": 1,
+        "skin": 0, "hair": 2, "bodyStrength": 0.5, "bodyGrace": 0.5, "bodyTall": 0.5, "infoScale": 1, "altitude": 0,
+        "footShake": 0, "dialogDistance": 0, "dialogHeight": 0.7, "voice": "", "raceIndex": -1, "hasPerks": true,
+        "perkMelee": 0, "perkArchery": 0, "perkScience": 0, "perkStealing": 0, "perkTame": 0, "perkBackstabSkill": 0,
+        "perkElemental": 0, "perkSenses": 0, "perkAstral": 0, "perkStealth": 0, "perkAwareness": 0, "perkStrength": 0,
+        "perkLift": 0, "perkHealth": 0, "perkBlockPower": 0, "perkCritPower": 0, "perkArmory": 0, "perkWeaponsHeavy": 0,
+        "perkFire": 0, "perkLightning": 0, "perkAcid": 0, "perkDexterity": 0, "perkTrickster": 0, "perkCritChance": 0,
+        "perkBlockChance": 0, "perkQuickness": 0, "perkBackstab": 0, "perkWeaponsLight": 0, "perkIntelligence": 0,
+        "perkSpirit": 0, "perkParryChance": 0, "perkAnatomy": 0, "perkCaster": 0, "perkFlow": 0, "perkMagic": 0,
+        "perkWeaponsMiddle": 0, "perkNightVision": 0, "perkWeaponsMaster": 0, "perkMagicBlood": 0, "perkDuelist": 0,
+        "perkStrongMan": 0, "perkDexMan": 0, "perkWiseMan": 0
+      }
+    },
+    {
+      "id": "ed4e217b-7f33-4319-9b93-caf8dab3ed31",
+      "name": "Гуманоид",
+      "extends": "Существо | e8ead6df-f15a-4353-96f2-0e5ee437cd04",
+      "body": {
+        "typeId": 50, "language": 1, "speedRun": 0.28, "speedWalk": 0.138, "speedSneak": 0.11, "speedCrawl": 0.088,
+        "aiClassStay": 3, "headWeight": 0.21, "headVitality": 0.21, "rightArmWeight": 0.21, "rightArmVitality": 0.21,
+        "leftArmWeight": 0.21, "leftArmVitality": 0.21, "rightLegWeight": 0.21, "rightLegVitality": 0.21,
+        "leftLegWeight": 0.21, "leftLegVitality": 0.21, "model": "unhusk",
+        "textures": ["Skin_00", "Skin_01", "Skin_02", "Skin_03", "Skin_04", "Skin_05", "Skin_06", "Skin_07", "Skin_08", "Skin_09", "Skin_10", "Skin_11", "Skin_12", "Skin_13", "Skin_14", "Skin_15", "Skin_16", "Skin_17", "Skin_18", "Skin_19", "Skin_20", "Skin_21", "Skin_22", "Skin_23", "Skin_24", "Skin_25", "Skin_26", "Skin_27", "Skin_28"],
+        "textures2": ["W01"], "sounds": "monsters\\Skeleton",
+        "steps": ["steps\\Human\\Grass", "steps\\Human\\Earth", "steps\\Human\\Stone", "steps\\Human\\Sand", "steps\\Human\\Stone", "steps\\Human\\Grass", "steps\\Human\\Water", "steps\\Human\\Earth", "steps", "steps\\Human\\Snow", "steps\\Human\\Snow", "steps\\Human\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Human\\Stone"],
+        "footprint": 0
+      },
+      "defaults": {
+        "dexterity": 5, "intelligence": 15, "skillGeneral": 70, "skillSteal": 0, "skin": 1, "hair": -1, "bodyTall": 0.7
+      }
+    },
+    {
+      "id": "6597d684-fbf5-4206-adae-30fbf66fedfc",
+      "name": "Монстр",
+      "extends": "Существо | e8ead6df-f15a-4353-96f2-0e5ee437cd04",
+      "body": {
+        "regenerateMana": 0.03, "aiClassLie": 0, "rightArmWeight": 0, "rightArmVitality": 0.9, "leftArmWeight": 0,
+        "leftArmVitality": 0.9, "rightLegVitality": 1.01, "leftLegVitality": 1.01,
+        "steps": ["steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default", "steps\\Default"],
+        "legSegments": 0
+      },
+      "defaults": {
+        "armor": 0.01, "attackCost": 65, "weaponSound": 10, "rareLootChance": 10, "strength": 15, "dexterity": 33,
+        "skillGeneral": 50, "heatVision": 100
+      }
+    },
+    {
+      "id": "cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+      "name": "Зверь",
+      "extends": "Существо | e8ead6df-f15a-4353-96f2-0e5ee437cd04",
+      "body": {
+        "typeId": 52, "regenerateHealth": 0.003, "speedRun": 0.37, "speedWalk": 0.186, "speedSneak": 0.149,
+        "speedCrawl": 0.12, "aiClassStay": 1, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+        "defenseShare": [0.93, 1, 1.1, 0.9, 1.08, 1.1, 1], "rightArmType": "leg", "leftArmType": "leg",
+        "rightLegWeight": 0.85, "leftLegWeight": 0.85, "model": "unanwiwo",
+        "textures": ["Wolf00", "Wolf01", "Wolf02", "Warg"], "centerShift": -0.37, "sounds": "animals\\wolf",
+        "idleSoundChance": 5, "footprint": 20, "legSegments": 4, "headHeight": 0.5
+      },
+      "defaults": {
+        "armor": 2, "attackCost": 60, "weaponSound": 10, "rareLootChance": 10, "strength": 33, "dexterity": 35,
+        "critChance": 16, "critPower": 78, "skillGeneral": 0, "skillTame": 0, "heatVision": 100, "hearing": 6
+      }
+    }
+  ]
+}

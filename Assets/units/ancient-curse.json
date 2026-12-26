@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "58290281-fb28-452c-b755-71dfd399213c",
+  "game": "Ancient Curse",
+  "name": "Древнее проклятие",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateMana": 0.035, "locomotion": 2, "speedRun": 0.735, "speedWalk": 0.735, "speedSneak": 0.133333,
+    "speedCrawl": 0.133333, "attackShare": [0, 0, 0, 0, 0, 1, 0], "defenseShare": [1, 1, 1, 1.6, 1.6, 1.6, 1],
+    "headWeight": 0.21, "headVitality": 0.21, "rightArmWeight": 0.21, "rightArmVitality": 0.21, "leftArmWeight": 0.21,
+    "leftArmVitality": 0.21, "rightLegWeight": 0.21, "rightLegVitality": 0.21, "leftLegWeight": 0.21,
+    "leftLegVitality": 0.21, "model": "unmocu", "textures": ["Curse00"], "sounds": "monsters\\Curse",
+    "steps": ["steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon"],
+    "animHit": 10000000000
+  },
+  "defaults": {
+    "armor": 100, "attackRange": 2, "attackCost": 50, "weaponSound": 16, "strength": 36, "dexterity": 41,
+    "intelligence": 40, "critChance": 32, "critPower": 98, "magicElemental": 275, "magicSenses": 275, "magicAstral": 275,
+    "sight": 55, "senseLife": 55, "smell": 2, "tracking": 10, "seenBySight": 5, "seenByLife": 5, "infoScale": 4,
+    "altitude": 0.2, "perkElemental": 120, "perkFire": 3, "perkLightning": 3, "perkAcid": 3, "perkWiseMan": 1
+  },
+  "prefabs": [
+    { "game": "AncientCurseM25", "name": "Проклятие", "tier": 66, "health": 9000, "attack": 140, "defense": 135, "damage": [255, 255], "power": 963142501, "reward": 7865170, "spells": ["fireworks{a2;rr2}", "inv_lit{ee8;ee8;a3;xa4;xa1;rr2;fu}", "curse_magic{ee4;ee9;m3;m3;m3;m3;xa3;rr2}", "vamp{ee5;ee3;rr2;xa4}"], "id": "fc7a806e-2d43-4e7f-81fd-8d8b1af63cb1" },
+    { "game": "CurseAvatar", "name": "Проклятье", "tier": 66, "health": 9000, "attack": 140, "defense": 135, "damage": [255, 255], "power": 963142501, "reward": 7865170, "id": "22cc4920-9846-46da-9aa9-90dcfd112b25" }
+  ]
+}

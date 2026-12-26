@@ -9,7 +9,8 @@ param(
     [switch]$Rollback,
     [switch]$Tracy,
     [switch]$Diagnostics,
-    [switch]$OldLoading
+    [switch]$OldLoading,
+    [switch]$OldData
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
@@ -280,6 +281,52 @@ function Restore-Navigation([string]$modFolder, [string]$marker) {
     Write-Host 'Возвращена и навигация карт этой версии.'
 }
 
+# Данные игры из Assets: собираем и кладём в корень папки мода, где игра ищет их раньше, чем в res/database.res и lua.
+# Файлы мода не меняются. Подробно: docs/architecture/game-data.md.
+function Test-DotnetSdk([string]$exe) {
+    foreach ($line in @(& $exe --list-sdks)) { if ($line -match '^(\d+)\.' -and [int]$Matches[1] -ge 10) { return $true } }
+    $false
+}
+
+function Find-Dotnet {
+    $own = Join-Path $repo 'dependencies/dotnet/dotnet.exe'
+    $installed = Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    foreach ($exe in @($(if ($installed) { $installed.Source }), $own)) {
+        if ($exe -and (Test-File $exe) -and (Test-DotnetSdk $exe)) { return $exe }
+    }
+    ''
+}
+
+function Get-Dotnet {
+    $exe = Find-Dotnet
+    if ($exe) { return $exe }
+    $folder = Join-Path $repo 'dependencies/dotnet'
+    Write-Host 'Для сборки данных нужен .NET SDK 10, на компьютере его нет. Скачиваю в dependencies/dotnet, это один раз, около 300 МБ.'
+    [IO.Directory]::CreateDirectory($folder) | Out-Null
+    $script = Join-Path $folder 'dotnet-install.ps1'
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri 'https://dot.net/v1/dotnet-install.ps1' -OutFile $script -UseBasicParsing
+        & $script -Channel 10.0 -InstallDir $folder -NoPath | Out-Host
+    } catch { throw "Не удалось скачать .NET SDK 10. Поставьте его сами с https://dotnet.microsoft.com/download и повторите. Причина: $($_.Exception.Message)" }
+    $exe = Find-Dotnet
+    if (!$exe) { throw 'После скачивания .NET SDK 10 не найден. Поставьте его сами с https://dotnet.microsoft.com/download и повторите.' }
+    $exe
+}
+
+function Invoke-Assets([string]$dotnet, [string[]]$arguments, [string]$failure) {
+    & $dotnet (Join-Path $repo 'out/assets/bin/Release/net10.0/EIRebuild64.Assets.dll') @arguments --root $repo | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw $failure }
+}
+
+function Build-AssetsTool {
+    $dotnet = Get-Dotnet
+    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
+    $log = @(& $dotnet build (Join-Path $repo 'tools/assets/Assets.csproj') -c Release -v quiet)
+    if ($LASTEXITCODE -ne 0) { $log | Select-Object -Last 15 | Out-Host; throw 'Сборщик данных не собрался, строки выше. Игра не изменена.' }
+    $dotnet
+}
+
 function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
     $start = New-Object Diagnostics.ProcessStartInfo
     $start.FileName = Join-Path $engine 'EIRebuild64.exe'
@@ -315,12 +362,16 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
         } else { Write-Host 'Ошибок в журнале нет.' }
         foreach ($journal in $journals) { Write-Host "Журнал: $($journal.FullName)" }
     } else { Warn "новый журнал в $logs не появился, игра не дошла до запуска." }
-    if ($code -ne 0) { Warn 'игра завершилась с ошибкой. Вернуть прежнюю версию: tools\test-game.cmd -Rollback' }
+    if ($code -ne 0) {
+        Warn 'игра завершилась с ошибкой. Вернуть прежнюю версию движка: tools\test-game.cmd -Rollback'
+        if (!$OldData) { Write-Host 'Проверить, не в данных ли дело: tools\test-game.cmd -NoBuild -OldData' }
+    }
     $code
 }
 
 try {
     if ($Diagnostics -and ($Check -or $NoRun)) { throw 'Ключ -Diagnostics нужен для запуска игры, с -Check и -NoRun он не сочетается.' }
+    if ($OldData -and $Check) { throw 'Ключ -OldData убирает наши данные из мода, с -Check он не сочетается.' }
     if ($Rollback -and ($Check -or $NoBuild -or $Tracy)) { throw 'Ключ -Rollback нельзя сочетать с -Check, -NoBuild и -Tracy.' }
     $saved = @{ game = ''; mod = '' }
     if (Test-File $settingsPath) {
@@ -376,6 +427,16 @@ try {
         Restore-Navigation $modFolder $navMarker
     } else {
         $navStale = Test-NavigationStale (Join-Path $modFolder 'Maps/Nav64') $navMarker
+        if (!$OldData) {
+            Say 'Данные игры'
+            if ($Check) {
+                if (!(Find-Dotnet)) { Write-Host '.NET SDK 10 не найден. При запуске без -Check он скачается в dependencies/dotnet.' }
+            } else {
+                # Собираем до движка: ошибка в данных видна сразу, а не после долгой сборки.
+                $dotnet = Build-AssetsTool
+                Invoke-Assets $dotnet @('build') 'Ошибка в данных, список выше. Игра не изменена.'
+            }
+        }
         if ($navStale) { Write-Host 'Навигация карт сделана для другой версии движка или не досчитана. После сборки она будет пересчитана.' }
         if (!$NoBuild) {
             $label = Get-SourceLabel
@@ -402,12 +463,20 @@ try {
         if ($navStale -and !(Test-File $bakerExe)) { throw 'Нет запекателя навигации. Запустите команду без -NoBuild.' }
         $script:engineChanged = $false
         Install-Build $engine $incoming $backup
+        if (!$OldData) {
+            Invoke-Assets $dotnet @('install', $modFolder) 'Данные не установлены, причина выше. Поиграть на базе мода: tools\test-game.cmd -NoBuild -OldData'
+        }
         # Nav64.previous всегда парная к Engine64.previous. Прежняя пара больше не нужна.
         if ($script:engineChanged -and !(Test-File $navMarker)) { Remove-OwnFolder (Join-Path $modFolder 'Maps/Nav64.previous') }
         if ($navStale) {
             Say 'Пересчёт навигации карт'
             Update-Navigation $root $engine $modFolder $navWork $navMarker
         }
+    }
+    if ($OldData) {
+        Say 'Возврат базы мода'
+        Invoke-Assets (Build-AssetsTool) @('remove', $modFolder) 'Наши данные не убраны, причина выше.'
+        Write-Host 'Запуск без -OldData снова поставит наши данные.'
     }
     if ($NoRun) { Say 'Готово. Игра не запускалась.'; exit 0 }
     Say 'Запуск'

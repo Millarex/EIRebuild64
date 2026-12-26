@@ -1,0 +1,49 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "fe491d6f-da7c-49f4-b58c-4f85bf3ca5e9",
+  "game": "Unicorn1",
+  "name": "Единорог, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.003, "regenerateMana": 0.071, "speedRun": 0.39, "speedSneak": 0.15, "speedCrawl": 0.123,
+    "aiClassStay": 1, "aiClassLie": 1, "attackShare": [1, 0, 0, 0, 0, 0, 0],
+    "defenseShare": [0.95, 1, 1.03, 0.95, 1, 1.13, 1], "rightArmType": "leg", "rightArmWeight": 0.85,
+    "rightArmVitality": 0.85, "leftArmType": "leg", "leftArmWeight": 0.85, "leftArmVitality": 0.85,
+    "rightLegWeight": 0.85, "rightLegVitality": 0.85, "leftLegWeight": 0.85, "leftLegVitality": 0.85, "model": "unmoun",
+    "textures": ["Unicorn00", "Unicorn01"], "centerShift": -0.573, "sounds": "monsters\\Unikorn",
+    "steps": ["steps\\Horse\\Grass", "steps\\Horse\\Grass", "steps\\Horse\\Stone", "steps\\Horse\\Sand", "steps\\Horse\\Stone", "steps\\Horse\\Grass", "steps\\Human\\Water", "steps\\Horse\\Grass", "steps", "steps\\Horse\\Snow", "steps\\Horse\\Snow", "steps\\Horse\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Horse\\Stone"],
+    "blood": 3, "footprint": 12, "legSegments": 4
+  },
+  "defaults": {
+    "armor": 8.8, "attackRange": 1, "weaponSound": 16, "strength": 35, "dexterity": 31, "intelligence": 28,
+    "critChance": 5, "critPower": 39, "noDeathFear": true, "skillGeneral": 75, "magicElemental": 75, "magicSenses": 75,
+    "magicAstral": 75, "hearing": 5, "bodyTall": 0.4, "infoScale": 1.1, "perkElemental": 60
+  },
+  "variants": [
+    {
+      "name": "Матёрый чёрный единорог",
+      "note": "UnicornBlackM",
+      "defaults": {
+        "perkFire": 1
+      },
+      "prefabs": [
+        { "game": "UnicornBlackM14", "name": "Чёрный единорог", "tier": 24, "health": 160, "attack": 67, "defense": 67, "damage": [21.86, 24.16], "power": 395655, "reward": 1209, "drop": ["unicornhorn001", "Spell Container[arrow{e1;e1;e1;m1;im1;im1;im1}]"], "spells": ["arrow{e1;e1;e1;ee2;m1;im1;im1;im1;im1}"], "intelligence": 26, "noDeathFear": false, "id": "b998cc81-29b8-4a0f-95d8-3ce48ec5cac6" },
+        { "game": "UnicornBlackM15", "name": "Матёрый чёрный единорог", "tier": 27, "health": 186, "attack": 75, "defense": 75, "damage": [28.25, 31.22], "power": 838733, "reward": 2639, "drop": ["unicornhorn002", "Spell Container[arrow{e1;e1;e1;im1;im1;im1;im1;im1}]"], "spells": ["arrow{e1;e1;e1;e1;ee2;m1;im1;im1;im1}"], "perkElemental": 70, "id": "179a579d-032d-46a7-aa51-102335abdc2e" },
+        { "game": "UnicornBlackM16", "name": "Матёрый чёрный единорог", "tier": 30, "health": 215, "attack": 85, "defense": 85, "damage": [36.89, 40.77], "power": 1766262, "reward": 5715, "drop": ["unicornhorn003", "Spell Container[arrow{e2;e2;e2;e2;m2;m1;im2;im2}]"], "spells": ["arrow{e2;e2;e2;e2;ee2;m2;m1;im2;im2}"], "perkElemental": 80, "perkFire": 2, "id": "91fabf1f-f115-4d92-b725-9f2a819eacdc" }
+      ]
+    },
+    {
+      "name": "Белый единорог",
+      "note": "UnicornWhiteM",
+      "defaults": {
+        "noDeathFear": false, "perkLightning": 1
+      },
+      "prefabs": [
+        { "game": "UnicornWhiteM14", "name": "Белый единорог", "tier": 24, "health": 160, "attack": 67, "defense": 67, "damage": [21.86, 24.16], "power": 395655, "reward": 1209, "drop": ["unicornhorn02", "Spell Container[lightning{e1;e1;xa2;m1;im1;im1;im1;im1}]"], "spells": ["lightning{e1;e1;xa2;ee2;m1;im1;im1;im1;im1}"], "intelligence": 26, "id": "5f242062-504a-467b-8eb1-4d175300b1f2" },
+        { "game": "UnicornWhiteM15", "name": "Белый единорог", "tier": 27, "health": 186, "attack": 75, "defense": 75, "damage": [28.25, 31.22], "power": 838733, "reward": 2639, "drop": ["unicornhorn03", "Spell Container[lightning{e1;e1;e1;xa2;m1;im1;im1;im1}]"], "spells": ["lightning{e1;e1;e1;xa2;ee2;m1;im1;im1;im1}"], "perkElemental": 70, "id": "de4be437-e201-446b-b511-91bcac1a8f80" },
+        { "game": "UnicornWhiteM16", "name": "Матёрый белый единорог", "tier": 30, "health": 215, "attack": 85, "defense": 85, "damage": [36.89, 40.77], "power": 1766262, "reward": 5715, "drop": ["unicornhorn04", "Spell Container[lightning{e2;e2;e0;xa3;m2;im2;im2;im2}]"], "spells": ["lightning{e2;e2;e0;ee2;xa3;ee2;m2;im2;im2;im2}"], "noDeathFear": true, "perkElemental": 80, "perkLightning": 2, "id": "390bb818-9f29-46ec-919e-515d49e5f2b2" },
+        { "game": "UnicornWhiteM17", "name": "Белый единорог-вожак", "tier": 33, "health": 246, "attack": 89, "defense": 89, "damage": [36.89, 40.77], "power": 1766262, "reward": 12280, "drop": ["unicornhorn05", "Spell Container[lightning{e2;e2;e1;xa3;m2;im2;im2;im2}]"], "spells": ["lightning{e2;e2;e1;ee2;xa3;ee2;m2;im2;im2;im2}"], "intelligence": 31, "noDeathFear": true, "bodyTall": 0.9, "perkElemental": 84, "perkLightning": 2, "id": "94f9846a-742e-417c-ba9d-b1a4496485bc" }
+      ]
+    }
+  ]
+}

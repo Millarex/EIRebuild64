@@ -1,0 +1,19 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "45114815-89f9-4d77-a8d8-71f4bdacd254",
+  "game": "Fox",
+  "name": "Лиса",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.0035, "speedRun": 0.33, "speedWalk": 0.165, "speedSneak": 0.132, "speedCrawl": 0.106,
+    "defenseShare": [0.92, 1, 1.1, 0.9, 1.08, 1.1, 1], "model": "unmofo", "textures": ["Hyena00"], "centerShift": -0.335,
+    "sounds": "animals\\Hyena", "footprint": 17
+  },
+  "defaults": {
+    "armor": 0, "hasStats": false, "skillGeneral": 30, "skillTame": 30, "heatVision": 90, "hearing": 5, "smell": 3,
+    "tracking": 2, "bodyTall": 1.1, "infoScale": 0.8
+  },
+  "prefabs": [
+    { "game": "Fox1", "tier": 28, "health": 255, "attack": 108, "defense": 108, "damage": [49.79, 57.86], "reward": 3386, "drop": ["hyenaskin04", "wmeat7", "wmeat7"], "id": "dec87b45-741c-4860-ba82-894c649c53d7" }
+  ]
+}

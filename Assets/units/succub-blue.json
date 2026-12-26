@@ -1,0 +1,23 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "d47acb2a-dfcc-4354-b94f-47c851fddfe4",
+  "game": "SuccubBlue",
+  "name": "Синяя суккуба",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.002, "language": 4, "locomotion": 2, "speedRun": 0.34, "speedSneak": 0.15, "speedCrawl": 0.123,
+    "attackShare": [0, 0, 0, 0, 0, 1, 0], "defenseShare": [1, 1, 1, 10000, 15000, 20000, 1], "rightArmWeight": 0.7,
+    "rightArmVitality": 0.7, "leftArmWeight": 0.7, "leftArmVitality": 0.7, "rightLegWeight": 0.8,
+    "rightLegVitality": 0.8, "leftLegWeight": 0.8, "leftLegVitality": 0.8, "model": "unmosu",
+    "textures": ["Succubus00", "Succubus01", "Succubus02"], "sounds": "monsters\\Succubus",
+    "steps": ["steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus", "steps\\Succubus"]
+  },
+  "defaults": {
+    "armor": 0.002, "attackRange": 6, "attackCost": 50, "weaponSound": 16, "strength": 25, "dexterity": 29,
+    "intelligence": 33, "critChance": 22, "critPower": 81, "magicElemental": 50, "magicSenses": 50, "magicAstral": 50,
+    "sight": 17, "heatVision": 70, "infoScale": 1.2, "altitude": 0.8, "perkElemental": 60, "perkLightning": 1
+  },
+  "prefabs": [
+    { "game": "SuccubBlueM10", "name": "Гарпия", "tier": 23, "health": 117, "attack": 63, "defense": 63, "damage": [24.57, 24.57], "power": 449666, "reward": 933, "drop": ["succubusblue00", "Spell Container[lightning{e1;e1;xa2;xa2;m1;m0;im1;im1}]"], "spells": ["lightning{e1;e1;xa2;xa2;m1;m0;im1;im1}"], "id": "4f50107f-6e3d-49e9-a2c4-292a59d32f7f" }
+  ]
+}

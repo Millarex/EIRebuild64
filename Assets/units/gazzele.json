@@ -1,0 +1,24 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "20ad8d8d-8f9f-4df4-b77f-fe10d1c15a97",
+  "game": "Gazzele",
+  "name": "Газель",
+  "extends": "Зверь | cc35f453-6b87-41f3-9e11-637dcb36b7b7",
+  "body": {
+    "regenerateHealth": 0.0027, "speedRun": 0.378, "speedWalk": 0.188, "speedSneak": 0.14, "speedCrawl": 0.114,
+    "attackShare": [0, 0, 1, 0, 0, 0, 0], "defenseShare": [0.9, 1, 1.03, 0.95, 1, 1.125, 1], "headWeight": 0.83,
+    "model": "unanwide", "textures": ["gazel00"], "centerShift": -0.456, "sounds": "animals\\Deer",
+    "steps": ["steps\\Horse\\Grass", "steps\\Horse\\Grass", "steps\\Horse\\Stone", "steps\\Horse\\Sand", "steps\\Horse\\Stone", "steps\\Horse\\Grass", "steps\\Human\\Water", "steps\\Horse\\Grass", "steps", "steps\\Horse\\Snow", "steps\\Horse\\Snow", "steps\\Horse\\Grass", "steps\\Human\\Snow", "steps\\Human\\Dirt", "steps\\Human\\Dirt", "steps\\Horse\\Stone"],
+    "idleSoundChance": 20, "footprint": 24, "headHeight": 1
+  },
+  "defaults": {
+    "armor": 5, "attackCost": 65, "weaponSound": 8, "strength": 41, "critChance": 7, "critPower": 37, "heatVision": 80,
+    "hearing": 5
+  },
+  "prefabs": [
+    { "game": "Gazzele70", "name": "Газель", "tier": 23, "health": 184, "attack": 74, "defense": 74, "damage": [28.65, 30.12], "power": 287985, "reward": 933, "drop": ["meat4", "meat4", "meat4", "meat4"], "strength": 39, "id": "6655c268-3cd2-43ae-bf54-41313ad51f1d" },
+    { "game": "Gazzele90", "name": "Газель", "tier": 29, "health": 279, "attack": 93, "defense": 93, "damage": [49.58, 52.12], "power": 1165574, "reward": 4398, "drop": ["meat5", "meat5", "meat5", "meat5", "meat5"], "id": "2c151ca7-ea41-488b-802e-4bc5c31f8300" },
+    { "game": "Gazzele110", "name": "Газель", "tier": 35, "health": 364, "attack": 117, "defense": 117, "damage": [64.86, 68.18], "attackCost": 62, "power": 4408312, "reward": 20164, "drop": ["meat6", "meat6", "meat6", "meat6", "meat6"], "dexterity": 37, "id": "72ca35cd-aae3-4f97-a1d6-aee9a798a5a2" },
+    { "game": "Gazzele130", "name": "Газель", "tier": 41, "health": 631, "attack": 132, "defense": 132, "damage": [87.43, 91.92], "attackCost": 60, "power": 15877253, "reward": 90330, "drop": ["meat7", "meat7", "meat7", "meat7", "meat7", "meat6", "meat6"], "strength": 44, "dexterity": 37, "id": "476003b1-74aa-434f-8612-7b14ac9c2799" }
+  ]
+}

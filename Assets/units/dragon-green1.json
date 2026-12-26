@@ -1,0 +1,26 @@
+{
+  "$schema": "../_schema/species.json",
+  "id": "a9f20367-dcd9-4ead-ad66-a4ec28f278c5",
+  "game": "DragonGreen1",
+  "name": "Зелёный дракон, вторая модель",
+  "extends": "Монстр | 6597d684-fbf5-4206-adae-30fbf66fedfc",
+  "body": {
+    "regenerateHealth": 0.004, "regenerateMana": 0.06, "locomotion": 2, "speedRun": 0.4, "speedWalk": 0.2,
+    "speedSneak": 0.16, "speedCrawl": 0.128, "attackShare": [0, 0, 0, 0, 1, 0, 0],
+    "defenseShare": [1, 1, 1, 1.1, 1.3, 1.1, 1], "rightArmType": "none", "rightArmVitality": 1.01, "leftArmType": "none",
+    "leftArmVitality": 1.01, "rightLegType": "none", "leftLegType": "none", "model": "unmodg",
+    "sounds": "monsters\\dragon",
+    "steps": ["steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon", "steps\\Dragon"],
+    "blood": 5, "castEffect": 0
+  },
+  "defaults": {
+    "armor": 31, "attackRange": 5, "attackCost": 60, "weaponSound": 16, "strength": 33, "dexterity": 36,
+    "intelligence": 41, "skillGeneral": 60, "magicElemental": 75, "magicSenses": 75, "magicAstral": 75, "sight": 19,
+    "heatVision": 70, "hearing": 5, "seenBySight": 2, "seenByLife": 2, "bodyTall": 0.6, "infoScale": 7, "altitude": 3,
+    "dialogDistance": 6.1, "dialogHeight": 3, "perkElemental": 115, "perkAcid": 3
+  },
+  "prefabs": [
+    { "game": "DragonGreenM18", "name": "Матёрый зелёный дракон", "tier": 43, "health": 485, "attack": 117, "defense": 117, "damage": [91.95, 91.95], "power": 28319628, "reward": 152650, "drop": ["headofdragongreen04", "material.dragon green [26]", "material.dragon green bones [22]", "Spell Container[acid_ray{e2;e2;e2;e2;e2;xa3;im2;im2}]", "Spell Container[acid_fog{e2;e2;e2;xa3;a2;a2;im2;im2}]"], "spells": ["acid_ray{e2;e2;e2;e2;e2;xa3;im2;im2;rr8}", "acid_fog{e2;e2;e2;xa3;a2;a2;im2;im2;rr8}", "slow{e2;t1;fe;r0;im2;im2;im2}", "regeneration{e2;d0;im2;im2}"], "id": "20f51ee0-de14-42f4-839c-50d95939f22b" },
+    { "game": "DragonGreenM21", "name": "Древний зелёный дракон", "tier": 50, "health": 918, "armor": 37, "attack": 134, "defense": 134, "damage": [135.75, 135.75], "power": 140116025, "reward": 970860, "drop": ["headofdragongreen05", "material.dragon green [30]", "material.dragon green bones [22]", "Spell Container[acid_ray{e3;e3;e3;e3;e3;xa4;m3;m1}]", "Spell Container[acid_column{e3;e3;e3;e3;a3;m3;m3;m0}]"], "spells": ["acid_ray{e3;e3;e3;e3;e3;xa4;m3;m1;rr8}", "acid_column{e3;e3;e3;e3;a3;m3;m3;m0;rr8}", "slow{e2;t1;fe;r1;im3;im3;im3}", "regeneration{e2;d1;im3;im3}"], "strength": 36, "dexterity": 39, "sight": 21, "heatVision": 91, "bodyStrength": 0.8, "bodyTall": 1.4, "perkElemental": 120, "id": "cbc0f80c-41e7-4c69-95f9-2a64da08ad41" }
+  ]
+}
