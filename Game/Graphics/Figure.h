@@ -236,6 +236,7 @@ inline CFigure::CFigure()
 #endif // _DEBUG
 }
 inline CFigure::CFigure(const CFigure &A)
+    : lpObject(0)
 {
     (*this) = A;
 }
