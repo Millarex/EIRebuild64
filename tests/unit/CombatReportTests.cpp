@@ -4,6 +4,7 @@
 #include "Game/UI/CombatTabIcon.h"
 #include "external/owned-renderer/Source/combat_caption_layout.h"
 #include "external/owned-renderer/Source/combat_icons.h"
+#include "external/owned-renderer/Source/combat_text.h"
 #include <cmath>
 
 using namespace CombatReport;
@@ -386,6 +387,53 @@ TEST_CASE("Значки промаха и брони: белые в чёрной
             }
         CHECK(white > 250);
         CHECK(black > 150);
+    }
+}
+
+TEST_CASE("Надпись «внезапная атака» над головой рисуется своей картинкой, а не строкой «со спины» из атласа мода")
+{
+    owned::CombatTextEntry entry;
+    entry.anchor_x = 400;
+    entry.anchor_y = 300;
+    entry.amount = 27;
+    entry.flags = owned::kCombatTextBackstab | owned::kCombatTextCritical;
+    for (auto layout : {owned::combat_text_layout, owned::combat_text_layout_addon})
+        for (float scale : {1.f, 2.5f})
+        {
+            CAPTURE(scale);
+            std::vector<owned::GameParticleGpu> glyphs, labels;
+            REQUIRE(layout(entry, 1024, 768, scale, glyphs, &labels));
+            CHECK(glyphs.size() == 3); // two digits and the critical label
+            REQUIRE(labels.size() == 1);
+            const float *label = labels[0].center_radius, *critical = glyphs[2].center_radius;
+            CHECK(label[2] == doctest::Approx(64 * scale));
+            CHECK(label[3] == doctest::Approx(20 * scale));
+            CHECK(label[0] == doctest::Approx(critical[0]));
+            CHECK(label[1] + label[3] == doctest::Approx(critical[1])); // the next label stands right below
+            CHECK(label[1] == doctest::Approx(glyphs[0].center_radius[1] + glyphs[0].center_radius[3]));
+        }
+}
+
+TEST_CASE("Картинка «внезапная атака»: две строки, белые буквы в чёрной обводке, края пустые")
+{
+    const auto pixels = owned::combat_label_pixels();
+    const int width = owned::kCombatLabelWidth, height = owned::kCombatLabelHeight, row = height / owned::kCombatLabelRows;
+    REQUIRE(pixels.size() == std::size_t(width * height * 4));
+    for (int line = 0; line < owned::kCombatLabelRows; ++line)
+    {
+        CAPTURE(line);
+        int white = 0, black = 0;
+        for (int y = line * row; y < (line + 1) * row; ++y)
+            for (int x = 0; x < width; ++x)
+            {
+                const auto *pixel = &pixels[(y * width + x) * 4];
+                white += pixel[3] == 255 && pixel[0] > 200;
+                black += pixel[3] > 200 && pixel[0] < 50;
+                if (x == 0 || x == width - 1 || y == 0 || y == height - 1)
+                    CHECK(pixel[3] < 64);
+            }
+        CHECK(white > 250);
+        CHECK(black > 250);
     }
 }
 

@@ -792,7 +792,7 @@ HRESULT Renderer::draw_embedded_combat_text(const EmbeddedCombatTextInput& input
     if(!input.enabled || !input.count)return S_OK;
     if(!input.events || !(input.screen_width>0) || !(input.screen_height>0))return E_INVALIDARG;
     const auto now=embedded_combat_text_clock_ms(input.game_time_segments);
-    std::vector<GameParticleGpu> glyphs,signs;
+    std::vector<GameParticleGpu> glyphs,signs,labels;
     try {
         for(std::uint32_t i=0;i<input.count;++i) {
             const auto& event=input.events[i];const auto& unit=event.unit;
@@ -808,19 +808,23 @@ HRESULT Renderer::draw_embedded_combat_text(const EmbeddedCombatTextInput& input
             if(entry.flags&(kAddonTextMiss|kAddonTextArmor))combat_text_layout_sign(entry,input.screen_width,input.screen_height,
                 widescreen_combat_text_scale(),signs);
             else if(input.addon_layout)combat_text_layout_addon(entry,input.screen_width,input.screen_height,
-                widescreen_combat_text_scale(),glyphs);
+                widescreen_combat_text_scale(),glyphs,&labels);
             else combat_text_layout(entry,input.screen_width,input.screen_height,
-                widescreen_combat_text_scale(),glyphs);
+                widescreen_combat_text_scale(),glyphs,&labels);
         }
-        if(!signs.empty() && !combat_icon_image_) {
+        const auto picture=[](std::uint64_t id,int width,int height,std::vector<std::uint8_t> pixels) {
             auto image=std::make_shared<SurfaceImage>();
-            image->id=0xf1e0000000000002ull; // the fire's texture is ...01
-            image->width=kCombatIconSize*kCombatIconCount;image->height=kCombatIconSize;image->pitch=LONG(image->width*4);
+            image->id=id;image->width=width;image->height=height;image->pitch=LONG(image->width*4);
             auto& format=image->format;format.dwSize=sizeof(format);format.dwFlags=DDPF_RGB|DDPF_ALPHAPIXELS;format.dwRGBBitCount=32;
             format.dwRBitMask=0x00ff0000;format.dwGBitMask=0x0000ff00;format.dwBBitMask=0x000000ff;format.dwRGBAlphaBitMask=0xff000000;
-            image->pixels=combat_icon_pixels();
-            combat_icon_image_=std::move(image);
-        }
+            image->pixels=std::move(pixels);
+            return image;
+        };
+        // The fire's texture is ...01.
+        if(!signs.empty() && !combat_icon_image_)combat_icon_image_=picture(0xf1e0000000000002ull,
+            kCombatIconSize*kCombatIconCount,kCombatIconSize,combat_icon_pixels());
+        if(!labels.empty() && !combat_label_image_)combat_label_image_=picture(0xf1e0000000000003ull,
+            kCombatLabelWidth,kCombatLabelHeight,combat_label_pixels());
     } catch(...) { return E_OUTOFMEMORY; }
     HRESULT hr=S_OK;
     const auto draw=[&](const std::vector<GameParticleGpu>& quads,SurfaceImage* image) {
@@ -831,6 +835,7 @@ HRESULT Renderer::draw_embedded_combat_text(const EmbeddedCombatTextInput& input
     };
     draw(glyphs,texture);
     draw(signs,combat_icon_image_.get());
+    draw(labels,combat_label_image_.get());
     return hr;
 }
 #endif
