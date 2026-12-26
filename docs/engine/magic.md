@@ -245,3 +245,20 @@ config/ai.reg JMVParticles=1. Magic/ModLifeSpell.inl, CEffectSpell::ModLifeSpell
 - Magic/EffectSpell.cpp, StartSpell при newspells=3 обрабатывает charm и ensorcell одинаково. При одинаковом владельце сразу успех. Иначе требуется GetManualSkillLevel(RPGMSKL_TAME, target) < P. При успехе SetEnemyMask(0) и SetPlayerNum(0), затем CP_FINISH. Например, при равенстве навыка и P чужая цель не переходит. Возврата по истечении табличного D здесь не найдено.
 - Там же StartSpell и ActionSpell для link требуют разных неподвижных участников. Движение или смерть рвёт связь. При linkremaster=1 на остатках, кратных 32 шагам (1,056/0,704 с), Math/NumericPolicy.h, ExchangeLinkMana выравнивает доли запаса, передавая до P в сторону меньшей доли. Например, при одинаковых максимумах и 10 против 30 единица идёт первому.
 - teleport при teleportboost=3 ждёт один шаг (0,033/0,022 с) до проверки CanPutObject. ActionSpell перемещает pWho через MoveObject. Например, занятую точку можно выбрать, но перенос может не состояться.
+
+## Сценарные и незавершённые заклинания
+
+|ID и код|Название|P+b|M / цена|R / S|Чтение|Действие|Руны|ИИ|Автор|
+|---|---|---:|---:|---:|---|---|---|---|---|
+|22 shapechange|Shapechange|1|0 / 3200|10 / 0|45 · 1.485/0.99|375 · 12.375/8.25|d|—|?|
+|35 comprehend|Comprehend|1|0 / 12800|10 / 0|50 · 1.65/1.1|150 · 4.95/3.3|red|—|?|
+|44 gamech|Медитация|40|15 / 250|0 / 95|30 · 0.99/0.66|1 · 0.033/0.022|e|—|?|
+|45 necro|reserved|10|100 / 40000|5 / 0|225 · 7.425/4.95|1 · 0.033/0.022|rted|—|?|
+|46 destroy|reserved|40|5 / 250|0 / 8|150 · 4.95/3.3|1 · 0.033/0.022|e|—|?|
+|47 test|Acid Wave|0|50 / 250|3 / 0|150 · 4.95/3.3|1 · 0.033/0.022|e|—|?|
+|48 multilit|Sharp Lightning|32|35 / 30000|12 / 0|60 · 1.98/1.32|1 · 0.033/0.022|rted|—|?|
+|52 tornado|Tornado|32|35 / 30000|10 / 0|60 · 1.98/1.32|1 · 0.033/0.022|rted|—|?|
+
+Magic/EffectSpell.cpp, StartSpell и NewSpellsEnabled, Rpg/RPGSystemConsts.h, SPELL_ID_GAMECHANGER…SPELL_ID_MULTILIT. При newspells=3 записи 44–48 передают первому игроку S3x и S4y (точка), S0e (P), S2t (номер), S1d (D), затем завершаются. Например, test передаст 47, хотя константа SPELL_ID_ACIDWAVE тоже имеет значение 47. Нет игрока — событие script_spell_no_player. В этом вызове нет отдельного поля автора, списка наложений или стандартной атаки. Обработчик карты, который превращает числа в лечение gamech, воскрешение necro или урон destroy, test и multilit, не найден в проверенных main.lua и lua/. Реальное действие, сложение и раскрытие автора по картам не установлены.
+
+Для shapechange, comprehend и tornado отдельной рабочей ветки в Magic/EffectSpell.cpp, StartSpell и ActionSpell не найдено. Например, длительность 375 у shapechange сама по себе не доказывает превращение. Для этих трёх формула применения P, сложение и реакция цели не найдены.
