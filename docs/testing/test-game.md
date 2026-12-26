@@ -84,7 +84,7 @@
 | `attacker`, `target`, `*_prototype`, `*_squad` | Кто и кого, `squad=1` у отряда игрока |
 | `kind`, `outcome` | `weapon`, `magic`, `other`; `miss`, `avoid`, `parry`, `block`, `armor`, `hit` |
 | `weapon`, `hand`, `weapon_damage`, `skill`, `area` | Оружие, рука, его урон, удар умением, урон по площади |
-| `aimed`, `landed`, `called`, `backstab` | Куда целился и куда попал, прицельный удар, множитель в спину |
+| `aimed`, `landed`, `called`, `backstab` | Куда целился и куда попал, прицельный удар, множитель внезапной атаки |
 | `attack`, `spread`, `jitter`, `distance`, `weight`, `place`, `bonus` | Из чего сложилась атака. `jitter` это выпавший случайный разброс |
 | `score`, `defense`, `chance` | Итог против защиты и шанс попасть в процентах |
 | `model` | `new` новый бой, `old` прежние правила. У нового вместо полей атаки свои: |

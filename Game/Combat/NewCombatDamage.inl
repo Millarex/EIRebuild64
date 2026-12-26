@@ -15,7 +15,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     SRPGHitLocation &location = hls[part];
     if (location.state < RPGALS_DEAD) return FALSE;
 
-    const Strike &strike = blow; // удар в спину уже отменён, если цель успела насторожиться: DetermineNewHit
+    const Strike &strike = blow; // внезапная атака уже отменена, если цель успела насторожиться: DetermineNewHit
     const bool crit = strike.critRoll < CritChance(strike);
     const bool parried = !strike.unparried && !strike.backstab && random.GetFloat(0, 100) < target.parry;
     const bool blocked = !parried && !strike.backstab && random.GetFloat(0, 100) < target.blockChance;

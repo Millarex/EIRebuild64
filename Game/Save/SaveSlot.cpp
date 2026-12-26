@@ -706,6 +706,7 @@ void Slot::SetPresentation(const SSaveSlotDesc &desc,CDXGISurface *surface)
     if(surface){
         std::vector<DWORD> pixels(size_t(surface->GetWidth())*surface->GetHeight());
         if(FAILED(surface->CopyPixelBuffer(pixels.data(),pixels.size())))throw Error(ErrorCode::Stream,"thumbnail capture failed");
+        MakeOpaque(pixels);
         Registry registry;CMemorySave image;
         SaveSchema::Store(image,registry,[&](Writer &w){w.UInt32(surface->GetWidth());w.UInt32(surface->GetHeight());Count(w,pixels.size());for(auto p:pixels)w.UInt32(p);},SlotLimits());
         screenshot=Snapshot(image);

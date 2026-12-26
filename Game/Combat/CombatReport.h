@@ -218,7 +218,7 @@ inline Caption Describe(const Strike& strike) {
         }
         if (strike.detailed) result.full += Arithmetic(strike, false);
         else result.full = result.brief;
-        if (strike.backstab > 1) result.full += u8", в спину";
+        if (strike.backstab > 1) result.full += u8", внезапная атака";
         break;
     }
     }

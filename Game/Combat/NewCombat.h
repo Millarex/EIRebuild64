@@ -202,7 +202,7 @@ inline float CritChance(const Settings& s, int type)
     return type == Piercing ? s.critPiercing : type == Slashing ? s.critSlashing : type == Crushing ? s.critCrushing : 0;
 }
 
-// Крит и удар в спину складываются, а не перемножаются.
+// Крит и внезапная атака (backstab) складываются, а не перемножаются.
 inline float DamageMultiplier(const Settings& s, int type, bool crit, bool backstabPays)
 {
     return 1 + ((backstabPays ? s.backstabDamage : 0) + (crit ? type == Piercing ? s.critPiercingDamage : s.critDamage : 0)) * .01f;
@@ -269,7 +269,7 @@ inline void OwnCrit(const Settings& s, Strike& strike, float chance, float power
     strike.critPower = (std::max)(0.f, power);
 }
 
-// Удар целиком: крит и удар в спину складываются. Половину брони не видит только крит оружия.
+// Удар целиком: крит и внезапная атака складываются. Половину брони не видит только крит оружия.
 inline float DamageMultiplier(const Settings& s, const Strike& strike, bool crit, bool backstab)
 {
     const bool pays = backstab && strike.backstabPays;
@@ -407,7 +407,7 @@ template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, co
 struct Forecast {
     float chance = 0;       // удар дойдёт: попадёт и не будет отбит
     float hit = 0;          // только попадание
-    float low = 0, high = 0; // урон без крита и щита, в спину с положенной прибавкой
+    float low = 0, high = 0; // урон без крита и щита, внезапная атака с положенной прибавкой
 };
 
 // Меч: среднее по случайным частям. Человечек: выбранная часть.

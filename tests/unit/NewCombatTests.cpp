@@ -157,7 +157,7 @@ TEST_CASE("Курсор-меч бьёт в случайную часть без 
     CHECK(cells[RightHand] == 2);
 }
 
-TEST_CASE("Удар в спину попадает всегда")
+TEST_CASE("Внезапная атака попадает всегда")
 {
     CHECK(HitChance(s, 5, 40, Head, true, true) == Approx(100));
     Strike strike;
@@ -257,7 +257,7 @@ TEST_CASE("Урон: сила и нехватка мастерства")
     CHECK(DamageRange(s, {4, 20}, 1, -90, false).low == Approx(4)); // разброс и так больше половины
 }
 
-TEST_CASE("Крит по типу урона складывается с ударом в спину")
+TEST_CASE("Крит по типу урона складывается с внезапной атакой")
 {
     CHECK(CritChance(s, Piercing) == Approx(15));
     CHECK(CritChance(s, Slashing) == Approx(10));
@@ -283,7 +283,7 @@ TEST_CASE("Собственный крит врага: шанс и сила из
     OwnCrit(s, snake, 25, 100);
     CHECK(CritChance(snake) == Approx(25));
     CHECK(DamageMultiplier(s, snake, true, false) == Approx(2));
-    CHECK(DamageMultiplier(s, snake, true, true) == Approx(2.5)); // со спины складывается
+    CHECK(DamageMultiplier(s, snake, true, true) == Approx(2.5)); // с внезапной атакой складывается
     CHECK(DamageMultiplier(s, snake, false, false) == Approx(1));
     CHECK(!CritPierces(snake, true)); // мимо брони бьёт только крит оружия
 
@@ -410,7 +410,7 @@ TEST_CASE("Прогноз под курсором равен ста тысяча
     }
 }
 
-TEST_CASE("Прогноз в спину учитывает прибавку и верный крит кинжала")
+TEST_CASE("Прогноз внезапной атаки учитывает прибавку и верный крит кинжала")
 {
     Strike strike;
     strike.damage = {10, 20};

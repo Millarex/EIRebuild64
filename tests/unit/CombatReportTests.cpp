@@ -184,7 +184,7 @@ TEST_CASE("Строка журнала: змея кусает двумя вид�
     CHECK_FALSE(Contains(ToCp1251(LogLine(bite)), "?"));
 }
 
-TEST_CASE("Строка журнала: убийца бьёт в спину критом зачарованным кинжалом")
+TEST_CASE("Строка журнала: внезапная атака критом зачарованным кинжалом")
 {
     CombatCaptions::Log log;
     Strike stab = Hit(4, 0, 30);
