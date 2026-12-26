@@ -262,3 +262,41 @@ config/ai.reg JMVParticles=1. Magic/ModLifeSpell.inl, CEffectSpell::ModLifeSpell
 Magic/EffectSpell.cpp, StartSpell и NewSpellsEnabled, Rpg/RPGSystemConsts.h, SPELL_ID_GAMECHANGER…SPELL_ID_MULTILIT. При newspells=3 записи 44–48 передают первому игроку S3x и S4y (точка), S0e (P), S2t (номер), S1d (D), затем завершаются. Например, test передаст 47, хотя константа SPELL_ID_ACIDWAVE тоже имеет значение 47. Нет игрока — событие script_spell_no_player. В этом вызове нет отдельного поля автора, списка наложений или стандартной атаки. Обработчик карты, который превращает числа в лечение gamech, воскрешение necro или урон destroy, test и multilit, не найден в проверенных main.lua и lua/. Реальное действие, сложение и раскрытие автора по картам не установлены.
 
 Для shapechange, comprehend и tornado отдельной рабочей ветки в Magic/EffectSpell.cpp, StartSpell и ActionSpell не найдено. Например, длительность 375 у shapechange сама по себе не доказывает превращение. Для этих трёх формула применения P, сложение и реакция цели не найдены.
+
+## Оружейные приёмы и служебные эффекты
+
+Здесь первая таблица показывает **только содержимое spells.sdb**. Для приёмов 54–59 в бою использовать вторую таблицу. Время определяется оружием. Например, у explosiveshot в базе M=120 и R=150, а при выпуске проверяются 80 и дальность текущего оружия.
+
+|ID и код|Название|P+b|M / цена|R / S|Чтение|Действие|Руны|ИИ|Автор|
+|---|---|---:|---:|---:|---|---|---|---|---|
+|54 powerhit|Мощный удар|0|50 / 250|3 / 0|150 · 4.95/3.3|1 · 0.033/0.022|e|Приём|Особый|
+|55 doubleshot|Двойной выстрел|0|50 / 250|3 / 0|150 · 4.95/3.3|1 · 0.033/0.022|e|Приём|Особый|
+|56 preciseshot|Точный выстрел|0|50 / 250|3 / 0|150 · 4.95/3.3|1 · 0.033/0.022|e|Приём|Особый|
+|57 explosiveshot|Взрывной выстрел|0|120 / 250|150 / 50.26548|150 · 4.95/3.3|1 · 0.033/0.022|e|Приём|Особый|
+|58 precisehit|Точный удар|0|35 / 250|3 / 0|5 · 0.165/0.11|1 · 0.033/0.022|e|Приём|Особый|
+|59 cripplinghit|Калечащий удар|0|50 / 250|3 / 0|5 · 0.165/0.11|0 · 0/0|e|Приём|Особый|
+|60 crippled|Покалечен|75|0 / 250|3 / 0|0 · 0/0|240 · 7.92/5.28|e|Особый|Особый|
+|61 dj_fake_teleport|Телепортация|1|90 / 3100|10 / 0|180 · 5.94/3.96|1 · 0.033/0.022|r|Особый|Особый|
+|62 owl_time_gust|Поветрие времени|0|0 / 0|0 / 0|1 · 0.033/0.022|30 · 0.99/0.66|—|Особый|Особый|
+|63 owl_second_wind|Второе дыхание|0|0 / 0|0 / 0|1 · 0.033/0.022|30 · 0.99/0.66|—|Особый|Особый|
+
+lua/tables.lua, MeleeActiveSpells и RangedActiveSpells → main.lua, GetMeleeActiveSpellEntry и GetMeleeActiveSpellValue → Modding/ModPackage.cpp, SkillConfig. Combat/ModWeaponSkills.h, Config::Cost, Requirement и Weapon берут явный расход, навык и битовую маску типа оружия. B — урон подготовленной оружейной атаки до защиты.
+
+|Приём|Навык|Маска|Силы|Попытка удара|
+|---|---|---:|---:|---|
+|powerhit|Ближний 20|16400|50|1,25B, для типов 4 и 14 метка ImpactPowerHit|
+|doubleshot|Стрельба 25|32|50|Два снаряда по 0,75B|
+|preciseshot|Стрельба 35|96|40|B, +20 к меткости|
+|explosiveshot|Стрельба 50|96|80|0,6B огнём по кругу радиуса 3|
+|precisehit|Ближний 5|5133|35|B, +20 к меткости|
+|cripplinghit|Ближний 35|29696|50|0,75B и попытка наложить crippled|
+
+Units/UnitServerSpells.cpp, PrepareWeaponSkill, CanRequestPointSkill, PrepareExplosiveShot. Используется атака оружия, поэтому e при P=0 не увеличивает B. Units/UnitServerAttack.cpp, CreateAttackPlan у выстрела в точку берёт GetAttackAnimation. Combat/ModWeaponSkills.h, ExplosiveDamage переносит урон в огонь, RPGHL_ALL, без множителя удара в спину. Например, при B=100 два попадания doubleshot несут 75 каждое, взрыв — 60 до защиты. Во всех шести cooldownSeconds=24, но Config::Duration → Combat/ModMeleeCooldownCodec.h, DurationTicks переводит через 15 шагов в секунду. Получается **360 шагов (11,88/7,92 с)**. Это ожидание повторного использования, не время чтения.
+
+CanRequestAISkill проверяет allowNpc (в SkillConfig резерв 1), CompanionSkillAI для героев, живую чужую цель в смысле target != lpUnit, IsValidTarget, SkillReady и запас сил. AI/aiUnitLogic.cpp, CalcAttackCost оценивает B с множителем и числом снарядов, взрыв отдельно по площади. Автор определяется атакой оружия, для взрыва PrepareExplosiveShot записывает nAttackerID. Units/UnitServerDamage.cpp, ProcessAttackPortionOwned при damageApplied передаёт атакующего в TakeDamage и обрабатывает метки. Подтверждения гарантированного попадания точного удара не найдено.
+
+**crippled** накладывается на выжившего после урона. Modding/ModPackage.cpp, CanCripple, ApplyCripple, CrippledSpeed и World/MapObject.cpp, RefreshWeaponStatus. Повтор заменяет запись, не складывается. Множитель скорости clamp(1 − 75/100, 0,05, 1) = 0,25 на 240 шагов (7,92/5,28 с). Автор уже передан ударом.
+
+**Конфликт номеров.** Magic/ModSpellIdentity.h, ExtendedLifecycle и AttackOverride, Magic/ModExtendedSpell.inl, ExtendedStart и Rpg/RPGSystemConsts.h. Ветка обычной магии использует 55–56 для тестовых снаряда и стены, 57–58 для шаров, 59–60 для стрел, 61–62 для огненных стен, 63 для молнии. Для 54 Magic/ModLifeSpell.inl, ModLifeSpellStart → Magic/ModSpellOwner.h, Native54Start лечит автора на P/2 и направляет удар P в него же. Нельзя переносить этот результат на PrepareWeaponSkill. Достижимость прямого запуска этих номеров из интерфейса не проверена.
+
+Для dj_fake_teleport, owl_time_gust и owl_second_wind отдельной реализации по кодовым именам в проверенных C++ и Lua не найдено. Если они попадут в обычный ModTactical::SpellType, через ElementalBase номера 61–62 классифицируются как зона, 63 как прямая атака. В описаниях res/texts.res обещаны перенос, шанс 2% повторить атаку и возврат 2% максимума сил. Реальные условия, время повторов, совместимость и раскрытие автора именно этих свойств не установлены.
