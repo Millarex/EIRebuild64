@@ -108,3 +108,17 @@ AI/aiScanUnits.cpp, CAIMarkManager::Feel. Вне Feature06() == 6 для не-г
 Например, при дистанции 30 и уровне 5 получаем q=45. На проверке с уже достигнутым порогом счётчик сбрасывается, цель теряется. Feel оставляет точку интереса 1000, спад −2. Единого времени в секундах не найдено.
 
 Units/Unit.cpp, CUnit::GetMaxAttackPathLength и CAISpellCaster::CanAttackEnemy. Сначала пробуют удар с места. При разрешённом подходе NPC проверяет Reachable с бюджетом 3d + 10, например 40 при d=10. Это предел запроса. FindBestTarget после отказа последнего варианта для новой цели вызывает AddIgnoredTarget с 20 и пробует следующую. Для текущей цели такого исключения здесь нет.
+
+## 7. Ранения
+
+Rpg/RPGSystem.cpp, SRPGUnitStats::RecalcStats, RecalcMoveDamageModifier, RecalcActionDamageModifier и CanRun. Используется худшая доля HP среди ног для ходьбы (dwLocomotion == 1), среди рук для действий. AI/aiSettings.cpp, CAIGeneralSettings::ReadFromFile читает [RPG] без сборки.
+
+|Ключ|Исходно|Пример|
+|---|---:|---|
+|DamageLevel1, DamageLevel1Value|0,5 и 0,5|При половине HP руки множитель действий 0,5|
+|DamageLevel2, DamageLevel2Value|0 и 0,33|При нуле HP ноги множитель движения 0,33|
+|DamageLevelRunLimit|0,5|При 49% бег запрещён, при 50% эта проверка пропускает, но отход §6 уже блокируется|
+
+SRPGUnitStats::ProcessAttackPortion помечает удар в голову RPGSTAT_CRITICAL. Например, попадание в голову не входит в формулу замедления ног. Отдельной смены цели из-за раны головы не найдено. Modding/ModPackage.cpp, CrippledSpeed отдельно учитывает активный эффект увечья, ограничивая 1 − fpEffect/100 диапазоном 0,05…1. Например, эффект 30 даёт 0,7.
+
+DF_Eligible, DF_Config, ModDeathFearUpdate. Для подходящего NPC в бою с UAM_AGGRESSIVE или UAM_REVENGE при активности атаки, агрессии или чар ниже 15% HP включается режим 3, при ≥30% восстанавливается прежний. Пороги исходные до DeathFearSettings. Например, при 14% боец может побежать и после лечения до 25% продолжать бегство. Владелец, приручение или UNIT_DONTMOVE исключают эту реакцию.
