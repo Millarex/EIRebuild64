@@ -1163,8 +1163,13 @@ int RunGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
                 // Normal cleanup releases world GPU inputs before the device.
                 break;
             }
-            if (showD3D12Failure() || !running)
+            const bool failed = showD3D12Failure();
+            if (failed || !running)
+            {
+                // Без этой строки обычный выход в журнале не отличить от вылета.
+                GameJournal::Event("SESSION", "loop_end", "reason=%s", failed ? "d3d12_failure" : "quit");
                 break;
+            }
         }
     }
 #if defined(FINALRELEASE) && defined(NODEBUGINFO)
@@ -1535,6 +1540,28 @@ static int GuardLegacyEntry(HINSTANCE instance, HINSTANCE previous, int show)
     }
 }
 
+static bool NativeD3D12()
+{
+    auto* renderer = GetRenderer();
+    return renderer && renderer->GetD3D() && renderer->GetD3D()->D3D12Selected();
+}
+
+static int RunGameEntry(HINSTANCE instance, HINSTANCE previous, LPSTR command, int show)
+{
+    return RunGame(instance, previous, command, show);
+}
+
+// RunMainEntry ловит исключение, когда RunGame уже закрыл журнал и место броска потеряно.
+// Фильтр срабатывает раньше, до раскрутки стека. Без D3D12 исключение доходит до фильтра в WinMain.
+static int RunGameRecorded(HINSTANCE instance, HINSTANCE previous, LPSTR command, int show)
+{
+    __try { return RunGameEntry(instance, previous, command, show); }
+    __except (NativeD3D12() ? EngineDiagnostics::BeforeUnwind(GetExceptionInformation()) : EXCEPTION_CONTINUE_SEARCH)
+    {
+        return BAD_RESULT;
+    }
+}
+
 static int RunMainEntry(HINSTANCE instance, HINSTANCE previous, LPSTR command, int show, bool probe)
 {
     if (probe)
@@ -1545,10 +1572,6 @@ static int RunMainEntry(HINSTANCE instance, HINSTANCE previous, LPSTR command, i
         RaiseException(EXCEPTION_ACCESS_VIOLATION, 0, 0, nullptr);
     }
     EngineDiagnostics::Note("Entering game startup");
-    const auto nativeD3D12 = [] {
-        auto* renderer = GetRenderer();
-        return renderer && renderer->GetD3D() && renderer->GetD3D()->D3D12Selected();
-    };
     const auto report = [](const char* reason) {
         char text[2048]{};
         _snprintf_s(text, sizeof(text), _TRUNCATE,
@@ -1562,25 +1585,32 @@ static int RunMainEntry(HINSTANCE instance, HINSTANCE previous, LPSTR command, i
         ErrorDialog::ShowA(nullptr, text, "EIRebuild64 - Direct3D 12", MB_OK | MB_ICONERROR);
         return BAD_RESULT;
     };
-    try { return RunGame(instance, previous, command, show); }
+    try { return RunGameRecorded(instance, previous, command, show); }
     catch (CGameException* error) {
-        if (!nativeD3D12()) throw;
+        if (!NativeD3D12()) throw;
         std::unique_ptr<CGameException> owned(error);
         return report(error ? error->GetErrorString() : "null game exception");
     }
+    catch (CException* error) { // MFC: выход за границы CArray, неверный аргумент CString
+        if (!NativeD3D12()) throw;
+        char reason[512]{};
+        error->GetErrorMessage(reason, sizeof(reason));
+        error->Delete();
+        return report(reason);
+    }
     catch (HRESULT error) {
-        if (!nativeD3D12()) throw;
+        if (!NativeD3D12()) throw;
         char reason[64]{};
         _snprintf_s(reason, sizeof(reason), _TRUNCATE, "render operation failed (0x%08lX)",
             static_cast<unsigned long>(error));
         return report(reason);
     }
     catch (const std::exception& error) {
-        if (!nativeD3D12()) throw;
+        if (!NativeD3D12()) throw;
         return report(error.what());
     }
     catch (...) {
-        if (!nativeD3D12()) throw;
+        if (!NativeD3D12()) throw;
         return report("unknown C++ rendering exception");
     }
 }
