@@ -129,3 +129,22 @@ config/ai.reg NewRunes=1 включает Magic/ModSpellRules.h, ApplyRune дл�
 |84|rr7|—|0.33333|1|-1|1|
 |85|rr8|—|0.5|1|-1|1|
 |86|t3|Дополнительная цель х3|3|60|45|9690|
+
+## Кто выбирает заклинание и кто узнаёт автора
+
+**ИИ в каталоге.** AI/aiUnitLogic.cpp, CAISpellCaster::GetSpellType → Magic/ModTacticalSpells.h, ModTactical::SpellType. Прямая атака, круг, зона и ослабление идут в attacks, боевое и мирное усиления и лечение в heals, «—» означает пропуск AT_USELESS в Initialize. Важная деталь для моддера — даже при rebuildedaicastertable=1 путь по умолчанию вызывает SpellType с lsReplacement=true. Таблица [aicastertable] читается этой функцией только при false. Например, для shrink код выбирает ослабление, хотя в INI стоит 4. Для SkillConfig приоритет имеет отдельная ветка приёма.
+
+AI/aiUnitLogic.cpp, Initialize, CalcAttackCost, FindBestTarget и Magic/ModTacticalSpells.h, Score. В [разборе выбора цели](enemy-ai.md#4-выбор-цели-и-действия) приведён алгоритм. Для этой установки spellsprioritys=1. В SPELLADDON.INI [gameplay] sametarget=15, magicattack=3, damagemult=1, magicdamagemult=2, savedamagemult=3, rangecost=25, kickprice=2. Например, при одном враге, оценке урона 20 и HP 35 прямые чары по прежней цели с 2 м до тактической поправки получают 15 + 3 + 40 − 50 − 2 = 6. Units/UnitServerAttack.cpp, GetSpellAttack берёт WORD от силы до доставки. Замедление ценнее против движущегося, парализация против читающего заклинание. Мирная регенерация не выбирается при полном HP. Уже наложенный эффект может исключить повтор, даже если игрок вручную мог бы его усилить.
+
+**Автор в каталоге.** Указано, что попадает в боевую логику цели, а не только в журнал.
+
+- «Урон» — Magic/EffectSpell.cpp, InflictDamage передаёт pWho в ProcessAttackPortion. Если выжившая жертва доходит до Units/UnitServerDamage.cpp, TakeDamage → AI/aiUnitLogic.cpp, CAIUnitLogic::TakeDamage, она запоминает автора, добавляет его в видимые и может позвать своих. Это не гарантия обнаружения при промахе.
+- «Первый» — ActionSpell ставит DW_SPELL_HIDE_CASTER после первой обработки зоны. Следующие порции передают 0 первым источником, pWho остаётся для учёта. Вошедший поздно может не узнать автора этой порцией.
+- «Сразу» — World/WorldServer.cpp, CastSingleSpell вызывает logic.TakeDamage(pWho) для weak, feeblemind, stun, slow при наличии автора и цели-юнита. Даже если D стала нулевой, отдельной проверки D здесь нет. fof.MakeDamage с 10 меняет отношения, это не вычитание 10 HP.
+- «Нет вызова» — в CastSingleSpell нет такой прямой реакции. Для stench и shrink её специально отключает offensivespells=1 (Magic/ModSpellAddonConfig.h, Feature27). Шум остаётся возможным. Units/UnitServerSpells.cpp, UseSpell для школы кроме RPGMS_SENSES создаёт звук силы GetFSSoundNativeDetect() × 2. «Особый» отсылает к разбору ниже, «?» — подтверждения не найдено.
+
+## Что складывается
+
+World/MapObject.cpp, CMapObject::AddSpellEffect добавляет отдельную запись, при 20 уже имеющихся отказывает. Magic/SpellEffect.cpp, Segment уменьшает D каждой и оставляет при D > 0. Rpg/RPGSystem.cpp, SRPGUnitStats::RecalcStats для одного ID выбирает максимум при выключенном AllowMagicNegative. Поэтому два усиления 20 и 32 не дают 52. Если 32 закончится раньше, оставшееся 20 снова важно. Время двух эффектов не суммируется. Мгновенные попадания и Heal — отдельные операции, не выбор максимума.
+
+World/WorldServer.cpp, CastSpell. Без фильтров при T ≤ 1 идёт один CastSingleSpell. При групповом выборе поиск GetUnitsNear идёт от автора в пределах R, указанная цель получает приоритет. Для точки без постоянного предметного эффекта сначала тратится одна цель на саму точку. Поэтому увеличение T отличается от расширения S.
