@@ -251,3 +251,11 @@ TEST_CASE("«Железная воля» снимает долю прошедш�
     target.guard = .75f;
     CHECK(NewCombat::Pass(s, strike, target, 1, 20, 0, false) == doctest::Approx(whole * .75f));
 }
+
+TEST_CASE("«Глаза хищника»: на три метра дальше и днём, и в полной темноте")
+{
+    const float sight = 20, night = 40, gain = 3, widened = Talents::NightSight(sight, night, gain);
+    CHECK((sight + gain) * widened * .01f == doctest::Approx(sight * night * .01f + gain));
+    CHECK(Talents::NightSight(20, 100, 3) == doctest::Approx(100));
+    CHECK(Talents::NightSight(0, 0, 0) == 0);
+}

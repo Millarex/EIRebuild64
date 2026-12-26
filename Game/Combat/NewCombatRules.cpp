@@ -111,7 +111,7 @@ float PartHealth(const Settings& s, const SRPGUnitStats& stats, ERPGHitLocationT
 {
     float share = 1;
     for (const auto& part : stats.hls)
-        if (part.state != RPGALS_NOTUSED && part.hlt == type && part.fpMaxHP > 0) 
+        if (part.state != RPGALS_NOTUSED && part.hlt == type && part.fpMaxHP > 0)
             share = (std::min)(share, Talents::WoundShare(s, part.fpHP, part.fpMaxHP, part.fpSurgeon));
     return Clamp(share, 0, 1);
 }
