@@ -7,6 +7,8 @@
 #include "../Math/RandomGen.h"
 #include "../AI/aiSettings.h"
 #include "ModAnimationLoop.h"
+#include "CastRhythm.h"
+#include "../Combat/NewCombatRules.h"
 // CUnitServer: последовательности SL0AnimationSeq, уровень L0 и выбор анимаций.
 /////////////////////////////////////////////////////////////////////////////////////
 #ifndef _DEBUG
@@ -644,7 +646,7 @@ void CUnitServer::GetAttackAnimation(SL0AnimationSeq &res, int &nHit, EUnitComma
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // uc_castpoint, uc_castunit, length in segments
-void CUnitServer::GetCastAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand cmd, int nLength)
+void CUnitServer::GetCastAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand cmd, int nLength, float fpSpeed)
 {
     const SADEntry *pEntry;
     DWORD dwAnimationFlags;
@@ -682,6 +684,24 @@ void CUnitServer::GetCastAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand
             !mod->CombatSetting("JMVAttacks"))
             lpUnit->fpAnimationCoeff = float(pEntry->dwAnimationLength) / float(nLength);
 
+        // Люди: подготовка длинная, после выпуска руки опускаются быстро. Общее время то же.
+        const int motion = GetAnimationLength(pEntry->dwEntryIndex);
+        if (lpUnit->GetTypeID() == MOTID_HUMAN && NewCombat::Enabled())
+        {
+            const auto plan = CastRhythm::Make(nLength, motion, GetAnimationHit(pEntry->dwEntryIndex), fpSpeed);
+            nHit = plan.Release();
+            if (!plan.hold)
+            {
+                res.AddSimple(pEntry->dwEntryIndex, nHit + plan.ending);
+                return;
+            }
+            res.AddSimple(pEntry->dwEntryIndex, plan.raise);
+            res.AddSimple(0xffffffffu, plan.hold);
+            res.AddSimple(0xffffffffu, plan.ending);
+            res.SetSpeed(UAS_NORMAL_);
+            res.animations[1].animationSpeed = UAS_FROZEN;
+            return;
+        }
         if (nLength > GetAnimationLength(pEntry->dwEntryIndex))
         {
             // if this is a levitating unit then it should continue previous animation (rotate)

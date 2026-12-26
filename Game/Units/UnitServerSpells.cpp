@@ -7,6 +7,9 @@
 #include "../Items/ModItemSpellPolicy.h"
 #include "../AI/ModStealingPolicy.h"
 #include "../Rpg/ModStatRules.h"
+#include "../Rpg/Talents.h"
+#include "../Combat/NewCombatRules.h"
+#include "CastRhythm.h"
 #include <cmath>
 #include "../World/Hoover.h"
 #include "../Players/PlayerServer.h"
@@ -27,8 +30,28 @@ float CUnitServer::GetSpellRange(CSpell *pSpell)
 {
     ASSERT(pSpell);
     if (pSpell)
-        return pSpell->GetRange();
+        return pSpell->GetRange() + (Talents::Has(rpgUnitStats, Talents::Hunter) ? NewCombat::Current().hunterRange : 0);
     return 10;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+float CUnitServer::CastSpeed(CSpell *pSpell) const
+{
+    const bool simple = pSpell && pSpell->GetActionPoints() <= CastRhythm::kSimple;
+    return talents.CastSpeed(NewCombat::Current(), theWorldServer.GetSegmentTimeCounter(),
+                             simple && Talents::Has(rpgUnitStats, Talents::Weave));
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Идёт чтение своего заклинания: после выпуска номер сбрасывается, у вещей в нём стоит старший бит.
+bool CUnitServer::IsReading() const
+{
+    return eL1State == UL1_ATTACK && curCommand.IsCast() && (curCommand.nQSpellNum & 0x80000000) == 0;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+float CUnitServer::ReadingGuard() const
+{
+    if (!Talents::Has(rpgUnitStats, Talents::IronWill) || !IsReading())
+        return 1;
+    return 1 - NewCombat::Clamp(NewCombat::Current().willGuard, 0, 100) * .01f;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 int CUnitServer::GetSpellCastTime(CSpell *pSpell)
@@ -268,7 +291,9 @@ void CUnitServer::UseSpell()
             const float multiplier = naturalMana
                 ? rpgUnitStats.GetSpellAddonManaBonusMultiplier()
                 : rpgUnitStats.GetManaBonusMultiplier();
-            const float change = -cost * multiplier;
+            // «Железная воля»: пропущенные за чтение удары удешевили заклинание
+            const float will = Talents::Has(rpgUnitStats, Talents::IronWill) ? talents.Cost(NewCombat::Current()) : 1;
+            const float change = -cost * multiplier * will;
             if (naturalMana && !std::isfinite(change))
             {
                 // Retail writes NaN for 0 * infinity. Preserve MP by the R36

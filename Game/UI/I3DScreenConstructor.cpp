@@ -1484,7 +1484,8 @@ void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &un
     line(u8"Меткость", CombatReport::Format("%.0f%%", sheet.accuracy), CAMP_COLOR_SKILLS);
     line(u8"Мастерство", CombatReport::Format(u8"%d из %d", sheet.skill, sheet.recommended),
          sheet.skill < sheet.recommended ? lacking : CAMP_COLOR_SKILLS);
-    const float dodge = NewCombat::HeroDodge(rules, hero.dexterity, NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit)), load, 1, 0);
+    const float dodge = NewCombat::HeroDodge(rules, hero.dexterity,
+        NewCombat::GearDodge(rules, hero, unit, weapon && left && left->GetWeaponType() == RPGWST_HANDS1 ? left : nullptr), load, 1, 0);
     line(u8"Уворот", CombatReport::Format("%.0f%%", dodge), CAMP_COLOR_SKILLS);
     line(u8"Парирование", CombatReport::Format("%.0f%%", sheet.parry), CAMP_COLOR_SKILLS);
     // Две строки урона всегда: вторая для левой руки, у одного оружия она пустая.
@@ -1516,7 +1517,7 @@ void CI3DObjectNameStats::OutputNewPrimary(CRect &rc, int primary, CPersonage &p
     else if (primary == 1)
     {
         const float dexterity = pers.stats.psDexterity.fpEffectiveValue;
-        const float armor = NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit));
+        const float armor = NewCombat::GearDodge(rules, NewCombat::StatsOf(pers.stats), unit, NewCombat::ShieldInHand(unit));
         const float dodge = NewCombat::HeroDodge(rules, dexterity + 1, armor, load, 1, 0) -
                             NewCombat::HeroDodge(rules, dexterity, armor, load, 1, 0);
         text = CombatReport::Format(u8"+1: уворот +%.3g%%, скор. +%.1f%%", dodge, 20 / (10 + dexterity * .2f));

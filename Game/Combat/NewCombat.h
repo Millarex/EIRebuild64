@@ -277,11 +277,13 @@ struct Strike {
     float critRoll = 100;                    // бросок крита делается при замахе, сравнивается при ударе
     float power = 1, ambush = 1;             // «Зуб за зуб» и «Убийца»: множитель удара и только внезапной атаки
     bool reply = false;                      // ответ второй рукой, новых ответов не вызывает
+    bool surgeon = false;                    // «Хирург»: раны рук и ног глубже
 };
 
 struct Target {
     float dodge = 0, parry = 0, blockChance = 0, block = 0;
     float armor[PartCount][DamageTypeCount] = {};
+    float guard = 1;                         // «Железная воля»: доля прошедшего урона
 };
 
 inline int MainType(const Strike& strike)
@@ -406,7 +408,7 @@ inline float Pass(const Settings& s, const Strike& strike, const Target& target,
             if (absorbed) *absorbed += passed.absorbed;
         } else total += Elemental(hit - block * .5f, target.armor[part][type]);
     }
-    return total;
+    return total * target.guard;
 }
 
 // Автовыбор части тела, 20 ячеек: корпус 35%, левая нога 20%, правая 15%, голова и руки по 10%.

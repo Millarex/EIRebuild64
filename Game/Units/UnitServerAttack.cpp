@@ -13,6 +13,7 @@
 #include "../Items/ModItemSpellPolicy.h"
 #include "../Magic/EffectSpell.h"
 #include "../Rpg/ModStatRules.h"
+#include "../Rpg/Talents.h"
 #include "../World/StuffMapObjects.h"
 #include <cmath>
 #include "../Players/PlayerServer.h"
@@ -346,8 +347,10 @@ bool CUnitServer::EncounterAttackReady() {return eL1State==UL1_IDLE&&theWorldSer
 float CUnitServer::GetCurrentWeaponRange()
 {
     CItemWeapon *pWeapon = lpUnit->GetCurrentQWeapon();
+    // «Глаза хищника»: стрелковому оружию дальше
     if (pWeapon)
-        return pWeapon->GetRange();
+        return pWeapon->GetRange() + (Talents::Has(rpgUnitStats, Talents::Hunter) && NewCombat::Shoots(pWeapon)
+            ? NewCombat::Current().hunterRange : 0);
     else
         return rpgUnitStats.fpNAWRange;
 }
@@ -875,7 +878,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
         pSpell = GetSpell(atk);
         auto*mod=ModRuntime::Current();ModSkills::Config config;
         if(atk.cmd==UC_CASTPOINT&&mod&&mod->PointSkill(pSpell)&&mod->SkillConfig(pSpell,config)){cmd.eAttackLocation=RPGHL_BODY;GetAttackAnimation(animation,nHit,UC_ATTACK,ADB_MODIFIER_HDIRECTION1_MIDDLE|ADB_MODIFIER_VDIRECTION1_MIDDLE);}
-        else GetCastAnimation(animation, nHit, atk.cmd, GetSpellCastTime(pSpell));
+        else GetCastAnimation(animation, nHit, atk.cmd, GetSpellCastTime(pSpell), CastSpeed(pSpell));
     }
     break;
     default:
@@ -1253,6 +1256,8 @@ void CUnitServer::StartAttack()
             if (curCommand.IsAttack())
             {
                 int nAttackCycle = GetAttackCycleTime(curCommand.cmd, lpUnit->GetCurrentQWeapon());
+                // «Лови момент» и «Кровавый раж»; удар начался, готовность потрачена
+                nAttackCycle = int(nAttackCycle / talents.AttackSpeed(NewCombat::Current(), nCurSegment, true));
                 nCanAttackTime = Max(nCanAttackTime, nCurSegment + nAttackCycle);
             }
             if (curCommand.IsCast() && !IsCastPossible(curCommand))
@@ -1295,6 +1300,8 @@ void CUnitServer::StartAttack()
                 }
             }
             L1StartAttack(bPredictTarget, nSoundSet);
+            if (curCommand.IsCast())
+                talents.BeginReading();
             TraceMeleeReach(0, curCommand.pTarget);
         }
     }
@@ -1842,6 +1849,7 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
         memcpy(ap.fpAttacks, strike.share, sizeof(ap.fpAttacks));
         ap.fpDamage = random.GetFloat(strike.damage.low, strike.damage.high);
         mod->RememberStrike(ap, strike, selectedWeapon, leftHand);
+        talents.riposte = INT_MIN; // «Зуб за зуб» усиливает один удар
     }
     ModFinalGolem::CaptureDamageTypes(lpUnit,ap);
 

@@ -16,9 +16,9 @@ struct State {
     int riposte = INT_MIN, moment = INT_MIN, ambush = INT_MIN, rage = INT_MIN; // до какого тика действует
     int bell = INT_MIN;   // до какого тика этого бойца снова не оглушить
     int endured = 0;      // ударов пропущено за нынешнее чтение
-    bool reading = false; // «Железная воля»: идёт чтение
 
-    static bool Ready(int until, int now) { return until > now; }
+    // Счёт тиков в новой зоне может начаться заново, тогда далёкий срок остался от прежней.
+    static bool Ready(int until, int now) { return until > now && until <= now + 3000; }
     static int After(int now, float seconds) { return now + int(seconds * kTicks + .5f); }
     static bool Take(int& until, int now) { const bool ready = Ready(until, now); until = INT_MIN; return ready; }
 
@@ -30,7 +30,7 @@ struct State {
         if (take) moment = INT_MIN;
         return speed;
     }
-    // То же для заклинания. simple: без рун, weave: есть «Беглое плетение».
+    // То же для заклинания. weave: «Беглое плетение» и заклинание простое.
     float CastSpeed(const NewCombat::Settings& s, int now, bool weave) const
     {
         float speed = Ready(rage, now) ? Faster(s.rageSpeed) : 1;
@@ -39,8 +39,7 @@ struct State {
         if (weave) speed *= Faster(s.weaveSpeed);
         return speed;
     }
-    void BeginReading() { moment = ambush = INT_MIN; endured = 0; reading = true; }
-    void EndReading() { reading = false; endured = 0; }
+    void BeginReading() { moment = ambush = INT_MIN; endured = 0; }
     // Доля цены заклинания, которую ещё надо заплатить.
     float Cost(const NewCombat::Settings& s) const
     {
@@ -57,6 +56,11 @@ inline float WoundShare(const NewCombat::Settings& s, float health, float maximu
     return NewCombat::Clamp(1 - (lost + deeper) / maximum, 0, 1);
 }
 // Как рана замедляет, формулы мода (RecalcDamageModifierLS).
+// Ночное зрение в процентах обзора, при котором прибавка видна и ночью: дальше ровно на gain в любой темноте.
+inline float NightSight(float sight, float night, float gain)
+{
+    return sight + gain <= 0 ? night : (sight * (std::min)(night, 100.f) * .01f + gain) / (sight + gain) * 100;
+}
 inline float LegSpeed(float share) { return .4f + .6f * share; }
 inline float HandSpeed(float share) { return .5f + .5f * share; }
 

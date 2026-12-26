@@ -1,7 +1,7 @@
 #pragma once
 #include "../Save/SaveSchema.h"
 namespace ModCombat {struct Defense;struct Feedback;}
-namespace NewCombat { struct Settings; struct Strike; struct Target; }
+namespace NewCombat { struct Settings; struct Strike; struct Target; struct Outcome; }
 /////////////////////////////////////////////////////////////////////////////////////
 // ******************************************************************************** //
 // **	RPG System structures                                                      ** //
@@ -238,6 +238,7 @@ public:
     float fpHP, fpMaxHP;        // Hit points of hit location
     float fpHPWeight;           // how many HP (%) from soul's maxHP will be distributed here
     float fpVitality; // how many HP (%) will be removed from soul, then this HL will be dead
+    float fpSurgeon;  // сколько здоровья сняли удары с умением «Хирург»: эта часть раны действует глубже
 public:
     // data export
     void Export(SRPGUserHitLocation *lpStats) const;
@@ -432,7 +433,7 @@ public:
     //
     // Combat/NewCombatDamage.inl
     BOOL ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const SRPGAttackPortion &portion, CItem *weapon, CUnit *attacker,
-                          const NewCombat::Settings &rules, const NewCombat::Strike &strike, const NewCombat::Target &target, int &critical);
+                          const NewCombat::Settings &rules, const NewCombat::Strike &strike, const NewCombat::Target &target, NewCombat::Outcome &outcome);
     BOOL ProcessModAttackPortion(CUnit*,SRPGCommonStats*,const SRPGAttackPortion*,CItem*,CUnit*,const ModCombat::Defense&,ModCombat::Feedback* = nullptr);
     BOOL ProcessAttackPortion(CUnit *pUnit, SRPGCommonStats *pCommonStats,
                               const SRPGAttackPortion *pAttackPortion, CItem *pWeapon = 0);

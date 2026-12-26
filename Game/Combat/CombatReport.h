@@ -62,6 +62,7 @@ struct Strike {
     int aimed = kAllParts, landed = kAllParts;
     bool called = false;
     float backstab = 1;
+    std::string talents;    // UTF-8, умения героев, которые изменили этот удар
     // Damage. incoming = general + blocked + layers + dealt, all in the same units.
     bool detailed = false; // the parts below were measured
     float rolled = 0;      // damage of the blow before the victim's modifiers
@@ -323,13 +324,14 @@ inline std::string LogLine(const Strike& strike, bool follows = false) {
         break;
     case Outcome::Hit:
         if (measured) text += Formula(strike);
-        else text += strike.kind == Kind::Other ? u8"урон не от удара, " : "";
+        else text += strike.kind == Kind::Other && strike.talents.empty() ? u8"урон не от удара, " : "";
         text += strike.killed ? std::string(u8"смерть")
             : Format("-%s HP (%.0f/%.0f)", Number(strike.Lost()).c_str(), double(std::ceil((std::max)(0.f, strike.hpAfter))), double(strike.hpMax));
         break;
     }
     if (strike.forced == Forced::Hit) text += u8", после серии промахов";
     if (strike.merged > 1) text += Format(u8", ударов: %u", strike.merged);
+    if (!strike.talents.empty()) text += ", " + strike.talents;
     for (int part = 0; part < kAllParts; ++part)
         if (!strike.killed && (strike.newlyLost & (1u << part))) text += part < 2 ? Format(u8", травма: %s", PartName(part)) : part < 4 ? u8", рука травмирована" : u8", нога травмирована";
     return text;

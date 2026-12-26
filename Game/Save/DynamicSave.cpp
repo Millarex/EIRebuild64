@@ -145,6 +145,7 @@ void SRPGHitLocation::Store(SaveSchema::Writer &w) const
     w.Float32(fpMaxHP);
     w.Float32(fpHPWeight);
     w.Float32(fpVitality);
+    w.Float32(fpSurgeon);
 }
 void SRPGHitLocation::Load(SaveSchema::Reader &r)
 {
@@ -156,6 +157,7 @@ void SRPGHitLocation::Load(SaveSchema::Reader &r)
     fpMaxHP = r.Float32();
     fpHPWeight = r.Float32();
     fpVitality = r.Float32();
+    fpSurgeon = r.Float32();
 }
 
 void SRPGCommonStats::Store(SaveSchema::Writer &w) const

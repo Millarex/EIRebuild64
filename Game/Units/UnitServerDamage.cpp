@@ -9,6 +9,8 @@
 #include "../Combat/ModConditionalCombat.h"
 #include "../Combat/CombatFeed.h"
 #include "../Combat/NewCombatRules.h"
+#include "../Rpg/Talents.h"
+#include "../Rpg/ModStatRules.h"
 #include "../Scripting/ModScriptMotion.h"
 #include "../AI/ModChase.h"
 #include <cctype>
@@ -223,6 +225,8 @@ bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike 
     const bool hit = roll < chance;
     observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge, chance, roll);
     portion.fpToHit = hit ? FLT_MAX : -FLT_MAX;
+    if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг промахнулся
+        talents.moment = Talents::State::After(theWorldServer.GetSegmentTimeCounter(), Talents::kReadySeconds);
     return hit;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -289,7 +293,7 @@ bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttack
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // warning, non magic attack will be modified by this function, use with care
-bool CUnitServer::ApplyDirectDamage(float amount)
+bool CUnitServer::ApplyDirectDamage(float amount, CUnit *attacker)
 {
     if (!ModInvincible::UnitValid(lpUnit, true) || !std::isfinite(amount) || amount <= 0 ||
         (ModInvincible::Mask(lpUnit) & ModInvincible::Direct)) return false;
@@ -308,8 +312,10 @@ bool CUnitServer::ApplyDirectDamage(float amount)
         common->ssHP.fpCurrent = 0;
         publish();
         // Native finalizer: death/AI/corpse/animation, no attack or resistance reroll.
-        TakeDamage(nullptr, FALSE);
+        const bool wasDead = lpUnit->IsDead() != FALSE;
+        TakeDamage(attacker, FALSE);
         common->ssHP.fpCurrent = 0;
+        if (!wasDead && lpUnit->IsDead() && !owner) RewardKill(attacker);
         return lpUnit->IsDead() != FALSE;
     };
     // A preceding native contact can leave a live actor with zero HP.
@@ -348,9 +354,10 @@ bool CUnitServer::ApplyDirectDamage(float amount)
     }
     common->ssHP.fpCurrent = target;
     publish();
-    GameJournal::ObserveDamage(nullptr, lpUnit, before - target, 1, -1);
-    CombatFeed::ReportDirect(lpUnit, before, target, maximum);
+    GameJournal::ObserveDamage(attacker, lpUnit, before - target, 1, -1);
+    CombatFeed::ReportDirect(lpUnit, before, target, maximum, attacker, attacker ? u8"жатва" : "");
     if (target == 0) return finishDeath();
+    if (attacker) TakeDamage(attacker, FALSE);
     return true;
 }
 BOOL CUnitServer::ProcessCustomAttackPortion(SRPGAttackPortion *portion,CUnit *attacker,CUnit *experience)
@@ -359,7 +366,10 @@ BOOL CUnitServer::ProcessCustomAttackPortion(SRPGAttackPortion *portion,CUnit *a
     bool inherited=mod&&ModConditionalCombat::DownstreamFallback(
         mod->CombatSetting("JMVShit")!=0,mod->CombatSetting("JMVAttacks")!=0,
         ModConditionalCombat::DamageCall::DirectCustom);
-    return ProcessAttackPortionOwned(portion,attacker,experience,inherited,true);
+    std::function<void()> after;
+    const BOOL result=ProcessAttackPortionOwned(portion,attacker,experience,inherited,true,after);
+    if(after)after();
+    return result;
 }
 BOOL CUnitServer::ProcessAttackPortion(SRPGAttackPortion *portion,CUnit *attacker,CUnit *experience)
 {
@@ -367,10 +377,14 @@ BOOL CUnitServer::ProcessAttackPortion(SRPGAttackPortion *portion,CUnit *attacke
     bool inherited=mod&&ModConditionalCombat::DownstreamFallback(
         mod->CombatSetting("JMVShit")!=0,mod->CombatSetting("JMVAttacks")!=0,
         ModConditionalCombat::DamageCall::RecipientVirtual);
-    return ProcessAttackPortionOwned(portion,attacker,experience,inherited,false);
+    std::function<void()> after;
+    const BOOL result=ProcessAttackPortionOwned(portion,attacker,experience,inherited,false,after);
+    if(after)after(); // ответ второй рукой, «Жатва» и оглушение идут после удара, у каждого своя запись в журнале
+    return result;
 }
 BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,CUnit *pAttacker,
-                                          CUnit *pExpDest,bool inheritedDefense,bool explicitCustom)
+                                          CUnit *pExpDest,bool inheritedDefense,bool explicitCustom,
+                                          std::function<void()> &afterStrike)
 {
     CWorldServer *pWS = (CWorldServer *)GetWorld();
     auto reflection=ModGolemReflect::Begin(lpUnit,ModAttackEvents::AuthorScope::Resolve(*lpAttackPortion,lpUnit,pAttacker),*lpAttackPortion);
@@ -508,8 +522,12 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
             pAttackerWeapon = weapon.get();
             mod->ForgetAttack(*lpAttackPortion);
             const auto rules = NewCombat::Current();
+            NewCombat::Outcome outcome;
             damageApplied = rpgUnitStats.ProcessNewStrike(lpUnit, GetMapObjectServer()->GetRPGStats(), *lpAttackPortion, pAttackerWeapon,
-                pAttacker, rules, blow, NewCombat::TargetOf(rules, *this), journalCritical);
+                pAttacker, rules, blow, NewCombat::TargetOf(rules, *this), outcome);
+            journalCritical = outcome.crit ? 1 : 0;
+            afterStrike = TalentsAfterStrike(blow, outcome, pAttacker, pAttackerWeapon,
+                beforeSkillHp - GetMapObjectServer()->GetRPGStats()->ssHP.fpCurrent);
         }
         else if(mod&&mod->CombatSetting("JMVAttacks")){auto defense=mod->IncomingAttack(rpgUnitStats,*lpUnit,pAttacker,*lpAttackPortion,ModNativeCrtRandom::Random(100));auto weapon=mod->AttackWeapon(*lpAttackPortion);if(weapon)pAttackerWeapon=weapon.get();defense.critical=mod->ConsumeCritical(*lpAttackPortion);journalCritical=defense.critical?1:0;observed.Defense(defense.block,defense.parryChance,defense.damageMultiplier,defense.parry,journalCritical);damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pAttacker,defense);}
         else if(mod&&ModCustomLower::Custom0(false,explicitCustom)){
@@ -523,6 +541,8 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
             damageApplied=rpgUnitStats.ProcessModAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon,pExpDest,defense);
         }
         else damageApplied=rpgUnitStats.ProcessAttackPortion(lpUnit,GetMapObjectServer()->GetRPGStats(),lpAttackPortion,pAttackerWeapon);
+        if (damageApplied && lpAttackPortion->fpDamagePercentage >= 1 && IsReading())
+            ++talents.endured; // «Железная воля», тики огня и тумана не в счёт
         if (damageApplied)
         {
             if (pAttacker && !lpAttackPortion->IsMagicAttack())
@@ -556,9 +576,7 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
                 if (!bWasCorpse && GetUnit()->IsDead() && pExpDest && pExpDest->GetOwner() &&
                     !bHadOwner)
                 {
-                    if(mod)
-                        pWS->GainExperience(pExpDest->GetOwner(),static_cast<float>(ModSpells::KillExperience(GetUnit()->GetPrototype()->fExp,mod->CombatSetting("JMVExpMult"))));
-                    else pWS->GainExperience(pExpDest->GetOwner(), GetUnit()->GetPrototype()->fExp);
+                    RewardKill(pExpDest);
                 }
             }
             observed.Finish(true, true);
@@ -581,6 +599,139 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
         castEnchantment();
 
     return completeAttack(FALSE);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Опыт за убитого и «Кровавый раж» убившему.
+void CUnitServer::RewardKill(CUnit *killer)
+{
+    if (!killer || !killer->GetOwner())
+        return;
+    const auto *mod = ModRuntime::Current();
+    const float experience = GetUnit()->GetPrototype()->fExp;
+    ((CWorldServer *)GetWorld())->GainExperience(killer->GetOwner(),
+        mod ? static_cast<float>(ModSpells::KillExperience(experience, mod->CombatSetting("JMVExpMult"))) : experience);
+    auto *server = killer->IsDead() ? nullptr : dynamic_cast<CUnitServer *>(killer->GetUnitSpecific());
+    if (server && Talents::Has(server->rpgUnitStats, Talents::Rage))
+        server->EnterRage();
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CUnitServer::EnterRage()
+{
+    const auto rules = NewCombat::Current();
+    const int now = theWorldServer.GetSegmentTimeCounter();
+    // Пауза после смертельного удара уже идёт, раж короче делает и её. Второй раз подряд не укорачиваем.
+    if (!Talents::State::Ready(talents.rage, now) && nCanAttackTime > now)
+        nCanAttackTime = now + int((nCanAttackTime - now) / Talents::Faster(rules.rageSpeed));
+    talents.rage = Talents::State::After(now, rules.rageSeconds);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+bool CUnitServer::Stun(float seconds)
+{
+    if (seconds <= 0 || !ModInvincible::UnitValid(lpUnit, true) || lpUnit->IsDead() ||
+        (ModInvincible::Mask(lpUnit) & ModInvincible::Bad) || lpUnit->CheckFlag(UNIT_STUN))
+        return false;
+    CSpellEffect effect;
+    effect.nSpellID = SPELL_ID_STUN;
+    effect.nDuration = int(seconds * Talents::kTicks + .5f);
+    effect.fpPower = 1;
+    effect.bQuiet = true;
+    lpUnit->AddSpellEffect(effect);
+    lpUnit->UpdateFrame();
+    return true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// «Жатва»: ближайший к задетому враг, до которого тоже достаёт оружие. damage: сколько прошло по первому.
+void CUnitServer::ReapNeighbour(CUnit *struck, float damage)
+{
+    CUnit *nearest = nullptr;
+    float nearestDistance = FLT_MAX;
+    CMapObjPtrHashIterator iter;
+    for (CMapObject *object = iter.GetFirst(&theWorldServer.dynamicObjs); object; object = iter.GetNext())
+    {
+        if (object->WhoAmI() != HPC_UNIT || object == struck || object == lpUnit)
+            continue;
+        CUnit *unit = static_cast<CUnit *>(object);
+        if (!ModInvincible::UnitValid(unit, true) || unit->IsDead() || !lpUnit->IsEnemy(unit))
+            continue;
+        const float reach = EncounterAttackRange(unit) + .5f;
+        const float distance = distanceXY2(struck->GetCP(), unit->GetCP());
+        if (distance < nearestDistance && distanceXY2(lpUnit->GetCP(), unit->GetCP()) <= sqr(reach) &&
+            fabs(unit->GetCP().z - lpUnit->GetCP().z) < 2)
+        {
+            nearest = unit;
+            nearestDistance = distance;
+        }
+    }
+    if (auto *server = nearest ? dynamic_cast<CUnitServer *>(nearest->GetUnitSpecific()) : nullptr)
+        server->ApplyDirectDamage(damage * NewCombat::Current().reapShare * .01f, lpUnit);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// «Амбидекстр»: парировали удар, вторая рука сразу отвечает. Своей анимации у ответа нет.
+void CUnitServer::ReplyWithLeft(CUnit *target)
+{
+    auto *mod = ModRuntime::Current();
+    if (!mod || lpUnit->IsDead() || target->IsDead() || !lpUnit->IsEnemy(target) || lpUnit->CheckFlag(UNIT_STUN) ||
+        distanceXY2(lpUnit->GetCP(), target->GetCP()) > sqr(EncounterAttackRange(target) + .5f))
+        return;
+    const int part = NewCombat::RandomPart(int(random.Get(0, 19)));
+    const int riposte = talents.riposte; // «Зуб за зуб» ждёт обычного удара
+    talents.riposte = INT_MIN;
+    SRPGAttackPortion portion;
+    CreateCurrentWeaponAttackPortion(portion, FALSE, static_cast<ERPGHitLocations>(part), false, true);
+    talents.riposte = riposte;
+    if (NewCombat::Strike *strike = mod->StrikeOf(portion))
+    {
+        strike->power = NewCombat::Current().replyDamage * .01f;
+        strike->reply = true;
+        target->ProcessAttackPortion(&portion, lpUnit, lpUnit);
+    }
+    mod->ForgetAttack(portion);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Что умения делают после удара по этому юниту. Возвращает то, что должно случиться уже после самого удара.
+std::function<void()> CUnitServer::TalentsAfterStrike(const NewCombat::Strike &blow, const NewCombat::Outcome &outcome,
+                                                      CUnit *attacker, CItemWeapon *weapon, float lost)
+{
+    using namespace Talents;
+    const int now = theWorldServer.GetSegmentTimeCounter(), ready = State::After(now, kReadySeconds);
+    if ((outcome.parried || outcome.blocked) && Has(rpgUnitStats, Riposte))
+        talents.riposte = ready;
+    if (outcome.parried && Has(rpgUnitStats, Moment))
+        talents.moment = ready;
+
+    auto *striker = attacker && attacker != lpUnit && !attacker->IsDead()
+        ? dynamic_cast<CUnitServer *>(attacker->GetUnitSpecific()) : nullptr;
+    if (!striker)
+        return {};
+    const auto rules = NewCombat::Current();
+    if (blow.backstab && !NewCombat::Shoots(weapon) && Has(striker->rpgUnitStats, BladeMagic))
+        striker->talents.ambush = ready;
+    // Щит и парирование до головы не пускают, шлем не спасает.
+    const bool bell = outcome.part == NewCombat::Head && NewCombat::MainType(blow) == NewCombat::Crushing && !outcome.parried &&
+        !outcome.blocked && Has(striker->rpgUnitStats, Bell) && !State::Ready(talents.bell, now);
+    if (bell)
+        talents.bell = State::After(now, rules.bellPause);
+    const bool reap = lost > 0 && NewCombat::TwoHandedMelee(weapon) && Has(striker->rpgUnitStats, Reap);
+    const int leftSlot = ModStats::LeftHand(*lpUnit);
+    CItemWeapon *left = leftSlot >= 0 ? lpUnit->GetQWeapon(leftSlot) : nullptr;
+    const bool reply = outcome.parried && !blow.reply && Has(rpgUnitStats, Ambidexter) && lpUnit->GetCurrentQWeapon() && left &&
+        left->GetWeaponType() != RPGWST_HANDS1 && !NewCombat::Shoots(left);
+    if (!bell && !reap && !reply)
+        return {};
+    const CMapObjectPtr struck = lpUnit, author = attacker;
+    return [=]() {
+        if (struck.IsEmpty() || author.IsEmpty())
+            return;
+        CUnit *victim = (CUnit *)(CMapObject *)struck, *hero = (CUnit *)(CMapObject *)author;
+        auto *victimServer = dynamic_cast<CUnitServer *>(victim->GetUnitSpecific());
+        auto *heroServer = dynamic_cast<CUnitServer *>(hero->GetUnitSpecific());
+        if (!victimServer || !heroServer)
+            return;
+        if (bell && victimServer->Stun(rules.bellSeconds))
+            CombatFeed::ReportEffect(victim, hero, CombatReport::HarmNote(u8"колокольный звон, оглушение", rules.bellSeconds), false);
+        if (reap) heroServer->ReapNeighbour(victim, lost);
+        if (reply) victimServer->ReplyWithLeft(hero);
+    };
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CUnitServer::Heal(float fpPower)

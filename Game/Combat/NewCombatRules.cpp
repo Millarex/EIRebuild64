@@ -10,9 +10,11 @@
 #include "../Magic/ModTacticalSpells.h"
 #include "../Modding/ModRuntime.h"
 #include "../Rpg/ModStatRules.h"
+#include "../Rpg/Talents.h"
 #include "../Units/Unit.h"
 #include "../Units/UnitDatabase.h"
 #include "../Units/UnitServer.h"
+#include "../World/WorldServer.h"
 #include <optional>
 
 namespace NewCombat {
@@ -59,10 +61,11 @@ CItemWeapon* OtherWeapon(const CUnit& unit, int& slot)
     return slot >= 0 ? unit.GetQWeapon(slot) : nullptr;
 }
 
-int Recommended(const Settings& s, CItemWeapon* weapon, bool pair)
+int Recommended(const Settings& s, const HeroStats& hero, CItemWeapon* weapon, bool pair)
 {
     const auto* material = weapon ? MaterialOf(weapon) : nullptr;
-    return (material ? RecommendedMastery(material->szName, material->fpDamageModifier) : 0) + (pair ? int(s.pairMastery) : 0) +
+    return (material ? RecommendedMastery(material->szName, material->fpDamageModifier) : 0) +
+        (pair ? int(hero.ambidexter ? s.ambidexterMastery : s.pairMastery) : 0) +
         (weapon && IsShooter(weapon->GetWeaponType()) ? int(s.bowMastery) : 0);
 }
 
@@ -76,6 +79,8 @@ HeroStats StatsOf(const SRPGUnitStats& stats)
     // Купленный навык: прибавка от ловкости (GetAutoSkill) в новом бою не считается.
     result.melee = int(stats.GetBaseAutoSkill(RPGASKL_MELEE));
     result.archery = int(stats.GetBaseAutoSkill(RPGASKL_ARCHERY));
+    result.ambidexter = Talents::Has(stats, Talents::Ambidexter);
+    result.secondSkin = Talents::Has(stats, Talents::SecondSkin);
     return result;
 }
 int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType)
@@ -102,11 +107,12 @@ int Skill(const HeroStats& hero, CItemWeapon* weapon)
 }
 
 // Доля здоровья самой раненой части этого вида, 1 = цела.
-float PartHealth(const SRPGUnitStats& stats, ERPGHitLocationTypes type)
+float PartHealth(const Settings& s, const SRPGUnitStats& stats, ERPGHitLocationTypes type)
 {
     float share = 1;
     for (const auto& part : stats.hls)
-        if (part.state != RPGALS_NOTUSED && part.hlt == type && part.fpMaxHP > 0) share = (std::min)(share, part.fpHP / part.fpMaxHP);
+        if (part.state != RPGALS_NOTUSED && part.hlt == type && part.fpMaxHP > 0) 
+            share = (std::min)(share, Talents::WoundShare(s, part.fpHP, part.fpMaxHP, part.fpSurgeon));
     return Clamp(share, 0, 1);
 }
 
@@ -185,13 +191,30 @@ Worn WornOf(CUnit& unit)
     return worn;
 }
 
+bool TwoHandedMelee(CItemWeapon* weapon) { return weapon && IsTwoHanded(weapon->GetWeaponType()) && !IsStaff(weapon->GetWeaponType()); }
+bool Shoots(CItemWeapon* weapon) { return weapon && (IsShooter(weapon->GetWeaponType()) || IsStaff(weapon->GetWeaponType())); }
+
+CItemWeapon* ShieldInHand(const CUnit& unit)
+{
+    int slot = -1;
+    CItemWeapon* left = OtherWeapon(unit, slot);
+    if (IsShield(unit.GetCurrentQWeapon())) return unit.GetCurrentQWeapon(); // дерётся одним щитом
+    return unit.GetCurrentQWeapon() && left != unit.GetCurrentQWeapon() && IsShield(left) ? left : nullptr;
+}
+
+float GearDodge(const Settings& s, const HeroStats& hero, CUnit& unit, CItemWeapon* shield)
+{
+    const Worn worn = WornOf(unit);
+    return ArmorDodge(s, hero.secondSkin ? Lighter(worn) : worn) - (shield ? ShieldDodge(s, shield->CItem::GetWeight()) : 0);
+}
+
 WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapon, CItemWeapon* other)
 {
     WeaponSheet sheet;
     const bool pair = weapon && other && !IsShield(other);
     sheet.known = true;
     sheet.skill = Skill(hero, weapon);
-    sheet.recommended = Recommended(s, weapon, pair);
+    sheet.recommended = Recommended(s, hero, weapon, pair);
     const float surplus = float(sheet.skill - sheet.recommended);
     sheet.accuracy = HeroAccuracy(s, surplus);
     if (!weapon) return sheet;
@@ -202,7 +225,7 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     sheet.damage = DamageRange(s, {weapon->GetDamageMin(), weapon->GetDamageMax()},
         Strength(s, hero.strength, !IsShooter(type)), surplus, type == RPGWST_CROSSBOW);
     sheet.parry = Parry(s, ParryNumber(weapon), surplus);
-    if (pair) sheet.parry = ParryBoth(s, sheet.parry, Parry(s, ParryNumber(other), float(Skill(hero, other) - Recommended(s, other, true))));
+    if (pair) sheet.parry = ParryBoth(s, sheet.parry, Parry(s, ParryNumber(other), float(Skill(hero, other) - Recommended(s, hero, other, true))));
     return sheet;
 }
 
@@ -236,7 +259,7 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
         // То, что в моде меняет урон кроме силы: сложность, усиление и ослабление, рана корпуса.
         const float common = (1 + theSettings.nDifficultyLevel * .25f)
             * (rested ? 1 : (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN)) * .003f))
-            * (.8f + .2f * PartHealth(stats, RPGHLT_BODY));
+            * (.8f + .2f * PartHealth(s, stats, RPGHLT_BODY));
         if (!weapon)
             sheet.damage = DamageRange(s, {stats.fpNAWDamageMin, stats.fpNAWDamageMin + stats.fpNAWDamageRnd},
                 Strength(s, own.strength, true), 0, true);
@@ -249,13 +272,18 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
         SAttackParams params = {};
         if (mod) mod->AttackParams(stats, unit, params, -1, rested);
         // Рана руки в новом бою режет только скорость, возвращаем снятую модом атаку.
-        strike.accuracy = EnemyAccuracy(s, params.nAttack + 5 * (1 - PartHealth(stats, RPGHLT_HAND)));
+        strike.accuracy = EnemyAccuracy(s, params.nAttack + 5 * (1 - PartHealth(s, stats, RPGHLT_HAND)));
         strike.damage = {params.fDamageMin, params.fDamageMax};
         if (weapon && mod) {
             strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
             strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
         }
     }
+    // Умения есть только у купивших их, у врагов эти ячейки пусты.
+    if (!rested && Talents::State::Ready(attacker.talents.riposte, theWorldServer.GetSegmentTimeCounter()))
+        strike.power = Talents::Faster(s.riposteDamage);
+    if (type == RPGWST_DAGGER && Talents::Has(stats, Talents::Assassin)) strike.ambush = Talents::Faster(s.assassinDamage);
+    strike.surgeon = Talents::Has(stats, Talents::Surgeon);
     // Только те, кто не в отряде: союзники и вызванные существа бьют как раньше.
     if (!hero && !unit.GetOwner()) { strike.damage.low *= s.enemyDamage * .01f; strike.damage.high *= s.enemyDamage * .01f; }
     strike.damage.high = (std::max)(strike.damage.high, strike.damage.low);
@@ -284,7 +312,7 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
     const SRPGCommonStats& common = *victim.GetMapObjectServer()->GetRPGStats();
     auto* mod = ModRuntime::Current();
     const bool hero = IsHero(unit), stunned = !rested && unit.HasSpellEffect(SPELL_ID_STUN) != FALSE;
-    const float legs = PartHealth(stats, RPGHLT_LEG), grace = rested ? 0 : Effect(unit, SPELL_ID_SHRINK);
+    const float legs = PartHealth(s, stats, RPGHLT_LEG), grace = rested ? 0 : Effect(unit, SPELL_ID_SHRINK);
     int leftSlot = -1;
     CItemWeapon* right = unit.GetCurrentQWeapon();
     CItemWeapon* left = OtherWeapon(unit, leftSlot);
@@ -292,7 +320,7 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
     if (hero) {
         const HeroStats own = StatsOf(stats);
         const float load = stats.fpMaxEncumbrance > 0 ? float(unit.GetItemsWeight()) / stats.fpMaxEncumbrance : 0;
-        target.dodge = HeroDodge(s, own.dexterity, ArmorDodge(s, WornOf(unit)), load, legs, grace);
+        target.dodge = HeroDodge(s, own.dexterity, GearDodge(s, own, unit, ShieldInHand(unit)), load, legs, grace);
         if (right) target.parry = SheetOf(s, own, right, left).parry;
     } else {
         SAttackParams params = {};
@@ -302,13 +330,11 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
         if (right) target.parry = Parry(s, ParryNumber(right), 0);
         if (right && left && !IsShield(left)) target.parry = ParryBoth(s, target.parry, Parry(s, ParryNumber(left), 0));
     }
-    for (int slot = 0; slot < int(QI_MAX_WEAPONS); ++slot) {
-        CItemWeapon* shield = unit.GetQWeapon(slot);
-        if (!IsShield(shield)) continue;
+    if (CItemWeapon* shield = ShieldInHand(unit)) {
         target.blockChance = Clamp(WeaponNumber(shield, 2, 4), 0, 100);
         target.block = WeaponNumber(shield, 3, 5);
-        break;
     }
+    if (!rested) target.guard = victim.ReadingGuard();
     if (stunned) target.dodge = target.parry = target.blockChance = 0;
 
     // Общая защита юнита без доли доспеха, которую в неё подмешал мод, плюс доспех самой части тела.
@@ -479,3 +505,18 @@ bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& du
 }
 
 } // namespace NewCombat
+
+namespace Talents {
+namespace {
+template <class Stats> float LighterArmor(const Stats& stats)
+{
+    return Has(stats, SecondSkin) ? 1 - NewCombat::Clamp(NewCombat::Current().skinWeight, 0, 100) * .01f : 1;
+}
+} // namespace
+float ArmorWeight(const SRPGUserUnitStats& stats) { return LighterArmor(stats); }
+float ArmorWeight(const SRPGUnitStats& stats) { return LighterArmor(stats); }
+float StaffSpeed(const SRPGUnitStats& stats, CItemWeapon* weapon)
+{
+    return NewCombat::OldDamage(weapon) && Has(stats, Weave) ? Faster(NewCombat::Current().weaveSpeed) : 1;
+}
+} // namespace Talents

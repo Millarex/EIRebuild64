@@ -642,6 +642,7 @@
     <ClInclude Include="Game\Combat\NewCombatMastery.h" />
     <ClInclude Include="Game\Rpg\Talents.h" />
     <ClInclude Include="Game\Combat\TalentState.h" />
+    <ClInclude Include="Game\Units\CastRhythm.h" />
     <ClInclude Include="Game\UI\TalentWindow.h" />
     <ClInclude Include="Game\Combat\NewCombatSettings.h" />
     <ClInclude Include="Game\Combat\NewCombatRules.h" />

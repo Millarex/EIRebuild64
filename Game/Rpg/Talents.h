@@ -168,12 +168,12 @@ inline std::string Describe(int id, const NewCombat::Settings& s)
     case Surgeon: return Text(u8"Ваши раны на руках и ногах действуют на %.0f%% сильнее: враг раньше перестаёт бегать, бьёт и читает медленнее.", s.surgeonDepth);
     case Assassin: return Text(u8"Кинжал из скрытности бьёт сильнее на %.0f%%.", s.assassinDamage);
     case Moment: return Text(u8"Враг промахнулся или вы парировали удар: следующее действие быстрее на %.0f%%.", s.momentSpeed);
-    case Weave: return Text(u8"Посох и заклинания без рун быстрее на %.0f%%.", s.weaveSpeed);
+    case Weave: return Text(u8"Посох и простые заклинания быстрее на %.0f%%. Простые читаются около 3 секунд.", s.weaveSpeed);
     case Fire: return Text(u8"Магия огня +%.0f.", s.elementSkill);
     case Water: return Text(u8"Магия воды +%.0f.", s.elementSkill);
     case Air: return Text(u8"Магия воздуха +%.0f.", s.elementSkill);
     case Source: return Text(u8"Концентрации больше на %.0f%%, и возвращается она на столько же быстрее.", s.sourceBonus);
-    case Hunter: return Text(u8"Видите и достаёте луком или заклинанием на %.0f м дальше, ночью тоже.", s.hunterRange);
+    case Hunter: return Text(u8"Видите и достаёте выстрелом или заклинанием на %.0f м дальше, ночью тоже.", s.hunterRange);
     case SecondSkin: return Text(u8"Доспех на ступень легче: весит меньше на %.0f%% и меньше мешает уворачиваться.", s.skinWeight);
     case Ambidexter: return Text(u8"Два оружия требуют лишних %.0f навыка вместо %.0f. ", s.ambidexterMastery, s.pairMastery) +
         Text(u8"Парировали удар: вторая рука сразу отвечает в %.0f%% силы.", s.replyDamage);

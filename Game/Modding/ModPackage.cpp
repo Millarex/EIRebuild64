@@ -34,6 +34,7 @@
 #include "../Units/Unit.h"
 #include "../Units/UnitDatabase.h"
 #include "../Rpg/ModStatRules.h"
+#include "../Rpg/Talents.h"
 #include "../Rpg/ModStatInitialization.h"
 #include "../Units/ModNpcRefresh.h"
 #include "../World/MapObjectServer.h"
@@ -338,6 +339,9 @@ bool CModPackage::Regenerate(SRPGCommonStats&common,SRPGUnitStats&stats,CUnit*un
  bool changed=lua_toboolean(state,-1)!=0;
  if(!std::isfinite(stagedCommon.ssHP.fpCurrent)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpCurrent)||!std::isfinite(stagedCommon.ssMP.fpMax))throw std::runtime_error("Invalid regenerated resource");
  for(const auto&h:staged.hls)if(!std::isfinite(h.fpHP))throw std::runtime_error("Invalid regenerated hit location");
+ if(Talents::Has(staged,Talents::Source)&&stagedCommon.ssMP.fpCurrent>common.ssMP.fpCurrent) // «Исток»
+  stagedCommon.ssMP.fpCurrent=(std::min)((std::max)(stagedCommon.ssMP.fpMax,stagedCommon.ssMP.fpCurrent),
+   common.ssMP.fpCurrent+(stagedCommon.ssMP.fpCurrent-common.ssMP.fpCurrent)*Talents::Faster(NewCombat::Current().sourceBonus));
  // New combat: running is free, but concentration does not come back meanwhile.
  if(NewCombat::Enabled()&&unit->GetOwner()&&unit->IsMoving()&&unit->GetShowPose()==UP_RUN)stagedCommon.ssMP.fpCurrent=(std::min)(common.ssMP.fpCurrent,stagedCommon.ssMP.fpMax);
  frame.scope->CommitItems();stats=staged;common=stagedCommon;
@@ -463,6 +467,35 @@ bool CModPackage::NpcArmorPercepts(CUnit&unit,CUnit*fallback,float&sight,float&h
  }
  return false;
 }
+// «Глаза хищника» и раны «Хирурга»: поверх того, что насчитал мод.
+static void ApplyTalents(SRPGUnitStats&stats,CUnit&unit,float haste){
+ if(!NewCombat::Enabled())return;
+ const auto rules=NewCombat::Current();
+ if(Talents::Has(stats,Talents::Hunter)){
+  float&sight=stats.senses[RPGS_SIGHT].fpEffectiveValue,&night=stats.senses[RPGS_INFRA].fpEffectiveValue;
+  night=Talents::NightSight(sight,night,rules.hunterRange);sight+=rules.hunterRange;
+ }
+ float hand=1,leg=1,deepHand=1,deepLeg=1;
+ for(auto&part:stats.hls){
+  if(part.state==RPGALS_NOTUSED||part.fpSurgeon<=0||part.fpMaxHP<=0)continue;
+  part.fpSurgeon=NewCombat::Clamp(part.fpSurgeon,0,(std::max)(0.f,part.fpMaxHP-part.fpHP)); // вылеченное не помним
+ }
+ for(const auto&part:stats.hls){
+  if(part.state==RPGALS_NOTUSED||part.fpMaxHP<=0)continue;
+  const float plain=NewCombat::Clamp(part.fpHP/part.fpMaxHP,0,1),deep=Talents::WoundShare(rules,part.fpHP,part.fpMaxHP,part.fpSurgeon);
+  if(part.hlt==RPGHLT_HAND){hand=(std::min)(hand,plain);deepHand=(std::min)(deepHand,deep);}
+  if(part.hlt==RPGHLT_LEG){leg=(std::min)(leg,plain);deepLeg=(std::min)(deepLeg,deep);}
+ }
+ if(deepHand<hand){
+  const float slower=Talents::HandSpeed(deepHand)/Talents::HandSpeed(hand);
+  float&action=stats.action.fpEffectiveValue;action=(std::max)(1.f,(action-haste)*slower+haste);
+  stats.fpActionDamageModifier*=slower;
+ }
+ if(deepLeg<leg&&stats.fpMoveDamageModifier<1){ // летающим рана ноги не мешает
+  const float slower=Talents::LegSpeed(deepLeg)/Talents::LegSpeed(leg);
+  stats.move.fpEffectiveValue*=slower;stats.fpMoveDamageModifier*=slower;
+ }
+}
 bool CModPackage::RecalcUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,CUnit&unit){
  auto statsFailure=[&](const char* reason,const SRPGUnitStats& s,const SRPGCommonStats& c){char message[768];
  snprintf(message,sizeof(message),"%s\nUnit ID=%u prototype=%s\nHP=%g MP=%g bodyWeight=%g\nMove=%g sight=%g hearing=%g",reason,unsigned(unit.GetID()),static_cast<LPCSTR>(unit.GetPrototype()?unit.GetPrototype()->szName:"<none>"),double(c.ssHP.fpMax),double(c.ssMP.fpMax),double(s.hls[RPGHL_BODY].fpHPWeight),double(s.move.fpEffectiveValue),double(s.percepts[RPGS_SIGHT].fpEffectiveValue),double(s.percepts[RPGS_HEARING].fpEffectiveValue));return std::runtime_error(message);};
@@ -485,6 +518,7 @@ bool CModPackage::RecalcUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,CUn
  for(auto*c:candidates)if(c&&c->GetID()==unit.GetID()&&c->GetSubtypeID()==unit.GetSubtypeID()){ArmorModifiers found;if(CollectArmor(*c,found)){mods=found;hasMods=true;break;}}
  if(!hasMods){auto it=npcArmorCache.find(unit.GetID());if(it!=npcArmorCache.end()&&it->second.subtype==unit.GetSubtypeID()){mods=it->second;hasMods=true;}}
  if(hasMods){staged.move.fpEffectiveValue*=(std::max)(0.f,1+mods.speed*.01f);staged.percepts[RPGS_SIGHT].fpEffectiveValue=(std::max)(0.f,staged.percepts[RPGS_SIGHT].fpEffectiveValue+mods.sight);staged.percepts[RPGS_HEARING].fpEffectiveValue=(std::max)(0.f,staged.percepts[RPGS_HEARING].fpEffectiveValue+mods.hearing);}}
+ ApplyTalents(staged,unit,effects[SPELL_ID_SPEED]-effects[SPELL_ID_SLOW]);
  if(!std::isfinite(staged.move.fpEffectiveValue)||!std::isfinite(staged.percepts[RPGS_SIGHT].fpEffectiveValue)||!std::isfinite(staged.percepts[RPGS_HEARING].fpEffectiveValue)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpMax))throw statsFailure("Invalid final unit stats",staged,stagedCommon);
  // Map allocation happens before publication. The remaining assignments/setters do not throw.
  if(hasMods)npcArmorCache[unit.GetID()]=mods;else if(npc)npcArmorCache.erase(unit.GetID());
@@ -515,8 +549,9 @@ float CModPackage::GetModifiedHealth(SRPGUnitStats&stats,const CUnit&unit,float 
 float CModPackage::CalcBaseHealth(const SRPGUnitStats&s){return StatsNumber("CalcBaseHealth",s);}
 float CModPackage::CalcBaseMana(const SRPGUnitStats&s){
  // New combat: the pool is concentration and grows with intelligence. The formula stays the mod's own.
- if(!NewCombat::Enabled())return StatsNumber("CalcBaseMana",s);
- SRPGUnitStats concentration=s;concentration.psDexterity=s.psIntelligence;return StatsNumber("CalcBaseMana",concentration);
+ const float source=Talents::Has(s,Talents::Source)?Talents::Faster(NewCombat::Current().sourceBonus):1;
+ if(!NewCombat::Enabled())return StatsNumber("CalcBaseMana",s)*source;
+ SRPGUnitStats concentration=s;concentration.psDexterity=s.psIntelligence;return StatsNumber("CalcBaseMana",concentration)*source;
 }
 void CModPackage::RedistributeResources(SRPGUnitStats&stats,SRPGCommonStats&common,CUnit&unit){
  CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
@@ -1897,6 +1932,7 @@ void CModPackage::CampInfo(CPersonage&pers,CUnit*unit,int&capacity,float&seconds
  }
  float cycle=points*(fabs(actions)>.00001f?15/actions:1);
  if(NewCombat::Enabled()&&right&&capacity>0)cycle/=NewCombat::SpeedMultiplier(NewCombat::Current(),float(pers.GetItemsWeight())/capacity);
+ cycle/=Talents::StaffSpeed(pers.stats,right);
  seconds=int(cycle)/15.0f/attacks;
 }
 int CModPackage::AttackCycle(const SRPGUnitStats&stats,const CUnit&unit,bool attack){
@@ -1909,6 +1945,7 @@ int CModPackage::AttackCycle(const SRPGUnitStats&stats,const CUnit&unit,bool att
  }}}
  cycle=points*action;
  if(NewCombat::Enabled()&&IsIDofPersonage(unit.GetID())&&stats.fpMaxEncumbrance>0)cycle/=NewCombat::SpeedMultiplier(NewCombat::Current(),float(unit.GetItemsWeight())/stats.fpMaxEncumbrance);}
+ if(attack)cycle/=Talents::StaffSpeed(stats,unit.GetCurrentQWeapon());
  if(!std::isfinite(cycle)||cycle<INT_MIN||cycle>INT_MAX)throw std::runtime_error("Attack cycle out of range");return int(cycle);
 }
 
@@ -1937,12 +1974,16 @@ ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&u
  int maxWeight=CombatInt(capacity*(1+jewelry)*unitNumber("GetSetsEncumbrance",unit)),weight=CombatInt(unit.GetItemsWeight());
  if(rw){BeginCallback("GetOverloadParryOnServer");lua_pushinteger(state,weight);lua_pushinteger(state,maxWeight);float overload=finish("GetOverloadParryOnServer",2);if(auto*report=CombatFeed::Active())report->overload=overload;float right=clientNumber("GetWeaponParryChance",current)*overload;d.parryChance=left<0?right:ModCombat::ParryUnion(right,clientNumber("GetWeaponParryChance",left)*overload);}
  d.parry=CombatInt(d.parryChance)>roll;
+ // Щит за спиной не блокирует и магию: в скрипте мода он считается из любой ячейки.
+ if(NewCombat::Enabled()&&d.block>0&&!NewCombat::ShieldInHand(unit))
+  for(int i=0;i<int(QI_MAX_WEAPONS);++i)if(auto*w=unit.GetQWeapon(i))if(w->GetWeaponType()==RPGWST_HANDS1){d.block=0;break;}
  if(ap.fBackStabMultiplier!=1||unit.HasSpellEffect(SPELL_ID_STUN)){d.block=0;d.parry=false;}
  if(attacker){
  auto complex=[&](int field){BeginCallback("GetComplexSummStats");ModLua::Push(state,attacker,frame.scope);lua_pushinteger(state,field);return finish("GetComplexSummStats",2);};
  if(ap.hl==RPGHL_ALL){d.damageMultiplier=MagicMultiplier(*attacker,ap);
  }else if(ap.hl==RPGHL_HEAD||(CombatSetting("JMVAnatomyLimbDamage")&&ap.hl>=RPGHL_LHAND&&ap.hl<=RPGHL_RLEG)){d.damageMultiplier=1+attacker->GetUserUnitStats()->GetPerkModifier(20)*.01f;if(ap.hl==RPGHL_HEAD)d.damageMultiplier*=1+complex(19)*.01f;}
  }
+ if(auto*server=AuthoritativeServer(&unit))d.damageMultiplier*=server->ReadingGuard(); // «Железная воля»
  if(!std::isfinite(d.block)||!std::isfinite(d.parryChance)||!std::isfinite(d.damageMultiplier))throw std::runtime_error("Invalid incoming combat result");return d;
 }
 ModCombat::Defense CModPackage::IncomingCustomAttack0(const SRPGUnitStats&stats,CUnit&unit,CUnit*attacker,const SRPGAttackPortion&ap){

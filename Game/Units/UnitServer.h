@@ -9,10 +9,12 @@
 
 ==========================================================================================================*/
 /////////////////////////////////////////////////////////////////////////////////////
+#include <functional>
 #include <utility>
 #include <cstdint>
 
 #include "Unit.h"
+#include "../Combat/TalentState.h"
 #include "../World/MapObjectServer.h"
 #include "../AI/aiUnitLogic.h"
 #include "../AI/aiMap.h"
@@ -443,6 +445,19 @@ private:
     DWORD dwFutureEnemies; // маска, показывающая врагов, о которых уже сообщили но они еще не
                            // активизированы
 public:
+    Talents::State talents; // недолгие последствия умений героя, в сохранение не идут
+    bool IsReading() const;
+    float ReadingGuard() const;       // «Железная воля»: доля урона, которая проходит во время чтения
+    float CastSpeed(CSpell *pSpell) const; // во сколько раз умения ускоряют это чтение
+private:
+    void RewardKill(CUnit *killer);
+    void EnterRage();
+    bool Stun(float seconds);
+    void ReapNeighbour(CUnit *struck, float damage);
+    void ReplyWithLeft(CUnit *target);
+    std::function<void()> TalentsAfterStrike(const NewCombat::Strike &blow, const NewCombat::Outcome &outcome, CUnit *attacker,
+                                             CItemWeapon *weapon, float lost);
+public:
     friend class CModPackage;
     friend class CAIUnitLogic; // source-equivalent follower wish-pose synchronization
     bool CanRequestWeaponSkill(int slot,CMapObject*target);
@@ -543,7 +558,7 @@ private:
     DWORD GetPoseAnimationMask(const SL1Pose &pose);
     DWORD GetAnimationWeaponMask();
     void GetAttackAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand cmd, DWORD dwAttackFlags);
-    void GetCastAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand cmd, int nLength);
+    void GetCastAnimation(SL0AnimationSeq &res, int &nHit, EUnitCommand cmd, int nLength, float fpSpeed);
     void GetSufferAnimation(SL0AnimationSeq &res, int nSufferDirection, bool bDiyng, bool bMoving);
     void GetIdleAnimation(SL0AnimationSeq &res);
     SL0AnimationSeq *GetIdleAnimation();
@@ -618,7 +633,8 @@ private:
     // ATTACK EXECUTION
     // bBackstab в данном случае показывает, что взаимное положение юнитов допускает
     // использование навыка backstab, направление удара вычисляется в CalcAttackDirection()
-    BOOL ProcessAttackPortionOwned(SRPGAttackPortion*, CUnit*, CUnit*, bool inheritedDefense, bool explicitCustom);
+    BOOL ProcessAttackPortionOwned(SRPGAttackPortion*, CUnit*, CUnit*, bool inheritedDefense, bool explicitCustom,
+                                  std::function<void()> &afterStrike);
     BOOL CreateCustomAttackPortion0(SRPGAttackPortion&);
     BOOL CreateConditionalRetailAttackPortion(SRPGAttackPortion &ap, BOOL bBackstab,
                                              ERPGHitLocations eAttackLocation, bool bCalledShot);
@@ -727,7 +743,7 @@ public:
     virtual void RecalcAIParams();
     //
     // DAMAGE Processing of some actions influencing health of unit
-    bool ApplyDirectDamage(float amount);
+    bool ApplyDirectDamage(float amount, CUnit *attacker = nullptr);
     BOOL ProcessCustomAttackPortion(SRPGAttackPortion*, CUnit*, CUnit*);
     virtual BOOL ProcessAttackPortion(SRPGAttackPortion *lpAttackPortion, CUnit *pAttacker,
                                       CUnit *pExpDest);

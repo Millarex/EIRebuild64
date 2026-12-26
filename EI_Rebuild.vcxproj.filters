@@ -1767,6 +1767,9 @@
     <ClInclude Include="Game\Combat\TalentState.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Units\CastRhythm.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
     <ClInclude Include="Game\UI\TalentWindow.h">
       <Filter>Game\UI</Filter>
     </ClInclude>

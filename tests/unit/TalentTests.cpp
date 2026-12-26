@@ -2,6 +2,7 @@
 #include "Game/Combat/TalentState.h"
 #include "Game/Combat/CombatReport.h"
 #include "Game/Rpg/Talents.h"
+#include "Game/Units/CastRhythm.h"
 #include "Game/UI/TalentWindow.h"
 #include "external/owned-renderer/Source/combat_icons.h"
 
@@ -189,7 +190,7 @@ TEST_CASE("«Железная воля»: минус 10% цены за проп�
     CHECK(state.Cost(s) == doctest::Approx(.7f));
     state.endured = 9;
     CHECK(state.Cost(s) == doctest::Approx(.5f));
-    state.EndReading();
+    state.BeginReading();
     CHECK(state.Cost(s) == doctest::Approx(1));
 }
 
@@ -221,4 +222,32 @@ TEST_CASE("«Вторая кожа»: доспех на ступень легч�
     CHECK(NewCombat::Lighter(ArmorClass::SuperHeavy) == ArmorClass::Heavy);
     CHECK(NewCombat::Lighter(ArmorClass::Medium) == ArmorClass::Light);
     CHECK(NewCombat::Lighter(ArmorClass::Light) == ArmorClass::Light);
+}
+
+TEST_CASE("Чтение: общее время прежнее, выпуск ближе к концу, ускорение действует и на простые")
+{
+    const auto total = [](const CastRhythm::Plan& plan) { return plan.Release() + plan.ending; };
+    const auto simple = CastRhythm::Make(20, 48, 14, 1); // короче движения чтения не бывает
+    CHECK(total(simple) == 48);
+    CHECK(simple.Release() == 38);
+    const auto arrow = CastRhythm::Make(124, 48, 14, 1);
+    CHECK(total(arrow) == 124);
+    CHECK(arrow.Release() == 114);
+    CHECK(arrow.raise == 14);
+    const auto quick = CastRhythm::Make(20, 48, 14, 1.2f);
+    CHECK(total(quick) == 40);
+    CHECK(quick.Release() == 30);
+    const auto extreme = CastRhythm::Make(1, 48, 14, 8);
+    CHECK(total(extreme) == 6);
+    CHECK(extreme.Release() >= 1);
+}
+
+TEST_CASE("«Железная воля» снимает долю прошедшего урона")
+{
+    NewCombat::Settings s;
+    NewCombat::Strike strike;
+    NewCombat::Target target;
+    const float whole = NewCombat::Pass(s, strike, target, 1, 20, 0, false);
+    target.guard = .75f;
+    CHECK(NewCombat::Pass(s, strike, target, 1, 20, 0, false) == doctest::Approx(whole * .75f));
 }

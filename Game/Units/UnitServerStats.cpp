@@ -3,6 +3,7 @@
 #include "../Encounters/ModGolemReflect.h"
 #include "../Magic/ModTacticalSpells.h"
 #include "../Rpg/ModStatRules.h"
+#include "../Combat/NewCombatRules.h"
 #include "../AI/aiSettings.h"
 // CUnitServer: параметры RPG, броня, оружие и заметность.
 /////////////////////////////////////////////////////////////////////////////////////
@@ -248,7 +249,12 @@ float CUnitServer::GetVisionDetect() const
 float CUnitServer::GetFSSoundDetect() const
 {
     RidingExposure riding;
-    return RidingDetection(lpUnit,riding)?riding.sound:rpgUnitStats.percepts[RPGS_HEARING].fpEffectiveValue*fpModSound;
+    if(RidingDetection(lpUnit,riding))return riding.sound;
+    // Щит в руке шумит. Считается здесь, а не при пересчёте характеристик: смена оружия их не пересчитывает.
+    float shield=1;
+    if(NewCombat::Enabled()&&lpUnit->GetOwner())if(auto*item=NewCombat::ShieldInHand(*lpUnit))
+        shield+=NewCombat::ShieldNoise(NewCombat::Current(),item->CItem::GetWeight())*.01f;
+    return rpgUnitStats.percepts[RPGS_HEARING].fpEffectiveValue*fpModSound*shield;
 }
 void CUnitServer::RecalcAIParams()
 {

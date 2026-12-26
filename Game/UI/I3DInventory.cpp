@@ -1195,6 +1195,18 @@ void CI3DObjectItemInfo::FormTextInfo()
 						}
 						if (pWeapon->GetWeaponType() != RPGWST_HANDS1 && mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 6) != 0)
 							row("string infoitem_47", CombatReport::Format("%.0f%%", sheet.parry));
+						if (pWeapon->GetWeaponType() == RPGWST_HANDS1)
+						{
+							// Цена щита, пока он в руке. За спиной он только весит.
+							const auto rules = NewCombat::Current();
+							const float weight = pWeapon->CItem::GetWeight();
+							pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"В руке уворот: %+.0f%%", -NewCombat::ShieldDodge(rules, weight))).c_str(),
+								rc, 0, color, DT_LEFT);
+							rc += shift;
+							pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"В руке шум: %+.0f%%", NewCombat::ShieldNoise(rules, weight))).c_str(),
+								rc, 0, color, DT_LEFT);
+							rc += shift;
+						}
 					}
 					if (!sheet.known && mod->InfoProperty("GetWeaponPropsInside", weaponProt.GetString(), 4) != 0)
 					{
