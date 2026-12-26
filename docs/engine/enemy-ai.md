@@ -138,3 +138,14 @@ CUMPlayer::CommandUnit в PC_IDLE сначала пробует UpdateCompanionA
 Для нового выбора SeekTargets вызывает GetAggressiveTarget (в PC_SWARM с fpSwarmRadius), отбрасывает цели дальше 1,10 × max(GetVisionSense, GetLifeSense) **самой цели**, затем AddAttackedTargets добавляет цели товарищей. Например, при чувствах врага 10 и 6 дистанция 12 исключает его на первом проходе. На время FindBestTarget ставится UNIT_DONTMOVE. В Units/Unit.cpp, GetMaxAttackPathLength для героя с этим флагом предел min(10,d) × 3 + 10 вместо миллиона.
 
 SeekTargets и GetGroup при вступлении в бой останавливают через DoStop остальных участников группы следования, которые не атакуют и не колдуют. Например, идущий за лучником мечник может остановиться при первом выстреле. Для автоматической атаки очищается pTarget.
+
+## 10. Скрипты карт
+
+Scripting/Script.cpp, CScriptThreadState::Segment. Ниже имена обработчиков команд, не синтаксис редактора.
+
+- SC_FOLLOW, SC_ATTACK, SC_CAST вызывают StartFollow, StartAttack, StartCast (слот 0, точка). SC_RESETTARGET вызывает ResetLogic. CAIUnitLogic::StartAttack записывает US_ATTACK и цель, выдаёт CmdAttack. Например, приказ атаковать лекаря сам по себе не удаляет патруль.
+- SC_IDLE, SC_GUARD, SC_SENTRY задают режим. CAIUnitLogic::SetGuard очищает мотивы, добавляет охрану, подозрение, агрессию, реакцию на труп и страх, вызывает StartIdle. Например, поставленный на пост враг может покинуть его ради боя.
+- SC_UM_CLEAR очищает набор. SC_UM_SENTRY, SC_UM_GUARD, SC_UM_GUARDEX, SC_UM_FOLLOW и SC_UM_PATROL добавляют поведения. SC_UM_PATROLCLEAR, SC_UM_PATROLADDPOINT и SC_UM_PATROLADDPOINTLOOK правят маршрут и взгляд. Например, добавление патруля оставляет конкурирующую агрессию.
+- SC_UM_PLAYER вызывает SetPlayer. SC_UM_AG заменяет подозрение, агрессию, наблюдение за трупами и страх. При 0 вызывает AddFear(true), при 1–3 AddFear(false), при 2 добавляет месть, при 3 агрессию. Все четыре добавляют подозрение и наблюдение за трупами. Например, при 2 одного появления героя может не хватить для атаки.
+
+При конфликте важна последовательность. После SC_ATTACK следующий CAIUnitLogic::Segment может вновь выбрать мотив по §1, но во время IsL1Attacking выбор пропускается. Универсального старшинства разового приказа над ИИ не найдено.
