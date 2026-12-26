@@ -1429,8 +1429,9 @@ BOOL CUnitClientSpecific::AssembleTexture(BOOL bPrimaryTexture, CString &szTextu
             if (pShape) {
                 CItemWeapon::FormTextureNameMask(szFileName, CItem::GetShape(dwItem), CItem::GetMaterial(dwItem));
                 szFileName = lpUnit->GetMaskName() + szFileName + ".mmp";
-                const int atlasSlot = pShape->dwTypeID == RPGWST_HANDS1 ? 3 : 1;
-                set.equipmentSlots[atlasSlot] = int(set.szTextures.GetSize());
+                // A shield uses the left weapon's place: every lh2.shield model maps
+                // to that quadrant, anywhere else it samples empty, clear texels.
+                set.equipmentSlots[1] = int(set.szTextures.GetSize());
                 set.szTextures.Add(szFileName);
             }
         }

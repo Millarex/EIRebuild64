@@ -14,7 +14,7 @@ struct STextureSetDescription
     // resulting texture dimention
     DWORD dwTextureDimention;
     int characterAtlas = 0; // 1 body, 2 equipment; native composition metadata only
-    int equipmentSlots[4] = {-1, -1, -1, -1}; // right, left, helm, shield
+    int equipmentSlots[4] = {-1, -1, -1, -1}; // right hand, left hand or shield, helm, unused
 };
 /////////////////////////////////////////////////////////////////////////////////////
 // class CTextureManager : public CResourceManager
