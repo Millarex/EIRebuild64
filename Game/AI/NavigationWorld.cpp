@@ -56,7 +56,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
     searchTurns={};positionCursors.clear();yieldFailures.clear();
-    loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();attackGoals.clear();positionFailures.clear();queryObstacles=nullptr;queryReuse=nullptr;
+    loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();attackGoals.clear();positionFailures.clear();blockedApproaches.clear();queryObstacles=nullptr;queryReuse=nullptr;
     sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
     if(baker) {
@@ -953,7 +953,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
                 }
                 if(deferred?SameApproach(saved.source,saved.center,from,reference):
                     Distance(saved.center,center)<=1.f&&Distance(saved.source,from)<=1.f) {
-                    if(deferred&&unit->IsHero())*deferred=true;
+                    if(deferred)*deferred=saved.waiting;
                     return false;
                 }
             }
@@ -1065,15 +1065,42 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
             ++unreachable;continue;
         }
         if(!preview)YieldAlong(unit,candidate.position,candidate.position);
+        if(limited)blockedApproaches.erase(id);
         result=candidate;return true;
     }
+    // A walking target may come back within reach, so a chase gets the same wait.
+    // At a standing target wait only for bodies: if the nearest free position
+    // stays out of reach without them, no amount of waiting opens the way.
+    const bool chase=victim&&victim->IsMoving();
+    const auto routed=(std::min)(unsigned(admitted.size()),3u);
+    bool blocked=deferred&&unit->IsHero()&&(chase||(routed?!obstacles.empty():occupied>0));
+    if(blocked&&!chase&&routed) {
+        if(limited&&begin<routed&&!takeTurn()) {
+            cursor.index=routed;
+            positionCursors[id]=cursor;
+            return false;
+        }
+        queryObstacles=nullptr;
+        CAIRoute route;
+        Route detail;
+        blocked=map.NavRoute(unit,from,admitted.front().position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,&detail,&admitted.front());
+        if(detail.status==Status::Updating) {
+            if(wait)*wait=Navigation::ApproachWait::Updating;
+            if(limited) {
+                cursor.index=routed;
+                positionCursors[id]=cursor;
+            }
+            *deferred=true;return false;
+        }
+    }
+    if(blocked&&limited)blocked=blockedApproaches[id].Wait(targetId,from,reference);
     CorePerf::Tally(CorePerf::TallyNoPosition);
     auto& failures=positionFailures[unit->GetID()];const auto now=GetTickCount64();
     failures.erase(std::remove_if(failures.begin(),failures.end(),[&](const PositionFailure& f){return (!f.stationary&&f.after<=now)||f.generation!=mesh->generation;}),failures.end());
     const bool stationary=deferred&&!occupied&&obstacles.empty()&&Distance(center,reference)<.001f;
-    failures.push_back({reference,from,inner,outer,targetId,mesh->generation,now+1500,stationary});
-    if(deferred&&unit->IsHero()&&!stationary)*deferred=true;
-    GameJournal::Event("NAV","free_position_failed","unit=%d reason=no_candidate center=(%.3f,%.3f,%.3f) inner=%.3f outer=%.3f candidates=%zu support_rejected=%u occupied=%u unreachable=%u",unit->GetID(),center.x,center.y,center.z,inner,outer,candidates.size(),supportRejected,occupied,unreachable);
+    failures.push_back({reference,from,inner,outer,targetId,mesh->generation,now+1500,stationary,blocked});
+    if(deferred)*deferred=blocked;
+    GameJournal::Event("NAV","free_position_failed","unit=%d reason=%s center=(%.3f,%.3f,%.3f) inner=%.3f outer=%.3f candidates=%zu support_rejected=%u occupied=%u unreachable=%u",unit->GetID(),blocked?"waiting":"no_candidate",center.x,center.y,center.z,inner,outer,candidates.size(),supportRejected,occupied,unreachable);
     return false;
 }
 bool NavigationWorld::Accessible(CUnit* unit,Point point,float horizontal,Location& result) {

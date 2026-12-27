@@ -46,6 +46,21 @@ struct PositionCursor {
     void KeepAlive(unsigned now) { if(now-tick<=MaxAge)tick=now; }
 };
 
+// The party waits for bodies to clear an attack position, but not forever.
+// The count belongs to one approach: a target that moves away starts a new one.
+struct BlockedApproach {
+    static constexpr unsigned Limit = 3;
+    int target = -1;
+    Point source{}, center{};
+    unsigned attempts = 0;
+    bool Wait(int id, Point from, Point goal) {
+        if(target!=id || !SameApproach(source,center,from,goal))*this={id,from,goal,0};
+        if(attempts>=Limit)return false;
+        ++attempts;
+        return true;
+    }
+};
+
 struct QueueWait {
     std::uint64_t total=0, count=0;
     unsigned worst=0;

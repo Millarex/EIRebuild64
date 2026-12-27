@@ -136,6 +136,20 @@ TEST_CASE("Waiting for a turn keeps the next position, an abandoned search expir
     CHECK_FALSE(saved.Matches(7,{},{4,0,0},60+PositionCursor::MaxAge+1));
 }
 
+// Bug found on 2026-12-27: any neighbour made the party wait for an unreachable target forever.
+TEST_CASE("The party waits for bodies three times, then the attack is refused")
+{
+    BlockedApproach blocked;
+    for(int attempt=0;attempt<3;++attempt) CHECK(blocked.Wait(7,{},{5,0,0}));
+    CHECK_FALSE(blocked.Wait(7,{},{5,0,0}));
+    CHECK_FALSE(blocked.Wait(7,{},{5.5f,0,0}));
+    // Another target or a target that moved away is a new approach.
+    CHECK(blocked.Wait(7,{},{8,0,0}));
+    CHECK(blocked.Wait(8,{},{8,0,0}));
+    blocked={};
+    CHECK(blocked.Wait(8,{},{8,0,0}));
+}
+
 // Bug found on 2026-12-27: while the target walked, only the first position was ever tried and no refusal followed.
 TEST_CASE("A walking target does not restart the list of attack positions")
 {

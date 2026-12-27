@@ -67,8 +67,9 @@ class NavigationWorld {
     struct AttackGoal {int target=0;Navigation::Point center;Navigation::Location endpoint;float reach=0;std::uint64_t generation=0;};
     std::map<int,AttackGoal> attackGoals;
     std::map<int,Navigation::PositionCursor> positionCursors;
-    struct PositionFailure {Navigation::Point center,source;float inner=0,outer=0;int target=0;std::uint64_t generation=0,after=0;bool stationary=false;};
+    struct PositionFailure {Navigation::Point center,source;float inner=0,outer=0;int target=0;std::uint64_t generation=0,after=0;bool stationary=false,waiting=false;};
     std::map<int,std::vector<PositionFailure>> positionFailures;
+    std::map<int,Navigation::BlockedApproach> blockedApproaches;
     bool ObserveAir(CUnit* unit,AirEvent event,unsigned& suppressed);
     bool loaded=false;
     bool iceVariant=false;
@@ -160,7 +161,9 @@ public:
     void ForgetUnit(int id) {
         for(auto it=yieldFailures.begin();it!=yieldFailures.end();)
             if(it->first.first==id||it->first.second==id)it=yieldFailures.erase(it);else ++it;
-        pathSearches.erase(id);Stop(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id); }
+        pathSearches.erase(id);Stop(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id);blockedApproaches.erase(id); }
+    // An explicit order gives the unit its full wait again.
+    void NewAttackOrder(int id) { blockedApproaches.erase(id); }
     bool Goal(CUnit* unit,Navigation::Point reference,Navigation::Location& result);
     float Radius(CUnit* unit) { return (std::max)(.05f,Body(unit).radius); }
     bool RandomGoal(CUnit* unit,Navigation::Point center,float radius,Navigation::Point& goal,Navigation::RandomShape shape=Navigation::RandomShape::Circle);

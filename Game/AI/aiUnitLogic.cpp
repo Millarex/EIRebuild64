@@ -1757,6 +1757,7 @@ void CUMPlayer::DoAttack(CAIUnitLogic &logic, CMapObject *_pTarget, ERPGHitLocat
     cmdState = PC_IDLE;
     pursuit.Remember(hl,_bRun,manualWeaponSkill && pTarget==_pTarget);
     pTarget = _pTarget;
+    theWorldServer.aiMap.Navigation().NewAttackOrder(logic.GetUnit()->GetID());
     logic.StartPlayerAttack(_pTarget, hl, _bRun);
     if (!manualWeaponSkill)
         UpdateCompanionAttack(logic);
