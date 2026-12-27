@@ -22,15 +22,21 @@ TEST_CASE("Blocked movement pauses for three retries and resets on progress or a
     DetourRetry retry;
     using Action = DetourRetry::Action;
     CHECK_FALSE(retry.Schedule(9,false));
-    for(unsigned tick=10;tick<28;tick+=6) {
+    retry.Hit();
+    unsigned tick=10;
+    for(unsigned delay:{20u,55u,110u}) {
         REQUIRE(retry.Schedule(tick,true));
         CHECK(retry.Decide(tick,true)==Action::Wait);
-        CHECK(retry.Decide(tick+5,true)==Action::Wait);
-        CHECK(retry.Decide(tick+6,true)==Action::Proceed);
+        CHECK(retry.Decide(tick+delay-1,true)==Action::Wait);
+        CHECK(retry.Decide(tick+delay,true)==Action::Proceed);
         CHECK(retry.Decide(tick+1,false)==Action::Cancel);
-        CHECK(retry.Decide(tick+6,false)==Action::Cancel);
+        CHECK(retry.Decide(tick+delay,false)==Action::Cancel);
+        tick+=delay;
     }
-    CHECK_FALSE(retry.Schedule(28,true));
+    CHECK(tick==195);
+    CHECK_FALSE(retry.Schedule(tick,true));
+    retry.Hit();
+    CHECK(retry.Decide(tick,true)==Action::Cancel);
     retry={};
     CHECK(retry.Schedule(29,true));
     retry={};

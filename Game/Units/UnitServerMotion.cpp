@@ -401,10 +401,7 @@ void CUnitServer::L1ExecMove()
     auto canWait = [&]() {
         if (!nextCommand.IsEmpty() || !(curCommand.IsMove() || curCommand.IsSkill()) ||
             path.navigationTurned || curCommand.windApproach) return false;
-        auto* player = lpUnit->GetOwner();
-        if (!player) return false;
-        auto* server = static_cast<CPlayerServer*>(player->GetPlayerSpecific());
-        return server && server->dangerState != WDS_COMBAT;
+        return lpUnit->GetOwner() != nullptr;
     };
     auto pauseRoute = [&]() {
         segment.Freeze(1);
