@@ -1335,6 +1335,9 @@
     <ClInclude Include="Game\dx11\FakeDX7.h">
       <Filter>Game\dx11</Filter>
     </ClInclude>
+    <ClInclude Include="Game\dx11\ScopedRenderStates.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Graphics\Renderer.h">
       <Filter>Game\Graphics</Filter>
     </ClInclude>

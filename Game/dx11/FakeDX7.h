@@ -7,5 +7,10 @@ class FakeD3D7State
 public:
     RenderStateMap render_state;
     void SetRenderState(int key, DWORD value);
-    void GetRenderState(int key, DWORD *value) { *value = render_state[key]; };
+    // Reading a state must not add it: see ScopedRenderStates.h.
+    void GetRenderState(int key, DWORD *value) const
+    {
+        const auto it = render_state.find(key);
+        *value = it == render_state.end() ? 0 : it->second;
+    }
 };

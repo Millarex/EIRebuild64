@@ -1,9 +1,26 @@
 #include "doctest/doctest.h"
+#include "Game/dx11/ScopedRenderStates.h"
 #include "external/owned-renderer/Source/embedded_figure_run.h"
 
 using Run = owned::EmbeddedFigureRun;
 
 TEST_SUITE_BEGIN("Интерфейс");
+
+TEST_CASE("Карточка лагеря возвращает состояния отрисовки как были, незаданное остаётся незаданным")
+{
+    // 23 is ZFUNC: the game never sets it, and a zero left there took the
+    // terrain out of the depth prepass after the first camp.
+    std::map<int, unsigned long> states{{7, 0}, {14, 1}};
+    const auto before = states;
+    {
+        const ScopedRenderStates<unsigned long> scope(states, {{7, 1}, {14, 0}, {23, 4}});
+        CHECK(states[7] == 1);
+        CHECK(states[14] == 0);
+        CHECK(states[23] == 4);
+    }
+    CHECK(states == before);
+    CHECK(states.count(23) == 0);
+}
 
 // 23.12.2026: каждая фигура интерфейса отправлялась отдельно, это стоило около 4,7 мс на кадр.
 TEST_CASE("Обычная фигура интерфейса ждёт соседей, особая рисуется отдельно")
