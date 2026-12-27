@@ -68,6 +68,10 @@ public:
     CModPackage& operator=(const CModPackage&)=delete;
     bool RegisteredLootEnabled() const { return registeredLoot; }
     const MineralVeins::List& Veins() const { return veins; }
+    // Сколько единиц материала даёт тело врага, 0: всё, как в моде. Имя прототипа как в базе.
+    int LootNorm(const char* prototype) const { const auto found=lootNorm.find(prototype);return found==lootNorm.end()?0:found->second; }
+    struct QuestReward { std::string briefing, item; };
+    const std::vector<QuestReward>& QuestRewards() const { return questRewards; }
     bool BaseCompanionExperienceEnabled() const { return baseCompanionExperience; }
     bool SinglePlayerAllowed() const { return singlePlayerAllowed; }
     bool ExtendActiveObjectsArea() const { return extendActiveObjectsArea; }
@@ -256,7 +260,12 @@ private:
     std::unordered_map<std::string,SocialStealth::Profile> disguiseProfiles;
     bool registeredLoot=false;
     MineralVeins::List veins;
+    std::unordered_map<std::string,int> lootNorm;
+    std::vector<QuestReward> questRewards;
+    template<class Row> void ReadOwnTable(const char* name,int columns,Row row);
     void LoadVeins();
+    void LoadLootNorm();
+    void LoadQuestRewards();
     float experienceLimit=-1.0f;
     ModSettingsPolicy::Profile settingsProfile;
     ModSpellAddon::Profile spellAddon;

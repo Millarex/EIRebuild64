@@ -60,7 +60,8 @@ BOOL SRPGScienceStats::CanOpen(const SRPGScienceStats &door) const
                 return TRUE;
         }
         if (dwTools & door.dwTools & (RPGTOOL_HAND | RPGTOOL_PICKLOCK | RPGTOOL_CROWBAR))
-            return door.dwSkill == 0 || static_cast<LONG>(dwSkill) >= static_cast<LONG>(door.dwSkill);
+            // Требование 666 в моде значит «закрыто насовсем», его не снимаем.
+            return (door.dwSkill < 300 && ModRuntime::Current() && NewCombat::Current().freeChests) || door.dwSkill == 0 || static_cast<LONG>(dwSkill) >= static_cast<LONG>(door.dwSkill);
     }
     return FALSE;
 }

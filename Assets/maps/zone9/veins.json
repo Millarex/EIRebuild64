@@ -1,0 +1,17 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Мёртвый город",
+  "veins": [
+    { "object": 326, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "62:132" },
+    { "object": 328, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "8:3" },
+    { "object": 364, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "109:75" },
+    { "object": 368, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "181:8" },
+    { "object": 412, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "120:131" },
+    { "object": 444, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "93:159" },
+    { "object": 602, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "187:301" },
+    { "object": 610, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "223:279" },
+    { "object": 849, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "341:281" },
+    { "object": 854, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "22:195" },
+    { "object": 882, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "312:8" }
+  ]
+}

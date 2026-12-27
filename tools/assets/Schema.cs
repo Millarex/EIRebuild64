@@ -31,6 +31,8 @@ public static class Schema
         yield return File("veins.json", Object(["name", "veins"], [("$schema", Text("Схема")), ("name", Text("Название локации")), ("note", Text("Пояснение")),
             ("veins", List(Object(["object", "material", "amount"], [("object", Whole("Номер камня на карте", int.MaxValue)), ("material", Reference("материал")),
                 ("amount", Whole("Сколько единиц материала даёт жила", AssetSet.VeinAmountLimit)), ("note", Text("Пояснение, например координаты"))])))]));
+        yield return File("quest.json", Object(["name", "rewards"], [("$schema", Text("Схема")), ("name", Text("Название задания")), ("note", Text("Пояснение")),
+            ("rewards", List(Object(["briefing", "blueprint"], [("briefing", Text("Разговор, после которого дают награду, имя из скриптов мода")), ("blueprint", Reference("оружие, чертёж которого дают")), ("note", Text("Пояснение"))])))]));
     }
 
     static (string, string) File(string name, JsonObject schema)

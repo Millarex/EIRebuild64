@@ -18,6 +18,6 @@
     "sight": 17, "heatVision": 70, "infoScale": 1.2, "altitude": 0.8, "perkElemental": 60, "perkLightning": 1
   },
   "prefabs": [
-    { "game": "SuccubBlueM10", "name": "Гарпия", "tier": 23, "health": 117, "attack": 63, "defense": 63, "damage": [24.57, 24.57], "power": 449666, "reward": 933, "drop": ["succubusblue00", "Spell Container[lightning{e1;e1;xa2;xa2;m1;m0;im1;im1}]"], "spells": ["lightning{e1;e1;xa2;xa2;m1;m0;im1;im1}"], "id": "4f50107f-6e3d-49e9-a2c4-292a59d32f7f" }
+    { "game": "SuccubBlueM10", "name": "Гарпия", "tier": 23, "health": 117, "attack": 63, "defense": 63, "damage": [24.57, 24.57], "power": 449666, "reward": 933, "drop": ["succubusblue00", "Spell Container[lightning{e1;e1;xa2;xa2;m1;m0;im1;im1}]"], "spells": ["lightning{e1;e1;xa2;xa2;m1;m0;im1;im1}"], "lootNorm": 5, "id": "4f50107f-6e3d-49e9-a2c4-292a59d32f7f" }
   ]
 }

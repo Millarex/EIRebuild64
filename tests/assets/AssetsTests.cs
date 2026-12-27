@@ -25,9 +25,35 @@ public sealed class AssetsTests : IDisposable
         foreach (var (file, text) in Schema.Files(assets.Properties)) Assert.Equal(text, File.ReadAllText(Path.Combine(work.Assets, "_schema", file)));
     }
 
-    /// <summary>Сейчас числа те же, что у автора. Когда начнём их менять, этот тест уступит место списку намеренных отличий.</summary>
+    /// <summary>Намеренные отличия от мода: docs/engine/act-1-balance.md. Новая группа правок дописывается сюда.</summary>
     [Fact]
-    public void ValuesAreTheSameAsInTheMod() => Assert.Empty(work.Changes());
+    public void OnlyIntendedValuesDifferFromTheMod()
+    {
+        var changes = work.AllChanges();
+        Assert.NotEmpty(changes);
+        Assert.All(changes, change => Assert.Matches("^(Goblin|Snake|Toad|Boar)\\w*: (health|damage) ", change));
+    }
+
+    [Fact]
+    public void LootNormReachesEveryPrefab()
+    {
+        var (assets, _, output) = work.Build();
+        var rows = LuaTables.Rows(System.Text.Encoding.UTF8.GetString(output.Tables), "LootNorm");
+        Assert.Equal(assets["prefabs"].Count, rows.Count);
+        Assert.Equal(["3"], rows["GoblinF3"]);
+        Assert.Equal(["10"], rows["GoblinF13"]);
+        // Битые задания не трогаем: с Воеводы и Демона падает всё, как в моде.
+        Assert.Equal(["0"], rows["Human Gipath NPC Warlord F6"]);
+        Assert.Equal(["0"], rows["Human Gipath NPC Demon F7"]);
+    }
+
+    [Fact]
+    public void QuestRewardGoesToItsOwnTable()
+    {
+        Assert.Contains("{\"m12_4\",\"instruction weapon.stone battle sword\"},", System.Text.Encoding.UTF8.GetString(work.Build().Output.Tables));
+        work.Edit("quests/golden-valley.json", file => file["rewards"]![0]!["blueprint"] = "Меч");
+        Assert.Contains("blueprint \"Меч\" никуда не ведёт", work.Fails());
+    }
 
     [Fact]
     public void ItemsDatabaseIsByteIdentical()
@@ -41,8 +67,8 @@ public sealed class AssetsTests : IDisposable
     [Fact]
     public void PrefabValueChangesOnlyThatPrefab()
     {
-        work.Edit(Goblin, file => Prefab(file, GoblinF3)["health"] = 42);
-        Assert.Equal(["GoblinF3: health (Здоровье) 30 -> 42"], work.Changes());
+        work.Edit(Goblin, file => Prefab(file, GoblinF3)["health"] = 77);
+        Assert.Equal(["GoblinF3: health (Здоровье) 30 -> 77"], work.Changes());
     }
 
     [Fact]
@@ -166,8 +192,8 @@ public sealed class AssetsTests : IDisposable
         var text = System.Text.Encoding.UTF8.GetString(output.Tables);
         Assert.DoesNotContain("MineralVeins", author.TablesText);
         Assert.Contains("MineralVeins = {", text);
-        Assert.Contains("{\"zone1\",1356,\"granite\",4},", text);
-        Assert.Contains("{\"zone3obr\",590,\"silicon\",3},", text);
+        Assert.Contains("{\"zone1\",1356,\"granite\",3},", text);
+        Assert.Contains("{\"zone3obr\",590,\"silicon\",2},", text);
     }
 
     [Theory]
@@ -229,7 +255,7 @@ public sealed class AssetsTests : IDisposable
         var mod = work.CreateMod();
         var first = work.Build();
         mod.Install(first.Output, first.Author);
-        work.Edit(Goblin, file => Prefab(file, GoblinF3)["health"] = 42);
+        work.Edit(Goblin, file => Prefab(file, GoblinF3)["health"] = 77);
         var second = work.Build();
         mod.Install(second.Output, second.Author);
         Assert.NotEqual(Record(first.Output.Units, 3, GoblinF3), Record(File.ReadAllBytes(Path.Combine(work.Mod, "units.udb")), 3, GoblinF3));

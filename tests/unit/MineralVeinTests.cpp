@@ -18,6 +18,14 @@ TEST_CASE("Жила находится по карте и номеру камн�
     CHECK_FALSE(list.Find(nullptr, 1356));
 }
 
+TEST_CASE("Ползунок меняет количество, но не опускает его до нуля")
+{
+    const MineralVeins::Vein vein{"zone1", 1356, "granite", 3};
+    CHECK(MineralVeins::ItemName(vein, 200) == "material.granite[6]");
+    CHECK(MineralVeins::ItemName(vein, 50) == "material.granite[2]");
+    CHECK(MineralVeins::ItemName(vein, 10) == "material.granite[1]");
+}
+
 TEST_CASE("Испорченная строка списка не проходит молча")
 {
     MineralVeins::List list;

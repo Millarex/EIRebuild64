@@ -62,6 +62,7 @@ try
         var changes = Comparison.Run(assets, author, output);
         if (command == "diff") foreach (var change in changes) Console.WriteLine("  " + change);
         if (command == "diff") foreach (var vein in assets.Veins) Console.WriteLine($"  {vein.Location} ({vein.Map}), камень {vein.Object}: теперь жила, {vein.Material.Name} {vein.Amount}");
+        if (command == "diff") foreach (var reward in assets.Rewards) Console.WriteLine($"  {reward.Quest}, разговор {reward.Briefing}: дают чертёж, {reward.Blueprint.Name}");
         Console.WriteLine(changes.Count == 0 ? $"Все значения те же, что в моде {AuthorFiles.Version}." : $"Отличий от мода {AuthorFiles.Version}: {changes.Count}.{(command == "diff" ? "" : " Список покажет команда diff.")}");
     }
     if (command == "install")

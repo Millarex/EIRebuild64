@@ -18,6 +18,6 @@
     "perkLightning": 3, "perkAcid": 3
   },
   "prefabs": [
-    { "game": "OctopusHadaganM20", "name": "Подземный повелитель", "tier": 49, "health": 419, "attack": 124, "defense": 124, "damage": [199, 199], "power": 161345347, "reward": 746818, "drop": ["Spell Container[lightning{e3;e3;e3;e3;xa3;t2;fe;m2}]", "Spell Container[arrow{e3;e3;e3;e3;e3;e3;m3;im1}]", "Spell Container[acid_ray{e3;e3;e3;e3;e3;xa4;m3;im1}]", "Spell Container[inv_lit{e3;e3;e3;e2;a1;xa4;m3;m3}]"], "spells": ["lightning{e3;e3;e3;e3;xa3;t2;fe;m2}", "arrow{e3;e3;e3;e3;e3;e3;m3;im1}", "acid_ray{e3;e3;e3;e3;e3;xa4;m3;im1}", "inv_lit{e3;e3;e3;e2;a1;xa4;m3;m3}"], "id": "e8559c9b-cfa5-46ef-ba54-dc48120142f0" }
+    { "game": "OctopusHadaganM20", "name": "Подземный повелитель", "tier": 49, "health": 419, "attack": 124, "defense": 124, "damage": [199, 199], "power": 161345347, "reward": 746818, "drop": ["Spell Container[lightning{e3;e3;e3;e3;xa3;t2;fe;m2}]", "Spell Container[arrow{e3;e3;e3;e3;e3;e3;m3;im1}]", "Spell Container[acid_ray{e3;e3;e3;e3;e3;xa4;m3;im1}]", "Spell Container[inv_lit{e3;e3;e3;e2;a1;xa4;m3;m3}]"], "spells": ["lightning{e3;e3;e3;e3;xa3;t2;fe;m2}", "arrow{e3;e3;e3;e3;e3;e3;m3;im1}", "acid_ray{e3;e3;e3;e3;e3;xa4;m3;im1}", "inv_lit{e3;e3;e3;e2;a1;xa4;m3;m3}"], "lootNorm": 10, "id": "e8559c9b-cfa5-46ef-ba54-dc48120142f0" }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Пещера",
+  "veins": [
+    { "object": 18, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "40:36" },
+    { "object": 20, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "51:123" },
+    { "object": 24, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "191:48" },
+    { "object": 30, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "86:89" },
+    { "object": 34, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "92:38" },
+    { "object": 36, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "158:82" },
+    { "object": 38, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "199:118" }
+  ]
+}

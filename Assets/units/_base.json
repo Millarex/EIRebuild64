@@ -24,7 +24,7 @@
       },
       "defaults": {
         "mana": 0, "armor": 0, "attackSpread": 25, "attackRange": 0, "attackCost": 50, "move": 1, "weaponWeight": 1,
-        "weaponType": 8, "weaponSound": 8, "drop": [], "commonLootChance": 100, "commonLootMask": 0, "commonLootMin": 0,
+        "weaponType": 8, "weaponSound": 8, "drop": [], "lootNorm": 3, "commonLootChance": 100, "commonLootMask": 0, "commonLootMin": 0,
         "commonLootMax": 0, "rareLootChance": 100, "rareLootMask": 0, "rareLootMin": 0, "rareLootMax": 0, "wears": [],
         "weapon": "", "weapon2": "", "spells": [], "hasStats": true, "strength": 25, "dexterity": 29, "intelligence": 12,
         "critChance": 0, "critPower": 0, "bonusLoad": 0, "bonusParryChance": 0, "bonusRegeneration": 0,

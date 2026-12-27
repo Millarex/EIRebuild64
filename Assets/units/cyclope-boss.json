@@ -19,6 +19,6 @@
     "seenBySight": 2, "seenByLife": 2, "bodyTall": 0.8, "infoScale": 3.75, "footShake": 2.5
   },
   "prefabs": [
-    { "game": "CyclopsA20", "name": "Циклоп-патриарх", "tier": 50, "health": 1145, "attack": 133, "defense": 133, "damage": [288.38, 390.17], "power": 112515406, "reward": 970860, "drop": ["cyclopeye03", "material.ogre black leather [92]"], "id": "26a44ba5-67f9-4639-a283-d95b9eb33c6a" }
+    { "game": "CyclopsA20", "name": "Циклоп-патриарх", "tier": 50, "health": 1145, "attack": 133, "defense": 133, "damage": [288.38, 390.17], "power": 112515406, "reward": 970860, "drop": ["cyclopeye03", "material.ogre black leather [92]"], "lootNorm": 10, "id": "26a44ba5-67f9-4639-a283-d95b9eb33c6a" }
   ]
 }

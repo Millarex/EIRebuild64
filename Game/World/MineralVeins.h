@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstring>
 #include <stdexcept>
 #include <string>
@@ -42,8 +43,12 @@ inline std::string MapName(const char* file)
     return Lower(name);
 }
 
-// Имя вещи, как его понимает CreateItem и скрипты карт.
-inline std::string ItemName(const Vein& vein) { return "material." + vein.material + "[" + std::to_string(vein.amount) + "]"; }
+// Имя вещи, как его понимает CreateItem и скрипты карт. percent: ползунок F10.
+inline std::string ItemName(const Vein& vein, float percent = 100)
+{
+    const int amount = (std::max)(1, int(std::lround(vein.amount * percent * .01f)));
+    return "material." + vein.material + "[" + std::to_string(amount) + "]";
+}
 
 class List {
 public:

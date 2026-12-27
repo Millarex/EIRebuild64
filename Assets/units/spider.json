@@ -22,16 +22,16 @@
         "skillGeneral": 75
       },
       "prefabs": [
-        { "game": "SpiderF10", "name": "Паук", "tier": 26, "health": 256, "attack": 76, "defense": 76, "damage": [30, 36.58], "power": 539176, "reward": 2033, "drop": ["spidersting_1"], "intelligence": 12, "skillGeneral": 50, "skillTame": 80, "id": "4ab2738a-f7b0-498e-9bca-e90a20107d72" },
-        { "game": "SpiderF13", "name": "Паук", "tier": 29, "health": 321, "attack": 86, "defense": 86, "damage": [38.4, 46.93], "power": 1073568, "reward": 4398, "drop": ["spidersting_2"], "skillGeneral": 65, "skillTame": 95, "id": "70efc9ee-2664-4962-b344-651f5e79b427" },
-        { "game": "SpiderF14", "name": "Паук", "tier": 32, "health": 367, "attack": 97, "defense": 97, "damage": [38.4, 46.93], "power": 2100245, "reward": 9448, "drop": ["spidersting_3"], "skillGeneral": 70, "id": "6ade34be-091a-4f04-a8f8-1d4ffbb5d7ca" },
-        { "game": "SpiderF15", "name": "Паук", "tier": 38, "health": 506, "attack": 117, "defense": 117, "damage": [67.5, 82.5], "power": 7724593, "reward": 42786, "drop": ["spidersting_5"], "strength": 51, "dexterity": 33, "id": "0218fbc1-87bb-4ca2-8240-9f522c149b4a" },
-        { "game": "SpiderF16", "name": "Паук", "tier": 41, "health": 719, "attack": 125, "defense": 125, "damage": [67.5, 82.5], "power": 14590111, "reward": 90330, "drop": ["spidersting_6"], "strength": 51, "dexterity": 33, "noDeathFear": true, "id": "de4b18bb-1c12-4604-8459-863be4546ca4" }
+        { "game": "SpiderF10", "name": "Паук", "tier": 26, "health": 256, "attack": 76, "defense": 76, "damage": [30, 36.58], "power": 539176, "reward": 2033, "drop": ["spidersting_1"], "intelligence": 12, "skillGeneral": 50, "skillTame": 80, "lootNorm": 10, "id": "4ab2738a-f7b0-498e-9bca-e90a20107d72" },
+        { "game": "SpiderF13", "name": "Паук", "tier": 29, "health": 321, "attack": 86, "defense": 86, "damage": [38.4, 46.93], "power": 1073568, "reward": 4398, "drop": ["spidersting_2"], "skillGeneral": 65, "skillTame": 95, "lootNorm": 10, "id": "70efc9ee-2664-4962-b344-651f5e79b427" },
+        { "game": "SpiderF14", "name": "Паук", "tier": 32, "health": 367, "attack": 97, "defense": 97, "damage": [38.4, 46.93], "power": 2100245, "reward": 9448, "drop": ["spidersting_3"], "skillGeneral": 70, "lootNorm": 10, "id": "6ade34be-091a-4f04-a8f8-1d4ffbb5d7ca" },
+        { "game": "SpiderF15", "name": "Паук", "tier": 38, "health": 506, "attack": 117, "defense": 117, "damage": [67.5, 82.5], "power": 7724593, "reward": 42786, "drop": ["spidersting_5"], "strength": 51, "dexterity": 33, "lootNorm": 10, "id": "0218fbc1-87bb-4ca2-8240-9f522c149b4a" },
+        { "game": "SpiderF16", "name": "Паук", "tier": 41, "health": 719, "attack": 125, "defense": 125, "damage": [67.5, 82.5], "power": 14590111, "reward": 90330, "drop": ["spidersting_6"], "strength": 51, "dexterity": 33, "noDeathFear": true, "lootNorm": 10, "id": "de4b18bb-1c12-4604-8459-863be4546ca4" }
       ]
     }
   ],
   "prefabs": [
-    { "game": "SpiderTrF10", "name": "Прирученный паук", "tier": 23, "health": 213, "armor": 25, "attack": 68, "defense": 68, "damage": [22.19, 27.12], "power": 264837, "reward": 933, "drop": ["spidersting"], "strength": 46, "dexterity": 30, "intelligence": 12, "skillTame": 80, "id": "20928816-6057-480c-9bfb-6295354c1b7e" },
-    { "game": "SpiderF15Canyon", "name": "Паук", "tier": 35, "health": 419, "attack": 109, "defense": 109, "damage": [50.37, 61.56], "power": 4051084, "reward": 20164, "drop": ["spidersting_4"], "dexterity": 33, "skillGeneral": 60, "skillTame": 90, "id": "8011f571-3793-4cdf-86a9-9d80d441a15f" }
+    { "game": "SpiderTrF10", "name": "Прирученный паук", "tier": 23, "health": 213, "armor": 25, "attack": 68, "defense": 68, "damage": [22.19, 27.12], "power": 264837, "reward": 933, "drop": ["spidersting"], "strength": 46, "dexterity": 30, "intelligence": 12, "skillTame": 80, "lootNorm": 5, "id": "20928816-6057-480c-9bfb-6295354c1b7e" },
+    { "game": "SpiderF15Canyon", "name": "Паук", "tier": 35, "health": 419, "attack": 109, "defense": 109, "damage": [50.37, 61.56], "power": 4051084, "reward": 20164, "drop": ["spidersting_4"], "dexterity": 33, "skillGeneral": 60, "skillTame": 90, "lootNorm": 10, "id": "8011f571-3793-4cdf-86a9-9d80d441a15f" }
   ]
 }

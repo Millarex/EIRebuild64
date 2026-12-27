@@ -20,6 +20,6 @@
     "magicAstral": 75, "sight": 10, "senseLife": 10, "hearing": 0, "infoScale": 1.1, "perkElemental": 105, "perkAcid": 3
   },
   "prefabs": [
-    { "game": "ShadowM15", "name": "Тень", "tier": 39, "health": 152, "attack": 14, "defense": 14, "damage": [56.75, 56.75], "power": 17036530, "reward": 55618, "drop": ["shadow00_2", "Spell Container[acid_ray{e2;e2;e2;e2;e0;xa3;xa3;im2}]", "Spell Container[acid_fog{e2;e2;e2;e2;a2;xa3;im2;im1}]", "Spell Container[acid_column{e2;e2;e2;e2;e2;a2;m2;m2}]"], "spells": ["acid_ray{e2;e2;e2;e2;e0;xa3;xa3;im2}", "acid_fog{e2;e2;e2;e2;a2;xa3;im2;im1;fe}", "acid_column{e2;e2;e2;e2;e2;a2;m2;m2;fe}"], "id": "b7a7dbe5-896a-4f67-a434-0c1cc36fc229" }
+    { "game": "ShadowM15", "name": "Тень", "tier": 39, "health": 152, "attack": 14, "defense": 14, "damage": [56.75, 56.75], "power": 17036530, "reward": 55618, "drop": ["shadow00_2", "Spell Container[acid_ray{e2;e2;e2;e2;e0;xa3;xa3;im2}]", "Spell Container[acid_fog{e2;e2;e2;e2;a2;xa3;im2;im1}]", "Spell Container[acid_column{e2;e2;e2;e2;e2;a2;m2;m2}]"], "spells": ["acid_ray{e2;e2;e2;e2;e0;xa3;xa3;im2}", "acid_fog{e2;e2;e2;e2;a2;xa3;im2;im1;fe}", "acid_column{e2;e2;e2;e2;e2;a2;m2;m2;fe}"], "lootNorm": 10, "id": "b7a7dbe5-896a-4f67-a434-0c1cc36fc229" }
   ]
 }

@@ -8,13 +8,16 @@ namespace EIRebuild64.Assets;
 /// <summary>
 /// Одно свойство из Assets/properties.json. Адрес at говорит, где оно лежит в сборке:
 /// "units.udb/3/9" поле записи, "units.udb/3/25[0]" число в массиве, "units.udb/3/27/0" вложенное поле,
-/// "a+b" два поля для пары от и до, "lua:UnitStat/3" столбец таблицы, "lua:UnitStat" вся строка таблицы.
+/// "a+b" два поля для пары от и до, "lua:UnitStat/3" столбец таблицы, "lua:UnitStat" вся строка таблицы,
+/// "own:LootNorm" наша таблица, которой у автора нет.
 /// </summary>
 public sealed partial record Property(string Key, string At, string Type, string Name, string Group, string Unit)
 {
     [GeneratedRegex(@"^(\w+)\[(\d+)\]$")] private static partial Regex ArrayType();
 
     public bool InLua => At.StartsWith("lua:", StringComparison.Ordinal);
+    public bool IsOwn => At.StartsWith("own:", StringComparison.Ordinal);
+    public bool InBase => !InLua && !IsOwn;
     public string LuaTable => At[4..].Split('/')[0];
     public int LuaColumn => At.Contains('/') ? int.Parse(At.Split('/')[1], CultureInfo.InvariantCulture) : 0;
     public IEnumerable<FieldAddress> Fields => At.Split('+').Select(FieldAddress.Parse);

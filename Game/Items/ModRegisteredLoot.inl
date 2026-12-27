@@ -7,6 +7,7 @@
 #include "../Players/Player.h"
 #include "../World/StuffMapObjects.h"
 #include "Item.h"
+#include "../Combat/NewCombatSettings.h"
 
 #include <algorithm>
 #include <cctype>
@@ -559,9 +560,41 @@ void JMV_RegisteredLootOnLeverActivated(CLeverObject *lever, CUnit *who)
 namespace
 {
 // Chests are registered by map scripts, veins by the list in the mod data.
+// The yield slider may move after a vein was mined or merely seen. A mined vein keeps the item it gave,
+// otherwise the new amount would look like a new item; a promise that was not collected is forgotten.
+std::string VeinItem(const MineralVeins::Vein &vein, float percent)
+{
+    const std::string item = MineralVeins::ItemName(vein, percent);
+    CGSVariableSet *vars = GetPersistentVars();
+    if (!vars)
+        return item;
+    const std::string prefix = BuildObjectMarkerPrefix(vein.object) + "item.";
+    std::vector<std::string> outdated;
+    for (const auto &variable : *vars)
+    {
+        const std::string name = variable.first;
+        std::string spec;
+        if (name.compare(0, prefix.size(), prefix) != 0 || !HexDecode(name.substr(prefix.size()), spec))
+            continue;
+        if (variable.second < 0.0f)
+            return spec;
+        if (spec != item)
+            outdated.push_back(spec);
+    }
+    const auto entry = G_registeredLoot.objects.find(vein.object);
+    for (const std::string &spec : outdated)
+    {
+        vars->DelVar(BuildItemMarker(vein.object, spec).c_str());
+        if (entry != G_registeredLoot.objects.end())
+            entry->second.items.erase(spec);
+    }
+    return item;
+}
+
 // Runs after every load too: the marker in the party variables tells which veins are already mined.
 void RegisterVeins()
 {
+    const float percent = NewCombat::Current().veinYield;
     G_registeredLoot.veinsRegistered = true;
     for (const auto &vein : ModRuntime::Current()->Veins().All())
     {
@@ -577,7 +610,7 @@ void RegisterVeins()
         if (!IsRegisteredLever(object) || !static_cast<CLeverObject *>(object)->IsVein())
             continue;
         // Nothing to take: leave plain rock instead of an empty vein.
-        if (!JMV_RegisterLoot(object, MineralVeins::ItemName(vein).c_str()))
+        if (!JMV_RegisterLoot(object, VeinItem(vein, percent).c_str()))
             static_cast<CLeverObject *>(object)->SpendVein();
     }
 }

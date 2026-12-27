@@ -47,6 +47,7 @@ public sealed partial class AssetSet
         problems.ThrowIfAny();
         AssignRows();
         LoadVeins();
+        LoadRewards();
         problems.ThrowIfAny();
     }
 
@@ -194,7 +195,7 @@ public sealed partial class AssetSet
     static IEnumerable<JsonElement> Items(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
-    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins"];
+    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {

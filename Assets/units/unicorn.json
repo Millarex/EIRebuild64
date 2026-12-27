@@ -20,7 +20,7 @@
     "hearing": 5, "bodyTall": 0.4, "infoScale": 1.1, "perkElemental": 50, "perkFire": 1
   },
   "prefabs": [
-    { "game": "UnicornBlackM13", "name": "Молодой чёрный единорог", "tier": 21, "health": 137, "attack": 58, "defense": 58, "damage": [21.86, 24.16], "power": 184490, "reward": 550, "drop": ["unicornhorn000", "Spell Container[arrow{e1;e1;e0;m1;im1;im1;im1}]"], "spells": ["arrow{e1;e1;e0;ee2;m1;im1;im1;im1;im0}"], "id": "198f20b1-e685-4455-95ee-4ca278a763ae" },
-    { "game": "UnicornWhiteM13", "name": "Молодой белый единорог", "tier": 21, "health": 137, "attack": 58, "defense": 58, "damage": [21.86, 24.16], "power": 184490, "reward": 550, "drop": ["unicornhorn01", "Spell Container[lightning{e1;e0;xa2;m1;m1;im1;im1;im1}]"], "spells": ["lightning{e1;e0;xa2;ee2;m1;m1;im1;im1;im1}"], "perkFire": 0, "perkLightning": 1, "id": "62a6f65d-0ba1-404d-8765-bbb2706cffbf" }
+    { "game": "UnicornBlackM13", "name": "Молодой чёрный единорог", "tier": 21, "health": 137, "attack": 58, "defense": 58, "damage": [21.86, 24.16], "power": 184490, "reward": 550, "drop": ["unicornhorn000", "Spell Container[arrow{e1;e1;e0;m1;im1;im1;im1}]"], "spells": ["arrow{e1;e1;e0;ee2;m1;im1;im1;im1;im0}"], "lootNorm": 5, "id": "198f20b1-e685-4455-95ee-4ca278a763ae" },
+    { "game": "UnicornWhiteM13", "name": "Молодой белый единорог", "tier": 21, "health": 137, "attack": 58, "defense": 58, "damage": [21.86, 24.16], "power": 184490, "reward": 550, "drop": ["unicornhorn01", "Spell Container[lightning{e1;e0;xa2;m1;m1;im1;im1;im1}]"], "spells": ["lightning{e1;e0;xa2;ee2;m1;m1;im1;im1;im1}"], "perkFire": 0, "perkLightning": 1, "lootNorm": 5, "id": "62a6f65d-0ba1-404d-8765-bbb2706cffbf" }
   ]
 }

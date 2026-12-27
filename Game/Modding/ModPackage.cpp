@@ -248,28 +248,50 @@ void CModPackage::InitializeScript(){
   lua_pop(state,1);
   staticLookups.Initialize(state);
   infoStats->Initialize(state);
-  LoadVeins();
+  LoadVeins();LoadLootNorm();LoadQuestRewards();
   scriptInitialized=true;
 }
-// Таблицу кладёт сборщик. В моде без наших данных её нет, тогда жилы остаются камнями.
-void CModPackage::LoadVeins(){
- veins.Clear();
+// Свои таблицы кладёт сборщик tools/assets, в моде без наших данных их нет. row получает место первого столбца в стеке.
+template<class Row> void CModPackage::ReadOwnTable(const char* name,int columns,Row row){
  Stack stack(state);
- lua_getglobal(state,"MineralVeins");
+ lua_getglobal(state,name);
  if(lua_isnil(state,-1))return;
- if(!lua_istable(state,-1))throw std::runtime_error("MineralVeins must be a table");
+ if(!lua_istable(state,-1))throw std::runtime_error(std::string(name)+" must be a table");
  const int table=lua_gettop(state);
- for(int row=1;;++row){
-  lua_rawgeti(state,table,row);
+ for(int index=1;;++index){
+  lua_rawgeti(state,table,index);
   if(lua_isnil(state,-1))break;
-  if(!lua_istable(state,-1))throw std::runtime_error("MineralVeins: row "+std::to_string(row)+" is not a table");
-  for(int column=1;column<=4;++column)lua_rawgeti(state,table+1,column);
-  if(lua_type(state,table+2)!=LUA_TSTRING||!lua_isnumber(state,table+3)||lua_type(state,table+4)!=LUA_TSTRING||!lua_isnumber(state,table+5))
-   throw std::runtime_error("MineralVeins: row "+std::to_string(row)+" must be {map, object, material, amount}");
-  veins.Add({lua_tostring(state,table+2),int(lua_tointeger(state,table+3)),lua_tostring(state,table+4),int(lua_tointeger(state,table+5))});
+  bool valid=lua_istable(state,-1);
+  if(valid){for(int column=1;column<=columns;++column)lua_rawgeti(state,table+1,column);valid=row(table+2);}
+  if(!valid)throw std::runtime_error(std::string(name)+": row "+std::to_string(index)+" is invalid");
   lua_settop(state,table);
  }
+}
+// Без таблицы жилы остаются камнями.
+void CModPackage::LoadVeins(){
+ veins.Clear();
+ ReadOwnTable("MineralVeins",4,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_type(state,at+2)!=LUA_TSTRING||!lua_isnumber(state,at+3))return false;
+  veins.Add({lua_tostring(state,at),int(lua_tointeger(state,at+1)),lua_tostring(state,at+2),int(lua_tointeger(state,at+3))});
+  return true;
+ });
  GameJournal::Event("WORLD","mineral_veins","count=%zu",veins.All().size());
+}
+void CModPackage::LoadLootNorm(){
+ lootNorm.clear();
+ ReadOwnTable("LootNorm",2,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_tointeger(state,at+1)<0)return false;
+  lootNorm[lua_tostring(state,at)]=int(lua_tointeger(state,at+1));
+  return true;
+ });
+}
+void CModPackage::LoadQuestRewards(){
+ questRewards.clear();
+ ReadOwnTable("QuestRewards",2,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||lua_type(state,at+1)!=LUA_TSTRING)return false;
+  questRewards.push_back({lua_tostring(state,at),lua_tostring(state,at+1)});
+  return true;
+ });
 }
 
 namespace {

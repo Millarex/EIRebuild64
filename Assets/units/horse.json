@@ -22,9 +22,9 @@
       "defaults": {},
       "prefabs": [
         { "game": "HorseRedF0", "name": "Лошадь", "tier": 10, "health": 90, "attack": 26, "defense": 26, "damage": [16.54, 17.39], "power": 11592, "reward": 36, "drop": ["material.thin [5]", "material.decayed bones [3]", "meat1"], "id": "62f6ef46-2dba-4e1c-aa96-b878cea61786" },
-        { "game": "HorseRedF01", "name": "Лошадь", "tier": 13, "health": 107, "attack": 36, "defense": 36, "damage": [16.54, 17.39], "power": 27598, "reward": 71, "drop": ["material.thick [3]", "material.thin [4]", "material.decayed bones [1]", "material.dry bones [7]", "meat1", "meat1"], "id": "c39d6e57-7091-472f-bc2c-88da03452436" },
-        { "game": "HorseRedF02", "name": "Лошадь", "tier": 16, "health": 129, "attack": 43, "defense": 43, "damage": [21.91, 23.03], "power": 62933, "reward": 152, "drop": ["material.tanned thin [1]", "material.thick [3]", "material.dry bones [9]", "meat2", "meat2", "meat2"], "strength": 41, "id": "2e244236-6370-40fc-868e-f7ad5589a2c9" },
-        { "game": "HorseRedF03", "name": "Лошадь", "tier": 19, "health": 151, "attack": 54, "defense": 54, "damage": [28.48, 29.93], "power": 137081, "reward": 330, "drop": ["material.tanned thin [5]", "material.dry bones [10]", "meat3", "meat3"], "strength": 41, "id": "246c9c8a-3ef6-49f7-a192-e9042e567d6f" }
+        { "game": "HorseRedF01", "name": "Лошадь", "tier": 13, "health": 107, "attack": 36, "defense": 36, "damage": [16.54, 17.39], "power": 27598, "reward": 71, "drop": ["material.thick [3]", "material.thin [4]", "material.decayed bones [1]", "material.dry bones [7]", "meat1", "meat1"], "lootNorm": 5, "id": "c39d6e57-7091-472f-bc2c-88da03452436" },
+        { "game": "HorseRedF02", "name": "Лошадь", "tier": 16, "health": 129, "attack": 43, "defense": 43, "damage": [21.91, 23.03], "power": 62933, "reward": 152, "drop": ["material.tanned thin [1]", "material.thick [3]", "material.dry bones [9]", "meat2", "meat2", "meat2"], "strength": 41, "lootNorm": 5, "id": "2e244236-6370-40fc-868e-f7ad5589a2c9" },
+        { "game": "HorseRedF03", "name": "Лошадь", "tier": 19, "health": 151, "attack": 54, "defense": 54, "damage": [28.48, 29.93], "power": 137081, "reward": 330, "drop": ["material.tanned thin [5]", "material.dry bones [10]", "meat3", "meat3"], "strength": 41, "lootNorm": 5, "id": "246c9c8a-3ef6-49f7-a192-e9042e567d6f" }
       ]
     },
     {
@@ -35,9 +35,9 @@
       },
       "prefabs": [
         { "game": "HorseWhiteF0", "name": "Лошадь", "tier": 10, "health": 90, "attack": 26, "defense": 26, "damage": [16.54, 17.39], "power": 11592, "reward": 36, "drop": ["material.thin [5]", "material.decayed bones [3]", "meat1"], "id": "ac8d851d-198d-4189-8e37-6ea1a0f671be" },
-        { "game": "HorseWhiteF01", "name": "Лошадь", "tier": 13, "health": 107, "attack": 36, "defense": 36, "damage": [16.54, 17.39], "power": 27598, "reward": 71, "drop": ["material.thick [3]", "material.thin [4]", "material.decayed bones [1]", "material.dry bones [7]", "meat1", "meat1"], "id": "d8ae5bd3-f2d0-44a1-826d-81ea3b18bc5b" },
-        { "game": "HorseWhiteF02", "name": "Лошадь", "tier": 16, "health": 129, "attack": 43, "defense": 43, "damage": [21.91, 23.03], "power": 62933, "reward": 152, "drop": ["material.tanned thin [1]", "material.thick [3]", "material.dry bones [9]", "meat2", "meat2", "meat2"], "strength": 41, "id": "afc3d565-1b92-4fb9-9846-d1292a3045b6" },
-        { "game": "HorseWhiteF03", "name": "Лошадь", "tier": 19, "health": 151, "attack": 54, "defense": 54, "damage": [28.48, 29.93], "power": 137081, "reward": 330, "drop": ["material.tanned thin [5]", "material.dry bones [10]", "meat3", "meat3"], "strength": 41, "id": "ca743e7a-961a-449d-8fcb-ab0cc6167eb0" }
+        { "game": "HorseWhiteF01", "name": "Лошадь", "tier": 13, "health": 107, "attack": 36, "defense": 36, "damage": [16.54, 17.39], "power": 27598, "reward": 71, "drop": ["material.thick [3]", "material.thin [4]", "material.decayed bones [1]", "material.dry bones [7]", "meat1", "meat1"], "lootNorm": 5, "id": "d8ae5bd3-f2d0-44a1-826d-81ea3b18bc5b" },
+        { "game": "HorseWhiteF02", "name": "Лошадь", "tier": 16, "health": 129, "attack": 43, "defense": 43, "damage": [21.91, 23.03], "power": 62933, "reward": 152, "drop": ["material.tanned thin [1]", "material.thick [3]", "material.dry bones [9]", "meat2", "meat2", "meat2"], "strength": 41, "lootNorm": 5, "id": "afc3d565-1b92-4fb9-9846-d1292a3045b6" },
+        { "game": "HorseWhiteF03", "name": "Лошадь", "tier": 19, "health": 151, "attack": 54, "defense": 54, "damage": [28.48, 29.93], "power": 137081, "reward": 330, "drop": ["material.tanned thin [5]", "material.dry bones [10]", "meat3", "meat3"], "strength": 41, "lootNorm": 5, "id": "ca743e7a-961a-449d-8fcb-ab0cc6167eb0" }
       ]
     }
   ]

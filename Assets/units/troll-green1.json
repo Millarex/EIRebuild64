@@ -18,6 +18,6 @@
     "footShake": 0.8
   },
   "prefabs": [
-    { "game": "TrollGreenF16", "name": "Зелёный тролль", "tier": 35, "health": 692, "attack": 90, "defense": 90, "damage": [89.79, 94.39], "power": 3321673, "reward": 23337, "drop": ["trollgreen06", "material.troll green [19]"], "id": "124297d8-a0f3-4a13-9949-bad8512ed2c9" }
+    { "game": "TrollGreenF16", "name": "Зелёный тролль", "tier": 35, "health": 692, "attack": 90, "defense": 90, "damage": [89.79, 94.39], "power": 3321673, "reward": 23337, "drop": ["trollgreen06", "material.troll green [19]"], "lootNorm": 10, "id": "124297d8-a0f3-4a13-9949-bad8512ed2c9" }
   ]
 }

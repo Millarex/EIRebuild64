@@ -342,6 +342,9 @@
     <ClCompile Include="Game\World\Hoover.cpp">
       <Filter>Game\World</Filter>
     </ClCompile>
+    <ClCompile Include="Game\World\LootNorm.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Units\MEUnitStats.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>
@@ -1216,6 +1219,12 @@
       <Filter>Game\World</Filter>
     </ClInclude>
     <ClInclude Include="Game\World\MapCorrections.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\LootNorm.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\LootRules.h">
       <Filter>Game\World</Filter>
     </ClInclude>
     <ClInclude Include="Game\World\MineralVeins.h">

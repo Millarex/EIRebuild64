@@ -21,6 +21,6 @@
     "altitude": 0.2, "footShake": 1
   },
   "prefabs": [
-    { "game": "OgreHadaganF21", "name": "Людоед-вождь", "tier": 48, "health": 1306, "attack": 123, "defense": 124, "damage": [318.95, 327.02], "power": 44901112, "reward": 516794, "drop": ["2h slander.adamantium", "material.ogre black leather [18]"], "id": "1540d689-7bf4-4d6b-91c5-839b467a4848" }
+    { "game": "OgreHadaganF21", "name": "Людоед-вождь", "tier": 48, "health": 1306, "attack": 123, "defense": 124, "damage": [318.95, 327.02], "power": 44901112, "reward": 516794, "drop": ["2h slander.adamantium", "material.ogre black leather [18]"], "lootNorm": 10, "id": "1540d689-7bf4-4d6b-91c5-839b467a4848" }
   ]
 }

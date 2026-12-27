@@ -21,6 +21,6 @@
     "perkLightning": 3, "perkWiseMan": 1
   },
   "prefabs": [
-    { "game": "DragonBlueM21", "name": "Древний чёрный дракон", "tier": 50, "health": 1060, "attack": 121, "defense": 121, "damage": [132.37, 132.37], "power": 150730686, "reward": 970860, "drop": ["headofdragonblue05", "material.dragon black [30]", "material.dragon black bones [22]", "Spell Container[lightning{e3;e3;e3;e3;e3;e3;m3}]", "Spell Container[inv_lit{e3;e3;e3;e3;r1;a1;m3;m3}]"], "spells": ["lightning{e3;e3;e3;e3;e3;e3;m3;rr6}", "inv_lit{e3;e3;e3;e3;r1;a1;m3;m3;rr6}", "litnwall{e3;e3;e3;e3;e3;a0;fe;rr6}", "antimagic{e2;d0;im3;im3}", "feeblemind{r0;xa2;im3;im3}"], "id": "ba35fd5a-1248-488c-9a65-b6125b816eb0" }
+    { "game": "DragonBlueM21", "name": "Древний чёрный дракон", "tier": 50, "health": 1060, "attack": 121, "defense": 121, "damage": [132.37, 132.37], "power": 150730686, "reward": 970860, "drop": ["headofdragonblue05", "material.dragon black [30]", "material.dragon black bones [22]", "Spell Container[lightning{e3;e3;e3;e3;e3;e3;m3}]", "Spell Container[inv_lit{e3;e3;e3;e3;r1;a1;m3;m3}]"], "spells": ["lightning{e3;e3;e3;e3;e3;e3;m3;rr6}", "inv_lit{e3;e3;e3;e3;r1;a1;m3;m3;rr6}", "litnwall{e3;e3;e3;e3;e3;a0;fe;rr6}", "antimagic{e2;d0;im3;im3}", "feeblemind{r0;xa2;im3;im3}"], "lootNorm": 10, "id": "ba35fd5a-1248-488c-9a65-b6125b816eb0" }
   ]
 }

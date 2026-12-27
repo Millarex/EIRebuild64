@@ -42,6 +42,8 @@ struct Settings {
     float pairSpeed = 30, pairMastery = 15;
     // Ручки для подбора сложности, сейчас ничего не меняют
     float enemyDamage = 100;                         // урон врагов, процент от нынешнего
+    float enemyHealth = 100;                         // сколько ударов держат враги, процент от нынешнего
+    float bowDamage = 85;                            // лук и арбалет отряда: первые выстрелы бесплатны, см. docs/engine/act-1-balance.md
     float enemyCrit = 100;                           // собственный крит врага из мода, процент от его шанса
     float bowMastery = 0;                            // прибавка к рекомендованному мастерству лука и арбалета
     // Щит в руке: лёгкий весит до shieldLight, тяжёлый от shieldHeavy, между ними цена растёт ровно
@@ -58,6 +60,12 @@ struct Settings {
     float hunterRange = 3, skinWeight = 25;
     float ambidexterMastery = 3, replyDamage = 50;
     float willGuard = 25, willDiscount = 10, willDiscountMax = 50;
+    // Добыча и лагерь. К бою не относятся и действуют, даже если новый бой выключен.
+    float veinYield = 100;                           // материал с жил, процент; 0: жилы остаются камнями
+    float lootNorm = 100;                            // норма материала с врагов, процент; 0: выпадает всё, как в моде
+    float bodyCoins = 15;                            // монеты с тел: доля между наименьшим и наибольшим
+    float dismantlePrice = 50;                       // цена разборки, процент цены вещи; 0: цены кузнецов из мода
+    bool freeChests = true;                          // замки не просят «Ловкость рук», сам навык скрыт
 };
 
 inline float Clamp(float value, float low, float high) { return (std::max)(low, (std::min)(high, value)); }

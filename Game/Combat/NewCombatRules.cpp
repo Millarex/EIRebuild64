@@ -222,7 +222,8 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     sheet.type = WeaponType(ShapeName(weapon), CItemWeapon::GetAttackType(weapon->GetSubtypeID()));
     sheet.critChance = WeaponCrit(s, weapon, sheet.type);
     sheet.critPower = (DamageMultiplier(s, sheet.type, true, false) - 1) * 100;
-    sheet.damage = DamageRange(s, {weapon->GetDamageMin(), weapon->GetDamageMax()},
+    const float bow = IsShooter(type) ? s.bowDamage * .01f : 1;
+    sheet.damage = DamageRange(s, {weapon->GetDamageMin() * bow, weapon->GetDamageMax() * bow},
         Strength(s, hero.strength, !IsShooter(type)), surplus, type == RPGWST_CROSSBOW);
     sheet.parry = Parry(s, ParryNumber(weapon), surplus);
     if (pair) sheet.parry = ParryBoth(s, sheet.parry, Parry(s, ParryNumber(other), float(Skill(hero, other) - Recommended(s, hero, other, true))));
@@ -335,6 +336,8 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
         target.block = WeaponNumber(shield, 3, 5);
     }
     if (!rested) target.guard = victim.ReadingGuard();
+    // Только те, кто не в отряде, как у урона врагов.
+    if (!hero && !unit.GetOwner()) target.guard *= 100 / (std::max)(1.f, s.enemyHealth);
     if (stunned) target.dodge = target.parry = target.blockChance = 0;
 
     // Общая защита юнита без доли доспеха, которую в неё подмешал мод, плюс доспех самой части тела.

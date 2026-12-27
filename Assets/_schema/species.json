@@ -409,6 +409,11 @@
           "type": "number",
           "description": "Награда. Опыт за убийство"
         },
+        "lootNorm": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Добыча. Норма добычи: сколько единиц материала даёт тело, 0 = всё из списка"
+        },
         "drop": {
           "type": "array",
           "items": {
@@ -966,6 +971,11 @@
               "reward": {
                 "type": "number",
                 "description": "Награда. Опыт за убийство"
+              },
+              "lootNorm": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Добыча. Норма добычи: сколько единиц материала даёт тело, 0 = всё из списка"
               },
               "drop": {
                 "type": "array",
@@ -1528,6 +1538,11 @@
                 "reward": {
                   "type": "number",
                   "description": "Награда. Опыт за убийство"
+                },
+                "lootNorm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Добыча. Норма добычи: сколько единиц материала даёт тело, 0 = всё из списка"
                 },
                 "drop": {
                   "type": "array",
@@ -2094,6 +2109,11 @@
           "reward": {
             "type": "number",
             "description": "Награда. Опыт за убийство"
+          },
+          "lootNorm": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Добыча. Норма добычи: сколько единиц материала даёт тело, 0 = всё из списка"
           },
           "drop": {
             "type": "array",

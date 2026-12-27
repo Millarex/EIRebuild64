@@ -26,6 +26,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Graphics/Quantizator.h"
 #include "../Modding/ModPackage.h"
 #include "../Modding/ModRuntime.h"
+#include "../Combat/NewCombatSettings.h"
 #include "../UI/2DScreenWait.h"
 
 #include <map>
@@ -54,6 +55,8 @@ static std::unique_ptr<CMELever> MakeVein(const CMEBasicObject &object, LPCSTR m
     const auto *mod = ModRuntime::Current();
     // Без записи добычи с такого рычага нечего было бы взять. Сетку проходимости считаем по картам как они есть.
     if (object.m_eType != MEOT_OBJECT || !mod || !mod->RegisteredLootEnabled() || theWorldServer.aiMap.Navigation().Baking())
+        return nullptr;
+    if (NewCombat::Current().veinYield <= 0) // ползунок F10 на нуле: жилы остаются камнями, как в моде
         return nullptr;
     const auto *vein = mod->Veins().Find(map, object.p_nID);
     if (!vein)

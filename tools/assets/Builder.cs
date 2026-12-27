@@ -47,7 +47,7 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         if (asset.Species is not null) fields[1] = Tlv.String(asset.Species.RowName);
         var nested = new SortedDictionary<byte, SortedDictionary<byte, byte[]>>();
         var numbers = new SortedDictionary<byte, SortedDictionary<int, byte[]>>();
-        foreach (var property in assets.Properties[section].Where(property => !property.InLua))
+        foreach (var property in assets.Properties[section].Where(property => property.InBase))
         {
             foreach (var (address, data) in property.Fields.Zip(property.Encode(asset.Values[property.Key])))
             {
@@ -78,12 +78,16 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
                 text = LuaTables.Replace(text, table.Key, LuaTables.Body(rows));
             }
         }
-        // Этой таблицы у автора нет, её читает движок: Game/World/MineralVeins.h.
+        // Этих таблиц у автора нет, их читает движок: CModPackage::ReadOwnTable.
         var veins = assets.Veins.Select(vein => $"{{{LuaTables.Quote(vein.Map)},{vein.Object},{LuaTables.Quote(vein.Material.RowName)},{vein.Amount}}}");
-        return $"{text}\r\n{VeinTable} = {LuaTables.Body(veins)}\r\n";
+        var rewards = assets.Rewards.Select(reward => $"{{{LuaTables.Quote(reward.Briefing)},{LuaTables.Quote("instruction weapon." + reward.Blueprint.RowName)}}}");
+        text += Own("MineralVeins", veins) + Own("QuestRewards", rewards);
+        foreach (var property in assets.Properties["units"].Where(property => property.IsOwn))
+            text += Own(property.LuaTable, assets["prefabs"].Select(asset => $"{{{LuaTables.Quote(asset.RowName)},{Number(asset.Values[property.Key])}}}"));
+        return text;
     }
 
-    public const string VeinTable = "MineralVeins";
+    static string Own(string table, IEnumerable<string> rows) => $"\r\n{table} = {LuaTables.Body(rows)}\r\n";
 
     string? Row(Asset asset, Property[] properties)
     {

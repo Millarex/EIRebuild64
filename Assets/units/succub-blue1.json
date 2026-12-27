@@ -20,7 +20,7 @@
     "perkLightning": 2
   },
   "prefabs": [
-    { "game": "SuccubBlueM11", "name": "Гарпия", "tier": 26, "health": 135, "attack": 68, "defense": 68, "damage": [31.74, 31.74], "power": 917656, "reward": 2033, "drop": ["succubusblue00_2", "Spell Container[lightning{e1;e1;e1;xa2;xa2;m1;im1;im0}]"], "spells": ["lightning{e1;e1;e1;xa2;xa2;m1;im1;im0}"], "id": "ed2aba38-9716-426a-993f-a1589622a221" },
-    { "game": "SuccubBlueM17", "name": "Матёрая гарпия", "tier": 29, "health": 155, "armor": 0.003, "attack": 83, "defense": 83, "damage": [30.6, 30.6], "power": 1829266, "reward": 4398, "drop": ["succubusblue00_3", "Spell Container[lightning{e2;e2;e1;xa3;m2;im2;im2;im1}]"], "spells": ["lightning{e2;e2;e1;xa3;m2;im2;im2;im1}"], "skillGeneral": 85, "magicElemental": 85, "magicSenses": 85, "magicAstral": 85, "perkElemental": 80, "id": "6d7b45fa-a255-4329-8182-a05ff92d1a2e" }
+    { "game": "SuccubBlueM11", "name": "Гарпия", "tier": 26, "health": 135, "attack": 68, "defense": 68, "damage": [31.74, 31.74], "power": 917656, "reward": 2033, "drop": ["succubusblue00_2", "Spell Container[lightning{e1;e1;e1;xa2;xa2;m1;im1;im0}]"], "spells": ["lightning{e1;e1;e1;xa2;xa2;m1;im1;im0}"], "lootNorm": 10, "id": "ed2aba38-9716-426a-993f-a1589622a221" },
+    { "game": "SuccubBlueM17", "name": "Матёрая гарпия", "tier": 29, "health": 155, "armor": 0.003, "attack": 83, "defense": 83, "damage": [30.6, 30.6], "power": 1829266, "reward": 4398, "drop": ["succubusblue00_3", "Spell Container[lightning{e2;e2;e1;xa3;m2;im2;im2;im1}]"], "spells": ["lightning{e2;e2;e1;xa3;m2;im2;im2;im1}"], "skillGeneral": 85, "magicElemental": 85, "magicSenses": 85, "magicAstral": 85, "perkElemental": 80, "lootNorm": 10, "id": "6d7b45fa-a255-4329-8182-a05ff92d1a2e" }
   ]
 }

@@ -17,6 +17,6 @@
     "tracking": 10, "altitude": 0.2, "perkElemental": 65, "perkLightning": 1
   },
   "prefabs": [
-    { "game": "OctopusKaniaM11", "name": "Червелицый", "tier": 24, "health": 98, "attack": 56, "defense": 56, "damage": [51.03, 51.03], "power": 565403, "reward": 1209, "drop": ["Spell Container[lightning{e1;e1;e1;e0;xa1;t1;fe;m0}]", "Spell Container[arrow{e1;e1;e1;e1;e1;e0;m1;m1}]"], "spells": ["lightning{e1;e1;e1;e0;xa1;t1;fe;m0}", "arrow{e1;e1;e1;e1;e1;e0;m1;m1}"], "id": "de6b88cc-d67a-4186-a718-64d54aa19355" }
+    { "game": "OctopusKaniaM11", "name": "Червелицый", "tier": 24, "health": 98, "attack": 56, "defense": 56, "damage": [51.03, 51.03], "power": 565403, "reward": 1209, "drop": ["Spell Container[lightning{e1;e1;e1;e0;xa1;t1;fe;m0}]", "Spell Container[arrow{e1;e1;e1;e1;e1;e0;m1;m1}]"], "spells": ["lightning{e1;e1;e1;e0;xa1;t1;fe;m0}", "arrow{e1;e1;e1;e1;e1;e0;m1;m1}"], "lootNorm": 5, "id": "de6b88cc-d67a-4186-a718-64d54aa19355" }
   ]
 }

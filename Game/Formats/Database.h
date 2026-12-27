@@ -82,6 +82,16 @@ public:
 
     bool AddEntry(TYPE *pEntry);
     bool RemoveEntry(TYPE *pEntry);
+    // Запись с тем же именем на том же месте, номера строк не сдвигаются.
+    bool ReplaceEntry(const TYPE &entry)
+    {
+        const auto pos = datamap.find(entry.GetCode());
+        if (pos == datamap.end() || !pos->second)
+            return false;
+        recordIdentity.reset();
+        *pos->second = entry;
+        return true;
+    }
     // access
     const TYPE *operator[](int nIndex) const
     {

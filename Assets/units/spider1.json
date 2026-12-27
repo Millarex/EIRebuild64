@@ -15,6 +15,6 @@
     "noDeathFear": true, "skillGeneral": 75, "sight": 11, "seenBySight": 1.1, "seenByLife": 1.1, "infoScale": 1.2
   },
   "prefabs": [
-    { "game": "SpiderF18F", "name": "Паук", "tier": 44, "health": 815, "attack": 131, "defense": 131, "damage": [89.08, 108.87], "power": 27339759, "reward": 189865, "drop": ["spidersting_7"], "id": "fe585ea2-4360-4ec6-9089-43702c32daf1" }
+    { "game": "SpiderF18F", "name": "Паук", "tier": 44, "health": 815, "attack": 131, "defense": 131, "damage": [89.08, 108.87], "power": 27339759, "reward": 189865, "drop": ["spidersting_7"], "lootNorm": 10, "id": "fe585ea2-4360-4ec6-9089-43702c32daf1" }
   ]
 }

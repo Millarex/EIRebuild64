@@ -1,0 +1,24 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Дальние горы",
+  "veins": [
+    { "object": 129, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "52:280" },
+    { "object": 144, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "45:268" },
+    { "object": 183, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "77:206" },
+    { "object": 211, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "101:301" },
+    { "object": 215, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "376:250" },
+    { "object": 241, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "381:223" },
+    { "object": 276, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "415:203" },
+    { "object": 279, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "457:169" },
+    { "object": 295, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "475:130" },
+    { "object": 298, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "481:129" },
+    { "object": 300, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "450:141" },
+    { "object": 440, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "403:149" },
+    { "object": 1051, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 1, "note": "420:54, здесь два камня один в другом, поэтому по одной единице" },
+    { "object": 1053, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 1, "note": "420:54, здесь два камня один в другом, поэтому по одной единице" },
+    { "object": 1093, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "461:20" },
+    { "object": 1095, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "499:25" },
+    { "object": 1097, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "326:10" },
+    { "object": 1099, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "188:12" }
+  ]
+}

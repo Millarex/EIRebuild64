@@ -3601,7 +3601,9 @@ void CI3DObjectSkills::SetUnit(CUnit *pNewUnit, bool bIsSomeone)
             }
             if (pTxtMng->GetText(CString("perk ") + szSkill))
                 pTxtMng->GetLine(szName);
-            if (ModRuntime::Current())
+            if (ModRuntime::Current() && NewCombat::Current().freeChests)
+                szSkill.Empty(); // кнопка осталась для краж и рычагов, но уровень навыка больше ни на что не нужен
+            else if (ModRuntime::Current())
                 szSkill.Format("%s %.0f\n", static_cast<LPCSTR>(szStrings[0]), ModHudAssignment::ManualSkill(*pStats, i));
             else
                 szSkill.Format("%s %d\n", static_cast<LPCSTR>(szStrings[0]), pStats->cManualSkills[i]);

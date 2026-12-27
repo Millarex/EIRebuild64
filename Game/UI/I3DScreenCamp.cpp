@@ -2189,7 +2189,9 @@ void CI3DScreenCamp::CheckValidTransaction()
                 {
                     bValidOK = true;
                     // recalc price for deconstructing
-                    nPrice = quotePrice(pItem, ISK_ITEM_DESTROY);
+                    // Доля цены вещи одна у всех кузнецов: docs/engine/act-1-balance.md. Износ не важен, материала выйдет столько же.
+                    const float dismantle = ModRuntime::Current() ? NewCombat::Current().dismantlePrice : 0;
+                    nPrice = dismantle > 0 ? Max(1, static_cast<int>(pItem->GetPrice() * dismantle * .01f)) : quotePrice(pItem, ISK_ITEM_DESTROY);
                     if (pItem->GetUserData() &&
                         static_cast<CRotateItem *>(pItem->GetUserData())->bIncludePrice)
                         nPrice += quotePrice(pItem, ISK_ITEM_BUY);

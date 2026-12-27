@@ -21,6 +21,6 @@
     "perkAcid": 3, "perkWiseMan": 1
   },
   "prefabs": [
-    { "game": "ShadowM20", "name": "Древняя тень", "tier": 48, "health": 296, "attack": 17, "defense": 17, "damage": [73.95, 73.95], "power": 134698836, "reward": 516794, "drop": ["shadow00_4", "Spell Container[acid_ray{e3;e3;e3;e3;e3;xa4;m3;im0}]", "Spell Container[acid_fog{e3;e3;e3;e3;a2;xa3;m3;im3}]", "Spell Container[acid_column{e3;e3;e3;e3;a3;m3;m3;im2}]"], "spells": ["acid_ray{e3;e3;e3;e3;e3;xa4;m3;im0}", "acid_fog{e3;e3;e3;e3;a2;xa3;m3;im3;fe}", "acid_column{e3;e3;e3;e3;a3;m3;m3;im2;fe}"], "id": "181a6a72-415a-4fcc-a855-65950b1ec04b" }
+    { "game": "ShadowM20", "name": "Древняя тень", "tier": 48, "health": 296, "attack": 17, "defense": 17, "damage": [73.95, 73.95], "power": 134698836, "reward": 516794, "drop": ["shadow00_4", "Spell Container[acid_ray{e3;e3;e3;e3;e3;xa4;m3;im0}]", "Spell Container[acid_fog{e3;e3;e3;e3;a2;xa3;m3;im3}]", "Spell Container[acid_column{e3;e3;e3;e3;a3;m3;m3;im2}]"], "spells": ["acid_ray{e3;e3;e3;e3;e3;xa4;m3;im0}", "acid_fog{e3;e3;e3;e3;a2;xa3;m3;im3;fe}", "acid_column{e3;e3;e3;e3;a3;m3;m3;im2;fe}"], "lootNorm": 10, "id": "181a6a72-415a-4fcc-a855-65950b1ec04b" }
   ]
 }

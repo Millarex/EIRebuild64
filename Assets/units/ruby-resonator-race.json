@@ -18,6 +18,6 @@
     "sight": 10, "hearing": 2, "seenBySight": 1.5, "seenByLife": 1.5, "hair": 0, "hasPerks": false
   },
   "prefabs": [
-    { "game": "RubyResonator", "name": "Рубиновый обелиск", "tier": 52, "health": 400, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 0, "id": "ce92ff80-b61a-47c8-9c98-bee7b3fec3e8" }
+    { "game": "RubyResonator", "name": "Рубиновый обелиск", "tier": 52, "health": 400, "attack": 0, "defense": 0, "damage": [0, 0], "reward": 0, "lootNorm": 10, "id": "ce92ff80-b61a-47c8-9c98-bee7b3fec3e8" }
   ]
 }

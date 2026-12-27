@@ -18,7 +18,7 @@
     "infoScale": 2.09, "footShake": 1.2
   },
   "prefabs": [
-    { "game": "TrollBlueF16", "name": "Синий тролль", "tier": 35, "health": 726, "attack": 84, "defense": 84, "damage": [90.12, 94.74], "power": 3321673, "reward": 23337, "drop": ["trollblue05", "material.troll blue [19]"], "id": "f7d9d334-f629-4c85-ae8c-631a5a9729e1" },
-    { "game": "TrollBlueF18", "name": "Синий тролль", "tier": 43, "health": 1313, "armor": 60, "attack": 107, "defense": 107, "damage": [120.18, 126.34], "power": 15877253, "reward": 152650, "drop": ["trollblue06", "material.troll blue [23]"], "strength": 79, "hearing": 3, "bodyTall": 0.8, "infoScale": 2.18, "id": "f602e937-3957-42b6-9fcc-ce897b6788bc" }
+    { "game": "TrollBlueF16", "name": "Синий тролль", "tier": 35, "health": 726, "attack": 84, "defense": 84, "damage": [90.12, 94.74], "power": 3321673, "reward": 23337, "drop": ["trollblue05", "material.troll blue [19]"], "lootNorm": 10, "id": "f7d9d334-f629-4c85-ae8c-631a5a9729e1" },
+    { "game": "TrollBlueF18", "name": "Синий тролль", "tier": 43, "health": 1313, "armor": 60, "attack": 107, "defense": 107, "damage": [120.18, 126.34], "power": 15877253, "reward": 152650, "drop": ["trollblue06", "material.troll blue [23]"], "strength": 79, "hearing": 3, "bodyTall": 0.8, "infoScale": 2.18, "lootNorm": 10, "id": "f602e937-3957-42b6-9fcc-ce897b6788bc" }
   ]
 }

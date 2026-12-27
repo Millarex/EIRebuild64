@@ -2,7 +2,9 @@
   "$schema": "../../_schema/veins.json",
   "name": "Предгорья",
   "veins": [
-    { "object": 567, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 4, "note": "89:259" },
-    { "object": 590, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 3, "note": "259:230" }
+    { "object": 567, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "89:259" },
+    { "object": 590, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "259:230" },
+    { "object": 807, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "334:12" },
+    { "object": 1148, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "49:259" }
   ]
 }

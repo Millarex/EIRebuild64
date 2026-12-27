@@ -20,6 +20,6 @@
     "seenByLife": 1.5, "bodyTall": 0.3, "infoScale": 1.45
   },
   "prefabs": [
-    { "game": "GolemHorizontalF15", "name": "Голем", "tier": 47, "health": 1274, "attack": 121, "defense": 121, "damage": [119.24, 145.74], "power": 57221420, "reward": 464503, "drop": ["golemheart01", "material.adamantium [10]", "material.astral rock [20]", "material.rock [30]"], "id": "fbd5a288-00ee-4c9c-b38a-801c71bb0172" }
+    { "game": "GolemHorizontalF15", "name": "Голем", "tier": 47, "health": 1274, "attack": 121, "defense": 121, "damage": [119.24, 145.74], "power": 57221420, "reward": 464503, "drop": ["golemheart01", "material.adamantium [10]", "material.astral rock [20]", "material.rock [30]"], "lootNorm": 10, "id": "fbd5a288-00ee-4c9c-b38a-801c71bb0172" }
   ]
 }

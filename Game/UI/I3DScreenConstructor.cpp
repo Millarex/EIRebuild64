@@ -76,6 +76,8 @@ int ManualSkillTrainingLimit(int index, int fallback)
     // f01 patches the first displayed manual skill (Science), not a hidden skill.
     return index == 0 && mod && mod->SpellAddon().Feature01() == 1 ? 120 : fallback;
 }
+// Замки больше не просят «Ловкость рук», поэтому и качать её незачем. Места щелчка остаются, их номера заняты.
+bool ManualSkillsHidden() { return ModRuntime::Current() && NewCombat::Current().freeChests; }
 }
 const int CAMP_NUM_STATS = 8;
 LPCTSTR pszStatsNames[CAMP_NUM_STATS] = {
@@ -2924,6 +2926,8 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
     if (ht >= 4 + RPG_NUM_ACTUAL_AUTO_SKILLS &&
         ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS + RPG_NUM_ACTUAL_MANUAL_SKILLS)
     {
+        if (ManualSkillsHidden())
+            return;
         num = ht - 4 - RPG_NUM_ACTUAL_AUTO_SKILLS;
         pSkillInfo->nType = 2;
         pSkillInfo->nSkill = num;
@@ -3274,7 +3278,7 @@ void CI3DObjectPerks::RedrawPerks()
         rc += shift;
     }
     rc = CRect(15, 65, 180, 80);
-    for (i = 0; i < RPG_NUM_ACTUAL_MANUAL_SKILLS; i++)
+    for (i = 0; i < RPG_NUM_ACTUAL_MANUAL_SKILLS && !ManualSkillsHidden(); i++)
     {
         pSurf->DrawText(skillsManual[i].szName, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
         szOut.Format("%d", skillsManual[i].nValue);
@@ -3403,6 +3407,8 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
     if (ht >= 4 + RPG_NUM_ACTUAL_AUTO_SKILLS &&
         ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS + RPG_NUM_ACTUAL_MANUAL_SKILLS)
     {
+        if (ManualSkillsHidden())
+            return;
         num = ht - 4 - RPG_NUM_ACTUAL_AUTO_SKILLS;
         if (!ModProgression::SkillPending(native,false,num,true,skillsManual[num].nValue,skillsManual[num].nPrice,nCharPoints,pStats->fSpentExp,ManualSkillTrainingLimit(num,100)))
             return;
@@ -3506,6 +3512,8 @@ void CI3DObjectPerks::OnIdle()
     if (ht >= 4 + RPG_NUM_ACTUAL_AUTO_SKILLS &&
         ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS + RPG_NUM_ACTUAL_MANUAL_SKILLS)
     {
+        if (ManualSkillsHidden())
+            return;
         num = ht - 4 - RPG_NUM_ACTUAL_AUTO_SKILLS;
         if (skillsManual[num].nValue >= ManualSkillTrainingLimit(num,100) || skillsManual[num].nPrice > nCharPoints)
         {

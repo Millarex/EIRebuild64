@@ -16,6 +16,9 @@ struct Slider {
 
 inline constexpr const char* kEnabledKey = "combat_new";
 inline constexpr const char* kForecastKey = "combat_new_forecast";
+inline constexpr const char* kFreeChestsKey = "loot_free_chests";
+inline constexpr int kSwitchCount = 3; // переключатели стоят в списке F10 перед ползунками
+inline constexpr const char* kLootSection = "Loot and materials";
 inline constexpr const char* kOptionGroup = "Battle rules";
 
 // Английские подписи переводит renderer_ui_ru.h, как и весь F10.
@@ -54,6 +57,8 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_crit_piercing_damage", "Damage", "Critical damage: piercing", &Settings::critPiercingDamage, 0, 300, 5, "+%.0f%%"},
     {"combat_new_pair_speed", "Damage", "Two weapons strike more often", &Settings::pairSpeed, 0, 150, 5, "+%.0f%%"},
     {"combat_new_enemy_damage", "Damage", "Enemy damage", &Settings::enemyDamage, 25, 300, 5, "%.0f%%"},
+    {"combat_new_enemy_health", "Damage", "Enemy endurance against weapons", &Settings::enemyHealth, 25, 300, 5, "%.0f%%"},
+    {"combat_new_bow_damage", "Damage", "Damage of bows and crossbows", &Settings::bowDamage, 25, 300, 5, "%.0f%%"},
 
     {"combat_new_armor", "Armour and wear", "Strength of armour", &Settings::armorPower, 0, 6, .1f, "x%.1f"},
     {"combat_new_armor_crushing", "Armour and wear", "Armour against crushing blows", &Settings::crushingArmor, 0, 150, 5, "%.0f%%"},
@@ -89,12 +94,17 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_will_discount", "Skills", "Iron will: cheaper per blow", &Settings::willDiscount, 0, 50, 1, "-%.0f%%"},
     {"combat_new_will_discount_max", "Skills", "Iron will: cheapest", &Settings::willDiscountMax, 0, 100, 5, "-%.0f%%"},
     {"combat_new_ambush", "Skills", "Sword and magic: cast speed", &Settings::ambushCast, 0, 100, 1, "+%.0f%%"},
+
+    {"loot_veins", kLootSection, "Material from veins", &Settings::veinYield, 0, 300, 10, "%.0f%%"},
+    {"loot_norm", kLootSection, "Material from enemies, 0 = as in the mod", &Settings::lootNorm, 0, 300, 10, "%.0f%%"},
+    {"loot_coins", kLootSection, "Coins from bodies", &Settings::bodyCoins, 0, 100, 5, "%.0f%%"},
+    {"loot_dismantle", kLootSection, "Dismantling, share of the item price, 0 = as in the mod", &Settings::dismantlePrice, 0, 500, 10, "%.0f%%"},
 };
 inline constexpr int kSliderCount = int(sizeof(kSliders) / sizeof(kSliders[0]));
 
 // Рендер пишет, бой читает, в том числе из другого потока. Менять можно на ходу: действует со следующего удара.
 struct Shared {
-    std::atomic<bool> enabled{true}, forecast{true};
+    std::atomic<bool> enabled{true}, forecast{true}, freeChests{true};
     std::atomic<float> values[kSliderCount];
     Shared() { const Settings defaults; for (int i = 0; i < kSliderCount; ++i) values[i] = defaults.*kSliders[i].field; }
 };
@@ -105,6 +115,7 @@ inline Settings Current()
     Settings result;
     const Shared& state = State();
     result.enabled = state.enabled.load(std::memory_order_relaxed);
+    result.freeChests = state.freeChests.load(std::memory_order_relaxed);
     for (int i = 0; i < kSliderCount; ++i) result.*kSliders[i].field = state.values[i].load(std::memory_order_relaxed);
     return result;
 }

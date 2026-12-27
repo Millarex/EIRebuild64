@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "rewards"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "name": {
+      "type": "string",
+      "description": "Название задания"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "rewards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "briefing",
+          "blueprint"
+        ],
+        "properties": {
+          "briefing": {
+            "type": "string",
+            "description": "Разговор, после которого дают награду, имя из скриптов мода"
+          },
+          "blueprint": {
+            "type": "string",
+            "pattern": "^.+ \\| [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "description": "Ссылка на оружие, чертёж которого дают: подпись | GUID"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          }
+        }
+      }
+    }
+  }
+}
