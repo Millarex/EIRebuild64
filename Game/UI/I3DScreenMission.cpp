@@ -5453,6 +5453,12 @@ CUnit *CI3DObjectInfo::ComparedHero()
     return selected ? selected : pScreen->GetNumUnits() > 0 ? pScreen->GetUnit(0) : nullptr;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+static COLORREF ThreatColor(NewCombat::Threat threat)
+{
+    static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
+    return colors[int(threat)];
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // Окно чужого юнита в новом бою, ниже здоровья и концентрации. Только то, что помогает решить, драться или нет.
 void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
 {
@@ -5511,8 +5517,7 @@ void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
     bool casts = false;
     if (Danger(pUnit, threat, casts))
     {
-        static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
-        const COLORREF color = colors[int(threat)];
+        const COLORREF color = ThreatColor(threat);
         const std::string whole = CombatReport::ThreatText(threat, casts);
         if (pI3D->TextSize(CombatReport::ToCp1251(whole).c_str(), 0).cx <= row.Width())
             draw(whole, color);
@@ -5937,7 +5942,15 @@ void CI3DObjectInfo::DrawTotalHP(CUnit *pUnit)
 
     if (mod && mod->AdvancedUI("useLS_ShowEnemyConsider") && !pUnit->GetOwner())
         bAlien = true;
-    if (mod && bAlien && pScreen->GetNumUnits() > 0)
+    if (bAlien && NewCombat::Enabled())
+    {
+        // Та же оценка, что в окне характеристик. «Чуть сильнее» мода сравнивает уровни и новому бою противоречит.
+        NewCombat::Threat threat;
+        bool casts = false;
+        if (Danger(pUnit, threat, casts))
+            surfaces[0]->DrawText(CombatReport::ToCp1251(CombatReport::ThreatText(threat)).c_str(), CRect(5, 10, 155, 60), 0, ThreatColor(threat), DT_CENTER);
+    }
+    else if (mod && bAlien && pScreen->GetNumUnits() > 0)
     {
         int levelDifference = pUnit->GetLevel() - pScreen->GetUnit(0)->GetLevel();
         levelDifference = (std::max)(-25, (std::min)(25, levelDifference));
