@@ -42,6 +42,8 @@ struct PositionCursor {
     bool Matches(int id, Point from, Point goal, unsigned now) const {
         return target==id && now-tick<=MaxAge && SameApproach(source,center,from,goal);
     }
+    // A long queue must not make the unit start over, but an abandoned search expires.
+    void KeepAlive(unsigned now) { if(now-tick<=MaxAge)tick=now; }
 };
 
 struct QueueWait {

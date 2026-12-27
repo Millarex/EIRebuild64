@@ -127,6 +127,15 @@ TEST_CASE("Resume the pending attack candidate only for the same approach")
     CHECK_FALSE(saved.Matches(7,{1,2,0},{4,5,0},10+PositionCursor::MaxAge+1));
 }
 
+TEST_CASE("Waiting for a turn keeps the next position, an abandoned search expires")
+{
+    PositionCursor saved{7,{},{4,0,0},1,0};
+    for(unsigned tick=1;tick<=60;++tick) saved.KeepAlive(tick);
+    CHECK(saved.Matches(7,{},{4,0,0},61));
+    saved.KeepAlive(60+PositionCursor::MaxAge+1);
+    CHECK_FALSE(saved.Matches(7,{},{4,0,0},60+PositionCursor::MaxAge+1));
+}
+
 // Bug found on 2026-12-27: while the target walked, only the first position was ever tried and no refusal followed.
 TEST_CASE("A walking target does not restart the list of attack positions")
 {

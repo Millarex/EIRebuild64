@@ -960,6 +960,25 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
             ++it;
         }
     }
+    // The turn comes first: a unit still waiting must not pay for the ring of
+    // candidates. This turn covers one route. Interface previews are not limited.
+    const auto id=unit->GetID();
+    const auto tick=unsigned(owner->GetSegmentTimeCounter());
+    const bool limited=deferred&&!preview;
+    auto takeTurn=[&]() {
+        const bool granted=searchTurns.Take(id,tick,unit->IsHero());
+        CorePerf::Tally(granted?CorePerf::TallySearchGranted:CorePerf::TallySearchDeferred);
+        if(!granted) {
+            if(wait)*wait=Navigation::ApproachWait::Queue;
+            *deferred=true;
+        }
+        return granted;
+    };
+    if(limited&&!takeTurn()) {
+        const auto saved=positionCursors.find(id);
+        if(saved!=positionCursors.end())saved->second.KeepAlive(tick);
+        return false;
+    }
     std::vector<Point> candidates;
     if(inner==0)candidates.push_back(center);
     const float facing=std::atan2(from.y-center.y,from.x-center.x);
@@ -1009,11 +1028,9 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         if(!Connected(*mesh,origin.polygon,candidate.polygon)){++unreachable;continue;}
         admitted.push_back(candidate);
     }
-    const auto id=unit->GetID();
-    const auto tick=unsigned(owner->GetSegmentTimeCounter());
     unsigned begin=0;
     PositionCursor cursor{targetId,from,reference,0,tick};
-    if(deferred&&!preview) {
+    if(limited) {
         auto saved=positionCursors.find(id);
         if(saved!=positionCursors.end()) {
             if(saved->second.Matches(targetId,from,reference,tick)) {
@@ -1028,15 +1045,10 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         const auto& candidate=admitted[i];
         CAIRoute route;
         Route detail;
-        if(deferred&&!preview) {
-            *deferred=!searchTurns.Take(id,tick,unit->IsHero());
-            CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
-            if(*deferred) {
-                if(wait)*wait=Navigation::ApproachWait::Queue;
-                cursor.index=i;
-                positionCursors[id]=cursor;
-                return false;
-            }
+        if(limited&&i!=begin&&!takeTurn()) {
+            cursor.index=i;
+            positionCursors[id]=cursor;
+            return false;
         }
         if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,&detail,&candidate)){
             if(detail.status==Status::Updating) {
