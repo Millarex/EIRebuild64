@@ -70,8 +70,8 @@ struct Location {
     std::uint64_t polygon = 0, generation = 0;
 };
 enum class Status { Complete, NoMesh, Invalid, NoStart, NoGoal, NoPath, Limit, TooLong, Updating };
-inline bool CanRunOnSupport(const Location& support, const int* costs, int limit, bool waterBelow) {
-    if (!support.surface || support.area >= 16 || (support.surface == 1 && waterBelow)) return false;
+inline bool CanRunOnSupport(const Location& support, const int* costs, int limit) {
+    if (!support.surface || support.area >= 16) return false;
     const int cost = costs[support.area];
     return cost > 0 && cost < limit;
 }

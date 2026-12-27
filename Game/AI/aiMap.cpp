@@ -2369,8 +2369,8 @@ bool CAIMap::CanRun(CUnit *pUnit)
     if (pUnit->GetAIClass() == 0) return true; // Same terrain exemption as CalcSpeeds.
     Navigation::Location support;
     if (!navigation.RunSupport(pUnit, *this, support)) return false;
-    // Raw depth only. Object padding in dwTerrains does not describe the walkable polygon.
-    return Navigation::CanRunOnSupport(support, nTerrainCosts, N_AI_RUN_COST_LIMIT, map[nDstY][nDstX].nDepth > 0);
+    // SetWater already contributes to the baked material of the ground polygon.
+    return Navigation::CanRunOnSupport(support, nTerrainCosts, N_AI_RUN_COST_LIMIT);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 bool CAIMap::CanPutUnit(CUnit *pUnit)

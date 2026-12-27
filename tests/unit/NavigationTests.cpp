@@ -51,19 +51,26 @@ TEST_CASE("Suppress only a repeat preview of the same move")
     CHECK_FALSE(shown.Matches(3,7));
 }
 
-TEST_CASE("Running uses polygon material and distinguishes a bridge from water")
+TEST_CASE("Running uses the material of shallow water, deep water or the deck above it")
 {
-    int costs[16] = {-1,12000,11999};
+    int costs[16] = {};
+    costs[0] = -1;
+    costs[4] = 614 * 20;
+    costs[11] = 819 * 2;
+    costs[14] = 1024;
     Location support;
     support.surface = 1;
-    CHECK_FALSE(CanRunOnSupport(support,costs,12000,false));
-    support.area = 2;
-    CHECK(CanRunOnSupport(support,costs,12000,false));
-    CHECK_FALSE(CanRunOnSupport(support,costs,12000,true));
+    support.area = 11; // shallow
+    CHECK(CanRunOnSupport(support,costs,12000));
+    support.area = 4; // deep
+    CHECK_FALSE(CanRunOnSupport(support,costs,12000));
     support.surface = 2;
-    CHECK(CanRunOnSupport(support,costs,12000,true));
+    support.area = 14; // bridge
+    CHECK(CanRunOnSupport(support,costs,12000));
+    costs[14] = 12000;
+    CHECK_FALSE(CanRunOnSupport(support,costs,12000));
     support.area = 0;
-    CHECK_FALSE(CanRunOnSupport(support,costs,12000,false));
+    CHECK_FALSE(CanRunOnSupport(support,costs,12000));
 }
 
 TEST_CASE("Player order survives another hit and resumes after casting")
