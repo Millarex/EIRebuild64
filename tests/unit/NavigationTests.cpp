@@ -17,6 +17,20 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Each candidate costs a turn and party alternates with enemies")
+{
+    SearchTurn turns;
+    CHECK(turns.Take(1,0));
+    CHECK_FALSE(turns.Take(1,0));
+    CHECK_FALSE(turns.Take(2,0,true));
+    CHECK_FALSE(turns.Take(1,1));
+    CHECK(turns.Take(2,1,true));
+    CHECK_FALSE(turns.Take(3,1,true));
+    CHECK_FALSE(turns.Take(3,2,true));
+    CHECK(turns.Take(1,2));
+    CHECK(turns.Take(3,3,true));
+}
+
 TEST_CASE("Retreat scan includes the last sample's entire collision neighbourhood")
 {
     for(float length : {0.f, 4.f, 100.f})

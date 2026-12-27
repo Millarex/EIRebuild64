@@ -1471,7 +1471,7 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                                 return 15000;
                             }
                             const bool due = probe.Due();
-                            full = probe.Full(pThis->GetID(),nav.searchTurns);
+                            full = probe.Full(pThis->GetID(),nav.searchTurns,pThis->IsHero());
                             if (due) CorePerf::Tally(full ? CorePerf::TallyRetreatGranted : CorePerf::TallyRetreatDeferred);
                             if (full) {
                                 // NewPath performs the only full search. RandomGoal would run several more.

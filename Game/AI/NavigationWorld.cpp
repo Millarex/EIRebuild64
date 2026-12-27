@@ -959,12 +959,6 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
             ++it;
         }
     }
-    // Placement queries are synchronous. Attack commands can resume next tick.
-    if(deferred&&!preview) {
-        *deferred=!searchTurns.Take(unit->GetID(),unsigned(owner->GetSegmentTimeCounter()));
-        CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
-        if(*deferred)return false;
-    }
     std::vector<Point> candidates;
     if(inner==0)candidates.push_back(center);
     const float facing=std::atan2(from.y-center.y,from.x-center.x);
@@ -1013,7 +1007,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     }
     const auto id=unit->GetID();
     unsigned begin=0;
-    if(deferred) {
+    if(deferred&&!preview) {
         auto saved=positionCursors.find(id);
         if(saved!=positionCursors.end()) {
             const auto& cursor=saved->second;
@@ -1026,10 +1020,18 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         const auto& candidate=admitted[i];
         CAIRoute route;
         Route detail;
+        if(deferred&&!preview) {
+            *deferred=!searchTurns.Take(id,unsigned(owner->GetSegmentTimeCounter()),unit->IsHero());
+            CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
+            if(*deferred) {
+                positionCursors[id]={targetId,from,center,candidate.position,i};
+                return false;
+            }
+        }
         if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,&detail,&candidate)){
             if(detail.status==Status::Updating) {
                 if(deferred) {
-                    positionCursors[id]={targetId,from,center,candidate.position,i};
+                    if(!preview)positionCursors[id]={targetId,from,center,candidate.position,i};
                     *deferred=true;
                 }
                 return false;

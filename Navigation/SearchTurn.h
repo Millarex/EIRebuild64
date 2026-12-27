@@ -32,23 +32,26 @@ struct PositionCursor {
 };
 
 class SearchTurn {
-    struct Entry { int id; unsigned seen; };
-    std::deque<Entry> pending;
+    struct Entry { int id; unsigned seen, first; };
+    std::deque<Entry> party, enemies;
     unsigned tick = 0;
-    bool used = false;
+    bool used = false, lastParty = false;
 public:
-    bool Take(int id, unsigned now) {
-        if (now < tick) pending.clear();
+    bool Take(int id, unsigned now, bool hero=false) {
+        if (now < tick) { party.clear(); enemies.clear(); lastParty=false; }
         if (now != tick) { tick = now; used = false; }
-        // Give the head one full tick to return before dropping a stale request.
-        while (!pending.empty() && now - pending.front().seen > 1) pending.pop_front();
-        if (!used && (pending.empty() || pending.front().id == id)) {
-            if (!pending.empty()) pending.pop_front();
+        for(auto* queue : {&party,&enemies})
+            while(!queue->empty() && now-queue->front().seen>1) queue->pop_front();
+        auto& own=hero?party:enemies;
+        const bool priority=hero ? (!lastParty || enemies.empty()) : (lastParty || party.empty());
+        if (!used && priority && (own.empty() || own.front().id == id)) {
+            if (!own.empty()) own.pop_front();
             used = true;
+            lastParty = hero;
             return true;
         }
-        for (auto& entry : pending) if (entry.id == id) { entry.seen = now; return false; }
-        pending.push_back({id,now});
+        for (auto& entry : own) if (entry.id == id) { entry.seen = now; return false; }
+        own.push_back({id,now,now});
         return false;
     }
 };
@@ -86,8 +89,8 @@ struct RetreatProbe {
         return {x*turn.x-y*turn.y,y*turn.x+x*turn.y};
     }
     bool Due() const { return !searched || last-full >= 15; }
-    bool Full(int id, SearchTurn& turns) {
-        if (!Due() || !turns.Take(id,last)) return false;
+    bool Full(int id, SearchTurn& turns,bool hero=false) {
+        if (!Due() || !turns.Take(id,last,hero)) return false;
         searched = true;
         full = last;
         return true;
