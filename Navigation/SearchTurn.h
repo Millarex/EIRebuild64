@@ -7,6 +7,15 @@ inline bool SameApproach(Point previous, Point oldTarget, Point current, Point t
     return Distance({previous.x-oldTarget.x,previous.y-oldTarget.y,previous.z-oldTarget.z},
                     {current.x-target.x,current.y-target.y,current.z-target.z}) <= 1.f;
 }
+struct PositionCursor {
+    int target = -1;
+    Point source{}, center{}, candidate{};
+    unsigned index = 0;
+    bool Matches(int id, Point from, Point goal) const {
+        return target==id && Distance(source,from)<.001f && Distance(center,goal)<.001f;
+    }
+};
+
 class SearchTurn {
     struct Entry { int id; unsigned seen; };
     std::deque<Entry> pending;

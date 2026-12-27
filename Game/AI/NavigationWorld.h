@@ -66,6 +66,7 @@ class NavigationWorld {
     std::map<int,RejectedMove> rejectedMoves;
     struct AttackGoal {int target=0;Navigation::Point center;Navigation::Location endpoint;float reach=0;std::uint64_t generation=0;};
     std::map<int,AttackGoal> attackGoals;
+    std::map<int,Navigation::PositionCursor> positionCursors;
     struct PositionFailure {Navigation::Point center,source;float inner=0,outer=0;int target=0;std::uint64_t generation=0,after=0;};
     std::map<int,std::vector<PositionFailure>> positionFailures;
     bool ObserveAir(CUnit* unit,AirEvent event,unsigned& suppressed);
@@ -155,7 +156,7 @@ public:
     std::uint64_t Generation() const { return generation; }
     void Stop(int id) { queues.erase(id); }
     void RejectMovement(CUnit* unit,Navigation::Point source,Navigation::Point goal);
-    void ForgetUnit(int id) { pathSearches.erase(id);Stop(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id); }
+    void ForgetUnit(int id) { pathSearches.erase(id);Stop(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id); }
     bool Goal(CUnit* unit,Navigation::Point reference,Navigation::Location& result);
     float Radius(CUnit* unit) { return (std::max)(.05f,Body(unit).radius); }
     bool RandomGoal(CUnit* unit,Navigation::Point center,float radius,Navigation::Point& goal,Navigation::RandomShape shape=Navigation::RandomShape::Circle);

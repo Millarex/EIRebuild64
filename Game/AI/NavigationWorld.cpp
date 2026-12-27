@@ -55,7 +55,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     if(sourceJob.valid())try{sourceJob.get();}catch(const std::exception& e){GameJournal::Event("NAV","update_discarded","reason=%s",GameJournal::Quote(e.what()).c_str());}
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
-    searchTurns={};
+    searchTurns={};positionCursors.clear();
     loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();attackGoals.clear();positionFailures.clear();queryObstacles=nullptr;queryReuse=nullptr;
     sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
@@ -988,6 +988,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     if(!StartLocation(*mesh,from,origin,Height(unit),ExcludeClass(TerrainClass(unit))))return false;
     for(const auto point:candidates) {
         Location candidate;
+        if(Pending(Type(unit,TerrainClass(unit)),point,point)&&deferred){*deferred=true;return false;}
         if(Pending(Type(unit,TerrainClass(unit)),point,point)||
            !Navigation::NearestSupport(*mesh,point,.25f,1.f,candidate,Height(unit),Navigation::ExcludeClass(TerrainClass(unit)))){++supportRejected;continue;}
         const float radius=std::hypot(candidate.position.x-center.x,candidate.position.y-center.y);
@@ -996,10 +997,31 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         if(!Connected(*mesh,origin.polygon,candidate.polygon)){++unreachable;continue;}
         admitted.push_back(candidate);
     }
-    for(size_t i=0;i<admitted.size()&&i<3;++i) {
+    const auto id=unit->GetID();
+    unsigned begin=0;
+    if(deferred) {
+        auto saved=positionCursors.find(id);
+        if(saved!=positionCursors.end()) {
+            const auto& cursor=saved->second;
+            if(cursor.Matches(targetId,from,center)&&cursor.index<admitted.size()&&
+               Distance(cursor.candidate,admitted[cursor.index].position)<.001f)begin=cursor.index;
+            positionCursors.erase(saved);
+        }
+    }
+    for(unsigned i=begin;i<admitted.size()&&i<3;++i) {
         const auto& candidate=admitted[i];
         CAIRoute route;
-        if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,nullptr,&candidate)){++unreachable;continue;}
+        Route detail;
+        if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,&detail,&candidate)){
+            if(detail.status==Status::Updating) {
+                if(deferred) {
+                    positionCursors[id]={targetId,from,center,candidate.position,i};
+                    *deferred=true;
+                }
+                return false;
+            }
+            ++unreachable;continue;
+        }
         YieldAlong(unit,candidate.position,candidate.position);
         result=candidate;return true;
     }

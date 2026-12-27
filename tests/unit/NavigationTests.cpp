@@ -17,6 +17,15 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Resume the pending attack candidate only for the same approach")
+{
+    PositionCursor saved{7,{1,2,0},{4,5,0},{3,5,0},2};
+    CHECK(saved.Matches(7,{1,2,0},{4,5,0}));
+    CHECK_FALSE(saved.Matches(8,{1,2,0},{4,5,0}));
+    CHECK_FALSE(saved.Matches(7,{1,2,0},{4,6,0}));
+    CHECK_FALSE(saved.Matches(7,{2,2,0},{4,5,0}));
+}
+
 TEST_CASE("Blocked movement pauses for three retries and resets on progress or a new order")
 {
     DetourRetry retry;
