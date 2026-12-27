@@ -237,6 +237,7 @@ public:
     bool GoCampZoneExcluded(const char* zone);
     bool DeathFearSettings(float &enterHp, float &exitHp, float &fleeDistance, float &speedPercent);
     bool DeathFearExcludedPrototype(const char *prototype);
+    float DeathFearShare(CUnit&) const;
     float DeathFearSpeedFactor(const CUnit &) const;
     float VampSpellValue(const char* prototype,int column);
     int AttackCycle(const SRPGUnitStats&,const CUnit&,bool attack);

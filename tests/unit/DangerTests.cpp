@@ -21,6 +21,7 @@ struct Enemy {
     float health, period, low, high, attack, defense, armor, crit, critPower;
     int type;
     float run;                    // метров за тик
+    float fear;                   // ниже скольких процентов здоровья бежит
 };
 const Enemy kEnemies[] = {
 #define ENEMY(...) {__VA_ARGS__},
@@ -73,6 +74,7 @@ Fighter Foe(const Enemy& enemy)
     Fighter foe;
     foe.frame = Frame(enemy.health);
     foe.period = enemy.period;
+    foe.fear = enemy.fear * .01f;
     foe.strike.accuracy = EnemyAccuracy(s, enemy.attack);
     foe.strike.damage = {enemy.low, enemy.high};
     foe.strike.critChance = enemy.crit;
@@ -97,7 +99,7 @@ Price PriceOf(const Fighter& hero, const Fighter& foe)
         Wounds other(foe.frame);
         HitDebt heroDebt, foeDebt;
         float heroNext = 0, foeNext = FirstAnswer(foe.period, dice), lost = 0;
-        while (!other.Dead()) {
+        while (!other.Dead() && other.Left() >= foe.fear) {
             if (heroNext <= foeNext) {
                 const Outcome blow = Swing(s, hero.strike, foe.target, heroDebt, dice);
                 other.Hit(blow.part, blow.damage);
@@ -236,6 +238,18 @@ TEST_CASE("Равный враг: дозорный у входа побежда�
     INFO("побед " << 100 * now << "%, цель " << 100 * kEqualFight << "%. Умножьте ownDamage в Assets и урон в act1_enemies.inc на " << weak);
     CHECK(std::fabs(now - kEqualFight) < .03f);
     CHECK(wins(1.3f) < now); // враг сильнее, побед меньше
+}
+
+TEST_CASE("Враг, который боится смерти, проигрывает раньше последнего удара")
+{
+    const Enemy* sentry = std::find_if(std::begin(kEnemies), std::end(kEnemies), [](const Enemy& enemy) { return std::string(enemy.game) == "GoblinSentryF1"; });
+    Fighter foe = Foe(*sentry);
+    CHECK(foe.fear == Approx(.15f)); // DeathFearConfig.enterHpPercent в main.lua
+    const Odds afraid = Fight(s, Hero(sentry->visit), foe, {}, 4000);
+    foe.fear = 0;
+    const Odds stubborn = Fight(s, Hero(sentry->visit), foe, {}, 4000);
+    CHECK(afraid.wins > stubborn.wins + .05f);
+    CHECK(afraid.loss < stubborn.loss);
 }
 
 TEST_CASE("Слово «Опасность» по шансу победы")

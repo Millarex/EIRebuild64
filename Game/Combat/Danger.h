@@ -105,6 +105,7 @@ struct Fighter {
     Frame frame;
     float period = 1; // тиков на удар
     Moves moves;      // только у врага, который умеет не одно оружие
+    float fear = 0;   // ниже этой доли здоровья враг в страхе бежит и больше не бьёт: бой выигран
 };
 
 // Хитрости: внезапная первая атака, выстрелы, пока враг бежит (тиков), полные лечения.
@@ -152,7 +153,8 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
         bool surprise = tricks.surprise;
         if (surprise) enemyNext = (std::max)(0.f, enemyNext) + enemy.period * .5f; // внезапный удар всегда первый
         int heals = tricks.heals, blows = 0;
-        while (!own.Dead() && !other.Dead() && blows < kLongest) {
+        const auto beaten = [&] { return other.Dead() || other.Left() < enemy.fear; };
+        while (!own.Dead() && !beaten() && blows < kLongest) {
             --budget;
             if (heroNext <= enemyNext) {
                 if (heals > 0 && own.Left() < .45f) {
@@ -180,7 +182,7 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
             enemyNext += time;
         }
         ++fought;
-        if (other.Dead() && !own.Dead()) { ++wins; loss += Clamp(1 - own.Left(), 0, 1); }
+        if (beaten() && !own.Dead()) { ++wins; loss += Clamp(1 - own.Left(), 0, 1); }
         else loss += 1;
     }
     return {float(wins) / float(fought), loss / float(fought)};

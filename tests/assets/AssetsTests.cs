@@ -107,6 +107,7 @@ public sealed class AssetsTests : IDisposable
         var rows = File.ReadLines(table).Where(line => line.StartsWith("ENEMY(\"", StringComparison.Ordinal))
             .Select(line => line["ENEMY(".Length..^1].Split(", ").Select(cell => cell.StartsWith('"') ? cell.Trim('"') : cell.TrimEnd('f')).ToArray()).ToArray();
         Assert.True(rows.Length > 30);
+        var fearless = System.Text.Encoding.UTF8.GetString(output.Tables).Split("DeathFearExcludedPrototypes = {")[1].Split("\n}")[0];
         Assert.Contains($"EQUAL_FIGHT({assets.Rules.EqualFightWins})", File.ReadLines(table));
         Assert.All(rows, row =>
         {
@@ -114,6 +115,7 @@ public sealed class AssetsTests : IDisposable
             var game = row[0];
             var asset = assets["prefabs"].First(item => item.Game == game);
             Assert.Equal(Health(output, game), Cell(3));
+            if (fearless.Contains($"[\"{game}\"] = true", StringComparison.Ordinal)) Assert.Equal(0, Cell(14)); // этот не бежит и при смерти
             // У людей и орков атака и урон складываются в игре из навыка и оружия, их здесь не сверить.
             if (asset.Values["attack"].GetSingle() == 0) return;
             Assert.Equal(asset.Values["attack"].GetSingle(), Cell(7));

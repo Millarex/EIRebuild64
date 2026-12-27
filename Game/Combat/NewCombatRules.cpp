@@ -510,6 +510,7 @@ bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& du
     const Fighter ours = FighterOf(s, hero, heroTarget);
     Fighter theirs = FighterOf(s, enemy, TargetOf(s, enemy, true));
     if (ours.frame.health <= 0 || theirs.frame.health <= 0) return false;
+    theirs.fear = mod->DeathFearShare(*enemy.GetUnit());
 
     const SRPGCommonStats& common = *enemy.GetMapObjectServer()->GetRPGStats();
     Moves& moves = theirs.moves;
