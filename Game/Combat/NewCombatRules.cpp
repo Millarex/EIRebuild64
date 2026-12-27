@@ -287,9 +287,6 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
         const float share = mod ? mod->EnemyDamage(unit.GetPrototype()->szName) : 1;
         strike.damage = {strike.damage.low * share, strike.damage.high * share};
     }
-    // Сила выравнивания пока одна на всех. Умение, которое её меняет, поправит здесь поле своего героя.
-    strike.levelling = s.levelling;
-    if (!rested) strike.debt = attacker.hitDebt.Now(theWorldServer.GetSegmentTimeCounter());
     // Умения есть только у купивших их, у врагов эти ячейки пусты.
     if (!rested && Talents::State::Ready(attacker.talents.riposte, theWorldServer.GetSegmentTimeCounter()))
         strike.power = Talents::Faster(s.riposteDamage);
@@ -510,6 +507,7 @@ bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& du
     const Fighter ours = FighterOf(s, hero, heroTarget);
     Fighter theirs = FighterOf(s, enemy, TargetOf(s, enemy, true));
     if (ours.frame.health <= 0 || theirs.frame.health <= 0) return false;
+    theirs.fear = mod->DeathFearShare(*enemy.GetUnit());
 
     const SRPGCommonStats& common = *enemy.GetMapObjectServer()->GetRPGStats();
     Moves& moves = theirs.moves;

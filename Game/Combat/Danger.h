@@ -105,6 +105,7 @@ struct Fighter {
     Frame frame;
     float period = 1; // тиков на удар
     Moves moves;      // только у врага, который умеет не одно оружие
+    float fear = 0;   // ниже этой доли здоровья враг в страхе бежит и больше не бьёт: бой выигран
 };
 
 // Хитрости: внезапная первая атака, выстрелы, пока враг бежит (тиков), полные лечения.
@@ -123,16 +124,6 @@ struct FixedDice {
     }
 };
 
-// Удар с выравниванием. debt: долг бьющего, внутри одного боя пауз нет.
-template<class Roll> Outcome Swing(const Settings& s, Strike strike, const Target& target, HitDebt& debt, Roll&& roll)
-{
-    strike.debt = debt.value;
-    const Outcome blow = Resolve(s, strike, target, roll);
-    if (!strike.backstab)
-        debt.Settle(0, HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, blow.part, strike.aimed, false), !blow.glanced);
-    return blow;
-}
-
 // Когда враг ударит впервые, если герой бьёт в тик 0. Кто опередит, до боя неизвестно: в журналах 27.12.2026 враг опережал героя
 // примерно в 3 рукопашных из 10. Поэтому его первый удар приходит от одной пятой его цикла раньше героя до половины цикла позже.
 template<class Roll> float FirstAnswer(float period, Roll&& roll) { return (-.2f + .7f * roll() * .01f) * period; }
@@ -147,12 +138,12 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
     while (fought < fights && (budget > 0 || fought < kLeast)) {
         Wounds own(hero.frame), other(enemy.frame);
         Chooser choice(enemy.moves, hero.frame.health);
-        HitDebt heroDebt, enemyDebt;
         float heroNext = 0, enemyNext = tricks.freeTime + FirstAnswer(enemy.period, dice);
         bool surprise = tricks.surprise;
         if (surprise) enemyNext = (std::max)(0.f, enemyNext) + enemy.period * .5f; // внезапный удар всегда первый
         int heals = tricks.heals, blows = 0;
-        while (!own.Dead() && !other.Dead() && blows < kLongest) {
+        const auto beaten = [&] { return other.Dead() || other.Left() < enemy.fear; };
+        while (!own.Dead() && !beaten() && blows < kLongest) {
             --budget;
             if (heroNext <= enemyNext) {
                 if (heals > 0 && own.Left() < .45f) {
@@ -164,7 +155,7 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
                 Strike strike = hero.strike;
                 strike.backstab = surprise;
                 surprise = false;
-                const Outcome blow = Swing(s, strike, enemy.target, heroDebt, dice);
+                const Outcome blow = Resolve(s, strike, enemy.target, dice);
                 other.Hit(blow.part, blow.damage);
                 heroNext += hero.period;
                 ++blows;
@@ -174,13 +165,13 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
             const Act* act = enemy.moves.acts.empty() ? nullptr : choice.Next(enemyNext, time);
             if (act && act->spell) own.Burn(act->damage);
             else if (act || enemy.moves.acts.empty()) {
-                const Outcome blow = Swing(s, enemy.strike, hero.target, enemyDebt, dice);
+                const Outcome blow = Resolve(s, enemy.strike, hero.target, dice);
                 own.Hit(blow.part, blow.damage);
             }
             enemyNext += time;
         }
         ++fought;
-        if (other.Dead() && !own.Dead()) { ++wins; loss += Clamp(1 - own.Left(), 0, 1); }
+        if (beaten() && !own.Dead()) { ++wins; loss += Clamp(1 - own.Left(), 0, 1); }
         else loss += 1;
     }
     return {float(wins) / float(fought), loss / float(fought)};
@@ -191,13 +182,14 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
 enum class Threat { Weak, Fair, Dangerous, Grave, Deadly };
 
 // Слова описал пользователь 27.12.2026: низкая это пара царапин, средняя равный бой с лечением после, высокая «еле выжил,
-// иногда умер», очень высокая почти всегда смерть, смертельная не берётся и хитростью. Границы подобраны под эти описания.
+// иногда умер», очень высокая почти всегда смерть, смертельная не берётся и хитростью. Границы стоят между ролями врагов из
+// Assets/rules/enemies.json: слабый снимает 25% здоровья, равный 50%, матёрый 70%.
 inline Threat ThreatOf(const Odds& open, const Odds& tricked)
 {
     if (tricked.wins < .05f) return Threat::Deadly;
     if (open.wins < .5f) return Threat::Grave;
-    if (open.wins < .95f || open.loss >= .5f) return Threat::Dangerous;
-    return open.loss >= .25f ? Threat::Fair : Threat::Weak;
+    if (open.wins < .95f || open.loss >= .6f) return Threat::Dangerous;
+    return open.loss >= .35f ? Threat::Fair : Threat::Weak;
 }
 
 // tricks: лучшее, что герой может с этим оружием. Второй розыгрыш нужен, только если открытый бой почти безнадёжен.

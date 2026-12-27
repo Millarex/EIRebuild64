@@ -377,6 +377,7 @@ public:
     void SetTalent(SCampSkillMouseInfo *pSkillInfo);
     void SetExpert(int nExpert);
     void OutputNewSkill(CRect &rc, CPersonage &pers, bool archery);
+    void OutputNewLoad(CRect &rc, float load);
 
     void SetItem(CItem *pItem);
     virtual BOOL Draw(CRenderer *pRend);

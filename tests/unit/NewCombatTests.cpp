@@ -33,8 +33,6 @@ FightResult Fight(const Fighter& hero, const Fighter& enemy, int enemies)
     for (int fight = 0; fight < fights; ++fight) {
         Wounds heroBody(hero.frame);
         std::vector<Wounds> foes(enemies, Wounds(enemy.frame));
-        std::vector<HitDebt> debts(enemies);
-        HitDebt heroDebt;
         std::vector<float> next(enemies);
         for (float& time : next) time = dice() * .01f * enemy.period;
         float heroNext = dice() * .01f * hero.period;
@@ -43,12 +41,12 @@ FightResult Fight(const Fighter& hero, const Fighter& enemy, int enemies)
             std::size_t first = current;
             for (std::size_t i = current; i < foes.size(); ++i) if (next[i] < next[first]) first = i;
             if (heroNext <= next[first]) {
-                const Outcome blow = Swing(s, hero.strike, enemy.target, heroDebt, dice);
+                const Outcome blow = Resolve(s, hero.strike, enemy.target, dice);
                 foes[current].Hit(blow.part, blow.damage);
                 if (foes[current].Dead()) ++current;
                 heroNext += hero.period;
             } else {
-                const Outcome blow = Swing(s, enemy.strike, hero.target, debts[first], dice);
+                const Outcome blow = Resolve(s, enemy.strike, hero.target, dice);
                 heroBody.Hit(blow.part, blow.damage);
                 next[first] += enemy.period;
             }
@@ -74,7 +72,6 @@ Fighter Enemy(float hp, float period, Damage damage, int type, float crit, float
     result.strike.accuracy = EnemyAccuracy(s, attack);
     result.strike.damage = damage;
     result.strike.critChance = crit;
-    result.strike.levelling = s.levelling;
     SetType(result.strike, type);
     result.target.dodge = EnemyDodge(s, defense, 1, 0);
     for (auto& part : result.target.armor) for (int i = 0; i < PhysicalCount; ++i) part[i] = armor;
@@ -90,7 +87,6 @@ Fighter Novice()
     result.strike.accuracy = HeroAccuracy(s, 5.f - 5.f); // навык и мастерство камня
     result.strike.damage = {9.88f * 1.25f, 10.38f * 1.25f};
     result.strike.critChance = CritChance(s, Piercing);
-    result.strike.levelling = s.levelling;
     result.target.dodge = HeroDodge(s, 25, ArmorDodge(s, Worn{}), .1f, 1, 0);
     result.target.parry = Parry(s, 2.34f, 0);
     const float cloth[] = {0, .12f, .19f, .19f, .19f, .19f};
@@ -116,7 +112,7 @@ TEST_CASE("Мастерство: запас, равенство и нехват�
 TEST_CASE("Попадание: уворот, часть тела и пределы 5 и 95%")
 {
     CHECK(HitChance(s, 100, 15, Body, true, false) == Approx(85));
-    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(65));
+    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(55));
     CHECK(HitChance(s, 100, 15, LeftHand, true, false) == Approx(75));
     CHECK(HitChance(s, 100, 15, RightLeg, true, false) == Approx(80));
     CHECK(HitChance(s, 110, 0, Body, false, false) == Approx(95));
@@ -453,7 +449,6 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     warrior.strike.accuracy = HeroAccuracy(s, surplus);
     warrior.strike.damage = DamageRange(s, {34.4f, 40.f}, Strength(s, 28, true) * 1.25f, surplus, false);
     warrior.strike.critChance = CritChance(s, Slashing);
-    warrior.strike.levelling = s.levelling;
     SetType(warrior.strike, Slashing);
     warrior.target.dodge = HeroDodge(s, 27, ArmorDodge(s, Worn{}), .45f, 1, 0);
     warrior.target.parry = Parry(s, 1.5f, surplus);

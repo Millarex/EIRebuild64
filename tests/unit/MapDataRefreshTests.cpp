@@ -72,11 +72,10 @@ TEST_CASE("Числа префаба обновляются, навык и де�
     CHECK(live.skill == 40);
     CHECK_FALSE(TakeNumbers(live, fresh));
 
-    Common worn, born;
-    born.psAbsorbtions[2].fpBaseValue = 3;
-    CHECK(TakeArmor(worn, born));
-    CHECK(worn.psAbsorbtions[2].fpBaseValue == 3);
-    CHECK_FALSE(TakeArmor(worn, born));
+    Common before, after;
+    CHECK(SameArmor(before, after));
+    after.psAbsorbtions[2].fpBaseValue = 3;
+    CHECK_FALSE(SameArmor(before, after));
 }
 
 TEST_SUITE_END();

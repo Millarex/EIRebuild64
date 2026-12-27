@@ -82,6 +82,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     if (crit && total >= 1) bFlags |= RPGSTAT_CRIT;
     if (strike.backstab) bFlags |= RPGSTAT_BACKSTAB;
     if (parried) bFlags |= RPGSTAT_PARRY; else if (blocked) bFlags |= RPGSTAT_BLOCK;
+    else if (outcome.glanced && total > 0) bFlags |= RPGSTAT_GLANCE;
     if (total > 0) common->ssHP.fpCurrent = CollectHP(common->ssHP.fpMax);
     if (crit && total > 0) ModCriticalSound(unit, part, feedback, false);
     unit->RemoveCrippledItems();

@@ -40,10 +40,9 @@ struct Roll {
     float damageMin = 0, damageMax = 0;                     // the attacker's damage range after skills
     float chance = -1;                                      // percent, -1 when unknown
     bool avoided = false;
-    // The new combat: chance = accuracy + bonus + place - dodge + levelled, score is the roll from 0 to 100.
+    // The new combat: chance = accuracy + bonus + place - dodge, score is the roll from 0 to 100.
     bool modern = false;
     float accuracy = 0, dodge = 0;
-    float levelled = 0; // what the hit debt has added to the usual chance
 };
 
 struct Strike {
@@ -275,6 +274,7 @@ inline std::string Formula(const Strike& strike) {
     if (strike.critical == 1 || strike.backstab > 1) text += kGold;
     if (strike.backstab > 1) text += kIconBack;
     if (strike.critical == 1) text += kIconCritical;
+    if (strike.glance) text += kIconMiss;
     std::string others;
     for (int i = 0; i < kTypes; ++i) {
         const float value = std::round(in[i]);
@@ -365,8 +365,8 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
         part(s.aimed), part(s.landed), s.called ? 1 : 0, double(s.backstab));
     text += Format(" model=%s", s.modern || s.roll.modern ? "new" : "old");
     if (s.roll.modern)
-        text += Format(" accuracy=%.4g bonus=%.4g dodge=%.4g place=%.4g levelled=%.4g chance=%.4g dice=%.4g", double(s.roll.accuracy), double(s.roll.bonus),
-            double(s.roll.dodge), double(s.roll.place), double(s.roll.levelled), double(s.roll.chance), double(s.roll.score));
+        text += Format(" accuracy=%.4g bonus=%.4g dodge=%.4g place=%.4g chance=%.4g dice=%.4g", double(s.roll.accuracy), double(s.roll.bonus),
+            double(s.roll.dodge), double(s.roll.place), double(s.roll.chance), double(s.roll.score));
     else if (s.roll.known)
         text += Format(" attack=%d spread=%.4g jitter=%.4g distance=%.4g weight=%.4g place=%.4g bonus=%.4g score=%.5g defense=%d chance=%.4g",
             s.roll.attack, double(s.roll.spread), double(s.roll.jitter), double(-s.roll.distance), double(s.roll.weight),
@@ -401,6 +401,7 @@ inline std::string ToCp1251(const std::string& text) {
         else if (code >= 0x410 && code <= 0x44F) out += char(static_cast<unsigned char>(code - 0x410 + 0xC0));
         else if (code == 0x401) out += char(static_cast<unsigned char>(0xA8));
         else if (code == 0x451) out += char(static_cast<unsigned char>(0xB8));
+        else if (code == 0xAB || code == 0xBB) out += char(static_cast<unsigned char>(code)); // кавычки
         else if (code == 0x2013) out += '-';
         // Places of the game font that hold pictures: damage types and the resistance star.
         else if (code >= 0x2020 && code <= 0x2022) out += char(static_cast<unsigned char>(code == 0x2020 ? 0x86 : code == 0x2021 ? 0x87 : 0x95));

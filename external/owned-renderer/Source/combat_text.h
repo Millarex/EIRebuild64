@@ -166,9 +166,13 @@ inline bool combat_text_layout(const CombatTextEntry& e, float screen_w, float s
 //   (64,255,64); alpha trunc((1 - p) * 255); UVs shifted by 1/512.
 constexpr std::uint32_t kAddonTextCrit = 32u, kAddonTextParry = 64u, kAddonTextBlock = 128u;
 constexpr std::uint32_t kAddonTextChest = 256u, kAddonTextPotion = 512u, kAddonTextAvoid = 1024u;
+// A glancing blow: the miss sign of combat_icons.h left of the number. A blow that did no harm has the sign alone
+// (kAddonTextMiss), and the game shows an evaded one with crossed swords, so the three never look the same.
+constexpr std::uint32_t kAddonTextGlance = 8192u;
 
 inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, float screen_h, float scale,
-                                     std::vector<GameParticleGpu>& out, std::vector<GameParticleGpu>* labels = nullptr) {
+                                     std::vector<GameParticleGpu>& out, std::vector<GameParticleGpu>* labels = nullptr,
+                                     std::vector<GameParticleGpu>* signs = nullptr) {
     const std::size_t first = out.size();
     constexpr int glyph_w = 15, glyph_h = 23;
     constexpr float row = 20.0f / 128.0f, glyph_v = 19.0f / 128.0f, shift = 1.0f / 512.0f;
@@ -180,7 +184,8 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
         {kAddonTextChest, 263.0f / 512.0f, 357.0f / 512.0f, 81.0f / 512.0f},
         {kAddonTextPotion, 345.0f / 512.0f, 356.0f / 512.0f, 81.0f / 512.0f},
         {kAddonTextAvoid, 336.0f / 512.0f, 431.0f / 512.0f, 71.0f / 512.0f}};
-    int icon_count = 0;
+    const bool glance = signs && (e.flags & kAddonTextGlance) && e.amount > 0;
+    int icon_count = glance ? 1 : 0;
     for (const Icon& icon : icons) icon_count += (e.flags & icon.flag) ? 1 : 0;
     if (((e.flags & kAddonTextCrit) && e.amount < 1) || ((e.flags & kAddonTextParry) && e.amount > 0)) icon_count = 0;
     const int px = e.anchor_x + static_cast<int>(e.progress * 120.0f);
@@ -199,7 +204,7 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
     if (xx < 0 || xx + static_cast<float>(width) > screen_w || y < 0 || y + static_cast<float>(height) > screen_h)
         return false;
     const std::uint32_t alpha = static_cast<std::uint32_t>(static_cast<int>((1.0f - e.progress) * 255.0f)) & 0xffu;
-    const bool marked = (e.flags & (kAddonTextCrit | kAddonTextParry | kAddonTextAvoid | kAddonTextBlock)) != 0;
+    const bool marked = (e.flags & (kAddonTextCrit | kAddonTextParry | kAddonTextAvoid | kAddonTextBlock | kAddonTextGlance)) != 0;
     const bool white = (e.flags & (kAddonTextChest | kAddonTextPotion)) != 0;
     std::uint32_t rgb;
     if (e.flags & kCombatTextExperience) rgb = 0x40ffffu;
@@ -213,6 +218,8 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
                          shift, color, out);
         x += glyph_w * 1.5f;
     }
+    const float sign_x = x - 2.0f, sign_y = y;
+    if (glance) x += glyph_w * 1.5f;
     for (int i = 0; i < length; ++i, x += glyph_w) {
         const int d = digits[i] - '0';
         if (d < 0 || d > 9) return false;
@@ -235,8 +242,14 @@ inline bool combat_text_layout_addon(const CombatTextEntry& e, float screen_w, f
     } else if (e.flags & kCombatTextBackstab) label(3);
     if (e.flags & kCombatTextCritical) label(4);
     if (e.flags & kCombatTextExperience) label(5);
+    // The last quad: it scales with the number and then moves to the other texture.
+    if (glance) {
+        constexpr float cell = 1.0f / kCombatIconCount, u = cell * int(CombatIcon::miss);
+        combat_text_quad(sign_x, sign_y, glyph_w * 1.5f, glyph_h, u, 0.0f, u + cell, 1.0f, 0.0f, color, out);
+    }
     const bool drawn = out.size() > first;
     combat_text_finish(out, first, scale, labels, surprise);
+    if (glance) { signs->push_back(out.back()); out.pop_back(); }
     return drawn;
 }
 

@@ -2795,6 +2795,8 @@ bool AddonUpdateCorpseHaul(CAIUnitLogic& logic,SAddonCorpseSearch& search,CUnit*
 static bool ModDeathFearActive(const CUnit *unit){if(!unit)return false;auto i=modDeathFearStates.find(unit->GetID());return i!=modDeathFearStates.end()&&i->second.active&&i->second.subtype==unit->GetSubtypeID();}
 static bool ModDeathFearRoutePending(const CUnit *unit){if(!unit)return false;auto i=modDeathFearStates.find(unit->GetID());return i!=modDeathFearStates.end()&&i->second.active&&i->second.subtype==unit->GetSubtypeID()&&i->second.pending;}
 void ModDeathFearReset(){ModRetreatReset();modDeathFearStates.clear();modDeathFearExcluded.clear();modDeathFearConfigReady=false;modDeathFearEnter=15;modDeathFearExit=30;modDeathFearDistance=25;modDeathFearSpeed=.65f;}
+// Доля здоровья, ниже которой этот враг бросит бой. 0: не испугается никогда.
+float CModPackage::DeathFearShare(CUnit&unit)const{DF_Config();return DF_Eligible(&unit,dynamic_cast<CUnitServer*>(unit.GetUnitSpecific()))?modDeathFearEnter*.01f:0.0f;}
 float CModPackage::DeathFearSpeedFactor(const CUnit&unit)const{auto i=modDeathFearStates.find(unit.GetID());return i!=modDeathFearStates.end()&&i->second.active&&i->second.subtype==unit.GetSubtypeID()?modDeathFearSpeed:1.0f;}
 static void ModDeathFearUpdate(CAIUnitLogic &logic){
  CUnitServer*s=logic.GetUnitServer();CUnit*u=logic.GetUnit();if(!s||!u||u->GetID()<0)return;DF_Config();

@@ -178,7 +178,7 @@ public:
     virtual void NewRouteReceived();
     virtual void StartFadeOut();
     //
-    virtual void HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cFlags);
+    virtual void HLDamaged(ERPGHitLocations hl, float fpDamage, WORD cFlags);
     virtual void ElectricDamage(float fpStrength);
     virtual void Dead();
     virtual void GetAttackParams(SAttackParams &ap) const;

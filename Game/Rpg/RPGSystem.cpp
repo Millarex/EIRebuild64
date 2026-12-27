@@ -242,7 +242,7 @@ void SRPGUnitStats::Export(const CUnit *pUnit, SRPGUserUnitStats *lpStats) const
     memcpy(lpStats->cAutoSkills, cAutoSkills, sizeof(cAutoSkills));
     memcpy(lpStats->cPerks, cPerks, sizeof(cPerks));
     memcpy(lpStats->cTalents, cTalents, sizeof(cTalents));
-    lpStats->bFlags = static_cast<BYTE>(bFlags);
+    lpStats->bFlags = static_cast<WORD>(bFlags);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // export unit absorbs for different attack types
