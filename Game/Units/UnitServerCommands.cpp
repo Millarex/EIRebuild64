@@ -564,6 +564,7 @@ void CUnitServer::CmdMoveTo(const CPlot3D &ptDest, bool bRun, bool bGroupCmd, fl
        curCommand.ptTarget.x==ptDest.x&&curCommand.ptTarget.y==ptDest.y)return;
     CancelScriptWindPending();
     nextCommand.Clear();
+    preparedRetreat.points.clear();
     nextCommand.cmd = UC_MOVETO;
     shownPath.valid = false;
     nextCommand.ptTarget = ptDest;

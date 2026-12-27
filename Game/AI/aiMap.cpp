@@ -2426,6 +2426,25 @@ void CAIMap::CreatePathSegment(CUnit *pUnit, SAIPath &path)
     // Speeds and exact corner points were assigned before segmenting.
 }
 /////////////////////////////////////////////////////////////////////////////////////
+void CAIMap::InstallRetreat(CUnit* unit,const Navigation::RetreatRoute& route,SAIPath& path)
+{
+    for(const auto& at:route.points) {
+        const auto p=at.position;
+        SRouteUnit node(WORD(Float2AITile(p.x)),WORD(Float2AITile(p.y)));
+        node.point=CPlot2D(Meter2AITile(p.x),Meter2AITile(p.y));
+        node.supportZ=p.z;
+        node.terrain=WORD(at.area);
+        path.toGo.route.AddTail(node);
+    }
+    path.ptFinish=path.toGo.route.GetTail().point;
+    path.ptDestination=path.GetFinalPoint();
+    path.navigationGeneration=route.generation;
+    path.navigationGoal=route.points.back();
+    path.bFirstTry=false;
+    path.nPathCost=int(path.toGo.route.GetCount());
+    CalcSpeeds(unit,path.toGo);
+    CreatePathSegment(unit,path);
+}
 bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpMaxPathLength, float fpMinDistance, Navigation::GoalPolicy goalPolicy, Navigation::Route* detail,const Navigation::Location* goalSupport)
 {
     Navigation::Location destination;bool known=goalSupport!=nullptr;

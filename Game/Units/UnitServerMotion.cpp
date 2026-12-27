@@ -700,7 +700,12 @@ bool CUnitServer::L1StartMove(const CPlot3D &ptTarget, float fpMaxPathLength, co
     bL1MovementFailed = false;
     path.Clear();
     const auto goalPolicy=curCommand.cmd==UC_MOVETO?MoveGoalPolicy(lpUnit):Navigation::GoalPolicy::Exact;
-    if (!LowFindPath(ptTarget, path, lpUnit->bNeedFastPath, fpMaxPathLength,goalPolicy,goalSupport))
+    auto retreat=std::move(preparedRetreat);
+    auto& nav=pWS->aiMap.Navigation();
+    if (curCommand.IsMove() && !retreat.points.empty() &&
+        retreat.Valid(nav.Position(lpUnit,pWS->aiMap),{ptTarget.x,ptTarget.y,0},nav.Generation()))
+        pWS->aiMap.InstallRetreat(lpUnit,retreat,path);
+    else if (!LowFindPath(ptTarget, path, lpUnit->bNeedFastPath, fpMaxPathLength,goalPolicy,goalSupport))
     {
         bL1MoveAnimationSet = false;
         if(boundary.Active()){StopEncounterMovement();return false;}

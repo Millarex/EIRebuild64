@@ -382,6 +382,7 @@ class CUnitServer : public CUnitSpecific
     bool scriptWindActive=false; // derived GS lease; no lookups for unarmed units
     unsigned navigationWait=0;
     Navigation::DetourRetry detourRetry;
+    Navigation::RetreatRoute preparedRetreat;
     unsigned navigationRejects=0; // transient; turns do not erase a failed-move retry
 
     friend class CModPackage;
@@ -795,6 +796,7 @@ public:
     void CmdScience(CMapObject *pTarget, int nItemID, bool bRun);
     void CmdLoot(CUnit *pTarget, bool bRun);
     void CmdWait();
+    void PrepareRetreat(Navigation::RetreatRoute route) { preparedRetreat=std::move(route); }
     void CancelAttackForFollow() {
         if (nextCommand.IsAttack()) nextCommand.Clear();
         if (curCommand.IsAttack()) CmdWait();

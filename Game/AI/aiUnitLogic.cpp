@@ -1449,6 +1449,8 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                         if (retreatEligible) {
                             auto& probe = modRetreatCycles[pThis->GetID()].probe;
                             if (!probe.Begin(modRetreatLastTick)) return ptPreparedRunaway.z ? 15000 : 3000;
+                            retreat.points.clear();
+                            ptPreparedRunaway.z=0;
                             Navigation::StraightRequest request;
                             request.source = nav.Position(pThis,map);
                             request.direction = probe.Next(unitPos.x-enemyPos.x,unitPos.y-enemyPos.y);
@@ -1463,6 +1465,7 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                             if (trace.status == Navigation::Status::Complete &&
                                 std::hypot(end.x-unitPos.x,end.y-unitPos.y) >= request.distance-.001f &&
                                 logic.caster.CanAttackEnemyFrom(logic,place,pEnemy)) {
+                                retreat={trace.points,nav.Generation()};
                                 ptPreparedRunaway = place;
                                 ptPreparedRunaway.z = 1;
                                 return 15000;
@@ -1485,8 +1488,9 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                         SAIPath fakePath;
                         float fpDist = fabs(ptPlace - unitPos);
                         float fpMaxPathLength = fpDist * 3 + 10;
-                        if (reachable && theWorldServer.aiMap.NewPath(pThis, ptPlace, fakePath,
-                                                                      fpMaxPathLength, 3))
+                        Navigation::Route detail;
+                        if (reachable && map.NewPath(pThis,ptPlace,fakePath,fpMaxPathLength,3,
+                                                     Navigation::GoalPolicy::Exact,&detail) && !fakePath.navigationPending)
                         {
                             if (fakePath.nPathCost <= 5000 * Meter2AITile(fpDist))
                             {
@@ -1498,7 +1502,8 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                                 {
                                     if (fabs2(ptPlace, fakePath.GetFinalPoint()) < 1)
                                     {
-                                        ptPreparedRunaway = ptPlace;
+                                        ptPreparedRunaway = fakePath.GetFinalPoint();
+                                        retreat={std::move(detail.points),nav.Generation()};
                                         ptPreparedRunaway.z = 1;
                                         return 15000;
                                     }
@@ -1599,13 +1604,15 @@ void CUMFear::CommandUnit(CAIUnitLogic &logic)
         if (!logic.GetUnitServer()->HasMove())
         {
             CPlot3D ptPlace = unitPos;
-            bool reachable = true;
-            if (ptPreparedRunaway.z != 0)
+            if (ptPreparedRunaway.z != 0 && !retreat.points.empty())
             {
                 ptPlace = ptPreparedRunaway;
+                ptPlace.z = 0;
                 ptPreparedRunaway.z = 0;
+                logic.StartMove(ptPlace);
+                logic.GetUnitServer()->PrepareRetreat(std::move(retreat));
             }
-            else
+            else if (!ModRetreatEligible(logic))
             {
                 majorLook = poi - unitPos;
                 fpLeng = fabs(majorLook);
@@ -1614,17 +1621,16 @@ void CUMFear::CommandUnit(CAIUnitLogic &logic)
                     majorLook *= 5 / fpLeng;
                 const CPlot3D center = unitPos - majorLook;
                 Navigation::Point goal;
-                reachable = theWorldServer.aiMap.Navigation().RandomGoal(
+                const bool reachable = theWorldServer.aiMap.Navigation().RandomGoal(
                     logic.GetUnit(), {center.x, center.y, 0}, fpRandomShift, goal,
                     Navigation::RandomShape::Square);
-                if (reachable) ptPlace = CPlot3D(goal.x, goal.y, 0);
+                if (reachable) {
+                    ptPlace=CPlot3D(goal.x,goal.y,0);
+                    SAIPath check;
+                    if (theWorldServer.aiMap.NewPath(logic.GetUnit(),ptPlace,check,fabs(ptPlace-unitPos)*3+10,3))
+                        logic.StartMove(ptPlace);
+                }
             }
-            // check is not path too long
-            SAIPath fakePath;
-            float fpMaxPathLength = fabs(ptPlace - unitPos) * 3 + 10;
-            if (reachable && theWorldServer.aiMap.NewPath(logic.GetUnit(), ptPlace, fakePath,
-                                                          fpMaxPathLength, 3))
-                logic.StartMove(ptPlace);
             fpRandomShift *= 2;
         }
     }

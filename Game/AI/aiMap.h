@@ -594,6 +594,7 @@ public:
     // начать операцию по доставке pUnit из src в dst, текущие ЦУ записываются в res
     // осуществляет поиск обходного пути если проблема возникла сразу в начале пути или если
     // установлен флаг bTryAnyPath
+    void InstallRetreat(CUnit*, const Navigation::RetreatRoute&, SAIPath&);
     bool NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpMaxPathLength = 1e6f,
                  float fpMinDistance = 0, Navigation::GoalPolicy goalPolicy = Navigation::GoalPolicy::Exact, Navigation::Route* detail=nullptr,const Navigation::Location* goalSupport=nullptr);
     // продолжить мощный поиск пути по успешном завершении очередного сегмента

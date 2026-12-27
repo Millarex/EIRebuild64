@@ -17,6 +17,17 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Only a current retreat from the same start to the checked endpoint can be reused")
+{
+    RetreatRoute path;
+    path.points.resize(2);
+    path.points.back().position={5,0,1};
+    CHECK(path.Valid({},{5,0,0},0));
+    CHECK_FALSE(path.Valid({1,0,0},{5,0,0},0));
+    CHECK_FALSE(path.Valid({},{5,0,0},1));
+    CHECK_FALSE(path.Valid({},{4,0,0},0));
+}
+
 TEST_CASE("Only assigning a different leader replaces the attack")
 {
     CHECK(MeleePursuit::FollowReplacesAttack(5,7));

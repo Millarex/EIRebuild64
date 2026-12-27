@@ -462,6 +462,7 @@ class CUMFear : public CAIUnitMotivation
     float fpRandomShift;
     CPlot3D ptDangerousPlace;
     CPlot3D ptPreparedRunaway;
+    Navigation::RetreatRoute retreat;
     bool bFearPlayer;
 
 public:

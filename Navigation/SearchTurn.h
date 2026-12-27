@@ -49,6 +49,16 @@ public:
     }
 };
 
+struct RetreatRoute {
+    std::vector<Location> points;
+    std::uint64_t generation=0;
+    bool Valid(Point from, Point goal, std::uint64_t current) const {
+        return generation==current && points.size()>1 &&
+               Distance(points.front().position,from)<.001f &&
+               std::hypot(points.back().position.x-goal.x,points.back().position.y-goal.y)<.001f;
+    }
+};
+
 struct RetreatProbe {
     unsigned direction = 0, last = 0, full = 0, attempts = 0;
     bool started = false, searched = false;
