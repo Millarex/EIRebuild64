@@ -119,11 +119,30 @@ TEST_CASE("A failed yield expires on movement of either body or after fifteen ti
 
 TEST_CASE("Resume the pending attack candidate only for the same approach")
 {
-    PositionCursor saved{7,{1,2,0},{4,5,0},{3,5,0},2};
-    CHECK(saved.Matches(7,{1,2,0},{4,5,0}));
-    CHECK_FALSE(saved.Matches(8,{1,2,0},{4,5,0}));
-    CHECK_FALSE(saved.Matches(7,{1,2,0},{4,6,0}));
-    CHECK_FALSE(saved.Matches(7,{2,2,0},{4,5,0}));
+    PositionCursor saved{7,{1,2,0},{4,5,0},2,10};
+    CHECK(saved.Matches(7,{1,2,0},{4,5,0},11));
+    CHECK(saved.Matches(7,{3,2,0},{6,5,0},11));
+    CHECK_FALSE(saved.Matches(8,{1,2,0},{4,5,0},11));
+    CHECK_FALSE(saved.Matches(7,{1,2,0},{4,6.1f,0},11));
+    CHECK_FALSE(saved.Matches(7,{1,2,0},{4,5,0},10+PositionCursor::MaxAge+1));
+}
+
+// Bug found on 2026-12-27: while the target walked, only the first position was ever tried and no refusal followed.
+TEST_CASE("A walking target does not restart the list of attack positions")
+{
+    PositionCursor saved;
+    unsigned tried[3]={};
+    unsigned tick=0;
+    for(bool refused=false;!refused&&tick<100;++tick) {
+        const Point target{10+.03f*tick,0,0};
+        PositionCursor cursor{7,{},target,0,tick};
+        if(saved.Matches(7,{},target,tick)) { cursor=saved; cursor.tick=tick; }
+        ++tried[cursor.index];
+        refused=++cursor.index==3;
+        saved=cursor;
+    }
+    CHECK(tick==3);
+    for(unsigned count:tried) CHECK(count==1);
 }
 
 TEST_CASE("Blocked movement pauses for three retries and resets on progress or a new order")

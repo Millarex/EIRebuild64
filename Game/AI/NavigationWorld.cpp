@@ -1010,13 +1010,17 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         admitted.push_back(candidate);
     }
     const auto id=unit->GetID();
+    const auto tick=unsigned(owner->GetSegmentTimeCounter());
     unsigned begin=0;
+    PositionCursor cursor{targetId,from,reference,0,tick};
     if(deferred&&!preview) {
         auto saved=positionCursors.find(id);
         if(saved!=positionCursors.end()) {
-            const auto& cursor=saved->second;
-            if(cursor.Matches(targetId,from,center)&&cursor.index<admitted.size()&&
-               Distance(cursor.candidate,admitted[cursor.index].position)<.001f)begin=cursor.index;
+            if(saved->second.Matches(targetId,from,reference,tick)) {
+                cursor=saved->second;
+                cursor.tick=tick;
+                begin=cursor.index;
+            }
             positionCursors.erase(saved);
         }
     }
@@ -1025,11 +1029,12 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         CAIRoute route;
         Route detail;
         if(deferred&&!preview) {
-            *deferred=!searchTurns.Take(id,unsigned(owner->GetSegmentTimeCounter()),unit->IsHero());
+            *deferred=!searchTurns.Take(id,tick,unit->IsHero());
             CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
             if(*deferred) {
                 if(wait)*wait=Navigation::ApproachWait::Queue;
-                positionCursors[id]={targetId,from,center,candidate.position,i};
+                cursor.index=i;
+                positionCursors[id]=cursor;
                 return false;
             }
         }
@@ -1037,7 +1042,10 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
             if(detail.status==Status::Updating) {
                 if(deferred) {
                     if(wait)*wait=Navigation::ApproachWait::Updating;
-                    if(!preview)positionCursors[id]={targetId,from,center,candidate.position,i};
+                    if(!preview) {
+                        cursor.index=i;
+                        positionCursors[id]=cursor;
+                    }
                     *deferred=true;
                 }
                 return false;

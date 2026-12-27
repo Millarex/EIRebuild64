@@ -32,12 +32,15 @@ inline bool KeepFormationOffset(Status status) {
     return status==Status::Complete || status==Status::Updating;
 }
 
+// Remembers which attack position to try next. The place is kept relative to the
+// target, so a chase goes through every position instead of repeating the first.
 struct PositionCursor {
+    static constexpr unsigned MaxAge = 15;
     int target = -1;
-    Point source{}, center{}, candidate{};
-    unsigned index = 0;
-    bool Matches(int id, Point from, Point goal) const {
-        return target==id && Distance(source,from)<.001f && Distance(center,goal)<.001f;
+    Point source{}, center{};
+    unsigned index = 0, tick = 0;
+    bool Matches(int id, Point from, Point goal, unsigned now) const {
+        return target==id && now-tick<=MaxAge && SameApproach(source,center,from,goal);
     }
 };
 
