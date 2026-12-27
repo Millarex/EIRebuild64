@@ -426,6 +426,7 @@
     <ClInclude Include="Game\dx11\OwnedRendererClient.h" />
     <ClInclude Include="Game\dx11\ConstantBuffer.h" />
     <ClInclude Include="Game\dx11\FakeDX7.h" />
+    <ClInclude Include="Game\dx11\ScopedRenderStates.h" />
     <ClInclude Include="Game\dx11\Surface.h" />
     <ClInclude Include="Game\dx11\Utils.h" />
     <ClInclude Include="Game\dx11\Vertex.h" />
@@ -616,6 +617,7 @@
     <ClInclude Include="Game\World\World.h" />
     <ClInclude Include="Game\World\WorldClient.h" />
     <ClInclude Include="Game\World\WorldInterface.h" />
+    <ClInclude Include="Game\World\CampWounds.h" />
     <ClInclude Include="Game\World\WorldServer.h" />
     <ClInclude Include="Game\World\ZoneExit.h" />
     <ClInclude Include="shared\Common.h" />
@@ -640,7 +642,12 @@
     <ClInclude Include="Game\Combat\CombatFeed.h" />
     <ClInclude Include="Game\Combat\NewCombat.h" />
     <ClInclude Include="Game\Combat\NewCombatMastery.h" />
+    <ClInclude Include="Game\Rpg\Talents.h" />
+    <ClInclude Include="Game\Combat\TalentState.h" />
+    <ClInclude Include="Game\Units\CastRhythm.h" />
+    <ClInclude Include="Game\UI\TalentWindow.h" />
     <ClInclude Include="Game\Combat\NewCombatSettings.h" />
+    <ClInclude Include="Game\Combat\MeleeOverlap.h" />
     <ClInclude Include="Game\Combat\NewCombatRules.h" />
     <ClInclude Include="Game\Combat\CombatRolls.h" />
     <ClInclude Include="Game\Combat\ModCombat.h" />

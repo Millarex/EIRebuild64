@@ -211,6 +211,8 @@ struct SPerkLineDesc
     bool bValid;
 };
 /////////////////////////////////////////////////////////////////////////////////////
+COLORREF TalentColor(int talent); // цвет ветки, как в окне
+/////////////////////////////////////////////////////////////////////////////////////
 struct SPerksBackup
 {
     BYTE cManualSkillsCopy[RPG_NUM_ACTUAL_MANUAL_SKILLS];
@@ -220,6 +222,7 @@ struct SPerksBackup
     float fSpentExpCopy;
     float fExpPenaltyCopy;
     bool bModified;
+    BYTE cTalentsCopy[RPG_NUM_TALENTS];
 };
 /////////////////////////////////////////////////////////////////////////////////////
 class CI3DObjectPerks : public CI3DItemObject
@@ -255,6 +258,12 @@ private:
     void UpdatePerks();
     void RedrawPerks();
     void FormPerkPrice(int nPrice, CString &szOut);
+    // Новая прокачка: Game/Rpg/Talents.h
+    void DrawTalents(CI3DSurface *pSurf);
+    void DrawTalentPrices(CI3DSurface *pSurf, CRect rc);
+    void DrawExperts(CI3DSurface *pSurf, int top);
+    void BuyTalent(int talent);
+    static constexpr int TALENT_AREA = 4 + RPG_NUM_ACTUAL_AUTO_SKILLS + RPG_NUM_ACTUAL_MANUAL_SKILLS; // первая строка правой рамки
 
     void CopySkillsAndPerks();
     void RestoreSkillsAndPerks();

@@ -1296,6 +1296,9 @@
     <ClInclude Include="Game\World\WorldInterface.h">
       <Filter>Game\World</Filter>
     </ClInclude>
+    <ClInclude Include="Game\World\CampWounds.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\WorldServer.h">
       <Filter>Game\World</Filter>
     </ClInclude>
@@ -1330,6 +1333,9 @@
       <Filter>Sources\shared</Filter>
     </ClInclude>
     <ClInclude Include="Game\dx11\FakeDX7.h">
+      <Filter>Game\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\dx11\ScopedRenderStates.h">
       <Filter>Game\dx11</Filter>
     </ClInclude>
     <ClInclude Include="Game\Graphics\Renderer.h">
@@ -1761,7 +1767,22 @@
     <ClInclude Include="Game\Combat\NewCombatMastery.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Rpg\Talents.h">
+      <Filter>Game\Rpg</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\TalentState.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Units\CastRhythm.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\UI\TalentWindow.h">
+      <Filter>Game\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Combat\NewCombatSettings.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Combat\MeleeOverlap.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Game\Combat\NewCombatRules.h">

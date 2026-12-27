@@ -71,6 +71,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include <cmath>
 #include <array>
 #include "../UI/ModCampReferences.inl"
+#include "CampWounds.h"
 /////////////////////////////////////////////////////////////////////////////////////
 const int N_TIMERECALCINTERVAL = 63; // should be power of 2 - 1
 /////////////////////////////////////////////////////////////////////////////////////
@@ -96,7 +97,7 @@ void PublishWorldServer(CWorldServer *world) noexcept { publishedWorldServer = w
 struct SFieldCampSnapshot {
     ObjectId identity=0;
     int id=-1;
-    float hp=0,mp=0;
+    float maxHp=0,mp=0; // maxHp: здоровье, при котором сняты раны
     SRPGHitLocation hitLocations[RPG_NUM_HIT_LOCATIONS]{};
 };
 struct SFieldCampVarSnapshot { const char *name; float value; bool existed; };
@@ -113,10 +114,12 @@ const SFieldCampSnapshot *FindFieldCampSnapshot(const std::vector<SFieldCampSnap
     for (const auto &snapshot : snapshots) if (snapshot.id == id) return &snapshot;
     return nullptr;
 }
-void RestoreFieldCampHitLocations(SRPGUnitStats &stats, const SFieldCampSnapshot &snapshot) {
+// Возвращает раны, с которыми герой вошёл в лагерь. Здоровье за это время могло вырасти (опыт, сила, вещи),
+// поэтому переносится доля, а не число: иначе целый герой выходит почти мёртвым.
+void RestoreFieldCampHitLocations(SRPGUnitStats &stats, const SFieldCampSnapshot &snapshot, float maxHp) {
     for (int i = 0; i < RPG_NUM_HIT_LOCATIONS; ++i) {
         auto &hit = stats.hls[i];
-        hit.fpHP = max(0.0f, min(hit.fpMaxHP, snapshot.hitLocations[i].fpHP));
+        hit.fpHP = CampWounds::Carry(snapshot.hitLocations[i].fpHP, snapshot.maxHp, maxHp, hit.fpMaxHP);
         hit.dwCrippleMask = snapshot.hitLocations[i].dwCrippleMask;
         hit.state = snapshot.hitLocations[i].state;
     }
@@ -140,7 +143,7 @@ void CWorldServer::StoreFieldCamp(SaveSchema::Writer &w) const
     w.Bool(camp.armed);w.Bool(camp.inCamp);w.Int32(camp.returnHeroId);
     Count(w,camp.snapshots.size());
     for(const auto &s:camp.snapshots){
-        w.UInt64(s.identity);w.Int32(s.id);w.Float32(s.hp);w.Float32(s.mp);
+        w.UInt64(s.identity);w.Int32(s.id);w.Float32(s.maxHp);w.Float32(s.mp);
         // These are the only hit-location fields restored on return. Armor
         // pointers in the old scratch copy must not outlive their removed units.
         for(const auto &hit:s.hitLocations){w.Float32(hit.fpHP);Field(w,hit.dwCrippleMask);Field(w,hit.state);}
@@ -173,7 +176,7 @@ void CWorldServer::LoadFieldCamp(SaveSchema::Reader &r)
     auto n=r.Count();if(n>8)throw Error(ErrorCode::Invalid,"too many camp heroes");
     std::map<ObjectId,int> targets;std::set<int> mapIds;
     camp->snapshots.resize(n);for(auto &s:camp->snapshots){
-        s.identity=r.UInt64();s.id=r.Int32();s.hp=r.Float32();s.mp=r.Float32();
+        s.identity=r.UInt64();s.id=r.Int32();s.maxHp=r.Float32();s.mp=r.Float32();
         if(!s.identity||s.id<0||!targets.emplace(s.identity,s.id).second||!mapIds.insert(s.id).second)
             throw Error(ErrorCode::Invalid,"invalid camp hero identity");
         for(auto &hit:s.hitLocations){hit.fpHP=r.Float32();Field(r,hit.dwCrippleMask);Field(r,hit.state);}
@@ -1721,8 +1724,8 @@ void CWorldServer::DeployPersonages(CPlayer *pPlayer, CPersonages &people, const
             CMapObjectServer *commonServer = unitServer ? unitServer->GetMapObjectServer() : nullptr;
             if (!unit || !unitServer || !commonServer) { restored = false; continue; }
             unitServer->RecalcRPGStats(false);
-            RestoreFieldCampHitLocations(*unitServer->GetRPGStats(), snapshot);
             SRPGCommonStats *common = commonServer->GetRPGStats();
+            RestoreFieldCampHitLocations(*unitServer->GetRPGStats(), snapshot, common->ssHP.fpMax);
             float hp = unitServer->GetRPGStats()->CollectHP(common->ssHP.fpMax);
             common->ssHP.fpCurrent = max(0.0f, min(common->ssHP.fpMax, hp));
             common->ssMP.fpCurrent = max(0.0f, min(common->ssMP.fpMax, snapshot.mp));
@@ -1783,7 +1786,7 @@ void CWorldServer::RemovePersonages(CPersonages &people, CWorld *pParty, SDeploy
             if (!unit || unit->IsDead() || !unitServer || !commonServer) { fieldCamp->snapshots.clear(); fieldCamp->armed = false; break; }
             SFieldCampSnapshot snapshot = {};
             snapshot.id = personage.nID; snapshot.identity=unit->GetRTID();
-            snapshot.hp = commonServer->GetCurrentHP();
+            snapshot.maxHp = commonServer->GetRPGStats()->ssHP.fpMax;
             snapshot.mp = commonServer->GetCurrentMP();
             for (int hit = 0; hit < RPG_NUM_HIT_LOCATIONS; ++hit) snapshot.hitLocations[hit] = unitServer->GetRPGStats()->hls[hit];
             fieldCamp->snapshots.push_back(snapshot);
@@ -1885,7 +1888,7 @@ void CWorldServer::RemovePersonages(CPersonages &people, CWorld *pParty, SDeploy
         }
     }
     if (fieldCamp->armed && fieldCamp->snapshots.size() == static_cast<size_t>(people.GetSize())) {
-        for (i = 0; i < people.GetSize(); ++i) if (const SFieldCampSnapshot *snapshot = FindFieldCampSnapshot(fieldCamp->snapshots, (*people[i]).nID)) RestoreFieldCampHitLocations((*people[i]).stats, *snapshot);
+        for (i = 0; i < people.GetSize(); ++i) if (const SFieldCampSnapshot *snapshot = FindFieldCampSnapshot(fieldCamp->snapshots, (*people[i]).nID)) RestoreFieldCampHitLocations((*people[i]).stats, *snapshot, snapshot->maxHp);
         fieldCamp->armed = false;
         fieldCamp->inCamp = true;
     }

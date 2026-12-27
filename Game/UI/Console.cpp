@@ -674,52 +674,69 @@ void NConsole::ProcessExec(const CStringArray &szParams)
 /////////////////////////////////////////////////////////////////////////////////////
 void NConsole::ProcessGive(const CStringArray &szParams)
 {
-    if (szParams.GetSize() < 2)
+    // Номер игрока можно не писать: give exp 1000
+    const bool bNumber = szParams.GetSize() > 0 && isdigit(static_cast<unsigned char>(szParams[0][0]));
+    const int nWhat = bNumber ? 1 : 0;
+    const CString szWhat = szParams.GetSize() > nWhat ? szParams[nWhat] : CString();
+    const CString szValue = szParams.GetSize() > nWhat + 1 ? szParams[nWhat + 1] : CString();
+    if (szWhat.IsEmpty())
     {
-        game << "IMPORTANT: use only from global map" << endl;
         game << "give [NPlayer] money [NMoney]" << endl;
         game << "give [NPlayer] exp [NExp]" << endl;
+        game << "NPlayer may be omitted. Not in the camp." << endl;
         return;
     }
-    CPlayer *pPlayer = theWorldServer.GetPlayer(atoi(szParams[0]));
-    if (!pPlayer)
-    {
-        game << "Wrong player number" << endl;
-        return;
-    }
-    CPlayerServer *pPlayerServer = static_cast<CPlayerServer *>(pPlayer->GetPlayerSpecific());
+    CPlayer *pPlayer = theWorldServer.GetPlayer(bNumber ? atoi(szParams[0]) : 0);
+    CPlayerServer *pPlayerServer = pPlayer ? static_cast<CPlayerServer *>(pPlayer->GetPlayerSpecific()) : nullptr;
     if (!pPlayerServer)
     {
         game << "Wrong player number" << endl;
         return;
     }
-
-    if (szParams[1] == "money" && szParams.GetSize() > 2)
+    if (szWhat == "assortment")
     {
-        pPlayer->party.nMoney += atoi(szParams[2]);
-        pPlayerServer->SendParty();
+        theInterface.GetCurrentScreen()->GenerateCheatAssortment();
+        return;
     }
-    else if (szParams[1] == "exp" && szParams.GetSize() > 2)
+    if ((szWhat != "money" && szWhat != "exp") || szValue.IsEmpty())
+    {
+        game << "Give what?" << endl;
+        return;
+    }
+    // Открытое окно лагеря держит свою копию отряда: подмена под ним потеряла бы неподтверждённые покупки.
+    if (pPlayer->curInterface == IFACE_CAMP)
+    {
+        game << "Leave the camp first, then repeat the command" << endl;
+        return;
+    }
+    // На локации числа героев живут у юнитов: опыт, записанный только в отряд, пропал бы при выходе.
+    const bool bOnMap = theWorldServer.curInterface == IFACE_MISSION || theWorldServer.curInterface == IFACE_BASE;
+    if (szWhat == "money")
+    {
+        pPlayer->party.nMoney += atoi(szValue);
+        if (bOnMap)
+        {
+            CList<CItem *, CItem *> items;
+            pPlayer->AddItemsToHoover(items); // как награда из задания, рассылает деньги
+        }
+        else
+            pPlayerServer->SendParty();
+    }
+    else if (bOnMap)
+        theWorldServer.GainExperience(pPlayer, float(atof(szValue)));
+    else
     {
         int nUnits = static_cast<int>(pPlayer->party.people.GetSize());
-        float fExp = float(atof(szParams[2]) / nUnits);
+        float fExp = float(atof(szValue) / Max(nUnits, 1));
         for (int i = 0; i < nUnits; i++)
             pPlayer->party.people[i].stats.GainExperience(fExp);
         if (nUnits > 0)
             theWorldServer.CreditBaseCompanions(*pPlayer, fExp);
         pPlayerServer->SendParty();
     }
-    else if (szParams[1] == "assortment")
-    {
-        theInterface.GetCurrentScreen()->GenerateCheatAssortment();
-    }
-    else
-    {
-        game << "Give what?" << endl;
-        return;
-    }
+    game << "Done: " << static_cast<LPCSTR>(szWhat) << " " << static_cast<LPCSTR>(szValue) << endl;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
 extern void TypeMemoryUsage();
 void NConsole::ProcessMemUsage(const CStringArray &szParams)
 {

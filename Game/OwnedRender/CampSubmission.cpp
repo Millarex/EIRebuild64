@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "../dx11/RendererDX11.h"
 #include "../dx11/ConstantBuffer.h"
+#include "../dx11/ScopedRenderStates.h"
 #include "../Diagnostics/GameJournal.h"
 #include "E1SurfaceBridge.h"
 #include "E4Camp.h"
@@ -125,23 +126,23 @@ bool CDX11::SubmitC56CampPopup(owned::CampRenderRequest request,owned::CampPopup
     if(!draw)return false;
     const HRESULT began=rendererFacade->Visit([&](owned::Renderer& renderer){return renderer.begin_camp_popup(request==owned::CampRenderRequest::clear_popup);});
     if(FAILED(began))return false;
-    const DWORD oldDepth=fake_dx7.render_state[D3DRENDERSTATE_ZENABLE];
-    const DWORD oldWrite=fake_dx7.render_state[D3DRENDERSTATE_ZWRITEENABLE];
-    const DWORD oldFunction=fake_dx7.render_state[D3DRENDERSTATE_ZFUNC];
     campPopupActive=true;campPopupFailed=false;
-    fake_dx7.render_state[D3DRENDERSTATE_ZENABLE]=D3DZB_TRUE;
-    fake_dx7.render_state[D3DRENDERSTATE_ZWRITEENABLE]=TRUE;
-    fake_dx7.render_state[D3DRENDERSTATE_ZFUNC]=D3DCMP_LESSEQUAL;
     bool complete=false;
-    try {RestoreHostBindings();draw(data);complete=!campPopupFailed&&SUCCEEDED(rendererFacade->Visit(flush));}
-    catch(...) {complete=false;}
-    rendererFacade->Visit([&](owned::Renderer& renderer){
-        if(!complete)renderer.discard_native();
-        renderer.end_camp_popup(complete);return S_OK;
-    });
-    fake_dx7.render_state[D3DRENDERSTATE_ZENABLE]=oldDepth;
-    fake_dx7.render_state[D3DRENDERSTATE_ZWRITEENABLE]=oldWrite;
-    fake_dx7.render_state[D3DRENDERSTATE_ZFUNC]=oldFunction;
+    {
+        // The game never sets ZFUNC. Leaving a zero there after the popup took
+        // the terrain out of the depth prepass, and with it out of the slim
+        // pass, until the game was restarted.
+        const ScopedRenderStates<DWORD> depth(fake_dx7.render_state,{
+            {D3DRENDERSTATE_ZENABLE,DWORD(D3DZB_TRUE)},
+            {D3DRENDERSTATE_ZWRITEENABLE,DWORD(TRUE)},
+            {D3DRENDERSTATE_ZFUNC,DWORD(D3DCMP_LESSEQUAL)}});
+        try {RestoreHostBindings();draw(data);complete=!campPopupFailed&&SUCCEEDED(rendererFacade->Visit(flush));}
+        catch(...) {complete=false;}
+        rendererFacade->Visit([&](owned::Renderer& renderer){
+            if(!complete)renderer.discard_native();
+            renderer.end_camp_popup(complete);return S_OK;
+        });
+    }
     campPopupActive=false;
     RestoreHostBindings();
     if(!complete)owned::camp_inventory_popup_failed();

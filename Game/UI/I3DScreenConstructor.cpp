@@ -14,6 +14,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "I3DScreenConstructor.h"
 #include "I3DScreenMessageBox.h"
 #include "ResetIcon.h"
+#include "TalentWindow.h"
 #include "../World/WorldInterface.h"
 #include "../World/WorldClient.h"
 #include "../World/MapObjectManager.h"
@@ -1483,7 +1484,8 @@ void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &un
     line(u8"Меткость", CombatReport::Format("%.0f%%", sheet.accuracy), CAMP_COLOR_SKILLS);
     line(u8"Мастерство", CombatReport::Format(u8"%d из %d", sheet.skill, sheet.recommended),
          sheet.skill < sheet.recommended ? lacking : CAMP_COLOR_SKILLS);
-    const float dodge = NewCombat::HeroDodge(rules, hero.dexterity, NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit)), load, 1, 0);
+    const float dodge = NewCombat::HeroDodge(rules, hero.dexterity,
+        NewCombat::GearDodge(rules, hero, unit, weapon && left && left->GetWeaponType() == RPGWST_HANDS1 ? left : nullptr), load, 1, 0);
     line(u8"Уворот", CombatReport::Format("%.0f%%", dodge), CAMP_COLOR_SKILLS);
     line(u8"Парирование", CombatReport::Format("%.0f%%", sheet.parry), CAMP_COLOR_SKILLS);
     // Две строки урона всегда: вторая для левой руки, у одного оружия она пустая.
@@ -1515,7 +1517,7 @@ void CI3DObjectNameStats::OutputNewPrimary(CRect &rc, int primary, CPersonage &p
     else if (primary == 1)
     {
         const float dexterity = pers.stats.psDexterity.fpEffectiveValue;
-        const float armor = NewCombat::ArmorDodge(rules, NewCombat::WornOf(unit));
+        const float armor = NewCombat::GearDodge(rules, NewCombat::StatsOf(pers.stats), unit, NewCombat::ShieldInHand(unit));
         const float dodge = NewCombat::HeroDodge(rules, dexterity + 1, armor, load, 1, 0) -
                             NewCombat::HeroDodge(rules, dexterity, armor, load, 1, 0);
         text = CombatReport::Format(u8"+1: уворот +%.3g%%, скор. +%.1f%%", dodge, 20 / (10 + dexterity * .2f));
@@ -2824,6 +2826,12 @@ void CI3DObjectPerks::Init()
     if(ModRuntime::Current()){
         GetArea(8)->MakeRect(0,0,0,0);
         GetArea(9)->MakeRect(0,0,0,0);
+        // Правая рамка: новые умения, строки с отступами между ветками.
+        for (int i = 0; i < CAMP_NUM_AV_PERKS_VISIBLE; i++)
+            if (TalentWindow::TalentAt(i) >= 0)
+                GetArea(TALENT_AREA + i)->MakeRect(400, 100 + TalentWindow::Top(i), 200 + TalentWindow::kButtonRight, 100 + TalentWindow::Top(i) + TalentWindow::kRowHeight);
+            else
+                GetArea(TALENT_AREA + i)->MakeRect(0, 0, 0, 0);
     }
     UpdateBackup();
 
@@ -2928,6 +2936,17 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
                  CAMP_NUM_AV_PERKS_VISIBLE)
     {
         num = nPosAv + ht - 4 - RPG_NUM_ACTUAL_AUTO_SKILLS - RPG_NUM_ACTUAL_MANUAL_SKILLS;
+        if (ModRuntime::Current())
+        {
+            const int talent = TalentWindow::TalentAt(ht - TALENT_AREA);
+            if (talent < 0)
+                return;
+            pSkillInfo->nType = CAMP_SKILL_TALENT;
+            pSkillInfo->nSkill = talent;
+            pSkillInfo->nPoints = nCharPoints;
+            pSkillInfo->pStats = &pScreen->GetCurrentPers()->stats;
+            return;
+        }
         if (num < perksAv.size())
         {
             pSkillInfo->nType = 3;
@@ -2944,6 +2963,14 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
     {
         num = nPosReal + ht - 4 - RPG_NUM_ACTUAL_AUTO_SKILLS - RPG_NUM_ACTUAL_MANUAL_SKILLS -
               CAMP_NUM_AV_PERKS_VISIBLE;
+        const int expert = ModRuntime::Current() ? TalentWindow::ExpertAt(num - nPosReal) : -1;
+        if (expert >= 0)
+        {
+            pSkillInfo->nType = CAMP_SKILL_EXPERT;
+            pSkillInfo->nSkill = expert;
+            pSkillInfo->pStats = &pScreen->GetCurrentPers()->stats;
+            return;
+        }
         if (num < perksReal.size())
         {
             pSkillInfo->nType = 3;
@@ -3003,7 +3030,9 @@ void CI3DObjectPerks::UpdatePerks()
     }
     CString szBasePerk, szSubPerk;
     pTxtMng->GetSystemString("perk_level", szSubPerk);
-    for (int i = 0; i < RPG_NUM_PERKS; i++)
+    // Старые умения мода действуют у спутников и врагов, но больше не продаются.
+    const bool oldPerks = !ModRuntime::Current();
+    for (int i = 0; oldPerks && i < RPG_NUM_PERKS; i++)
     {
         int nPerk;
 
@@ -3042,7 +3071,7 @@ void CI3DObjectPerks::UpdatePerks()
             pEntry->nValue = nLevel;
         }
     }
-    int nPerksTotal = thePerkDatabase.GetNumPerks();
+    int nPerksTotal = oldPerks ? thePerkDatabase.GetNumPerks() : 0;
     for (int i = 0; i < nPerksTotal; i += 3)
     {
         pPerk = thePerkDatabase.GetPerk(i);
@@ -3089,6 +3118,107 @@ void CI3DObjectPerks::FormPerkPrice(int nPrice, CString &szOut)
         szOut.Format("%.1fg", nPrice / 1e9f);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+static CString GameText(const std::string &text) { return CString(CombatReport::ToCp1251(text).c_str()); }
+/////////////////////////////////////////////////////////////////////////////////////
+COLORREF TalentColor(int talent)
+{
+    if (Talents::Hybrid(talent)) return CAMP_COLOR_SKILLS;
+    switch (Talents::Of(talent).first)
+    {
+    case Talents::Strength: return RGB(230, 160, 160);
+    case Talents::Dexterity: return RGB(160, 230, 160);
+    default: return RGB(160, 160, 200);
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Правая рамка целиком: ветки, гибриды, уровни и цена следующего. Раскладка в TalentWindow.h.
+void CI3DObjectPerks::DrawTalents(CI3DSurface *pSurf)
+{
+    using namespace TalentWindow;
+    const COLORREF shut = RGB(112, 112, 108), gold = RGB(255, 214, 84), empty = RGB(120, 118, 108);
+    const SRPGUnitStats &stats = pScreen->GetCurrentPers()->stats;
+    const auto icon = [&](int talent, int x, int y, COLORREF color) {
+        const Talents::Info &info = Talents::Of(talent);
+        if (info.icon >= 0)
+            pSurf->DrawCombatIcon(CRect(x, y + 1, x + 12, y + 13), info.icon, color);
+        else
+            pSurf->DrawText(info.glyph, CRect(x, y, x + 20, y + kRowHeight), 0, color, DT_LEFT);
+    };
+    for (int row = 0; row < kRowCount; row++)
+    {
+        const int talent = kRows[row], y = Top(row);
+        if (talent == kTitle)
+        {
+            pSurf->DrawText(GameText(u8"На стыке веток"), CRect(kBranchIcon, y, kPrice, y + kRowHeight), 0, CAMP_COLOR_SKILLS, DT_LEFT);
+            continue;
+        }
+        const Talents::Info &info = Talents::Of(talent);
+        const bool open = Talents::Open(stats, talent), spec = Talents::IsSpec(talent);
+        const int level = Talents::Level(stats, talent), price = Talents::Price(stats, talent);
+        const COLORREF color = open ? TalentColor(talent) : shut;
+        icon(talent, spec ? kBranchIcon : kSkillIcon, y, color);
+        pSurf->DrawText(GameText(info.name), CRect(spec ? kBranchName : kSkillName, y, kPrice, y + kRowHeight), 0, color, DT_LEFT);
+        if (open)
+        {
+            for (int i = 0; i < Talents::kLevels; i++)
+                pSurf->DrawCombatIcon(CRect(kPips + i * kPipStep, y + 4, kPips + (i + 1) * kPipStep, y + 4 + kPipStep),
+                    i < level ? Talents::kIconFull : Talents::kIconEmpty, i < level ? gold : empty);
+            if (price)
+            {
+                pSurf->DrawText(Talents::Short(price).c_str(), CRect(kButtonLeft, y, kButtonRight, y + kRowHeight), 0,
+                    Talents::CanBuy(stats, talent, float(nCharPoints)) ? CAMP_COLOR_SKILLS : CAMP_COLOR_SKILLS_DIS, DT_CENTER);
+                AddFigure()->MakeBar(6, 100, float(200 + kButtonLeft), float(y + 100), float(200 + kButtonRight), float(y + 100 + kRowHeight), 124, 138, 164, 153);
+            }
+        }
+        else if (Talents::Hybrid(talent)) // вместо кнопки: каких веток не хватает
+        {
+            const auto need = [&](int branch, int x) { icon(branch, x, y, Talents::Has(stats, branch) ? TalentColor(branch) : shut); };
+            need(info.first, 354);
+            pSurf->DrawText(info.need == Talents::Need::Any ? "/" : "+", CRect(366, y, 374, y + kRowHeight), 0, shut, DT_CENTER);
+            need(info.second, 374);
+        }
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CI3DObjectPerks::DrawTalentPrices(CI3DSurface *pSurf, CRect rc)
+{
+    const SRPGUnitStats &stats = pScreen->GetCurrentPers()->stats;
+    const int bought = Talents::SkillsBought(stats);
+    const std::pair<const char *, int> lines[] = {{u8"Куплено умений", bought},
+        {u8"Новое умение стоит", Talents::SkillPrice(bought)}, {u8"Следующее будет", Talents::SkillPrice(bought + 1)}};
+    for (const auto &line : lines)
+    {
+        pSurf->DrawText(GameText(line.first), rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
+        pSurf->DrawText(GameText(Talents::Spaced(line.second)), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
+        rc += CPoint(0, TalentWindow::kRowHeight);
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Под ценами, серым: на что копить дальше. top: верх левого списка.
+void CI3DObjectPerks::DrawExperts(CI3DSurface *pSurf, int top)
+{
+    using namespace TalentWindow;
+    const COLORREF shut = RGB(112, 112, 108);
+    const auto row = [top](int index, int left, int right) {
+        return CRect(left, top + index * kRowHeight, right, top + (index + 1) * kRowHeight);
+    };
+    pSurf->DrawText(GameText(u8"Экспертные"), row(kExpertTitle, 0, 200), 0, CAMP_COLOR_HEADER, DT_CENTER);
+    for (int i = 0; i < Talents::kExpertCount; i++)
+    {
+        const Talents::Expert &expert = Talents::kExperts[i];
+        const CRect rc = row(kExpertFirst + i, kExpertName, 180);
+        pSurf->DrawCombatIcon(CRect(kExpertIcon, rc.top + 4, kExpertIcon + 7, rc.top + 11), Talents::kIconEmpty, shut);
+        pSurf->DrawText(GameText(expert.name), rc, 0, shut, DT_LEFT);
+        const auto branch = [&](int id, int x) { pSurf->DrawText(Talents::Of(id).glyph, CRect(x, rc.top, x + 20, rc.bottom), 0, shut, DT_LEFT); };
+        if (expert.first != expert.second)
+        {
+            branch(expert.first, 146);
+            pSurf->DrawText("+", CRect(158, rc.top, 166, rc.bottom), 0, shut, DT_CENTER);
+        }
+        branch(expert.second, 166);
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectPerks::RedrawPerks()
 {
 #ifndef NOGETDC
@@ -3114,8 +3244,9 @@ void CI3DObjectPerks::RedrawPerks()
         RemoveFigure(static_cast<int>(figures.GetSize() - 1));
 
     pSurf->DrawText(szStrings[SKILLS], CRect(0, 10, 200, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
-    pSurf->DrawText(szStrings[PERKS], CRect(0, E4CampAccess::LearnedRows(this) == 14 ? 145 : 205, 200, E4CampAccess::LearnedRows(this) == 14 ? 160 : 220), 0, CAMP_COLOR_HEADER, DT_CENTER);
-    pSurf->DrawText(szStrings[PERKSAV], CRect(200, 10, 400, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
+    const bool talents = ModRuntime::Current() != nullptr;
+    pSurf->DrawText(talents ? GameText(u8"Цена умений") : szStrings[PERKS], CRect(0, E4CampAccess::LearnedRows(this) == 14 ? 145 : 205, 200, E4CampAccess::LearnedRows(this) == 14 ? 160 : 220), 0, CAMP_COLOR_HEADER, DT_CENTER);
+    pSurf->DrawText(talents ? GameText(u8"Умения") : szStrings[PERKSAV], CRect(200, 10, 400, 25), 0, CAMP_COLOR_HEADER, DT_CENTER);
 
     CRect rc(15, 35, 180, 50);
     for (i = 0; static_cast<DWORD>(i) < ((ModRuntime::Current()&&ModRuntime::Current()->CombatSetting("JMVPerks"))?4:RPG_NUM_ACTUAL_AUTO_SKILLS); i++)
@@ -3164,6 +3295,12 @@ void CI3DObjectPerks::RedrawPerks()
 
     const int learnedTop = E4CampAccess::LearnedRows(this) == 14 ? 170 : 230;
     rc = CRect(15, learnedTop, 180, learnedTop + 15);
+    if (talents)
+    {
+        DrawTalentPrices(pSurf, rc);
+        DrawExperts(pSurf, learnedTop);
+        DrawTalents(pSurf);
+    }
     for (i = 0, n = nPosReal; i < E4CampAccess::LearnedRows(this) && n < perksReal.size(); i++, n++)
     {
         pSurf->DrawText(perksReal[n].szName, rc, 0, perkColor(perksReal[n].szCode,CAMP_COLOR_SKILLS), DT_LEFT);
@@ -3234,6 +3371,11 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
     }
 
     auto* mod=ModRuntime::Current();
+    if (mod && ht >= TALENT_AREA)
+    {
+        BuyTalent(TalentWindow::TalentAt(ht - TALENT_AREA));
+        return;
+    }
     if (ht >= 4)
         pI3D->BeginFX("buttons\\camp\\perk.wav");
 
@@ -3310,6 +3452,25 @@ void CI3DObjectPerks::OnLButtonDown(UINT nFlags, CPoint point)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Действует сразу, окончательно после кнопки подтверждения, как и навыки.
+void CI3DObjectPerks::BuyTalent(int talent)
+{
+    if (!Talents::Valid(talent) || !pScreen || !pScreen->GetCurrentPers() || !ModProgression::Index(nCurPers, int(backup.size())))
+        return;
+    SRPGUnitStats &stats = pScreen->GetCurrentPers()->stats;
+    if (!Talents::Buy(stats, talent, float(nCharPoints)))
+    {
+        pI3D->BeginFX("buttons\\MessBox\\Cancel.wav");
+        return;
+    }
+    pI3D->BeginFX("buttons\\camp\\perk.wav");
+    backup[nCurPers].bModified = true;
+    UpdatePerks();
+    GameJournal::Event("CAMP", "talent_bought", "hero=%d talent=%d level=%d left=%d", nCurPers, talent, Talents::Level(stats, talent),
+        nCharPoints);
+    pScreen->RefreshProgression();
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectPerks::OnLButtonUp(UINT nFlags, CPoint point)
 {
     pI3D->ReleaseCapture();

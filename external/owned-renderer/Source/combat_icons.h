@@ -15,14 +15,15 @@
 
 namespace owned {
 
-// indent is empty: it moves a line to the right. The last seven are one little man with the struck part
+// indent is empty: it moves a line to the right. The seven after it are one little man with the struck part
 // of the body in red, in the order of the game's hit locations: head, body, left arm, right arm, left leg,
 // right leg and the whole body. He faces the reader, so his left arm is on the right of the picture.
 enum class CombatIcon { miss, armor, critical, parry, block, blade, left_blade, arrow, spell, back, indent,
-    man_head, man_body, man_left_arm, man_right_arm, man_left_leg, man_right_leg, man_whole };
+    man_head, man_body, man_left_arm, man_right_arm, man_left_leg, man_right_leg, man_whole,
+    diamond, diamond_empty, source, hands, blade_magic }; // the skills window, Game/Rpg/Talents.h
 constexpr int kCombatIconSize = 48;
 constexpr int kCombatIconCount = 2;     // signs in the texture of combat_icon_pixels
-constexpr int kCombatLineIconCount = 18; // signs of combat_line_icon
+constexpr int kCombatLineIconCount = 23; // signs of combat_line_icon
 
 namespace combat_icon_detail {
 struct Point { float x, y; };
@@ -130,8 +131,36 @@ inline Sample man(Point p, int struck) {
     const auto nearest = std::min_element(std::begin(parts), std::end(parts));
     return {*nearest, 1e9f, struck == 6 || int(nearest - parts) == struck};
 }
+// A level of a skill: bought is a full diamond, the next ones are only outlined.
+inline Sample diamond(Point p, bool full) {
+    const float shape = (std::fabs(p.x - 24) + std::fabs(p.y - 24) - 20) * .7071f;
+    return {shape, full ? 1e9f : shape + 7.f};
+}
+// A drop falling into spreading circles.
+inline Sample source(Point p) {
+    static constexpr Point tip[] = {{24, 2}, {31.5f, 14}, {16.5f, 14}};
+    float shape = (std::min)(polygon(p, tip), std::hypot(p.x - 24, p.y - 17) - 8.f);
+    const float x = p.x - 24, y = (p.y - 36) * 2.1f, radius = std::hypot(x, y);
+    shape = (std::min)(shape, (std::min)(std::fabs(radius - 20) - 2.6f, radius - 8) * .7f);
+    return {shape, 1e9f};
+}
+// Two raised swords, one in each hand.
+inline Sample hands(Point p) {
+    p.x = 24 - std::fabs(p.x - 24);
+    static constexpr Point edge[] = {{12, 3}, {16, 9}, {16, 30}, {8, 30}, {8, 9}};
+    const float guard = segment(p, {5, 32}, {19, 32}) - 2.2f, grip = segment(p, {12, 33}, {12, 43}) - 2.4f;
+    return {(std::min)(polygon(p, edge), (std::min)(guard, grip)), 1e9f};
+}
+// A sword with a spark of a spell beside it.
+inline Sample blade_magic(Point p) {
+    static constexpr Point edge[] = {{45, 4}, {43, 13}, {21, 35}, {14, 28}, {36, 6}};
+    static constexpr Point spark[] = {{13, 2}, {15.5f, 10.5f}, {24, 13}, {15.5f, 15.5f}, {13, 24}, {10.5f, 15.5f}, {2, 13}, {10.5f, 10.5f}};
+    static constexpr Point little[] = {{38, 27}, {39.5f, 33.5f}, {46, 35}, {39.5f, 36.5f}, {38, 44}, {36.5f, 36.5f}, {30, 35}, {36.5f, 33.5f}};
+    const float hilt = (std::min)(segment(p, {10, 26}, {23, 39}) - 2.3f, segment(p, {16, 33}, {7, 42}) - 2.6f);
+    return {(std::min)((std::min)(polygon(p, edge), hilt), (std::min)(polygon(p, spark), polygon(p, little))), 1e9f};
+}
 inline Sample sample(CombatIcon icon, Point p) {
-    if (icon >= CombatIcon::man_head) return man(p, int(icon) - int(CombatIcon::man_head));
+    if (icon >= CombatIcon::man_head && icon <= CombatIcon::man_whole) return man(p, int(icon) - int(CombatIcon::man_head));
     switch (icon) {
     case CombatIcon::blade: return blade(p);
     case CombatIcon::left_blade: return blade({48 - p.x, p.y});
@@ -143,6 +172,11 @@ inline Sample sample(CombatIcon icon, Point p) {
     case CombatIcon::critical: return critical(p);
     case CombatIcon::parry: return parry(p);
     case CombatIcon::block: return block(p);
+    case CombatIcon::diamond: return diamond(p, true);
+    case CombatIcon::diamond_empty: return diamond(p, false);
+    case CombatIcon::source: return source(p);
+    case CombatIcon::hands: return hands(p);
+    case CombatIcon::blade_magic: return blade_magic(p);
     default: break; // indent
     }
     return {1e9f, 1e9f};
@@ -181,7 +215,7 @@ inline std::vector<std::uint8_t> combat_line_icon(CombatIcon icon, int size) {
 }
 
 // The little man has his own two colours, whatever the colour of the line is.
-inline bool combat_line_icon_coloured(CombatIcon icon) { return icon >= CombatIcon::man_head; }
+inline bool combat_line_icon_coloured(CombatIcon icon) { return icon >= CombatIcon::man_head && icon <= CombatIcon::man_whole; }
 constexpr std::uint8_t kCombatManColour[] = {244, 240, 214}, kCombatWoundColour[] = {255, 34, 34};
 // 1 for the pixels of the struck part, the same order as in combat_line_icon.
 inline std::vector<std::uint8_t> combat_line_icon_wound(CombatIcon icon, int size) {

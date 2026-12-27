@@ -34,6 +34,8 @@ HRESULT Renderer::ensure_ground_cover_d3d12() {
             for(const auto& v:meshes[m].v){
                 radius=std::max(radius,std::sqrt(v.p[0]*v.p[0]+v.p[1]*v.p[1]+v.p[2]*v.p[2]));bend=std::max(bend,std::abs(v.ex[1]));
             }
+            // A pressed flower head stays flat around its laid-down centre (make_flower: heads up to .18).
+            if(m==gm_flower||m==gm_flower_far)radius+=.18f;
             // A hosted kind has no vertices of its own: twice its models' farthest
             // vertex (a rebound copy follows its host's complection).
             if(hosted_mesh(m))radius=2*hosted_mesh_radius(m);

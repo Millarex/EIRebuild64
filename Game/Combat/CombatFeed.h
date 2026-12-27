@@ -49,7 +49,7 @@ public:
 };
 
 // Scripted damage that skips the attack formula.
-void ReportDirect(CUnit* victim, float before, float after, float maximum) noexcept;
+void ReportDirect(CUnit* victim, float before, float after, float maximum, CUnit* attacker = nullptr, const char* talent = "") noexcept;
 
 // The spell being delivered now belongs to a weapon.
 class EnchantScope {

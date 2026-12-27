@@ -3,11 +3,12 @@
 #include <iterator>
 #include <limits>
 #include <string>
+#include "Talents.h"
 
 // Сброс прокачки в лагере. Без движка, проверяется тестами: tests/unit/CampTests.cpp.
 namespace ModProgression {
 // Навыки и умения как у нового героя, потраченный на них опыт снова свободен.
-// Полученный опыт, долг опыта и характеристики не меняются. Возвращает освобождённый опыт.
+// Полученный опыт, долг опыта и характеристики не меняются, кроме +1 от специализаций. Возвращает освобождённый опыт.
 template <class Stats> float Reset(Stats& stats, const Stats& initial)
 {
     for (std::size_t i = 0; i < std::size(stats.cAutoSkills); ++i)
@@ -15,6 +16,7 @@ template <class Stats> float Reset(Stats& stats, const Stats& initial)
     for (std::size_t i = 0; i < std::size(stats.cManualSkills); ++i)
         if (stats.cManualSkills[i] > initial.cManualSkills[i]) stats.cManualSkills[i] = initial.cManualSkills[i];
     for (std::size_t i = 0; i < std::size(stats.cPerks); ++i) stats.cPerks[i] = initial.cPerks[i];
+    Talents::Assign(stats, initial.cTalents);
     const float returned = stats.fSpentExp - initial.fSpentExp;
     stats.fSpentExp = initial.fSpentExp;
     return returned;

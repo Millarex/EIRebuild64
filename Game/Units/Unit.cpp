@@ -9,6 +9,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Items/ModEquipmentSwitch.h"
 #include "../Items/ModCampEquipment.h"
 #include "../Combat/ModAttackTiming.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Items/ModItemSpellPolicy.h"
 #include "../Combat/ModInvincible.h"
 #include "../Scripting/ModScriptMotion.h"
@@ -1431,6 +1432,7 @@ CItemArmor *CUnit::Wear(CItemArmor *lpArmor)
 // calculate weight of the all items, which this unit carry with
 float CUnit::GetItemsWeight() const
 {
+    const float fArmorShare = Talents::ArmorWeight(rpgUserUnitStats);
     float fItemsWeight = 0;
     int i;
     // weapons
@@ -1455,7 +1457,7 @@ float CUnit::GetItemsWeight() const
     for (i = 0; i < RPG_NUM_ARMOR_TYPES; ++i)
     {
         if (lpArmors[i])
-            fItemsWeight += lpArmors[i]->GetWeight();
+            fItemsWeight += lpArmors[i]->GetWeight() * fArmorShare;
     }
     //
     return fItemsWeight;
@@ -1463,6 +1465,7 @@ float CUnit::GetItemsWeight() const
 /////////////////////////////////////////////////////////////////////////////////////
 float CUnit::GetItemsWeight(DWORD spellSlots) const
 {
+    const float fArmorShare = Talents::ArmorWeight(rpgUserUnitStats);
     float fItemsWeight = 0;
     int i;
     // weapons
@@ -1487,7 +1490,7 @@ float CUnit::GetItemsWeight(DWORD spellSlots) const
     for (i = 0; i < RPG_NUM_ARMOR_TYPES; ++i)
     {
         if (lpArmors[i])
-            fItemsWeight += lpArmors[i]->GetWeight();
+            fItemsWeight += lpArmors[i]->GetWeight() * fArmorShare;
     }
     //
     return fItemsWeight;

@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "UnitServer.h"
 #include "../Combat/NewCombatRules.h"
+#include "../Combat/MeleeOverlap.h"
 #include "../Combat/CombatFeed.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "../Diagnostics/EngineDiagnostics.h"
@@ -13,6 +14,7 @@
 #include "../Items/ModItemSpellPolicy.h"
 #include "../Magic/EffectSpell.h"
 #include "../Rpg/ModStatRules.h"
+#include "../Rpg/Talents.h"
 #include "../World/StuffMapObjects.h"
 #include <cmath>
 #include "../Players/PlayerServer.h"
@@ -346,8 +348,10 @@ bool CUnitServer::EncounterAttackReady() {return eL1State==UL1_IDLE&&theWorldSer
 float CUnitServer::GetCurrentWeaponRange()
 {
     CItemWeapon *pWeapon = lpUnit->GetCurrentQWeapon();
+    // «Глаза хищника»: стрелковому оружию дальше
     if (pWeapon)
-        return pWeapon->GetRange();
+        return pWeapon->GetRange() + (Talents::Has(rpgUnitStats, Talents::Hunter) && NewCombat::Shoots(pWeapon)
+            ? NewCombat::Current().hunterRange : 0);
     else
         return rpgUnitStats.fpNAWRange;
 }
@@ -837,6 +841,22 @@ bool CUnitServer::CanAttackFrom(const SUnitBasicCmd &cmd, const CPlot3D &ptPos)
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! Attack planning system
 /////////////////////////////////////////////////////////////////////////////////////
+// Existing overlaps (including loaded ones) must clear before melee can stop
+// movement and leave both bodies standing inside one another. The target alone
+// may overlap a little: it grew by a spell or the attacker stood up. Clearing
+// that turned the hero's back on the enemy for a step of 15 cm.
+bool CUnitServer::MustLeaveOverlap(CUnit *target)
+{
+    auto &map = ((CWorldServer *)GetWorld())->aiMap;
+    const float radii = map.Navigation().CollisionRadius(lpUnit) + map.Navigation().CollisionRadius(target);
+    if (!MeleeOverlap::CanStay(sqrtf(distanceXY2(lpUnit->GetCP(), target->GetCP())), radii))
+        return map.CheckCircleCollision(lpUnit, lpUnit->GetCP()) != nullptr;
+    Navigation::BodyPolicy bodies;
+    bodies.ignored[0] = target->GetID();
+    bodies.count = 1;
+    return map.CheckCircleCollision(lpUnit, lpUnit->GetCP(), nullptr, true, &bodies) != nullptr;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // function to create attack plans return TRUE if attack plan creation succeded
 // attack should be made from point unit standing on
 // calcs attackInfo
@@ -851,11 +871,9 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
     int nRotationTimeMax;
     CSpell *pSpell = 0;
 
-    // Existing overlaps (including loaded ones) must clear before melee can
-    // stop movement and leave both bodies standing inside one another.
     if (!testPosition && atk.IsAttack() && !atk.HasPointOfUse() && !HasRangedAttack() && GetCurrentWeaponType() != RPGWST_MAGIC &&
         !atk.pTarget.IsEmpty() && atk.pTarget->WhoAmI() == HPC_UNIT &&
-        ((CWorldServer *)GetWorld())->aiMap.CheckCircleCollision(lpUnit, lpUnit->GetCP()))
+        MustLeaveOverlap((CUnit *)(CMapObject *)atk.pTarget))
         return false;
     // check if we arrived to use point, if one is specified
     if (atk.HasPointOfUse())
@@ -875,7 +893,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
         pSpell = GetSpell(atk);
         auto*mod=ModRuntime::Current();ModSkills::Config config;
         if(atk.cmd==UC_CASTPOINT&&mod&&mod->PointSkill(pSpell)&&mod->SkillConfig(pSpell,config)){cmd.eAttackLocation=RPGHL_BODY;GetAttackAnimation(animation,nHit,UC_ATTACK,ADB_MODIFIER_HDIRECTION1_MIDDLE|ADB_MODIFIER_VDIRECTION1_MIDDLE);}
-        else GetCastAnimation(animation, nHit, atk.cmd, GetSpellCastTime(pSpell));
+        else GetCastAnimation(animation, nHit, atk.cmd, GetSpellCastTime(pSpell), CastSpeed(pSpell));
     }
     break;
     default:
@@ -1074,7 +1092,7 @@ void CUnitServer::MoveToTarget()
     CMapObject *pTarget = curCommand.pTarget;
     const bool bodyMelee = curCommand.IsAttack() && pTarget->WhoAmI() == HPC_UNIT &&
                            HasBodyMeleeAttack();
-    const bool overlapping = bodyMelee && pWS->aiMap.CheckCircleCollision(lpUnit, lpUnit->GetCP());
+    const bool overlapping = bodyMelee && MustLeaveOverlap((CUnit *)pTarget);
     fpHitDist = GetHitDist(curCommand);
     CPlot3D ptTargetPos = pTarget->GetTargetCP();
     if (!overlapping && !pTarget->IsMoving() && distanceXY2(ptTargetPos, lpUnit->GetCP()) <= sqr(fpHitDist) &&
@@ -1253,6 +1271,8 @@ void CUnitServer::StartAttack()
             if (curCommand.IsAttack())
             {
                 int nAttackCycle = GetAttackCycleTime(curCommand.cmd, lpUnit->GetCurrentQWeapon());
+                // «Лови момент» и «Кровавый раж»; удар начался, готовность потрачена
+                nAttackCycle = int(nAttackCycle / talents.AttackSpeed(NewCombat::Current(), nCurSegment, true));
                 nCanAttackTime = Max(nCanAttackTime, nCurSegment + nAttackCycle);
             }
             if (curCommand.IsCast() && !IsCastPossible(curCommand))
@@ -1295,6 +1315,8 @@ void CUnitServer::StartAttack()
                 }
             }
             L1StartAttack(bPredictTarget, nSoundSet);
+            if (curCommand.IsCast())
+                talents.BeginReading();
             TraceMeleeReach(0, curCommand.pTarget);
         }
     }
@@ -1842,6 +1864,7 @@ BOOL CUnitServer::CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL b
         memcpy(ap.fpAttacks, strike.share, sizeof(ap.fpAttacks));
         ap.fpDamage = random.GetFloat(strike.damage.low, strike.damage.high);
         mod->RememberStrike(ap, strike, selectedWeapon, leftHand);
+        talents.riposte = INT_MIN; // «Зуб за зуб» усиливает один удар
     }
     ModFinalGolem::CaptureDamageTypes(lpUnit,ap);
 

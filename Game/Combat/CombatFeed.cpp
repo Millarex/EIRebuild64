@@ -205,10 +205,12 @@ void StrikeScope::Finish(bool reached, bool damaged) noexcept try {
     Publish(strike);
 } catch (...) {}
 
-void ReportDirect(CUnit* victim, float before, float after, float maximum) noexcept try {
+void ReportDirect(CUnit* victim, float before, float after, float maximum, CUnit* attacker, const char* talent) noexcept try {
     Strike strike;
     Fill(strike.victim, victim);
-    strike.outcome = CombatReport::Outcome::Hit; strike.area = true;
+    if (attacker) Fill(strike.attacker, attacker);
+    strike.outcome = CombatReport::Outcome::Hit; strike.area = !*talent;
+    strike.talents = talent;
     strike.rolled = before - after; strike.hpBefore = before; strike.hpAfter = after; strike.hpMax = maximum;
     strike.killed = after <= 0;
     Publish(strike);

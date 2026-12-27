@@ -5,6 +5,7 @@
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "Party.h"
+#include "../Combat/NewCombatRules.h"
 // due to design mistake this file has to include worldclient - file not related to
 // this one any how - mapobjectmanager for some strange reason handles database of units
 // and is stored in worldclient
@@ -122,6 +123,7 @@ void CPersonage::CopyItemsFrom(CPersonage &src, CWorld *pMyWorld)
 /////////////////////////////////////////////////////////////////////////////////////
 float CPersonage::GetItemsWeight() const
 {
+    const float fArmorShare = Talents::ArmorWeight(stats);
     float fItemsWeight = 0;
     int i;
     // weapons
@@ -146,7 +148,7 @@ float CPersonage::GetItemsWeight() const
     for (i = 0; i < armors.GetSize(); ++i)
     {
         if (armors[i])
-            fItemsWeight += armors[i]->GetWeight();
+            fItemsWeight += armors[i]->GetWeight() * fArmorShare;
     }
     //
     return fItemsWeight;

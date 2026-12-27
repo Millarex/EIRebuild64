@@ -142,6 +142,9 @@ TEST_CASE("Журнал в игре не растёт бесконечно и о
 TEST_CASE("Строка журнала: удар, урон, защита, часть тела, итог")
 {
     CHECK(LogLine(Hit(12, 0, 18)) == u8"Зак " + std::string(kIconBlade) + u8" Волк: " + kTypeSigns[0] + "30 - \aI1""12 \aI; = -18 HP (32/60)");
+    auto riposte = Hit(12, 0, 18);
+    riposte.talents = u8"зуб за зуб";
+    CHECK(Contains(LogLine(riposte), u8"(32/60), зуб за зуб"));
     CHECK(Contains(LogLine(Hit(12, 4, 14)), "30 - \aI4""4 - \aI1""12 \aI; = -14 HP (36/60)"));
     CHECK(Contains(LogLine(Hit(0, 0, 18)), "18 \aI; = -18 HP (32/60)"));
     // Округление забирает первое число: видимая арифметика сходится.

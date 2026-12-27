@@ -9,6 +9,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Magic/ModSpellRules.h"
 #include "../Combat/NewCombatRules.h"
 #include "ModProgression.h"
+#include "Talents.h"
 
 #include "../AI/aiSettings.h"
 #include "../Core/GeneralSettings.h"
@@ -239,6 +240,7 @@ void SRPGUnitStats::Export(const CUnit *pUnit, SRPGUserUnitStats *lpStats) const
     memcpy(lpStats->cManualSkills, cManualSkills, sizeof(cManualSkills));
     memcpy(lpStats->cAutoSkills, cAutoSkills, sizeof(cAutoSkills));
     memcpy(lpStats->cPerks, cPerks, sizeof(cPerks));
+    memcpy(lpStats->cTalents, cTalents, sizeof(cTalents));
     lpStats->bFlags = static_cast<BYTE>(bFlags);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -406,6 +408,7 @@ void SRPGUnitStats::Clear()
     memset(cManualSkills, 0, sizeof(cManualSkills));
     memset(cAutoSkills, 0, sizeof(cAutoSkills));
     memset(cPerks, 0, sizeof(cPerks));
+    memset(cTalents, 0, sizeof(cTalents));
     bFlags = 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -436,6 +439,7 @@ void SRPGUserUnitStats::Clear()
     memset(cManualSkills, 0, sizeof(cManualSkills));
     memset(cAutoSkills, 0, sizeof(cAutoSkills));
     memset(cPerks, 0, sizeof(cPerks));
+    memset(cTalents, 0, sizeof(cTalents));
     bFlags = 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -446,6 +450,7 @@ void SRPGHitLocation::Clear()
     dwCrippleMask = 0;
     state = RPGALS_NOTUSED;
     fpHP = fpMaxHP = 0;
+    fpSurgeon = 0;
     for (DWORD i = 0; i < RPG_NUM_ARMOR_LAYERS; i++)
         layers[i].Clear();
 }
@@ -757,7 +762,9 @@ ECanRun SRPGUnitStats::CanRun(bool bHero) const
         if (hls[i].state == RPGALS_NOTUSED)
             continue;
         if ((hls[i].hlt == RPGHLT_LEG) && (hls[i].fpHP != hls[i].fpMaxHP))
-            fMinPercentage = Min(fMinPercentage, hls[i].fpHP / hls[i].fpMaxHP);
+            fMinPercentage = Min(fMinPercentage, hls[i].fpSurgeon > 0
+                ? Talents::WoundShare(NewCombat::Current(), hls[i].fpHP, hls[i].fpMaxHP, hls[i].fpSurgeon)
+                : hls[i].fpHP / hls[i].fpMaxHP);
     }
     //
     const CModPackage *mod = ModRuntime::Current();
@@ -2046,12 +2053,18 @@ const SPDBPerk *SRPGUnitStats::GetPerk(int nPerk) const
     return thePerkDatabase.GetPerk(nPerk * 3 + cPerks[nPerk] - 1);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// «Огонь», «Вода», «Воздух»: прибавка к магии своей стихии там же, где её давали старые умения.
+template <class Stats> static float ElementTalent(const Stats &stats, int nPerk)
+{
+    const int talent = nPerk == RPGPRK_FIRE ? Talents::Fire : nPerk == RPGPRK_ACID ? Talents::Water
+        : nPerk == RPGPRK_LIGHTNING ? Talents::Air : -1;
+    return talent >= 0 && Talents::Has(stats, talent) ? NewCombat::Current().elementSkill : 0;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 float SRPGUnitStats::GetPerkModifier(int nPerk) const
 {
     const SPDBPerk *pPerk = GetPerk(nPerk);
-    if (pPerk)
-        return static_cast<float>(pPerk->dwModifier);
-    return 0;
+    return (pPerk ? static_cast<float>(pPerk->dwModifier) : 0) + ElementTalent(*this, nPerk);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 const SPDBPerk *SRPGUserUnitStats::GetPerk(int nPerk) const
@@ -2064,9 +2077,7 @@ const SPDBPerk *SRPGUserUnitStats::GetPerk(int nPerk) const
 float SRPGUserUnitStats::GetPerkModifier(int nPerk) const
 {
     const SPDBPerk *pPerk = GetPerk(nPerk);
-    if (pPerk)
-        return static_cast<float>(pPerk->dwModifier);
-    return 0;
+    return (pPerk ? static_cast<float>(pPerk->dwModifier) : 0) + ElementTalent(*this, nPerk);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUserUnitStats::GetStrengthModifier() const

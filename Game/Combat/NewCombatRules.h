@@ -7,6 +7,7 @@ class CUnit;
 class CUnitServer;
 class CItemWeapon;
 struct SRPGUnitStats;
+struct SRPGUserUnitStats;
 struct SIDBMaterial;
 
 namespace NewCombat {
@@ -28,12 +29,22 @@ struct WeaponSheet {
     int type = Crushing;
     float critChance = 0, critPower = 0; // прибавка крита к урону
 };
-struct HeroStats { float strength = 25, dexterity = 25; int melee = 0, archery = 0; };
+struct HeroStats {
+    float strength = 25, dexterity = 25;
+    int melee = 0, archery = 0;
+    bool ambidexter = false, secondSkin = false; // умения, Rpg/Talents.h
+};
 HeroStats StatsOf(const SRPGUnitStats& stats);
 WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapon, CItemWeapon* other);
 // Посохи пока считает мод (пачка 10), их урон для показа тоже берётся у него.
 bool OldDamage(CItemWeapon* weapon);
 Worn WornOf(CUnit& unit);
+bool TwoHandedMelee(CItemWeapon* weapon);
+bool Shoots(CItemWeapon* weapon);              // лук, арбалет, посох
+// Щит в левой руке: мешает уворачиваться, шумит и блокирует. За спиной только весит.
+CItemWeapon* ShieldInHand(const CUnit& unit);
+// Уворот от надетого: доспех и щит в руке.
+float GearDodge(const Settings& s, const HeroStats& hero, CUnit& unit, CItemWeapon* shield);
 
 // Насколько опасен враг: доля полного здоровья героя, которую в среднем отнимет бой один на один.
 // Оба считаются здоровыми и без заклинаний: меняют ответ только оружие, броня, груз и навыки. Слово для неё даёт ThreatOf.
@@ -48,3 +59,10 @@ int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponTy
 float Effect(const CUnit& unit, int spell);
 
 } // namespace NewCombat
+
+// Постоянные действия умений (Rpg/Talents.h), которым нужны вещи игры.
+namespace Talents {
+float ArmorWeight(const SRPGUserUnitStats& stats); // «Вторая кожа»: доля веса доспеха
+float ArmorWeight(const SRPGUnitStats& stats);
+float StaffSpeed(const SRPGUnitStats& stats, CItemWeapon* weapon); // «Беглое плетение»
+} // namespace Talents

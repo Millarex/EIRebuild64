@@ -1,9 +1,19 @@
 #include "doctest/doctest.h"
+#include "Game/Combat/MeleeOverlap.h"
 #include "Game/Combat/ModHitHistory.h"
 #include "Game/Combat/ModPhysicalHitChance.h"
 #include "Game/Items/ModEquipmentSwitch.h"
 
 TEST_SUITE_BEGIN("Бой");
+
+TEST_CASE("Враг вырос и задел героя: герой бьёт с места, глубоко зашедшие тела расходятся")
+{
+    // Людоед первой локации: 2.364 м до героя, после увеличения нужно было 2.512.
+    CHECK(MeleeOverlap::CanStay(2.364f, 2.512f));
+    CHECK(MeleeOverlap::CanStay(3.f, 2.5f));
+    CHECK_FALSE(MeleeOverlap::CanStay(1.2f, 2.5f));
+    CHECK_FALSE(MeleeOverlap::CanStay(0.f, 2.5f));
+}
 
 TEST_CASE("Девятое попадание подряд превращается в промах")
 {

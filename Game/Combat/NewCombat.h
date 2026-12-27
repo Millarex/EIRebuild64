@@ -44,6 +44,20 @@ struct Settings {
     float enemyDamage = 100;                         // урон врагов, процент от нынешнего
     float enemyCrit = 100;                           // собственный крит врага из мода, процент от его шанса
     float bowMastery = 0;                            // прибавка к рекомендованному мастерству лука и арбалета
+    // Щит в руке: лёгкий весит до shieldLight, тяжёлый от shieldHeavy, между ними цена растёт ровно
+    float shieldLight = 15, shieldHeavy = 18;
+    float shieldLightDodge = 3, shieldHeavyDodge = 7;
+    float shieldLightNoise = 10, shieldHeavyNoise = 25;
+    // Умения героя, Game/Rpg/Talents.h
+    float riposteDamage = 50, reapShare = 50, assassinDamage = 60;
+    float bellSeconds = 3, bellPause = 30;
+    float rageSeconds = 5, rageSpeed = 33, momentSpeed = 33;
+    float surgeonDepth = 50;
+    float weaveSpeed = 20, ambushCast = 30;
+    float elementSkill = 10, sourceBonus = 15;
+    float hunterRange = 3, skinWeight = 25;
+    float ambidexterMastery = 3, replyDamage = 50;
+    float willGuard = 25, willDiscount = 10, willDiscountMax = 50;
 };
 
 inline float Clamp(float value, float low, float high) { return (std::max)(low, (std::min)(high, value)); }
@@ -99,6 +113,19 @@ inline float ArmorDodge(const Settings& s, ArmorClass armor)
 }
 
 struct Worn { ArmorClass head = ArmorClass::Light, body = ArmorClass::Light, legs = ArmorClass::Light; };
+
+// «Вторая кожа»: доспех на ступень легче.
+inline ArmorClass Lighter(ArmorClass armor) { return armor == ArmorClass::Light ? armor : ArmorClass(int(armor) - 1); }
+inline Worn Lighter(const Worn& worn) { return {Lighter(worn.head), Lighter(worn.body), Lighter(worn.legs)}; }
+
+// Щит в руке мешает уворачиваться и шумит. weight: вес щита, light и heavy: цена лёгкого и тяжёлого.
+inline float ShieldCost(const Settings& s, float weight, float light, float heavy)
+{
+    if (weight <= s.shieldLight || s.shieldHeavy <= s.shieldLight) return weight < s.shieldHeavy || weight <= s.shieldLight ? light : heavy;
+    return light + (heavy - light) * Clamp((weight - s.shieldLight) / (s.shieldHeavy - s.shieldLight), 0, 1);
+}
+inline float ShieldDodge(const Settings& s, float weight) { return ShieldCost(s, weight, s.shieldLightDodge, s.shieldHeavyDodge); }
+inline float ShieldNoise(const Settings& s, float weight) { return ShieldCost(s, weight, s.shieldLightNoise, s.shieldHeavyNoise); }
 
 // Смешанный доспех: грудь весит половину, ноги 35%, шлем 15%.
 inline float ArmorDodge(const Settings& s, const Worn& worn)
@@ -248,11 +275,15 @@ struct Strike {
     bool aimed = false;
     int part = Body;
     float critRoll = 100;                    // бросок крита делается при замахе, сравнивается при ударе
+    float power = 1, ambush = 1;             // «Зуб за зуб» и «Убийца»: множитель удара и только внезапной атаки
+    bool reply = false;                      // ответ второй рукой, новых ответов не вызывает
+    bool surgeon = false;                    // «Хирург»: раны рук и ног глубже
 };
 
 struct Target {
     float dodge = 0, parry = 0, blockChance = 0, block = 0;
     float armor[PartCount][DamageTypeCount] = {};
+    float guard = 1;                         // «Железная воля»: доля прошедшего урона
 };
 
 inline int MainType(const Strike& strike)
@@ -273,8 +304,9 @@ inline void OwnCrit(const Settings& s, Strike& strike, float chance, float power
 inline float DamageMultiplier(const Settings& s, const Strike& strike, bool crit, bool backstab)
 {
     const bool pays = backstab && strike.backstabPays;
-    if (crit && strike.critPower >= 0) return DamageMultiplier(s, MainType(strike), false, pays) + strike.critPower * .01f;
-    return DamageMultiplier(s, MainType(strike), crit, pays);
+    const float talents = strike.power * (backstab ? strike.ambush : 1);
+    if (crit && strike.critPower >= 0) return (DamageMultiplier(s, MainType(strike), false, pays) + strike.critPower * .01f) * talents;
+    return DamageMultiplier(s, MainType(strike), crit, pays) * talents;
 }
 inline bool CritPierces(const Strike& strike, bool crit) { return crit && strike.critPower < 0; }
 
@@ -376,7 +408,7 @@ inline float Pass(const Settings& s, const Strike& strike, const Target& target,
             if (absorbed) *absorbed += passed.absorbed;
         } else total += Elemental(hit - block * .5f, target.armor[part][type]);
     }
-    return total;
+    return total * target.guard;
 }
 
 // Автовыбор части тела, 20 ячеек: корпус 35%, левая нога 20%, правая 15%, голова и руки по 10%.
@@ -415,7 +447,7 @@ inline Forecast Predict(const Settings& s, const Strike& strike, const Target& t
 {
     Forecast result;
     const bool crit = CritChance(strike) >= 100;
-    const float multiplier = DamageMultiplier(s, MainType(strike), crit, strike.backstab && strike.backstabPays);
+    const float multiplier = DamageMultiplier(s, strike, crit, strike.backstab);
     const auto add = [&](int part, float weight) {
         result.hit += weight * HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, part, strike.aimed, strike.backstab);
         result.low += weight * Pass(s, strike, target, part, strike.damage.low * multiplier, 0, crit);

@@ -4,7 +4,7 @@
 
 BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const SRPGAttackPortion &portion, CItem *weapon,
                                      CUnit *attacker, const NewCombat::Settings &rules, const NewCombat::Strike &blow,
-                                     const NewCombat::Target &target, int &critical)
+                                     const NewCombat::Target &target, NewCombat::Outcome &outcome)
 {
     using namespace NewCombat;
     NativeCombatFeedback feedback;
@@ -23,7 +23,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     const int main = MainType(strike);
     const float raw = portion.fpDamage * DamageMultiplier(rules, strike, crit, strike.backstab);
     if (!std::isfinite(raw)) throw std::runtime_error("New combat damage overflow");
-    critical = crit ? 1 : 0;
+    outcome.hit = true; outcome.crit = crit; outcome.parried = parried; outcome.blocked = blocked; outcome.part = int(part);
 
     auto *report = CombatFeed::Active();
     if (report) {
@@ -32,7 +32,12 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         report->block = block; report->parry = parried; report->parryChance = strike.unparried || strike.backstab ? 0 : target.parry;
         report->blockChance = strike.backstab ? 0 : target.blockChance;
         report->backstab = strike.backstab ? DamageMultiplier(rules, main, false, strike.backstabPays) : 1;
-        report->critical = critical; report->multiplier = raw / portion.fpDamage;
+        report->critical = crit ? 1 : 0; report->multiplier = raw / portion.fpDamage;
+        const auto skill = [&](bool acted, const char *name) { if (acted) report->talents += (report->talents.empty() ? "" : ", ") + std::string(name); };
+        skill(strike.reply, u8"ответ второй рукой");
+        skill(!strike.reply && strike.power > 1, u8"зуб за зуб");
+        skill(strike.backstab && strike.ambush > 1, u8"убийца");
+        skill(target.guard < 1, u8"железная воля");
         report->armorValue = target.armor[part][main] * portion.fpDamagePercentage;
     }
     if (part == RPGHL_HEAD) bFlags |= RPGSTAT_CRITICAL;
@@ -50,8 +55,8 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         const bool physical = type < PhysicalCount;
         const float reached = (std::max)(0.f, hit - (physical ? block : block * .5f));
         const float armor = target.armor[part][type] * portion.fpDamagePercentage;
-        const float passed = physical ? Physical(rules, reached, armor, type, CritPierces(strike, crit)).damage : Elemental(reached, armor);
-        const float absorbed = reached - passed;
+        const float through = physical ? Physical(rules, reached, armor, type, CritPierces(strike, crit)).damage : Elemental(reached, armor);
+        const float absorbed = reached - through, passed = through * target.guard;
         if (hit > reached) {
             const int slot = ModStats::LeftHand(*unit);
             auto *shield = slot >= 0 ? unit->GetQWeapon(slot) : nullptr;
@@ -68,10 +73,12 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
             report->incoming[type] += hit; if (!physical) report->warded += absorbed; }
         if (passed <= 0) continue;
         total += passed;
+        if (strike.surgeon && (location.hlt == RPGHLT_HAND || location.hlt == RPGHLT_LEG)) location.fpSurgeon += passed;
         WoundLocation(unit, location, type, passed);
     }
     else if (report) { report->blocked = raw; for (int type = 0; type < DamageTypeCount; ++type) report->incoming[type] = raw * portion.fpAttacks[type]; }
 
+    outcome.damage = total;
     if (crit && total >= 1) bFlags |= RPGSTAT_CRIT;
     if (strike.backstab) bFlags |= RPGSTAT_BACKSTAB;
     if (parried) bFlags |= RPGSTAT_PARRY; else if (blocked) bFlags |= RPGSTAT_BLOCK;
