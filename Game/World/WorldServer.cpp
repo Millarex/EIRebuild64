@@ -51,6 +51,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Players/Party.h"
 #include "WorldInterface.h"
 #include "Hoover.h"
+#include "LootNorm.h"
 #include "../Math/RandomGen.h"
 #include "weather.h"
 #include "../Units/UnitServer.h"
@@ -3301,7 +3302,7 @@ bool CWorldServer::HooverUnitAddon(CUnit *victim,CPlayer *player,CUnitServer *un
   if(!victim->CheckFlag(UNIT_ALREADY_MHOOVER)){newItems.RemoveAll();pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);}
   // Кошельки тел, которые собрал убитый, раньше считались здесь, но отряду не доставались.
   const int own=money;pHoover->HooverCarriedLoot(this,victim,items,newItems,money);player->party.nMoney+=money-own;
-  if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();victim->SetFlag(UNIT_ALREADY_HOOVER);return items.GetCount()>0||money>0;
+  if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();victim->SetFlag(UNIT_ALREADY_HOOVER);MarkLooted(*victim);return items.GetCount()>0||money>0;
  }
  if(!loot&&!victim->CheckFlag(UNIT_ALREADY_MHOOVER))
  {pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();return money>0;}

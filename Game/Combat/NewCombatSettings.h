@@ -97,6 +97,8 @@ inline constexpr Slider kSliders[] = {
 
     {"loot_veins", kLootSection, "Material from veins", &Settings::veinYield, 0, 300, 10, "%.0f%%"},
     {"loot_norm", kLootSection, "Material from enemies, 0 = as in the mod", &Settings::lootNorm, 0, 300, 10, "%.0f%%"},
+    {"loot_debt", kLootSection, "New costly item is repaid by next enemies", &Settings::lootDebt, 0, 100, 10, "%.0f%%"},
+    {"loot_quality", kLootSection, "Condition of gear from enemies", &Settings::lootQuality, 10, 100, 5, "%.0f%%"},
     {"loot_coins", kLootSection, "Coins from bodies", &Settings::bodyCoins, 0, 100, 5, "%.0f%%"},
     {"loot_dismantle", kLootSection, "Dismantling, share of the item price, 0 = as in the mod", &Settings::dismantlePrice, 0, 500, 10, "%.0f%%"},
 };

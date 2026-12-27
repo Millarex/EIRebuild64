@@ -39,6 +39,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Scripting/GSVars.h"
 #include "../Units/UnitDatabase.h"
 #include "../World/ServerConsts.h"
+#include "../World/LootNorm.h"
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -2373,6 +2374,7 @@ struct SAddonCarryEntry
 {
     DWORD subtype;
     int money;
+    int roll; // постоянное число тела, чтобы обыск собравшего дал то же, что дал бы обыск самого тела
 };
 
 bool AddonReadCarry(CPlayer *player, CUnit *unit,
@@ -2412,6 +2414,9 @@ bool AddonReadCarry(CPlayer *player, CUnit *unit,
         SAddonCarryEntry entry;
         entry.subtype = static_cast<DWORD>(encodedSubtype - 1);
         entry.money = static_cast<int>(total);
+        _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "roll.%d", i);
+        _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
+        entry.roll = AddonCorpseReadInt(player, key);
         entries.push_back(entry);
     }
     return true;
@@ -2439,21 +2444,10 @@ bool AddonCarryPlan(CPlayer *player, CUnit *corpse, CUnit *collector,
          (rare.fpPriceMin > 0.0f || rare.fpPriceMax > 0.0f));
     if (!prototype->szDrops.empty() || moneyPossible)
     {
-        SAddonCarryEntry own = { corpse->GetSubtypeID(), 0 };
+        SAddonCarryEntry own = { corpse->GetSubtypeID(), 0, LootRoll(*corpse) };
         if (rollMoney && moneyPossible)
         {
-            int commonMoney = MINT(common.fpPriceMin);
-            if (common.fpPriceMax > common.fpPriceMin)
-                commonMoney = static_cast<int>(random.GetFloat(common.fpPriceMin, common.fpPriceMax));
-            if (float(ModNativeCrtRandom::Dice(100)) > common.fpProbability) commonMoney = 0;
-            int rareMoney = MINT(rare.fpPriceMin);
-            if (rare.fpPriceMax > rare.fpPriceMin)
-                rareMoney = static_cast<int>(random.GetFloat(rare.fpPriceMin, rare.fpPriceMax));
-            if (float(ModNativeCrtRandom::Dice(100)) > rare.fpProbability) rareMoney = 0;
-            const long long combined = static_cast<long long>(commonMoney) + rareMoney;
-            own.money = combined > (std::numeric_limits<int>::max)()
-                ? (std::numeric_limits<int>::max)()
-                : combined < 0 ? 0 : static_cast<int>(combined);
+            own.money = BodyCoins(*prototype, own.roll);
         }
         if (!rollMoney || !prototype->szDrops.empty() || own.money > 0)
         {
@@ -2485,6 +2479,9 @@ void AddonWriteCarryEntry(CPlayer *player, CUnit *carrier,
     _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "moneyhi.%d", index);
     _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
     player->party.vars.SetVar(key, static_cast<float>(high));
+    _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "roll.%d", index);
+    _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
+    player->party.vars.SetVar(key, static_cast<float>(entry.roll));
 }
 
 void AddonCommitCarry(CPlayer *player, CUnit *corpse, CUnit *collector,
@@ -2511,8 +2508,8 @@ void AddonCommitCarry(CPlayer *player, CUnit *corpse, CUnit *collector,
             corpse->GetID(), corpse->GetSubtypeID());
         for (size_t i = 0; i < discarded.size(); ++i)
         {
-            const char *formats[] = { "entry.%d", "moneylo.%d", "moneyhi.%d" };
-            for (int k = 0; k < 3; ++k)
+            const char *formats[] = { "entry.%d", "moneylo.%d", "moneyhi.%d", "roll.%d" };
+            for (int k = 0; k < 4; ++k)
             {
                 _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, formats[k], static_cast<int>(i));
                 _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
@@ -2678,6 +2675,7 @@ bool AddonUpdateCorpseHaul(CAIUnitLogic& logic,SAddonCorpseSearch& search,CUnit*
     std::vector<SAddonCarryEntry> plan;int destination=0,own=0;
     if(!AddonCarryPlan(player,corpse,observer,true,plan,destination,own)){release();return false;}
     AddonCommitCarry(player,corpse,observer,plan,destination);
+    MarkLooted(*corpse);
     player->party.vars.SetVar(key.c_str(),-float(owner));
     player->party.vars.DelVar(AddonCorpseMarker(observer,corpse,zone.c_str()).c_str());
     // Commit only once. Negative GS claims reapply hidden/detached state after

@@ -6,16 +6,23 @@
 #include "../Diagnostics/GameJournal.h"
 #include "../Items/ItemDatabase.h"
 #include "../Items/ItemManager.h"
-#include "../Modding/ModNativeCrtRandom.h"
 #include "../Modding/ModPackage.h"
 #include "../Modding/ModRuntime.h"
 #include "../Players/Player.h"
 #include "../Units/UnitDatabase.h"
 #include "MineralVeins.h"
+#include <random>
 
 namespace
 {
 using MineralVeins::Lower;
+
+constexpr const char *kSeed = "loot.seed", *kDebt = "loot.debt";
+
+std::string LootedMarker(CPlayer &player, CUnit &unit)
+{
+    return "loot.again." + Lower(player.party.szCurrentZone.GetString()) + "." + std::to_string(unit.GetID());
+}
 
 std::string SeenMarker(const std::string &form) { return "loot.seen." + form; }
 
@@ -82,9 +89,53 @@ LootRules::Piece PieceOf(CGSVariableSet &vars, CItem *item)
     }
     return piece;
 }
+// Вещь снята с убитого, поэтому побита. Сломанной она не выпадает никогда.
+void Wear(CItem *item, float quality)
+{
+    const float full = item->GetMaxHP(), left = Max(full * quality, Min(full, 1.01f));
+    item->ApplyDamage((item->GetHP() - left) * Max(1, item->GetCount()));
+}
 } // namespace
 
-int DropLoot(CItemManager &manager, const SUDBUnitPrototype &prototype, CList<CItem *, CItem *> &allItems, CList<CItem *, CItem *> &newItems)
+void StartLootRolls(CGSVariableSet &vars)
+{
+    vars.SetVar(kSeed, float(std::random_device{}() % 0xffffffu + 1)); // такое целое float хранит точно
+}
+
+int LootRoll(CUnit &unit)
+{
+    CPlayer *player = theWorldServer.GetPlayer(0);
+    if (!player)
+        return 0;
+    CGSVariableSet &vars = player->party.vars;
+    const std::string marker = LootedMarker(*player, unit);
+    return LootRules::Roll(std::to_string(int(vars.GetVar(kSeed))) + "|" + marker + "|" + std::to_string(int(vars.GetVar(marker.c_str()))));
+}
+
+void MarkLooted(CUnit &unit)
+{
+    CPlayer *player = theWorldServer.GetPlayer(0);
+    if (!player)
+        return;
+    const std::string marker = LootedMarker(*player, unit);
+    player->party.vars.SetVar(marker.c_str(), player->party.vars.GetVar(marker.c_str()) + 1);
+}
+
+int BodyCoins(const SUDBUnitPrototype &prototype, int roll)
+{
+    LootRules::Stream stream(roll, LootRules::Purpose::Coins);
+    const auto &common = prototype.ulCommon;
+    const float share = stream.Share();
+    int coins = MINT(common.fpPriceMin);
+    if (common.fpPriceMax > common.fpPriceMin)
+        coins = int(common.fpPriceMin + (common.fpPriceMax - common.fpPriceMin) * share);
+    if (float(1 + stream(100)) > common.fpProbability)
+        coins = 0;
+    // В моде долю давали «Ловкость рук» и ловкость, теперь она одна для всех: ползунок «Монеты с тел».
+    return Max(0, coins + LootRules::Coins(prototype.ulRare.fpPriceMin, prototype.ulRare.fpPriceMax, NewCombat::Current().bodyCoins));
+}
+
+int DropLoot(CItemManager &manager, const SUDBUnitPrototype &prototype, int roll, CList<CItem *, CItem *> &allItems, CList<CItem *, CItem *> &newItems)
 {
     const auto give = [&](CItem *item) {
         allItems.AddTail(item);
@@ -101,7 +152,18 @@ int DropLoot(CItemManager &manager, const SUDBUnitPrototype &prototype, CList<CI
     }
     const auto *mod = ModRuntime::Current();
     CPlayer *player = theWorldServer.GetPlayer(0);
-    const int norm = mod && player ? LootRules::Scaled(mod->LootNorm(prototype.GetCode()), NewCombat::Current().lootNorm) : 0;
+    const auto settings = NewCombat::Current();
+    const int ownNorm = mod && player ? mod->LootNorm(prototype.GetCode()) : 0;
+    const int norm = LootRules::Scaled(ownNorm, settings.lootNorm);
+    // Износ не зависит от нормы, но враг с нулевой нормой в данных отдаёт всё ровно как в моде.
+    LootRules::Stream wear(roll, LootRules::Purpose::Wear);
+    if (ownNorm > 0)
+        for (CItem *item : items)
+        {
+            const float share = wear.Share();
+            if (item->GetTypeID() == ITID_ITEM_WEAPON || item->GetTypeID() == ITID_ITEM_ARMOR)
+                Wear(item, LootRules::Quality(settings.lootQuality, share));
+        }
     if (norm <= 0 || items.empty())
     {
         for (CItem *item : items)
@@ -114,7 +176,9 @@ int DropLoot(CItemManager &manager, const SUDBUnitPrototype &prototype, CList<CI
     std::vector<LootRules::Piece> pieces;
     for (CItem *item : items)
         pieces.push_back(PieceOf(vars, item));
-    const auto loot = LootRules::Choose(pieces, norm, ModNativeCrtRandom::Random);
+    const auto loot = LootRules::Choose(pieces, {norm, int(vars.GetVar(kDebt)), settings.lootDebt},
+                                        LootRules::Stream(roll, LootRules::Purpose::Items));
+    vars.SetVar(kDebt, float(loot.debt));
     int given = 0;
     std::string names;
     for (int i : loot.whole)
@@ -139,7 +203,7 @@ int DropLoot(CItemManager &manager, const SUDBUnitPrototype &prototype, CList<CI
         names += name + ";";
         ++given;
     }
-    GameJournal::Event("WORLD", "loot_norm", "prototype=%s norm=%d listed=%zu given=%d items=%s", GameJournal::Quote(prototype.GetCode()).c_str(),
-                       norm, items.size(), given, GameJournal::Quote(names.c_str()).c_str());
+    GameJournal::Event("WORLD", "loot_norm", "prototype=%s norm=%d debt=%d roll=%d listed=%zu given=%d items=%s", GameJournal::Quote(prototype.GetCode()).c_str(),
+                       norm, loot.debt, roll, items.size(), given, GameJournal::Quote(names.c_str()).c_str());
     return given;
 }

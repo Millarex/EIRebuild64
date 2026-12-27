@@ -1,12 +1,10 @@
 #include "StdAfx.h"
-#include "../Modding/ModNativeCrtRandom.h"
+#include "../Modding/ModRuntime.h"
 #include "../AI/ModStealingPolicy.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "Hoover.h"
 #include "LootNorm.h"
-#include "LootRules.h"
-#include "../Combat/NewCombatSettings.h"
 #include "../Items/ItemManager.h"
 #include "../Scripting/GSVars.h"
 #include "../ModGroupSearch/Native.h"
@@ -62,7 +60,7 @@ BOOL CHoover::Hoover(CWorld *pWorld, CUnit *lpUnit, CList<CItem *, CItem *> &all
     if (lpPrototype)
     {
         // process [always drops]
-        DropLoot(*lpItemManager, *lpPrototype, allItems, newItems);
+        DropLoot(*lpItemManager, *lpPrototype, LootRoll(*lpUnit), allItems, newItems);
         // initialize random seed from the unit's ID in order to stabilaze hoovered money
         //    srand( lpUnit->GetID() );
         // process common loot
@@ -80,6 +78,8 @@ BOOL CHoover::Hoover(CWorld *pWorld, CUnit *lpUnit, CList<CItem *, CItem *> &all
         if (float(Dice(100)) <= lpPrototype->ulRare.fpProbability)
             nHooveredMoney += nLootedMoney;
         nHooveredMoney = Max(0, nHooveredMoney);
+        if (ModRuntime::Current())
+            nHooveredMoney = BodyCoins(*lpPrototype, LootRoll(*lpUnit));
     }
     // process quick items
     for (i = 0; i < QI_MAX_ITEMS; i++)
@@ -132,6 +132,7 @@ BOOL CHoover::Hoover(CWorld *pWorld, CUnit *lpUnit, CList<CItem *, CItem *> &all
     }
     // hoover is done
     lpUnit->SetFlag(UNIT_ALREADY_HOOVER);
+    MarkLooted(*lpUnit);
     //
     return TRUE;
 }
@@ -203,7 +204,9 @@ int CHoover::HooverCarriedLoot(CWorldServer *world, CUnit *carrier,
         const SUDBUnitPrototype *prototype =
             theUnitDatabase.prototypes[static_cast<DWORD>(encodedSubtype - 1)];
         if (!prototype) continue;
-        created += DropLoot(*itemManager, *prototype, allItems, newItems);
+        _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "roll.%d", i);
+        makeMarker(suffix, name, sizeof(name));
+        created += DropLoot(*itemManager, *prototype, readInteger(name), allItems, newItems);
     }
     long long combinedMoney = static_cast<long long>(money) + carriedMoney;
     if (combinedMoney < 0) combinedMoney = 0;
@@ -213,8 +216,8 @@ int CHoover::HooverCarriedLoot(CWorldServer *world, CUnit *carrier,
 
     for (int i = 0; i < count; ++i)
     {
-        const char *formats[] = { "entry.%d", "moneylo.%d", "moneyhi.%d" };
-        for (int kind = 0; kind < 3; ++kind)
+        const char *formats[] = { "entry.%d", "moneylo.%d", "moneyhi.%d", "roll.%d" };
+        for (int kind = 0; kind < 4; ++kind)
         {
             char suffix[32], name[256];
             _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, formats[kind], i);
@@ -235,7 +238,7 @@ int CHoover::HooverCarriedLoot(CWorldServer *world, CUnit *carrier,
     const SUDBUnitPrototype *prototype=lpUnit->GetPrototype();
     if (!questOnly)
     {
-        if (prototype) DropLoot(*itemManager, *prototype, allItems, newItems);
+        if (prototype) DropLoot(*itemManager, *prototype, LootRoll(*lpUnit), allItems, newItems);
         for (int i=0;i<QI_MAX_ITEMS;++i)
         { if(CItem *item=lpUnit->GetQItem(i)){item->AddRef();allItems.AddTail(item);} lpUnit->RemoveQItem(i); }
         if(IsIDofPersonage(lpUnit->GetID()))
@@ -250,10 +253,5 @@ int CHoover::HooverCarriedLoot(CWorldServer *world, CUnit *carrier,
         [&](CItemQuest* item){allItems.AddTail(item);},
         [&](int i){lpUnit->RemoveQuestItem(i);});
     if(!prototype) return TRUE;
-    int money=MINT(prototype->ulCommon.fpPriceMin);
-    if(prototype->ulCommon.fpPriceMax>prototype->ulCommon.fpPriceMin) money=static_cast<int>(random.GetFloat(prototype->ulCommon.fpPriceMin,prototype->ulCommon.fpPriceMax));
-    if(float(ModNativeCrtRandom::Dice(100))<=prototype->ulCommon.fpProbability) nHooveredMoney+=money;
-    // В моде долю давали «Ловкость рук» и ловкость, теперь она одна для всех: ползунок «Монеты с тел».
-    nHooveredMoney+=LootRules::Coins(prototype->ulRare.fpPriceMin,prototype->ulRare.fpPriceMax,NewCombat::Current().bodyCoins);
-    nHooveredMoney=Max(0,nHooveredMoney); return TRUE;
+    nHooveredMoney=BodyCoins(*prototype,LootRoll(*lpUnit)); return TRUE;
 }
