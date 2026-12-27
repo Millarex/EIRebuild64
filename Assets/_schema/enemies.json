@@ -6,7 +6,8 @@
   "required": [
     "health",
     "damage",
-    "lootNorm"
+    "lootNorm",
+    "equalFight"
   ],
   "properties": {
     "$schema": {
@@ -77,6 +78,20 @@
             "minimum": 0,
             "description": "Норма добычи, единиц материала"
           }
+        }
+      }
+    },
+    "equalFight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wins"
+      ],
+      "properties": {
+        "wins": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Цель равного боя: сколько процентов побед даёт герою одна автоатака. От неё считают ownDamage равного врага"
         }
       }
     }

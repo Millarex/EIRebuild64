@@ -80,6 +80,7 @@ struct Strike {
     bool modern = false; // the new combat, NewCombat.h
     float blockChance = 0, armorValue = 0;
     int critical = -1;
+    bool glance = false; // the blow slid: part of its strength, never critical
     float hpBefore = 0, hpAfter = 0, hpMax = 0;
     bool killed = false;
     unsigned newlyLost = 0; // body parts this blow put out of action
@@ -221,6 +222,7 @@ inline Caption Describe(const Strike& strike) {
         }
         if (strike.detailed) result.full += Arithmetic(strike, false);
         else result.full = result.brief;
+        if (strike.glance) result.full += u8", скользящий";
         if (strike.backstab > 1) result.full += u8", внезапная атака";
         break;
     }
@@ -332,6 +334,7 @@ inline std::string LogLine(const Strike& strike, bool follows = false) {
         break;
     }
     if (strike.forced == Forced::Hit) text += u8", после серии промахов";
+    if (strike.glance) text += u8", скользящий";
     if (strike.merged > 1) text += Format(u8", ударов: %u", strike.merged);
     if (!strike.talents.empty()) text += ", " + strike.talents;
     for (int part = 0; part < kAllParts; ++part)
@@ -375,7 +378,7 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
         text += Format(" multiplier=%.4g incoming=%.5g general=%.5g blocked=%.5g layers=%.5g dealt=%.5g block=%.4g parry=%d parry_chance=%.4g overload=%.4g",
             double(s.multiplier), double(s.Incoming()), double(s.general), double(s.blocked), double(s.layers), double(s.Dealt()),
             double(s.block), s.parry ? 1 : 0, double(s.parryChance), double(s.overload));
-        if (s.modern) text += Format(" block_chance=%.4g armor=%.4g warded=%.4g health=%.4g", double(s.blockChance), double(s.armorValue), double(s.warded), double(s.health));
+        if (s.modern) text += Format(" glance=%d block_chance=%.4g armor=%.4g warded=%.4g health=%.4g", s.glance ? 1 : 0, double(s.blockChance), double(s.armorValue), double(s.warded), double(s.health));
         for (int i = 0; i < kTypes; ++i) if (s.dealt[i] > 0) text += Format(" %s=%.5g", types[i], double(s.dealt[i]));
     }
     text += Format(" critical=%d hp=%.5g>%.5g/%.5g", s.critical, double(s.hpBefore), double(s.hpAfter), double(s.hpMax));

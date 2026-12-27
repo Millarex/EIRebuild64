@@ -213,6 +213,7 @@ Assets/
 |---|---|
 | Изменить всех врагов сразу | `Assets/rules/enemies.json` |
 | Усилить всех гоблинов | `kindHealth`, `kindDamage` в `Assets/units/goblin.json` |
+| Изменить, насколько трудно бить равного врага | `equalFight` в `Assets/rules/enemies.json`, затем [`ownDamage`](../engine/act-1-balance.md#равный-враг) |
 | Изменить, сколько материала даёт тело | `lootNorm` в `Assets/rules/enemies.json`, у одного врага `lootNorm` в его строке |
 | Дать чертёж наградой за разговор | `Assets/quests/<задание>.json` |
 | Усилить одного `GoblinF3` | `ownHealth`, `ownDamage` в его строке там же |

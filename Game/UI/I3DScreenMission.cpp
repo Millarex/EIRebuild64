@@ -5487,8 +5487,8 @@ void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
     if (rival && rival != &server && NewCombat::Predict(rules, *rival, server, false, NewCombat::Body, there) &&
         NewCombat::Predict(rules, server, *rival, false, NewCombat::Body, here))
     {
-        draw(Format(u8"Вы попадёте: %.0f%%", double(there.hit)));
-        draw(Format(u8"По вам попадут: %.0f%%", double(here.hit)));
+        draw(Format(u8"Ваш полный удар: %.0f%%", double(there.hit)));
+        draw(Format(u8"Полный удар по вам: %.0f%%", double(here.hit)));
     }
     for (int hand = 0; hand < (pair ? 2 : 1); ++hand)
     {

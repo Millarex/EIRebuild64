@@ -73,7 +73,7 @@
         "bodyTall": 0.2
       },
       "prefabs": [
-        { "game": "GoblinSentryF1", "name": "Гоблин-дозорный", "tier": 3, "health": 31, "attack": 12, "defense": 13, "damage": [7.18, 7.93], "power": 2952, "reward": 14, "drop": ["stone spear.rock"], "id": "554df202-2b48-4ae5-9ac2-919cb80bfe4c" },
+        { "game": "GoblinSentryF1", "name": "Гоблин-дозорный", "tier": 3, "health": 31, "attack": 12, "defense": 13, "damage": [7.18, 7.93], "ownDamage": 177, "power": 2952, "reward": 14, "drop": ["stone spear.rock"], "id": "554df202-2b48-4ae5-9ac2-919cb80bfe4c" },
         { "game": "GoblinSentryF2", "name": "Гоблин-дозорный", "tier": 6, "health": 35, "attack": 28, "defense": 29, "damage": [9.33, 10.3], "power": 5724, "reward": 20, "drop": ["stone spear.rock"], "rareLootMax": 12, "skillSteal": 12, "id": "738d9934-8d1f-48c8-835e-0e211826e558" }
       ]
     }

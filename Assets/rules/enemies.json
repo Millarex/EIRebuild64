@@ -7,5 +7,6 @@
     { "fromTier": 0, "units": 3 },
     { "fromTier": 13, "units": 5 },
     { "fromTier": 25, "units": 10 }
-  ]
+  ],
+  "equalFight": { "wins": 67 }
 }

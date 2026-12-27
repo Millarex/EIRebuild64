@@ -22,7 +22,8 @@ struct Settings {
     float masteryWorst = 60;
     float headPenalty = 20, handPenalty = 10, legPenalty = 5;
     float enemyHit = 75, enemyHitPerAttack = .6f, enemyHitMax = 95;
-    float levelling = 50;                            // выравнивание попаданий, процент долга; 0: каждый удар сам по себе
+    float levelling = 0;                             // выравнивание полных ударов, процент долга; 0: каждый удар сам по себе
+    float glance = 50;                               // скользящий удар вместо промаха, процент силы; 0: промах без урона
     // Уворот
     float dodgeBase = 5, dodgePerDexterity = 1, dodgeMax = 40;
     float dodgeLight = 10, dodgeMedium = 5, dodgeHeavy = 0, dodgeSuperHeavy = -5;
@@ -107,9 +108,14 @@ inline float HitChance(const Settings& s, float accuracy, float dodge, int part,
     return Clamp(accuracy - dodge - (aimed ? PartPenalty(s, part) : 0), s.minHit, s.maxHit);
 }
 
-// Выравнивание. Каждый промах копит бойцу долг удачи, каждое попадание его тратит: долг растёт на обычный шанс и падает на 100
-// при попадании. Доля strength долга прибавляется к шансу следующего удара. В среднем бой попадает так же часто,
-// но длинные серии промахов и попаданий редки. Правило одно для героев и врагов, прогноз показывает уже выровненный шанс.
+// Удар, которому не хватило меткости, не пропадает, а скользит: проходит доля силы (решение пользователя 27.12.2026, после аудита боя).
+// Шанс попасть поэтому значит шанс полного удара.
+inline float GlanceShare(const Settings& s) { return Clamp(s.glance, 0, 95) * .01f; }
+
+// Выравнивание. Каждый скользящий удар или промах копит бойцу долг удачи, каждый полный его тратит: долг растёт на обычный шанс и падает на 100
+// при полном ударе. Доля strength долга прибавляется к шансу следующего удара. Средняя меткость та же, но длинные серии редки.
+// С 27.12.2026 выключено (0): серию промахов заменил скользящий удар, см. GlanceShare.
+// Правило одно для героев и врагов, прогноз показывает уже выровненный шанс.
 inline float Levelled(const Settings& s, float chance, float strength, float debt)
 {
     return Clamp(chance + strength * .01f * debt, s.minHit, s.maxHit);
@@ -310,6 +316,7 @@ struct Strike {
     float power = 1, ambush = 1;             // «Зуб за зуб» и «Убийца»: множитель удара и только внезапной атаки
     bool reply = false;                      // ответ второй рукой, новых ответов не вызывает
     bool surgeon = false;                    // «Хирург»: раны рук и ног глубже
+    float glance = 1;                        // меньше единицы: удар вышел скользящим, это доля его силы. Крита у него нет
     float levelling = 0, debt = 0;           // выравнивание: своя сила у каждого бойца и его долг перед этим ударом
 };
 
@@ -344,7 +351,7 @@ inline void OwnCrit(const Settings& s, Strike& strike, float chance, float power
 inline float DamageMultiplier(const Settings& s, const Strike& strike, bool crit, bool backstab)
 {
     const bool pays = backstab && strike.backstabPays;
-    const float talents = strike.power * (backstab ? strike.ambush : 1);
+    const float talents = strike.power * strike.glance * (backstab ? strike.ambush : 1);
     if (crit && strike.critPower >= 0) return (DamageMultiplier(s, MainType(strike), false, pays) + strike.critPower * .01f) * talents;
     return DamageMultiplier(s, MainType(strike), crit, pays) * talents;
 }
@@ -352,6 +359,7 @@ inline bool CritPierces(const Strike& strike, bool crit) { return crit && strike
 
 inline float CritChance(const Strike& strike)
 {
+    if (strike.glance < 1) return 0;
     return strike.backstab ? strike.backstabCrits ? 100.f : 0.f : strike.critChance;
 }
 
@@ -366,7 +374,9 @@ inline float RestedHealth(float health, float strengthen) { return health / (std
 // ---------------------------------------------------------------- исход удара
 
 struct Outcome {
-    bool hit = false, parried = false, blocked = false, crit = false;
+    bool hit = false;     // задел, хотя бы скользящим
+    bool glanced = false; // скользящий: полный удар не вышел
+    bool parried = false, blocked = false, crit = false;
     int part = Body;
     float raw = 0, damage = 0, absorbed = 0;
 };
@@ -401,11 +411,14 @@ template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, co
 {
     Outcome result;
     result.part = strike.aimed ? strike.part : RandomPart(int(roll() * .2f));
-    result.crit = roll() < CritChance(strike);
-    result.raw = (strike.damage.low + (strike.damage.high - strike.damage.low) * roll() * .01f)
-        * DamageMultiplier(s, strike, result.crit, strike.backstab);
-    result.hit = roll() < HitChance(s, strike, target, result.part);
+    const float critRoll = roll(), strength = roll() * .01f;
+    Strike blow = strike;
+    result.glanced = roll() >= HitChance(s, strike, target, result.part);
+    if (result.glanced) blow.glance = GlanceShare(s);
+    result.hit = blow.glance > 0;
     if (!result.hit) return result;
+    result.crit = critRoll < CritChance(blow);
+    result.raw = (blow.damage.low + (blow.damage.high - blow.damage.low) * strength) * DamageMultiplier(s, blow, result.crit, blow.backstab);
     result.parried = roll() < (strike.unparried || strike.backstab ? 0 : target.parry);
     if (result.parried) return result;
     result.blocked = !strike.backstab && roll() < target.blockChance;
@@ -414,8 +427,8 @@ template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, co
 }
 
 struct Forecast {
-    float chance = 0;       // удар дойдёт: попадёт и не будет отбит
-    float hit = 0;          // только попадание
+    float chance = 0;       // полный удар дойдёт: выйдет и не будет отбит
+    float hit = 0;          // полный удар, без парирования. Остальные скользящие
     float low = 0, high = 0; // урон без крита и щита, внезапная атака с положенной прибавкой
 };
 

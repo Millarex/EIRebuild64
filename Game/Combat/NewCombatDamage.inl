@@ -1,5 +1,5 @@
 // Included by RPGSystem.cpp after ModCombat.inl: shares its sounds, wear and limb rules.
-// Новый бой: удар, который попал. Числа считает NewCombat.h, здесь только здоровье, износ, звук и журнал.
+// Новый бой: удар, который задел, полный или скользящий. Числа считает NewCombat.h, здесь только здоровье, износ, звук и журнал.
 #include "NewCombat.h"
 
 BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const SRPGAttackPortion &portion, CItem *weapon,
@@ -23,7 +23,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     const int main = MainType(strike);
     const float raw = portion.fpDamage * DamageMultiplier(rules, strike, crit, strike.backstab);
     if (!std::isfinite(raw)) throw std::runtime_error("New combat damage overflow");
-    outcome.hit = true; outcome.crit = crit; outcome.parried = parried; outcome.blocked = blocked; outcome.part = int(part);
+    outcome.hit = true; outcome.glanced = strike.glance < 1; outcome.crit = crit; outcome.parried = parried; outcome.blocked = blocked; outcome.part = int(part);
 
     auto *report = CombatFeed::Active();
     if (report) {
@@ -32,7 +32,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         report->block = block; report->parry = parried; report->parryChance = strike.unparried || strike.backstab ? 0 : target.parry;
         report->blockChance = strike.backstab ? 0 : target.blockChance;
         report->backstab = strike.backstab ? DamageMultiplier(rules, main, false, strike.backstabPays) : 1;
-        report->critical = crit ? 1 : 0; report->multiplier = raw / portion.fpDamage;
+        report->critical = crit ? 1 : 0; report->glance = strike.glance < 1; report->multiplier = raw / portion.fpDamage;
         const auto skill = [&](bool acted, const char *name) { if (acted) report->talents += (report->talents.empty() ? "" : ", ") + std::string(name); };
         skill(strike.reply, u8"ответ второй рукой");
         skill(!strike.reply && strike.power > 1, u8"зуб за зуб");

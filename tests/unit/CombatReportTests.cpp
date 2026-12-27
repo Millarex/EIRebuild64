@@ -268,6 +268,18 @@ TEST_CASE("Удар без урона в журнале объясняется �
     CHECK(Contains(LogLine(stopped), u8": \aI1 без урона"));
 }
 
+TEST_CASE("Скользящий удар назван в журнале и записан в файл")
+{
+    Strike slid = Hit(8, 0, 6);
+    slid.modern = slid.glance = true;
+    CHECK(Contains(LogLine(slid), u8", скользящий"));
+    CHECK(Contains(Describe(slid).full, u8", скользящий"));
+    const auto quote = [](const char* text) { return std::string(text); };
+    CHECK(Contains(JournalLine(slid, quote), "glance=1"));
+    slid.glance = false;
+    CHECK_FALSE(Contains(LogLine(slid), u8"скользящий"));
+}
+
 TEST_CASE("Прогноз у курсора: шанс и урон, без лишнего")
 {
     CHECK(ForecastText(49.6f, 15.2f, 19.8f) == u8"50% 15–20");
