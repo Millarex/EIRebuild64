@@ -147,6 +147,7 @@ void CUnitServer::L1SetPhase(EUnitL1State phase)
                     case UL1_NONE:    NConsole::game << "none" << endl; break;
                     default:          NConsole::game << "crap" << endl; break;
             }*/
+    meleeRecoveryTarget = -1;
     eL1State = phase;
     if (phase != UL1_ATTACK)
         lpUnit->RecalcAIParams();

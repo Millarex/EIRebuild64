@@ -901,7 +901,7 @@ bool NavigationWorld::Reachable(CUnit* unit,CUnit* target,float maxLength,float 
     }
     return Connected(*mesh,a.polygon,b.polygon);
 }
-bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred,bool preview) {
+bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred,bool preview,Navigation::ApproachWait* wait) {
     if(deferred)*deferred=false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto center=Position(target,map);
@@ -922,7 +922,7 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
             result=saved.endpoint;return true;
         }
     }
-    if(FreePosition(unit,{goal.x,goal.y,center.z},inner,outer,maxLength,result,target->GetID(),deferred,preview)) {
+    if(FreePosition(unit,{goal.x,goal.y,center.z},inner,outer,maxLength,result,target->GetID(),deferred,preview,wait)) {
         attackGoals[unit->GetID()]={target->GetID(),center,result,reach,result.generation};return true;
     }
     if(deferred&&*deferred)return false;
@@ -930,7 +930,7 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
     GameJournal::Event("NAV","attack_position_failed","unit=%d target=%d reason=no_free_position inner=%.3f outer=%.3f reach=%.3f",unit->GetID(),target->GetID(),inner,outer,reach);
     return false;
 }
-bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId,bool* deferred,bool preview) {
+bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId,bool* deferred,bool preview,Navigation::ApproachWait* wait) {
     CorePerf::Timer timing(CorePerf::CombatFreePosition);
     if(deferred)*deferred=false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
@@ -997,7 +997,10 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     if(!StartLocation(*mesh,from,origin,Height(unit),ExcludeClass(TerrainClass(unit))))return false;
     for(const auto point:candidates) {
         Location candidate;
-        if(Pending(Type(unit,TerrainClass(unit)),point,point)&&deferred){*deferred=true;return false;}
+        if(Pending(Type(unit,TerrainClass(unit)),point,point)&&deferred){
+            if(wait)*wait=Navigation::ApproachWait::Updating;
+            *deferred=true;return false;
+        }
         if(Pending(Type(unit,TerrainClass(unit)),point,point)||
            !Navigation::NearestSupport(*mesh,point,.25f,1.f,candidate,Height(unit),Navigation::ExcludeClass(TerrainClass(unit)))){++supportRejected;continue;}
         const float radius=std::hypot(candidate.position.x-center.x,candidate.position.y-center.y);
@@ -1025,6 +1028,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
             *deferred=!searchTurns.Take(id,unsigned(owner->GetSegmentTimeCounter()),unit->IsHero());
             CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
             if(*deferred) {
+                if(wait)*wait=Navigation::ApproachWait::Queue;
                 positionCursors[id]={targetId,from,center,candidate.position,i};
                 return false;
             }
@@ -1032,6 +1036,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         if(!map.NavRoute(unit,from,candidate.position,route,maxLength,0,TerrainClass(unit),nullptr,GoalPolicy::Exact,&detail,&candidate)){
             if(detail.status==Status::Updating) {
                 if(deferred) {
+                    if(wait)*wait=Navigation::ApproachWait::Updating;
                     if(!preview)positionCursors[id]={targetId,from,center,candidate.position,i};
                     *deferred=true;
                 }

@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "../Diagnostics/CorePerf.h"
+#include "../../Navigation/SearchTurn.h"
 #include "UnitServer.h"
 #include "../Combat/NewCombatRules.h"
 #include "../Combat/MeleeOverlap.h"
@@ -177,7 +178,12 @@ void CUnitServer::L1ExecAttack()
         // convert current state to simple non interruptable idle
         level1Command.Clear();
         if (eL1State == UL1_ATTACK)
+        {
             L1SetPhase(UL1_SPECIAL);
+            if (curCommand.IsAttack() && !attackTarget.IsEmpty() && attackTarget->WhoAmI()==HPC_UNIT &&
+                !attackTarget->IsDead() && HasBodyMeleeAttack())
+                meleeRecoveryTarget=attackTarget->GetID();
+        }
         L1StandStill();
         if (!nativeAttackPhase) return;
     }
@@ -1055,6 +1061,31 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
 /////////////////////////////////////////////////////////////////////////////////////
 // move to target during attack - rather difficult function for ranged attacks :)
 // failures to move to target currently are untracked
+void CUnitServer::LogChaseStop(const char* reason)
+{
+    if (RuntimeDiagnostics::Enabled() && !L1IsMoving() && !curCommand.pTarget.IsEmpty())
+        GameJournal::Event("NAV","chase_stop","unit=%d target=%d reason=%s",
+                           lpUnit->GetID(),curCommand.pTarget->GetID(),reason);
+}
+
+void CUnitServer::CheckChaseRecovery()
+{
+    CMapObject* target=curCommand.pTarget;
+    if (!curCommand.IsAttack() || !target || target->IsDead() || !target->IsMoving() ||
+        target->WhoAmI()!=HPC_UNIT || bL1PlayingSuffer || lpUnit->CheckFlag(UNIT_STUN)) return;
+    if (eL1State==UL1_SPECIAL && !animCallback)
+    {
+        const auto next=target->GetFuturePosition(GetWorldBase()->GetSegmentTimeCounter()+1);
+        if (Navigation::ResumeChase(meleeRecoveryTarget==target->GetID(),target->IsMoving(),distanceXY2(target->GetCP(),lpUnit->GetCP()),
+                                    distanceXY2(next,lpUnit->GetCP()),sqr(GetHitDist(curCommand))))
+        {
+            L1SetPhase(UL1_NONE);
+            return;
+        }
+    }
+    LogChaseStop("animation");
+}
+
 void CUnitServer::MoveToTarget()
 {
     CorePerf::Timer timing(CorePerf::CombatApproach);
@@ -1102,6 +1133,7 @@ void CUnitServer::MoveToTarget()
         AttackIsDirect(curCommand, ptTargetPos, nCurSegment))
     {
         L1StartIdle();
+        LogChaseStop("rest");
         return;
     }
     // проверим, надо ли бежать за движущейсся целью или мы и так успеем и можно отдохнуть
@@ -1116,9 +1148,12 @@ void CUnitServer::MoveToTarget()
             if (fpSpeed > 0)
             {
                 fpChaseTime = (fpDistance - fpHitDist) / fpSpeed;
-                if (fpChaseTime < nTimeToHit)
+                if (fpChaseTime < nTimeToHit && (!bodyMelee || Navigation::CanRestInChase(
+                        distanceXY2(ptTargetPos,lpUnit->GetCP()),
+                        distanceXY2(pTarget->GetFuturePosition(nCurSegment+1),lpUnit->GetCP()),sqr(fpHitDist))))
                 {
                     L1StartIdle();
+                    LogChaseStop("rest");
                     return;
                 }
             }
@@ -1170,9 +1205,13 @@ void CUnitServer::MoveToTarget()
             if (bodyMelee)
             {
                 bool deferred = false;
+                auto wait=Navigation::ApproachWait::Blocked;
                 found = pWS->aiMap.Navigation().AttackPosition(lpUnit, (CUnit *)pTarget,
-                    {ptDest.x, ptDest.y, 0}, fpHitDist, fpMaxPathLength, approach, &deferred);
+                    {ptDest.x, ptDest.y, 0}, fpHitDist, fpMaxPathLength, approach, &deferred,false,&wait);
                 if (deferred) {
+                    if(RuntimeDiagnostics::Enabled())
+                        LogChaseStop(wait==Navigation::ApproachWait::Queue?"queue":
+                                     wait==Navigation::ApproachWait::Updating?"updating":"no_path");
                     theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
                     return;
                 }
@@ -1185,12 +1224,16 @@ void CUnitServer::MoveToTarget()
             else
                 theWorldServer.aiMap.RemoveObject(pTarget);
             if (!found) {
+                LogChaseStop("no_path");
                 GameJournal::Event("NAV","attack_failed","unit=%d target=%d reason=no_free_destination reach=%.3f",lpUnit->GetID(),pTarget->GetID(),fpHitDist);
                 theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
                 L1StopMovement(true);return;
             }
             if (!L1StartMove(ptPathDest, fpMaxPathLength, bodyMelee && found ? &approach : nullptr))
+            {
+                LogChaseStop("no_path");
                 L1SetMoveFailed();
+            }
             if (!bodyMelee)theWorldServer.aiMap.AddObject(pTarget);
             theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
             // если к цели нельзя подойти достаточно близко, то облом

@@ -18,6 +18,16 @@ struct YieldFailure {
     }
 };
 
+enum class ApproachWait { Blocked, Queue, Updating };
+
+inline bool CanRestInChase(float currentSquared,float nextSquared,float reachSquared) {
+    return nextSquared<currentSquared || (currentSquared<=reachSquared && nextSquared<=reachSquared);
+}
+
+inline bool ResumeChase(bool finished,bool moving,float currentSquared,float nextSquared,float reachSquared) {
+    return finished && moving && !CanRestInChase(currentSquared,nextSquared,reachSquared);
+}
+
 inline bool KeepFormationOffset(Status status) {
     return status==Status::Complete || status==Status::Updating;
 }

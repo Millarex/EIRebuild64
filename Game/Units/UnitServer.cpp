@@ -388,6 +388,7 @@ int CUnitServer::Segment()
         lpUnit->ResetFlag(MAPOBJ_MOVED);
         RecalcEnemy();
         // commands execution
+        if (L1IsAttacking() || meleeRecoveryTarget!=-1) CheckChaseRecovery();
         if (L1IsInterruptable())
             LcSegment();
         else

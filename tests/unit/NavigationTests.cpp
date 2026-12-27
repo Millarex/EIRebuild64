@@ -17,6 +17,17 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Melee recovery follows an escaping target only after impact")
+{
+    CHECK_FALSE(ResumeChase(false,true,4,5,4));
+    CHECK_FALSE(ResumeChase(true,false,5,5,4));
+    CHECK(ResumeChase(true,true,4,5,4));
+    CHECK(ResumeChase(true,true,5,6,4));
+    CHECK(CanRestInChase(6,5,4));
+    CHECK(CanRestInChase(3,4,4));
+    CHECK_FALSE(CanRestInChase(5,5,4));
+}
+
 TEST_CASE("Queue statistics keep scene waits separate across ticks")
 {
     SearchTurn turns;

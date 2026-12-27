@@ -178,12 +178,12 @@ public:
     Navigation::Route Find(CUnit* unit,Navigation::Point from,Navigation::Point goal,float maxLength,float goalRadius,const float* costs=nullptr,int aiClass=3,Navigation::GoalPolicy goalPolicy=Navigation::GoalPolicy::Exact,const Navigation::Location* goalSupport=nullptr);
     // Passage width and unit-to-unit separation have different footprints.
     float CollisionRadius(CUnit* unit);
-    bool FreePosition(CUnit*,Navigation::Point center,float inner,float outer,float maxLength,Navigation::Location&,int targetId=-1,bool* deferred=nullptr,bool preview=false);
+    bool FreePosition(CUnit*,Navigation::Point center,float inner,float outer,float maxLength,Navigation::Location&,int targetId=-1,bool* deferred=nullptr,bool preview=false,Navigation::ApproachWait* wait=nullptr);
     void YieldAlong(CUnit*,Navigation::Point from,Navigation::Point next);
     bool CanYield(CUnit* stronger,CUnit* weaker);
     bool YieldFor(CUnit* stronger,CUnit* weaker,Navigation::Point next);
     bool Reachable(CUnit* unit,CUnit* target,float maxLength,float reach);
-    bool AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred=nullptr,bool preview=false);
+    bool AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred=nullptr,bool preview=false,Navigation::ApproachWait* wait=nullptr);
     // Free walkable places to use an object from, best first. The object stays on the map.
     std::vector<Navigation::Location> UsePositions(CUnit* unit,CMapObject* object,float inner,float reach);
     // Walkable and on the unit's connected surface. Ignores the path budget, so it answers at once.

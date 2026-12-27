@@ -513,6 +513,9 @@ private:
     void L1ExecMove();
     void L1CheckRun();
     void L1ExecAttack();
+    int meleeRecoveryTarget = -1;
+    void CheckChaseRecovery();
+    void LogChaseStop(const char* reason);
     void L1StandStill();
     void L1StopMovement(bool bFailed);
     void L1SetPhase(EUnitL1State phase);
