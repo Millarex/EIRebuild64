@@ -19,6 +19,6 @@
     "raceIndex": 136, "perkMelee": 60
   },
   "prefabs": [
-    { "game": "SandMantisElite", "name": "Песчаный богомол", "tier": 22, "health": 260, "attack": 62, "defense": 42, "damage": [30.24, 36], "power": 62933, "reward": 900, "drop": ["sandmantisclaw"], "weapon": "SandMantisBladeR.dry bones", "weapon2": "SandMantisBladeL.dry bones", "lootNorm": 5, "id": "95f28a6f-83d6-4b12-9d04-8f69d29d6e40" }
+    { "game": "SandMantisElite", "name": "Песчаный богомол", "tier": 22, "health": 260, "attack": 62, "defense": 42, "damage": [30.24, 36], "power": 62933, "reward": 900, "drop": ["sandmantisclaw"], "weapon": "SandMantisBladeR.dry bones", "weapon2": "SandMantisBladeL.dry bones", "id": "95f28a6f-83d6-4b12-9d04-8f69d29d6e40" }
   ]
 }

@@ -24,7 +24,7 @@ public:
     // Location changes the score between the two calls, bonus is added after them.
     void Place(float before, float after) noexcept { roll.place = after - before; }
     // The new combat (NewCombat.h): one roll from 0 to 100 against the chance.
-    void Modern(float accuracy, float bonus, float place, float dodge, float chance, float rolled) noexcept;
+    void Modern(float accuracy, float bonus, float place, float dodge, float levelled, float chance, float rolled) noexcept;
     void Finish(bool magic, float bonus, float score, int defense, float avoidance, bool avoidable, bool avoided) noexcept;
 };
 

@@ -5551,7 +5551,7 @@ bool CI3DObjectInfo::Danger(CUnit *pEnemy, NewCombat::Threat &threat, bool &cast
     }
     if (!shown.known)
         return false;
-    threat = NewCombat::ThreatOf(shown.duel.lostShare);
+    threat = shown.duel.threat;
     casts = shown.duel.casts;
     return true;
 }

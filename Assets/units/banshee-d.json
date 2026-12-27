@@ -19,6 +19,6 @@
     "sight": 8, "senseLife": 9, "hearing": 2, "altitude": 0.2, "perkElemental": 80, "perkAcid": 2
   },
   "prefabs": [
-    { "game": "BansheeDarkM12Canyon", "name": "Чёрная баньши", "tier": 29, "health": 74, "attack": 97, "defense": 97, "damage": [50.23, 50.23], "power": 1735110, "reward": 4398, "drop": ["bansheerobe01", "bansheerune01", "Spell Container[acid_ray{e2;e2;m2;im2;im2;im2;im2;im2}]", "Spell Container[acid_fog{e2;fe;m2;m2;im2;im2;im2;im2}]"], "spells": ["acid_ray{e2;e2;m2;im2;im2;im2;im2;im2}", "acid_fog{e2;fe;m2;m2;im2;im2;im2;im2}"], "lootNorm": 10, "id": "1c70091d-ee40-4d19-9e68-725983679db3" }
+    { "game": "BansheeDarkM12Canyon", "name": "Чёрная баньши", "tier": 29, "health": 74, "attack": 97, "defense": 97, "damage": [50.23, 50.23], "power": 1735110, "reward": 4398, "drop": ["bansheerobe01", "bansheerune01", "Spell Container[acid_ray{e2;e2;m2;im2;im2;im2;im2;im2}]", "Spell Container[acid_fog{e2;fe;m2;m2;im2;im2;im2;im2}]"], "spells": ["acid_ray{e2;e2;m2;im2;im2;im2;im2;im2}", "acid_fog{e2;fe;m2;m2;im2;im2;im2;im2}"], "id": "1c70091d-ee40-4d19-9e68-725983679db3" }
   ]
 }

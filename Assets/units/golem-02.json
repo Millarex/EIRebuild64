@@ -20,6 +20,6 @@
     "seenByLife": 1.5, "bodyTall": 0.1, "infoScale": 1.45
   },
   "prefabs": [
-    { "game": "GolemVerticalF15", "name": "Потрескавшийся голем", "tier": 31, "health": 356, "attack": 93, "defense": 93, "damage": [57.48, 73.16], "power": 1577600, "reward": 3443, "drop": ["golemheart00", "material.bronze [10]", "material.rock [50]"], "lootNorm": 10, "id": "406f9dbe-a74f-4578-8152-99884e579f5b" }
+    { "game": "GolemVerticalF15", "name": "Потрескавшийся голем", "tier": 31, "health": 356, "attack": 93, "defense": 93, "damage": [57.48, 73.16], "power": 1577600, "reward": 3443, "drop": ["golemheart00", "material.bronze [10]", "material.rock [50]"], "id": "406f9dbe-a74f-4578-8152-99884e579f5b" }
   ]
 }

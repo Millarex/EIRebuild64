@@ -353,6 +353,26 @@
                 "type": "number",
                 "description": "Живучесть. Здоровье"
               },
+              "commonRules": {
+                "type": "boolean",
+                "description": "Сложность. Действуют общие правила rules/enemies.json и множители вида. false: здоровье и урон ровно как записаны"
+              },
+              "kindHealth": {
+                "type": "number",
+                "description": "Сложность. Здоровье вида, процент"
+              },
+              "kindDamage": {
+                "type": "number",
+                "description": "Сложность. Урон вида, процент"
+              },
+              "ownHealth": {
+                "type": "number",
+                "description": "Сложность. Личная поправка здоровья, процент"
+              },
+              "ownDamage": {
+                "type": "number",
+                "description": "Сложность. Личная поправка урона, процент"
+              },
               "mana": {
                 "type": "number",
                 "description": "Живучесть. Мана"
@@ -419,7 +439,7 @@
               "lootNorm": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Добыча. Норма добычи: сколько единиц материала даёт тело, 0 = всё из списка"
+                "description": "Добыча. Норма добычи: сколько единиц материала даёт тело, 0 = всё из списка. Обычно берётся по ступени из rules/enemies.json, пишут только исключения"
               },
               "drop": {
                 "type": "array",

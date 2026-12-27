@@ -19,6 +19,6 @@
     "infoScale": 7, "altitude": 3, "dialogDistance": 6.1, "dialogHeight": 3, "perkElemental": 120, "perkFire": 3
   },
   "prefabs": [
-    { "game": "DragonBrownM21", "name": "Древний красный дракон", "tier": 50, "health": 1153, "attack": 123, "defense": 123, "damage": [127.54, 127.54], "power": 129501364, "reward": 970860, "drop": ["headofdragonbrown05", "material.dragon red [30]", "material.dragon red bones [22]", "Spell Container[fireball{e3;e3;e3;e3;e3;m3;m3;m1}]", "Spell Container[arrow{e3;e3;e3;e3;e3;e3;m3;m2}]"], "spells": ["arrow{e3;e3;e3;e3;e3;e3;m3;m2;rr7}", "fireball{e3;e3;e3;e3;e3;m3;m3;m1;rr7}", "firewall{e3;e3;e3;e3;e3;a0;fe;rr7}", "enlarge{e3;d1;im3;im3}"], "lootNorm": 10, "id": "ed5ddd39-22f9-4bd7-87b1-8136a83863c4" }
+    { "game": "DragonBrownM21", "name": "Древний красный дракон", "tier": 50, "health": 1153, "attack": 123, "defense": 123, "damage": [127.54, 127.54], "power": 129501364, "reward": 970860, "drop": ["headofdragonbrown05", "material.dragon red [30]", "material.dragon red bones [22]", "Spell Container[fireball{e3;e3;e3;e3;e3;m3;m3;m1}]", "Spell Container[arrow{e3;e3;e3;e3;e3;e3;m3;m2}]"], "spells": ["arrow{e3;e3;e3;e3;e3;e3;m3;m2;rr7}", "fireball{e3;e3;e3;e3;e3;m3;m3;m1;rr7}", "firewall{e3;e3;e3;e3;e3;a0;fe;rr7}", "enlarge{e3;d1;im3;im3}"], "id": "ed5ddd39-22f9-4bd7-87b1-8136a83863c4" }
   ]
 }

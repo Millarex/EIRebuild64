@@ -29,13 +29,13 @@
         "sight": 20, "senseLife": 20
       },
       "prefabs": [
-        { "game": "Rick", "name": "Великий маг", "tier": 59, "health": 1000, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "spells": ["teleport{rr5;rr5;xa3;im3;im3;im3;xa2}", "fireball{ee9;e3;m3;xa4;m3;m3;m3;rr3}", "rick_magic{ee8;m3;m3;m3;m3;m3;rr2;rr3}", "healing{e3;e3;e3;ee8;im3;xa2;m3;rr2}", "antimagic{ee4;ee8;rr4;dd4;dd4;dd4}", "strength{ee6;ee5;ee4;ee8;rr4;dd4;dd4;dd4}", "enlarge{ee6;ee6;e3;ee9;rr4;dd4;dd4;dd4}", "firewall{ee6;d3;xa2;e3;e3;e3;e3;e3}"], "sight": 55, "senseLife": 55, "lootNorm": 10, "id": "d756fefc-fcac-48f5-a4d1-a10785a09976" },
-        { "game": "Rick2", "name": "Великий маг", "tier": 59, "health": 1000, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "spells": ["fireball{ee9;e3;e3;e3;e3;xa4;m3;rr3}"], "lootNorm": 10, "id": "366f20c9-406e-4d8a-bd85-d88f74a8207d" },
-        { "game": "Rick3", "name": "Великий маг", "tier": 59, "health": 1000, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "spells": ["arrow{ee5;ee5;ee5;ee5;ee5;ee4;ee4;ee4}"], "lootNorm": 10, "id": "4d5e1c79-d313-4fe1-9dd3-137db9cb9ff1" }
+        { "game": "Rick", "name": "Великий маг", "tier": 59, "health": 1000, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "spells": ["teleport{rr5;rr5;xa3;im3;im3;im3;xa2}", "fireball{ee9;e3;m3;xa4;m3;m3;m3;rr3}", "rick_magic{ee8;m3;m3;m3;m3;m3;rr2;rr3}", "healing{e3;e3;e3;ee8;im3;xa2;m3;rr2}", "antimagic{ee4;ee8;rr4;dd4;dd4;dd4}", "strength{ee6;ee5;ee4;ee8;rr4;dd4;dd4;dd4}", "enlarge{ee6;ee6;e3;ee9;rr4;dd4;dd4;dd4}", "firewall{ee6;d3;xa2;e3;e3;e3;e3;e3}"], "sight": 55, "senseLife": 55, "id": "d756fefc-fcac-48f5-a4d1-a10785a09976" },
+        { "game": "Rick2", "name": "Великий маг", "tier": 59, "health": 1000, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "spells": ["fireball{ee9;e3;e3;e3;e3;xa4;m3;rr3}"], "id": "366f20c9-406e-4d8a-bd85-d88f74a8207d" },
+        { "game": "Rick3", "name": "Великий маг", "tier": 59, "health": 1000, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "spells": ["arrow{ee5;ee5;ee5;ee5;ee5;ee4;ee4;ee4}"], "id": "4d5e1c79-d313-4fe1-9dd3-137db9cb9ff1" }
       ]
     }
   ],
   "prefabs": [
-    { "game": "CurseAlly", "name": "Тка-Рик", "tier": 59, "health": 1500, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "lootNorm": 10, "id": "69358da5-d849-42b0-b5ca-e17d54cbf8fc" }
+    { "game": "CurseAlly", "name": "Тка-Рик", "tier": 59, "health": 1500, "attack": 5, "defense": 5, "damage": [100, 100], "power": 963142501, "reward": 7865170, "id": "69358da5-d849-42b0-b5ca-e17d54cbf8fc" }
   ]
 }

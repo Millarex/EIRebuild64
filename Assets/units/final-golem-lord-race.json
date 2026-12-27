@@ -19,6 +19,6 @@
     "seenByLife": 1.5, "hair": 0, "infoScale": 3
   },
   "prefabs": [
-    { "game": "FinalGolemLord", "name": "Алмазный Дедал", "tier": 52, "health": 3500, "attack": 140, "defense": 140, "damage": [250, 250], "power": 138488710, "reward": 1401860, "drop": ["golemheart02", "material.meteoric [10]", "material.diamond [20]", "material.rock [30]"], "lootNorm": 10, "id": "e6c0dbe6-6780-4853-a37a-cbe8b511b76a" }
+    { "game": "FinalGolemLord", "name": "Алмазный Дедал", "tier": 52, "health": 3500, "attack": 140, "defense": 140, "damage": [250, 250], "power": 138488710, "reward": 1401860, "drop": ["golemheart02", "material.meteoric [10]", "material.diamond [20]", "material.rock [30]"], "id": "e6c0dbe6-6780-4853-a37a-cbe8b511b76a" }
   ]
 }

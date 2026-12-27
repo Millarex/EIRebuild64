@@ -15,6 +15,6 @@
     "hearing": 5, "bodyTall": 0.1, "hasPerks": false
   },
   "prefabs": [
-    { "game": "BoneHorror", "name": "Костяной ужас", "tier": 20, "health": 110, "attack": 50, "defense": 40, "damage": [24, 28], "power": 145000, "reward": 400, "drop": ["material.dry bones [8]", "material.burned bones [2]"], "lootNorm": 5, "id": "74db9af8-702e-417b-9bc4-1bfd701c729c" }
+    { "game": "BoneHorror", "name": "Костяной ужас", "tier": 20, "health": 110, "attack": 50, "defense": 40, "damage": [24, 28], "power": 145000, "reward": 400, "drop": ["material.dry bones [8]", "material.burned bones [2]"], "id": "74db9af8-702e-417b-9bc4-1bfd701c729c" }
   ]
 }

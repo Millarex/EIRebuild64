@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -49,7 +50,8 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         var numbers = new SortedDictionary<byte, SortedDictionary<int, byte[]>>();
         foreach (var property in assets.Properties[section].Where(property => property.InBase))
         {
-            foreach (var (address, data) in property.Fields.Zip(property.Encode(asset.Values[property.Key])))
+            var value = section == "units" && property.Key == "health" ? JsonSerializer.SerializeToElement(assets.Rules.Health(asset)) : asset.Values[property.Key];
+            foreach (var (address, data) in property.Fields.Zip(property.Encode(value)))
             {
                 if (address.Nested is { } inner) Inside(nested, address.Field).Add(inner, data);
                 else if (address.Index is { } index) Inside(numbers, address.Field).Add(index, data);
@@ -86,6 +88,9 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         foreach (var (kind, section) in tables)
             foreach (var property in assets.Properties[section].Where(property => property.IsOwn))
                 text += Own(property.LuaTable, assets[kind].Select(asset => $"{{{LuaTables.Quote(asset.RowName)},{Number(asset.Values[property.Key])}}}"));
+        // Множитель урона врага, процент. Без строки урон как в моде.
+        text += Own("EnemyDamage", assets["prefabs"].Select(asset => (asset.RowName, Damage: assets.Rules.Damage(asset))).Where(row => row.Damage != 100)
+            .Select(row => $"{{{LuaTables.Quote(row.RowName)},{row.Damage.ToString("0.##", CultureInfo.InvariantCulture)}}}"));
         return text;
     }
 

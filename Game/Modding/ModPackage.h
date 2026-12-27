@@ -72,6 +72,8 @@ public:
     int LootNorm(const char* prototype) const { const auto found=lootNorm.find(prototype);return found==lootNorm.end()?0:found->second; }
     // Рекомендованное мастерство: часть материала и часть формы оружия. Имена как в базе вещей.
     // Нет строки: значит таблицы собраны не из этих Assets, об этом пишет журнал, а мастерство считается нулевым.
+    // Доля урона, записанного у врага: общее правило, вид и личная поправка, Assets/rules/enemies.json.
+    float EnemyDamage(const char* prototype) const { const auto found=enemyDamage.find(prototype); return found==enemyDamage.end()?1.f:found->second; }
     int MaterialMastery(const char* material) const { return Mastery(materialMastery,"material",material); }
     int WeaponMastery(const char* shape) const { return Mastery(weaponMastery,"weapon",shape); }
     struct QuestReward { std::string briefing, item; };
@@ -265,11 +267,13 @@ private:
     bool registeredLoot=false;
     MineralVeins::List veins;
     std::unordered_map<std::string,int> lootNorm, materialMastery, weaponMastery;
+    std::unordered_map<std::string,float> enemyDamage;
     int Mastery(const std::unordered_map<std::string,int>& table,const char* kind,const char* name) const;
     std::vector<QuestReward> questRewards;
     template<class Row> void ReadOwnTable(const char* name,int columns,Row row);
     void LoadVeins();
     void LoadLootNorm();
+    void LoadEnemyDamage();
     void LoadMastery();
     void LoadQuestRewards();
     float experienceLimit=-1.0f;

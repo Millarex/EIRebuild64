@@ -15,6 +15,6 @@
     "skillGeneral": 75, "sight": 11, "seenBySight": 1.1, "seenByLife": 1.1, "infoScale": 1.2
   },
   "prefabs": [
-    { "game": "AstralSpiderF20", "name": "Древний паук", "tier": 45, "health": 735, "attack": 136, "defense": 136, "damage": [86.58, 105.81], "power": 27339759, "reward": 246822, "drop": ["spidersting_7"], "lootNorm": 10, "id": "1550506e-6fb2-479e-bd34-07e9986d86bd" }
+    { "game": "AstralSpiderF20", "name": "Древний паук", "tier": 45, "health": 735, "attack": 136, "defense": 136, "damage": [86.58, 105.81], "power": 27339759, "reward": 246822, "drop": ["spidersting_7"], "id": "1550506e-6fb2-479e-bd34-07e9986d86bd" }
   ]
 }

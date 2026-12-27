@@ -19,7 +19,7 @@
     "footShake": 0.1
   },
   "prefabs": [
-    { "game": "ElementalEarthF19", "name": "Элементаль земли", "tier": 42, "health": 890, "attack": 114, "defense": 0, "damage": [127.55, 134.09], "power": 12873922, "reward": 117425, "drop": ["earthelemheart05", "material.astral rock [30]"], "lootNorm": 10, "id": "0517d92f-1a11-4fdc-9228-4e1452c725af" },
-    { "game": "ElementalEarthF20", "name": "Гигантский элементаль земли", "tier": 46, "health": 1447, "armor": 131.9, "attack": 120, "defense": 0, "damage": [165.8, 174.3], "attackCost": 60, "power": 44901112, "reward": 357312, "drop": ["earthelemheart06", "material.diamond [30]"], "dexterity": 13, "sight": 12, "bodyTall": 2, "lootNorm": 10, "id": "98eda0ba-8da6-472c-aa9a-0cde0e045d63" }
+    { "game": "ElementalEarthF19", "name": "Элементаль земли", "tier": 42, "health": 890, "attack": 114, "defense": 0, "damage": [127.55, 134.09], "power": 12873922, "reward": 117425, "drop": ["earthelemheart05", "material.astral rock [30]"], "id": "0517d92f-1a11-4fdc-9228-4e1452c725af" },
+    { "game": "ElementalEarthF20", "name": "Гигантский элементаль земли", "tier": 46, "health": 1447, "armor": 131.9, "attack": 120, "defense": 0, "damage": [165.8, 174.3], "attackCost": 60, "power": 44901112, "reward": 357312, "drop": ["earthelemheart06", "material.diamond [30]"], "dexterity": 13, "sight": 12, "bodyTall": 2, "id": "98eda0ba-8da6-472c-aa9a-0cde0e045d63" }
   ]
 }

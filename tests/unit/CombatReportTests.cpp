@@ -247,7 +247,7 @@ TEST_CASE("Удар без урона в журнале объясняется �
     CHECK(LogLine(miss) == u8"Зак \aI5 Волк: \aI0 шанс 43%"); // бросок игроку не показываем
     CHECK(Describe(miss).full == u8"промах, шанс 43%");
     const auto quote = [](const char* text) { return std::string(text); };
-    CHECK(Contains(JournalLine(miss, quote), "model=new accuracy=75 bonus=0 dodge=12 place=-20 chance=43"));
+    CHECK(Contains(JournalLine(miss, quote), "model=new accuracy=75 bonus=0 dodge=12 place=-20 levelled=0 chance=43"));
     CHECK(Contains(JournalLine(Hit(1, 0, 2), quote), "model=old"));
 
     Strike stopped = Hit(20, 0, 0);

@@ -1,6 +1,7 @@
 #pragma once
 // Связь расчёта нового боя с игрой: собирает удар и цель из юнитов сервера.
 #include "NewCombat.h"
+#include "Danger.h"
 #include "NewCombatSettings.h"
 
 class CUnit;
@@ -47,10 +48,10 @@ CItemWeapon* ShieldInHand(const CUnit& unit);
 // Уворот от надетого: доспех и щит в руке.
 float GearDodge(const Settings& s, const HeroStats& hero, CUnit& unit, CItemWeapon* shield);
 
-// Насколько опасен враг: доля полного здоровья героя, которую в среднем отнимет бой один на один.
-// Оба считаются здоровыми и без заклинаний: меняют ответ только оружие, броня, груз и навыки. Слово для неё даёт ThreatOf.
-// casts: у врага есть хоть одно заклинание, любое. Урон боевых посчитан с маной и временем чтения, ослабление и оглушение нет.
-struct Duel { float lostShare = 0; bool casts = false; };
+// Насколько опасен враг в бою один на один, слово даёт Judge из Danger.h.
+// Оба считаются здоровыми и без заклинаний: меняют ответ только оружие, броня, груз и навыки.
+// casts: у врага есть хоть одно заклинание, любое. Боевые посчитаны с маной и временем чтения, ослабление и оглушение нет.
+struct Duel { Threat threat = Threat::Weak; bool casts = false; };
 bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& duel);
 
 // Рекомендованное мастерство: материал плюс форма оружия. Для материала отдельно, пока формы нет.

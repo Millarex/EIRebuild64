@@ -31,6 +31,12 @@ public static class Schema
         yield return File("veins.json", Object(["name", "veins"], [("$schema", Text("Схема")), ("name", Text("Название локации")), ("note", Text("Пояснение")),
             ("veins", List(Object(["object", "material", "amount"], [("object", Whole("Номер камня на карте", int.MaxValue)), ("material", Reference("материал")),
                 ("amount", Whole("Сколько единиц материала даёт жила", AssetSet.VeinAmountLimit)), ("note", Text("Пояснение, например координаты"))])))]));
+        JsonObject Number(string description) => new() { ["type"] = "number", ["minimum"] = 0, ["description"] = description };
+        yield return File("enemies.json", Object(["health", "damage", "lootNorm"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
+            ("health", Object(["percent", "perAttack", "limit"], [("percent", Number("Здоровье всех врагов, процент от записанного у префаба")),
+                ("perAttack", Number("Сколько процентов добавляет каждая единица атаки врага")), ("limit", Number("Выше этого процента правило не поднимает"))])),
+            ("damage", Object(["percent"], [("percent", Number("Урон всех врагов, процент от мода"))])),
+            ("lootNorm", List(Object(["fromTier", "units"], [("fromTier", Number("С какой ступени врага")), ("units", Number("Норма добычи, единиц материала"))])))]));
         yield return File("quest.json", Object(["name", "rewards"], [("$schema", Text("Схема")), ("name", Text("Название задания")), ("note", Text("Пояснение")),
             ("rewards", List(Object(["briefing", "blueprint"], [("briefing", Text("Разговор, после которого дают награду, имя из скриптов мода")), ("blueprint", Reference("оружие, чертёж которого дают")), ("note", Text("Пояснение"))])))]));
     }

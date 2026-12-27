@@ -21,7 +21,7 @@
   },
   "prefabs": [
     { "game": "EvileyeSimpleM5", "name": "Злобоглаз", "tier": 8, "health": 40, "attack": 29, "defense": 29, "damage": [20.28, 20.28], "power": 6636, "reward": 24, "drop": ["beholderbigeye"], "id": "53c31cdf-14d3-4462-91b2-bf1671f9b74b" },
-    { "game": "EvileyeSimpleM6", "name": "Злобоглаз", "tier": 14, "health": 58, "attack": 49, "defense": 49, "damage": [26.84, 26.84], "power": 41016, "reward": 90, "drop": ["beholderbigeye_2"], "intelligence": 31, "skillGeneral": 30, "magicElemental": 30, "magicSenses": 30, "magicAstral": 30, "lootNorm": 5, "id": "b483a339-45ce-42e0-ae46-e038377e4aba" },
-    { "game": "EvileyeSimpleM7", "name": "Злобоглаз", "tier": 20, "health": 81, "attack": 65, "defense": 65, "damage": [47.14, 47.14], "power": 213124, "reward": 425, "drop": ["beholderbigeye_3"], "intelligence": 33, "skillGeneral": 35, "magicElemental": 35, "magicSenses": 35, "magicAstral": 35, "lootNorm": 5, "id": "8dbe550f-2128-44a2-92a4-2bdc8cf7e2e9" }
+    { "game": "EvileyeSimpleM6", "name": "Злобоглаз", "tier": 14, "health": 58, "attack": 49, "defense": 49, "damage": [26.84, 26.84], "power": 41016, "reward": 90, "drop": ["beholderbigeye_2"], "intelligence": 31, "skillGeneral": 30, "magicElemental": 30, "magicSenses": 30, "magicAstral": 30, "id": "b483a339-45ce-42e0-ae46-e038377e4aba" },
+    { "game": "EvileyeSimpleM7", "name": "Злобоглаз", "tier": 20, "health": 81, "attack": 65, "defense": 65, "damage": [47.14, 47.14], "power": 213124, "reward": 425, "drop": ["beholderbigeye_3"], "intelligence": 33, "skillGeneral": 35, "magicElemental": 35, "magicSenses": 35, "magicAstral": 35, "id": "8dbe550f-2128-44a2-92a4-2bdc8cf7e2e9" }
   ]
 }

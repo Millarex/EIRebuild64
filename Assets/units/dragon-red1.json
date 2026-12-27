@@ -19,6 +19,6 @@
     "infoScale": 7, "altitude": 3, "dialogDistance": 6.1, "dialogHeight": 3, "perkElemental": 115, "perkFire": 3
   },
   "prefabs": [
-    { "game": "DragonBrownM18", "name": "Матёрый красный дракон", "tier": 43, "health": 627, "attack": 106, "defense": 106, "damage": [95.65, 95.65], "power": 26174391, "reward": 152650, "drop": ["headofdragonbrown04", "material.dragon red [26]", "material.dragon red bones [22]", "Spell Container[arrow{e2;e2;e2;e2;e2;e2;im2;im2}]]"], "spells": ["arrow{e2;e2;e2;e2;e2;e2;im2;im2;rr7}"], "lootNorm": 10, "id": "a1ed4ceb-0a4e-4581-8ac7-eaba1783068a" }
+    { "game": "DragonBrownM18", "name": "Матёрый красный дракон", "tier": 43, "health": 627, "attack": 106, "defense": 106, "damage": [95.65, 95.65], "power": 26174391, "reward": 152650, "drop": ["headofdragonbrown04", "material.dragon red [26]", "material.dragon red bones [22]", "Spell Container[arrow{e2;e2;e2;e2;e2;e2;im2;im2}]]"], "spells": ["arrow{e2;e2;e2;e2;e2;e2;im2;im2;rr7}"], "id": "a1ed4ceb-0a4e-4581-8ac7-eaba1783068a" }
   ]
 }

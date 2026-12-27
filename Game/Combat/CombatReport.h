@@ -1,5 +1,6 @@
 #pragma once
 #include "NewCombat.h"
+#include "Danger.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -39,9 +40,10 @@ struct Roll {
     float damageMin = 0, damageMax = 0;                     // the attacker's damage range after skills
     float chance = -1;                                      // percent, -1 when unknown
     bool avoided = false;
-    // The new combat: chance = accuracy + bonus + place - dodge, score is the roll from 0 to 100.
+    // The new combat: chance = accuracy + bonus + place - dodge + levelled, score is the roll from 0 to 100.
     bool modern = false;
     float accuracy = 0, dodge = 0;
+    float levelled = 0; // what the hit debt has added to the usual chance
 };
 
 struct Strike {
@@ -360,8 +362,8 @@ template <class Quote> std::string JournalLine(const Strike& s, Quote quote) {
         part(s.aimed), part(s.landed), s.called ? 1 : 0, double(s.backstab));
     text += Format(" model=%s", s.modern || s.roll.modern ? "new" : "old");
     if (s.roll.modern)
-        text += Format(" accuracy=%.4g bonus=%.4g dodge=%.4g place=%.4g chance=%.4g dice=%.4g", double(s.roll.accuracy), double(s.roll.bonus),
-            double(s.roll.dodge), double(s.roll.place), double(s.roll.chance), double(s.roll.score));
+        text += Format(" accuracy=%.4g bonus=%.4g dodge=%.4g place=%.4g levelled=%.4g chance=%.4g dice=%.4g", double(s.roll.accuracy), double(s.roll.bonus),
+            double(s.roll.dodge), double(s.roll.place), double(s.roll.levelled), double(s.roll.chance), double(s.roll.score));
     else if (s.roll.known)
         text += Format(" attack=%d spread=%.4g jitter=%.4g distance=%.4g weight=%.4g place=%.4g bonus=%.4g score=%.5g defense=%d chance=%.4g",
             s.roll.attack, double(s.roll.spread), double(s.roll.jitter), double(-s.roll.distance), double(s.roll.weight),
