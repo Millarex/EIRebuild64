@@ -17,6 +17,14 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("A pending formation probe keeps its requested slot")
+{
+    CHECK(KeepFormationOffset(Status::Updating));
+    CHECK(KeepFormationOffset(Status::Complete));
+    CHECK_FALSE(KeepFormationOffset(Status::NoGoal));
+    CHECK_FALSE(KeepFormationOffset(Status::NoPath));
+}
+
 TEST_CASE("Only a current retreat from the same start to the checked endpoint can be reused")
 {
     RetreatRoute path;

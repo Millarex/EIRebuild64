@@ -18,6 +18,10 @@ struct YieldFailure {
     }
 };
 
+inline bool KeepFormationOffset(Status status) {
+    return status==Status::Complete || status==Status::Updating;
+}
+
 struct PositionCursor {
     int target = -1;
     Point source{}, center{}, candidate{};

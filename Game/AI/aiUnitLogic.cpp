@@ -1708,8 +1708,11 @@ bool CUMPlayer::DoPathExist(CAIUnitLogic &logic, const CPlot3D &ptSrc, const CPl
     CAIRoute fakePath;
     const float fpMaxPathLength=fabs(ptSrc,ptDst)*2;
     Navigation::Location goal;goal.position={ptDst.x,ptDst.y,ptDst.z};
-    const bool bRes=theWorldServer.aiMap.NavRoute(logic.GetUnit(),{ptSrc.x,ptSrc.y,ptSrc.z},goal.position,fakePath,fpMaxPathLength,0,3,nullptr,Navigation::GoalPolicy::Exact,nullptr,&goal);
-    return bRes;
+    Navigation::Route detail;
+    const bool found=theWorldServer.aiMap.NavRoute(logic.GetUnit(),{ptSrc.x,ptSrc.y,ptSrc.z},goal.position,fakePath,fpMaxPathLength,0,3,nullptr,Navigation::GoalPolicy::Exact,&detail,&goal);
+    // The movement command resolves the requested slot from the unit's real start.
+    return Navigation::KeepFormationOffset(found?Navigation::Status::Complete:
+        detail.status==Navigation::Status::Updating?detail.status:Navigation::Status::NoPath);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // cmds
