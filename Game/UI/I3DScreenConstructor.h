@@ -261,6 +261,7 @@ private:
     // Новая прокачка: Game/Rpg/Talents.h
     void DrawTalents(CI3DSurface *pSurf);
     void DrawTalentPrices(CI3DSurface *pSurf, CRect rc);
+    void DrawExperts(CI3DSurface *pSurf, int top);
     void BuyTalent(int talent);
     static constexpr int TALENT_AREA = 4 + RPG_NUM_ACTUAL_AUTO_SKILLS + RPG_NUM_ACTUAL_MANUAL_SKILLS; // первая строка правой рамки
 

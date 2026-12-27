@@ -302,9 +302,9 @@ lua/tables.lua, MeleeActiveSpells и RangedActiveSpells → main.lua, GetMeleeAc
 |Приём|Навык|Маска|Силы|Попытка удара|
 |---|---|---:|---:|---|
 |powerhit|Ближний 20|16400|50|1,25B, для типов 4 и 14 метка ImpactPowerHit|
-|doubleshot|Стрельба 25|32|50|Два снаряда по 0,75B|
-|preciseshot|Стрельба 35|96|40|B, +20 к меткости|
-|explosiveshot|Стрельба 50|96|80|0,6B огнём по кругу радиуса 3|
+|doubleshot|Дальний бой 25|32|50|Два снаряда по 0,75B|
+|preciseshot|Дальний бой 35|96|40|B, +20 к меткости|
+|explosiveshot|Дальний бой 50|96|80|0,6B огнём по кругу радиуса 3|
 |precisehit|Ближний 5|5133|35|B, +20 к меткости|
 |cripplinghit|Ближний 35|29696|50|0,75B и попытка наложить crippled|
 

@@ -29,4 +29,13 @@ inline int Top(int row)
 // Умение строки, -1: заголовок или пусто.
 inline int TalentAt(int row) { return row >= 0 && row < kRowCount ? kRows[row] : -1; }
 
+// Экспертные умения: левая рамка под ценами, в строках прежнего списка «Изученные», их места под мышью уже есть.
+constexpr int kExpertTitle = 4, kExpertFirst = 5, kLeftRows = 10; // строк слева 10 или 14
+constexpr int kExpertIcon = 15, kExpertName = 28;
+// Номер эксперта в строке левого списка, -1: не он.
+inline int ExpertAt(int row)
+{
+    return row >= kExpertFirst && row < kExpertFirst + Talents::kExpertCount ? row - kExpertFirst : -1;
+}
+
 } // namespace TalentWindow

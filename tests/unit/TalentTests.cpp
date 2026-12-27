@@ -138,6 +138,18 @@ TEST_CASE("Окно умений: каждое умение один раз, с�
     CHECK(TalentWindow::kPips + 3 * TalentWindow::kPipStep <= 350); // дальше кнопка с ценой
 }
 
+TEST_CASE("Экспертные умения: влезают в левую рамку, тексты читаются в CP1251")
+{
+    CHECK(TalentWindow::kExpertFirst + kExpertCount <= TalentWindow::kLeftRows);
+    CHECK(TalentWindow::ExpertAt(TalentWindow::kExpertTitle) == -1);
+    for (int i = 0; i < kExpertCount; ++i) {
+        CHECK(TalentWindow::ExpertAt(TalentWindow::kExpertFirst + i) == i);
+        CHECK(CombatReport::ToCp1251(kExperts[i].name).find('?') == std::string::npos);
+        CHECK(CombatReport::ToCp1251(kExperts[i].text).find('?') == std::string::npos);
+    }
+    CHECK(TalentWindow::ExpertAt(TalentWindow::kExpertFirst + kExpertCount) == -1);
+}
+
 TEST_CASE("«Зуб за зуб» и «Убийца» умножают готовый удар, «Убийца» только из скрытности")
 {
     const NewCombat::Settings s;

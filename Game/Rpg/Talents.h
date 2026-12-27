@@ -62,6 +62,17 @@ inline const Info& Of(int id)
     return table[id];
 }
 
+// Экспертные умения, по одному на стиль. Откроются со второй ступенью специализации, пока их только показывают:
+// ни покупки, ни действия, в сохранение не пишутся.
+struct Expert { const char* name; Id first, second; const char* text; };
+inline constexpr Expert kExperts[] = {
+    {u8"Колосс", Strength, Strength, u8"Сверхтяжёлый доспех не замедляет. Вас не сбить с ног и не парализовать."},
+    {u8"Жнец", Dexterity, Dexterity, u8"Убили из скрытности: остальные не видят вас ещё 5 секунд, и следующий удар снова внезапный."},
+    {u8"Эхо", Intelligence, Intelligence, u8"Каждое третье заклинание повторяется само и бесплатно."},
+    {u8"Клинок стихии", Strength, Intelligence, u8"Удар оружием сам выпускает заклинание из вашей первой ячейки. Откат большой."},
+};
+constexpr int kExpertCount = int(std::size(kExperts));
+
 inline bool Valid(int id) { return id >= 0 && id < Count; }
 inline bool IsSpec(int id) { return id >= 0 && id < SpecCount; }
 inline bool Hybrid(int id) { return Of(id).need != Need::One; }

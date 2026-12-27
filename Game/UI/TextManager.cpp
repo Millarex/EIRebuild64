@@ -12,6 +12,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModPackage.h"
 #include "../Items/ModItemUiPolicy.h"
+#include "../Combat/CombatReport.h"
+#include <string>
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CMultipleResource::OpenResource(LPCSTR pszFileName, BOOL bWriteAccess)
 {
@@ -188,7 +190,22 @@ BOOL CTextManager::GetText(LPCTSTR pszFileName)
         CloseText();
     pszBegin = pszCurPos = (LPCTSTR)resource.GetFile(pszFileName, &dwLength);
     if (pszCurPos && dwLength > 0)
+    {
+        // «Стрельба» у нас «Дальний бой», в пару к «Ближнему бою». Тексты мода не меняем, правим при чтении.
+        if (!_stricmp(pszFileName, "perk archery") && ModRuntime::Resources())
+        {
+            static const std::string before = CombatReport::ToCp1251(u8"Стрельба"), after = CombatReport::ToCp1251(u8"Дальний бой");
+            static std::string text; // живёт до следующего чтения этого же текста
+            text.assign(pszCurPos, dwLength);
+            if (text.compare(0, before.size(), before) == 0)
+            {
+                text.replace(0, before.size(), after);
+                pszBegin = pszCurPos = text.c_str();
+                dwLength = static_cast<DWORD>(text.size());
+            }
+        }
         return TRUE;
+    }
     else
         return FALSE;
 }

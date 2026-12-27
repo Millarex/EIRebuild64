@@ -2963,6 +2963,14 @@ void CI3DObjectPerks::GetMouseSkill(CPoint point, SCampSkillMouseInfo *pSkillInf
     {
         num = nPosReal + ht - 4 - RPG_NUM_ACTUAL_AUTO_SKILLS - RPG_NUM_ACTUAL_MANUAL_SKILLS -
               CAMP_NUM_AV_PERKS_VISIBLE;
+        const int expert = ModRuntime::Current() ? TalentWindow::ExpertAt(num - nPosReal) : -1;
+        if (expert >= 0)
+        {
+            pSkillInfo->nType = CAMP_SKILL_EXPERT;
+            pSkillInfo->nSkill = expert;
+            pSkillInfo->pStats = &pScreen->GetCurrentPers()->stats;
+            return;
+        }
         if (num < perksReal.size())
         {
             pSkillInfo->nType = 3;
@@ -3191,6 +3199,31 @@ void CI3DObjectPerks::DrawTalentPrices(CI3DSurface *pSurf, CRect rc)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Под ценами, серым: на что копить дальше. top: верх левого списка.
+void CI3DObjectPerks::DrawExperts(CI3DSurface *pSurf, int top)
+{
+    using namespace TalentWindow;
+    const COLORREF shut = RGB(112, 112, 108);
+    const auto row = [top](int index, int left, int right) {
+        return CRect(left, top + index * kRowHeight, right, top + (index + 1) * kRowHeight);
+    };
+    pSurf->DrawText(GameText(u8"Экспертные"), row(kExpertTitle, 0, 200), 0, CAMP_COLOR_HEADER, DT_CENTER);
+    for (int i = 0; i < Talents::kExpertCount; i++)
+    {
+        const Talents::Expert &expert = Talents::kExperts[i];
+        const CRect rc = row(kExpertFirst + i, kExpertName, 180);
+        pSurf->DrawCombatIcon(CRect(kExpertIcon, rc.top + 4, kExpertIcon + 7, rc.top + 11), Talents::kIconEmpty, shut);
+        pSurf->DrawText(GameText(expert.name), rc, 0, shut, DT_LEFT);
+        const auto branch = [&](int id, int x) { pSurf->DrawText(Talents::Of(id).glyph, CRect(x, rc.top, x + 20, rc.bottom), 0, shut, DT_LEFT); };
+        if (expert.first != expert.second)
+        {
+            branch(expert.first, 146);
+            pSurf->DrawText("+", CRect(158, rc.top, 166, rc.bottom), 0, shut, DT_CENTER);
+        }
+        branch(expert.second, 166);
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CI3DObjectPerks::RedrawPerks()
 {
 #ifndef NOGETDC
@@ -3270,6 +3303,7 @@ void CI3DObjectPerks::RedrawPerks()
     if (talents)
     {
         DrawTalentPrices(pSurf, rc);
+        DrawExperts(pSurf, learnedTop);
         DrawTalents(pSurf);
     }
     for (i = 0, n = nPosReal; i < E4CampAccess::LearnedRows(this) && n < perksReal.size(); i++, n++)

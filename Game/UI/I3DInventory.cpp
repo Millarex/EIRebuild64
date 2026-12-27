@@ -4888,13 +4888,36 @@ void CI3DObjectItemInfo::SetTalent(SCampSkillMouseInfo *pSkillInfo)
     pSurf->ReleaseDC();
 #endif
 }
+void CI3DObjectItemInfo::SetExpert(int nExpert)
+{
+    SetItem(0);
+#ifndef NOGETDC
+    const Talents::Expert &expert = Talents::kExperts[nExpert];
+    CI3DSurface *pSurf = surfaces[0];
+    pSurf->GetDC();
+    CRect rc(15, 10, 185, 25);
+    const auto line = [&](const std::string &text, COLORREF color) {
+        rc += CPoint(0, 15 * pSurf->DrawMultiText(CombatReport::ToCp1251(text).c_str(), rc, 13, 0, color, DT_CENTER));
+    };
+    const std::string first = Talents::Of(expert.first).name;
+    const bool hybrid = expert.first != expert.second;
+    line(expert.name, INV_COLOR_HEADER);
+    line(u8"Экспертное умение", RGB(255, 214, 84));
+    line(hybrid ? first + " + " + Talents::Of(expert.second).name : first, hybrid ? INV_COLOR_INFO : TalentColor(expert.first));
+    rc += CPoint(0, 7);
+    line(expert.text, INV_COLOR_INFO);
+    rc += CPoint(0, 7);
+    line(u8"Откроется со вторым уровнем специализации. Пока не продаётся", RGB(130, 130, 130));
+    pSurf->ReleaseDC();
+#endif
+}
 // Native display body above; original-game fallback below.
 void CI3DObjectItemInfo::SetSkill(SCampSkillMouseInfo *pSkillInfo)
 {
     E4CampAccess::Content publication(this,owned::camp::frontend::HoverKind::skill,pSkillInfo&&pSkillInfo->nType>=0);
     // До отрисовки: если карточка уронит игру, в журнале останется, какая именно.
     static int journalType=-1,journalSkill=-1;
-    const int cardType=pSkillInfo?pSkillInfo->nType:-1,cardSkill=cardType>=0&&(cardType<=3||cardType==CAMP_SKILL_TALENT)?pSkillInfo->nSkill:-1;
+    const int cardType=pSkillInfo?pSkillInfo->nType:-1,cardSkill=cardType>=0&&(cardType<=3||cardType==CAMP_SKILL_TALENT||cardType==CAMP_SKILL_EXPERT)?pSkillInfo->nSkill:-1;
     if(cardType!=journalType||cardSkill!=journalSkill){
         journalType=cardType;journalSkill=cardSkill;
         if(cardType>=0)GameJournal::Event("RENDER","camp_skill_card","type=%d skill=%d name=%s",cardType,cardSkill,
@@ -4902,6 +4925,10 @@ void CI3DObjectItemInfo::SetSkill(SCampSkillMouseInfo *pSkillInfo)
     }
     if (cardType == CAMP_SKILL_TALENT) {
         SetTalent(pSkillInfo);
+        return;
+    }
+    if (cardType == CAMP_SKILL_EXPERT) {
+        SetExpert(cardSkill);
         return;
     }
     if (auto* mod = ModRuntime::Current(); mod && mod->AdvancedUI("useLS_SetSkill")) {

@@ -97,6 +97,7 @@ enum EItemSlotTypes
 };
 /////////////////////////////////////////////////////////////////////////////////////
 const int CAMP_SKILL_TALENT = 9; // nType: умение новой прокачки, nSkill = Talents::Id
+const int CAMP_SKILL_EXPERT = 10; // nType: экспертное умение, nSkill = номер в Talents::kExperts
 struct SCampSkillMouseInfo
 {
     int nType;  // 0 - attribute 1 - auto skill, 2 - manual skill, 3 - perk, 4 - HL, 5 -
@@ -374,6 +375,7 @@ public:
     void SetSkill(SCampSkillMouseInfo *pSkillInfo);
     void SetModSkill(SCampSkillMouseInfo *pSkillInfo);
     void SetTalent(SCampSkillMouseInfo *pSkillInfo);
+    void SetExpert(int nExpert);
     void OutputNewSkill(CRect &rc, CPersonage &pers, bool archery);
 
     void SetItem(CItem *pItem);
