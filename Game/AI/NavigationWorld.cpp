@@ -900,7 +900,7 @@ bool NavigationWorld::Reachable(CUnit* unit,CUnit* target,float maxLength,float 
     }
     return Connected(*mesh,a.polygon,b.polygon);
 }
-bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred) {
+bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred,bool preview) {
     if(deferred)*deferred=false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto center=Position(target,map);
@@ -917,11 +917,11 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
         if(saved.target==target->GetID()&&saved.reach==reach&&saved.generation==(ForUnit(unit)?ForUnit(unit)->generation:0)&&
            Distance(saved.center,center)<=reach&&CanReuseAttackPosition(saved.endpoint.position,center,goal,inner,outer)&&
            !map.CheckCircleCollision(unit,CPlot3D(saved.endpoint.position.x,saved.endpoint.position.y,unit->GetCP().z),&saved.endpoint,false,nullptr,true)) {
-            YieldAlong(unit,saved.endpoint.position,saved.endpoint.position);
+            if(!preview)YieldAlong(unit,saved.endpoint.position,saved.endpoint.position);
             result=saved.endpoint;return true;
         }
     }
-    if(FreePosition(unit,{goal.x,goal.y,center.z},inner,outer,maxLength,result,target->GetID(),deferred)) {
+    if(FreePosition(unit,{goal.x,goal.y,center.z},inner,outer,maxLength,result,target->GetID(),deferred,preview)) {
         attackGoals[unit->GetID()]={target->GetID(),center,result,reach,result.generation};return true;
     }
     if(deferred&&*deferred)return false;
@@ -929,7 +929,7 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
     GameJournal::Event("NAV","attack_position_failed","unit=%d target=%d reason=no_free_position inner=%.3f outer=%.3f reach=%.3f",unit->GetID(),target->GetID(),inner,outer,reach);
     return false;
 }
-bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId,bool* deferred) {
+bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId,bool* deferred,bool preview) {
     CorePerf::Timer timing(CorePerf::CombatFreePosition);
     if(deferred)*deferred=false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
@@ -939,14 +939,28 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     const Point reference=victim?Position(victim,map):center;
     const auto failed=positionFailures.find(unit->GetID());
     if(failed!=positionFailures.end()) {
-        for(const auto& saved:failed->second)
-        if(saved.generation==mesh->generation&&GetTickCount64()<saved.after&&saved.target==targetId&&
-           saved.inner==inner&&saved.outer==outer&&
-           (deferred?SameApproach(saved.source,saved.center,from,reference):
-                     Distance(saved.center,center)<=1.f&&Distance(saved.source,from)<=1.f))return false;
+        auto& entries=failed->second;
+        for(auto it=entries.begin();it!=entries.end();) {
+            const auto& saved=*it;
+            if(saved.generation!=mesh->generation||(!saved.stationary&&GetTickCount64()>=saved.after)) {
+                it=entries.erase(it);continue;
+            }
+            if(saved.target==targetId&&saved.inner==inner&&saved.outer==outer) {
+                if(saved.stationary) {
+                    if(StationaryPair(saved.source,saved.center,from,reference))return false;
+                    it=entries.erase(it);continue;
+                }
+                if(deferred?SameApproach(saved.source,saved.center,from,reference):
+                    Distance(saved.center,center)<=1.f&&Distance(saved.source,from)<=1.f) {
+                    if(deferred&&unit->IsHero())*deferred=true;
+                    return false;
+                }
+            }
+            ++it;
+        }
     }
     // Placement queries are synchronous. Attack commands can resume next tick.
-    if(deferred) {
+    if(deferred&&!preview) {
         *deferred=!searchTurns.Take(unit->GetID(),unsigned(owner->GetSegmentTimeCounter()));
         CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
         if(*deferred)return false;
@@ -1022,13 +1036,15 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
             }
             ++unreachable;continue;
         }
-        YieldAlong(unit,candidate.position,candidate.position);
+        if(!preview)YieldAlong(unit,candidate.position,candidate.position);
         result=candidate;return true;
     }
     CorePerf::Tally(CorePerf::TallyNoPosition);
     auto& failures=positionFailures[unit->GetID()];const auto now=GetTickCount64();
-    failures.erase(std::remove_if(failures.begin(),failures.end(),[&](const PositionFailure& f){return f.after<=now||f.generation!=mesh->generation;}),failures.end());
-    failures.push_back({reference,from,inner,outer,targetId,mesh->generation,now+1500});
+    failures.erase(std::remove_if(failures.begin(),failures.end(),[&](const PositionFailure& f){return (!f.stationary&&f.after<=now)||f.generation!=mesh->generation;}),failures.end());
+    const bool stationary=deferred&&!occupied&&obstacles.empty()&&Distance(center,reference)<.001f;
+    failures.push_back({reference,from,inner,outer,targetId,mesh->generation,now+1500,stationary});
+    if(deferred&&unit->IsHero()&&!stationary)*deferred=true;
     GameJournal::Event("NAV","free_position_failed","unit=%d reason=no_candidate center=(%.3f,%.3f,%.3f) inner=%.3f outer=%.3f candidates=%zu support_rejected=%u occupied=%u unreachable=%u",unit->GetID(),center.x,center.y,center.z,inner,outer,candidates.size(),supportRejected,occupied,unreachable);
     return false;
 }

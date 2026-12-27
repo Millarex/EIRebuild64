@@ -3,6 +3,9 @@
 #include <deque>
 
 namespace Navigation {
+inline bool StationaryPair(Point a, Point b, Point from, Point target) {
+    return Distance(a,from)<.001f && Distance(b,target)<.001f;
+}
 inline bool SameApproach(Point previous, Point oldTarget, Point current, Point target) {
     return Distance({previous.x-oldTarget.x,previous.y-oldTarget.y,previous.z-oldTarget.z},
                     {current.x-target.x,current.y-target.y,current.z-target.z}) <= 1.f;

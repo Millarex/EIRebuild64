@@ -17,6 +17,13 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("A stationary melee failure is invalidated by movement of either actor")
+{
+    CHECK(StationaryPair({},{2,0,0},{},{2,0,0}));
+    CHECK_FALSE(StationaryPair({},{2,0,0},{.1f,0,0},{2,0,0}));
+    CHECK_FALSE(StationaryPair({},{2,0,0},{},{2,.1f,0}));
+}
+
 TEST_CASE("A failed yield expires on movement of either body or after fifteen ticks")
 {
     YieldFailure failed{{0,0,0},{1,0,0},10};

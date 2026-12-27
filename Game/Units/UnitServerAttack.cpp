@@ -1184,18 +1184,17 @@ void CUnitServer::MoveToTarget()
             }
             else
                 theWorldServer.aiMap.RemoveObject(pTarget);
-            if (!found && !CrowdPlayer()) {
+            if (!found) {
                 GameJournal::Event("NAV","attack_failed","unit=%d target=%d reason=no_free_destination reach=%.3f",lpUnit->GetID(),pTarget->GetID(),fpHitDist);
                 theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
                 L1StopMovement(true);return;
             }
-            if (!found)GameJournal::Event("NAV","attack_fallback","unit=%d target=%d reason=no_free_destination reach=%.3f",lpUnit->GetID(),pTarget->GetID(),fpHitDist);
             if (!L1StartMove(ptPathDest, fpMaxPathLength, bodyMelee && found ? &approach : nullptr))
                 L1SetMoveFailed();
             if (!bodyMelee)theWorldServer.aiMap.AddObject(pTarget);
             theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
             // если к цели нельзя подойти достаточно близко, то облом
-            if (distanceXY2(ptDest, path.GetFinalPoint()) > sqr(fpHitDist))
+            if (!path.navigationPending && distanceXY2(ptDest, path.GetFinalPoint()) > sqr(fpHitDist))
                 L1StopMovement(true); //( L1SetMoveFailed();
             nMoveToTargetTime = nCurSegment + nForwardTime;
         }
@@ -1545,7 +1544,24 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
                 type = CPlayer::PPT_ATTACK;
         }
         bool bCanAttack = false;
-        // если это обычная атака движущегося юнита нарисум просто путь до юнита
+        CMapObject* victim=cmd.pTarget;
+        const bool melee=cmd.cmd==UC_ATTACK && victim && victim->WhoAmI()==HPC_UNIT && HasBodyMeleeAttack();
+        if (melee && !cmd.HasPointOfUse())
+        {
+            auto& map=theWorldServer.aiMap;
+            auto& nav=map.Navigation();
+            auto* target=static_cast<CUnit*>(victim);
+            Navigation::Location place;
+            if (nav.AttackPosition(lpUnit,target,nav.Position(target,map),GetHitDist(cmd),1.e6f,place,&pending,true))
+            {
+                SAIPath preview;
+                const CPlot3D end(place.position.x,place.position.y,0);
+                bCanAttack=LowFindPath(end,preview,TRUE,1.e6f,Navigation::GoalPolicy::Exact,&place);
+                if (bCanAttack && !preview.navigationPending) preview.GetWholeRoute(showPath);
+            }
+            else bCanAttack=pending;
+        }
+        else
         if (!cmd.HasPointOfUse())
         {
             SAIPath pathFake;

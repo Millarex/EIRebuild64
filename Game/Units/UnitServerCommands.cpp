@@ -649,7 +649,10 @@ void CUnitServer::CmdAttack(CMapObject *pTarget, ERPGHitLocations hl, bool bRun,
         return;
     }
     if (!FindAttackPath(nextCommand, dwAck))
+    {
+        if (pTarget->WhoAmI()==HPC_UNIT && HasBodyMeleeAttack()) bLcCommandFail=true;
         nextCommand.Clear();
+    }
 }
 
 void CUnitServer::CmdCast(int nQSpellNum, const CPlot3D &pointToCast, bool bRun)
