@@ -1657,14 +1657,17 @@ BYTE CAIMap::GetUnitLockCheck(CUnit *pUnit)
     return GetLockCheckValue(pUnit->GetCollisionDistance());
 }
 /////////////////////////////////////////////////////////////////////////////////////
-CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support, bool allowEscape,const Navigation::BodyPolicy* bodies,bool planning)
+CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support, bool allowEscape,const Navigation::BodyPolicy* bodies,bool planning,CUnitList* gathered)
 {
-    CUnitList nearUnits;const float radius=navigation.CollisionRadius(pUnit);
-    mapObjects.GetUnitsNear(newPos,nearUnits,10);
+    CUnitList local;
+    auto& nearUnits=gathered?*gathered:local;
+    const float radius=navigation.CollisionRadius(pUnit);
+    if(!gathered)mapObjects.GetUnitsNear(newPos,nearUnits,10);
     for(POSITION pos=nearUnits.GetHeadPosition();pos;) {
         auto* other=nearUnits.GetNext(pos);if(other==pUnit||other->IsDead()||(bodies&&bodies->Ignores(other->GetID())))continue;
         const float sum=radius+navigation.CollisionRadius(other);
         const float next=distanceXY2(newPos,other->GetCP());
+        if(gathered&&next>=100.f)continue;
         if(next>=sum*sum)continue;
         if(other->ridingPassenger==pUnit->GetID()) {
             // A mounted horse is long and narrow. Only its own rider may use

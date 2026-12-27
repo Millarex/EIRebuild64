@@ -1186,7 +1186,7 @@ bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point 
     if(ModArena::Charge(unit)&&std::hypot(result.position.x-desired.x,result.position.y-desired.y)>.001f)return false;
     return !boundary.Block(from,result.position);
 }
-Navigation::StraightResult NavigationWorld::TraceStraight(CUnit* unit,const Navigation::StraightRequest& request) {
+Navigation::StraightResult NavigationWorld::TraceStraight(CUnit* unit,const Navigation::StraightRequest& request,bool retreat) {
     Navigation::StraightResult result;
     if(!unit||!Finite(request.source)||!Finite(request.direction)||!std::isfinite(request.distance)||request.distance<0||request.distance>100||
        !std::isfinite(request.bodyRadius)||request.bodyRadius<=0||std::fabs(std::hypot(request.direction.x,request.direction.y)-1)>.001f)return result;
@@ -1199,6 +1199,9 @@ Navigation::StraightResult NavigationWorld::TraceStraight(CUnit* unit,const Navi
     const int count=(std::max)(1,int(std::ceil(request.distance/.08f)));
     const float extra=(std::max)(0.f,request.bodyRadius-mesh->profile.radius);
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
+    CUnitList neighbours;
+    if(retreat)map.GetUnitsNear(CPlot3D(request.source.x,request.source.y,unit->GetCP().z),
+                                 neighbours,Navigation::RetreatScanRadius(request.distance));
     for(int i=1;i<=count;++i) {
         const float distance=request.distance*float(i)/count;
         Point wanted{request.source.x+request.direction.x*distance,request.source.y+request.direction.y*distance,current.position.z};
@@ -1214,7 +1217,7 @@ Navigation::StraightResult NavigationWorld::TraceStraight(CUnit* unit,const Navi
             if(!StartLocation(*mesh,a,at,Height(unit),flags)||!Constrain(*mesh,a,b,edge,Height(unit),nullptr,&at,flags)||
                std::hypot(edge.position.x-b.x,edge.position.y-b.y)>.001f){clear=false;break;}
         }
-        if(!clear||map.CheckCircleCollision(unit,CPlot3D(wanted.x,wanted.y,unit->GetCP().z),&next,false,&request.bodies))break;
+        if(!clear||map.CheckCircleCollision(unit,CPlot3D(wanted.x,wanted.y,unit->GetCP().z),&next,false,&request.bodies,false,retreat?&neighbours:nullptr))break;
         result.points.push_back(next);result.endpoint=current=next;
     }
     return result;

@@ -17,6 +17,12 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Retreat scan includes the last sample's entire collision neighbourhood")
+{
+    for(float length : {0.f, 4.f, 100.f})
+        CHECK(RetreatScanRadius(length)>10.f+length*1.001f);
+}
+
 TEST_CASE("A pending formation probe keeps its requested slot")
 {
     CHECK(KeepFormationOffset(Status::Updating));

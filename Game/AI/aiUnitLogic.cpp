@@ -1459,7 +1459,7 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                             request.left = request.bottom = 0;
                             request.right = AITile2Meter(float(map.XSize()));
                             request.top = AITile2Meter(float(map.YSize()));
-                            const auto trace = nav.TraceStraight(pThis,request);
+                            const auto trace = nav.TraceStraight(pThis,request,true);
                             const auto end = trace.endpoint.position;
                             const CPlot3D place(end.x,end.y,0);
                             if (trace.status == Navigation::Status::Complete &&

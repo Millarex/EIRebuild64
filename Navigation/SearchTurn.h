@@ -53,6 +53,10 @@ public:
     }
 };
 
+inline float RetreatScanRadius(float length) {
+    return 10.f + length*1.001f + .01f;
+}
+
 struct RetreatRoute {
     std::vector<Location> points;
     std::uint64_t generation=0;
