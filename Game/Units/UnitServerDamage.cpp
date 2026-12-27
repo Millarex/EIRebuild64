@@ -232,10 +232,11 @@ bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike 
         striker->hitDebt.Settle(now, usual, hit);
     observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge,
                     chance - usual, chance, roll);
-    portion.fpToHit = hit ? FLT_MAX : -FLT_MAX;
-    if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг промахнулся
+    strike.glance = hit ? 1 : NewCombat::GlanceShare(rules);
+    portion.fpToHit = strike.glance > 0 ? FLT_MAX : -FLT_MAX;
+    if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг ударил вскользь или промахнулся
         talents.moment = Talents::State::After(theWorldServer.GetSegmentTimeCounter(), Talents::kReadySeconds);
-    return hit;
+    return strike.glance > 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // warning, non magic attack will be modified by this function, use with care
@@ -503,10 +504,10 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     if (lpAttackPortion->fpToHit >= apDefender.nDefense)
     {
         reflection.accepted=true; // accepted hit, before armour and HP delta
-        // Парирование, щит и броня это тоже касание, чары сработают. После удара: сперва он, потом они.
+        // Парирование, щит и броня это тоже касание, чары сработают. Скользящий удар их не будит. После удара: сперва он, потом они.
         std::shared_ptr<CItemWeapon> enchanted;
         bool enchantedLeft = false;
-        if (auto* owner = ModRuntime::Current(); strike && owner && owner->TakeWeaponSpell(*lpAttackPortion))
+        if (auto* owner = ModRuntime::Current(); strike && strike->glance >= 1 && owner && owner->TakeWeaponSpell(*lpAttackPortion))
         {
             enchanted = owner->AttackWeapon(*lpAttackPortion);
             enchantedLeft = owner->AttackIsLeft(*lpAttackPortion);

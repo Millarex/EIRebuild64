@@ -333,7 +333,37 @@ TEST_CASE("Стрела и великан не парируются, щит де
     for (int i = 0; i < 2000; ++i) {
         const Outcome blow = Resolve(s, strike, target, dice);
         REQUIRE_FALSE(blow.parried);
-        if (blow.hit) REQUIRE(blow.damage == Approx(6));
+        if (!blow.glanced) REQUIRE(blow.damage == Approx(6));
+    }
+}
+
+TEST_CASE("Скользящий удар вместо промаха: доля силы, без крита, та же броня")
+{
+    Strike strike;
+    strike.accuracy = 40;
+    strike.damage = {20, 20};
+    strike.critChance = 100;
+    Target target;
+    for (auto& part : target.armor) part[Piercing] = 3;
+    Dice dice;
+    int glanced = 0;
+    for (int i = 0; i < 20000; ++i) {
+        const Outcome blow = Resolve(s, strike, target, dice);
+        REQUIRE(blow.hit);
+        REQUIRE(blow.crit == !blow.glanced);
+        if (!blow.glanced) continue;
+        ++glanced;
+        REQUIRE(blow.raw == Approx(10));
+        REQUIRE(blow.damage == Approx(Pass(s, strike, target, blow.part, 10, 0, false)));
+    }
+    CHECK(glanced / 200.0 == Approx(60).epsilon(.03));
+
+    Settings plain;
+    plain.glance = 0; // ползунок на нуле: обычный промах
+    for (int i = 0; i < 2000; ++i) {
+        const Outcome blow = Resolve(plain, strike, target, dice);
+        REQUIRE(blow.hit == !blow.glanced);
+        if (!blow.hit) REQUIRE(blow.damage == 0);
     }
 }
 
@@ -347,7 +377,7 @@ TEST_CASE("Скрытых серий нет: удары не зависят от
     int run = 0, longest = 0, afterMiss = 0, hitsAfterMiss = 0;
     bool missed = false;
     for (int i = 0; i < 100000; ++i) {
-        const bool hit = Resolve(s, strike, target, dice).hit;
+        const bool hit = !Resolve(s, strike, target, dice).glanced;
         if (missed) { ++afterMiss; hitsAfterMiss += hit; }
         missed = !hit;
         run = hit ? 0 : run + 1;
@@ -380,7 +410,7 @@ TEST_CASE("Прогноз под курсором равен ста тысяча
         double sum = 0;
         for (int i = 0; i < blows; ++i) {
             const Outcome blow = Resolve(s, strike, target, dice);
-            if (!blow.hit || blow.parried) continue;
+            if (blow.glanced || blow.parried) continue;
             ++landed;
             sum += blow.damage;
         }
@@ -408,7 +438,7 @@ TEST_CASE("Лягушки Развалин не забивают голого н
     for (auto& part : naked.target.armor) for (float& armor : part) armor = 0;
     const FightResult common = Fight(naked, Enemy(52, 4.6f, {9.42f, 9.42f}, 4, 0, 10, 10, 0), 1); // ToadM1
     CHECK(common.wins > 99);
-    CHECK(common.loss < 50);
+    CHECK(common.loss < 55); // со скользящими ударами 51: жаба больше не мажет совсем
     const FightResult strong = Fight(naked, Enemy(74, 4.6f, {13.55f, 13.55f}, 4, 0, 21, 21, 0), 1); // ToadM4
     CHECK(strong.wins > 30); // взрослая жаба голому новичку уже опасна
 }

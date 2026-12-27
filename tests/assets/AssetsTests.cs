@@ -107,6 +107,7 @@ public sealed class AssetsTests : IDisposable
         var rows = File.ReadLines(table).Where(line => line.StartsWith("ENEMY(\"", StringComparison.Ordinal))
             .Select(line => line["ENEMY(".Length..^1].Split(", ").Select(cell => cell.StartsWith('"') ? cell.Trim('"') : cell.TrimEnd('f')).ToArray()).ToArray();
         Assert.True(rows.Length > 30);
+        Assert.Contains($"EQUAL_FIGHT({assets.Rules.EqualFightWins})", File.ReadLines(table));
         Assert.All(rows, row =>
         {
             float Cell(int index) => float.Parse(row[index], System.Globalization.CultureInfo.InvariantCulture);

@@ -962,6 +962,8 @@
     <ClInclude Include="Game\UI\WideScreen.h" />
     <ClInclude Include="Game\Units\ModAnimationLoop.h" />
     <ClInclude Include="Game\Units\ModAnimationRules.h" />
+    <None Include="Game\Units\MapDataRefresh.inl" />
+    <ClInclude Include="Game\Units\MapDataRefresh.h" />
     <None Include="Game\Units\ModNpcMigration.inl" />
     <ClInclude Include="Game\Units\ModNpcRefresh.h" />
     <ClInclude Include="Game\Units\ModUnitSpawns.h" />

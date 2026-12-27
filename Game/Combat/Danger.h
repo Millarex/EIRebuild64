@@ -129,9 +129,13 @@ template<class Roll> Outcome Swing(const Settings& s, Strike strike, const Targe
     strike.debt = debt.value;
     const Outcome blow = Resolve(s, strike, target, roll);
     if (!strike.backstab)
-        debt.Settle(0, HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, blow.part, strike.aimed, false), blow.hit);
+        debt.Settle(0, HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, blow.part, strike.aimed, false), !blow.glanced);
     return blow;
 }
+
+// Когда враг ударит впервые, если герой бьёт в тик 0. Кто опередит, до боя неизвестно: в журналах 27.12.2026 враг опережал героя
+// примерно в 3 рукопашных из 10. Поэтому его первый удар приходит от одной пятой его цикла раньше героя до половины цикла позже.
+template<class Roll> float FirstAnswer(float period, Roll&& roll) { return (-.2f + .7f * roll() * .01f) * period; }
 
 inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, const Tricks& tricks = {}, int fights = 400)
 {
@@ -144,9 +148,9 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
         Wounds own(hero.frame), other(enemy.frame);
         Chooser choice(enemy.moves, hero.frame.health);
         HitDebt heroDebt, enemyDebt;
-        float heroNext = 0, enemyNext = tricks.freeTime + dice() * .005f * enemy.period;
+        float heroNext = 0, enemyNext = tricks.freeTime + FirstAnswer(enemy.period, dice);
         bool surprise = tricks.surprise;
-        if (surprise) enemyNext += enemy.period * .5f;
+        if (surprise) enemyNext = (std::max)(0.f, enemyNext) + enemy.period * .5f; // внезапный удар всегда первый
         int heals = tricks.heals, blows = 0;
         while (!own.Dead() && !other.Dead() && blows < kLongest) {
             --budget;

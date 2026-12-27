@@ -2,6 +2,7 @@
 #include "Game/Combat/Danger.h"
 #include "Game/Combat/CombatReport.h"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <string>
@@ -23,9 +24,17 @@ struct Enemy {
 };
 const Enemy kEnemies[] = {
 #define ENEMY(...) {__VA_ARGS__},
+#define EQUAL_FIGHT(wins)
 #include "act1_enemies.inc"
+#undef EQUAL_FIGHT
 #undef ENEMY
 };
+// Цель равного боя: доля побед автоатакой.
+#define ENEMY(...)
+#define EQUAL_FIGHT(wins) const float kEqualFight = (wins) * .01f;
+#include "act1_enemies.inc"
+#undef EQUAL_FIGHT
+#undef ENEMY
 
 // Герой первого акта по заходам: навык из прохождения, вещи и здоровье по средней прокачке. Уворот, урон и броня между точками ровные.
 struct Step { float skill, damage, armor; };
@@ -87,7 +96,7 @@ Price PriceOf(const Fighter& hero, const Fighter& foe)
     for (int fight = 0; fight < fights; ++fight) {
         Wounds other(foe.frame);
         HitDebt heroDebt, foeDebt;
-        float heroNext = 0, foeNext = dice() * .005f * foe.period, lost = 0;
+        float heroNext = 0, foeNext = FirstAnswer(foe.period, dice), lost = 0;
         while (!other.Dead()) {
             if (heroNext <= foeNext) {
                 const Outcome blow = Swing(s, hero.strike, foe.target, heroDebt, dice);
@@ -138,7 +147,7 @@ TEST_CASE("Выравнивание не меняет среднюю метко�
         const int blows = 200000;
         int hits = 0, row = 0, longest = 0;
         for (int i = 0; i < blows; ++i) {
-            const bool hit = dice() < Levelled(s, chance, s.levelling, debt.value);
+            const bool hit = dice() < Levelled(s, chance, 50, debt.value);
             debt.Settle(0, chance, hit);
             hits += hit;
             row = hit ? 0 : row + 1;
@@ -175,13 +184,13 @@ TEST_CASE("Прогноз показывает шанс именно следу�
     CHECK(Predict(s, strike, target).hit == Approx(80));
     FixedDice dice;
     int hits = 0;
-    for (int i = 0; i < 50000; ++i) hits += Resolve(s, strike, target, dice).hit;
+    for (int i = 0; i < 50000; ++i) hits += !Resolve(s, strike, target, dice).glanced;
     CHECK(hits / 500.f == Approx(80).epsilon(.01));
     strike.backstab = true;
     CHECK(Predict(s, strike, target).hit == Approx(100));
 }
 
-// Правило пользователя 27.12.2026: случайность боя держим в рамках 25–35%. Меньше скучно, больше непредсказуемо.
+// Рамка 25–35% это пожелание пользователя 27.12.2026: меньше скучно, больше непредсказуемо.
 TEST_CASE("Случайность боя первого акта от 25 до 35 процентов")
 {
     double total = 0;
@@ -204,6 +213,29 @@ TEST_CASE("Случайность боя первого акта от 25 до 35
     MESSAGE("В среднем " << 100 * total / counted << "% по " << counted << " врагам");
     CHECK(total / counted >= .25);
     CHECK(total / counted <= .35);
+}
+
+// Сила равного врага идёт обратным расчётом от цели equalFight в Assets/rules/enemies.json. Тест сам называет нужную поправку урона.
+TEST_CASE("Равный враг: дозорный у входа побеждает автоатаку так часто, как задано целью")
+{
+    const Enemy* sentry = std::find_if(std::begin(kEnemies), std::end(kEnemies), [](const Enemy& enemy) { return std::string(enemy.game) == "GoblinSentryF1"; });
+    REQUIRE(sentry != std::end(kEnemies));
+    const Fighter hero = Hero(sentry->visit);
+    const auto wins = [&](float share) {
+        Fighter foe = Foe(*sentry);
+        foe.strike.damage.low *= share;
+        foe.strike.damage.high *= share;
+        return Fight(s, hero, foe, {}, 4000).wins;
+    };
+    float weak = .3f, strong = 3; // во сколько раз сменить урон, чтобы выйти на цель
+    for (int i = 0; i < 12; ++i) {
+        const float middle = (weak + strong) / 2;
+        (wins(middle) > kEqualFight ? weak : strong) = middle;
+    }
+    const float now = wins(1);
+    INFO("побед " << 100 * now << "%, цель " << 100 * kEqualFight << "%. Умножьте ownDamage в Assets и урон в act1_enemies.inc на " << weak);
+    CHECK(std::fabs(now - kEqualFight) < .03f);
+    CHECK(wins(1.3f) < now); // враг сильнее, побед меньше
 }
 
 TEST_CASE("Слово «Опасность» по шансу победы")
@@ -229,7 +261,7 @@ TEST_CASE("Слово «Опасность» у знакомых врагов п
         MESSAGE(std::string(enemy.name) << ", заход " << enemy.visit << ": " << CombatReport::ThreatText(word));
     }
     CHECK(words["WolfGreyF1 2"] == Threat::Fair);          // волк у входа в Развалины
-    CHECK(words["GoblinSentryF1 2"] == Threat::Fair);      // дозорный
+    CHECK(words["GoblinSentryF1 2"] == Threat::Dangerous); // дозорный, равный враг
     CHECK(words["WolfTutorWhite 3"] == Threat::Dangerous); // Белый волк
     CHECK(words["SnakeF10 2"] == Threat::Grave);
     CHECK(words["OgreGipatF5 2"] == Threat::Deadly);
