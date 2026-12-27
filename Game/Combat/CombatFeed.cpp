@@ -124,10 +124,10 @@ void RollScope::Finish(bool magic, float bonus, float score, int defense, float 
     prepared.Add(attacker, victim, Tick(), roll);
 } catch (...) {}
 
-void RollScope::Modern(float accuracy, float bonus, float place, float dodge, float levelled, float chance, float rolled) noexcept try {
+void RollScope::Modern(float accuracy, float bonus, float place, float dodge, float chance, float rolled) noexcept try {
     roll = {};
     roll.known = roll.modern = true;
-    roll.accuracy = accuracy; roll.bonus = bonus; roll.place = -place; roll.dodge = dodge; roll.levelled = levelled; roll.chance = chance; roll.score = rolled;
+    roll.accuracy = accuracy; roll.bonus = bonus; roll.place = -place; roll.dodge = dodge; roll.chance = chance; roll.score = rolled;
     baseKnown = false;
     prepared.Add(attacker, victim, Tick(), roll);
 } catch (...) {}

@@ -446,7 +446,6 @@ private:
                            // активизированы
 public:
     Talents::State talents; // недолгие последствия умений героя, в сохранение не идут
-    NewCombat::HitDebt hitDebt; // выравнивание попаданий этого бойца, в сохранение не идёт
     bool IsReading() const;
     float ReadingGuard() const;       // «Железная воля»: доля урона, которая проходит во время чтения
     float CastSpeed(CSpell *pSpell) const; // во сколько раз умения ускоряют это чтение
@@ -644,7 +643,7 @@ private:
     BOOL CreateCurrentWeaponAttackPortion(SRPGAttackPortion &ap, BOOL bBackstab,
                                           ERPGHitLocations eAttackLocation, bool bCalledShot, bool leftHand=false);
     // вычислить попали ли по цели
-    bool DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, CUnit *pAttacker, float bonus, CombatFeed::RollScope &observed);
+    bool DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, float bonus, CombatFeed::RollScope &observed);
     bool DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttacker, float accuracyBonus=0);
     // если в оружии есть спелл он должен быть использован
     // delivered: удар был издалека и уже попал, чары действуют у самой цели

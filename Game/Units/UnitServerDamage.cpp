@@ -208,8 +208,8 @@ void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
     L1NeedPlaySuffer(CalcSufferDirection(pAttacker, bAreaSpell));
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// Новый бой: один бросок с выравниванием по долгу бьющего. Правила: Combat/NewCombat.h.
-bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, CUnit *pAttacker, float bonus,
+// Новый бой: один бросок. Правила: Combat/NewCombat.h.
+bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, float bonus,
                                   CombatFeed::RollScope &observed)
 {
     // Насторожённого врасплох не застать.
@@ -220,18 +220,10 @@ bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike 
     strike.accuracyBonus = bonus;
     const auto rules = NewCombat::Current();
     const auto target = NewCombat::TargetOf(rules, *this);
-    // Стрела помнит долг на миг выстрела, а считается он на миг попадания.
-    auto *striker = pAttacker ? dynamic_cast<CUnitServer *>(pAttacker->GetUnitSpecific()) : nullptr;
-    const unsigned now = theWorldServer.GetSegmentTimeCounter();
-    strike.debt = striker ? striker->hitDebt.Now(now) : 0;
-    const float usual = NewCombat::HitChance(rules, strike.accuracy + bonus, target.dodge, strike.part, strike.aimed, strike.backstab);
     const float chance = NewCombat::HitChance(rules, strike, target, strike.part);
     const float roll = random.GetFloat(0, 100);
     const bool hit = roll < chance;
-    if (striker && !strike.backstab)
-        striker->hitDebt.Settle(now, usual, hit);
-    observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge,
-                    chance - usual, chance, roll);
+    observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge, chance, roll);
     strike.glance = hit ? 1 : NewCombat::GlanceShare(rules);
     portion.fpToHit = strike.glance > 0 ? FLT_MAX : -FLT_MAX;
     if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг ударил вскользь или промахнулся
@@ -246,7 +238,7 @@ bool CUnitServer::DetermineHit(SRPGAttackPortion *pAttackPortion, CUnit *pAttack
     CombatFeed::RollScope observedRoll(pAttacker, lpUnit);
     if (auto *owner = ModRuntime::Current())
         if (NewCombat::Strike *strike = owner->StrikeOf(*pAttackPortion))
-            return DetermineNewHit(*pAttackPortion, *strike, pAttacker, Max(0.f, accuracyBonus), observedRoll);
+            return DetermineNewHit(*pAttackPortion, *strike, Max(0.f, accuracyBonus), observedRoll);
     float fToHit = FLT_MAX;
     bool bMagicAttack = pAttackPortion->IsMagicAttack();
     if(auto* owner=ModRuntime::Current();owner&&!owner->CombatSetting("JMVAttacks")&&owner->CombatSetting("JMVShit"))

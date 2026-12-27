@@ -77,7 +77,6 @@ Fighter Hero(int visit)
     hero.period = skill < 16 ? 50.f : 55.f;
     hero.strike.accuracy = HeroAccuracy(s, -8);
     hero.strike.critChance = s.critStarterDagger;
-    hero.strike.levelling = s.levelling;
     const float damage = Between(float(skill), &Step::damage) * 1.25f * 1.08f;
     hero.strike.damage = {damage * .91f, damage * 1.09f};
     hero.target.dodge = 15 + (skill - 5) * .12f;
@@ -94,7 +93,6 @@ Fighter Foe(const Enemy& enemy)
     foe.strike.damage = {enemy.low, enemy.high};
     foe.strike.critChance = enemy.crit;
     foe.strike.critPower = enemy.critPower;
-    foe.strike.levelling = s.levelling;
     foe.strike.share[0] = 0;
     foe.strike.share[enemy.type] = 1;
     foe.target.dodge = EnemyDodge(s, enemy.defense, 1, 0);
@@ -118,15 +116,14 @@ Price PriceOf(const Fighter& hero, const Fighter& foe)
     int wins = 0;
     for (int fight = 0; fight < fights; ++fight) {
         Wounds other(foe.frame);
-        HitDebt heroDebt, foeDebt;
         float heroNext = 0, foeNext = FirstAnswer(foe.period, dice), lost = 0;
         while (!other.Dead() && other.Left() >= foe.fear) {
             if (heroNext <= foeNext) {
-                const Outcome blow = Swing(s, hero.strike, foe.target, heroDebt, dice);
+                const Outcome blow = Resolve(s, hero.strike, foe.target, dice);
                 other.Hit(blow.part, blow.damage);
                 heroNext += hero.period;
             } else {
-                const Outcome blow = Swing(s, foe.strike, hero.target, foeDebt, dice);
+                const Outcome blow = Resolve(s, foe.strike, hero.target, dice);
                 lost += blow.damage * hero.frame.vitality[blow.part] / hero.frame.part[blow.part];
                 foeNext += foe.period;
             }
@@ -161,54 +158,17 @@ float Dealt(const Moves& moves, float duration, float heroHealth)
 
 TEST_SUITE_BEGIN("Опасность и случайность");
 
-TEST_CASE("Выравнивание не меняет среднюю меткость, но режет длинные серии")
-{
-    for (const float chance : {20.f, 50.f, 67.f, 80.f}) {
-        CAPTURE(chance);
-        FixedDice dice;
-        HitDebt debt;
-        const int blows = 200000;
-        int hits = 0, row = 0, longest = 0;
-        for (int i = 0; i < blows; ++i) {
-            const bool hit = dice() < Levelled(s, chance, 50, debt.value);
-            debt.Settle(0, chance, hit);
-            hits += hit;
-            row = hit ? 0 : row + 1;
-            longest = (std::max)(longest, row);
-        }
-        CHECK(std::fabs(100.f * hits / blows - chance) < 1);
-        if (chance >= 50) CHECK(longest <= 6); // без выравнивания бывает и пятнадцать
-    }
-}
-
-TEST_CASE("Долг: промах поднимает следующий шанс, попадание опускает, пауза обнуляет")
-{
-    HitDebt debt;
-    debt.Settle(1000, 60, false);
-    CHECK(Levelled(s, 60, 50, debt.Now(1010)) == Approx(90));
-    CHECK(Levelled(s, 60, 0, debt.Now(1010)) == Approx(60)); // ползунок на нуле
-    debt.Settle(1010, 60, true);
-    CHECK(debt.Now(1010) == Approx(20));
-    CHECK(debt.Now(1010 + HitDebt::kPause) == Approx(20));
-    CHECK(debt.Now(1011 + HitDebt::kPause) == 0);
-    for (int i = 0; i < 50; ++i) debt.Settle(1020, 95, false);
-    CHECK(debt.value == Approx(100));
-    CHECK(Levelled(s, 60, 100, debt.value) == Approx(s.maxHit));
-}
-
-TEST_CASE("Прогноз показывает шанс именно следующего удара")
+TEST_CASE("Прогноз показывает шанс полного удара")
 {
     Strike strike;
     strike.accuracy = 75;
-    strike.levelling = 50;
-    strike.debt = 40;
     Target target;
     target.dodge = 15;
-    CHECK(Predict(s, strike, target).hit == Approx(80));
+    CHECK(Predict(s, strike, target).hit == Approx(60));
     FixedDice dice;
     int hits = 0;
     for (int i = 0; i < 50000; ++i) hits += !Resolve(s, strike, target, dice).glanced;
-    CHECK(hits / 500.f == Approx(80).epsilon(.01));
+    CHECK(hits / 500.f == Approx(60).epsilon(.01));
     strike.backstab = true;
     CHECK(Predict(s, strike, target).hit == Approx(100));
 }

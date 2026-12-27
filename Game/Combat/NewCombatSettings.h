@@ -44,8 +44,6 @@ inline constexpr Slider kSliders[] = {
         "Every enemy has an attack value: 3 for the first wolf, 12 for the goblin sentry. Each point adds this much accuracy. Example: 0.6 gives the sentry 7, 1.0 gives 12. Higher: strong enemies hit more often, weak ones hardly change."},
     {"combat_new_glance", "Hitting", "Glancing blow instead of a miss", &Settings::glance, 0, 95, 5, "%.0f%%",
         "Everybody, enemies too. A blow that fails its accuracy still slides over the target with this share of its strength, without a critical hit or the spell of the weapon. Accuracy is then the chance of a full blow. Higher: fights go more alike. 0: such a blow misses."},
-    {"combat_new_levelling", "Hitting", "Evening out of hits and misses", &Settings::levelling, 0, 100, 5, "%.0f%%",
-        "Everybody, enemies too. Every glancing blow or miss raises the chance of a full blow next time and every full blow lowers it, so long rows are rare and two equal fights go alike. The usual accuracy stays the same, the forecast shows the chance of the very next blow. 0: every blow is on its own, 100: hits and misses almost take turns."},
 
     {"combat_new_dodge_base", "Dodging", "Dodge of every hero", &Settings::dodgeBase, 0, 30, 1, "%.0f%%",
         "Heroes only. The dodge a hero has before dexterity and armour. Higher: all enemies miss heroes more often."},

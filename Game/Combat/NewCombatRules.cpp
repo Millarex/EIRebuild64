@@ -287,9 +287,6 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
         const float share = mod ? mod->EnemyDamage(unit.GetPrototype()->szName) : 1;
         strike.damage = {strike.damage.low * share, strike.damage.high * share};
     }
-    // Сила выравнивания пока одна на всех. Умение, которое её меняет, поправит здесь поле своего героя.
-    strike.levelling = s.levelling;
-    if (!rested) strike.debt = attacker.hitDebt.Now(theWorldServer.GetSegmentTimeCounter());
     // Умения есть только у купивших их, у врагов эти ячейки пусты.
     if (!rested && Talents::State::Ready(attacker.talents.riposte, theWorldServer.GetSegmentTimeCounter()))
         strike.power = Talents::Faster(s.riposteDamage);

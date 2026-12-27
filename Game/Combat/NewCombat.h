@@ -22,7 +22,6 @@ struct Settings {
     float masteryWorst = 60;
     float headPenalty = 30, handPenalty = 10, legPenalty = 5;
     float enemyHit = 75, enemyHitPerAttack = .6f, enemyHitMax = 95;
-    float levelling = 0;                             // выравнивание полных ударов, процент долга; 0: каждый удар сам по себе
     float glance = 50;                               // скользящий удар вместо промаха, процент силы; 0: промах без урона
     // Уворот
     float dodgeBase = 5, dodgePerDexterity = 1, dodgeMax = 40;
@@ -101,7 +100,7 @@ inline float EnemyAccuracy(const Settings& s, float attack)
     return (std::min)(s.enemyHitMax, s.enemyHit + s.enemyHitPerAttack * attack);
 }
 
-// Обычный шанс, без выравнивания. aimed: часть тела выбрал игрок. Случайная часть попадание не ухудшает.
+// aimed: часть тела выбрал игрок. Случайная часть попадание не ухудшает.
 inline float HitChance(const Settings& s, float accuracy, float dodge, int part, bool aimed, bool backstab)
 {
     if (backstab) return 100;
@@ -111,29 +110,6 @@ inline float HitChance(const Settings& s, float accuracy, float dodge, int part,
 // Удар, которому не хватило меткости, не пропадает, а скользит: проходит доля силы (решение пользователя 27.12.2026, после аудита боя).
 // Шанс попасть поэтому значит шанс полного удара.
 inline float GlanceShare(const Settings& s) { return Clamp(s.glance, 0, 95) * .01f; }
-
-// Выравнивание. Каждый скользящий удар или промах копит бойцу долг удачи, каждый полный его тратит: долг растёт на обычный шанс и падает на 100
-// при полном ударе. Доля strength долга прибавляется к шансу следующего удара. Средняя меткость та же, но длинные серии редки.
-// С 27.12.2026 выключено (0): серию промахов заменил скользящий удар, см. GlanceShare.
-// Правило одно для героев и врагов, прогноз показывает уже выровненный шанс.
-inline float Levelled(const Settings& s, float chance, float strength, float debt)
-{
-    return Clamp(chance + strength * .01f * debt, s.minHit, s.maxHit);
-}
-
-// Долг одного бойца. Живёт, пока он дерётся: после паузы новый бой начинается с нуля. В сохранение не идёт.
-struct HitDebt {
-    static constexpr unsigned kPause = 10 * 15; // десять секунд, в тиках игры
-    float value = 0;
-    unsigned at = 0;
-    float Now(unsigned tick) const { return tick - at <= kPause ? value : 0; }
-    // chance: обычный шанс этого удара. Внезапная атака не промахивается и в счёт не идёт.
-    void Settle(unsigned tick, float chance, bool hit)
-    {
-        value = Clamp(Now(tick) + chance - (hit ? 100 : 0), -100, 100);
-        at = tick;
-    }
-};
 
 // ---------------------------------------------------------------- уворот и скорость
 
@@ -317,7 +293,6 @@ struct Strike {
     bool reply = false;                      // ответ второй рукой, новых ответов не вызывает
     bool surgeon = false;                    // «Хирург»: раны рук и ног глубже
     float glance = 1;                        // меньше единицы: удар вышел скользящим, это доля его силы. Крита у него нет
-    float levelling = 0, debt = 0;           // выравнивание: своя сила у каждого бойца и его долг перед этим ударом
 };
 
 struct Target {
@@ -329,8 +304,7 @@ struct Target {
 // Шанс именно этого удара.
 inline float HitChance(const Settings& s, const Strike& strike, const Target& target, int part)
 {
-    const float chance = HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, part, strike.aimed, strike.backstab);
-    return strike.backstab ? chance : Levelled(s, chance, strike.levelling, strike.debt);
+    return HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, part, strike.aimed, strike.backstab);
 }
 
 inline int MainType(const Strike& strike)
