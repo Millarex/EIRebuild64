@@ -18,6 +18,6 @@
     "infoScale": 2.135, "footShake": 1.5
   },
   "prefabs": [
-    { "game": "TrollBlackSlowF16", "name": "Старый зелёный тролль", "tier": 31, "health": 565, "attack": 72, "defense": 72, "damage": [68.56, 72.08], "power": 1167724, "reward": 7426, "drop": ["trollgreen05", "material.troll green [17]"], "lootNorm": 10, "id": "c90304df-de99-4139-885a-26957d6df34b" }
+    { "game": "TrollBlackSlowF16", "name": "Старый зелёный тролль", "tier": 31, "health": 565, "attack": 72, "defense": 72, "damage": [68.56, 72.08], "power": 1167724, "reward": 7426, "drop": ["trollgreen05", "material.troll green [17]"], "id": "c90304df-de99-4139-885a-26957d6df34b" }
   ]
 }

@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <vector>
 
 namespace NewCombat {
 
@@ -22,13 +21,14 @@ struct Settings {
     float masteryPenalty = 25, masteryShortage = 40; // нехватка, дающая этот штраф, дальше по 1% за единицу
     float masteryWorst = 60;
     float headPenalty = 20, handPenalty = 10, legPenalty = 5;
-    float enemyHit = 60, enemyHitPerAttack = .4f, enemyHitMax = 95;
+    float enemyHit = 75, enemyHitPerAttack = .6f, enemyHitMax = 95;
+    float levelling = 50;                            // выравнивание попаданий, процент долга; 0: каждый удар сам по себе
     // Уворот
     float dodgeBase = 5, dodgePerDexterity = 1, dodgeMax = 40;
     float dodgeLight = 10, dodgeMedium = 5, dodgeHeavy = 0, dodgeSuperHeavy = -5;
     float dodgeLegWound = 6;
     float overloadPenalty = 2;                       // за каждые 10% нагрузки сверх половины, уворот и скорость
-    float enemyDodge = 5, enemyDodgePerDefense = .5f, enemyDodgeMax = 35;
+    float enemyDodge = 5, enemyDodgePerDefense = .6f, enemyDodgeMax = 35;
     // Парирование
     float parryMastery = 10, parryMax = 35;
     // Урон
@@ -40,7 +40,7 @@ struct Settings {
     float armorWear = 1, shieldWear = 5, weaponWear = .1f;
     // Два оружия
     float pairSpeed = 30, pairMastery = 15;
-    // Ручки для подбора сложности, сейчас ничего не меняют
+    // Ручки для подбора сложности, сейчас ничего не меняют: утверждённые числа врагов лежат в Assets/rules/enemies.json
     float enemyDamage = 100;                         // урон врагов, процент от нынешнего
     float enemyHealth = 100;                         // сколько ударов держат враги, процент от нынешнего
     float bowDamage = 85;                            // лук и арбалет отряда: первые выстрелы бесплатны, см. docs/engine/act-1-balance.md
@@ -100,12 +100,34 @@ inline float EnemyAccuracy(const Settings& s, float attack)
     return (std::min)(s.enemyHitMax, s.enemyHit + s.enemyHitPerAttack * attack);
 }
 
-// aimed: часть тела выбрал игрок. Случайная часть попадание не ухудшает.
+// Обычный шанс, без выравнивания. aimed: часть тела выбрал игрок. Случайная часть попадание не ухудшает.
 inline float HitChance(const Settings& s, float accuracy, float dodge, int part, bool aimed, bool backstab)
 {
     if (backstab) return 100;
     return Clamp(accuracy - dodge - (aimed ? PartPenalty(s, part) : 0), s.minHit, s.maxHit);
 }
+
+// Выравнивание. Каждый промах копит бойцу долг удачи, каждое попадание его тратит: долг растёт на обычный шанс и падает на 100
+// при попадании. Доля strength долга прибавляется к шансу следующего удара. В среднем бой попадает так же часто,
+// но длинные серии промахов и попаданий редки. Правило одно для героев и врагов, прогноз показывает уже выровненный шанс.
+inline float Levelled(const Settings& s, float chance, float strength, float debt)
+{
+    return Clamp(chance + strength * .01f * debt, s.minHit, s.maxHit);
+}
+
+// Долг одного бойца. Живёт, пока он дерётся: после паузы новый бой начинается с нуля. В сохранение не идёт.
+struct HitDebt {
+    static constexpr unsigned kPause = 10 * 15; // десять секунд, в тиках игры
+    float value = 0;
+    unsigned at = 0;
+    float Now(unsigned tick) const { return tick - at <= kPause ? value : 0; }
+    // chance: обычный шанс этого удара. Внезапная атака не промахивается и в счёт не идёт.
+    void Settle(unsigned tick, float chance, bool hit)
+    {
+        value = Clamp(Now(tick) + chance - (hit ? 100 : 0), -100, 100);
+        at = tick;
+    }
+};
 
 // ---------------------------------------------------------------- уворот и скорость
 
@@ -288,6 +310,7 @@ struct Strike {
     float power = 1, ambush = 1;             // «Зуб за зуб» и «Убийца»: множитель удара и только внезапной атаки
     bool reply = false;                      // ответ второй рукой, новых ответов не вызывает
     bool surgeon = false;                    // «Хирург»: раны рук и ног глубже
+    float levelling = 0, debt = 0;           // выравнивание: своя сила у каждого бойца и его долг перед этим ударом
 };
 
 struct Target {
@@ -295,6 +318,13 @@ struct Target {
     float armor[PartCount][DamageTypeCount] = {};
     float guard = 1;                         // «Железная воля»: доля прошедшего урона
 };
+
+// Шанс именно этого удара.
+inline float HitChance(const Settings& s, const Strike& strike, const Target& target, int part)
+{
+    const float chance = HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, part, strike.aimed, strike.backstab);
+    return strike.backstab ? chance : Levelled(s, chance, strike.levelling, strike.debt);
+}
 
 inline int MainType(const Strike& strike)
 {
@@ -333,70 +363,7 @@ inline float RestedAction(float action, float wound, float haste)
 // Полное здоровье без Усиления и Ослабления: в моде каждая единица даёт полпроцента.
 inline float RestedHealth(float health, float strengthen) { return health / (std::max)(.05f, 1 + strengthen * .005f); }
 
-// ---------------------------------------------------------------- магия врага в подписи «Враг: …»
-
-// Одно действие врага: удар оружием или заклинание. Время в тиках игры, их 15 в секунду.
-struct Act {
-    float damage = 0;      // сколько в среднем снимет у героя
-    float seen = 0;        // урон, по которому выбирает ИИ: без промахов
-    float time = 1, mana = 0;
-    bool spell = false;
-};
-// Веса, по которым ИИ врага выбирает действие (CAISpellCaster::CalcAttackCost, в моде раздел gameplay SPELLADDON.INI).
-struct Taste { float weapon = 1, spell = 1.3f, magic = 3, kick = 2; };
-
-inline float Appeal(const Taste& taste, const Act& act, float health)
-{
-    const int seen = int(act.seen);
-    return seen * (act.spell ? taste.spell : taste.weapon) + (act.spell ? taste.magic : 0)
-        - (seen > 0 ? int(health) / seen : 20) * taste.kick;
-}
-
-// Урон врага за бой такой длины. Враг начинает с полной маной, берёт самое выгодное действие из доступных
-// и неохотно повторяет одно заклинание подряд в первые 91 тик (ModTactical::Score). Без маны бьёт оружием или ждёт.
-inline float FightDamage(const std::vector<Act>& acts, const Taste& taste, float duration, float mana, float manaPerTick, float health)
-{
-    const float pool = mana;
-    float strongest = 8, dealt = 0, now = 0, startedAt = 0;
-    for (const Act& act : acts) strongest = (std::max)(strongest, act.seen);
-    const Act* last = nullptr;
-    // Дальше четырёхсот действий картина уже не меняется, остаток боя идёт в том же темпе.
-    for (int step = 0; step < 400 && now < duration; ++step) {
-        const Act* best = nullptr;
-        float bestAppeal = 0, wait = 0;
-        for (const Act& act : acts) {
-            if (act.mana > mana + .0001f) {
-                if (manaPerTick > 0 && act.mana <= pool) {
-                    const float needed = (act.mana - mana) / manaPerTick;
-                    wait = wait > 0 ? (std::min)(wait, needed) : needed;
-                }
-                continue;
-            }
-            float appeal = Appeal(taste, act, health);
-            if (&act == last && now - startedAt < 91) appeal -= strongest * .45f * (1 - (now - startedAt) / 91);
-            if (!best || appeal > bestAppeal) { best = &act; bestAppeal = appeal; }
-        }
-        if (!best && wait <= 0) return dealt;
-        const float time = (std::max)(1.f, best ? best->time : wait);
-        if (best) {
-            dealt += best->damage * (std::min)(1.f, (duration - now) / time);
-            mana -= best->mana;
-            if (best->spell) { last = best; startedAt = now; }
-        }
-        now += time;
-        mana = (std::min)(pool, mana + manaPerTick * time);
-    }
-    return now > 0 && now < duration ? dealt * duration / now : dealt;
-}
-
-// Чего стоит победа: доля полного здоровья, которую герой в среднем отдаст, пока убивает врага один на один.
-// От единицы враг в среднем убивает раньше. Слова и цвета подписи в окне врага: ThreatText, ThreatColor.
-enum class Threat { Weak, Fair, Dangerous, Grave, Deadly };
-inline Threat ThreatOf(float lostShare)
-{
-    return lostShare < .2f ? Threat::Weak : lostShare < .45f ? Threat::Fair : lostShare < .75f ? Threat::Dangerous
-        : lostShare < 1 ? Threat::Grave : Threat::Deadly;
-}
+// ---------------------------------------------------------------- исход удара
 
 struct Outcome {
     bool hit = false, parried = false, blocked = false, crit = false;
@@ -429,7 +396,7 @@ inline int RandomPart(int cell)
     return parts[cell % 20];
 }
 
-// roll(): равномерное число от 0 до 100, 100 не входит. Каждый удар сам по себе, серий нет.
+// roll(): равномерное число от 0 до 100, 100 не входит. Долг бойца перед ударом лежит в strike.
 template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, const Target& target, Roll&& roll)
 {
     Outcome result;
@@ -437,7 +404,7 @@ template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, co
     result.crit = roll() < CritChance(strike);
     result.raw = (strike.damage.low + (strike.damage.high - strike.damage.low) * roll() * .01f)
         * DamageMultiplier(s, strike, result.crit, strike.backstab);
-    result.hit = roll() < HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, result.part, strike.aimed, strike.backstab);
+    result.hit = roll() < HitChance(s, strike, target, result.part);
     if (!result.hit) return result;
     result.parried = roll() < (strike.unparried || strike.backstab ? 0 : target.parry);
     if (result.parried) return result;
@@ -459,7 +426,7 @@ inline Forecast Predict(const Settings& s, const Strike& strike, const Target& t
     const bool crit = CritChance(strike) >= 100;
     const float multiplier = DamageMultiplier(s, strike, crit, strike.backstab);
     const auto add = [&](int part, float weight) {
-        result.hit += weight * HitChance(s, strike.accuracy + strike.accuracyBonus, target.dodge, part, strike.aimed, strike.backstab);
+        result.hit += weight * HitChance(s, strike, target, part);
         result.low += weight * Pass(s, strike, target, part, strike.damage.low * multiplier, 0, crit);
         result.high += weight * Pass(s, strike, target, part, strike.damage.high * multiplier, 0, crit);
     };

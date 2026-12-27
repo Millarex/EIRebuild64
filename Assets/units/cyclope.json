@@ -19,8 +19,8 @@
     "seenBySight": 2, "seenByLife": 2, "bodyTall": 0.35, "infoScale": 3.3, "footShake": 1.5
   },
   "prefabs": [
-    { "game": "CyclopsA16", "name": "Циклоп", "tier": 28, "health": 329, "attack": 79, "defense": 79, "damage": [107.6, 136.73], "attackCost": 72, "power": 791730, "reward": 15960, "drop": ["cyclopeye00", "material.ogre snow leather [6]"], "lootNorm": 10, "id": "1ea17087-0bd1-41ae-b300-69df9a4df0f1" },
-    { "game": "CyclopsA17", "name": "Циклоп", "tier": 34, "health": 421, "attack": 98, "defense": 98, "damage": [108.94, 147.39], "attackRange": 17, "power": 3087420, "reward": 15960, "drop": ["cyclopeye01", "material.ogre snow leather [32]"], "strength": 51, "noDeathFear": false, "sight": 18, "bodyTall": 0.4, "infoScale": 3.45, "lootNorm": 10, "id": "9b7f96ec-f3a4-4ac2-a757-c8d4bba86121" },
-    { "game": "CyclopsA18", "name": "Циклоп", "tier": 43, "health": 822, "armor": 29.85, "attack": 126, "defense": 126, "damage": [146.83, 198.81], "attackRange": 19, "power": 21454870, "reward": 152650, "drop": ["cyclopeye02", "material.ogre black leather [60]"], "strength": 54, "dexterity": 31, "skillGeneral": 90, "sight": 19, "bodyTall": 0.55, "infoScale": 3.6, "footShake": 2, "lootNorm": 10, "id": "42c01a1c-631f-4b46-b577-fa88e8577406" }
+    { "game": "CyclopsA16", "name": "Циклоп", "tier": 28, "health": 329, "attack": 79, "defense": 79, "damage": [107.6, 136.73], "attackCost": 72, "power": 791730, "reward": 15960, "drop": ["cyclopeye00", "material.ogre snow leather [6]"], "id": "1ea17087-0bd1-41ae-b300-69df9a4df0f1" },
+    { "game": "CyclopsA17", "name": "Циклоп", "tier": 34, "health": 421, "attack": 98, "defense": 98, "damage": [108.94, 147.39], "attackRange": 17, "power": 3087420, "reward": 15960, "drop": ["cyclopeye01", "material.ogre snow leather [32]"], "strength": 51, "noDeathFear": false, "sight": 18, "bodyTall": 0.4, "infoScale": 3.45, "id": "9b7f96ec-f3a4-4ac2-a757-c8d4bba86121" },
+    { "game": "CyclopsA18", "name": "Циклоп", "tier": 43, "health": 822, "armor": 29.85, "attack": 126, "defense": 126, "damage": [146.83, 198.81], "attackRange": 19, "power": 21454870, "reward": 152650, "drop": ["cyclopeye02", "material.ogre black leather [60]"], "strength": 54, "dexterity": 31, "skillGeneral": 90, "sight": 19, "bodyTall": 0.55, "infoScale": 3.6, "footShake": 2, "id": "42c01a1c-631f-4b46-b577-fa88e8577406" }
   ]
 }

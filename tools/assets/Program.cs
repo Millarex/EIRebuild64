@@ -63,6 +63,9 @@ try
         if (command == "diff") foreach (var change in changes) Console.WriteLine("  " + change);
         if (command == "diff") foreach (var vein in assets.Veins) Console.WriteLine($"  {vein.Location} ({vein.Map}), камень {vein.Object}: теперь жила, {vein.Material.Name} {vein.Amount}");
         if (command == "diff") foreach (var reward in assets.Rewards) Console.WriteLine($"  {reward.Quest}, разговор {reward.Briefing}: дают чертёж, {reward.Blueprint.Name}");
+        if (command == "diff")
+            foreach (var group in assets["prefabs"].GroupBy(asset => assets.Rules.Damage(asset)).OrderBy(group => group.Key))
+                Console.WriteLine($"  Урон {group.Key:0.##}% от записанного: {string.Join(", ", group.Select(asset => asset.Species!.Name).Distinct().Take(8))}, всего врагов и людей {group.Count()}");
         Console.WriteLine(changes.Count == 0 ? $"Все значения те же, что в моде {AuthorFiles.Version}." : $"Отличий от мода {AuthorFiles.Version}: {changes.Count}.{(command == "diff" ? "" : " Список покажет команда diff.")}");
     }
     if (command == "install")

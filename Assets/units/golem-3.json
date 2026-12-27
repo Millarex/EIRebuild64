@@ -20,6 +20,6 @@
     "seenByLife": 1.5, "bodyTall": 0.3, "infoScale": 1.45
   },
   "prefabs": [
-    { "game": "GolemHorizontalF20", "name": "Голем", "tier": 52, "health": 1520, "attack": 127, "defense": 127, "damage": [157.65, 192.68], "power": 138488710, "reward": 1401860, "drop": ["golemheart02", "material.meteoric [10]", "material.diamond [20]", "material.rock [30]"], "lootNorm": 10, "id": "fdf93cd7-06a6-4a8a-b8da-35999052e84f" }
+    { "game": "GolemHorizontalF20", "name": "Голем", "tier": 52, "health": 1520, "attack": 127, "defense": 127, "damage": [157.65, 192.68], "power": 138488710, "reward": 1401860, "drop": ["golemheart02", "material.meteoric [10]", "material.diamond [20]", "material.rock [30]"], "id": "fdf93cd7-06a6-4a8a-b8da-35999052e84f" }
   ]
 }

@@ -20,7 +20,7 @@
     "altitude": 0.2, "perkElemental": 120, "perkFire": 3, "perkLightning": 3, "perkAcid": 3, "perkWiseMan": 1
   },
   "prefabs": [
-    { "game": "AncientCurseM25", "name": "Проклятие", "tier": 66, "health": 9000, "attack": 140, "defense": 135, "damage": [255, 255], "power": 963142501, "reward": 7865170, "spells": ["fireworks{a2;rr2}", "inv_lit{ee8;ee8;a3;xa4;xa1;rr2;fu}", "curse_magic{ee4;ee9;m3;m3;m3;m3;xa3;rr2}", "vamp{ee5;ee3;rr2;xa4}"], "lootNorm": 10, "id": "fc7a806e-2d43-4e7f-81fd-8d8b1af63cb1" },
-    { "game": "CurseAvatar", "name": "Проклятье", "tier": 66, "health": 9000, "attack": 140, "defense": 135, "damage": [255, 255], "power": 963142501, "reward": 7865170, "lootNorm": 10, "id": "22cc4920-9846-46da-9aa9-90dcfd112b25" }
+    { "game": "AncientCurseM25", "name": "Проклятие", "tier": 66, "health": 9000, "attack": 140, "defense": 135, "damage": [255, 255], "power": 963142501, "reward": 7865170, "spells": ["fireworks{a2;rr2}", "inv_lit{ee8;ee8;a3;xa4;xa1;rr2;fu}", "curse_magic{ee4;ee9;m3;m3;m3;m3;xa3;rr2}", "vamp{ee5;ee3;rr2;xa4}"], "id": "fc7a806e-2d43-4e7f-81fd-8d8b1af63cb1" },
+    { "game": "CurseAvatar", "name": "Проклятье", "tier": 66, "health": 9000, "attack": 140, "defense": 135, "damage": [255, 255], "power": 963142501, "reward": 7865170, "id": "22cc4920-9846-46da-9aa9-90dcfd112b25" }
   ]
 }

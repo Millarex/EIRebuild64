@@ -16,8 +16,8 @@
   "prefabs": [
     { "game": "HyenaF5", "name": "Гиена", "tier": 4, "health": 63, "attack": 29, "defense": 29, "damage": [13.97, 16.23], "power": 11687, "reward": 14, "drop": ["hyenaskin", "wmeat1", "wmeat1"], "strength": 38, "id": "cc9118ac-82f8-4f09-b42f-19c32991ecc8" },
     { "game": "HyenaF6", "name": "Гиена", "tier": 10, "health": 86, "attack": 46, "defense": 46, "damage": [18.48, 21.47], "power": 61640, "reward": 36, "drop": ["hyenaskin01", "wmeat2", "wmeat2"], "id": "8f454fba-f472-4bd8-9056-3957cdc8e7f0" },
-    { "game": "HyenaF7", "name": "Гиена", "tier": 16, "health": 123, "attack": 67, "defense": 67, "damage": [24.13, 28.04], "power": 280268, "reward": 152, "drop": ["hyenaskin02", "wmeat3", "wmeat3"], "dexterity": 29, "lootNorm": 5, "id": "ff57da6c-b832-444d-acca-3b86539e9248" },
-    { "game": "HyenaF8", "name": "Гиена", "tier": 22, "health": 167, "attack": 87, "defense": 87, "damage": [41.65, 48.4], "power": 1136572, "reward": 720, "drop": ["hyenaskin03", "wmeat5", "wmeat5"], "strength": 41, "dexterity": 29, "lootNorm": 5, "id": "1dd5fe15-82be-4e21-a7e9-7cae9edc75d8" },
-    { "game": "HyenaF9", "name": "Гиена", "tier": 28, "health": 255, "attack": 108, "defense": 108, "damage": [54.77, 63.65], "power": 4289236, "reward": 3386, "drop": ["hyenaskin04", "wmeat7", "wmeat7"], "strength": 41, "dexterity": 31, "critPower": 82, "bodyTall": 1.1, "lootNorm": 10, "id": "bbdb9b7e-1677-46fe-94d7-afb6c3a52e8e" }
+    { "game": "HyenaF7", "name": "Гиена", "tier": 16, "health": 123, "attack": 67, "defense": 67, "damage": [24.13, 28.04], "power": 280268, "reward": 152, "drop": ["hyenaskin02", "wmeat3", "wmeat3"], "dexterity": 29, "id": "ff57da6c-b832-444d-acca-3b86539e9248" },
+    { "game": "HyenaF8", "name": "Гиена", "tier": 22, "health": 167, "attack": 87, "defense": 87, "damage": [41.65, 48.4], "power": 1136572, "reward": 720, "drop": ["hyenaskin03", "wmeat5", "wmeat5"], "strength": 41, "dexterity": 29, "id": "1dd5fe15-82be-4e21-a7e9-7cae9edc75d8" },
+    { "game": "HyenaF9", "name": "Гиена", "tier": 28, "health": 255, "attack": 108, "defense": 108, "damage": [54.77, 63.65], "power": 4289236, "reward": 3386, "drop": ["hyenaskin04", "wmeat7", "wmeat7"], "strength": 41, "dexterity": 31, "critPower": 82, "bodyTall": 1.1, "id": "bbdb9b7e-1677-46fe-94d7-afb6c3a52e8e" }
   ]
 }

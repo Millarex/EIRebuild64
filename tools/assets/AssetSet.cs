@@ -41,6 +41,7 @@ public sealed partial class AssetSet
         this.root = root;
         this.problems = problems;
         Properties = new PropertyTable(root);
+        LoadRules();
         LoadUnits();
         LoadItems("materials");
         LoadItems("weapons");
@@ -129,6 +130,9 @@ public sealed partial class AssetSet
         var label = name ?? game ?? "без имени";
         if (TakeId(item, $"{file}, \"{label}\"") is not { } id) return null;
         var asset = new Asset { Kind = kind, Id = id, Name = label, File = file, Game = game, Values = values, Species = species };
+        // Норма добычи идёт по ступени, своё число пишут только исключениям.
+        if (kind == "prefabs" && !values.ContainsKey("lootNorm") && values.TryGetValue("tier", out var tier))
+            values["lootNorm"] = JsonSerializer.SerializeToElement(Rules.NormOf(tier.GetInt32()));
         if (name is null && game is null) problems.Error(asset.Where, "у нового ассета нет подписи name");
         foreach (var property in Properties[kind switch { "species" => "body", "prefabs" => "units", _ => kind }])
         {
@@ -195,7 +199,8 @@ public sealed partial class AssetSet
     static IEnumerable<JsonElement> Items(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
-    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards"];
+    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm"];
+    static readonly string[] Sections = ["body", "defaults", "health", "damage"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {
@@ -207,7 +212,7 @@ public sealed partial class AssetSet
                 if (field.Value.ValueKind != JsonValueKind.Array || field.Value.EnumerateArray().Any(entry => entry.ValueKind != JsonValueKind.Object))
                     problems.Error(where, $"{field.Name} должен быть списком объектов");
             }
-            else if (field.Name is not ("body" or "defaults") && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
+            else if (!Sections.Contains(field.Name) && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
         }
     }
 

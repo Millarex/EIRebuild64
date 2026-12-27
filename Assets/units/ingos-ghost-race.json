@@ -12,6 +12,6 @@
     "noDeathFear": true, "skillGeneral": 30, "skillTame": 100, "bodyTall": 0.7, "infoScale": 0.68
   },
   "prefabs": [
-    { "game": "IngosGhostWolf", "name": "Призрачный волк", "tier": 22, "health": 120, "attack": 86, "defense": 80, "damage": [21.74, 25.26], "power": 775945, "reward": 0, "lootNorm": 5, "id": "921eb784-2996-4964-b7b0-65f0f4ab0363" }
+    { "game": "IngosGhostWolf", "name": "Призрачный волк", "tier": 22, "health": 120, "attack": 86, "defense": 80, "damage": [21.74, 25.26], "power": 775945, "reward": 0, "id": "921eb784-2996-4964-b7b0-65f0f4ab0363" }
   ]
 }

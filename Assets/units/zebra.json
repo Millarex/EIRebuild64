@@ -17,10 +17,10 @@
   },
   "prefabs": [
     { "game": "Zebra20", "name": "Зебра", "tier": 7, "health": 46, "attack": 27, "defense": 27, "damage": [9.67, 10.16], "power": 5207, "reward": 21, "drop": ["meat", "meat", "meat", "meat"], "id": "25a54558-bc6f-4924-8619-391d25712956" },
-    { "game": "Zebra40", "name": "Зебра", "tier": 13, "health": 64, "attack": 46, "defense": 46, "damage": [12.56, 13.2], "power": 27261, "reward": 71, "drop": ["meat2", "meat2", "meat", "meat"], "lootNorm": 5, "id": "ce26d28b-f1b3-4421-b2c6-980e3b48e2fb" },
-    { "game": "Zebra60", "name": "Зебра", "tier": 19, "health": 88, "attack": 65, "defense": 65, "damage": [21.25, 22.34], "power": 133785, "reward": 330, "drop": ["meat3", "meat3", "meat2", "meat2"], "dexterity": 36, "lootNorm": 5, "id": "a6406d4e-8522-4a79-9002-a5489e473f2e" },
-    { "game": "Zebra80", "name": "Зебра", "tier": 25, "health": 135, "attack": 85, "defense": 85, "damage": [28.35, 29.8], "power": 570745, "reward": 1566, "drop": ["meat4", "meat4", "meat3", "meat3"], "strength": 25, "dexterity": 38, "lootNorm": 10, "id": "25bea6aa-4b9b-4cd2-8959-2c4f7a397c01" },
-    { "game": "Zebra100", "name": "Зебра", "tier": 31, "health": 177, "attack": 107, "defense": 107, "damage": [37, 38.9], "power": 2223642, "reward": 7270, "drop": ["meat5", "meat5", "meat5", "meat4"], "strength": 25, "dexterity": 38, "lootNorm": 10, "id": "c03b0179-5d72-4e2d-81f9-4c54bfb8294d" },
-    { "game": "Zebra120", "name": "Зебра", "tier": 37, "health": 271, "attack": 127, "defense": 127, "damage": [65.16, 68.49], "power": 8178834, "reward": 32914, "drop": ["meat6", "meat6", "meat6", "meat6"], "strength": 27, "dexterity": 41, "lootNorm": 10, "id": "31704f42-d299-4329-8d25-6bfe710ff956" }
+    { "game": "Zebra40", "name": "Зебра", "tier": 13, "health": 64, "attack": 46, "defense": 46, "damage": [12.56, 13.2], "power": 27261, "reward": 71, "drop": ["meat2", "meat2", "meat", "meat"], "id": "ce26d28b-f1b3-4421-b2c6-980e3b48e2fb" },
+    { "game": "Zebra60", "name": "Зебра", "tier": 19, "health": 88, "attack": 65, "defense": 65, "damage": [21.25, 22.34], "power": 133785, "reward": 330, "drop": ["meat3", "meat3", "meat2", "meat2"], "dexterity": 36, "id": "a6406d4e-8522-4a79-9002-a5489e473f2e" },
+    { "game": "Zebra80", "name": "Зебра", "tier": 25, "health": 135, "attack": 85, "defense": 85, "damage": [28.35, 29.8], "power": 570745, "reward": 1566, "drop": ["meat4", "meat4", "meat3", "meat3"], "strength": 25, "dexterity": 38, "id": "25bea6aa-4b9b-4cd2-8959-2c4f7a397c01" },
+    { "game": "Zebra100", "name": "Зебра", "tier": 31, "health": 177, "attack": 107, "defense": 107, "damage": [37, 38.9], "power": 2223642, "reward": 7270, "drop": ["meat5", "meat5", "meat5", "meat4"], "strength": 25, "dexterity": 38, "id": "c03b0179-5d72-4e2d-81f9-4c54bfb8294d" },
+    { "game": "Zebra120", "name": "Зебра", "tier": 37, "health": 271, "attack": 127, "defense": 127, "damage": [65.16, 68.49], "power": 8178834, "reward": 32914, "drop": ["meat6", "meat6", "meat6", "meat6"], "strength": 27, "dexterity": 41, "id": "31704f42-d299-4329-8d25-6bfe710ff956" }
   ]
 }

@@ -14,6 +14,6 @@
     "tracking": 2, "bodyTall": 1.1, "infoScale": 0.8
   },
   "prefabs": [
-    { "game": "Fox1", "tier": 28, "health": 255, "attack": 108, "defense": 108, "damage": [49.79, 57.86], "reward": 3386, "drop": ["hyenaskin04", "wmeat7", "wmeat7"], "lootNorm": 10, "id": "dec87b45-741c-4860-ba82-894c649c53d7" }
+    { "game": "Fox1", "tier": 28, "health": 255, "attack": 108, "defense": 108, "damage": [49.79, 57.86], "reward": 3386, "drop": ["hyenaskin04", "wmeat7", "wmeat7"], "id": "dec87b45-741c-4860-ba82-894c649c53d7" }
   ]
 }

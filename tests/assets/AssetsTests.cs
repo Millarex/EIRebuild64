@@ -25,14 +25,14 @@ public sealed class AssetsTests : IDisposable
         foreach (var (file, text) in Schema.Files(assets.Properties)) Assert.Equal(text, File.ReadAllText(Path.Combine(work.Assets, "_schema", file)));
     }
 
-    /// <summary>Намеренные отличия от мода: docs/engine/act-1-balance.md. Новая группа правок дописывается сюда.</summary>
+    /// <summary>Намеренные отличия от мода: docs/engine/act-1-balance.md. Новая группа правок дописывается сюда. Здоровье меняет общее правило rules/enemies.json.</summary>
     [Fact]
     public void OnlyIntendedValuesDifferFromTheMod()
     {
         var changes = work.AllChanges();
         Assert.NotEmpty(changes);
         // Стартовый кинжал стал слабее, а два сильных разбойника с таким же получили другой, чтобы остаться сильными.
-        Assert.All(changes, change => Assert.Matches("^((Goblin|Snake|Toad|Boar)\\w*: (health|damage) |cheat dagger: (damage|durability|shops) |Human Kania Gang DG F(10|105): (weapon|weapon2|drop) )", change));
+        Assert.All(changes, change => Assert.Matches("^(.+: health |cheat dagger: (damage|durability|shops) |Human Kania Gang DG F(10|105): (weapon|weapon2|drop) )", change));
     }
 
     [Fact]
@@ -46,6 +46,80 @@ public sealed class AssetsTests : IDisposable
         // Битые задания не трогаем: с Воеводы и Демона падает всё, как в моде.
         Assert.Equal(["0"], rows["Human Gipath NPC Warlord F6"]);
         Assert.Equal(["0"], rows["Human Gipath NPC Demon F7"]);
+    }
+
+    static Dictionary<string, string[]> Lua(BuildOutput output, string table) => LuaTables.Rows(System.Text.Encoding.UTF8.GetString(output.Tables), table);
+
+    static float Health(BuildOutput output, string game) =>
+        BitConverter.ToSingle(Tlv.Read(Record(output.Units, 3, game)).First(field => field.Id == 9).Data);
+
+    /// <summary>В файлах врагов лежат числа мода, сложность складывается из общего правила, вида и личной поправки.</summary>
+    [Fact]
+    public void EnemyStrengthComesFromTheRuleTheKindAndTheEnemyItself()
+    {
+        var (assets, _, output) = work.Build();
+        var damage = Lua(output, "EnemyDamage");
+        Assert.Equal(53, Health(output, "GoblinF2"));   // 27 × (128% + 0,65% × 17) × 140%
+        Assert.Equal(["112"], damage["GoblinF2"]);      // 80% × 140%
+        Assert.Equal(87, Health(output, "SnakeF10"));
+        Assert.Equal(["160"], damage["SnakeF10"]);
+        Assert.Equal(117, Health(output, "HROrcMaleF5")); // атака орка это его навык ближнего боя
+        Assert.Equal(["80"], damage["HROrcMaleF5"]);
+        Assert.Equal(26, EnemyRules.Attack(assets["prefabs"].First(asset => asset.Game == "HROrcMaleF5")));
+        Assert.Equal(590, Health(output, "CyclopsA16")); // правило упёрлось в предел 180%
+
+        work.Edit(Goblin, file => Prefab(file, GoblinF3)["ownHealth"] = 50);
+        work.Edit("units/snake.json", file => file["defaults"]!["kindDamage"] = 100);
+        work.Edit("rules/enemies.json", file => file["lootNorm"]![0]!["units"] = 4);
+        output = work.Build().Output;
+        Assert.Equal(30, Health(output, GoblinF3));
+        Assert.Equal(["80"], Lua(output, "EnemyDamage")["SnakeF10"]);
+        Assert.Equal(["4"], Lua(output, "LootNorm")[GoblinF3]);
+    }
+
+    /// <summary>Битые задания: числа Воеводы и Демона остаются как в моде.</summary>
+    [Theory]
+    [InlineData("Human Gipath NPC Warlord F6")]
+    [InlineData("Human Gipath NPC Demon F7")]
+    public void BrokenQuestBossesKeepTheNumbersOfTheMod(string game)
+    {
+        var (_, author, output) = work.Build();
+        Assert.Equal(Record(author.Units, 3, game), Record(output.Units, 3, game));
+        Assert.DoesNotContain(game, Lua(output, "EnemyDamage").Keys);
+    }
+
+    [Theory]
+    [InlineData("percent", "-1", "percent: нужно число не меньше нуля")]
+    [InlineData("procent", "5", "ключа procent здесь быть не может")]
+    public void WrongEnemyRuleIsReported(string key, string value, string expected)
+    {
+        work.Edit("rules/enemies.json", file => file["health"]![key] = JsonNode.Parse(value));
+        Assert.Contains(expected, work.Fails());
+    }
+
+    /// <summary>Рамки случайности и слово «Опасность» проверяются на этих числах, поэтому таблица не должна отстать от Assets.</summary>
+    [Fact]
+    public void EnemyTableOfTheFightTestsMatchesAssets()
+    {
+        var (assets, _, output) = work.Build();
+        var damage = Lua(output, "EnemyDamage");
+        var table = Path.Combine(Path.GetDirectoryName(Workspace.Source)!, "tests", "unit", "act1_enemies.inc");
+        var rows = File.ReadLines(table).Where(line => line.StartsWith("ENEMY(\"", StringComparison.Ordinal))
+            .Select(line => line["ENEMY(".Length..^1].Split(", ").Select(cell => cell.StartsWith('"') ? cell.Trim('"') : cell.TrimEnd('f')).ToArray()).ToArray();
+        Assert.True(rows.Length > 30);
+        Assert.All(rows, row =>
+        {
+            float Cell(int index) => float.Parse(row[index], System.Globalization.CultureInfo.InvariantCulture);
+            var game = row[0];
+            var asset = assets["prefabs"].First(item => item.Game == game);
+            Assert.Equal(Health(output, game), Cell(3));
+            // У людей и орков атака и урон складываются в игре из навыка и оружия, их здесь не сверить.
+            if (asset.Values["attack"].GetSingle() == 0) return;
+            Assert.Equal(asset.Values["attack"].GetSingle(), Cell(7));
+            Assert.Equal(asset.Values["defense"].GetSingle(), Cell(8));
+            var share = asset.Species!.Values["attackShare"].EnumerateArray().Sum(part => part.GetSingle()); // змея колет и жжёт сразу
+            Assert.Equal(asset.Values["damage"][0].GetSingle() * share * float.Parse(damage[game][0], System.Globalization.CultureInfo.InvariantCulture) / 100, Cell(5), 0.02f);
+        });
     }
 
     [Fact]
@@ -128,7 +202,7 @@ public sealed class AssetsTests : IDisposable
     public void PrefabValueChangesOnlyThatPrefab()
     {
         work.Edit(Goblin, file => Prefab(file, GoblinF3)["health"] = 77);
-        Assert.Equal(["GoblinF3: health (Здоровье) 30 -> 77"], work.Changes());
+        Assert.Equal(["GoblinF3: health (Здоровье) 30 -> 153"], work.Changes()); // 77 × 142,3% × 140%
     }
 
     [Fact]

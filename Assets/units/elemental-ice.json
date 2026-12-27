@@ -19,8 +19,8 @@
     "seenByLife": 1.5, "infoScale": 1.5, "footShake": 0.1
   },
   "prefabs": [
-    { "game": "ElementalIceF9", "name": "Элементаль льда", "tier": 24, "health": 275, "attack": 58, "defense": 0, "damage": [36.78, 42.74], "power": 233579, "reward": 1209, "drop": ["elementalice00"], "dexterity": 20, "vampirism": [2, 0.75, 0, 25], "lootNorm": 5, "id": "fcfdee38-2adf-4f38-8c25-6afa75091b8d" },
-    { "game": "ElementalIceF11", "name": "Элементаль льда", "tier": 27, "health": 349, "attack": 68, "defense": 0, "damage": [48.01, 55.8], "power": 475688, "reward": 2639, "drop": ["elementalice00_2"], "skillGeneral": 65, "bodyTall": 0.7, "footShake": 0.2, "lootNorm": 10, "id": "97b2fe93-3108-43b2-a99e-40b80a370dcd" },
-    { "game": "ElementalIceF15", "name": "Элементаль льда", "tier": 30, "health": 400, "attack": 78, "defense": 0, "damage": [63, 73.16], "power": 947210, "reward": 5715, "drop": ["elementalice00_3"], "skillGeneral": 85, "bodyTall": 1, "footShake": 0.3, "lootNorm": 10, "id": "70b5709e-b722-4eb8-991d-1275dd972d13" }
+    { "game": "ElementalIceF9", "name": "Элементаль льда", "tier": 24, "health": 275, "attack": 58, "defense": 0, "damage": [36.78, 42.74], "power": 233579, "reward": 1209, "drop": ["elementalice00"], "dexterity": 20, "vampirism": [2, 0.75, 0, 25], "id": "fcfdee38-2adf-4f38-8c25-6afa75091b8d" },
+    { "game": "ElementalIceF11", "name": "Элементаль льда", "tier": 27, "health": 349, "attack": 68, "defense": 0, "damage": [48.01, 55.8], "power": 475688, "reward": 2639, "drop": ["elementalice00_2"], "skillGeneral": 65, "bodyTall": 0.7, "footShake": 0.2, "id": "97b2fe93-3108-43b2-a99e-40b80a370dcd" },
+    { "game": "ElementalIceF15", "name": "Элементаль льда", "tier": 30, "health": 400, "attack": 78, "defense": 0, "damage": [63, 73.16], "power": 947210, "reward": 5715, "drop": ["elementalice00_3"], "skillGeneral": 85, "bodyTall": 1, "footShake": 0.3, "id": "70b5709e-b722-4eb8-991d-1275dd972d13" }
   ]
 }

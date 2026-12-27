@@ -20,7 +20,7 @@
     "infoScale": 7, "altitude": 3, "dialogDistance": 6.1, "dialogHeight": 3
   },
   "prefabs": [
-    { "game": "DragonBlueM5", "name": "Чёрный дракон", "tier": 16, "health": 121, "attack": 1, "defense": 1, "damage": [19.28, 19.28], "power": 47894, "reward": 144, "drop": ["headofdragonblue00", "material.dragon black [6]", "material.dragon black bones [4]", "Spell Container[lightning{e0;e0;e0;e0;im1;im1;im1;im1}]"], "lootNorm": 5, "id": "c06447b9-82c7-4257-9ed5-d7f298159284" },
-    { "game": "DragonBlueM7", "name": "Чёрный дракон", "tier": 22, "health": 188, "armor": 45, "attack": 1, "defense": 1, "damage": [33.28, 33.28], "power": 250482, "reward": 712, "drop": ["headofdragonblue01", "material.dragon black [16]", "material.dragon black bones [14]", "Spell Container[lightning{e1;e1;e1;im1;im1;im1;im1}]"], "strength": 36, "intelligence": 43, "lootNorm": 5, "id": "25819738-7e94-41e4-95dc-95c52c29c8ac" }
+    { "game": "DragonBlueM5", "name": "Чёрный дракон", "tier": 16, "health": 121, "attack": 1, "defense": 1, "damage": [19.28, 19.28], "power": 47894, "reward": 144, "drop": ["headofdragonblue00", "material.dragon black [6]", "material.dragon black bones [4]", "Spell Container[lightning{e0;e0;e0;e0;im1;im1;im1;im1}]"], "id": "c06447b9-82c7-4257-9ed5-d7f298159284" },
+    { "game": "DragonBlueM7", "name": "Чёрный дракон", "tier": 22, "health": 188, "armor": 45, "attack": 1, "defense": 1, "damage": [33.28, 33.28], "power": 250482, "reward": 712, "drop": ["headofdragonblue01", "material.dragon black [16]", "material.dragon black bones [14]", "Spell Container[lightning{e1;e1;e1;im1;im1;im1;im1}]"], "strength": 36, "intelligence": 43, "id": "25819738-7e94-41e4-95dc-95c52c29c8ac" }
   ]
 }

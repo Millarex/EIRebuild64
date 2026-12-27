@@ -14,12 +14,13 @@
     "footprint": 7, "legSegments": 4, "mouthX": 24, "mouthY": 152, "mouthWidth": 48, "mouthHeight": 24
   },
   "defaults": {
+    "kindHealth": 140, "kindDamage": 140,
     "armor": 0, "attackRange": 1, "attackCost": 58, "weaponType": 3, "commonLootMin": 4, "commonLootMax": 5,
     "rareLootChance": 100, "rareLootMin": 2, "rareLootMax": 100, "strength": 21, "dexterity": 30, "intelligence": 13,
     "critChance": 8, "critPower": 66, "noDeathFear": true, "skillGeneral": 15, "skillSteal": 45, "heatVision": 70,
     "tracking": 10, "seenBySight": 0.9, "seenByLife": 0.9, "bodyTall": 0.7, "infoScale": 0.86
   },
   "prefabs": [
-    { "game": "GoblinF13", "name": "Гоблин-вожак", "tier": 16, "health": 137, "attack": 62, "defense": 63, "damage": [30.28, 35.17], "power": 141078, "reward": 174, "drop": ["2h stone battle axe.silicon", "tiny potion 2"], "lootNorm": 10, "id": "b935ce76-b6f6-4645-9c6e-2c061e6bb6f8" }
+    { "game": "GoblinF13", "name": "Гоблин-вожак", "tier": 16, "health": 98, "attack": 62, "defense": 63, "damage": [21.63, 25.12], "power": 141078, "reward": 174, "drop": ["2h stone battle axe.silicon", "tiny potion 2"], "lootNorm": 10, "id": "b935ce76-b6f6-4645-9c6e-2c061e6bb6f8" }
   ]
 }

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "health",
+    "damage",
+    "lootNorm"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percent",
+        "perAttack",
+        "limit"
+      ],
+      "properties": {
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Здоровье всех врагов, процент от записанного у префаба"
+        },
+        "perAttack": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Сколько процентов добавляет каждая единица атаки врага"
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Выше этого процента правило не поднимает"
+        }
+      }
+    },
+    "damage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percent"
+      ],
+      "properties": {
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Урон всех врагов, процент от мода"
+        }
+      }
+    },
+    "lootNorm": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fromTier",
+          "units"
+        ],
+        "properties": {
+          "fromTier": {
+            "type": "number",
+            "minimum": 0,
+            "description": "С какой ступени врага"
+          },
+          "units": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Норма добычи, единиц материала"
+          }
+        }
+      }
+    }
+  }
+}

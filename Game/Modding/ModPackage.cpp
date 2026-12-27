@@ -248,7 +248,7 @@ void CModPackage::InitializeScript(){
   lua_pop(state,1);
   staticLookups.Initialize(state);
   infoStats->Initialize(state);
-  LoadVeins();LoadLootNorm();LoadMastery();LoadQuestRewards();
+  LoadVeins();LoadLootNorm();LoadEnemyDamage();LoadMastery();LoadQuestRewards();
   scriptInitialized=true;
 }
 // Свои таблицы кладёт сборщик tools/assets, в моде без наших данных их нет. row получает место первого столбца в стеке.
@@ -282,6 +282,14 @@ void CModPackage::LoadLootNorm(){
  ReadOwnTable("LootNorm",2,[&](int at){
   if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_tointeger(state,at+1)<0)return false;
   lootNorm[lua_tostring(state,at)]=int(lua_tointeger(state,at+1));
+  return true;
+ });
+}
+void CModPackage::LoadEnemyDamage(){
+ enemyDamage.clear();
+ ReadOwnTable("EnemyDamage",2,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_tonumber(state,at+1)<0)return false;
+  enemyDamage[lua_tostring(state,at)]=float(lua_tonumber(state,at+1)*.01);
   return true;
  });
 }

@@ -14,6 +14,6 @@
     "skillGeneral": 30, "skillTame": 100, "bodyTall": 0.7, "infoScale": 0.4, "dialogHeight": 1.4
   },
   "prefabs": [
-    { "game": "IngosAshWolf", "name": "Пепельный Клык", "tier": 25, "health": 1100, "attack": 105, "defense": 92, "damage": [42, 52], "power": 775945, "reward": 4000, "drop": ["material.white wolf hide [10]", "material.dry bones [5]", "wmeat5", "wmeat4"], "lootNorm": 10, "id": "d82cfe97-e8ab-4db0-b0c9-f35013d0e070" }
+    { "game": "IngosAshWolf", "name": "Пепельный Клык", "tier": 25, "health": 1100, "attack": 105, "defense": 92, "damage": [42, 52], "power": 775945, "reward": 4000, "drop": ["material.white wolf hide [10]", "material.dry bones [5]", "wmeat5", "wmeat4"], "id": "d82cfe97-e8ab-4db0-b0c9-f35013d0e070" }
   ]
 }

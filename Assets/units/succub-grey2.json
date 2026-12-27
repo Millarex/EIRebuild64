@@ -20,6 +20,6 @@
     "perkAcid": 3
   },
   "prefabs": [
-    { "game": "SuccubGreyM20", "name": "Древняя гарпия", "tier": 45, "health": 321, "attack": 130, "defense": 130, "damage": [79.81, 79.81], "power": 69809582, "reward": 274858, "drop": ["succubusgreen00_5", "pell Container[acid_ray{e3;e3;e3;xa4;im3;im3;im3;im3}]", "Spell Container[acid_column{e3;e3;e3;e3;m3;m1;im3;im3}]"], "spells": ["acid_ray{e3;e3;e3;xa4;im3;im3;im3;im3}", "acid_column{e3;e3;e3;e3;m3;m1;im3;im3}"], "lootNorm": 10, "id": "6837ec6c-f05e-4370-abd6-eb226672d8b2" }
+    { "game": "SuccubGreyM20", "name": "Древняя гарпия", "tier": 45, "health": 321, "attack": 130, "defense": 130, "damage": [79.81, 79.81], "power": 69809582, "reward": 274858, "drop": ["succubusgreen00_5", "pell Container[acid_ray{e3;e3;e3;xa4;im3;im3;im3;im3}]", "Spell Container[acid_column{e3;e3;e3;e3;m3;m1;im3;im3}]"], "spells": ["acid_ray{e3;e3;e3;xa4;im3;im3;im3;im3}", "acid_column{e3;e3;e3;e3;m3;m1;im3;im3}"], "id": "6837ec6c-f05e-4370-abd6-eb226672d8b2" }
   ]
 }

@@ -20,7 +20,7 @@
       "prefabs": [
         { "game": "TigerRedF2", "name": "Молодой тигр", "tier": 8, "health": 68, "attack": 28, "defense": 28, "damage": [10.99, 13.43], "power": 4932, "reward": 24, "drop": ["material.tiger hide [1]", "material.thin [2]", "material.thin [1]", "material.decayed bones [4]", "material.decayed bones [1]", "wmeat2", "wmeat1"], "id": "48655fb2-bbfb-4e89-9964-fa24df9de97b" },
         { "game": "TigerRedF4", "name": "Тигр", "tier": 11, "health": 81, "attack": 37, "defense": 37, "damage": [14.29, 17.46], "power": 11592, "reward": 44, "drop": ["material.tiger hide [1]", "material.thick [1]", "material.thin [1]", "material.decayed bones [2]", "wmeat2", "wmeat2", "wmeat2"], "skillGeneral": 20, "skillTame": 20, "bodyTall": 0.5, "id": "989b946a-2f45-4b76-9941-238b43b1bc99" },
-        { "game": "TigerRedF6", "name": "Матёрый тигр", "tier": 14, "health": 96, "attack": 48, "defense": 48, "damage": [14.29, 17.46], "power": 27598, "reward": 90, "drop": ["material.tiger hide [2]", "material.thick [3]", "material.dry bones [4]", "wmeat3", "wmeat3"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.7, "lootNorm": 5, "id": "b75ba816-167f-450e-984c-65e6a0980434" }
+        { "game": "TigerRedF6", "name": "Матёрый тигр", "tier": 14, "health": 96, "attack": 48, "defense": 48, "damage": [14.29, 17.46], "power": 27598, "reward": 90, "drop": ["material.tiger hide [2]", "material.thick [3]", "material.dry bones [4]", "wmeat3", "wmeat3"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.7, "id": "b75ba816-167f-450e-984c-65e6a0980434" }
       ]
     }
   ],
