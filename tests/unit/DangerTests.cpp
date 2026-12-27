@@ -225,7 +225,7 @@ TEST_CASE("Случайность боя первого акта от 25 до 35
         INFO(std::string(enemy.name) << ", заход " << enemy.visit << ": потеря " << 100 * price.mean << "%, разброс " << 100 * price.spread << ", доля " << 100 * share
             << "%, побед " << 100 * price.wins);
         MESSAGE(std::string(enemy.name) << ", заход " << enemy.visit << ": потеря " << int(100 * price.mean + .5f) << "%, доля случайности " << int(100 * share + .5f)
-            << "%, побед " << int(100 * price.wins + .5f) << "%");
+            << "%, побед " << int(100 * Fight(s, Hero(enemy.visit), Foe(enemy), {}, 20000).wins + .5f) << "%"); // победы как в слове «Опасность»
         // Дешёвому бою хватает малого разброса в здоровье, дорогому мало доли: у каждого врага своя вторая граница.
         CHECK((share <= .35f || price.spread <= .13f));
         CHECK((share >= .25f || price.spread >= .10f));
