@@ -232,6 +232,7 @@ void CUnitServer::L1StandStill()
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::L1StopMovement(bool bFailed)
 {
+    detourRetry = {};
     navigationRejects=navigationWait=0;
     static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation().Stop(lpUnit->GetID());
     if(path.curSegment.GetMoveType()==CAIFullRoute::Rotate) {
@@ -397,6 +398,34 @@ void CUnitServer::L1ExecMove()
     int nTime = pWS->GetSegmentTimeCounter();
     CAIFullRoute &segment = path.curSegment;
 
+    auto canWait = [&]() {
+        if (!nextCommand.IsEmpty() || !(curCommand.IsMove() || curCommand.IsSkill()) ||
+            path.navigationTurned || curCommand.windApproach) return false;
+        auto* player = lpUnit->GetOwner();
+        if (!player) return false;
+        auto* server = static_cast<CPlayerServer*>(player->GetPlayerSpecific());
+        return server && server->dangerState != WDS_COMBAT;
+    };
+    auto pauseRoute = [&]() {
+        segment.Freeze(1);
+        lpUnit->SetUpdateMask(CMapObject::VLD_MASK_ROUTE);
+        L0Freeze(false);
+        LowSetMoving(FALSE);
+        L0StartAnimation(*GetIdleAnimation());
+        bL1MoveAnimationSet=false;
+    };
+    if (detourRetry.attempts) {
+        const auto action = detourRetry.Decide(unsigned(nTime),canWait());
+        if (action == Navigation::DetourRetry::Action::Cancel) {
+            L1StopMovement(nextCommand.IsEmpty());
+            return;
+        }
+        if (action == Navigation::DetourRetry::Action::Wait) {
+            pauseRoute();
+            return;
+        }
+    }
+
     NavigationWorld::Movement movement;
     const auto from=pWS->aiMap.Navigation().Position(lpUnit,pWS->aiMap);
     const bool accepted=pWS->aiMap.Navigation().Move(lpUnit,path,float(nTime),navigationWait,movement);
@@ -404,9 +433,15 @@ void CUnitServer::L1ExecMove()
     vec=CPlot3D(movement.direction.x,movement.direction.y,0);
     bRotating=movement.rotating;bSegmentFinished=movement.finished;fpSpeed=movement.speed;
 
+    if (!accepted && movement.blocker >= 0 && !movement.boundaryBlocked &&
+        detourRetry.Schedule(unsigned(nTime),canWait())) {
+        GameJournal::Event("NAV","queue_retry","unit=%d blocker=%d retry=%u tick=%d",
+                           lpUnit->GetID(),movement.blocker,detourRetry.attempts,nTime);
+        pauseRoute();
+        return;
+    }
     if(movement.waiting) {
-        segment.Freeze(1);lpUnit->SetUpdateMask(CMapObject::VLD_MASK_ROUTE);
-        L0Freeze(false);LowSetMoving(FALSE);L0StartAnimation(*GetIdleAnimation());bL1MoveAnimationSet=false;
+        pauseRoute();
         if(navigationWait==1)GameJournal::Event("NAV","queue_wait","unit=%d blocker=%d",lpUnit->GetID(),movement.blocker);
         return;
     }
@@ -504,7 +539,10 @@ void CUnitServer::L1ExecMove()
             pos); // SetCP( pos ); setcp нельзя использовать, теперь только aimap::moveobject
         if(bMoved) {
             lpUnit->navLocation=support;
-            if(std::hypot(support.position.x-from.x,support.position.y-from.y)>.001f)navigationRejects=0;
+            if(std::hypot(support.position.x-from.x,support.position.y-from.y)>.001f) {
+                navigationRejects=0;
+                detourRetry={};
+            }
         }
         else lock=AI_LOCK_STATIC;
         ASSERT(bMoved);

@@ -19,6 +19,7 @@
 #include "../AI/aiUnitLogic.h"
 #include "../AI/aiMap.h"
 #include "../../Navigation/PathMarkers.h"
+#include "../../Navigation/DetourRetry.h"
 #include "../AI/aiAck.h"
 /////////////////////////////////////////////////////////////////////////////////////
 class CEffectParticle;
@@ -380,6 +381,7 @@ class CUnitServer : public CUnitSpecific
 {
     bool scriptWindActive=false; // derived GS lease; no lookups for unarmed units
     unsigned navigationWait=0;
+    Navigation::DetourRetry detourRetry;
     unsigned navigationRejects=0; // transient; turns do not erase a failed-move retry
 
     friend class CModPackage;

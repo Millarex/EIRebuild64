@@ -315,6 +315,7 @@ void CUnitServer::LcConvertPoses()
 // nextCommand заменияет curCommand
 void CUnitServer::LcStartNextCommand()
 {
+    detourRetry = {};
     curCommand = nextCommand;
     nextCommand.Clear();
     if (curCommand.bDoItFast && currentPose.pose != UP_STAND)
