@@ -17,6 +17,15 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("A failed yield expires on movement of either body or after fifteen ticks")
+{
+    YieldFailure failed{{0,0,0},{1,0,0},10};
+    CHECK(failed.Active({},{1,0,0},24));
+    CHECK_FALSE(failed.Active({},{1,0,0},25));
+    CHECK_FALSE(failed.Active({0,.1f,0},{1,0,0},11));
+    CHECK_FALSE(failed.Active({},{1,.1f,0},11));
+}
+
 TEST_CASE("Resume the pending attack candidate only for the same approach")
 {
     PositionCursor saved{7,{1,2,0},{4,5,0},{3,5,0},2};

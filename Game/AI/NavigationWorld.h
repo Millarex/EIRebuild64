@@ -110,6 +110,7 @@ class NavigationWorld {
     std::map<int,int> liveDoors;
     struct Queue { Navigation::Point goal;int blocker=0; };
     std::map<int,Queue> queues;
+    std::map<std::pair<int,int>,Navigation::YieldFailure> yieldFailures;
     const std::vector<Navigation::Obstacle>* queryObstacles=nullptr;
     const Navigation::Route* queryReuse=nullptr;
     void UpdateSources(bool initial);
@@ -156,7 +157,10 @@ public:
     std::uint64_t Generation() const { return generation; }
     void Stop(int id) { queues.erase(id); }
     void RejectMovement(CUnit* unit,Navigation::Point source,Navigation::Point goal);
-    void ForgetUnit(int id) { pathSearches.erase(id);Stop(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id); }
+    void ForgetUnit(int id) {
+        for(auto it=yieldFailures.begin();it!=yieldFailures.end();)
+            if(it->first.first==id||it->first.second==id)it=yieldFailures.erase(it);else ++it;
+        pathSearches.erase(id);Stop(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id); }
     bool Goal(CUnit* unit,Navigation::Point reference,Navigation::Location& result);
     float Radius(CUnit* unit) { return (std::max)(.05f,Body(unit).radius); }
     bool RandomGoal(CUnit* unit,Navigation::Point center,float radius,Navigation::Point& goal,Navigation::RandomShape shape=Navigation::RandomShape::Circle);

@@ -7,6 +7,14 @@ inline bool SameApproach(Point previous, Point oldTarget, Point current, Point t
     return Distance({previous.x-oldTarget.x,previous.y-oldTarget.y,previous.z-oldTarget.z},
                     {current.x-target.x,current.y-target.y,current.z-target.z}) <= 1.f;
 }
+struct YieldFailure {
+    Point from, blocker;
+    unsigned tick;
+    bool Active(Point a, Point b, unsigned now) const {
+        return now-tick<15 && Distance(a,from)<.001f && Distance(b,blocker)<.001f;
+    }
+};
+
 struct PositionCursor {
     int target = -1;
     Point source{}, center{}, candidate{};

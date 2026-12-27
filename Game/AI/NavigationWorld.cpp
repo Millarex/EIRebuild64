@@ -55,7 +55,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     if(sourceJob.valid())try{sourceJob.get();}catch(const std::exception& e){GameJournal::Event("NAV","update_discarded","reason=%s",GameJournal::Quote(e.what()).c_str());}
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
-    searchTurns={};positionCursors.clear();
+    searchTurns={};positionCursors.clear();yieldFailures.clear();
     loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();attackGoals.clear();positionFailures.clear();queryObstacles=nullptr;queryReuse=nullptr;
     sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
@@ -1088,6 +1088,12 @@ bool NavigationWorld::CanYield(CUnit* stronger,CUnit* weaker) {
     if(strength(stronger)<=strength(weaker))return false;
     // A player's active order is never displaced. NPC attacks keep their timing.
     if(weak->CrowdPlayer()&&!weak->HasNoCommand())return false;
+    auto failed=yieldFailures.find({stronger->GetID(),weaker->GetID()});
+    if(failed!=yieldFailures.end()) {
+        auto& map=owner->aiMap;
+        if(failed->second.Active(Position(stronger,map),Position(weaker,map),unsigned(owner->GetSegmentTimeCounter())))return false;
+        yieldFailures.erase(failed);
+    }
     return true;
 }
 bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
@@ -1125,6 +1131,7 @@ bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
         if(clear&&std::hypot(at.position.x-origin.x-endFraction*dx,at.position.y-origin.y-endFraction*dy)<separation)continue;
         if(clear&&weak->CrowdShift(at)){journal(weak->HasNoCommand()?"yielded":"shifted");return true;}
     }
+    yieldFailures[{stronger->GetID(),weaker->GetID()}]={origin,from,unsigned(owner->GetSegmentTimeCounter())};
     journal("no_space");return false;
 }
 bool NavigationWorld::CanPlace(CUnit* unit,Navigation::Point point,int aiClass) {
@@ -1304,7 +1311,7 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
         wait=(std::min)(wait+1,1000000u);
         auto& queue=queues[unit->GetID()];
         const Point goal{path.ptDestination.x,path.ptDestination.y,path.ptDestination.z};
-        if(Distance(queue.goal,goal)>.001f){queue={goal,neighbour->GetID()};wait=1;}
+        if(Distance(queue.goal,goal)>.001f||queue.blocker!=neighbour->GetID()){queue={goal,neighbour->GetID()};wait=1;}
         else queue.blocker=neighbour->GetID();
         // A movement flag does not prove that a neighbour can clear the way.
         if(!move.rotating) {
@@ -1351,7 +1358,9 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
                 float speed=0,angular=0;unit->GetSpeeds(speed,angular);
                 unit->walker.SetSpeeds(speed,angular);unit->walker.CreateWalkerRoute(path.curSegment);
                 move.replanned=true;move.finished=false;move.support=unit->navLocation;
-                wait=0;queues.erase(unit->GetID());return observed(true);
+                // A new plan is not progress. Clear the wait only after passing the blocker.
+                queue.goal={path.ptDestination.x,path.ptDestination.y,path.ptDestination.z};
+                return observed(true);
             }
             move.blocker=neighbour->GetID();return observed(false);
         }
