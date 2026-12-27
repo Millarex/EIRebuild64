@@ -1821,6 +1821,7 @@ void CUMPlayer::DoFollow(CAIUnitLogic &logic, CUnit *pLeader)
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPlayer::DoStop(CAIUnitLogic &logic)
 {
+    pTarget = 0;
     resumeCompanionAttack = false;
     cmdState = PC_IDLE;
     logic.StartIdle();
@@ -1869,10 +1870,9 @@ bool CUMPlayer::IsVisibleTarget(CAIUnitLogic &logic, CUnit *pUnit)
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // seek for targets if they exist attack `em
-static CUnit* PursuitTarget(CAIUnitLogic& logic)
+static CUnit* PursuitTarget(CAIUnitLogic& logic, CMapObject* current)
 {
     auto* hero = logic.GetUnit();
-    auto* current = logic.GetCurrentTarget();
     if (!current || current->WhoAmI() != HPC_UNIT || hero->GetAggression() != PAS_AGGRESSIVE ||
         !hero->GetOwner() || !hero->GetOwner()->IsMainHero(hero) || !logic.GetUnitServer()->HasBodyMeleeAttack())
         return nullptr;
@@ -1887,13 +1887,21 @@ void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
     if (pThis->GetAggression() == PAS_AGGRESSIVE)
     {
         // ExecAttack leaves the victim available for one idle tick, even for automatic attacks.
-        auto* victim = cmdState == PC_IDLE && (logic.IsAttacking() || logic.IsIdling()) ? PursuitTarget(logic) : nullptr;
-        if (victim)
+        auto* ordered = PursuitTarget(logic, pTarget);
+        auto* current = PursuitTarget(logic, logic.GetCurrentTarget());
+        if (cmdState == PC_IDLE && (logic.IsAttacking() || logic.IsIdling()) && (ordered || current))
         {
             auto* hit = logic.GetLastHitBy();
-            const bool interrupted = hit && hit != victim && !logic.WasHitByAlly();
-            if (MeleePursuit::Keep(!victim->IsDead(), IsVisibleTarget(logic, victim),
-                                   interrupted, logic.IsIdling() && pUS->IsCmdFailed()))
+            const bool interrupted = hit && hit != current && !logic.WasHitByAlly();
+            auto* victim = MeleePursuit::Select(ordered, current, interrupted,
+                [&](CUnit* target) {
+                    const bool failed = target == current && logic.IsIdling() && pUS->IsCmdFailed();
+                    return !failed && !target->IsDead() && IsVisibleTarget(logic, target);
+                },
+                [&](CUnit* target) {
+                    return static_cast<CUnitServer*>(target->GetUnitSpecific())->logic.IsEngaging(pThis);
+                });
+            if (victim)
             {
                 if (logic.IsIdling())
                 {
@@ -1905,9 +1913,6 @@ void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
             pTarget = 0;
             logic.StartIdle();
         }
-        else if (!pTarget.IsEmpty() && pTarget->WhoAmI() == HPC_UNIT && pThis->GetOwner() &&
-                 pThis->GetOwner()->IsMainHero(pThis) && pUS->HasBodyMeleeAttack())
-            pTarget = 0; // A stop, follow, skill or cast replaced the attack.
         if (!pTarget.IsEmpty() && !pTarget->IsDead())
         {
             // continue attacking previous target if possible
@@ -2106,7 +2111,7 @@ void CUMPlayer::CommandUnit(CAIUnitLogic &logic)
         if (pFollowTo.IsEmpty() && logic.IsFollowing())
             logic.StartIdle();
         //
-        if (logic.IsAttacking() && (pTarget.IsEmpty() || PursuitTarget(logic)))
+        if (logic.IsAttacking() && (pTarget.IsEmpty() || PursuitTarget(logic, logic.GetCurrentTarget())))
         {
             // maybe target switch is to be done?
             SeekTargets(logic);

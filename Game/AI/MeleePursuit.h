@@ -1,8 +1,12 @@
 #pragma once
 
 namespace MeleePursuit {
-inline bool Keep(bool alive, bool visible, bool otherAttacker, bool failed)
+template<class Unit, class Available, class Attacking>
+Unit* Select(Unit* ordered, Unit* automatic, bool otherAttacker, Available available, Attacking attacking)
 {
-    return alive && visible && !otherAttacker && !failed;
+    Unit* target = ordered ? ordered : automatic;
+    if (!target || !available(target)) return nullptr;
+    if (!ordered && otherAttacker && !attacking(target)) return nullptr;
+    return target;
 }
 }

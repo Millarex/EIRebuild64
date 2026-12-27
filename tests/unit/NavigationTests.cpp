@@ -66,13 +66,22 @@ TEST_CASE("Running uses polygon material and distinguishes a bridge from water")
     CHECK_FALSE(CanRunOnSupport(support,costs,12000,false));
 }
 
-TEST_CASE("Melee pursuit does not require retaliation")
+TEST_CASE("Player order survives another hit and resumes after casting")
 {
-    CHECK(MeleePursuit::Keep(true,true,false,false));
-    CHECK_FALSE(MeleePursuit::Keep(false,true,false,false));
-    CHECK_FALSE(MeleePursuit::Keep(true,false,false,false));
-    CHECK_FALSE(MeleePursuit::Keep(true,true,true,false));
-    CHECK_FALSE(MeleePursuit::Keep(true,true,false,true));
+    struct Enemy { bool available, attacking; };
+    Enemy runner{true,false}, attacker{true,true};
+    auto select = [](Enemy* order, Enemy* current, bool hit) {
+        return MeleePursuit::Select(order,current,hit,
+            [](Enemy* e){return e->available;}, [](Enemy* e){return e->attacking;});
+    };
+    CHECK(select(&runner,&attacker,true)==&runner);
+    CHECK(select(&runner,nullptr,false)==&runner);
+    CHECK(select(nullptr,&runner,false)==&runner);
+    CHECK(select(nullptr,&runner,true)==nullptr);
+    CHECK(select(nullptr,&attacker,true)==&attacker);
+    CHECK(select(nullptr,nullptr,false)==nullptr);
+    runner.available=false;
+    CHECK(select(&runner,&runner,false)==nullptr);
 }
 
 TEST_CASE("Cached melee position must reach both current and predicted target")
