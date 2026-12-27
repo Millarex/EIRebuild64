@@ -384,7 +384,7 @@ int CUnitServer::Segment()
         // process acknowledgements
         acknowledgements.Segment(this);
         // process logic
-        { CorePerf::Scope coreTiming(CorePerf::UnitAI); logic.Segment(); }
+        { CorePerf::Scope coreTiming(CorePerf::UnitAI); CorePerf::InsideAi insideAi; logic.Segment(); }
         lpUnit->ResetFlag(MAPOBJ_MOVED);
         RecalcEnemy();
         // commands execution

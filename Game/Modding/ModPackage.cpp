@@ -136,7 +136,7 @@ bool ModStaticLookup::State::Eligible(lua_State* state,int index) const{
 }
 CModPackage::CModPackage():initialization(std::make_unique<ModInitialization::Ledger>()),refreshQueue(std::make_unique<ModNpcRefreshQueue>()),infoStats(std::make_unique<ModInfoStats::State>()){}
 CModPackage::~CModPackage(){perkHostLifetime.reset();if(state)lua_close(state);}
-void CModPackage::Call(int args,int results){CorePerf::Scope coreTiming(CorePerf::Lua);GameJournal::Callback journalCallback;GameJournal::Source journalSource("Lua.mod");if(lua_pcall(state,args,results,0)){const char*p=lua_tostring(state,-1);GameJournal::Event("ERROR","lua","text=%s",GameJournal::Quote(p).c_str());throw std::runtime_error(p?p:"Lua package call failed");}}
+void CModPackage::Call(int args,int results){CorePerf::Scope coreTiming(CorePerf::Lua);CorePerf::AiTimer aiTiming(CorePerf::AiLua);GameJournal::Callback journalCallback;GameJournal::Source journalSource("Lua.mod");if(lua_pcall(state,args,results,0)){const char*p=lua_tostring(state,-1);GameJournal::Event("ERROR","lua","text=%s",GameJournal::Quote(p).c_str());throw std::runtime_error(p?p:"Lua package call failed");}}
 void CModPackage::Require(const char *name){lua_getglobal(state,"require");lua_pushstring(state,name);Call(1,1);}
 std::vector<std::string> CModPackage::NavigationInputs() const {
  std::vector<std::string> result={Join(root,"config.reg"),Join(root,mainScript),spellAddon.Path()};

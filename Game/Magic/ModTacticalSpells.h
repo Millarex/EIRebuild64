@@ -6,6 +6,7 @@
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModPackage.h"
 #include "ModSpellRules.h"
+#include "../Diagnostics/CorePerf.h"
 #include "../AI/ModNpcActionUtility.h"
 #include <unordered_map>
 namespace ModTactical {
@@ -76,6 +77,7 @@ inline bool Reserved(CUnit*target,int effect,Reservation&result){
 inline void Record(CUnit*caster,CSpell*spell,int slot,CUnit*target){Sync();DWORD now=DWORD(theWorldServer.GetSegmentTimeCounter());recent[caster->GetID()]={slot,caster->GetSubtypeID(),now};int effect=spell->GetSubtypeID()>>16;if(target&&effect>0&&EffectType(SpellType(spell)))reservations[Key(target,effect)]={caster->GetID(),slot,spell->GetSubtypeID(),now+146};}
 inline float Health(CUnit*target){return target&&target->GetMaxHP()>0?(std::max)(0.f,(std::min)(1.f,float(target->GetHP())/target->GetMaxHP())):1.f;}
 inline float Score(CUnit*caster,CUnit*target,CSpell*spell,int slot,int type,float average,float native){
+ CorePerf::Timer timing(CorePerf::AiMagic);
  Sync();if(!target||target->IsDead()||!spell->IsValidTarget(caster,target))return -1e30f;
  if((spell->GetSubtypeID()>>16)==SPELL_ID_VAMP&&3+spell->GetMagicSubtype()>=int(RPG_NUM_ATTACK_TYPES))return -1e30f;
  auto*known=selectionCaster==caster&&LiveEnemy(caster,selectionEnemy)?selectionEnemy:FightingEnemy(caster);

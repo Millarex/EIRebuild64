@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Diagnostics/CorePerf.h"
 #include "UnitServer.h"
 #include "../Combat/NewCombatRules.h"
 #include "../Combat/MeleeOverlap.h"
@@ -765,6 +766,7 @@ bool CUnitServer::AttackIsDirect(const SUnitBasicCmd &cmd, const CPlot3D &ptTarg
 // цель на одном месте
 bool CUnitServer::CreateTestAttackPlan(const SUnitBasicCmd &cmd, bool testPosition)
 {
+    CorePerf::AiTimer timing(CorePerf::AiTestPlan);
     SL1Command tmp;
     CMapObject *pTarget = cmd.pTarget;
     if (pTarget && pTarget->WhoAmI() == HPC_UNIT)
@@ -1055,6 +1057,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
 // failures to move to target currently are untracked
 void CUnitServer::MoveToTarget()
 {
+    CorePerf::Timer timing(CorePerf::CombatApproach);
     CPlot3D ptDest;
     float fpDistance, fpSpeed, fpChaseTime, fpHitDist;
     CWorldServer *pWS = (CWorldServer *)GetWorldBase();

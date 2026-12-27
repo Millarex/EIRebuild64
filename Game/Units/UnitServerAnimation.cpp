@@ -353,6 +353,7 @@ void CUnitServer::L0Segment()
 bool CUnitServer::CalcAttackDirection(SL1Command &cmd, SL0AnimationSeq &res, int &nHit,
                                       CMapObject *pMO)
 {
+    CorePerf::AiTimer timing(CorePerf::AiAttackDirection);
     DWORD dwAttackFlags;
     if (pMO->WhoAmI() != HPC_UNIT) // this is non-unit map object
     {

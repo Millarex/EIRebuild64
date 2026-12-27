@@ -21,6 +21,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../ModGroupSearch/GroupSearchSave.h"
 #include "../ModGroupSearch/GroupSearchBodySave.h"
 #include "../ModGroupSearch/GroupSearchWitnessSave.h"
+#include "../Diagnostics/CorePerf.h"
 #include "../Diagnostics/EngineDiagnostics.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../World/WorldClient.h"
@@ -510,6 +511,7 @@ bool CAISpellCaster::IsSafeAttack(CAIUnitLogic &logic, CEnemy &a)
 static WORD CalcGroupDamage(const SRPGGeneralAttack &atk, CUnitList &units, const CPlot3D &ptPos,
                             float fpRadius)
 {
+    CorePerf::Timer timing(CorePerf::AiArea);
     WORD wResult = 0;
     for (POSITION pos = units.GetHeadPosition(); pos;)
     {
@@ -735,6 +737,8 @@ bool CAISpellCaster::IsValidHealToCast(EAttackType type, bool bHealOnly)
 void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList &units,
                                     const CPlot3D &ptPrefered, bool bHeal, bool bDoNotMove)
 {
+    CorePerf::Timer timing(CorePerf::AiSelect);
+    CorePerf::Tally(CorePerf::TallyTargets, units.GetCount());
     companionRefusals=0;
     companionHadTargets=units.GetCount()!=0;
     ModTactical::Selection tacticalSelection(logic.GetUnit(),units,bHeal);
@@ -757,12 +761,14 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
     CUnit *pThis = logic.GetUnit();
     //
     // Calc low border for price of suitable attack
+    CorePerf::Timer scoring(CorePerf::AiScore);
     fpLowBorder = -1e20f;
     if (pCurrentTarget)
     {
         // если потенциальный враг только один, то нефиг париться - выбираем его
         if (units.GetCount() == 1 && heals.GetSize() == 0 && !HasWeaponSkills(pThis) && (!ModRuntime::Current() || attacks.GetSize() == 1))
         {
+            CorePerf::Tally(CorePerf::TallyQuick);
             res = curEnemy;
             return;
         }
@@ -788,6 +794,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
     // add attacks
     if (!bHeal)
     {
+        CorePerf::Tally(CorePerf::TallyPairs, units.GetCount() * attacks.GetSize());
         for (pos = units.GetHeadPosition(); pos;)
         {
             CUnit *pTest = units.GetNext(pos);
@@ -820,6 +827,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
                 allies.AddTail(pUnit);
         }
         // try to cast on them
+        CorePerf::Tally(CorePerf::TallyPairs, allies.GetCount() * heals.GetSize());
         for (pos = allies.GetHeadPosition(); pos;)
         {
             CUnit *pTest = units.GetNext(pos);
@@ -837,6 +845,9 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
         }
     }
     // choose best and test it for possibility
+    scoring.Finish();
+    CorePerf::Tally(CorePerf::TallyVariants, targets.GetCount());
+    CorePerf::Timer validating(CorePerf::AiValidate);
     while (targets.GetCount())
     {
         float fpCurrent = -1e30f;
@@ -865,9 +876,13 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
             if (bHeal && !logic.IsInHealCastRange(res.pEnemy->GetCP()))
                 bOk = CanAttackEnemyFrom(logic, pThis->GetCP(), res);
             if (bOk && CanAttackEnemy(logic, res, bDoNotMove))
+            {
+                CorePerf::Tally(CorePerf::TallyChanged);
                 return;
+            }
             companionRefusals |= AttackBlocked;
         }
+        CorePerf::Tally(CorePerf::TallyRejected);
         // проверим, если все виды атаки врага исчерпаны, то добавим его в список игнорируемых
         int nCount = 0;
         for (pos = targets.GetHeadPosition(); pos;)
@@ -1174,6 +1189,7 @@ void CUMSuspection::FinishUsing(CAIUnitLogic &logic)
 /////////////////////////////////////////////////////////////////////////////////////
 int CUMAggression::GetPower(CAIUnitLogic &logic)
 {
+    CorePerf::Timer timing(CorePerf::AiAggression);
     if(logic.GetUnitServer())logic.GetUnitServer()->SyncNpcMagicState();
     // CMapObjectPtr pOldTarget = pTarget;
     // pick up target
@@ -1348,6 +1364,7 @@ bool ModRetreatEligible(CAIUnitLogic &logic) {
 
 int CUMFear::GetPower(CAIUnitLogic &logic)
 {
+    CorePerf::Timer timing(CorePerf::AiRetreat);
     CUnitServer *pUS = logic.GetUnitServer();
     CUnit *pThis = pUS->GetUnit();
     ModRetreatSync();
@@ -2745,13 +2762,21 @@ void CAIUnitLogic::Segment()
 
     // Corpse sensing/commands belong exclusively to ModGroupSearch::Update.
 
-    ModDeathFearUpdate(*this);
+    {
+        CorePerf::Timer timing(CorePerf::AiFear);
+        ModDeathFearUpdate(*this);
+    }
 
     RecalcEnemyVisible();
+    if (bEnemyVisible)
+        CorePerf::Tally(CorePerf::TallyEnemyVisible);
 
     // do not interrupt attacks
     if (pUnitServer && pUnitServer->IsL1Attacking())
+    {
+        CorePerf::Tally(CorePerf::TallyAttacking);
         return;
+    }
 
     if (bEnemyVisible && !nAlarmInvoked &&
         (alarmCondition == AC_SEE_ENEMY || alarmCondition == AC_SUSPECTION))
@@ -2845,7 +2870,10 @@ void CAIUnitLogic::Segment()
     }
     // now motivation issues commands ( if one exist, else start idling )
     if (pControl)
+    {
+        CorePerf::Timer timing(CorePerf::AiCommand);
         pControl->CommandUnit(*this);
+    }
     else
         StartIdle();
     // reset information about last unit who inflicted damage to this unit
@@ -2916,11 +2944,13 @@ void CAIUnitLogic::AlarmWasInvoked(int nAlarm)
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIUnitLogic::CallForHelp(const CPlot3D &ptPoint)
 {
+    CorePerf::Timer timing(CorePerf::AiHelp);
     CUnitList list;
     POSITION pos;
     CPlot3D ptPoI;
     CUnit *pSelf = GetUnit();
     theWorldServer.aiMap.GetUnitsNear(pSelf->GetCP(), list, fpCallForHelpRadius);
+    CorePerf::Tally(CorePerf::TallyHelpNear, list.GetCount());
     pos = list.GetHeadPosition();
     while (pos)
     {
@@ -2930,6 +2960,7 @@ void CAIUnitLogic::CallForHelp(const CPlot3D &ptPoint)
             continue;
         if (theWorldServer.fof.IsPlayerAlly(pSelf->GetPlayerNum(), pUnit->GetPlayerNum()))
         {
+            CorePerf::Tally(CorePerf::TallyHelpCalled);
             pServer = (CUnitServer *)pUnit->GetUnitSpecific();
             CString szText;
             // some optimization
