@@ -31,12 +31,26 @@ struct PositionCursor {
     }
 };
 
+struct QueueWait {
+    std::uint64_t total=0, count=0;
+    unsigned worst=0;
+    void Add(unsigned steps) {
+        total+=steps;
+        ++count;
+        if(steps>worst)worst=steps;
+    }
+    double Mean() const { return count?double(total)/count:0.; }
+};
+
 class SearchTurn {
     struct Entry { int id; unsigned seen, first; };
     std::deque<Entry> party, enemies;
     unsigned tick = 0;
     bool used = false, lastParty = false;
 public:
+    QueueWait partyWait, enemyWait;
+    unsigned routes=0, grants=0, yieldFailures=0;
+    void EndTick() { routes=grants=yieldFailures=0; }
     bool Take(int id, unsigned now, bool hero=false) {
         if (now < tick) { party.clear(); enemies.clear(); lastParty=false; }
         if (now != tick) { tick = now; used = false; }
@@ -45,6 +59,8 @@ public:
         auto& own=hero?party:enemies;
         const bool priority=hero ? (!lastParty || enemies.empty()) : (lastParty || party.empty());
         if (!used && priority && (own.empty() || own.front().id == id)) {
+            (hero?partyWait:enemyWait).Add(own.empty()?0:now-own.front().first);
+            ++grants;
             if (!own.empty()) own.pop_front();
             used = true;
             lastParty = hero;

@@ -654,6 +654,7 @@ void NavigationWorld::RejectMovement(CUnit* unit,Navigation::Point source,Naviga
     pathSearches.erase(unit->GetID());groundGoals.erase(unit->GetID());failedQueries.erase(unit->GetID());
 }
 Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navigation::Point goal,float maxLength,float goalRadius,const float* costs,int aiClass,Navigation::GoalPolicy goalPolicy,const Navigation::Location* goalSupport) {
+    ++searchTurns.routes;
     CorePerf::Scope total(CorePerf::NavigationTotal),timing(CorePerf::NavigationPath);
     const auto boundary=ModArena::MovementBoundary(unit);
     if(!boundary.Goal(from,goal)){Navigation::Route route;route.status=Status::NoPath;return route;}
@@ -1150,6 +1151,7 @@ bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
         if(clear&&weak->CrowdShift(at)){journal(weak->HasNoCommand()?"yielded":"shifted");return true;}
     }
     yieldFailures[{stronger->GetID(),weaker->GetID()}]={origin,from,unsigned(owner->GetSegmentTimeCounter())};
+    ++searchTurns.yieldFailures;
     journal("no_space");return false;
 }
 bool NavigationWorld::CanPlace(CUnit* unit,Navigation::Point point,int aiClass) {
@@ -1624,6 +1626,13 @@ void NavigationWorld::PublishSources() {
     GameJournal::Event("NAV","scene_published","generation=%llu profile_tiles=%zu pending=%zu apply_ms=%.3f",static_cast<unsigned long long>(generation),count,sourceDirty.size(),std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
 }
 void NavigationWorld::Advance() {
+    auto& stats=searchTurns;
+    if(RuntimeDiagnostics::Enabled()&&owner&&(stats.routes||stats.grants||stats.yieldFailures))
+        GameJournal::Event("NAV","search_budget",
+            "tick=%u routes=%u grants=%u party_wait_mean=%.2f party_wait_max=%u enemy_wait_mean=%.2f enemy_wait_max=%u yield_failures=%u",
+            unsigned(owner->GetSegmentTimeCounter()),stats.routes,stats.grants,
+            stats.partyWait.Mean(),stats.partyWait.worst,stats.enemyWait.Mean(),stats.enemyWait.worst,stats.yieldFailures);
+    stats.EndTick();
     if(!loaded||(dirtyObjects.empty()&&sourceDirty.empty()&&!sourceJob.valid()&&removedBridges.empty()))return;
     CorePerf::Scope total(CorePerf::NavigationTotal);
     try{if(!flyingUnits.empty()&&!meshes[Flying])LoadFlying();FlushFlight();if(!dirtyObjects.empty())SyncObjects();UpdateSources(false);LeaveRemovedBridges();ModFinalGolem::CommitCollapse();}catch(const std::exception& e) {error=e.what();GameJournal::Event("NAV","update_failed","reason=%s",GameJournal::Quote(e.what()).c_str());}

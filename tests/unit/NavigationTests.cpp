@@ -17,6 +17,21 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Queue statistics keep scene waits separate across ticks")
+{
+    SearchTurn turns;
+    CHECK(turns.Take(4,8));
+    CHECK_FALSE(turns.Take(5,8,true));
+    turns.EndTick();
+    CHECK(turns.Take(5,9,true));
+    CHECK(turns.grants==1);
+    CHECK(turns.partyWait.worst==1);
+    CHECK(turns.enemyWait.Mean()==0.);
+    turns.EndTick();
+    CHECK(turns.Take(5,10,true));
+    CHECK(turns.partyWait.Mean()==.5);
+}
+
 TEST_CASE("Each candidate costs a turn and party alternates with enemies")
 {
     SearchTurn turns;
