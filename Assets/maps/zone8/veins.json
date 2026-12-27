@@ -1,0 +1,21 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Пески",
+  "veins": [
+    { "object": 597, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "21:256" },
+    { "object": 599, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "38:153" },
+    { "object": 601, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "57:130" },
+    { "object": 603, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "102:109" },
+    { "object": 605, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "45:260" },
+    { "object": 609, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "48:328" },
+    { "object": 631, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "181:202" },
+    { "object": 633, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "284:336" },
+    { "object": 646, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "337:118" },
+    { "object": 676, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "180:254" },
+    { "object": 706, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "196:327" },
+    { "object": 708, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "271:250" },
+    { "object": 724, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "313:260" },
+    { "object": 727, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "288:137" },
+    { "object": 734, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "188:79" }
+  ]
+}

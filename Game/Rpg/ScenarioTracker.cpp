@@ -10,6 +10,7 @@
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "ScenarioTracker.h"
+#include "../World/LootNorm.h"
 #include "../Items/Item.h"
 #include "../Items/ItemManager.h"
 #include "../Magic/SpellManager.h"
@@ -50,6 +51,7 @@ void SPartySet::NewGame()
     heroes.CreatePersonage("Hero", "Human Hero", "");
     heroes.szCurrentZone = "gz1g";
     heroes.nEntrance = 0;
+    StartLootRolls(heroes.vars);
 
     // heroes.people[0].AddQuick((CItemQuick*)heroes.GetItemManager()->CreateItem( "Potion Enlarge"
     // )); heroes.people[0].AddQuick((CItemQuick*)heroes.GetItemManager()->CreateItem( "Potion

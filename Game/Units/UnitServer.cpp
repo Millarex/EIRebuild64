@@ -384,7 +384,7 @@ int CUnitServer::Segment()
         // process acknowledgements
         acknowledgements.Segment(this);
         // process logic
-        { CorePerf::Scope coreTiming(CorePerf::UnitAI); logic.Segment(); }
+        { CorePerf::Scope coreTiming(CorePerf::UnitAI); CorePerf::InsideAi insideAi; logic.Segment(); }
         lpUnit->ResetFlag(MAPOBJ_MOVED);
         RecalcEnemy();
         // commands execution
@@ -611,8 +611,10 @@ void CUnitServer::InitializeUnit()
     wishPose.Convert(lpUnit->wishPose);
     L1ResetState();
     lpUnit->RecalcAIParams();
-    // select first weapon
-    lpUnit->dwWishWeapon = 0;
+    // Сюда попадают не только новые юниты, но и те, кого передвинули: крышкой сундука, телепортом, скриптом.
+    // Выбранное оружие остаётся в руках, первое берёт только тот, у кого выбора ещё нет.
+    if (!lpUnit->GetQWeapon(lpUnit->dwWishWeapon))
+        lpUnit->dwWishWeapon = 0;
     L1ChangeWeapon();
     L1StartIdle();
 }

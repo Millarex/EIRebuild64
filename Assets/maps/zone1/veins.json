@@ -1,0 +1,8 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Развалины",
+  "veins": [
+    { "object": 1352, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "222:8" },
+    { "object": 1356, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "311:271" }
+  ]
+}

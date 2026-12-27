@@ -17,6 +17,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Core/Time32.h"
 #include "../Core/GeneralSettings.h"
 #include "../Modding/ModPackage.h"
+#include "../Units/MapDataRefresh.h"
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModConfiguration.h"
 #include <cstdlib>
@@ -65,6 +66,7 @@ void ProcessLastFPS(const CStringArray &szParams);
 void ProcessExec(const CStringArray &szParams);
 void ProcessDebugInfo(const CStringArray &szParams);
 void ProcessGive(const CStringArray &szParams);
+void ProcessRefreshMapData(const CStringArray &szParams);
 void ProcessFadeout(const CStringArray &szParams);
 void ProcessMemUsage(const CStringArray &szParams);
 void ProcessLootAll(const CStringArray &szParams);
@@ -261,6 +263,7 @@ void NConsole::Process(const char *pszCommand)
     commandsCommon["exec"] = ProcessExec;
     commandsCommon["execute"] = ProcessExec;
     commands["give"] = ProcessGive;
+    commandsCommon["refresh_map_data"] = ProcessRefreshMapData;
     commands["fadeout"] = ProcessFadeout;
     commands["memusage"] = ProcessMemUsage;
     commands["lootall"] = ProcessLootAll;
@@ -735,6 +738,21 @@ void NConsole::ProcessGive(const CStringArray &szParams)
         pPlayerServer->SendParty();
     }
     game << "Done: " << static_cast<LPCSTR>(szWhat) << " " << static_cast<LPCSTR>(szValue) << endl;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void NConsole::ProcessRefreshMapData(const CStringArray &)
+{
+    CModPackage *package = ModRuntime::Current();
+    const MapDataRefresh::Result result = package ? package->RefreshMapData() : MapDataRefresh::Result();
+    if (!result.ready)
+    {
+        game << "Enter a location first, then repeat the command" << endl;
+        return;
+    }
+    game << "Enemies on this map: updated " << result.updated << " (new gear or spells: " << result.equipment << "), already up to date "
+         << result.same << ", not updated " << result.failed << " (see the journal)" << endl;
+    game << "Not touched: dead " << result.dead << ", party and tamed " << result.party << ", your items" << endl;
+    game << "This save is now marked as refreshed. Repeat on other visited maps" << endl;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 extern void TypeMemoryUsage();

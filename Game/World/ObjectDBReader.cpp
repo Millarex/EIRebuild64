@@ -24,9 +24,13 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "WorldClient.h"
 
 #include "../Graphics/Quantizator.h"
+#include "../Modding/ModPackage.h"
+#include "../Modding/ModRuntime.h"
+#include "../Combat/NewCombatSettings.h"
 #include "../UI/2DScreenWait.h"
 
 #include <map>
+#include <memory>
 #include <string>
 #include <list>
 #include "../OwnedRender/E1MobSource.h"
@@ -45,7 +49,39 @@ struct SComplectionContainer
     }
 };
 /////////////////////////////////////////////////////////////////////////////////////
-bool CGameMOBFile::Load(CWorldServer *pWorldServer, bool bSkipScript, bool objectsOnly)
+// Камень из списка жил входит в мир рычагом с одним положением, который открывают руками. Место, поворот и размер прежние.
+static std::unique_ptr<CMELever> MakeVein(const CMEBasicObject &object, LPCSTR map)
+{
+    const auto *mod = ModRuntime::Current();
+    // Без записи добычи с такого рычага нечего было бы взять. Сетку проходимости считаем по картам как они есть.
+    if (object.m_eType != MEOT_OBJECT || !mod || !mod->RegisteredLootEnabled() || theWorldServer.aiMap.Navigation().Baking())
+        return nullptr;
+    if (NewCombat::Current().veinYield <= 0) // ползунок F10 на нуле: жилы остаются камнями, как в моде
+        return nullptr;
+    const auto *vein = mod->Veins().Find(map, object.p_nID);
+    if (!vein)
+        return nullptr;
+    const auto &stone = static_cast<const CMEObject &>(object);
+    const bool suitable = MineralVeins::IsModel(stone.p_szTemplate);
+    GameJournal::Event(suitable ? "WORLD" : "ERROR", suitable ? "vein_placed" : "vein_wrong_model", "map=%s NID=%d model=%s item=%s",
+                       vein->map.c_str(), object.p_nID, (LPCSTR)stone.p_szTemplate, MineralVeins::ItemName(*vein).c_str());
+    if (!suitable)
+        return nullptr;
+    auto lever = std::make_unique<CMELever>();
+    static_cast<CMEObject &>(*lever) = stone;
+    lever->m_eType = MEOT_LEVER;
+    lever->p_tidTypeID = MOTID_LEVER;
+    lever->p_Specific.science.Clear();
+    lever->p_Specific.science.dwTools = RPGTOOL_HAND;
+    lever->p_Specific.nCurrentState = 0;
+    lever->p_Specific.nTotalStates = 1;
+    lever->p_Specific.isDoor = false;
+    lever->p_Specific.needGraphRecalc = false;
+    lever->p_Specific.isCycled = false;
+    return lever;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+bool CGameMOBFile::Load(CWorldServer *pWorldServer, LPCSTR pszMobName, bool bSkipScript, bool objectsOnly)
 {
     CBasicObjectMap objects;
     SDiplomation dipl;
@@ -123,7 +159,9 @@ bool CGameMOBFile::Load(CWorldServer *pWorldServer, bool bSkipScript, bool objec
                 pTrap->p_Specific.dwDiplomacy |= (dipl.aDipl[pTrap->p_nPlayer][j] == War) << j;
         }
         {
-            const int admitted = theWorldServer.AddMapObject(pObject);
+            const auto vein = MakeVein(*pObject, pszMobName);
+            const int admitted = theWorldServer.AddMapObject(vein ? vein.get() : pObject);
+            // Рендер сверяет записи с файлом карты, поэтому жиле остаётся тип камня.
             const auto *source = dynamic_cast<CMEObject *>(pObject);
             OwnedRender::E1MobSource::Admitted(std::uint32_t(pObject->p_nID),
                 source ? std::uint32_t(source->p_tidTypeID) : 0u, admitted);

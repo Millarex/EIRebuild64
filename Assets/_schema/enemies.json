@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "health",
+    "damage",
+    "lootNorm",
+    "roles",
+    "heroes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percent",
+        "perAttack",
+        "limit"
+      ],
+      "properties": {
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Здоровье всех врагов, процент от записанного у префаба"
+        },
+        "perAttack": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Сколько процентов добавляет каждая единица атаки врага"
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Выше этого процента правило не поднимает"
+        }
+      }
+    },
+    "damage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percent"
+      ],
+      "properties": {
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Урон врагов без роли, процент от мода"
+        }
+      }
+    },
+    "lootNorm": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fromTier",
+          "units"
+        ],
+        "properties": {
+          "fromTier": {
+            "type": "number",
+            "minimum": 0,
+            "description": "С какой ступени врага"
+          },
+          "units": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Норма добычи, единиц материала"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "loss"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Имя роли, его пишут в поле role у врага"
+          },
+          "name": {
+            "type": "string",
+            "description": "Подпись"
+          },
+          "loss": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Сколько процентов здоровья враг в среднем снимает у героя своей ступени"
+          }
+        }
+      }
+    },
+    "heroes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tier",
+          "health",
+          "damage",
+          "armor",
+          "dodge",
+          "period"
+        ],
+        "properties": {
+          "tier": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Ступень врага, с которым герой дерётся на равных"
+          },
+          "health": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Здоровье героя"
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Средний урон удара до брони"
+          },
+          "armor": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Броня"
+          },
+          "dodge": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Уворот, процент"
+          },
+          "period": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Тиков на удар, в секунде их 15"
+          }
+        }
+      }
+    }
+  }
+}

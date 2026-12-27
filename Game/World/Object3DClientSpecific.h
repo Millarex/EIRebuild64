@@ -162,6 +162,7 @@ public:
     const CString &GetPrimaryTextureName() const { return szPrimaryTextureName; }
     const CString &GetSecondaryTextureName() const { return szSecondaryTextureName; }
     //
+    BOOL ReplacePrimaryTexture(LPCSTR name);
     BOOL LoadTextures(LPCSTR pszPrimaryTextureName, LPCSTR pszSecondaryTextureName,
                       BOOL bReportMissing = TRUE);
     void SetMaterials();

@@ -1,0 +1,16 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Тоннель",
+  "veins": [
+    { "object": 103, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "90:49" },
+    { "object": 191, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "134:90" },
+    { "object": 193, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "120:144" },
+    { "object": 195, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "107:91" },
+    { "object": 197, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "88:64" },
+    { "object": 199, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "44:72" },
+    { "object": 201, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "83:122" },
+    { "object": 203, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "61:136" },
+    { "object": 205, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "97:126" },
+    { "object": 207, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "111:119" }
+  ]
+}

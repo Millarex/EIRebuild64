@@ -28,8 +28,29 @@ enum Id {
     UiRefresh, UiPublishInterface, UiPublishHud, UiCursorCanvas, UiScreen,
     UiHudBoundary, UiTips, UiEffects, UiTextOver, UiFlush, UiBackground,
     UiDebug, UiFps, UiConsole, UiPixelsAcquire, UiPixelsRelease,
+    // Detail of enemy decisions and approach, see docs/testing/strategy.md.
+    AiEnvironment, AiFormLists, AiFear, AiRetreat, AiAggression, AiSelect, AiScore, AiArea, AiMagic,
+    AiValidate, AiTestPlan, AiAttackDirection, AiReach, AiHelp, AiCommand, AiLua,
+    CombatApproach, CombatFreePosition, PathMarkers, PathMarkersWalk,
     Count
 };
+// Plain sums per journal window. Each one is printed on the line of its scope.
+enum TallyId {
+    TallyEnemyVisible, TallyAttacking, TallyNeighbours, TallyVisible, TallySounds,
+    TallyTargets, TallyQuick, TallyChanged, TallyPairs, TallyVariants, TallyRejected,
+    TallyHelpNear, TallyHelpCalled, TallyNoPosition, TallyMarkers, TallyMarkerFallbacks,
+    TallyCount
+};
+struct TallyInfo { Id scope; const char* name; };
+inline constexpr TallyInfo Tallies[] = {
+    {UnitAI, "enemy_visible"}, {UnitAI, "attacking"},
+    {AiEnvironment, "neighbours"}, {AiEnvironment, "visible"}, {AiEnvironment, "sounds"},
+    {AiSelect, "targets"}, {AiSelect, "quick"}, {AiSelect, "changed"},
+    {AiScore, "pairs"}, {AiScore, "variants"}, {AiValidate, "rejected"},
+    {AiHelp, "near"}, {AiHelp, "called"}, {CombatFreePosition, "failed"},
+    {PathMarkers, "markers"}, {PathMarkers, "fallbacks"}
+};
+static_assert(sizeof(Tallies) / sizeof(Tallies[0]) == TallyCount, "every tally needs a scope and a name");
 inline const char* Name(Id id) noexcept {
     static const char* const names[] = {
         "frame.idle", "frame.count_time", "frame.on_idle", "frame.draw",
@@ -53,8 +74,12 @@ inline const char* Name(Id id) noexcept {
         "nav.total", "nav.path", "nav.place", "nav.step", "nav.restore", "nav.frame",
         "ui.refresh", "ui.publish_interface", "ui.publish_hud", "ui.cursor_canvas", "ui.screen", 
         "ui.hud_boundary", "ui.tips", "ui.effects", "ui.text_over", "ui.sprite_flush", "ui.background_capture", 
-        "ui.debug", "ui.fps", "ui.console", "ui.gdi_acquire", "ui.gdi_release"
+        "ui.debug", "ui.fps", "ui.console", "ui.gdi_acquire", "ui.gdi_release",
+        "ai.environment", "ai.form_lists", "ai.fear", "ai.retreat", "ai.aggression", "ai.select", "ai.score", "ai.area", "ai.magic",
+        "ai.validate", "ai.test_plan", "ai.attack_direction", "ai.reach", "ai.help", "ai.command", "ai.lua",
+        "combat.approach", "combat.free_position", "nav.path_markers", "nav.path_markers_walk"
     };
+    static_assert(sizeof(names) / sizeof(names[0]) == Count, "every scope needs a name");
     return names[id];
 }
 inline LONGLONG Now() noexcept {
@@ -103,6 +128,8 @@ struct State {
     double liveFrames[120]{};
     unsigned liveFrameNext = 0, liveFrameCount = 0;
     AsyncCounter async[Count]{};
+    std::uint64_t tallies[TallyCount]{};
+    unsigned aiDepth = 0;
     VisualSample* visual = nullptr;
     std::uint64_t visualFrames = 0, visualTotals[3]{}, visualMax[3]{};
     std::uint64_t emptyFrames = 0, skips[5]{};
@@ -207,6 +234,36 @@ public:
     }
     ~Scope() noexcept { Finish(); }
 };
+// Scope for places called thousands of times per second. It stays out of the frame
+// timeline: that one searches names on every entry and holds a bounded number of them.
+class Timer {
+    State* state;
+    Id id;
+    LONGLONG started;
+protected:
+    Timer(State* owner, Id value) noexcept : state(owner), id(value), started(owner ? Now() : 0) {}
+public:
+    explicit Timer(Id value) noexcept : Timer(Main(), value) {}
+    Timer(const Timer&) = delete;
+    Timer& operator=(const Timer&) = delete;
+    void Finish() noexcept { if (state) { Record(*state, id, Now() - started); state = nullptr; } }
+    ~Timer() noexcept { Finish(); }
+};
+// Marks the span of unit.ai, so that shared code can tell decisions from execution.
+class InsideAi {
+    State* state = Main();
+public:
+    InsideAi() noexcept { if (state) ++state->aiDepth; }
+    InsideAi(const InsideAi&) = delete;
+    InsideAi& operator=(const InsideAi&) = delete;
+    ~InsideAi() noexcept { if (state) --state->aiDepth; }
+};
+class AiTimer : public Timer {
+    static State* Deciding() noexcept { State* s = Main(); return s && s->aiDepth ? s : nullptr; }
+public:
+    explicit AiTimer(Id value) noexcept : Timer(Deciding(), value) {}
+};
+inline void Tally(TallyId id, std::uint64_t amount = 1) noexcept { if (State* s = Main()) s->tallies[id] += amount; }
 // Sequential phases partition their parent, without moving host operations.
 class Partition {
     State* state = Main();
@@ -327,6 +384,11 @@ inline void Flush() noexcept {
             sprintf_s(extra, " dynamicObjs_mean=%.2f dynamicObjs_max=%llu activeSet_mean=%.2f activeSet_max=%llu",
                 c.calls ? double(s.dynamicTotal) / c.calls : 0.0, s.dynamicMax,
                 c.calls ? double(s.activeTotal) / c.calls : 0.0, s.activeMax);
+        for (int t = 0; t < TallyCount; ++t) {
+            if (Tallies[t].scope != i) continue;
+            const size_t used = std::strlen(extra);
+            _snprintf_s(extra + used, sizeof(extra) - used, _TRUNCATE, " %s=%llu", Tallies[t].name, s.tallies[t]);
+        }
         if (RuntimeDiagnostics::Enabled()) GameJournal::Event("CORE", "core_perf",
             "scope=%s window_ms=%.3f calls=%llu total_ms=%.3f mean_ms=%.4f max_ms=%.3f inclusive=1 thread=main%s",
             Name(static_cast<Id>(i)), window, c.calls, c.total * ms,
@@ -365,6 +427,7 @@ inline void Flush() noexcept {
     }
     for (auto& c : s.scopes) c = Counter{};
     for (auto& n : s.histogram) n = 0;
+    for (auto& t : s.tallies) t = 0;
     s.dynamicTotal = s.activeTotal = s.dynamicMax = s.activeMax = s.hitches = 0;
     s.visualFrames = s.emptyFrames = 0;
     for (auto& v : s.visualTotals) v = 0;

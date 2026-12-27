@@ -28,6 +28,7 @@ namespace SaveSchema { class Writer; class Reader; }
 #include <memory>
 #include <functional>
 #include <nlohmann/json.hpp>
+#include "../World/MineralVeins.h"
 struct lua_State;
 struct ModNpcRefreshQueue;
 namespace ModInitialization {struct Ledger;}
@@ -37,6 +38,7 @@ class CMappedResource;
 class CUnit;
 class CItemWeapon;
 struct SRPGUnitStats;
+namespace MapDataRefresh { struct Result; }
 struct ModCampSpellLimitInput {const SRPGUnitStats* partyStats;int displayedIntelligence;};
 struct SRPGCommonStats;
 struct SPDBPerk;
@@ -66,6 +68,17 @@ public:
     CModPackage(const CModPackage&)=delete;
     CModPackage& operator=(const CModPackage&)=delete;
     bool RegisteredLootEnabled() const { return registeredLoot; }
+    const MineralVeins::List& Veins() const { return veins; }
+    // Сколько единиц материала даёт тело врага, 0: всё, как в моде. Имя прототипа как в базе.
+    int LootNorm(const char* prototype) const { const auto found=lootNorm.find(prototype);return found==lootNorm.end()?0:found->second; }
+    // Рекомендованное мастерство: часть материала и часть формы оружия. Имена как в базе вещей.
+    // Нет строки: значит таблицы собраны не из этих Assets, об этом пишет журнал, а мастерство считается нулевым.
+    // Доля урона, записанного у врага: общее правило, вид и личная поправка, Assets/rules/enemies.json.
+    float EnemyDamage(const char* prototype) const { const auto found=enemyDamage.find(prototype); return found==enemyDamage.end()?1.f:found->second; }
+    int MaterialMastery(const char* material) const { return Mastery(materialMastery,"material",material); }
+    int WeaponMastery(const char* shape) const { return Mastery(weaponMastery,"weapon",shape); }
+    struct QuestReward { std::string briefing, item; };
+    const std::vector<QuestReward>& QuestRewards() const { return questRewards; }
     bool BaseCompanionExperienceEnabled() const { return baseCompanionExperience; }
     bool SinglePlayerAllowed() const { return singlePlayerAllowed; }
     bool ExtendActiveObjectsArea() const { return extendActiveObjectsArea; }
@@ -104,6 +117,7 @@ public:
     void ResetRuntimeState();
     void TickStatRefresh();
     void MigrateNpcEquipment();
+    MapDataRefresh::Result RefreshMapData();
     bool RefreshUnitStatsFromMob(CUnit*);
     void SuccessfulWorldLoad(WorldLoadOrigin origin);
     bool SuppressLegacyRefreshSpell(const char*) const;
@@ -223,6 +237,7 @@ public:
     bool GoCampZoneExcluded(const char* zone);
     bool DeathFearSettings(float &enterHp, float &exitHp, float &fleeDistance, float &speedPercent);
     bool DeathFearExcludedPrototype(const char *prototype);
+    float DeathFearShare(CUnit&) const;
     float DeathFearSpeedFactor(const CUnit &) const;
     float VampSpellValue(const char* prototype,int column);
     int AttackCycle(const SRPGUnitStats&,const CUnit&,bool attack);
@@ -253,6 +268,17 @@ private:
     void Require(const char *name);
     std::unordered_map<std::string,SocialStealth::Profile> disguiseProfiles;
     bool registeredLoot=false;
+    MineralVeins::List veins;
+    std::unordered_map<std::string,int> lootNorm, materialMastery, weaponMastery;
+    std::unordered_map<std::string,float> enemyDamage;
+    int Mastery(const std::unordered_map<std::string,int>& table,const char* kind,const char* name) const;
+    std::vector<QuestReward> questRewards;
+    template<class Row> void ReadOwnTable(const char* name,int columns,Row row);
+    void LoadVeins();
+    void LoadLootNorm();
+    void LoadEnemyDamage();
+    void LoadMastery();
+    void LoadQuestRewards();
     float experienceLimit=-1.0f;
     ModSettingsPolicy::Profile settingsProfile;
     ModSpellAddon::Profile spellAddon;

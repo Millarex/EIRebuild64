@@ -37,6 +37,20 @@ BOOL SQuestDatabase::Load(LPCSTR pszPath)
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+void SQuestDatabase::AddReward(const std::string &briefing, const std::string &item)
+{
+    SQDBBriefing entry{};
+    const SQDBBriefing *known = briefings.GetEntry(briefing);
+    if (known)
+        entry = *known;
+    entry.szName = briefing;
+    entry.szItems.push_back(item.c_str());
+    if (known)
+        briefings.ReplaceEntry(entry);
+    else
+        briefings.AddEntry(&entry);
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void ReadStringArray(CFileRegistry &reg, LPCSTR pszSection, LPCSTR pszEntry,
                      std::vector<CString> &szArray)
 {

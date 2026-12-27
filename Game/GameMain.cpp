@@ -1033,6 +1033,9 @@ int WinMainInit(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, i
        // load databases
     thePerkDatabase.LoadDatabase(theSettings.szResourcePath, "database.res");
     theQuestDatabase.Load(theSettings.szResourcePath);
+    if (const auto *mod = ModRuntime::Current())
+        for (const auto &reward : mod->QuestRewards())
+            theQuestDatabase.AddReward(reward.briefing, reward.item);
     theUnitDatabase.Load(theSettings.szResourcePath, "database.res");
     theSpellDatabase.Load(theSettings.szResourcePath, "database.res");
     theItemDatabase.Load(theSettings.szResourcePath, "database.res");

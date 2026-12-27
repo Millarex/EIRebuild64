@@ -342,6 +342,9 @@
     <ClCompile Include="Game\World\Hoover.cpp">
       <Filter>Game\World</Filter>
     </ClCompile>
+    <ClCompile Include="Game\World\LootNorm.cpp">
+      <Filter>Game\World</Filter>
+    </ClCompile>
     <ClCompile Include="Game\Units\MEUnitStats.cpp">
       <Filter>Game\Units</Filter>
     </ClCompile>
@@ -1218,6 +1221,15 @@
     <ClInclude Include="Game\World\MapCorrections.h">
       <Filter>Game\World</Filter>
     </ClInclude>
+    <ClInclude Include="Game\World\LootNorm.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\LootRules.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\World\MineralVeins.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\UseRing.h">
       <Filter>Game\World</Filter>
     </ClInclude>
@@ -1755,6 +1767,9 @@
     <ClInclude Include="Game\Combat\CombatReport.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Combat\CombatTexts.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Combat\CombatCaptions.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
@@ -1762,9 +1777,6 @@
       <Filter>Game\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Game\Combat\NewCombat.h">
-      <Filter>Game\Combat</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Combat\NewCombatMastery.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
     <ClInclude Include="Game\Rpg\Talents.h">
@@ -2716,6 +2728,12 @@
       <Filter>Game\Units</Filter>
     </ClInclude>
     <ClInclude Include="Game\Units\ModAnimationRules.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
+    <None Include="Game\Units\MapDataRefresh.inl">
+      <Filter>Game\Units</Filter>
+    </None>
+    <ClInclude Include="Game\Units\MapDataRefresh.h">
       <Filter>Game\Units</Filter>
     </ClInclude>
     <None Include="Game\Units\ModNpcMigration.inl">

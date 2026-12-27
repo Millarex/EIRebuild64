@@ -432,11 +432,7 @@ void CUnitServer::UseSkill(CMapObject *pTarget)
                             int ignoredMoney = 0;
                             pWS->pHoover->HooverAddon(
                                 pWS, pTargetUnit, allItems, newItems,
-                                newSpells, ignoredMoney,
-                                static_cast<int>(GetRPGStats()->GetManualSkillLevel(
-                                    RPGMSKL_SCIENCE, GetUnit())),
-                                GetRPGStats()->psDexterity.fpEffectiveValue,
-                                true);
+                                newSpells, ignoredMoney, true);
                             CList<CItem *, CItem *> questItems;
                             for (POSITION pos = allItems.GetHeadPosition(); pos;)
                             {

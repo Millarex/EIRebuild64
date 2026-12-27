@@ -504,6 +504,7 @@ void CAIMarkManager::FormLists(CUnit *pUnit, CAIUnitEnvironment &env)
     if (--env.nDelayListsUpdate > 0)
         return;
 
+    CorePerf::Timer timing(CorePerf::AiFormLists);
     pUnit->SetFlag(UNIT_RECALCENEMY);
 
     env.nDelayListsUpdate = N_LISTS_REFRESH_DELAY + (rand() & 3);
@@ -875,9 +876,13 @@ CUnit *CAIUnitEnvironment::GetNearestEnemy(CUnit *pAttacker)
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIUnitEnvironment::Segment(CUnitServer *pHero)
 {
+    CorePerf::Timer timing(CorePerf::AiEnvironment);
+    CorePerf::Tally(CorePerf::TallySounds, delayedSounds.GetCount());
     ignoredList.Segment();
     delayedSounds.Segment(pHero->GetUnit(), *this);
     theWorldServer.aiMap.marks.Feel(pHero, *this);
+    CorePerf::Tally(CorePerf::TallyNeighbours, units.GetCount());
+    CorePerf::Tally(CorePerf::TallyVisible, visibleUnits.GetCount());
     nPoIPower += nPoIPowerDecrease;
 }
 /////////////////////////////////////////////////////////////////////////////////////

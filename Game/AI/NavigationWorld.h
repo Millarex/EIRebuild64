@@ -128,6 +128,8 @@ class NavigationWorld {
     float Height(CUnit* unit,int aiClass=3);
     Navigation::Mesh* ForUnit(CUnit* unit,int aiClass=3);
 public:
+    // Идёт расчёт сетки проходимости, а не игра.
+    bool Baking() const { return baker != nullptr; }
     NavigationWorld();
     ~NavigationWorld();
     NavigationWorld& operator=(NavigationWorld&&) = default;

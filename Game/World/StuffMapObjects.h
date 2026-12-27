@@ -205,6 +205,9 @@ public:
     // новое состояние (-1)-следующее и время, за которое рычаг должен переключится в это состояние
     void SwitchState(int nState, float fpTime = -10);
     void EnableLever(bool bEnable);
+    // Рудная жила, см. MineralVeins.h. Выработанная стоит на месте, но это обычная порода, и взять с неё нечего.
+    bool IsVein() const;
+    void SpendVein();
     //
     virtual void Load(CSave &file) = delete;
     virtual void Store(CSave &file) = delete;

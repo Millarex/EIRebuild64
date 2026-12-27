@@ -21,6 +21,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../ModGroupSearch/GroupSearchSave.h"
 #include "../ModGroupSearch/GroupSearchBodySave.h"
 #include "../ModGroupSearch/GroupSearchWitnessSave.h"
+#include "../Diagnostics/CorePerf.h"
 #include "../Diagnostics/EngineDiagnostics.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../World/WorldClient.h"
@@ -39,6 +40,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Scripting/GSVars.h"
 #include "../Units/UnitDatabase.h"
 #include "../World/ServerConsts.h"
+#include "../World/LootNorm.h"
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -509,6 +511,7 @@ bool CAISpellCaster::IsSafeAttack(CAIUnitLogic &logic, CEnemy &a)
 static WORD CalcGroupDamage(const SRPGGeneralAttack &atk, CUnitList &units, const CPlot3D &ptPos,
                             float fpRadius)
 {
+    CorePerf::Timer timing(CorePerf::AiArea);
     WORD wResult = 0;
     for (POSITION pos = units.GetHeadPosition(); pos;)
     {
@@ -734,6 +737,8 @@ bool CAISpellCaster::IsValidHealToCast(EAttackType type, bool bHealOnly)
 void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList &units,
                                     const CPlot3D &ptPrefered, bool bHeal, bool bDoNotMove)
 {
+    CorePerf::Timer timing(CorePerf::AiSelect);
+    CorePerf::Tally(CorePerf::TallyTargets, units.GetCount());
     companionRefusals=0;
     companionHadTargets=units.GetCount()!=0;
     ModTactical::Selection tacticalSelection(logic.GetUnit(),units,bHeal);
@@ -756,12 +761,14 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
     CUnit *pThis = logic.GetUnit();
     //
     // Calc low border for price of suitable attack
+    CorePerf::Timer scoring(CorePerf::AiScore);
     fpLowBorder = -1e20f;
     if (pCurrentTarget)
     {
         // если потенциальный враг только один, то нефиг париться - выбираем его
         if (units.GetCount() == 1 && heals.GetSize() == 0 && !HasWeaponSkills(pThis) && (!ModRuntime::Current() || attacks.GetSize() == 1))
         {
+            CorePerf::Tally(CorePerf::TallyQuick);
             res = curEnemy;
             return;
         }
@@ -787,6 +794,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
     // add attacks
     if (!bHeal)
     {
+        CorePerf::Tally(CorePerf::TallyPairs, units.GetCount() * attacks.GetSize());
         for (pos = units.GetHeadPosition(); pos;)
         {
             CUnit *pTest = units.GetNext(pos);
@@ -819,6 +827,7 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
                 allies.AddTail(pUnit);
         }
         // try to cast on them
+        CorePerf::Tally(CorePerf::TallyPairs, allies.GetCount() * heals.GetSize());
         for (pos = allies.GetHeadPosition(); pos;)
         {
             CUnit *pTest = units.GetNext(pos);
@@ -836,6 +845,9 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
         }
     }
     // choose best and test it for possibility
+    scoring.Finish();
+    CorePerf::Tally(CorePerf::TallyVariants, targets.GetCount());
+    CorePerf::Timer validating(CorePerf::AiValidate);
     while (targets.GetCount())
     {
         float fpCurrent = -1e30f;
@@ -864,9 +876,13 @@ void CAISpellCaster::FindBestTarget(CAIUnitLogic &logic, CEnemy &res, CUnitList 
             if (bHeal && !logic.IsInHealCastRange(res.pEnemy->GetCP()))
                 bOk = CanAttackEnemyFrom(logic, pThis->GetCP(), res);
             if (bOk && CanAttackEnemy(logic, res, bDoNotMove))
+            {
+                CorePerf::Tally(CorePerf::TallyChanged);
                 return;
+            }
             companionRefusals |= AttackBlocked;
         }
+        CorePerf::Tally(CorePerf::TallyRejected);
         // проверим, если все виды атаки врага исчерпаны, то добавим его в список игнорируемых
         int nCount = 0;
         for (pos = targets.GetHeadPosition(); pos;)
@@ -1173,6 +1189,7 @@ void CUMSuspection::FinishUsing(CAIUnitLogic &logic)
 /////////////////////////////////////////////////////////////////////////////////////
 int CUMAggression::GetPower(CAIUnitLogic &logic)
 {
+    CorePerf::Timer timing(CorePerf::AiAggression);
     if(logic.GetUnitServer())logic.GetUnitServer()->SyncNpcMagicState();
     // CMapObjectPtr pOldTarget = pTarget;
     // pick up target
@@ -1347,6 +1364,7 @@ bool ModRetreatEligible(CAIUnitLogic &logic) {
 
 int CUMFear::GetPower(CAIUnitLogic &logic)
 {
+    CorePerf::Timer timing(CorePerf::AiRetreat);
     CUnitServer *pUS = logic.GetUnitServer();
     CUnit *pThis = pUS->GetUnit();
     ModRetreatSync();
@@ -2373,6 +2391,7 @@ struct SAddonCarryEntry
 {
     DWORD subtype;
     int money;
+    int roll; // постоянное число тела, чтобы обыск собравшего дал то же, что дал бы обыск самого тела
 };
 
 bool AddonReadCarry(CPlayer *player, CUnit *unit,
@@ -2412,6 +2431,9 @@ bool AddonReadCarry(CPlayer *player, CUnit *unit,
         SAddonCarryEntry entry;
         entry.subtype = static_cast<DWORD>(encodedSubtype - 1);
         entry.money = static_cast<int>(total);
+        _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "roll.%d", i);
+        _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
+        entry.roll = AddonCorpseReadInt(player, key);
         entries.push_back(entry);
     }
     return true;
@@ -2439,21 +2461,10 @@ bool AddonCarryPlan(CPlayer *player, CUnit *corpse, CUnit *collector,
          (rare.fpPriceMin > 0.0f || rare.fpPriceMax > 0.0f));
     if (!prototype->szDrops.empty() || moneyPossible)
     {
-        SAddonCarryEntry own = { corpse->GetSubtypeID(), 0 };
+        SAddonCarryEntry own = { corpse->GetSubtypeID(), 0, LootRoll(*corpse) };
         if (rollMoney && moneyPossible)
         {
-            int commonMoney = MINT(common.fpPriceMin);
-            if (common.fpPriceMax > common.fpPriceMin)
-                commonMoney = static_cast<int>(random.GetFloat(common.fpPriceMin, common.fpPriceMax));
-            if (float(ModNativeCrtRandom::Dice(100)) > common.fpProbability) commonMoney = 0;
-            int rareMoney = MINT(rare.fpPriceMin);
-            if (rare.fpPriceMax > rare.fpPriceMin)
-                rareMoney = static_cast<int>(random.GetFloat(rare.fpPriceMin, rare.fpPriceMax));
-            if (float(ModNativeCrtRandom::Dice(100)) > rare.fpProbability) rareMoney = 0;
-            const long long combined = static_cast<long long>(commonMoney) + rareMoney;
-            own.money = combined > (std::numeric_limits<int>::max)()
-                ? (std::numeric_limits<int>::max)()
-                : combined < 0 ? 0 : static_cast<int>(combined);
+            own.money = BodyCoins(*prototype, own.roll);
         }
         if (!rollMoney || !prototype->szDrops.empty() || own.money > 0)
         {
@@ -2485,6 +2496,9 @@ void AddonWriteCarryEntry(CPlayer *player, CUnit *carrier,
     _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "moneyhi.%d", index);
     _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
     player->party.vars.SetVar(key, static_cast<float>(high));
+    _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, "roll.%d", index);
+    _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
+    player->party.vars.SetVar(key, static_cast<float>(entry.roll));
 }
 
 void AddonCommitCarry(CPlayer *player, CUnit *corpse, CUnit *collector,
@@ -2511,8 +2525,8 @@ void AddonCommitCarry(CPlayer *player, CUnit *corpse, CUnit *collector,
             corpse->GetID(), corpse->GetSubtypeID());
         for (size_t i = 0; i < discarded.size(); ++i)
         {
-            const char *formats[] = { "entry.%d", "moneylo.%d", "moneyhi.%d" };
-            for (int k = 0; k < 3; ++k)
+            const char *formats[] = { "entry.%d", "moneylo.%d", "moneyhi.%d", "roll.%d" };
+            for (int k = 0; k < 4; ++k)
             {
                 _snprintf_s(suffix, sizeof(suffix), _TRUNCATE, formats[k], static_cast<int>(i));
                 _snprintf_s(key, sizeof(key), _TRUNCATE, "%s%s", base, suffix);
@@ -2678,6 +2692,7 @@ bool AddonUpdateCorpseHaul(CAIUnitLogic& logic,SAddonCorpseSearch& search,CUnit*
     std::vector<SAddonCarryEntry> plan;int destination=0,own=0;
     if(!AddonCarryPlan(player,corpse,observer,true,plan,destination,own)){release();return false;}
     AddonCommitCarry(player,corpse,observer,plan,destination);
+    MarkLooted(*corpse);
     player->party.vars.SetVar(key.c_str(),-float(owner));
     player->party.vars.DelVar(AddonCorpseMarker(observer,corpse,zone.c_str()).c_str());
     // Commit only once. Negative GS claims reapply hidden/detached state after
@@ -2696,6 +2711,8 @@ bool AddonUpdateCorpseHaul(CAIUnitLogic& logic,SAddonCorpseSearch& search,CUnit*
 static bool ModDeathFearActive(const CUnit *unit){if(!unit)return false;auto i=modDeathFearStates.find(unit->GetID());return i!=modDeathFearStates.end()&&i->second.active&&i->second.subtype==unit->GetSubtypeID();}
 static bool ModDeathFearRoutePending(const CUnit *unit){if(!unit)return false;auto i=modDeathFearStates.find(unit->GetID());return i!=modDeathFearStates.end()&&i->second.active&&i->second.subtype==unit->GetSubtypeID()&&i->second.pending;}
 void ModDeathFearReset(){ModRetreatReset();modDeathFearStates.clear();modDeathFearExcluded.clear();modDeathFearConfigReady=false;modDeathFearEnter=15;modDeathFearExit=30;modDeathFearDistance=25;modDeathFearSpeed=.65f;}
+// Доля здоровья, ниже которой этот враг бросит бой. 0: не испугается никогда.
+float CModPackage::DeathFearShare(CUnit&unit)const{DF_Config();return DF_Eligible(&unit,dynamic_cast<CUnitServer*>(unit.GetUnitSpecific()))?modDeathFearEnter*.01f:0.0f;}
 float CModPackage::DeathFearSpeedFactor(const CUnit&unit)const{auto i=modDeathFearStates.find(unit.GetID());return i!=modDeathFearStates.end()&&i->second.active&&i->second.subtype==unit.GetSubtypeID()?modDeathFearSpeed:1.0f;}
 static void ModDeathFearUpdate(CAIUnitLogic &logic){
  CUnitServer*s=logic.GetUnitServer();CUnit*u=logic.GetUnit();if(!s||!u||u->GetID()<0)return;DF_Config();
@@ -2747,13 +2764,21 @@ void CAIUnitLogic::Segment()
 
     // Corpse sensing/commands belong exclusively to ModGroupSearch::Update.
 
-    ModDeathFearUpdate(*this);
+    {
+        CorePerf::Timer timing(CorePerf::AiFear);
+        ModDeathFearUpdate(*this);
+    }
 
     RecalcEnemyVisible();
+    if (bEnemyVisible)
+        CorePerf::Tally(CorePerf::TallyEnemyVisible);
 
     // do not interrupt attacks
     if (pUnitServer && pUnitServer->IsL1Attacking())
+    {
+        CorePerf::Tally(CorePerf::TallyAttacking);
         return;
+    }
 
     if (bEnemyVisible && !nAlarmInvoked &&
         (alarmCondition == AC_SEE_ENEMY || alarmCondition == AC_SUSPECTION))
@@ -2847,7 +2872,10 @@ void CAIUnitLogic::Segment()
     }
     // now motivation issues commands ( if one exist, else start idling )
     if (pControl)
+    {
+        CorePerf::Timer timing(CorePerf::AiCommand);
         pControl->CommandUnit(*this);
+    }
     else
         StartIdle();
     // reset information about last unit who inflicted damage to this unit
@@ -2918,11 +2946,13 @@ void CAIUnitLogic::AlarmWasInvoked(int nAlarm)
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIUnitLogic::CallForHelp(const CPlot3D &ptPoint)
 {
+    CorePerf::Timer timing(CorePerf::AiHelp);
     CUnitList list;
     POSITION pos;
     CPlot3D ptPoI;
     CUnit *pSelf = GetUnit();
     theWorldServer.aiMap.GetUnitsNear(pSelf->GetCP(), list, fpCallForHelpRadius);
+    CorePerf::Tally(CorePerf::TallyHelpNear, list.GetCount());
     pos = list.GetHeadPosition();
     while (pos)
     {
@@ -2932,6 +2962,7 @@ void CAIUnitLogic::CallForHelp(const CPlot3D &ptPoint)
             continue;
         if (theWorldServer.fof.IsPlayerAlly(pSelf->GetPlayerNum(), pUnit->GetPlayerNum()))
         {
+            CorePerf::Tally(CorePerf::TallyHelpCalled);
             pServer = (CUnitServer *)pUnit->GetUnitSpecific();
             CString szText;
             // some optimization

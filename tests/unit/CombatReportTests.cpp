@@ -268,6 +268,18 @@ TEST_CASE("Удар без урона в журнале объясняется �
     CHECK(Contains(LogLine(stopped), u8": \aI1 без урона"));
 }
 
+TEST_CASE("Скользящий удар назван в журнале и записан в файл")
+{
+    Strike slid = Hit(8, 0, 6);
+    slid.modern = slid.glance = true;
+    CHECK(Contains(LogLine(slid), u8", скользящий"));
+    CHECK(Contains(Describe(slid).full, u8", скользящий"));
+    const auto quote = [](const char* text) { return std::string(text); };
+    CHECK(Contains(JournalLine(slid, quote), "glance=1"));
+    slid.glance = false;
+    CHECK_FALSE(Contains(LogLine(slid), u8"скользящий"));
+}
+
 TEST_CASE("Прогноз у курсора: шанс и урон, без лишнего")
 {
     CHECK(ForecastText(49.6f, 15.2f, 19.8f) == u8"50% 15–20");
@@ -370,6 +382,14 @@ TEST_CASE("Над головой свой значок только там, гд
     CHECK(foreign.Overhead() == Sign::None);
 }
 
+TEST_CASE("Скользящий удар во вкладке: значок промаха перед уроном")
+{
+    Strike strike = Hit(12, 0, 18);
+    CHECK(Formula(strike).find(kIconMiss) == std::string::npos);
+    strike.glance = true;
+    CHECK(Formula(strike).find(kIconMiss) == 0);
+}
+
 TEST_CASE("Значки промаха и брони: белые в чёрной обводке, помещаются в свою клетку")
 {
     const auto pixels = owned::combat_icon_pixels();
@@ -400,12 +420,13 @@ TEST_CASE("Надпись «внезапная атака» над голово�
     entry.anchor_y = 300;
     entry.amount = 27;
     entry.flags = owned::kCombatTextBackstab | owned::kCombatTextCritical;
-    for (auto layout : {owned::combat_text_layout, owned::combat_text_layout_addon})
+    for (bool addon : {false, true})
         for (float scale : {1.f, 2.5f})
         {
             CAPTURE(scale);
             std::vector<owned::GameParticleGpu> glyphs, labels;
-            REQUIRE(layout(entry, 1024, 768, scale, glyphs, &labels));
+            REQUIRE(addon ? owned::combat_text_layout_addon(entry, 1024, 768, scale, glyphs, &labels)
+                          : owned::combat_text_layout(entry, 1024, 768, scale, glyphs, &labels));
             CHECK(glyphs.size() == 3); // two digits and the critical label
             REQUIRE(labels.size() == 1);
             const float *label = labels[0].center_radius, *critical = glyphs[2].center_radius;
@@ -415,6 +436,32 @@ TEST_CASE("Надпись «внезапная атака» над голово�
             CHECK(label[1] + label[3] == doctest::Approx(critical[1])); // the next label stands right below
             CHECK(label[1] == doctest::Approx(glyphs[0].center_radius[1] + glyphs[0].center_radius[3]));
         }
+}
+
+TEST_CASE("Скользящий удар: значок промаха слева от цифры, у самого промаха цифры нет")
+{
+    owned::CombatTextEntry entry;
+    entry.anchor_x = 400;
+    entry.anchor_y = 300;
+    entry.amount = 7;
+    entry.flags = owned::kAddonTextGlance;
+    for (float scale : {1.f, 2.5f})
+    {
+        CAPTURE(scale);
+        std::vector<owned::GameParticleGpu> glyphs, labels, signs, missed;
+        REQUIRE(owned::combat_text_layout_addon(entry, 1024, 768, scale, glyphs, &labels, &signs));
+        CHECK(glyphs.size() == 1);
+        REQUIRE(signs.size() == 1);
+        CHECK(signs[0].center_radius[0] + signs[0].center_radius[2] <= glyphs[0].center_radius[0] + 2.5f * scale);
+        CHECK(signs[0].center_radius[1] == doctest::Approx(glyphs[0].center_radius[1]));
+        CHECK(signs[0].center_radius[3] == doctest::Approx(23 * scale));
+        auto miss = entry;
+        miss.amount = 0;
+        miss.flags = owned::kAddonTextMiss;
+        REQUIRE(owned::combat_text_layout_sign(miss, 1024, 768, scale, missed));
+        CHECK(missed[0].uv[0] == signs[0].uv[0]); // та же картинка
+        CHECK(missed[0].uv[2] == signs[0].uv[2]);
+    }
 }
 
 TEST_CASE("Картинка «внезапная атака»: две строки, белые буквы в чёрной обводке, края пустые")

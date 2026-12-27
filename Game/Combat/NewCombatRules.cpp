@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "NewCombatRules.h"
-#include "NewCombatMastery.h"
 #include "ModMonsterProjectiles.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/aiSettings.h"
@@ -64,9 +63,8 @@ CItemWeapon* OtherWeapon(const CUnit& unit, int& slot)
 int Recommended(const Settings& s, const HeroStats& hero, CItemWeapon* weapon, bool pair)
 {
     const auto* material = weapon ? MaterialOf(weapon) : nullptr;
-    return (material ? RecommendedMastery(material->szName, material->fpDamageModifier) : 0) +
-        (pair ? int(hero.ambidexter ? s.ambidexterMastery : s.pairMastery) : 0) +
-        (weapon && IsShooter(weapon->GetWeaponType()) ? int(s.bowMastery) : 0);
+    return (material ? RecommendedFor(s, *material, *weapon->GetShapeEntry()) : 0) +
+        (pair ? int(hero.ambidexter ? s.ambidexterMastery : s.pairMastery) : 0);
 }
 
 } // namespace
@@ -83,10 +81,17 @@ HeroStats StatsOf(const SRPGUnitStats& stats)
     result.secondSkin = Talents::Has(stats, Talents::SecondSkin);
     return result;
 }
-int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType)
+// Числа лежат в Assets/items: поле mastery у материала и у формы.
+int MaterialMastery(const SIDBMaterial& material)
 {
-    const int known = KnownMastery(material.szName);
-    return known < 0 ? -1 : known + (weaponType == RPGWST_BOW || weaponType == RPGWST_CROSSBOW ? int(s.bowMastery) : 0);
+    const auto* mod = ModRuntime::Current();
+    return mod ? mod->MaterialMastery(material.szName) : 0;
+}
+int RecommendedFor(const Settings& s, const SIDBMaterial& material, const SIDBItemGeneralShape& shape)
+{
+    const auto* mod = ModRuntime::Current();
+    const int form = mod ? mod->WeaponMastery(shape.szName) : 0;
+    return (std::max)(0, MaterialMastery(material) + form + (IsShooter(ERPGWeaponTypes(shape.dwTypeID)) ? int(s.bowMastery) : 0));
 }
 bool OldDamage(CItemWeapon* weapon) { return weapon && IsStaff(weapon->GetWeaponType()); }
 
@@ -222,7 +227,8 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     sheet.type = WeaponType(ShapeName(weapon), CItemWeapon::GetAttackType(weapon->GetSubtypeID()));
     sheet.critChance = WeaponCrit(s, weapon, sheet.type);
     sheet.critPower = (DamageMultiplier(s, sheet.type, true, false) - 1) * 100;
-    sheet.damage = DamageRange(s, {weapon->GetDamageMin(), weapon->GetDamageMax()},
+    const float bow = IsShooter(type) ? s.bowDamage * .01f : 1;
+    sheet.damage = DamageRange(s, {weapon->GetDamageMin() * bow, weapon->GetDamageMax() * bow},
         Strength(s, hero.strength, !IsShooter(type)), surplus, type == RPGWST_CROSSBOW);
     sheet.parry = Parry(s, ParryNumber(weapon), surplus);
     if (pair) sheet.parry = ParryBoth(s, sheet.parry, Parry(s, ParryNumber(other), float(Skill(hero, other) - Recommended(s, hero, other, true))));
@@ -278,6 +284,8 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
             strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
             strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
         }
+        const float share = mod ? mod->EnemyDamage(unit.GetPrototype()->szName) : 1;
+        strike.damage = {strike.damage.low * share, strike.damage.high * share};
     }
     // Умения есть только у купивших их, у врагов эти ячейки пусты.
     if (!rested && Talents::State::Ready(attacker.talents.riposte, theWorldServer.GetSegmentTimeCounter()))
@@ -335,6 +343,8 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
         target.block = WeaponNumber(shield, 3, 5);
     }
     if (!rested) target.guard = victim.ReadingGuard();
+    // Только те, кто не в отряде, как у урона врагов.
+    if (!hero && !unit.GetOwner()) target.guard *= 100 / (std::max)(1.f, s.enemyHealth);
     if (stunned) target.dodge = target.parry = target.blockChance = 0;
 
     // Общая защита юнита без доли доспеха, которую в неё подмешал мод, плюс доспех самой части тела.
@@ -464,43 +474,68 @@ Taste TasteOf(const CModPackage& mod)
 
 } // namespace
 
+namespace {
+// Боец здоровый и без заклинаний, чтобы слово не менялось по ходу боя.
+Fighter FighterOf(const Settings& s, CUnitServer& server, const Target& target)
+{
+    CUnit& unit = *server.GetUnit();
+    const SRPGUnitStats stats = Rested(unit, *server.GetRPGStats());
+    Fighter result;
+    result.strike = StrikeOf(s, server, false, true);
+    result.target = target;
+    result.frame.health = RestedHealthOf(server);
+    const float whole = server.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax;
+    for (int part = 0; part < PartCount; ++part) {
+        const auto& place = stats.hls[part];
+        const bool used = place.state != RPGALS_NOTUSED && whole > 0;
+        result.frame.part[part] = used ? place.fpMaxHP * result.frame.health / whole : 0;
+        result.frame.vitality[part] = used ? place.fpVitality : 0;
+    }
+    result.period = float(ModRuntime::Current()->AttackCycle(stats, unit, true));
+    return result;
+}
+// Стрелок бьёт, пока враг пробегает это расстояние, в метрах.
+constexpr float kShotAhead = 15;
+} // namespace
+
 bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& duel)
 {
     duel = {};
     auto* mod = ModRuntime::Current();
     if (!mod) return false;
-    // Удар оружием в среднем. Оба целые и без заклинаний, чтобы подпись не менялась по ходу боя.
-    const auto blow = [&](CUnitServer& attacker, const Target& target) {
-        const Strike strike = StrikeOf(s, attacker, false, true);
-        const Forecast forecast = Predict(s, strike, target);
-        const float crit = 1 + strike.critChance * (DamageMultiplier(s, strike, true, false) - 1) * .01f;
-        Act act;
-        act.seen = (forecast.low + forecast.high) * .5f;
-        act.damage = forecast.chance * .01f * act.seen * crit;
-        act.time = float(mod->AttackCycle(Rested(*attacker.GetUnit(), *attacker.GetRPGStats()), *attacker.GetUnit(), true));
-        return act;
-    };
     const Target heroTarget = TargetOf(s, hero, true);
-    const Act ours = blow(hero, TargetOf(s, enemy, true));
-    const float ownHealth = RestedHealthOf(hero), enemyHealth = RestedHealthOf(enemy);
-    if (ownHealth <= 0 || enemyHealth <= 0) return false;
+    const Fighter ours = FighterOf(s, hero, heroTarget);
+    Fighter theirs = FighterOf(s, enemy, TargetOf(s, enemy, true));
+    if (ours.frame.health <= 0 || theirs.frame.health <= 0) return false;
+    theirs.fear = mod->DeathFearShare(*enemy.GetUnit());
 
     const SRPGCommonStats& common = *enemy.GetMapObjectServer()->GetRPGStats();
-    const float pool = common.ssMP.fpMax;
-    std::vector<Act> acts;
-    duel.casts = SpellActs(enemy, hero, heroTarget, pool, acts);
+    Moves& moves = theirs.moves;
+    moves.mana = common.ssMP.fpMax;
+    // Мана возвращается раз в секунду долей от запаса (RegenerateMpJmv в main.lua).
+    moves.manaPerTick = moves.mana * common.ssMP.fpRegenerate * (1 + enemy.GetRPGStats()->GetPerkModifier(RPGPRK_SPIRIT) * .01f) / 15;
+    moves.taste = TasteOf(*mod);
+    duel.casts = SpellActs(enemy, hero, heroTarget, moves.mana, moves.acts);
     // Оружия нет в выборе ИИ только у существ, чьё оружие и есть магия.
-    if (acts.empty() || enemy.GetNativeWeaponType() != RPGWST_MAGIC) {
-        const Act weapon = blow(enemy, heroTarget);
-        if (weapon.time > 0) acts.push_back(weapon);
+    const bool armed = theirs.period > 0 && (moves.acts.empty() || enemy.GetNativeWeaponType() != RPGWST_MAGIC);
+    const Forecast weapon = Predict(s, theirs.strike, heroTarget);
+    if (armed) {
+        Act act;
+        act.seen = (weapon.low + weapon.high) * .5f;
+        act.time = theirs.period;
+        moves.acts.push_back(act);
     }
     bool harmless = true;
-    for (const Act& act : acts) harmless = harmless && act.damage <= 0;
+    for (const Act& act : moves.acts) harmless = harmless && (act.spell ? act.damage : act.seen) <= 0;
     if (harmless) return true;
-    if (ours.damage <= 0 || ours.time <= 0) { duel.lostShare = 1000; return true; }
-    // Мана возвращается раз в секунду долей от запаса (RegenerateMpJmv в main.lua).
-    const float manaPerTick = pool * common.ssMP.fpRegenerate * (1 + enemy.GetRPGStats()->GetPerkModifier(RPGPRK_SPIRIT) * .01f) / 15;
-    duel.lostShare = FightDamage(acts, TasteOf(*mod), enemyHealth * ours.time / ours.damage, pool, manaPerTick, ownHealth) / ownHealth;
+    if (ours.period <= 0) { duel.threat = Threat::Deadly; return true; }
+
+    CItemWeapon* held = hero.GetUnit()->GetCurrentQWeapon();
+    Tricks tricks;
+    tricks.surprise = true;
+    tricks.heals = 2;
+    if (Shoots(held)) tricks.freeTime = kShotAhead / (std::max)(.05f, enemy.GetRPGStats()->fpSpeeds[0]);
+    duel.threat = Judge(s, ours, theirs, tricks);
     return true;
 }
 

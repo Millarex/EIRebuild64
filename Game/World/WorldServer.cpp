@@ -51,6 +51,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Players/Party.h"
 #include "WorldInterface.h"
 #include "Hoover.h"
+#include "LootNorm.h"
 #include "../Math/RandomGen.h"
 #include "weather.h"
 #include "../Units/UnitServer.h"
@@ -1673,10 +1674,9 @@ void CWorldServer::DeployPersonages(CPlayer *pPlayer, CPersonages &people, const
                     pUnit->SetWishPose(pPlace->pose);
             }
             pUS->InitializeUnit();
+            // Оружие берём у персонажа, а не из pPlace: там рука до лагеря, а в лагере оружие могли надеть или сменить.
             if (curInterface == IFACE_MISSION || curInterface == IFACE_BASE)
                 pUnit->WantWeapon(pers.dwCurrentWeapon);
-            if (pPlace && curInterface != IFACE_BASE)
-                pUnit->WantWeapon(pPlace->dwCurrentWeapon);
         }
     }
     // recreate follows
@@ -3296,13 +3296,15 @@ bool CWorldServer::HooverUnitAddon(CUnit *victim,CPlayer *player,CUnitServer *un
  int money=0; POSITION pos; CList<CItem*,CItem*> items,newItems; CList<CSpell*,CSpell*> newSpells;
  if(loot&&!victim->CheckFlag(UNIT_ALREADY_HOOVER))
  {
-  pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,static_cast<int>(unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim)),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,false);
+  pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,false);
 
-  if(!victim->CheckFlag(UNIT_ALREADY_MHOOVER)){newItems.RemoveAll();pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,static_cast<int>(unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim)),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);}pHoover->HooverCarriedLoot(this,victim,items,newItems,money);
-  if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();victim->SetFlag(UNIT_ALREADY_HOOVER);return items.GetCount()>0||money>0;
+  if(!victim->CheckFlag(UNIT_ALREADY_MHOOVER)){newItems.RemoveAll();pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);}
+  // Кошельки тел, которые собрал убитый, раньше считались здесь, но отряду не доставались.
+  const int own=money;pHoover->HooverCarriedLoot(this,victim,items,newItems,money);player->party.nMoney+=money-own;
+  if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();victim->SetFlag(UNIT_ALREADY_HOOVER);MarkLooted(*victim);return items.GetCount()>0||money>0;
  }
  if(!loot&&!victim->CheckFlag(UNIT_ALREADY_MHOOVER))
- {pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,static_cast<int>(unitServer->GetRPGStats()->GetManualSkillLevel(RPGMSKL_SCIENCE,victim)),unitServer->GetRPGStats()->psDexterity.fpEffectiveValue,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();return money>0;}
+ {pHoover->HooverAddon(this,victim,items,newItems,newSpells,money,true);player->party.nMoney+=money;victim->SetFlag(UNIT_ALREADY_MHOOVER);if(items.GetCount())player->AddItemsToHoover(items);for(pos=items.GetHeadPosition();pos;)items.GetNext(pos)->Release();return money>0;}
  return false;
 }
 
@@ -3769,7 +3771,7 @@ BOOL CWorldServer::LoadMapObjects(LPCSTR pszMobName, bool bSkipScript, bool obje
     else
     {
         OwnedRender::E1MobSource::Parsed(pszMobName);
-        bRv = reader.Load(this, bSkipScript, objectsOnly);
+        bRv = reader.Load(this, pszMobName, bSkipScript, objectsOnly);
         reader.Close();
         if (!bRv)
             return ReportError("CWorldServer::LoadMapObjects\nUnable to read file \"%s\"\n",

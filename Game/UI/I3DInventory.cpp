@@ -683,6 +683,16 @@ CSpell *CI3DObjectItemInfo::GetSpell()
         return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Прибавки вещей и комплектов, номера как у InfoSetBonuses. Новый бой не считает крит, парирование, урон, атаку и защиту вещей,
+// поэтому и не показывает их.
+static bool BonusWorks(int kind)
+{
+    switch (kind)
+    {
+    case 6: case 7: case 9: case 11: case 13: case 14: case 19: case 20: return !NewCombat::Enabled();
+    default: return true;
+    }
+}
 // Новый бой: числа оружия в руках текущего героя, extra: на сколько поднять навык. known = false, если показывать по-старому.
 static NewCombat::WeaponSheet NewCombatSheet(CI3DItemScreen *screen, CItemWeapon *weapon, int extra = 0)
 {
@@ -1425,7 +1435,7 @@ void CI3DObjectItemInfo::FormTextInfo()
             const auto itemBonuses = mod->InfoSetBonuses(itemName, currentComplexSize, complexNum, false);
             for (const auto &bonus : itemBonuses) {
                 int s = bonus.first, statSizeSumm = bonus.second;
-				if (statSizeSumm != 0) {
+				if (statSizeSumm != 0 && BonusWorks(s)) {
 					if (s == 3)	if (pTxtMng->GetText("PERK Strength")) pTxtMng->GetLine(szTmp);
 					if (s == 4)	if (pTxtMng->GetText("PERK Dexterity")) pTxtMng->GetLine(szTmp);
 					if (s == 5)if (pTxtMng->GetText("PERK Intelligence")) pTxtMng->GetLine(szTmp);
@@ -1462,7 +1472,7 @@ void CI3DObjectItemInfo::FormTextInfo()
             const auto complexBonuses = mod->InfoSetBonuses(itemName, currentComplexSize, complexNum, true);
             for (const auto &bonus : complexBonuses) {
                 int s = bonus.first, statSizeSumm = bonus.second;
-				if (statSizeSumm != 0) {
+				if (statSizeSumm != 0 && BonusWorks(s)) {
 					if (showComplexText) {
 						if (pTxtMng->GetText("string infoitem_104")) pTxtMng->GetLine(szOut);
 						pSurf->DrawText(szOut.GetString(), rc, 0, RGB(0, 215, 0), DT_CENTER);
@@ -2345,11 +2355,9 @@ static void DrawMaterialMastery(CI3DItemScreen *screen, CI3DSurface *surface, CR
     for (int i = 0; i < int(theItemDatabase.materials.GetNumEntries()); ++i)
     {
         const SIDBMaterial *material = theItemDatabase.materials.GetEntry(i);
-        if (!material || material->szType.CompareNoCase(shape.szMaterialType) != 0)
+        if (!material || material->szType.CompareNoCase(shape.szMaterialType) != 0 || material->fpDamageModifier <= 0)
             continue;
-        const int mastery = NewCombat::RecommendedFor(rules, *material, type);
-        if (mastery < 0)
-            continue;
+        const int mastery = NewCombat::RecommendedFor(rules, *material, shape);
         CString key = material->szName, name;
         key.Replace(' ', '_');
         key.MakeLower();
@@ -2428,9 +2436,9 @@ void CI3DObjectItemInfo::FormMaterialInfo()
 	szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	if (const int mastery = NewCombat::Enabled() ? NewCombat::RecommendedFor(NewCombat::Current(), *pMat, -1) : -1; mastery >= 0)
+	if (NewCombat::Enabled() && pMat->fpDamageModifier > 0)
 	{
-	    pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство оружия: %d", mastery)).c_str(), rc, 0, color, DT_LEFT);
+	    pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство материала: %d", NewCombat::MaterialMastery(*pMat))).c_str(), rc, 0, color, DT_LEFT);
 	    rc += shift;
 	}
 	CStringArray szResArray;
@@ -2521,9 +2529,9 @@ void CI3DObjectItemInfo::FormMaterialInfo()
     szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
-    if (const int mastery = NewCombat::Enabled() ? NewCombat::RecommendedFor(NewCombat::Current(), *pMat, -1) : -1; mastery >= 0)
+    if (NewCombat::Enabled() && pMat->fpDamageModifier > 0)
     {
-        pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство оружия: %d", mastery)).c_str(), rc, 0, color, DT_LEFT);
+        pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство материала: %d", NewCombat::MaterialMastery(*pMat))).c_str(), rc, 0, color, DT_LEFT);
         rc += shift;
     }
 
@@ -3218,6 +3226,18 @@ void CI3DObjectItemInfo::FormAbsorptionStrings(float *fValues, CStringArray &szR
     szResArray.Add(szVulnerable);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Новый бой, карточка нагрузки: уворот и скорость ударов вместо атаки, защиты, урона, блока и парирования.
+void CI3DObjectItemInfo::OutputNewLoad(CRect &rc, float load)
+{
+    const float lost = NewCombat::Overload(NewCombat::Current(), load);
+    for (const char *name : {u8"Уворот", u8"Скорость ударов"})
+    {
+        surfaces[0]->DrawText(CombatReport::ToCp1251(std::string("     ") + name).c_str(), rc, 0, INV_COLOR_INFO, DT_LEFT);
+        surfaces[0]->DrawText(CombatReport::Format(lost > 0 ? "-%.3g%%" : "%.0f%%", lost).c_str(), rc - CPoint(10, 0), 0, INV_COLOR_INFO, DT_RIGHT);
+        rc += CPoint(0, 15);
+    }
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // Новый бой, карточка навыка: что есть сейчас и что даст следующий уровень с оружием этого навыка.
 void CI3DObjectItemInfo::OutputNewSkill(CRect &rc, CPersonage &pers, bool archery)
 {
@@ -3341,117 +3361,122 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		szOut.Format("%d/%d", nWeight, nEncumbr);
 		pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
 		rc += shift;
-		if (pTxtMng->GetText("string infoitem_39")) pTxtMng->GetLine(szTmp);
-		szOut.Format("     %s", szTmp.GetString());
-		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-		szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadDefenceOnServer", {float(nWeight), float(nEncumbr)}));
-		pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
-		rc += shift;
-		if (pTxtMng->GetText("string infoitem_38")) pTxtMng->GetLine(szTmp);
-		szOut.Format("     %s", szTmp.GetString());
-		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-		szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadAttackOnServer", {float(nWeight), float(nEncumbr)}));
-		pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
-		rc += shift;
-		float enc_mod = 1.0f;
-		float overloadDecr = mod->InfoDisplayScalar("GetOverloadDamageOnServer", {float(nWeight), float(nEncumbr)});
-		enc_mod = overloadDecr;
-		enc_mod = enc_mod - 1;
-		enc_mod = enc_mod * 100;
-		if (pTxtMng->GetText("string infoitem_15"))
-		{
-			pTxtMng->GetLine(szTmp);
-		}
-		szOut.Format("     %s", szTmp.GetString());
-		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
-		if (enc_mod > 0)
-			szOut.Format("+%.0f%%", enc_mod);
+		if (NewCombat::Enabled())
+			OutputNewLoad(rc, nEncumbr > 0 ? float(nWeight) / nEncumbr : 0);
 		else
-			szOut.Format("%.0f%%", enc_mod);
-		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
-		rc += shift;
-		float block = 0;
-		if(pUnit)
-			block = mod->InfoDisplayActor("GetShieldBlockChance", *pUnit);
-		overloadDecr = mod->InfoDisplayScalar("GetOverloadBlockOnServer", {float(nWeight), float(nEncumbr)});
-		enc_mod = block * overloadDecr - block;
-		if (pTxtMng->GetText("string infoitem_45"))
 		{
-			pTxtMng->GetLine(szTmp);
-		}
-		szOut.Format("     %s", szTmp.GetString());
-		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
-		if (enc_mod > 0)
-			szOut.Format("+%.0f%%", enc_mod);
-		else
-			szOut.Format("%.0f%%", enc_mod);
-		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
-		rc += shift;
-		float parry = 0;
-		float parry2 = 0;
-		CUnit* servUnit = theWorldServer.GetUnit(pUnit->GetID());
-		if(servUnit)
-			if (int(servUnit->GetCurrentWeaponSlotIndex()) != -1 && int(servUnit->GetCurrentWeaponSlotIndex()) >=0 && int(servUnit->GetCurrentWeaponSlotIndex()) < 4) {
-				int left = ModStats::LeftHand(*servUnit);
-				if (left == -1) {
-					float clrParry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01);
-					float overload = mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
-					parry = clrParry;
-					parry = clrParry;
-				}
-				else {
-					parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
-					parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
-					if (parry < 0.0001f) {
-						if (parry2 < 0.0001f)
-							parry2 = parry * 100;
-						parry = parry2 * 100;
+			if (pTxtMng->GetText("string infoitem_39")) pTxtMng->GetLine(szTmp);
+			szOut.Format("     %s", szTmp.GetString());
+			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+			szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadDefenceOnServer", {float(nWeight), float(nEncumbr)}));
+			pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
+			rc += shift;
+			if (pTxtMng->GetText("string infoitem_38")) pTxtMng->GetLine(szTmp);
+			szOut.Format("     %s", szTmp.GetString());
+			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+			szOut.Format("%d", nVal = (int)mod->InfoDisplayScalar("GetOverloadAttackOnServer", {float(nWeight), float(nEncumbr)}));
+			pSurf->DrawText(szOut.GetString(), rc - CPoint(10, 0), 0, color, DT_RIGHT);
+			rc += shift;
+			float enc_mod = 1.0f;
+			float overloadDecr = mod->InfoDisplayScalar("GetOverloadDamageOnServer", {float(nWeight), float(nEncumbr)});
+			enc_mod = overloadDecr;
+			enc_mod = enc_mod - 1;
+			enc_mod = enc_mod * 100;
+			if (pTxtMng->GetText("string infoitem_15"))
+			{
+				pTxtMng->GetLine(szTmp);
+			}
+			szOut.Format("     %s", szTmp.GetString());
+			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
+			if (enc_mod > 0)
+				szOut.Format("+%.0f%%", enc_mod);
+			else
+				szOut.Format("%.0f%%", enc_mod);
+			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
+			rc += shift;
+			float block = 0;
+			if(pUnit)
+				block = mod->InfoDisplayActor("GetShieldBlockChance", *pUnit);
+			overloadDecr = mod->InfoDisplayScalar("GetOverloadBlockOnServer", {float(nWeight), float(nEncumbr)});
+			enc_mod = block * overloadDecr - block;
+			if (pTxtMng->GetText("string infoitem_45"))
+			{
+				pTxtMng->GetLine(szTmp);
+			}
+			szOut.Format("     %s", szTmp.GetString());
+			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
+			if (enc_mod > 0)
+				szOut.Format("+%.0f%%", enc_mod);
+			else
+				szOut.Format("%.0f%%", enc_mod);
+			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
+			rc += shift;
+			float parry = 0;
+			float parry2 = 0;
+			CUnit* servUnit = theWorldServer.GetUnit(pUnit->GetID());
+			if(servUnit)
+				if (int(servUnit->GetCurrentWeaponSlotIndex()) != -1 && int(servUnit->GetCurrentWeaponSlotIndex()) >=0 && int(servUnit->GetCurrentWeaponSlotIndex()) < 4) {
+					int left = ModStats::LeftHand(*servUnit);
+					if (left == -1) {
+						float clrParry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01);
+						float overload = mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
+						parry = clrParry;
+						parry = clrParry;
 					}
 					else {
-						if (parry2 < 0.0001f)
-							parry2 = parry * 100;
-						else
-							parry = (parry + parry2 - 2 * (parry * parry2)) * 100;
+						parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, int(servUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+						parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *servUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+						if (parry < 0.0001f) {
+							if (parry2 < 0.0001f)
+								parry2 = parry * 100;
+							parry = parry2 * 100;
+						}
+						else {
+							if (parry2 < 0.0001f)
+								parry2 = parry * 100;
+							else
+								parry = (parry + parry2 - 2 * (parry * parry2)) * 100;
+						}
 					}
 				}
-			}
-		else
-			if (pUnit->GetQWeapon(pUnit->GetCurrentWeaponSlotIndex()) && pUnit->GetQWeapon(pUnit->GetCurrentWeaponSlotIndex())->GetShapeEntry()) {
-				int left = ModStats::LeftHand(*pUnit);
-				if (left == -1) {
-					float clrParry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01);
-					float overload = mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
-					parry = clrParry;
-					parry = clrParry;
-				}
-				else {
-					parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
-					parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
-					if (parry < 0.0001f) {
-						if (parry2 < 0.0001f)
-							parry2 = parry * 100;
-						parry = parry2 * 100;
+			else
+				if (pUnit->GetQWeapon(pUnit->GetCurrentWeaponSlotIndex()) && pUnit->GetQWeapon(pUnit->GetCurrentWeaponSlotIndex())->GetShapeEntry()) {
+					int left = ModStats::LeftHand(*pUnit);
+					if (left == -1) {
+						float clrParry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01);
+						float overload = mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)});
+						parry = clrParry;
+						parry = clrParry;
 					}
 					else {
-						if (parry2 < 0.0001f)
-							parry2 = parry * 100;
-						else
-							parry = (parry + parry2 - 2 * (parry * parry2)) * 100;
+						parry = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, int(pUnit->GetCurrentWeaponSlotIndex())) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+						parry2 = static_cast<float>(mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * 0.01 - mod->InfoDisplayActor("GetWeaponParryChance", *pUnit, left) * mod->InfoDisplayScalar("GetOverloadParryOnServer", {float(nWeight), float(nEncumbr)}) * 0.01);
+						if (parry < 0.0001f) {
+							if (parry2 < 0.0001f)
+								parry2 = parry * 100;
+							parry = parry2 * 100;
+						}
+						else {
+							if (parry2 < 0.0001f)
+								parry2 = parry * 100;
+							else
+								parry = (parry + parry2 - 2 * (parry * parry2)) * 100;
+						}
 					}
 				}
+			if (pTxtMng->GetText("string infoitem_47"))
+			{
+				pTxtMng->GetLine(szTmp);
 			}
-		if (pTxtMng->GetText("string infoitem_47"))
-		{
-			pTxtMng->GetLine(szTmp);
+			szOut.Format("     %s", szTmp.GetString());
+			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
+			if (enc_mod > 0)
+				szOut.Format("+%.1f%%", -parry);
+			else
+				szOut.Format("%.1f%%", -parry);
+			pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
+			rc += shift;
 		}
-		szOut.Format("     %s", szTmp.GetString());
-		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);
-		if (enc_mod > 0)
-			szOut.Format("+%.1f%%", -parry);
-		else
-			szOut.Format("%.1f%%", -parry);
-		pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
-		rc += shift;
 		rc += shift;
 	}
 	int leftWeapon = ModStats::LeftHand(*pUnit);
@@ -3463,6 +3488,71 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 	}
 	// Новый бой: в карточке только время полного восстановления, множитель и прибавка в секунду по Alt.
 	const bool regenDetails = !NewCombat::Enabled() || pI3D->IsAltDown();
+	// Запас сил, в новом бою концентрация: карточка ловкости по правилам мода, карточка разума в новом бою.
+	const auto drawRestoration = [&] {
+		if (!pUnit)
+			return;
+		const SUDBRaceModel* pRace = pUnit->GetRaceModel();
+		float Spirit = pSkillInfo->pStats->GetPerkModifier(18) * 0.01f;
+		float Magic = pSkillInfo->pStats->GetPerkModifier(23) * 0.01f;
+		float JewelryRestoration = 0;
+		for (int i = 0; i < pPers->items.GetSize(); i++) {
+			if (pPers)
+				if (pPers->items[i]) {
+					CString q_part = pPers->items[i]->GetShapeEntry()->szName;
+					JewelryRestoration += mod->InfoProperty("GetJewelryPropsInside", q_part.GetString(), 15) * 0.01f;
+				}
+		}
+		float ArmorRestoration = 0;
+		for (int i = 0; i < pPers->armors.GetSize(); i++) {
+			if (pPers)
+				if (pPers->armors.GetSize() != 0)
+					if (pPers->armors[i] && reinterpret_cast<uintptr_t>(pPers->armors[i]) != 0x249 && reinterpret_cast<uintptr_t>(pPers->armors[i]) != 0x219) {
+						CString armorMat = ModInfoMaterialName(pPers->armors[i]);
+						ArmorRestoration += mod->InfoProperty("GetMaterialPropsInside", armorMat.GetString(), 3) * 0.01f;
+					}
+		}
+		float overload = nWeight == 0 ? 0 : float(nWeight) / float(nEncumbr);
+		float manacost = 1;
+		if (overload >= 1.5)		manacost = 0.01f;
+		else if (overload >= 1.25)  manacost = 0.3f;
+		else if (overload >= 1.0)   manacost = 0.5f;
+		else if (overload >= 0.8)   manacost = 0.8f;
+		else if (overload >= 0.65)  manacost = 0.9f;
+		float mp_regen = pRace->fpRegenerateMP;
+		mp_regen = mp_regen * (1 + JewelryRestoration + ArmorRestoration + Spirit);
+		mp_regen = mp_regen * manacost;
+		float mp = 30 * powf(1.10f, Log(pSkillInfo->pStats->fpExperience / 500.0f, 1.61f)) - 41.9f;
+		float dexterity = pUnit->GetUserUnitStats()->cDexterity;
+		float dexterity_modifier = dexterity / 25.0f;
+		float perk_modifier = 1 + Magic;
+		// В новом бою запас растёт от разума, его считает та же формула, что и в игре.
+		float mpresult = NewCombat::Enabled() ? mod->CalcBaseMana(*pSkillInfo->pStats)
+			: dexterity_modifier * perk_modifier * mp * 1.2f + 47.0f;
+		float result = mpresult * mp_regen;
+		float fullresult = mpresult / result;
+		if (pTxtMng->GetText("string infoskill_52")) pTxtMng->GetLine(szTmp);
+		szOut.Format("%s", szTmp.GetString());
+		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
+		rc += shift;
+		if (regenDetails)
+		{
+			if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
+			szOut.Format("%s %.4f/100", szTmp.GetString(), mp_regen * 100);
+			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+			rc += shift;
+			if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
+			if (pTxtMng->GetText("string infoskill_48")) pTxtMng->GetLine(szTmp2);
+			szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
+			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+			rc += shift;
+		}
+		if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
+		if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
+		szOut.Format("%s %.1f%s", szTmp.GetString(), fullresult, szTmp2.GetString());
+		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+		rc += shift;
+	};
 	if (pSkillInfo->nType == 0)
 	{
 		switch (pSkillInfo->nSkill)
@@ -3571,73 +3661,18 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			float staminamult = 25 / theAIGeneralSettings.fMPVal1;
 			if(pUnit)
 				staminamult = pUnit->GetUserUnitStats()->cDexterity / theAIGeneralSettings.fMPVal1;
-			szOut.Format("%s %d%%", szSkillStr[STAMINAMULT].GetString(),
-				int(staminamult * 100));
-			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-			rc += shift;
-			szOut.Format("%s %d", szSkillStr[ACTIONS].GetString(), int(pSkillInfo->pStats->GetActionPoints()));
-			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-			rc += shift;
-			if (pUnit) {
-				const SUDBRaceModel* pRace = pUnit->GetRaceModel();
-				float Spirit = pSkillInfo->pStats->GetPerkModifier(18) * 0.01f;
-				float Magic = pSkillInfo->pStats->GetPerkModifier(23) * 0.01f;
-				float JewelryRestoration = 0;
-				for (int i = 0; i < pPers->items.GetSize(); i++) {
-					if (pPers)
-						if (pPers->items[i]) {
-							CString q_part = pPers->items[i]->GetShapeEntry()->szName;
-							JewelryRestoration += mod->InfoProperty("GetJewelryPropsInside", q_part.GetString(), 15) * 0.01f;
-						}
-				}
-				float ArmorRestoration = 0;
-				for (int i = 0; i < pPers->armors.GetSize(); i++) {
-					if (pPers)
-						if (pPers->armors.GetSize() != 0)
-							if (pPers->armors[i] && reinterpret_cast<uintptr_t>(pPers->armors[i]) != 0x249 && reinterpret_cast<uintptr_t>(pPers->armors[i]) != 0x219) {
-								CString armorMat = ModInfoMaterialName(pPers->armors[i]);
-								ArmorRestoration += mod->InfoProperty("GetMaterialPropsInside", armorMat.GetString(), 3) * 0.01f;
-							}
-				}
-				float overload = nWeight == 0 ? 0 : float(nWeight) / float(nEncumbr);
-				float manacost = 1;
-				if (overload >= 1.5)		manacost = 0.01f;
-				else if (overload >= 1.25)  manacost = 0.3f;
-				else if (overload >= 1.0)   manacost = 0.5f;
-				else if (overload >= 0.8)   manacost = 0.8f;
-				else if (overload >= 0.65)  manacost = 0.9f;
-				float mp_regen = pRace->fpRegenerateMP;
-				mp_regen = mp_regen * (1 + JewelryRestoration + ArmorRestoration + Spirit);
-				mp_regen = mp_regen * manacost;
-				float mp = 30 * powf(1.10f, Log(pSkillInfo->pStats->fpExperience / 500.0f, 1.61f)) - 41.9f;
-				float dexterity = pUnit->GetUserUnitStats()->cDexterity;
-				float dexterity_modifier = dexterity / 25.0f;
-				float perk_modifier = 1 + Magic;
-				float mpresult = dexterity_modifier * perk_modifier * mp * 1.2f + 47.0f;
-				float result = mpresult * mp_regen;
-				float fullresult = mpresult / result;
-				if (pTxtMng->GetText("string infoskill_52")) pTxtMng->GetLine(szTmp);
-				szOut.Format("%s", szTmp.GetString());
-				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
-				rc += shift;
-				if (regenDetails)
-				{
-					if (pTxtMng->GetText("string infoskill_45")) pTxtMng->GetLine(szTmp);
-					szOut.Format("%s %.4f/100", szTmp.GetString(), mp_regen * 100);
-					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-					rc += shift;
-					if (pTxtMng->GetText("string infoskill_46")) pTxtMng->GetLine(szTmp);
-					if (pTxtMng->GetText("string infoskill_48")) pTxtMng->GetLine(szTmp2);
-					szOut.Format("%s %.2f%s", szTmp.GetString(), result, szTmp2.GetString());
-					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
-					rc += shift;
-				}
-				if (pTxtMng->GetText("string infoskill_51")) pTxtMng->GetLine(szTmp);
-				if (pTxtMng->GetText("string infoskill_49")) pTxtMng->GetLine(szTmp2);
-				szOut.Format("%s %.1f%s", szTmp.GetString(), fullresult, szTmp2.GetString());
+			if (!NewCombat::Enabled())
+			{
+				szOut.Format("%s %d%%", szSkillStr[STAMINAMULT].GetString(),
+					int(staminamult * 100));
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 				rc += shift;
 			}
+			szOut.Format("%s %d", szSkillStr[ACTIONS].GetString(), int(pSkillInfo->pStats->GetActionPoints()));
+			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
+			rc += shift;
+			if (!NewCombat::Enabled())
+				drawRestoration();
 			rc += shift;
 			break;
 		}
@@ -3655,6 +3690,8 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			szOut.Format("%s %d%%", szSkillStr[BONUSMANA].GetString(), int(IntelligenceBonusMult * 100));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
+			if (NewCombat::Enabled())
+				drawRestoration();
 			rc += shift;
 			break;
 		}

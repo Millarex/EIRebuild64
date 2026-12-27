@@ -807,6 +807,7 @@ bool NavigationWorld::Goal(CUnit* unit,Navigation::Point reference,Navigation::L
     return Navigation::Project(*mesh,reference,.15f,vertical,result,Height(unit),Navigation::ExcludeClass(TerrainClass(unit)));
 }
 std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& route,float limit) {
+    CorePerf::Timer timing(CorePerf::PathMarkers);
     std::vector<CPlot3D> markers;
     if(!unit||!route.IsMoving()||route.route.route.GetCount()<2)return markers;
     auto* mesh=ForUnit(unit);if(!mesh)return markers;
@@ -822,7 +823,9 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
     const int tick=owner->GetSegmentTimeCounter();
     for(int i=0;i<2500&&i<=limit;++i) {
         CPlot3D pos,dir;float speed=0,z=0;bool rotating=false;int x=-1,y=-1;
+        CorePerf::Timer walking(CorePerf::PathMarkersWalk);
         const bool moving=walker.GetPosition(owner,route,float(tick+i),rotating,pos,dir,speed,x,y,&z);
+        walking.Finish();
         Point desired{AITile2Meter(pos.x),AITile2Meter(pos.y),z};
         if(!Flies(mesh->profile)) {
             Location at;
@@ -831,6 +834,7 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
                dtStatusFailed(mesh->query->getPolyHeight(at.polygon,point,&surface))) {
                 // Markers are visual samples, not movement admission queries. Recover
                 // the detail surface directly when adjacent samples cannot be followed.
+                CorePerf::Tally(CorePerf::TallyMarkerFallbacks);
                 dtQueryFilter filter;dtPolyRef polygon=0;float nearest[3]{};bool over=false;
                 const float extent[]={.01f,mesh->sources->maximum.y-mesh->sources->minimum.y+4.f,.01f};
                 const auto status=mesh->query->findNearestPoly(point,extent,&filter,&polygon,nearest,&over);
@@ -846,6 +850,7 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
         }
         CPlot3D marker(desired.x,desired.y,desired.z);
         markers.push_back(marker);
+        CorePerf::Tally(CorePerf::TallyMarkers);
         if(!moving)break;
     }
     return markers;
@@ -855,6 +860,7 @@ bool NavigationWorld::Support(CUnit* unit,Navigation::Point point,Navigation::Lo
     return mesh&&((dirtyObjects.empty()&&sourceDirty.empty())||!Pending(Type(unit,unit?TerrainClass(unit):3),point,point))&&Navigation::Project(*mesh,point,.001f,4.f,result,Height(unit),Navigation::ExcludeClass(unit?TerrainClass(unit):3));
 }
 bool NavigationWorld::Reachable(CUnit* unit,CUnit* target,float maxLength,float reach) {
+    CorePerf::AiTimer timing(CorePerf::AiReach);
     auto* mesh=ForUnit(unit);if(!mesh)return false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto from=Position(unit,map),to=Position(target,map);
@@ -899,6 +905,7 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
     return false;
 }
 bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId) {
+    CorePerf::Timer timing(CorePerf::CombatFreePosition);
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto from=Position(unit,map);
     auto* mesh=ForUnit(unit);if(!mesh||outer<inner)return false;
@@ -960,6 +967,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
         YieldAlong(unit,candidate.position,candidate.position);
         result=candidate;return true;
     }
+    CorePerf::Tally(CorePerf::TallyNoPosition);
     auto& failures=positionFailures[unit->GetID()];const auto now=GetTickCount64();
     failures.erase(std::remove_if(failures.begin(),failures.end(),[&](const PositionFailure& f){return f.after<=now||f.generation!=mesh->generation;}),failures.end());
     failures.push_back({center,from,inner,outer,targetId,mesh->generation,now+1500});

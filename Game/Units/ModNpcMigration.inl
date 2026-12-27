@@ -64,7 +64,13 @@ static bool Rollback(CUnit*u,const Snapshot&s,bool weapons,bool armors,bool spel
  }
  return okay;
 }
-static bool Migrate(CUnit*u,CItemManager*m,Counts&c){
+// keepWear: команда refresh_map_data посреди игры. Износ и заряд остаются, пустое место остаётся пустым: вещь украли или она пропала.
+template<class T>static void KeepWear(CItemManager*m,CItem*worn,T*&fresh){
+ if(!fresh)return;
+ if(worn){fresh->TakeWear(*worn);return;}
+ if(fresh->IsUnreferenced())m->Release(fresh);fresh=nullptr;
+}
+static bool Migrate(CUnit*u,CItemManager*m,Counts&c,bool keepWear=false){
  ++c.scanned;if(u->IsDead()){++c.dead;return true;}if(u->GetOwner()){++c.owned;return true;}
  CUnitServer*server=dynamic_cast<CUnitServer*>(u->GetUnitSpecific());if(!server)return true;
  DWORD id=u->GetSubtypeID();if(id>=static_cast<DWORD>(theUnitDatabase.prototypes.GetNumEntries())){++c.failed;return false;}
@@ -95,8 +101,14 @@ static bool Migrate(CUnit*u,CItemManager*m,Counts&c){
   if(!s.items[i]){++c.failed;return false;}
  }
  bool sameW=true,sameA=true,sameS=true;
+ bool weaponGone=false; // оружие встаёт по порядку, поэтому без одного из двух руки не трогаем
+ if(keepWear){
+  for(int i=0;i<nw;++i){if(auto*worn=u->GetQWeapon(i))w.items[i]->TakeWear(*worn);else weaponGone=true;}
+  for(int i=0;i<RPG_NUM_ARMOR_TYPES;++i)KeepWear(m,u->GetQArmor(i),a.items[i]);
+  for(int i=0;i<ns;++i)if(auto*worn=ModNpcMigrationAccess::Spell(u,i))s.items[i]->TakeWear(*worn);
+ }
  if(human){
-  for(int i=0;i<2;++i)if(!Same(u->GetQWeapon(i),w.items[i]))sameW=false;
+  if(!weaponGone)for(int i=0;i<2;++i)if(!Same(u->GetQWeapon(i),w.items[i]))sameW=false;
   for(int i=0;i<RPG_NUM_ARMOR_TYPES;++i)if(!Same(u->GetQArmor(i),a.items[i]))sameA=false;
  }
  for(int i=0;i<QI_MAX_SPELLS;++i)if(!SameSpell(ModNpcMigrationAccess::Spell(u,i),s.items[i]))sameS=false;

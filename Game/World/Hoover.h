@@ -26,7 +26,7 @@ public:
                           CList<CItem *, CItem *> &newItems, int &money);
     BOOL HooverAddon(CWorld *pWorld, CUnit *lpUnit, CList<CItem *, CItem *> &allItems,
                      CList<CItem *, CItem *> &newItems, CList<CSpell *, CSpell *> &newSpells,
-                     int &nHooveredMoney, int scienceSkill, float dexterity, bool questOnly);
+                     int &nHooveredMoney, bool questOnly);
     // class identification functions
     virtual LPCSTR GetGameClassName() const { return "CHoover"; };
     virtual EClassIDs WhoAmI() const { return HPC_HOOVER; };

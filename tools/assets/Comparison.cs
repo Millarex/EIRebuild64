@@ -32,7 +32,7 @@ public static class Comparison
             foreach (var (a, b) in before.Zip(after).Where(pair => !pair.First.Data.AsSpan().SequenceEqual(pair.Second.Data)))
             {
                 var found = false;
-                foreach (var property in assets.Properties[section].Where(property => !property.InLua))
+                foreach (var property in assets.Properties[section].Where(property => property.InBase))
                 {
                     foreach (var address in property.Fields.Where(address => address.Field == a.Id))
                     {

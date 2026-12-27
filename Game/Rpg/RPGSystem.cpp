@@ -60,7 +60,8 @@ BOOL SRPGScienceStats::CanOpen(const SRPGScienceStats &door) const
                 return TRUE;
         }
         if (dwTools & door.dwTools & (RPGTOOL_HAND | RPGTOOL_PICKLOCK | RPGTOOL_CROWBAR))
-            return door.dwSkill == 0 || static_cast<LONG>(dwSkill) >= static_cast<LONG>(door.dwSkill);
+            // Требование 666 в моде значит «закрыто насовсем», его не снимаем.
+            return (door.dwSkill < 300 && ModRuntime::Current() && NewCombat::Current().freeChests) || door.dwSkill == 0 || static_cast<LONG>(dwSkill) >= static_cast<LONG>(door.dwSkill);
     }
     return FALSE;
 }
@@ -241,7 +242,7 @@ void SRPGUnitStats::Export(const CUnit *pUnit, SRPGUserUnitStats *lpStats) const
     memcpy(lpStats->cAutoSkills, cAutoSkills, sizeof(cAutoSkills));
     memcpy(lpStats->cPerks, cPerks, sizeof(cPerks));
     memcpy(lpStats->cTalents, cTalents, sizeof(cTalents));
-    lpStats->bFlags = static_cast<BYTE>(bFlags);
+    lpStats->bFlags = static_cast<WORD>(bFlags);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // export unit absorbs for different attack types

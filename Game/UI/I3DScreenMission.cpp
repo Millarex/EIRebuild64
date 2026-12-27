@@ -3601,7 +3601,9 @@ void CI3DObjectSkills::SetUnit(CUnit *pNewUnit, bool bIsSomeone)
             }
             if (pTxtMng->GetText(CString("perk ") + szSkill))
                 pTxtMng->GetLine(szName);
-            if (ModRuntime::Current())
+            if (ModRuntime::Current() && NewCombat::Current().freeChests)
+                szSkill.Empty(); // кнопка осталась для краж и рычагов, но уровень навыка больше ни на что не нужен
+            else if (ModRuntime::Current())
                 szSkill.Format("%s %.0f\n", static_cast<LPCSTR>(szStrings[0]), ModHudAssignment::ManualSkill(*pStats, i));
             else
                 szSkill.Format("%s %d\n", static_cast<LPCSTR>(szStrings[0]), pStats->cManualSkills[i]);
@@ -5451,6 +5453,12 @@ CUnit *CI3DObjectInfo::ComparedHero()
     return selected ? selected : pScreen->GetNumUnits() > 0 ? pScreen->GetUnit(0) : nullptr;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+static COLORREF ThreatColor(NewCombat::Threat threat)
+{
+    static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
+    return colors[int(threat)];
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // Окно чужого юнита в новом бою, ниже здоровья и концентрации. Только то, что помогает решить, драться или нет.
 void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
 {
@@ -5479,8 +5487,8 @@ void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
     if (rival && rival != &server && NewCombat::Predict(rules, *rival, server, false, NewCombat::Body, there) &&
         NewCombat::Predict(rules, server, *rival, false, NewCombat::Body, here))
     {
-        draw(Format(u8"Вы попадёте: %.0f%%", double(there.hit)));
-        draw(Format(u8"По вам попадут: %.0f%%", double(here.hit)));
+        draw(Format(u8"Ваш полный удар: %.0f%%", double(there.hit)));
+        draw(Format(u8"Полный удар по вам: %.0f%%", double(here.hit)));
     }
     for (int hand = 0; hand < (pair ? 2 : 1); ++hand)
     {
@@ -5509,8 +5517,7 @@ void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
     bool casts = false;
     if (Danger(pUnit, threat, casts))
     {
-        static const COLORREF colors[] = {RGB(0, 215, 0), RGB(170, 225, 60), RGB(255, 220, 0), RGB(255, 140, 0), RGB(255, 60, 40)};
-        const COLORREF color = colors[int(threat)];
+        const COLORREF color = ThreatColor(threat);
         const std::string whole = CombatReport::ThreatText(threat, casts);
         if (pI3D->TextSize(CombatReport::ToCp1251(whole).c_str(), 0).cx <= row.Width())
             draw(whole, color);
@@ -5549,7 +5556,7 @@ bool CI3DObjectInfo::Danger(CUnit *pEnemy, NewCombat::Threat &threat, bool &cast
     }
     if (!shown.known)
         return false;
-    threat = NewCombat::ThreatOf(shown.duel.lostShare);
+    threat = shown.duel.threat;
     casts = shown.duel.casts;
     return true;
 }
@@ -5935,7 +5942,15 @@ void CI3DObjectInfo::DrawTotalHP(CUnit *pUnit)
 
     if (mod && mod->AdvancedUI("useLS_ShowEnemyConsider") && !pUnit->GetOwner())
         bAlien = true;
-    if (mod && bAlien && pScreen->GetNumUnits() > 0)
+    if (bAlien && NewCombat::Enabled())
+    {
+        // Та же оценка, что в окне характеристик. «Чуть сильнее» мода сравнивает уровни и новому бою противоречит.
+        NewCombat::Threat threat;
+        bool casts = false;
+        if (Danger(pUnit, threat, casts))
+            surfaces[0]->DrawText(CombatReport::ToCp1251(CombatReport::ThreatText(threat)).c_str(), CRect(5, 10, 155, 60), 0, ThreatColor(threat), DT_CENTER);
+    }
+    else if (mod && bAlien && pScreen->GetNumUnits() > 0)
     {
         int levelDifference = pUnit->GetLevel() - pScreen->GetUnit(0)->GetLevel();
         levelDifference = (std::max)(-25, (std::min)(25, levelDifference));

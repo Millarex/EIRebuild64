@@ -136,7 +136,7 @@ bool ModStaticLookup::State::Eligible(lua_State* state,int index) const{
 }
 CModPackage::CModPackage():initialization(std::make_unique<ModInitialization::Ledger>()),refreshQueue(std::make_unique<ModNpcRefreshQueue>()),infoStats(std::make_unique<ModInfoStats::State>()){}
 CModPackage::~CModPackage(){perkHostLifetime.reset();if(state)lua_close(state);}
-void CModPackage::Call(int args,int results){CorePerf::Scope coreTiming(CorePerf::Lua);GameJournal::Callback journalCallback;GameJournal::Source journalSource("Lua.mod");if(lua_pcall(state,args,results,0)){const char*p=lua_tostring(state,-1);GameJournal::Event("ERROR","lua","text=%s",GameJournal::Quote(p).c_str());throw std::runtime_error(p?p:"Lua package call failed");}}
+void CModPackage::Call(int args,int results){CorePerf::Scope coreTiming(CorePerf::Lua);CorePerf::AiTimer aiTiming(CorePerf::AiLua);GameJournal::Callback journalCallback;GameJournal::Source journalSource("Lua.mod");if(lua_pcall(state,args,results,0)){const char*p=lua_tostring(state,-1);GameJournal::Event("ERROR","lua","text=%s",GameJournal::Quote(p).c_str());throw std::runtime_error(p?p:"Lua package call failed");}}
 void CModPackage::Require(const char *name){lua_getglobal(state,"require");lua_pushstring(state,name);Call(1,1);}
 std::vector<std::string> CModPackage::NavigationInputs() const {
  std::vector<std::string> result={Join(root,"config.reg"),Join(root,mainScript),spellAddon.Path()};
@@ -248,7 +248,74 @@ void CModPackage::InitializeScript(){
   lua_pop(state,1);
   staticLookups.Initialize(state);
   infoStats->Initialize(state);
+  LoadVeins();LoadLootNorm();LoadEnemyDamage();LoadMastery();LoadQuestRewards();
   scriptInitialized=true;
+}
+// Свои таблицы кладёт сборщик tools/assets, в моде без наших данных их нет. row получает место первого столбца в стеке.
+template<class Row> void CModPackage::ReadOwnTable(const char* name,int columns,Row row){
+ Stack stack(state);
+ lua_getglobal(state,name);
+ if(lua_isnil(state,-1))return;
+ if(!lua_istable(state,-1))throw std::runtime_error(std::string(name)+" must be a table");
+ const int table=lua_gettop(state);
+ for(int index=1;;++index){
+  lua_rawgeti(state,table,index);
+  if(lua_isnil(state,-1))break;
+  bool valid=lua_istable(state,-1);
+  if(valid){for(int column=1;column<=columns;++column)lua_rawgeti(state,table+1,column);valid=row(table+2);}
+  if(!valid)throw std::runtime_error(std::string(name)+": row "+std::to_string(index)+" is invalid");
+  lua_settop(state,table);
+ }
+}
+// Без таблицы жилы остаются камнями.
+void CModPackage::LoadVeins(){
+ veins.Clear();
+ ReadOwnTable("MineralVeins",4,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_type(state,at+2)!=LUA_TSTRING||!lua_isnumber(state,at+3))return false;
+  veins.Add({lua_tostring(state,at),int(lua_tointeger(state,at+1)),lua_tostring(state,at+2),int(lua_tointeger(state,at+3))});
+  return true;
+ });
+ GameJournal::Event("WORLD","mineral_veins","count=%zu",veins.All().size());
+}
+void CModPackage::LoadLootNorm(){
+ lootNorm.clear();
+ ReadOwnTable("LootNorm",2,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_tointeger(state,at+1)<0)return false;
+  lootNorm[lua_tostring(state,at)]=int(lua_tointeger(state,at+1));
+  return true;
+ });
+}
+void CModPackage::LoadEnemyDamage(){
+ enemyDamage.clear();
+ ReadOwnTable("EnemyDamage",2,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_tonumber(state,at+1)<0)return false;
+  enemyDamage[lua_tostring(state,at)]=float(lua_tonumber(state,at+1)*.01);
+  return true;
+ });
+}
+void CModPackage::LoadMastery(){
+ for(auto& [name,values]:{std::pair{"MaterialMastery",&materialMastery},std::pair{"WeaponMastery",&weaponMastery}}){
+  auto& target=*values;target.clear();
+  ReadOwnTable(name,2,[&](int at){
+   if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1))return false;
+   target[lua_tostring(state,at)]=int(lua_tointeger(state,at+1));
+   return true;
+  });
+ }
+}
+int CModPackage::Mastery(const std::unordered_map<std::string,int>& table,const char* kind,const char* name)const{
+ if(const auto found=table.find(name);found!=table.end())return found->second;
+ static std::set<std::string> reported;
+ if(reported.insert(std::string(kind)+" "+name).second)GameJournal::Event("DIAG","mastery_missing","kind=%s name=\"%s\"",kind,name);
+ return 0;
+}
+void CModPackage::LoadQuestRewards(){
+ questRewards.clear();
+ ReadOwnTable("QuestRewards",2,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING||lua_type(state,at+1)!=LUA_TSTRING)return false;
+  questRewards.push_back({lua_tostring(state,at),lua_tostring(state,at+1)});
+  return true;
+ });
 }
 
 namespace {
@@ -372,6 +439,7 @@ CUnitServer* AuthoritativeServer(CUnit*unit){
  return dynamic_cast<CUnitServer*>(unit->GetUnitSpecific());
 }
 }
+constexpr const char* kRefreshedSave="fix.refresh_map_data";
 void CModPackage::InitializeLoadedHeroes(){
  if(!refreshQueue->heroesPending||!theWorldServer.IsMapLoaded())return;
  refreshQueue->heroesPending=false;CMapObjPtrHashIterator iter;
@@ -413,6 +481,7 @@ void CModPackage::MigrateNpcEquipment(){
  if(!server||server->GetStatus()!=CPlayerServer::PSS_ACTIVE)return;
  const CString&zone=player->party.szCurrentZone;
  if(zone.IsEmpty())return;
+ if(player->party.vars.GetVar(kRefreshedSave)>=1.0f)GameJournal::Event("WORLD","refreshed_save","zone=%s",GameJournal::Quote(zone).c_str());
  CString marker;marker.Format("fix.npc.equipment.database.v5.%s",(LPCSTR)zone);
  if(player->party.vars.GetVar(marker)>=1.0f){npcEquipmentMigrationPending=false;return;}
  CItemManager*manager=theWorldServer.GetItemManager();if(!manager)return;
@@ -429,6 +498,7 @@ void CModPackage::MigrateNpcEquipment(){
  // A failed batch is retried after the next successful saved-game load.
  npcEquipmentMigrationPending=false;
 }
+#include "../Units/MapDataRefresh.inl"
 void CModPackage::SuccessfulWorldLoad(WorldLoadOrigin origin){ResetRuntimeState();SyncRuntimeState();LoadSkillCooldowns();JMV_RegisteredLootOnSuccessfulSaveLoad();JMV_NpcConsumablesLoaded(origin);npcEquipmentMigrationPending=npcDatabaseMigration&&origin==WorldLoadOrigin::SavedGame;InitializeLoadedHeroes();ApplyPartyVisualOptions();}
 bool CModPackage::SuppressLegacyRefreshSpell(const char*name)const{return npcStatRefresh&&name&&_stricmp(name,"invisibility{d05;d05}")==0;}
 bool CModPackage::CollectArmor(CUnit&unit,ArmorModifiers&mods){

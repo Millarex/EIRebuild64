@@ -1625,6 +1625,28 @@ BOOL CObject3DClientSpecific::RebindSecondaryTexture(LPCSTR name, BOOL bReportMi
     if(bound)szSecondaryTextureName=nextName;
     return bound?TRUE:FALSE;
 }
+// Одна текстура служит многим объектам, поэтому переименовать её нельзя: берём другую и меняем только у себя.
+BOOL CObject3DClientSpecific::ReplacePrimaryTexture(LPCSTR name)
+{
+    if (szPrimaryTextureName == name)
+        return TRUE;
+    CTexture *old = GetPrimaryTexture();
+    if (static_cast<CObject3D *>(lpObject)->GetEnvironment() || !old)
+        return LoadTextures(name, szSecondaryTextureName);
+    auto *manager = static_cast<CTextureManager *>(static_cast<CWorldClient *>(GetWorld())->GetTextureManager());
+    CTexture *next = manager->FindTexture(old->GetTypeID(), name);
+    if (!next)
+        next = manager->CreateTexture(old->GetTypeID(), name);
+    next->AddRef();
+    const bool ready = next->GetSurface() || (manager->LoadTexture(next) && next->GetSurface());
+    if (ready)
+    {
+        ChangeTexture(next);
+        szPrimaryTextureName = name;
+    }
+    next->Release();
+    return ready ? TRUE : FALSE;
+}
 // BOOL CObject3DClientSpecific::LoadTextures( LPCSTR pszPrimaryTextureName, pszSecondaryTextureName
 // ) load primary and secondary textures...
 BOOL CObject3DClientSpecific::LoadTextures(LPCSTR pszPrimaryTextureName,

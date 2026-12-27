@@ -44,7 +44,7 @@
     }
   ],
   "prefabs": [
-    { "game": "ScrabMotherPoisonedF6", "name": "Отравленная матка панцирников", "tier": 15, "health": 198, "armor": 7.63, "attack": 41, "defense": 41, "damage": [19, 24.43], "attackRange": 1, "power": 287634, "reward": 113, "drop": ["scrabblood04", "material.scrab bones [4]"], "strength": 25, "dexterity": 5, "intelligence": 5, "skillGeneral": 30, "skillTame": 100, "bodyTall": 2, "infoScale": 2, "footShake": 0.5, "id": "33b2804e-6fd5-457e-b769-707113e5d983" },
-    { "game": "ScrabMotherHealthF20", "name": "Матка панцирников", "tier": 24, "health": 283, "attack": 58, "defense": 58, "damage": [25.87, 33.26], "attackRange": 1, "power": 287634, "reward": 1209, "drop": ["scrabblood05", "material.scrab bones [20]"], "strength": 60, "noDeathFear": true, "skillGeneral": 100, "skillTame": 100, "bodyTall": 2, "infoScale": 2, "footShake": 0.5, "id": "009da648-6f65-4184-8af1-1001f9aa75eb" }
+    { "game": "ScrabMotherPoisonedF6", "name": "Отравленная матка панцирников", "tier": 15, "health": 198, "armor": 7.63, "attack": 41, "defense": 41, "damage": [19, 24.43], "attackRange": 1, "power": 287634, "reward": 113, "drop": ["scrabblood04", "material.scrab bones [4]"], "strength": 25, "dexterity": 5, "intelligence": 5, "skillGeneral": 30, "skillTame": 100, "bodyTall": 2, "infoScale": 2, "footShake": 0.5, "lootNorm": 10, "id": "33b2804e-6fd5-457e-b769-707113e5d983" },
+    { "game": "ScrabMotherHealthF20", "name": "Матка панцирников", "tier": 24, "health": 283, "attack": 58, "defense": 58, "damage": [25.87, 33.26], "attackRange": 1, "power": 287634, "reward": 1209, "drop": ["scrabblood05", "material.scrab bones [20]"], "strength": 60, "noDeathFear": true, "skillGeneral": 100, "skillTame": 100, "bodyTall": 2, "infoScale": 2, "footShake": 0.5, "lootNorm": 10, "id": "009da648-6f65-4184-8af1-1001f9aa75eb" }
   ]
 }

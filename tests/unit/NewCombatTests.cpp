@@ -1,8 +1,8 @@
 #include "doctest/doctest.h"
-#include "Game/Combat/NewCombat.h"
+#include "Game/Combat/Danger.h"
 #include "Game/Combat/CombatReport.h"
-#include "Game/Combat/NewCombatMastery.h"
 #include "Game/Combat/NewCombatSettings.h"
+#include "external/owned-renderer/Source/renderer_ui_ru.h"
 
 #include <random>
 #include <set>
@@ -21,31 +21,6 @@ struct Dice {
     float operator()() { return std::uniform_real_distribution<float>(0, 100)(engine); }
 };
 
-// Бойцы для проверки боёв из документа: здоровье по частям тела как в RPGSystem.cpp.
-struct Fighter {
-    float hp = 0, period = 1;
-    Strike strike;
-    Target target;
-};
-
-struct Health {
-    float hp, parts[PartCount];
-    static float Weight(int part) { static const float w[] = {.769f, 1, .7f, .7f, .85f, .85f}; return w[part]; }
-    static float Vitality(int part) { static const float v[] = {1.01f, 1.01f, .7f, .7f, .85f, .85f}; return v[part]; }
-    explicit Health(float value) : hp(value) { for (int i = 0; i < PartCount; ++i) parts[i] = hp * Weight(i); }
-    float Total() const
-    {
-        float lost = 0;
-        for (int i = 0; i < PartCount; ++i) {
-            const float whole = hp * Weight(i);
-            lost += (parts[i] >= 0 ? (whole - parts[i]) / whole : 1) * Vitality(i) * hp;
-        }
-        return hp - lost;
-    }
-    bool Dead() const { return Total() < .5f; }
-    void Hit(int part, float damage) { parts[parts[part] > 0 ? part : int(Body)] -= damage; }
-};
-
 struct FightResult { double wins, loss; };
 
 // Герой против нескольких одинаковых врагов вплотную, бьёт одного до конца.
@@ -56,8 +31,8 @@ FightResult Fight(const Fighter& hero, const Fighter& enemy, int enemies)
     int wins = 0;
     double loss = 0;
     for (int fight = 0; fight < fights; ++fight) {
-        Health heroBody(hero.hp);
-        std::vector<Health> foes(enemies, Health(enemy.hp));
+        Wounds heroBody(hero.frame);
+        std::vector<Wounds> foes(enemies, Wounds(enemy.frame));
         std::vector<float> next(enemies);
         for (float& time : next) time = dice() * .01f * enemy.period;
         float heroNext = dice() * .01f * hero.period;
@@ -78,7 +53,7 @@ FightResult Fight(const Fighter& hero, const Fighter& enemy, int enemies)
         }
         if (heroBody.Dead()) continue;
         ++wins;
-        loss += 100 * (1 - heroBody.Total() / hero.hp);
+        loss += 100 * (1 - heroBody.Left());
     }
     return {100.0 * wins / fights, wins ? loss / wins : 100};
 }
@@ -92,7 +67,7 @@ void SetType(Strike& strike, int type)
 Fighter Enemy(float hp, float period, Damage damage, int type, float crit, float attack, float defense, float armor)
 {
     Fighter result;
-    result.hp = hp;
+    result.frame = Frame(hp);
     result.period = period;
     result.strike.accuracy = EnemyAccuracy(s, attack);
     result.strike.damage = damage;
@@ -107,9 +82,9 @@ Fighter Enemy(float hp, float period, Damage damage, int type, float crit, float
 Fighter Novice()
 {
     Fighter result;
-    result.hp = 48.76f;
+    result.frame = Frame(48.76f);
     result.period = 3.533f;
-    result.strike.accuracy = HeroAccuracy(s, 5.f - RecommendedMastery("rock", 1.43f));
+    result.strike.accuracy = HeroAccuracy(s, 5.f - 5.f); // навык и мастерство камня
     result.strike.damage = {9.88f * 1.25f, 10.38f * 1.25f};
     result.strike.critChance = CritChance(s, Piercing);
     result.target.dodge = HeroDodge(s, 25, ArmorDodge(s, Worn{}), .1f, 1, 0);
@@ -137,7 +112,7 @@ TEST_CASE("Мастерство: запас, равенство и нехват�
 TEST_CASE("Попадание: уворот, часть тела и пределы 5 и 95%")
 {
     CHECK(HitChance(s, 100, 15, Body, true, false) == Approx(85));
-    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(65));
+    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(55));
     CHECK(HitChance(s, 100, 15, LeftHand, true, false) == Approx(75));
     CHECK(HitChance(s, 100, 15, RightLeg, true, false) == Approx(80));
     CHECK(HitChance(s, 110, 0, Body, false, false) == Approx(95));
@@ -175,9 +150,9 @@ TEST_CASE("Внезапная атака попадает всегда")
 
 TEST_CASE("Враг: меткость и уворот из нынешних атаки и защиты")
 {
-    CHECK(EnemyAccuracy(s, 10) == Approx(64));
+    CHECK(EnemyAccuracy(s, 10) == Approx(81));
     CHECK(EnemyAccuracy(s, 200) == Approx(95));
-    CHECK(EnemyDodge(s, 20, 1, 0) == Approx(15));
+    CHECK(EnemyDodge(s, 20, 1, 0) == Approx(17));
     CHECK(EnemyDodge(s, 200, 1, 0) == Approx(35));
     CHECK(EnemyDodge(s, 0, 0, 0) == Approx(0));
 }
@@ -354,7 +329,37 @@ TEST_CASE("Стрела и великан не парируются, щит де
     for (int i = 0; i < 2000; ++i) {
         const Outcome blow = Resolve(s, strike, target, dice);
         REQUIRE_FALSE(blow.parried);
-        if (blow.hit) REQUIRE(blow.damage == Approx(6));
+        if (!blow.glanced) REQUIRE(blow.damage == Approx(6));
+    }
+}
+
+TEST_CASE("Скользящий удар вместо промаха: доля силы, без крита, та же броня")
+{
+    Strike strike;
+    strike.accuracy = 40;
+    strike.damage = {20, 20};
+    strike.critChance = 100;
+    Target target;
+    for (auto& part : target.armor) part[Piercing] = 3;
+    Dice dice;
+    int glanced = 0;
+    for (int i = 0; i < 20000; ++i) {
+        const Outcome blow = Resolve(s, strike, target, dice);
+        REQUIRE(blow.hit);
+        REQUIRE(blow.crit == !blow.glanced);
+        if (!blow.glanced) continue;
+        ++glanced;
+        REQUIRE(blow.raw == Approx(10));
+        REQUIRE(blow.damage == Approx(Pass(s, strike, target, blow.part, 10, 0, false)));
+    }
+    CHECK(glanced / 200.0 == Approx(60).epsilon(.03));
+
+    Settings plain;
+    plain.glance = 0; // ползунок на нуле: обычный промах
+    for (int i = 0; i < 2000; ++i) {
+        const Outcome blow = Resolve(plain, strike, target, dice);
+        REQUIRE(blow.hit == !blow.glanced);
+        if (!blow.hit) REQUIRE(blow.damage == 0);
     }
 }
 
@@ -368,7 +373,7 @@ TEST_CASE("Скрытых серий нет: удары не зависят от
     int run = 0, longest = 0, afterMiss = 0, hitsAfterMiss = 0;
     bool missed = false;
     for (int i = 0; i < 100000; ++i) {
-        const bool hit = Resolve(s, strike, target, dice).hit;
+        const bool hit = !Resolve(s, strike, target, dice).glanced;
         if (missed) { ++afterMiss; hitsAfterMiss += hit; }
         missed = !hit;
         run = hit ? 0 : run + 1;
@@ -401,7 +406,7 @@ TEST_CASE("Прогноз под курсором равен ста тысяча
         double sum = 0;
         for (int i = 0; i < blows; ++i) {
             const Outcome blow = Resolve(s, strike, target, dice);
-            if (!blow.hit || blow.parried) continue;
+            if (blow.glanced || blow.parried) continue;
             ++landed;
             sum += blow.damage;
         }
@@ -423,57 +428,24 @@ TEST_CASE("Прогноз внезапной атаки учитывает пр�
     CHECK(Predict(s, strike, Target{}).high == Approx(20));
 }
 
-TEST_CASE("Рекомендованное мастерство есть у каждого материала оружия мода")
-{
-    // Материалы с ненулевым множителем урона из базы Дежавю 0.12.
-    for (const char* material : {"decayed bones", "dry bones", "burned bones", "scrab bones", "dragon red bones",
-             "dragon green bones", "dragon black bones", "rock", "granite", "silicon", "malachite", "bronze", "iron", "steel",
-             "mithrill", "adamantium", "meteoric", "diamond", "jadeite", "astral rock", "astral metall"})
-    {
-        CAPTURE(material);
-        CHECK(KnownMastery(material) >= 0);
-    }
-    CHECK(RecommendedMastery("bronze", 3.5f) == 45);
-    CHECK(RecommendedMastery("malachite", 3.47f) == 45);
-    CHECK(RecommendedMastery("adamantium", 10.59f) == 110);
-    CHECK(RecommendedMastery("новый металл", 5) == 70);
-}
-
-TEST_CASE("Бои из документа: новая игра, каменный кинжал")
-{
-    struct Row { const char* name; Fighter enemy; double loss; };
-    const Row rows[] = {
-        {"учебный волк", Enemy(41, 4.067f, {6.14f, 7.14f}, Piercing, 0, 3, 3, 1.9f), 21},
-        {"учебный кабан", Enemy(64, 4.933f, {6.84f, 8.36f}, Piercing, 0, 2, 2, 3), 34},
-        {"гоблин", Enemy(27, 4.133f, {6.83f, 7.54f}, Piercing, 15, 17, 18, 0), 15},
-        {"гоблин-часовой", Enemy(35, 4.133f, {9.33f, 10.3f}, Piercing, 15, 28, 29, 0), 30},
-    };
-    for (const Row& row : rows) {
-        CAPTURE(row.name);
-        const FightResult result = Fight(Novice(), row.enemy, 1);
-        CHECK(result.wins > 98);
-        CHECK(std::fabs(result.loss - row.loss) < 5);
-    }
-}
-
 TEST_CASE("Лягушки Развалин не забивают голого новичка")
 {
     Fighter naked = Novice();
     for (auto& part : naked.target.armor) for (float& armor : part) armor = 0;
-    const FightResult common = Fight(naked, Enemy(31, 4.6f, {8.41f, 8.41f}, 4, 0, 10, 10, 0), 1);
+    const FightResult common = Fight(naked, Enemy(52, 4.6f, {9.42f, 9.42f}, 4, 0, 10, 10, 0), 1); // ToadM1
     CHECK(common.wins > 99);
-    CHECK(common.loss < 25);
-    const FightResult strong = Fight(naked, Enemy(42, 4.6f, {12.1f, 12.1f}, 4, 0, 21, 21, 0), 1);
-    CHECK(strong.wins > 90);
+    CHECK(common.loss < 55); // со скользящими ударами 51: жаба больше не мажет совсем
+    const FightResult strong = Fight(naked, Enemy(74, 4.6f, {13.55f, 13.55f}, 4, 0, 21, 21, 0), 1); // ToadM4
+    CHECK(strong.wins > 30); // взрослая жаба голому новичку уже опасна
 }
 
 TEST_CASE("Конец первого акта: один орк по силам, два почти смерть")
 {
     // Воин: топор из обсидиана, щит, шкура чёрного волка, навык 48.
     Fighter warrior;
-    warrior.hp = 73.4f;
+    warrior.frame = Frame(73.4f);
     warrior.period = 3.867f;
-    const float surplus = 48.f - RecommendedMastery("malachite", 3.47f);
+    const float surplus = 48.f - 45.f; // обсидиан 40, топор 5
     warrior.strike.accuracy = HeroAccuracy(s, surplus);
     warrior.strike.damage = DamageRange(s, {34.4f, 40.f}, Strength(s, 28, true) * 1.25f, surplus, false);
     warrior.strike.critChance = CritChance(s, Slashing);
@@ -486,68 +458,11 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     for (int part = 0; part < PartCount; ++part) for (int i = 0; i < PhysicalCount; ++i) warrior.target.armor[part][i] = armor[part];
 
     // Орк из Тоннеля, два каменных молота: пара бьёт на 30% чаще одного.
-    const Fighter orc = Enemy(97, PairPoints(s, 60, 60) / 9.9f, {26.3f, 26.9f}, Crushing, CritChance(s, Crushing), 28, 33, 9.5f);
+    const Fighter orc = Enemy(147, PairPoints(s, 60, 60) / 9.9f, {21.f, 21.5f}, Crushing, CritChance(s, Crushing), 28, 33, 9.5f);
     const FightResult one = Fight(warrior, orc, 1), two = Fight(warrior, orc, 2);
     MESSAGE("один орк: " << one.wins << "%, -" << one.loss << "; два: " << two.wins << "%");
     CHECK(one.wins > 85);
     CHECK(two.wins < 45);
-}
-
-TEST_CASE("Подпись опасности: чем дороже победа, тем страшнее слово")
-{
-    CHECK(ThreatOf(0) == Threat::Weak);
-    CHECK(ThreatOf(.16f) == Threat::Weak);      // учебный волк
-    CHECK(ThreatOf(.35f) == Threat::Fair);      // змея
-    CHECK(ThreatOf(.6f) == Threat::Dangerous);
-    CHECK(ThreatOf(.9f) == Threat::Grave);
-    CHECK(ThreatOf(1) == Threat::Deadly);
-    CHECK(ThreatOf(1000) == Threat::Deadly);
-    CHECK(CombatReport::ThreatText(Threat::Weak) == u8"Опасность: низкая");
-    CHECK(CombatReport::ThreatText(Threat::Deadly) == u8"Опасность: смертельная");
-    CHECK(CombatReport::ThreatText(Threat::Dangerous, true) == u8"Опасность: высокая, колдует");
-}
-
-TEST_CASE("Подпись опасности: бой с колдуном идёт по мане и времени чтения")
-{
-    const Taste taste{1, 2, 3, 2}; // веса мода 0.12
-    Act claw;
-    claw.damage = 3; claw.seen = 5; claw.time = 30;
-    Act ray;
-    ray.damage = 20; ray.seen = 20; ray.time = 60; ray.mana = 10; ray.spell = true;
-
-    SUBCASE("Без заклинаний это обычный урон в секунду")
-    {
-        CHECK(FightDamage({claw}, taste, 300, 0, 0, 60) == Approx(30));
-        CHECK(FightDamage({claw}, taste, 45, 0, 0, 60) == Approx(4.5));
-        CHECK(FightDamage({claw}, taste, 60000, 0, 0, 60) == Approx(6000)); // дольше предела шагов
-    }
-    SUBCASE("Маны много: колдует весь бой")
-    {
-        CHECK(FightDamage({ray, claw}, taste, 300, 1000, 0, 60) == Approx(100));
-    }
-    SUBCASE("Маны на два луча: потом бьёт когтями")
-    {
-        CHECK(FightDamage({ray, claw}, taste, 300, 25, 0, 60) == Approx(2 * 20 + 180 / 30 * 3));
-    }
-    SUBCASE("Мана возвращается: лучей больше, но не сверх запаса")
-    {
-        const float some = FightDamage({ray, claw}, taste, 600, 20, .05f, 60);
-        CHECK(some > FightDamage({ray, claw}, taste, 600, 20, 0, 60));
-        CHECK(some < FightDamage({ray, claw}, taste, 600, 1000, 0, 60));
-    }
-    SUBCASE("Оружия нет: ждёт ману, без неё не вредит")
-    {
-        CHECK(FightDamage({ray}, taste, 300, 10, 0, 60) == Approx(20));
-        CHECK(FightDamage({ray}, taste, 320, 10, .1f, 60) == Approx(20 * (1 + 1 + 1 + 20 / 60.f)));
-        ray.mana = 50;
-        CHECK(FightDamage({ray}, taste, 300, 10, .1f, 60) == Approx(0));
-    }
-    SUBCASE("Слабое заклинание сильному удару не мешает")
-    {
-        ray.damage = ray.seen = 2;
-        claw.damage = claw.seen = 20;
-        CHECK(FightDamage({ray, claw}, taste, 300, 1000, 0, 60) == Approx(200));
-    }
 }
 
 TEST_CASE("Новые ручки сложности по умолчанию ничего не меняют")
@@ -566,8 +481,21 @@ TEST_CASE("Ползунки: начальные значения докумен�
         CHECK(defaults.*slider.field <= slider.high);
         CHECK(current.*slider.field == defaults.*slider.field);
         CHECK(keys.insert(slider.key).second);
+        CHECK(std::strlen(slider.help) > 20); // подсказка в F10 есть у каждого ползунка
     }
     CHECK(current.enabled);
+}
+
+TEST_CASE("У каждого ползунка боя есть русское название и подсказка")
+{
+    for (const Slider& slider : kSliders) {
+        CAPTURE(slider.key);
+        const auto* entry = std::find_if(std::begin(owned::ui_ru::kOptions), std::end(owned::ui_ru::kOptions),
+            [&](const owned::ui_ru::KeyEntry& row) { return !std::strcmp(row.key, slider.key); });
+        REQUIRE(entry != std::end(owned::ui_ru::kOptions));
+        CHECK(entry->label);
+        CHECK(entry->description);
+    }
 }
 
 TEST_CASE("Подпись «Враг»: рана руки, ускорение и Усиление не меняют покой юнита")

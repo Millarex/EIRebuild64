@@ -208,7 +208,7 @@ void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
     L1NeedPlaySuffer(CalcSufferDirection(pAttacker, bAreaSpell));
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// Новый бой: один бросок, без серий. Правила: Combat/NewCombat.h.
+// Новый бой: один бросок. Правила: Combat/NewCombat.h.
 bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike &strike, float bonus,
                                   CombatFeed::RollScope &observed)
 {
@@ -220,14 +220,15 @@ bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike 
     strike.accuracyBonus = bonus;
     const auto rules = NewCombat::Current();
     const auto target = NewCombat::TargetOf(rules, *this);
-    const float chance = NewCombat::HitChance(rules, strike.accuracy + bonus, target.dodge, strike.part, strike.aimed, strike.backstab);
+    const float chance = NewCombat::HitChance(rules, strike, target, strike.part);
     const float roll = random.GetFloat(0, 100);
     const bool hit = roll < chance;
     observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge, chance, roll);
-    portion.fpToHit = hit ? FLT_MAX : -FLT_MAX;
-    if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг промахнулся
+    strike.glance = hit ? 1 : NewCombat::GlanceShare(rules);
+    portion.fpToHit = strike.glance > 0 ? FLT_MAX : -FLT_MAX;
+    if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг ударил вскользь или промахнулся
         talents.moment = Talents::State::After(theWorldServer.GetSegmentTimeCounter(), Talents::kReadySeconds);
-    return hit;
+    return strike.glance > 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // warning, non magic attack will be modified by this function, use with care
@@ -495,10 +496,10 @@ BOOL CUnitServer::ProcessAttackPortionOwned(SRPGAttackPortion *lpAttackPortion,C
     if (lpAttackPortion->fpToHit >= apDefender.nDefense)
     {
         reflection.accepted=true; // accepted hit, before armour and HP delta
-        // Парирование, щит и броня это тоже касание, чары сработают. После удара: сперва он, потом они.
+        // Парирование, щит и броня это тоже касание, чары сработают. Скользящий удар их не будит. После удара: сперва он, потом они.
         std::shared_ptr<CItemWeapon> enchanted;
         bool enchantedLeft = false;
-        if (auto* owner = ModRuntime::Current(); strike && owner && owner->TakeWeaponSpell(*lpAttackPortion))
+        if (auto* owner = ModRuntime::Current(); strike && strike->glance >= 1 && owner && owner->TakeWeaponSpell(*lpAttackPortion))
         {
             enchanted = owner->AttackWeapon(*lpAttackPortion);
             enchantedLeft = owner->AttackIsLeft(*lpAttackPortion);

@@ -39,7 +39,13 @@ public sealed class Workspace : IDisposable
 
     public string Fails() => Assert.Throws<AssetException>(() => Build()).Message;
 
-    public List<string> Changes()
+    static readonly Lazy<HashSet<string>> Repository = new(() => { using var untouched = new Workspace(); return [.. untouched.AllChanges()]; });
+
+    /// <summary>Что изменил сам тест, без отличий репозитория от мода.</summary>
+    public List<string> Changes() => [.. AllChanges().Where(change => !Repository.Value.Contains(change))];
+
+    /// <summary>Все отличия от мода.</summary>
+    public List<string> AllChanges()
     {
         var (assets, author, output) = Build();
         return Comparison.Run(assets, author, output);

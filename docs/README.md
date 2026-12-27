@@ -20,6 +20,7 @@
 - [Модульные тесты: запуск и как добавить](testing/unit-tests.md)
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
+- [refresh_map_data: новые числа врагов в старом сохранении](testing/refresh-map-data.md)
 - [Захват F11 и сравнение кадров](testing/f11-capture.md)
 - [Проверка кода через clang на Mac](testing/clang-check.md)
 - [Системные требования и методика измерений](build/system-requirements.md)
@@ -54,6 +55,9 @@
 - [Физический удар, слои брони и HP](engine/physical-damage.md)
 - [Как думают враги: зрение, тревога, выбор цели](engine/enemy-ai.md)
 - [Магия: урон, мана, чтение, руны, все заклинания](engine/magic.md)
+- [Рудные жилы: список, сбор, смена вида](engine/mineral-veins.md)
+- [Норма добычи с врагов и монеты](engine/loot-norm.md)
+- [Баланс первого акта: принятые числа](engine/act-1-balance.md)
 - [Скрипты карт первого акта: задания и сцены](research/act1-scripts/README.md)
 
 ## Рендеринг

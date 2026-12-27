@@ -59,6 +59,11 @@
           "minimum": 0,
           "description": "Основное. Требование к навыку"
         },
+        "mastery": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Бой. Мастерство оружия, часть материала"
+        },
         "damage": {
           "type": "number",
           "description": "Бой. Множитель урона"
@@ -202,6 +207,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "Основное. Требование к навыку"
+              },
+              "mastery": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Бой. Мастерство оружия, часть материала"
               },
               "damage": {
                 "type": "number",
@@ -350,6 +360,11 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Основное. Требование к навыку"
+                },
+                "mastery": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Бой. Мастерство оружия, часть материала"
                 },
                 "damage": {
                   "type": "number",

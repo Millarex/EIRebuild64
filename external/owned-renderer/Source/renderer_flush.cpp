@@ -808,7 +808,7 @@ HRESULT Renderer::draw_embedded_combat_text(const EmbeddedCombatTextInput& input
             if(entry.flags&(kAddonTextMiss|kAddonTextArmor))combat_text_layout_sign(entry,input.screen_width,input.screen_height,
                 widescreen_combat_text_scale(),signs);
             else if(input.addon_layout)combat_text_layout_addon(entry,input.screen_width,input.screen_height,
-                widescreen_combat_text_scale(),glyphs,&labels);
+                widescreen_combat_text_scale(),glyphs,&labels,&signs);
             else combat_text_layout(entry,input.screen_width,input.screen_height,
                 widescreen_combat_text_scale(),glyphs,&labels);
         }

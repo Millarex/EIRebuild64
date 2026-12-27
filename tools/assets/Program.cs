@@ -55,12 +55,17 @@ try
         Directory.CreateDirectory(target);
         foreach (var (name, data) in output.Files) File.WriteAllBytes(Path.Combine(target, name), data);
     }
-    Console.WriteLine($"Видов {assets["species"].Count}, врагов и людей {assets["prefabs"].Count}, материалов {assets["materials"].Count}, форм оружия {assets["weapons"].Count}. Ошибок нет, {clock.Elapsed.TotalSeconds:0.0} с.");
+    Console.WriteLine($"Видов {assets["species"].Count}, врагов и людей {assets["prefabs"].Count}, материалов {assets["materials"].Count}, форм оружия {assets["weapons"].Count}, рудных жил {assets.Veins.Count}. Ошибок нет, {clock.Elapsed.TotalSeconds:0.0} с.");
 
     if (command is "diff" or "install")
     {
         var changes = Comparison.Run(assets, author, output);
         if (command == "diff") foreach (var change in changes) Console.WriteLine("  " + change);
+        if (command == "diff") foreach (var vein in assets.Veins) Console.WriteLine($"  {vein.Location} ({vein.Map}), камень {vein.Object}: теперь жила, {vein.Material.Name} {vein.Amount}");
+        if (command == "diff") foreach (var reward in assets.Rewards) Console.WriteLine($"  {reward.Quest}, разговор {reward.Briefing}: дают чертёж, {reward.Blueprint.Name}");
+        if (command == "diff")
+            foreach (var group in assets["prefabs"].GroupBy(asset => assets.Rules.Damage(asset)).OrderBy(group => group.Key))
+                Console.WriteLine($"  Урон {group.Key:0.##}% от записанного: {string.Join(", ", group.Select(asset => asset.Species!.Name).Distinct().Take(8))}, всего врагов и людей {group.Count()}");
         Console.WriteLine(changes.Count == 0 ? $"Все значения те же, что в моде {AuthorFiles.Version}." : $"Отличий от мода {AuthorFiles.Version}: {changes.Count}.{(command == "diff" ? "" : " Список покажет команда diff.")}");
     }
     if (command == "install")

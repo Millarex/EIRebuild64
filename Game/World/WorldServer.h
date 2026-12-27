@@ -151,6 +151,7 @@ public:
     void SetupScreenWait(const char *pszZoneName);
     // create/destroy
     virtual BOOL Create();
+    const CStringArray &GetSecondaryMobs() const { return szLoadedMobs; }
     bool LoadNavigationScene(const char* mpr,const char* mob);
     virtual void Destroy();
     // client/server determinition

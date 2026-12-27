@@ -305,7 +305,8 @@ enum ERPGStatFlags
     RPGSTAT_SHOWHPFLY = 16,
     RPGSTAT_CRIT = 32,
     RPGSTAT_PARRY = 64,
-    RPGSTAT_BLOCK = 128
+    RPGSTAT_BLOCK = 128,
+    RPGSTAT_GLANCE = 256 // скользящий удар снял здоровье
 };
 /////////////////////////////////////////////////////////////////////////////////////
 enum ECanRun

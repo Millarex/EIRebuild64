@@ -20,7 +20,7 @@ public sealed class Asset
 }
 
 /// <summary>Читает Assets/, складывает слои и проверяет всё, что можно проверить до записи базы.</summary>
-public sealed class AssetSet
+public sealed partial class AssetSet
 {
     public static readonly string[] Kinds = ["species", "prefabs", "materials", "weapons"];
     const string Separator = " | ";
@@ -41,11 +41,14 @@ public sealed class AssetSet
         this.root = root;
         this.problems = problems;
         Properties = new PropertyTable(root);
+        LoadRules();
         LoadUnits();
         LoadItems("materials");
         LoadItems("weapons");
         problems.ThrowIfAny();
         AssignRows();
+        LoadVeins();
+        LoadRewards();
         problems.ThrowIfAny();
     }
 
@@ -127,6 +130,9 @@ public sealed class AssetSet
         var label = name ?? game ?? "без имени";
         if (TakeId(item, $"{file}, \"{label}\"") is not { } id) return null;
         var asset = new Asset { Kind = kind, Id = id, Name = label, File = file, Game = game, Values = values, Species = species };
+        // Норма добычи идёт по ступени, своё число пишут только исключениям.
+        if (kind == "prefabs" && !values.ContainsKey("lootNorm") && values.TryGetValue("tier", out var tier))
+            values["lootNorm"] = JsonSerializer.SerializeToElement(Rules.NormOf(tier.GetInt32()));
         if (name is null && game is null) problems.Error(asset.Where, "у нового ассета нет подписи name");
         foreach (var property in Properties[kind switch { "species" => "body", "prefabs" => "units", _ => kind }])
         {
@@ -193,7 +199,8 @@ public sealed class AssetSet
     static IEnumerable<JsonElement> Items(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
-    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items"];
+    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm", "roles", "heroes"];
+    static readonly string[] Sections = ["body", "defaults", "health", "damage"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {
@@ -205,7 +212,7 @@ public sealed class AssetSet
                 if (field.Value.ValueKind != JsonValueKind.Array || field.Value.EnumerateArray().Any(entry => entry.ValueKind != JsonValueKind.Object))
                     problems.Error(where, $"{field.Name} должен быть списком объектов");
             }
-            else if (field.Name is not ("body" or "defaults") && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
+            else if (!Sections.Contains(field.Name) && field.Name != "loss" && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
         }
     }
 

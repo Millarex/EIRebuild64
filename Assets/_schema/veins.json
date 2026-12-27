@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "veins"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "name": {
+      "type": "string",
+      "description": "Название локации"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "veins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "material",
+          "amount"
+        ],
+        "properties": {
+          "object": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Номер камня на карте"
+          },
+          "material": {
+            "type": "string",
+            "pattern": "^.+ \\| [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "description": "Ссылка на материал: подпись | GUID"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "description": "Сколько единиц материала даёт жила"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение, например координаты"
+          }
+        }
+      }
+    }
+  }
+}

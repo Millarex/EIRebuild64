@@ -124,7 +124,7 @@ struct SRPGUserUnitStats
     // perks
     BYTE cPerks[RPG_NUM_PERKS]; //
     BYTE cTalents[RPG_NUM_TALENTS]; // Talents.h
-    BYTE bFlags;                // different flags about unit stats
+    WORD bFlags;                // different flags about unit stats, ERPGStatFlags
 public:
     // clearing all values
     void Clear();

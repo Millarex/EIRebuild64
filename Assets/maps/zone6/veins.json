@@ -1,0 +1,14 @@
+{
+  "$schema": "../../_schema/veins.json",
+  "name": "Средние горы",
+  "veins": [
+    { "object": 848, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "28:102" },
+    { "object": 1554, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "40:211" },
+    { "object": 1556, "material": "Обсидиан | a82b777b-e9ec-44f6-8da4-cba28553d1f5", "amount": 2, "note": "242:269" },
+    { "object": 1558, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "135:233" },
+    { "object": 1560, "material": "Гранит | 02c00ac7-2939-447a-818f-3190f9478f92", "amount": 3, "note": "49:329" },
+    { "object": 1562, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "186:319" },
+    { "object": 1564, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "122:79" },
+    { "object": 1569, "material": "Кремень | ba93a6aa-c1f5-4e9c-add0-722e6d02aaa4", "amount": 2, "note": "218:134" }
+  ]
+}

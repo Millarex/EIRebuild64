@@ -101,6 +101,7 @@ class CAIDelayedSoundsList
 
 public:
     void Clear() { soundsQueue.RemoveAll(); }
+    int GetCount() const { return static_cast<int>(soundsQueue.GetSize()); }
     void AddSound(const CPlot3D &ptSrc, int nDelay, const char *pszText);
     void AddNewEnemies(DWORD dwNewEnemies, int nDelay, const char *pszText);
     void RemoveDiplomacyMsgs();

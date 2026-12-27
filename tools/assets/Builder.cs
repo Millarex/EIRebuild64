@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -35,10 +36,25 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         items.Replace(Materials, assets["materials"].Select(asset => Record(asset, "materials")));
         items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
         CheckItemNames(units, items);
+        CheckRoles();
         units.Replace(Species, assets["species"].Select(asset => Record(asset, "body")));
         units.Replace(Prefabs, assets["prefabs"].Select(asset => Record(asset, "units")));
         problems.ThrowIfAny();
         return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()));
+    }
+
+    void CheckRoles()
+    {
+        var roles = assets.Rules.Roles;
+        foreach (var asset in assets["prefabs"])
+        {
+            if (EnemyRules.Role(asset) is not { Length: > 0 } role) continue;
+            if (!roles.Losses.ContainsKey(role)) problems.Error(asset.Where, $"роли {role} нет в rules/enemies.json. Есть: {string.Join(", ", roles.Losses.Keys)}");
+            if (asset.Values["tier"].GetDecimal() > roles.Heroes[^1].Tier) problems.Error(asset.Where, $"роль считается до ступени {roles.Heroes[^1].Tier}: дальше в rules/enemies.json нет героя");
+            // У врага с оружием урон лежит в самом оружии, по роли его не вывести.
+            if (asset.Values["damage"].EnumerateArray().All(value => value.GetDouble() <= 0) || asset.Values["weapon"].GetString() is { Length: > 0 })
+                problems.Error(asset.Where, "роль работает только у врага с родным оружием: нужен свой урон damage и пустое weapon");
+        }
     }
 
     byte[] Record(Asset asset, string section)
@@ -47,9 +63,10 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         if (asset.Species is not null) fields[1] = Tlv.String(asset.Species.RowName);
         var nested = new SortedDictionary<byte, SortedDictionary<byte, byte[]>>();
         var numbers = new SortedDictionary<byte, SortedDictionary<int, byte[]>>();
-        foreach (var property in assets.Properties[section].Where(property => !property.InLua))
+        foreach (var property in assets.Properties[section].Where(property => property.InBase))
         {
-            foreach (var (address, data) in property.Fields.Zip(property.Encode(asset.Values[property.Key])))
+            var value = section == "units" && property.Key == "health" ? JsonSerializer.SerializeToElement(assets.Rules.Health(asset)) : asset.Values[property.Key];
+            foreach (var (address, data) in property.Fields.Zip(property.Encode(value)))
             {
                 if (address.Nested is { } inner) Inside(nested, address.Field).Add(inner, data);
                 else if (address.Index is { } index) Inside(numbers, address.Field).Add(index, data);
@@ -70,7 +87,8 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
     string Tables()
     {
         var text = author.TablesText;
-        foreach (var (kind, section) in new[] { ("prefabs", "units"), ("materials", "materials"), ("weapons", "weapons") })
+        (string Kind, string Section)[] tables = [("prefabs", "units"), ("materials", "materials"), ("weapons", "weapons")];
+        foreach (var (kind, section) in tables)
         {
             foreach (var table in assets.Properties[section].Where(property => property.InLua).GroupBy(property => property.LuaTable))
             {
@@ -78,8 +96,20 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
                 text = LuaTables.Replace(text, table.Key, LuaTables.Body(rows));
             }
         }
+        // Этих таблиц у автора нет, их читает движок: CModPackage::ReadOwnTable.
+        var veins = assets.Veins.Select(vein => $"{{{LuaTables.Quote(vein.Map)},{vein.Object},{LuaTables.Quote(vein.Material.RowName)},{vein.Amount}}}");
+        var rewards = assets.Rewards.Select(reward => $"{{{LuaTables.Quote(reward.Briefing)},{LuaTables.Quote("instruction weapon." + reward.Blueprint.RowName)}}}");
+        text += Own("MineralVeins", veins) + Own("QuestRewards", rewards);
+        foreach (var (kind, section) in tables)
+            foreach (var property in assets.Properties[section].Where(property => property.IsOwn))
+                text += Own(property.LuaTable, assets[kind].Select(asset => $"{{{LuaTables.Quote(asset.RowName)},{Number(asset.Values[property.Key])}}}"));
+        // Множитель урона врага, процент. Без строки урон как в моде.
+        text += Own("EnemyDamage", assets["prefabs"].Select(asset => (asset.RowName, Damage: assets.Rules.Damage(asset))).Where(row => row.Damage != 100)
+            .Select(row => $"{{{LuaTables.Quote(row.RowName)},{row.Damage.ToString("0.##", CultureInfo.InvariantCulture)}}}"));
         return text;
     }
+
+    static string Own(string table, IEnumerable<string> rows) => $"\r\n{table} = {LuaTables.Body(rows)}\r\n";
 
     string? Row(Asset asset, Property[] properties)
     {
