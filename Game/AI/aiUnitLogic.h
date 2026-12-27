@@ -497,6 +497,7 @@ private:
     ECmdState cmdState;
     bool bRun;
     bool resumeCompanionAttack; // Transient order continuation; not saved.
+    bool pursuitRun = false;
 
     void SeekTargets(CAIUnitLogic &logic);
     bool UpdateCompanionAttack(CAIUnitLogic &logic);

@@ -1,5 +1,6 @@
 #include "doctest/doctest.h"
 #include "Game/World/UseRing.h"
+#include "Game/AI/MeleePursuit.h"
 #include "Navigation/Build.h"
 #include "Navigation/PathWorkBudget.h"
 #include "Navigation/Profiles.h"
@@ -12,6 +13,15 @@
 
 namespace {
 using namespace Navigation;
+
+TEST_CASE("Melee pursuit does not require retaliation")
+{
+    CHECK(MeleePursuit::Keep(true,true,false,false));
+    CHECK_FALSE(MeleePursuit::Keep(false,true,false,false));
+    CHECK_FALSE(MeleePursuit::Keep(true,false,false,false));
+    CHECK_FALSE(MeleePursuit::Keep(true,true,true,false));
+    CHECK_FALSE(MeleePursuit::Keep(true,true,false,true));
+}
 
 TEST_CASE("Cached melee position must reach both current and predicted target")
 {

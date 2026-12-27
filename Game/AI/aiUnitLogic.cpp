@@ -7,6 +7,7 @@
  *>	Copyright (c) 1999, Nival Interactive
  **********************************************************************/
 #include "StdAfx.h"
+#include "MeleePursuit.h"
 #include "../Save/SaveSchema.h"
 #include "../Modding/ModNativeCrtRandom.h"
 static const char LOCAL_FILE[] = __FILE__;
@@ -1712,6 +1713,7 @@ void CUMPlayer::DoAttack(CAIUnitLogic &logic, CMapObject *_pTarget, ERPGHitLocat
         return;
     cmdState = PC_IDLE;
     pTarget = _pTarget;
+    pursuitRun = _bRun;
     logic.StartPlayerAttack(_pTarget, hl, _bRun);
     if (!manualWeaponSkill)
         UpdateCompanionAttack(logic);
@@ -1860,19 +1862,52 @@ bool CUMPlayer::IsVisibleTarget(CAIUnitLogic &logic, CUnit *pUnit)
     CPlayer *pPlayer = logic.GetUnit()->GetOwner();
     if (pPlayer)
     {
-        if (((CPlayerServer *)pPlayer->GetPlayerSpecific())->IsUnitVisibleToParty(pTarget))
+        if (((CPlayerServer *)pPlayer->GetPlayerSpecific())->IsUnitVisibleToParty(pUnit))
             return true;
     }
     return false;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // seek for targets if they exist attack `em
+static CUnit* PursuitTarget(CAIUnitLogic& logic)
+{
+    auto* hero = logic.GetUnit();
+    auto* current = logic.GetCurrentTarget();
+    if (!current || current->WhoAmI() != HPC_UNIT || hero->GetAggression() != PAS_AGGRESSIVE ||
+        !hero->GetOwner() || !hero->GetOwner()->IsMainHero(hero) || !logic.GetUnitServer()->HasBodyMeleeAttack())
+        return nullptr;
+    auto* victim = static_cast<CUnit*>(current);
+    return victim->IsEnemy(hero) ? victim : nullptr;
+}
+
 void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
 {
     CUnit *pThis = logic.GetUnit();
     CUnitServer *pUS = logic.GetUnitServer();
     if (pThis->GetAggression() == PAS_AGGRESSIVE)
     {
+        // ExecAttack leaves the victim available for one idle tick, even for automatic attacks.
+        auto* victim = cmdState == PC_IDLE && (logic.IsAttacking() || logic.IsIdling()) ? PursuitTarget(logic) : nullptr;
+        if (victim)
+        {
+            auto* hit = logic.GetLastHitBy();
+            const bool interrupted = hit && hit != victim && !logic.WasHitByAlly();
+            if (MeleePursuit::Keep(!victim->IsDead(), IsVisibleTarget(logic, victim),
+                                   interrupted, logic.IsIdling() && pUS->IsCmdFailed()))
+            {
+                if (logic.IsIdling())
+                {
+                    if (pTarget.IsEmpty()) logic.StartAttack(victim);
+                    else logic.StartPlayerAttack(victim, RPGHL_ALL, pursuitRun);
+                }
+                return;
+            }
+            pTarget = 0;
+            logic.StartIdle();
+        }
+        else if (!pTarget.IsEmpty() && pTarget->WhoAmI() == HPC_UNIT && pThis->GetOwner() &&
+                 pThis->GetOwner()->IsMainHero(pThis) && pUS->HasBodyMeleeAttack())
+            pTarget = 0; // A stop, follow, skill or cast replaced the attack.
         if (!pTarget.IsEmpty() && !pTarget->IsDead())
         {
             // continue attacking previous target if possible
@@ -2071,7 +2106,7 @@ void CUMPlayer::CommandUnit(CAIUnitLogic &logic)
         if (pFollowTo.IsEmpty() && logic.IsFollowing())
             logic.StartIdle();
         //
-        if (logic.IsAttacking() && pTarget == (CMapObject *)nullptr)
+        if (logic.IsAttacking() && (pTarget.IsEmpty() || PursuitTarget(logic)))
         {
             // maybe target switch is to be done?
             SeekTargets(logic);
