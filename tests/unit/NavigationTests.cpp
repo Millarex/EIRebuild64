@@ -3,6 +3,7 @@
 #include "Game/AI/MeleePursuit.h"
 #include "Navigation/Build.h"
 #include "Navigation/PathWorkBudget.h"
+#include "Navigation/PathMarkers.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
 #include <algorithm>
@@ -13,6 +14,42 @@
 
 namespace {
 using namespace Navigation;
+
+TEST_CASE("Path markers consume each node once across bends, duplicates and speed changes")
+{
+    MarkerWalker walker({{0,0,0},2},{{1,0,1},1});
+    const MarkerNode tail[] = {{{1,0,1},1},{{1,2,3},2},{{3,2,3},1}};
+    int reads=0, corners=0;
+    auto next=[&](MarkerNode& node) {
+        if(reads==3)return false;
+        node=tail[reads++];
+        return true;
+    };
+    auto corner=[&](Point){++corners;};
+    Point p;
+    CHECK(walker.Sample(0,p,next,corner));
+    CHECK(walker.Sample(1,p,next,corner));
+    CHECK(p.x==1);
+    CHECK(p.y==.5f);
+    CHECK(p.z==1.5f);
+    CHECK(walker.Sample(3,p,next,corner));
+    CHECK(p.x==2);
+    CHECK_FALSE(walker.Sample(4,p,next,corner));
+    CHECK(p.x==3);
+    CHECK(reads==3);
+    CHECK(corners==3);
+}
+
+TEST_CASE("Suppress only a repeat preview of the same move")
+{
+    ShownPath shown;
+    CHECK_FALSE(shown.Matches(0,0));
+    shown={true,3,7};
+    CHECK(shown.Matches(3,7));
+    CHECK_FALSE(shown.Matches(3,8));
+    shown.valid=false;
+    CHECK_FALSE(shown.Matches(3,7));
+}
 
 TEST_CASE("Running uses polygon material and distinguishes a bridge from water")
 {

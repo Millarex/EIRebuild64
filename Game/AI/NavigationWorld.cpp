@@ -5,6 +5,7 @@
 #include "NavigationBake.h"
 #include "NavigationObject.h"
 #include "../../Navigation/Profiles.h"
+#include "../../Navigation/PathMarkers.h"
 #include "aiMap.h"
 #include "../Units/Unit.h"
 #include "../Units/UnitServer.h"
@@ -811,26 +812,38 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
     std::vector<CPlot3D> markers;
     if(!unit||!route.IsMoving()||route.route.route.GetCount()<2)return markers;
     auto* mesh=ForUnit(unit);if(!mesh)return markers;
-    std::vector<Point> path;
-    for(POSITION i=route.route.route.GetHeadPosition();i;) {
-        const auto& node=route.route.route.GetNext(i);
-        path.push_back({AITile2Meter(node.point.x),AITile2Meter(node.point.y),node.supportZ});
-    }
+    POSITION pos=route.route.route.GetHeadPosition();
+    auto next=[&](MarkerNode& out) {
+        if(!pos)return false;
+        const auto& node=route.route.route.GetNext(pos);
+        out.position={AITile2Meter(node.point.x),AITile2Meter(node.point.y),node.supportZ};
+        const float speed=(std::max)(.0001f,FP_SHOW_PATH_SPEED*node.wSpeed256/N_RT_SPEED);
+        out.speed=AITile2Meter(speed);
+        return true;
+    };
+    MarkerNode first,second;
+    if(!next(first)||!next(second))return markers;
+    MarkerWalker walker(first,second);
     Location cursor;
     const auto flags=ExcludeClass(TerrainClass(unit));const float height=Height(unit);
-    if(!Flies(mesh->profile))StartLocation(*mesh,path.front(),cursor,height,flags);
-    CRouteWalker walker;walker.SetSpeeds(FP_SHOW_PATH_SPEED,1e10f);walker.CreateWalkerRoute(route);
-    const int tick=owner->GetSegmentTimeCounter();
+    const bool ground=!Flies(mesh->profile);
+    if(ground)StartLocation(*mesh,first.position,cursor,height,flags);
+    const int tick=owner->GetSegmentTimeCounter()-route.GetStartSegment();
     for(int i=0;i<2500&&i<=limit;++i) {
-        CPlot3D pos,dir;float speed=0,z=0;bool rotating=false;int x=-1,y=-1;
+        Point desired;
+        bool tracked=true;
         CorePerf::Timer walking(CorePerf::PathMarkersWalk);
-        const bool moving=walker.GetPosition(owner,route,float(tick+i),rotating,pos,dir,speed,x,y,&z);
+        const bool moving=walker.Sample((std::max)(0,tick+i),desired,next,[&](Point corner){
+            if(!ground||!tracked)return;
+            Location at;
+            tracked=Constrain(*mesh,cursor.position,corner,at,height,nullptr,&cursor,flags);
+            if(tracked)cursor=at;
+        });
         walking.Finish();
-        Point desired{AITile2Meter(pos.x),AITile2Meter(pos.y),z};
-        if(!Flies(mesh->profile)) {
+        if(ground) {
             Location at;
             const auto nav=ToNav(desired);const float point[]={nav.x,nav.y,nav.z};float surface=0;
-            if(!Follow(*mesh,cursor.position,desired,path,at,height,nullptr,&cursor,flags)||
+            if(!tracked||!Constrain(*mesh,cursor.position,desired,at,height,nullptr,&cursor,flags)||
                dtStatusFailed(mesh->query->getPolyHeight(at.polygon,point,&surface))) {
                 // Markers are visual samples, not movement admission queries. Recover
                 // the detail surface directly when adjacent samples cannot be followed.

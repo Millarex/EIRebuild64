@@ -18,6 +18,7 @@
 #include "../World/MapObjectServer.h"
 #include "../AI/aiUnitLogic.h"
 #include "../AI/aiMap.h"
+#include "../../Navigation/PathMarkers.h"
 #include "../AI/aiAck.h"
 /////////////////////////////////////////////////////////////////////////////////////
 class CEffectParticle;
@@ -394,6 +395,7 @@ private:
     SL0AnimationSeq level0Animation;
     // Level I data
     SAIPath path;
+    Navigation::ShownPath shownPath; // Transient, scoped to the current move order.
     SL1Command level1Command;
     SRPGAttackPortion level1AP;
 

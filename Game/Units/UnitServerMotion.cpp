@@ -481,7 +481,12 @@ void CUnitServer::L1ExecMove()
         }
         return;
     }
-    if(movement.replanned){ShowFoundMovePath(path,true);L1NewPathSegment();return;}
+    if(movement.replanned){
+        if(!shownPath.Matches(path.ptDestination.x,path.ptDestination.y))
+            ShowFoundMovePath(path,true);
+        L1NewPathSegment();
+        return;
+    }
     L0Freeze(false);bMoved=true;
     lock=bMoved?AI_LOCK_NO:AI_LOCK_DYNAMIC;
     // юнит вступил в дерьмо, а может он мог бы это избежать ??! - repath in this case

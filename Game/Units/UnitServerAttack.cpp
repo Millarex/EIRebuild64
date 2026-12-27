@@ -1598,6 +1598,8 @@ void CUnitServer::ShowFoundPath(CAIFullRoute &move, const CPlot3D &ptDest, int p
     CPlayerServer *pPS = (CPlayerServer *)pPlayer->GetPlayerSpecific();
     // show found path
     pPS->SendShowPath(lpUnit, move, ptDest, type, res, fpShowLeng);
+    shownPath = {type == CPlayer::PPT_MOVE && move.IsMoving() && move.route.route.GetCount() >= 2,
+                 ptDest.x, ptDest.y};
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::ShowFoundMovePath(SAIPath &move, bool bFound)
