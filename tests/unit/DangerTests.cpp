@@ -26,14 +26,29 @@ struct Enemy {
 const Enemy kEnemies[] = {
 #define ENEMY(...) {__VA_ARGS__},
 #define EQUAL_FIGHT(wins)
+#define ARMED(...)
 #include "act1_enemies.inc"
+#undef ARMED
+#undef EQUAL_FIGHT
+#undef ENEMY
+};
+// Чем вооружённый враг держит удар.
+struct Guard { const char* game; float parry, blockChance, block; };
+const Guard kGuards[] = {
+#define ENEMY(...)
+#define EQUAL_FIGHT(wins)
+#define ARMED(...) {__VA_ARGS__},
+#include "act1_enemies.inc"
+#undef ARMED
 #undef EQUAL_FIGHT
 #undef ENEMY
 };
 // Цель равного боя: доля побед автоатакой.
 #define ENEMY(...)
 #define EQUAL_FIGHT(wins) const float kEqualFight = (wins) * .01f;
+#define ARMED(...)
 #include "act1_enemies.inc"
+#undef ARMED
 #undef EQUAL_FIGHT
 #undef ENEMY
 
@@ -84,6 +99,12 @@ Fighter Foe(const Enemy& enemy)
     foe.strike.share[enemy.type] = 1;
     foe.target.dodge = EnemyDodge(s, enemy.defense, 1, 0);
     for (auto& part : foe.target.armor) for (int type = 0; type < PhysicalCount; ++type) part[type] = enemy.armor;
+    for (const Guard& guard : kGuards) {
+        if (std::string(guard.game) != enemy.game) continue;
+        foe.target.parry = guard.parry;
+        foe.target.blockChance = guard.blockChance;
+        foe.target.block = guard.block;
+    }
     return foe;
 }
 
@@ -250,6 +271,20 @@ TEST_CASE("Враг, который боится смерти, проигрыв�
     const Odds stubborn = Fight(s, Hero(sentry->visit), foe, {}, 4000);
     CHECK(afraid.wins > stubborn.wins + .05f);
     CHECK(afraid.loss < stubborn.loss);
+}
+
+// Скользящий удар проходит и при промахе, поэтому штраф головы проверяется ценой боя: прицел не должен быть заметно выгоднее автоатаки.
+TEST_CASE("Прицел в голову дозорного не выгоднее автоатаки")
+{
+    const Enemy* sentry = std::find_if(std::begin(kEnemies), std::end(kEnemies), [](const Enemy& enemy) { return std::string(enemy.game) == "GoblinSentryF1"; });
+    REQUIRE(sentry != std::end(kEnemies));
+    Fighter hero = Hero(sentry->visit);
+    const float random = Fight(s, hero, Foe(*sentry), {}, 20000).wins;
+    hero.strike.aimed = true;
+    hero.strike.part = Head;
+    const float head = Fight(s, hero, Foe(*sentry), {}, 20000).wins;
+    MESSAGE("Побед автоатакой " << 100 * random << "%, в голову " << 100 * head << "%");
+    CHECK(std::fabs(head - random) < .04f);
 }
 
 TEST_CASE("Слово «Опасность» по шансу победы")

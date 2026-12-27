@@ -125,6 +125,38 @@ public sealed class AssetsTests : IDisposable
         });
     }
 
+    /// <summary>Парирование и щит в расчёте боя есть у тех и только у тех, кто держит оружие в руках. Числа как в игре: форма × материал, без мастерства.</summary>
+    [Fact]
+    public void ArmedEnemiesOfTheFightTestsMatchAssets()
+    {
+        var (assets, _, output) = work.Build();
+        var (forms, materials) = (Lua(output, "WeaponProp"), Lua(output, "MaterialProp"));
+        var lines = File.ReadAllLines(Path.Combine(Path.GetDirectoryName(Workspace.Source)!, "tests", "unit", "act1_enemies.inc"));
+        string[][] Cells(string macro) => lines.Where(line => line.StartsWith(macro + "(\"", StringComparison.Ordinal))
+            .Select(line => line[(macro.Length + 1)..^1].Split(", ").Select(cell => cell.Trim('"').TrimEnd('f')).ToArray()).ToArray();
+        static float Number(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+        var armed = Cells("ARMED").ToDictionary(row => row[0], row => row.Skip(1).Select(Number).ToArray());
+        Assert.NotEmpty(armed);
+        var seen = Cells("ENEMY").Select(row => row[0]).Distinct().ToArray();
+        Assert.All(armed.Keys, game => Assert.Contains(game, seen));
+        Assert.All(seen, game =>
+        {
+            var asset = assets["prefabs"].First(item => item.Game == game);
+            float through = 1, blockChance = 0, block = 0;
+            foreach (var slot in new[] { "weapon", "weapon2" })
+            {
+                if (!asset.Values.TryGetValue(slot, out var item) || item.GetString() is not { Length: > 0 } name) continue;
+                var (form, material) = (name.Split('.')[0], name.Split('.')[1].Split('[')[0]);
+                float Of(int formColumn, int materialColumn) => Number(forms[form][formColumn]) * Number(materials[material][materialColumn]);
+                if (form.Contains("shield", StringComparison.Ordinal)) (blockChance, block) = (Of(0, 2), Of(1, 3));
+                else through *= 1 - Of(4, 6) / 100;
+            }
+            var expected = new[] { 100 * (1 - through), blockChance, block };
+            var actual = armed.GetValueOrDefault(game, [0, 0, 0]);
+            Assert.All(expected.Zip(actual), pair => Assert.Equal(pair.First, pair.Second, 0.01f));
+        });
+    }
+
     [Fact]
     public void QuestRewardGoesToItsOwnTable()
     {

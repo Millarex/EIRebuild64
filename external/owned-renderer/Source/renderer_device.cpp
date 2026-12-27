@@ -432,12 +432,15 @@ bool scene_thread_default() noexcept{return std::thread::hardware_concurrency()>
 // joined the graphics presets (#318): Low drops cover shadows and hosted
 // plants, Lowest also the rest. A file on a named preset takes them; Custom
 // keeps its values.
-constexpr int kSettingsVersion=14;
+// Version 15: aiming at the head costs 30 accuracy instead of 20 (the
+// "Battle" tab, Game/Combat/NewCombat.h headPenalty).
+constexpr int kSettingsVersion=15;
 constexpr struct{const char* key;int version;float old_default;} kChangedDefaults[]={
  {"depth_of_field",1,2.f}, // 2 -> 0, in no preset (candidate-67)
  {"render_thread",1,0.f},  // off -> on, off below 4 logical processors (candidate-71)
  {"hud_width",12,2.f},     // 16:9 cap -> full width; in no preset
  {"fur_mode",5,0.f},       // prototype off -> full fur (High preset), in the player menu; an old 3 clamps to 2 (full)
+ {"combat_new_head_penalty",15,20.f}, // 20 -> 30 (user decision 2026-12-27); in no preset
  {"rt_reflection_roughness",7,.4f}, // 0.4 -> 0.5 (user decision 2026-11-14); no ray tracing preset sets it, so every preset with reflections takes it
 };
 

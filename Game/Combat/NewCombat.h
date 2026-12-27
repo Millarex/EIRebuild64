@@ -20,7 +20,7 @@ struct Settings {
     float masteryBonus = 10, masterySurplus = 20;    // запас, дающий полную прибавку
     float masteryPenalty = 25, masteryShortage = 40; // нехватка, дающая этот штраф, дальше по 1% за единицу
     float masteryWorst = 60;
-    float headPenalty = 20, handPenalty = 10, legPenalty = 5;
+    float headPenalty = 30, handPenalty = 10, legPenalty = 5;
     float enemyHit = 75, enemyHitPerAttack = .6f, enemyHitMax = 95;
     float levelling = 0;                             // выравнивание полных ударов, процент долга; 0: каждый удар сам по себе
     float glance = 50;                               // скользящий удар вместо промаха, процент силы; 0: промах без урона

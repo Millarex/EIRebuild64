@@ -116,7 +116,7 @@ TEST_CASE("Мастерство: запас, равенство и нехват�
 TEST_CASE("Попадание: уворот, часть тела и пределы 5 и 95%")
 {
     CHECK(HitChance(s, 100, 15, Body, true, false) == Approx(85));
-    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(65));
+    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(55));
     CHECK(HitChance(s, 100, 15, LeftHand, true, false) == Approx(75));
     CHECK(HitChance(s, 100, 15, RightLeg, true, false) == Approx(80));
     CHECK(HitChance(s, 110, 0, Body, false, false) == Approx(95));
