@@ -165,13 +165,18 @@ void CUnitServer::CalcUnifiedDefend()
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::ExportStats()
 {
+    const BYTE bMove = lpUnit->rpgUserUnitStats.cMove;
     BYTE bSpeeds[4];
     memcpy(bSpeeds, lpUnit->rpgUserUnitStats.cSpeeds, 4);
     rpgUnitStats.Export(lpUnit, &lpUnit->rpgUserUnitStats);
     rpgUnitStats.bFlags = 0;
     CalcUnifiedDefend();
     AddUpdateMask(CMapObject::VLD_MASK_UNIT_STATS);
-    if (memcmp(bSpeeds, lpUnit->rpgUserUnitStats.cSpeeds, 4) != 0)
+    // Маршрут этого шага сервер уже рассчитал по прежней скорости, а клиент получит его вместе с новой и
+    // разойдётся с сервером до следующего маршрута. Маршрут, отправленный раньше, обе стороны доводят одинаково.
+    const bool bRouteOutdated = bMove != lpUnit->rpgUserUnitStats.cMove &&
+                                lpUnit->update.IsUpdateMask(CMapObject::VLD_MASK_ROUTE);
+    if (bRouteOutdated || memcmp(bSpeeds, lpUnit->rpgUserUnitStats.cSpeeds, 4) != 0)
         L1SpeedChanged();
 }
 /////////////////////////////////////////////////////////////////////////////////////
