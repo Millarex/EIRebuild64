@@ -15,18 +15,22 @@ public static class Schema
         JsonObject Defaults() => Object(null, Values(properties["units"]));
         JsonObject Row(string section) => Object(["id"], [.. Card(), .. Values(properties[section])]);
         JsonObject List(JsonObject item) => new() { ["type"] = "array", ["items"] = item };
-        JsonObject Reference() => new() { ["type"] = "string", ["pattern"] = @"^.+ \| [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", ["description"] = "Ссылка на основу: подпись | GUID" };
+        JsonObject Reference(string target) => new() { ["type"] = "string", ["pattern"] = @"^.+ \| [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", ["description"] = $"Ссылка на {target}: подпись | GUID" };
 
-        yield return File("species.json", Object(["id", "extends", "body", "defaults"], [("$schema", Text("Схема")), .. Card(), ("extends", Reference()), ("body", Body()), ("defaults", Defaults()),
+        yield return File("species.json", Object(["id", "extends", "body", "defaults"], [("$schema", Text("Схема")), .. Card(), ("extends", Reference("основу")), ("body", Body()), ("defaults", Defaults()),
             ("variants", List(Object(["name", "prefabs"], [("name", Text("Подпись типа")), ("note", Text("Пояснение")), ("defaults", Defaults()), ("prefabs", List(Row("units")))]))),
             ("prefabs", List(Row("units")))]));
         yield return File("bases.json", Object(["bases"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
-            ("bases", List(Object(["id", "name"], [("id", Id()), ("name", Text("Подпись")), ("note", Text("Пояснение")), ("extends", Reference()), ("body", Body()), ("defaults", Defaults())])))]));
+            ("bases", List(Object(["id", "name"], [("id", Id()), ("name", Text("Подпись")), ("note", Text("Пояснение")), ("extends", Reference("основу")), ("body", Body()), ("defaults", Defaults())])))]));
         foreach (var section in new[] { "materials", "weapons" })
         {
             yield return File(section + ".json", Object(["defaults", "groups"], [("$schema", Text("Схема")), ("note", Text("Пояснение")), ("defaults", Object(null, Values(properties[section]))),
                 ("groups", List(Object(["name", "items"], [("name", Text("Подпись группы")), ("note", Text("Пояснение")), ("defaults", Object(null, Values(properties[section]))), ("items", List(Row(section)))])))]));
         }
+        JsonObject Whole(string description, int maximum) => new() { ["type"] = "integer", ["minimum"] = 1, ["maximum"] = maximum, ["description"] = description };
+        yield return File("veins.json", Object(["name", "veins"], [("$schema", Text("Схема")), ("name", Text("Название локации")), ("note", Text("Пояснение")),
+            ("veins", List(Object(["object", "material", "amount"], [("object", Whole("Номер камня на карте", int.MaxValue)), ("material", Reference("материал")),
+                ("amount", Whole("Сколько единиц материала даёт жила", AssetSet.VeinAmountLimit)), ("note", Text("Пояснение, например координаты"))])))]));
     }
 
     static (string, string) File(string name, JsonObject schema)

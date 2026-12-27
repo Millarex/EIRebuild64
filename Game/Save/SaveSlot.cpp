@@ -10,6 +10,7 @@
 #include "../World/WorldInterface.h"
 #include "../Rpg/ScenarioTracker.h"
 #include "../World/MapObjectManager.h"
+#include "../World/StuffMapObjects.h"
 #include "../World/ServerSpecificManager.h"
 #include "../Items/ItemManager.h"
 #include "../Magic/SpellManager.h"
@@ -556,7 +557,9 @@ void Slot::Commit(std::unique_ptr<State> state)
     renderMembers.reserve(current->mapObjects.GetCount());
     for(const auto &x:current->mapObjects){
         const int id=x.second->GetID();
-        if(id>0)renderMembers.push_back({std::uint32_t(id),std::uint32_t(x.second->GetTypeID()),id});
+        // The renderer compares members with the map file, where a vein is an ordinary stone.
+        const bool vein=x.second->WhoAmI()==HPC_LEVER&&static_cast<CLeverObject *>(x.second)->IsVein();
+        if(id>0)renderMembers.push_back({std::uint32_t(id),std::uint32_t(vein?MOTID_TREE:x.second->GetTypeID()),id});
     }
     // Preparation is reversible: no live disconnect, screen destruction,
     // namespace publication or world ownership changes occur in this scope.

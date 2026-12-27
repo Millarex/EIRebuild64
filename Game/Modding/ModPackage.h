@@ -28,6 +28,7 @@ namespace SaveSchema { class Writer; class Reader; }
 #include <memory>
 #include <functional>
 #include <nlohmann/json.hpp>
+#include "../World/MineralVeins.h"
 struct lua_State;
 struct ModNpcRefreshQueue;
 namespace ModInitialization {struct Ledger;}
@@ -66,6 +67,7 @@ public:
     CModPackage(const CModPackage&)=delete;
     CModPackage& operator=(const CModPackage&)=delete;
     bool RegisteredLootEnabled() const { return registeredLoot; }
+    const MineralVeins::List& Veins() const { return veins; }
     bool BaseCompanionExperienceEnabled() const { return baseCompanionExperience; }
     bool SinglePlayerAllowed() const { return singlePlayerAllowed; }
     bool ExtendActiveObjectsArea() const { return extendActiveObjectsArea; }
@@ -253,6 +255,8 @@ private:
     void Require(const char *name);
     std::unordered_map<std::string,SocialStealth::Profile> disguiseProfiles;
     bool registeredLoot=false;
+    MineralVeins::List veins;
+    void LoadVeins();
     float experienceLimit=-1.0f;
     ModSettingsPolicy::Profile settingsProfile;
     ModSpellAddon::Profile spellAddon;

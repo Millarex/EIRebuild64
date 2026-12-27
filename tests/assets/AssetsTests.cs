@@ -155,6 +155,40 @@ public sealed class AssetsTests : IDisposable
         Assert.Contains("goblin.json, строка 3", work.Fails());
     }
 
+    // Рудные жилы.
+
+    const string Veins = "maps/zone1/veins.json";
+
+    [Fact]
+    public void VeinsGoToTheirOwnTable()
+    {
+        var (_, author, output) = work.Build();
+        var text = System.Text.Encoding.UTF8.GetString(output.Tables);
+        Assert.DoesNotContain("MineralVeins", author.TablesText);
+        Assert.Contains("MineralVeins = {", text);
+        Assert.Contains("{\"zone1\",1356,\"granite\",4},", text);
+        Assert.Contains("{\"zone3obr\",590,\"silicon\",3},", text);
+    }
+
+    [Theory]
+    [InlineData("object", "0", "камень 0: object: нужно целое число от 1")]
+    [InlineData("amount", "2.5", "amount: нужно целое число от 1 до 99")]
+    [InlineData("amount", "100", "amount: нужно целое число от 1 до 99")]
+    [InlineData("material", "\"Гранит\"", "material \"Гранит\" никуда не ведёт")]
+    [InlineData("yield", "4", "ключа yield здесь быть не может")]
+    public void WrongVeinIsReported(string key, string value, string expected)
+    {
+        work.Edit(Veins, file => file["veins"]![0]![key] = JsonNode.Parse(value));
+        Assert.Contains(expected, work.Fails());
+    }
+
+    [Fact]
+    public void RepeatedVeinIsReported()
+    {
+        work.Edit(Veins, file => file["veins"]!.AsArray().Add(file["veins"]![0]!.DeepClone()));
+        Assert.Contains("этот камень уже записан выше", work.Fails());
+    }
+
     // Формат базы.
 
     [Theory]

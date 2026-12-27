@@ -18,6 +18,9 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Magic/SpellManager.h"
 #include "LeverDatabase.h"
 #include "UseRing.h"
+#include "MineralVeins.h"
+#include "MapObjectServer.h"
+#include "Object3DClientSpecific.h"
 #include "../Units/UnitServer.h"
 /////////////////////////////////////////////////////////////////////////////////////
 // радиус, в котором срабатывает механическая ловушка
@@ -521,6 +524,8 @@ BOOL CLeverObject::UpdateFrom(EUpdateType tip)
             SetFlag(LEVER_DISABLED);
         else
             ResetFlag(LEVER_DISABLED);
+        if (bDisable && IsVein())
+            static_cast<CObject3DClientSpecific *>(GetObjectSpecific())->ReplacePrimaryTexture(MineralVeins::SpentTexture);
         // add to the segment-calling list in the world
         theWorld.AddDynamicObject(this);
         if (tip == utFrame)
@@ -624,6 +629,18 @@ void CLeverObject::EnableLever(bool bEnable)
     SetUpdateMask(CMapObject::VLD_MASK_LEVER);
 }
 /////////////////////////////////////////////////////////////////////////////////////
+bool CLeverObject::IsVein() const
+{
+    return MineralVeins::IsModel(GetMaskName());
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CLeverObject::SpendVein()
+{
+    // Имя текстуры уходит в сейв и новым клиентам, а уже стоящий камень перекрасится по флагу рычага.
+    static_cast<CMapObjectServer *>(GetMapObjectSpecific())->szPrimTexture = MineralVeins::SpentTexture;
+    EnableLever(false);
+}
+/////////////////////////////////////////////////////////////////////////////////////
 BOOL CLeverObject::IsScientific()
 {
     if (CheckFlag(LEVER_DISABLED))
@@ -645,8 +662,13 @@ bool CLeverObject::ApplyScience(const SRPGScienceStats &tool, CUnit *pWho)
     if(!approach)return false;
     if (tool.CanOpen(science))
     {
-        SwitchState(-1);
-        EnableLever(false);
+        if (IsVein())
+            SpendVein(); // SwitchState поменял бы камню размер
+        else
+        {
+            SwitchState(-1);
+            EnableLever(false);
+        }
         JMV_RegisteredLootOnLeverActivated(this,pWho);
         return true;
     }

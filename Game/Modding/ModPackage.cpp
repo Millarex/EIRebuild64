@@ -248,7 +248,28 @@ void CModPackage::InitializeScript(){
   lua_pop(state,1);
   staticLookups.Initialize(state);
   infoStats->Initialize(state);
+  LoadVeins();
   scriptInitialized=true;
+}
+// Таблицу кладёт сборщик. В моде без наших данных её нет, тогда жилы остаются камнями.
+void CModPackage::LoadVeins(){
+ veins.Clear();
+ Stack stack(state);
+ lua_getglobal(state,"MineralVeins");
+ if(lua_isnil(state,-1))return;
+ if(!lua_istable(state,-1))throw std::runtime_error("MineralVeins must be a table");
+ const int table=lua_gettop(state);
+ for(int row=1;;++row){
+  lua_rawgeti(state,table,row);
+  if(lua_isnil(state,-1))break;
+  if(!lua_istable(state,-1))throw std::runtime_error("MineralVeins: row "+std::to_string(row)+" is not a table");
+  for(int column=1;column<=4;++column)lua_rawgeti(state,table+1,column);
+  if(lua_type(state,table+2)!=LUA_TSTRING||!lua_isnumber(state,table+3)||lua_type(state,table+4)!=LUA_TSTRING||!lua_isnumber(state,table+5))
+   throw std::runtime_error("MineralVeins: row "+std::to_string(row)+" must be {map, object, material, amount}");
+  veins.Add({lua_tostring(state,table+2),int(lua_tointeger(state,table+3)),lua_tostring(state,table+4),int(lua_tointeger(state,table+5))});
+  lua_settop(state,table);
+ }
+ GameJournal::Event("WORLD","mineral_veins","count=%zu",veins.All().size());
 }
 
 namespace {

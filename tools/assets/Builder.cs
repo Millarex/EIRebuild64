@@ -78,8 +78,12 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
                 text = LuaTables.Replace(text, table.Key, LuaTables.Body(rows));
             }
         }
-        return text;
+        // Этой таблицы у автора нет, её читает движок: Game/World/MineralVeins.h.
+        var veins = assets.Veins.Select(vein => $"{{{LuaTables.Quote(vein.Map)},{vein.Object},{LuaTables.Quote(vein.Material.RowName)},{vein.Amount}}}");
+        return $"{text}\r\n{VeinTable} = {LuaTables.Body(veins)}\r\n";
     }
+
+    public const string VeinTable = "MineralVeins";
 
     string? Row(Asset asset, Property[] properties)
     {

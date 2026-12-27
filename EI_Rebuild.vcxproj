@@ -582,6 +582,7 @@
     <ClInclude Include="Game\World\StuffMapObjects.h" />
     <ClInclude Include="Game\World\ExitSkip.h" />
     <ClInclude Include="Game\World\MapCorrections.h" />
+    <ClInclude Include="Game\World\MineralVeins.h" />
     <ClInclude Include="Game\World\UseRing.h" />
     <ClInclude Include="Game\World\StuffMOClientSpec.h" />
     <ClInclude Include="Game\World\Terrain.h" />

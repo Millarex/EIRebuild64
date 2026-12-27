@@ -20,7 +20,7 @@ public sealed class Asset
 }
 
 /// <summary>Читает Assets/, складывает слои и проверяет всё, что можно проверить до записи базы.</summary>
-public sealed class AssetSet
+public sealed partial class AssetSet
 {
     public static readonly string[] Kinds = ["species", "prefabs", "materials", "weapons"];
     const string Separator = " | ";
@@ -46,6 +46,7 @@ public sealed class AssetSet
         LoadItems("weapons");
         problems.ThrowIfAny();
         AssignRows();
+        LoadVeins();
         problems.ThrowIfAny();
     }
 
@@ -193,7 +194,7 @@ public sealed class AssetSet
     static IEnumerable<JsonElement> Items(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
-    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items"];
+    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {

@@ -78,6 +78,7 @@ struct SRegisteredLootState
     std::unordered_map<std::string, bool> validatedItemSpecs;
     std::vector<int> pendingObjects;
     std::vector<int> cleanupObjects;
+    bool veinsRegistered;
     unsigned int registrations;
     unsigned int activations;
     unsigned int grants;
@@ -86,6 +87,7 @@ struct SRegisteredLootState
 
     SRegisteredLootState()
         : world(nullptr)
+        , veinsRegistered(false)
         , registrations(0)
         , activations(0)
         , grants(0)
@@ -358,6 +360,19 @@ bool IsRegisteredLever(CMapObject *object)
         !object->IsInvalid();
 }
 
+// A looted chest disappears, a mined vein stays as plain rock.
+void RetireLootedObject(CMapObject *object)
+{
+    auto *lever = static_cast<CLeverObject *>(object);
+    if (lever->IsVein())
+    {
+        lever->SpendVein();
+        return;
+    }
+    WorldServer->RemoveMapObject(object->GetID());
+    ++G_registeredLoot.removals;
+}
+
 bool GrantRegisteredItems(SRegisteredObject &entry)
 {
     CPlayer *player = WorldServer->GetPlayer(entry.playerNumber);
@@ -541,10 +556,39 @@ void JMV_RegisteredLootOnLeverActivated(CLeverObject *lever, CUnit *who)
 #endif
 }
 
+namespace
+{
+// Chests are registered by map scripts, veins by the list in the mod data.
+// Runs after every load too: the marker in the party variables tells which veins are already mined.
+void RegisterVeins()
+{
+    G_registeredLoot.veinsRegistered = true;
+    for (const auto &vein : ModRuntime::Current()->Veins().All())
+    {
+        bool loaded = vein.map == MineralVeins::MapName(theWorldServer.szMobFileName);
+        const CStringArray &secondary = theWorldServer.GetSecondaryMobs();
+        for (int i = 0; i < secondary.GetSize(); ++i)
+            loaded = loaded || vein.map == MineralVeins::MapName(secondary[i]);
+        if (!loaded)
+            continue;
+        CMapObject *object = WorldServer->GetMapObject(vein.object);
+        if (!object)
+            GameJournal::Event("ERROR", "vein_missing", "map=%s NID=%d", vein.map.c_str(), vein.object);
+        if (!IsRegisteredLever(object) || !static_cast<CLeverObject *>(object)->IsVein())
+            continue;
+        // Nothing to take: leave plain rock instead of an empty vein.
+        if (!JMV_RegisterLoot(object, MineralVeins::ItemName(vein).c_str()))
+            static_cast<CLeverObject *>(object)->SpendVein();
+    }
+}
+} // namespace
+
 void JMV_RegisteredLootTick()
 {
     if (!EnsureCurrentWorld())
         return;
+    if (!G_registeredLoot.veinsRegistered)
+        RegisterVeins();
 
     const int currentSegment = WorldServer->GetSegmentTimeCounter();
     std::vector<int> cleanupObjects;
@@ -562,8 +606,7 @@ void JMV_RegisteredLootTick()
         CMapObject *object = WorldServer->GetMapObject(objectId);
         if (IsRegisteredLever(object))
         {
-            WorldServer->RemoveMapObject(objectId);
-            ++G_registeredLoot.removals;
+            RetireLootedObject(object);
 #if JMV_REGISTERED_LOOT_DIAGNOSTICS
             LOGINFO("event=REMOVE object=%d reason=already_consumed",
                     objectId);
@@ -612,8 +655,7 @@ void JMV_RegisteredLootTick()
         }
 
         MarkConsumed(entry);
-        WorldServer->RemoveMapObject(objectId);
-        ++G_registeredLoot.removals;
+        RetireLootedObject(object);
 #if JMV_REGISTERED_LOOT_DIAGNOSTICS
         LOGINFO("event=REMOVE object=%d reason=pickup_complete segment=%d",
                 objectId,

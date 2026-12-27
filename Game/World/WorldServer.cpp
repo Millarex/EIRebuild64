@@ -3769,7 +3769,7 @@ BOOL CWorldServer::LoadMapObjects(LPCSTR pszMobName, bool bSkipScript, bool obje
     else
     {
         OwnedRender::E1MobSource::Parsed(pszMobName);
-        bRv = reader.Load(this, bSkipScript, objectsOnly);
+        bRv = reader.Load(this, pszMobName, bSkipScript, objectsOnly);
         reader.Close();
         if (!bRv)
             return ReportError("CWorldServer::LoadMapObjects\nUnable to read file \"%s\"\n",

@@ -1218,6 +1218,9 @@
     <ClInclude Include="Game\World\MapCorrections.h">
       <Filter>Game\World</Filter>
     </ClInclude>
+    <ClInclude Include="Game\World\MineralVeins.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\UseRing.h">
       <Filter>Game\World</Filter>
     </ClInclude>
