@@ -2829,7 +2829,7 @@ void CI3DObjectPerks::Init()
         // Правая рамка: новые умения, строки с отступами между ветками.
         for (int i = 0; i < CAMP_NUM_AV_PERKS_VISIBLE; i++)
             if (TalentWindow::TalentAt(i) >= 0)
-                GetArea(TALENT_AREA + i)->MakeRect(400, 100 + TalentWindow::Top(i), 590, 100 + TalentWindow::Top(i) + TalentWindow::kRowHeight);
+                GetArea(TALENT_AREA + i)->MakeRect(400, 100 + TalentWindow::Top(i), 200 + TalentWindow::kButtonRight, 100 + TalentWindow::Top(i) + TalentWindow::kRowHeight);
             else
                 GetArea(TALENT_AREA + i)->MakeRect(0, 0, 0, 0);
     }
@@ -3137,7 +3137,6 @@ void CI3DObjectPerks::DrawTalents(CI3DSurface *pSurf)
     using namespace TalentWindow;
     const COLORREF shut = RGB(112, 112, 108), gold = RGB(255, 214, 84), empty = RGB(120, 118, 108);
     const SRPGUnitStats &stats = pScreen->GetCurrentPers()->stats;
-    CString text;
     const auto icon = [&](int talent, int x, int y, COLORREF color) {
         const Talents::Info &info = Talents::Of(talent);
         if (info.icon >= 0)
@@ -3166,13 +3165,9 @@ void CI3DObjectPerks::DrawTalents(CI3DSurface *pSurf)
                     i < level ? Talents::kIconFull : Talents::kIconEmpty, i < level ? gold : empty);
             if (price)
             {
-                if (level > 0 || price > 99999)
-                    FormPerkPrice(price, text);
-                else
-                    text.Format("%d", price);
-                pSurf->DrawText(text, CRect(kPips, y, kPrice, y + kRowHeight), 0,
-                    Talents::CanBuy(stats, talent, float(nCharPoints)) ? CAMP_COLOR_SKILLS : CAMP_COLOR_SKILLS_DIS, DT_RIGHT);
-                AddFigure()->MakeBar(6, 100, 550, float(y + 100), 590, float(y + 100 + kRowHeight), 124, 138, 164, 153);
+                pSurf->DrawText(Talents::Short(price).c_str(), CRect(kButtonLeft, y, kButtonRight, y + kRowHeight), 0,
+                    Talents::CanBuy(stats, talent, float(nCharPoints)) ? CAMP_COLOR_SKILLS : CAMP_COLOR_SKILLS_DIS, DT_CENTER);
+                AddFigure()->MakeBar(6, 100, float(200 + kButtonLeft), float(y + 100), float(200 + kButtonRight), float(y + 100 + kRowHeight), 124, 138, 164, 153);
             }
         }
         else if (Talents::Hybrid(talent)) // вместо кнопки: каких веток не хватает

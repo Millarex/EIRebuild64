@@ -4,8 +4,19 @@
 #include "Game/AI/SocialStealthRules.h"
 #include "Game/Rpg/ProgressReset.h"
 #include "Game/UI/ResetIcon.h"
+#include "Game/World/CampWounds.h"
 
 TEST_SUITE_BEGIN("Лагерь и маскировка");
+
+TEST_CASE("Здоровье выросло в лагере: целый герой выходит целым, раненый с той же долей")
+{
+    CHECK(CampWounds::Carry(39, 39, 94, 94) == doctest::Approx(94)); // так было с командой give exp
+    CHECK(CampWounds::Carry(10, 40, 80, 80) == doctest::Approx(20));
+    CHECK(CampWounds::Carry(20, 80, 40, 40) == doctest::Approx(10)); // сняли вещь на здоровье
+    CHECK(CampWounds::Carry(15, 40, 40, 32) == doctest::Approx(15));
+    CHECK(CampWounds::Carry(-3, 40, 80, 80) == 0); // отбитая часть не лечится
+    CHECK(CampWounds::Carry(50, 0, 80, 32) == 32);
+}
 
 TEST_CASE("Цена ремонта растёт вместе с повреждением")
 {

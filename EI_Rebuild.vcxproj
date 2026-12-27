@@ -616,6 +616,7 @@
     <ClInclude Include="Game\World\World.h" />
     <ClInclude Include="Game\World\WorldClient.h" />
     <ClInclude Include="Game\World\WorldInterface.h" />
+    <ClInclude Include="Game\World\CampWounds.h" />
     <ClInclude Include="Game\World\WorldServer.h" />
     <ClInclude Include="Game\World\ZoneExit.h" />
     <ClInclude Include="shared\Common.h" />

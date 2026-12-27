@@ -1296,6 +1296,9 @@
     <ClInclude Include="Game\World\WorldInterface.h">
       <Filter>Game\World</Filter>
     </ClInclude>
+    <ClInclude Include="Game\World\CampWounds.h">
+      <Filter>Game\World</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\WorldServer.h">
       <Filter>Game\World</Filter>
     </ClInclude>

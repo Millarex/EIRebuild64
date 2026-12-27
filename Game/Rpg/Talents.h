@@ -38,9 +38,9 @@ constexpr int kIconMiss = 0, kIconArmor = 1, kIconBack = 9, kIconFull = 18, kIco
 inline const Info& Of(int id)
 {
     static const Info table[Count] = {
-        {u8"Сила", Need::One, Strength, Strength, "\x92", -1, ""},
-        {u8"Ловкость", Need::One, Dexterity, Dexterity, "\x94", -1, ""},
-        {u8"Разум", Need::One, Intelligence, Intelligence, "\x8b", -1, ""},
+        {u8"Сила", Need::One, Strength, Strength, "\x92", -1, u8"экспертное умение"},
+        {u8"Ловкость", Need::One, Dexterity, Dexterity, "\x94", -1, u8"экспертное умение"},
+        {u8"Разум", Need::One, Intelligence, Intelligence, "\x8b", -1, u8"экспертное умение"},
         {u8"Зуб за зуб", Need::One, Strength, Strength, "\x82", -1, u8"на 75%"},
         {u8"Жатва", Need::One, Strength, Strength, "\x87", -1, u8"два соседа"},
         {u8"Колокольный звон", Need::One, Strength, Strength, "\x95", -1, u8"дольше"},
@@ -120,12 +120,12 @@ inline int SkillPrice(int bought)
     if (bought <= last) return ladder[(std::max)(0, bought)];
     return ladder[last] << (std::min)(bought - last, 16);
 }
-// Цена следующего уровня, 0: выше некуда. Цена второй ступени специализации ещё не решена.
+// Цена следующего уровня, 0: выше некуда. Для ступеней специализации своя цена ещё не решена, взята цена умений.
 template <class Stats> int Price(const Stats& stats, int id)
 {
     const int level = Level(stats, id);
-    if (IsSpec(id)) return level ? 0 : SpecPrice(SpecsBought(stats));
-    return level == 0 ? SkillPrice(SkillsBought(stats)) : level == 1 ? 80000 : level == 2 ? 3500000 : 0;
+    if (level == 0) return IsSpec(id) ? SpecPrice(SpecsBought(stats)) : SkillPrice(SkillsBought(stats));
+    return level == 1 ? 80000 : level == 2 ? 3500000 : 0;
 }
 template <class Stats> bool CanBuy(const Stats& stats, int id, float freeExperience)
 {
@@ -208,6 +208,14 @@ inline std::string Spaced(int value)
     std::string text = std::to_string(value);
     for (int at = int(text.size()) - 3; at > 0; at -= 3) text.insert(std::size_t(at), " ");
     return text;
+}
+// На кнопке не больше четырёх знаков: 8000, 16k, 128k, 3.5m, 524m. Полная цена в карточке.
+inline std::string Short(int value)
+{
+    if (value < 10000) return std::to_string(value);
+    if (value < 1000000) return std::to_string(value / 1000) + "k";
+    const int tenths = value < 10000000 ? value / 100000 % 10 : 0;
+    return std::to_string(value / 1000000) + (tenths ? "." + std::to_string(tenths) : "") + "m";
 }
 
 } // namespace Talents

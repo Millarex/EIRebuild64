@@ -703,7 +703,7 @@ void NConsole::ProcessGive(const CStringArray &szParams)
         game << "Give what?" << endl;
         return;
     }
-    // Лагерь держит свою копию отряда и при выходе вернул бы прежние числа.
+    // Открытое окно лагеря держит свою копию отряда: подмена под ним потеряла бы неподтверждённые покупки.
     if (pPlayer->curInterface == IFACE_CAMP)
     {
         game << "Leave the camp first, then repeat the command" << endl;
@@ -736,7 +736,7 @@ void NConsole::ProcessGive(const CStringArray &szParams)
     }
     game << "Done: " << static_cast<LPCSTR>(szWhat) << " " << static_cast<LPCSTR>(szValue) << endl;
 }
-///////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
 extern void TypeMemoryUsage();
 void NConsole::ProcessMemUsage(const CStringArray &szParams)
 {

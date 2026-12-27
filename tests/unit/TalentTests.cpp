@@ -30,7 +30,8 @@ TEST_CASE("Первая специализация стоит 150, следую�
     CHECK(hero.fSpentExp == 1150);
     CHECK(hero.psDexterity.fpBaseValue == 26);
     CHECK(hero.psIntelligence.fpBaseValue == 26);
-    CHECK_FALSE(Buy(hero, Strength, 1e9f)); // выше пока некуда
+    CHECK(Price(hero, Strength) == 80000); // второй уровень виден с ценой, но не продаётся
+    CHECK_FALSE(Buy(hero, Strength, 1e9f));
     CHECK(SkillPrice(SkillsBought(hero)) == 500); // специализации цену умений не поднимают
 }
 
@@ -109,6 +110,19 @@ TEST_CASE("Тексты: у каждого умения есть описани�
     CHECK(Spaced(80000) == "80 000");
     CHECK(Spaced(3500000) == "3 500 000");
     CHECK(Spaced(500) == "500");
+}
+
+TEST_CASE("Цена на кнопке не длиннее четырёх знаков")
+{
+    CHECK(Short(500) == "500");
+    CHECK(Short(8000) == "8000");
+    CHECK(Short(16000) == "16k");
+    CHECK(Short(128000) == "128k");
+    CHECK(Short(1024000) == "1m");
+    CHECK(Short(3500000) == "3.5m");
+    CHECK(Short(16384000) == "16m");
+    for (int bought = 0; bought < Count; ++bought) CHECK(Short(SkillPrice(bought)).size() <= 4);
+    CHECK(TalentWindow::kPips + 3 * TalentWindow::kPipStep <= TalentWindow::kButtonLeft);
 }
 
 TEST_CASE("Значки умений совпадают с рисунками журнала")
