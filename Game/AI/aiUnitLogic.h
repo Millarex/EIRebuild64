@@ -11,6 +11,7 @@ namespace Navigation { struct Location; }
  **********************************************************************/
 
 #include "aiScanUnits.h"
+#include "MeleePursuit.h"
 #include "aiMap.h"
 #include "GeneralUnitLogic.h"
 #include "../Save/SaveLoader.h"
@@ -497,7 +498,7 @@ private:
     ECmdState cmdState;
     bool bRun;
     bool resumeCompanionAttack; // Transient order continuation; not saved.
-    bool pursuitRun = false;
+    MeleePursuit::Order<ERPGHitLocations> pursuit{RPGHL_ALL,false};
 
     void SeekTargets(CAIUnitLogic &logic);
     bool UpdateCompanionAttack(CAIUnitLogic &logic);

@@ -1454,6 +1454,8 @@ void CUMPlayer::Store(SaveSchema::Writer &w) const
     Field(w, ptSwarmTarget);
     Field(w, cmdState);
     Field(w, bRun);
+    Field(w, pursuit.aim);
+    Field(w, pursuit.run);
 }
 void CUMPlayer::Load(SaveSchema::Reader &r)
 {
@@ -1462,6 +1464,8 @@ void CUMPlayer::Load(SaveSchema::Reader &r)
     Field(r, ptSwarmTarget);
     Field(r, cmdState);
     Field(r, bRun);
+    Field(r, pursuit.aim);
+    Field(r, pursuit.run);
     resumeCompanionAttack = false;
 }
 void CUMPlayer::DiscardSave()

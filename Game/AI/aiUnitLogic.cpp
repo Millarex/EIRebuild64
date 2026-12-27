@@ -1746,8 +1746,8 @@ void CUMPlayer::DoAttack(CAIUnitLogic &logic, CMapObject *_pTarget, ERPGHitLocat
     if (_pTarget == logic.GetUnit())
         return;
     cmdState = PC_IDLE;
+    pursuit.Remember(hl,_bRun,manualWeaponSkill && pTarget==_pTarget);
     pTarget = _pTarget;
-    pursuitRun = _bRun;
     logic.StartPlayerAttack(_pTarget, hl, _bRun);
     if (!manualWeaponSkill)
         UpdateCompanionAttack(logic);
@@ -1940,7 +1940,7 @@ void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
                 if (logic.IsIdling())
                 {
                     if (pTarget.IsEmpty()) logic.StartAttack(victim);
-                    else logic.StartPlayerAttack(victim, RPGHL_ALL, pursuitRun);
+                    else logic.StartPlayerAttack(victim, pursuit.aim, pursuit.run);
                 }
                 return;
             }

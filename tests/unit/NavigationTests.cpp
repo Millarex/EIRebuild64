@@ -17,6 +17,18 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("A weapon skill leaves the original aim and pace intact")
+{
+    MeleePursuit::Order<int> order{6,false};
+    order.Remember(0,true,false);
+    order.Remember(1,false,true);
+    CHECK(order.aim==0);
+    CHECK(order.run);
+    order.Remember(2,false,false);
+    CHECK(order.aim==2);
+    CHECK_FALSE(order.run);
+}
+
 TEST_CASE("A stationary melee failure is invalidated by movement of either actor")
 {
     CHECK(StationaryPair({},{2,0,0},{},{2,0,0}));
