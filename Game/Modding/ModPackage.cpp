@@ -248,7 +248,7 @@ void CModPackage::InitializeScript(){
   lua_pop(state,1);
   staticLookups.Initialize(state);
   infoStats->Initialize(state);
-  LoadVeins();LoadLootNorm();LoadQuestRewards();
+  LoadVeins();LoadLootNorm();LoadMastery();LoadQuestRewards();
   scriptInitialized=true;
 }
 // Свои таблицы кладёт сборщик tools/assets, в моде без наших данных их нет. row получает место первого столбца в стеке.
@@ -284,6 +284,16 @@ void CModPackage::LoadLootNorm(){
   lootNorm[lua_tostring(state,at)]=int(lua_tointeger(state,at+1));
   return true;
  });
+}
+void CModPackage::LoadMastery(){
+ for(auto& [name,values]:{std::pair{"MaterialMastery",&materialMastery},std::pair{"WeaponMastery",&weaponMastery}}){
+  auto& target=*values;target.clear();
+  ReadOwnTable(name,2,[&](int at){
+   if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1))return false;
+   target[lua_tostring(state,at)]=int(lua_tointeger(state,at+1));
+   return true;
+  });
+ }
 }
 void CModPackage::LoadQuestRewards(){
  questRewards.clear();

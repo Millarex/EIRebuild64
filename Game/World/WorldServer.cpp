@@ -1674,10 +1674,9 @@ void CWorldServer::DeployPersonages(CPlayer *pPlayer, CPersonages &people, const
                     pUnit->SetWishPose(pPlace->pose);
             }
             pUS->InitializeUnit();
+            // Оружие берём у персонажа, а не из pPlace: там рука до лагеря, а в лагере оружие могли надеть или сменить.
             if (curInterface == IFACE_MISSION || curInterface == IFACE_BASE)
                 pUnit->WantWeapon(pers.dwCurrentWeapon);
-            if (pPlace && curInterface != IFACE_BASE)
-                pUnit->WantWeapon(pPlace->dwCurrentWeapon);
         }
     }
     // recreate follows

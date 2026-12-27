@@ -1776,9 +1776,6 @@
     <ClInclude Include="Game\Combat\NewCombat.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Combat\NewCombatMastery.h">
-      <Filter>Game\Combat</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Rpg\Talents.h">
       <Filter>Game\Rpg</Filter>
     </ClInclude>

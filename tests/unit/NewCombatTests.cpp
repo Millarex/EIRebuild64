@@ -1,7 +1,6 @@
 #include "doctest/doctest.h"
 #include "Game/Combat/NewCombat.h"
 #include "Game/Combat/CombatReport.h"
-#include "Game/Combat/NewCombatMastery.h"
 #include "Game/Combat/NewCombatSettings.h"
 
 #include <random>
@@ -109,7 +108,7 @@ Fighter Novice()
     Fighter result;
     result.hp = 48.76f;
     result.period = 3.533f;
-    result.strike.accuracy = HeroAccuracy(s, 5.f - RecommendedMastery("rock", 1.43f));
+    result.strike.accuracy = HeroAccuracy(s, 5.f - 5.f); // навык и мастерство камня
     result.strike.damage = {9.88f * 1.25f, 10.38f * 1.25f};
     result.strike.critChance = CritChance(s, Piercing);
     result.target.dodge = HeroDodge(s, 25, ArmorDodge(s, Worn{}), .1f, 1, 0);
@@ -423,22 +422,6 @@ TEST_CASE("Прогноз внезапной атаки учитывает пр�
     CHECK(Predict(s, strike, Target{}).high == Approx(20));
 }
 
-TEST_CASE("Рекомендованное мастерство есть у каждого материала оружия мода")
-{
-    // Материалы с ненулевым множителем урона из базы Дежавю 0.12.
-    for (const char* material : {"decayed bones", "dry bones", "burned bones", "scrab bones", "dragon red bones",
-             "dragon green bones", "dragon black bones", "rock", "granite", "silicon", "malachite", "bronze", "iron", "steel",
-             "mithrill", "adamantium", "meteoric", "diamond", "jadeite", "astral rock", "astral metall"})
-    {
-        CAPTURE(material);
-        CHECK(KnownMastery(material) >= 0);
-    }
-    CHECK(RecommendedMastery("bronze", 3.5f) == 45);
-    CHECK(RecommendedMastery("malachite", 3.47f) == 45);
-    CHECK(RecommendedMastery("adamantium", 10.59f) == 110);
-    CHECK(RecommendedMastery("новый металл", 5) == 70);
-}
-
 TEST_CASE("Бои из документа: новая игра, каменный кинжал")
 {
     struct Row { const char* name; Fighter enemy; double loss; };
@@ -473,7 +456,7 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     Fighter warrior;
     warrior.hp = 73.4f;
     warrior.period = 3.867f;
-    const float surplus = 48.f - RecommendedMastery("malachite", 3.47f);
+    const float surplus = 48.f - 45.f; // обсидиан 40, топор 5
     warrior.strike.accuracy = HeroAccuracy(s, surplus);
     warrior.strike.damage = DamageRange(s, {34.4f, 40.f}, Strength(s, 28, true) * 1.25f, surplus, false);
     warrior.strike.critChance = CritChance(s, Slashing);

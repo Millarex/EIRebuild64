@@ -95,6 +95,10 @@
           "maxItems": 2,
           "description": "Бой. Урон, от и до"
         },
+        "mastery": {
+          "type": "integer",
+          "description": "Бой. Мастерство оружия, часть чертежа"
+        },
         "damageShare": {
           "type": "array",
           "items": {
@@ -274,6 +278,10 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Бой. Урон, от и до"
+              },
+              "mastery": {
+                "type": "integer",
+                "description": "Бой. Мастерство оружия, часть чертежа"
               },
               "damageShare": {
                 "type": "array",
@@ -458,6 +466,10 @@
                   "minItems": 2,
                   "maxItems": 2,
                   "description": "Бой. Урон, от и до"
+                },
+                "mastery": {
+                  "type": "integer",
+                  "description": "Бой. Мастерство оружия, часть чертежа"
                 },
                 "damageShare": {
                   "type": "array",

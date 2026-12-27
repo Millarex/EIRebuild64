@@ -70,7 +70,8 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
     string Tables()
     {
         var text = author.TablesText;
-        foreach (var (kind, section) in new[] { ("prefabs", "units"), ("materials", "materials"), ("weapons", "weapons") })
+        (string Kind, string Section)[] tables = [("prefabs", "units"), ("materials", "materials"), ("weapons", "weapons")];
+        foreach (var (kind, section) in tables)
         {
             foreach (var table in assets.Properties[section].Where(property => property.InLua).GroupBy(property => property.LuaTable))
             {
@@ -82,8 +83,9 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         var veins = assets.Veins.Select(vein => $"{{{LuaTables.Quote(vein.Map)},{vein.Object},{LuaTables.Quote(vein.Material.RowName)},{vein.Amount}}}");
         var rewards = assets.Rewards.Select(reward => $"{{{LuaTables.Quote(reward.Briefing)},{LuaTables.Quote("instruction weapon." + reward.Blueprint.RowName)}}}");
         text += Own("MineralVeins", veins) + Own("QuestRewards", rewards);
-        foreach (var property in assets.Properties["units"].Where(property => property.IsOwn))
-            text += Own(property.LuaTable, assets["prefabs"].Select(asset => $"{{{LuaTables.Quote(asset.RowName)},{Number(asset.Values[property.Key])}}}"));
+        foreach (var (kind, section) in tables)
+            foreach (var property in assets.Properties[section].Where(property => property.IsOwn))
+                text += Own(property.LuaTable, assets[kind].Select(asset => $"{{{LuaTables.Quote(asset.RowName)},{Number(asset.Values[property.Key])}}}"));
         return text;
     }
 

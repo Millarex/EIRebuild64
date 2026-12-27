@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "NewCombatRules.h"
-#include "NewCombatMastery.h"
 #include "ModMonsterProjectiles.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/aiSettings.h"
@@ -64,9 +63,8 @@ CItemWeapon* OtherWeapon(const CUnit& unit, int& slot)
 int Recommended(const Settings& s, const HeroStats& hero, CItemWeapon* weapon, bool pair)
 {
     const auto* material = weapon ? MaterialOf(weapon) : nullptr;
-    return (material ? RecommendedMastery(material->szName, material->fpDamageModifier) : 0) +
-        (pair ? int(hero.ambidexter ? s.ambidexterMastery : s.pairMastery) : 0) +
-        (weapon && IsShooter(weapon->GetWeaponType()) ? int(s.bowMastery) : 0);
+    return (material ? RecommendedFor(s, *material, *weapon->GetShapeEntry()) : 0) +
+        (pair ? int(hero.ambidexter ? s.ambidexterMastery : s.pairMastery) : 0);
 }
 
 } // namespace
@@ -83,10 +81,17 @@ HeroStats StatsOf(const SRPGUnitStats& stats)
     result.secondSkin = Talents::Has(stats, Talents::SecondSkin);
     return result;
 }
-int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType)
+// Числа лежат в Assets/items: поле mastery у материала и у формы.
+int MaterialMastery(const SIDBMaterial& material)
 {
-    const int known = KnownMastery(material.szName);
-    return known < 0 ? -1 : known + (weaponType == RPGWST_BOW || weaponType == RPGWST_CROSSBOW ? int(s.bowMastery) : 0);
+    const auto* mod = ModRuntime::Current();
+    return mod ? mod->MaterialMastery(material.szName) : 0;
+}
+int RecommendedFor(const Settings& s, const SIDBMaterial& material, const SIDBItemGeneralShape& shape)
+{
+    const auto* mod = ModRuntime::Current();
+    const int form = mod ? mod->WeaponMastery(shape.szName) : 0;
+    return (std::max)(0, MaterialMastery(material) + form + (IsShooter(ERPGWeaponTypes(shape.dwTypeID)) ? int(s.bowMastery) : 0));
 }
 bool OldDamage(CItemWeapon* weapon) { return weapon && IsStaff(weapon->GetWeaponType()); }
 

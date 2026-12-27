@@ -31,7 +31,8 @@ public sealed class AssetsTests : IDisposable
     {
         var changes = work.AllChanges();
         Assert.NotEmpty(changes);
-        Assert.All(changes, change => Assert.Matches("^(Goblin|Snake|Toad|Boar)\\w*: (health|damage) ", change));
+        // Стартовый кинжал стал слабее, а два сильных разбойника с таким же получили другой, чтобы остаться сильными.
+        Assert.All(changes, change => Assert.Matches("^((Goblin|Snake|Toad|Boar)\\w*: (health|damage) |cheat dagger: (damage|durability|shops) |Human Kania Gang DG F(10|105): (weapon|weapon2|drop) )", change));
     }
 
     [Fact]
@@ -56,10 +57,38 @@ public sealed class AssetsTests : IDisposable
     }
 
     [Fact]
-    public void ItemsDatabaseIsByteIdentical()
+    public void ItemsDatabaseDiffersOnlyInTheStarterDagger()
     {
         var (_, author, output) = work.Build();
-        Assert.Equal(author.Items, output.Items);
+        var ours = new Database(output.Items);
+        var theirs = new Database(author.Items);
+        for (byte table = 1; table <= 6; table++)
+        {
+            var name = table == 2 ? "cheat dagger" : "";
+            static bool Is(byte[] data, string name) => Tlv.String(Tlv.Read(data).First(field => field.Id == 0).Data) == name;
+            Assert.Equal(theirs.Table(table).Select(record => record.Data).Where(data => !Is(data, name)), ours.Table(table).Select(record => record.Data).Where(data => !Is(data, name)));
+        }
+    }
+
+    [Fact]
+    public void MasteryIsMaterialPlusBlueprint()
+    {
+        var text = System.Text.Encoding.UTF8.GetString(work.Build().Output.Tables);
+        var materials = LuaTables.Rows(text, "MaterialMastery");
+        var forms = LuaTables.Rows(text, "WeaponMastery");
+        int Mastery(string form, string material) => int.Parse(forms[form][0]) + int.Parse(materials[material][0]);
+        Assert.Equal(20, Mastery("bone short bow", "decayed bones"));
+        Assert.Equal(15, Mastery("cheat dagger", "bronze"));
+        Assert.Equal(45, Mastery("axe", "malachite"));
+        Assert.Equal(120, Mastery("2h metal battle sword", "astral metall"));
+    }
+
+    /// <summary>Забытое поле дало бы оружие, которое ничего не просит.</summary>
+    [Fact]
+    public void EveryWeaponMaterialAsksForMastery()
+    {
+        var (assets, _, _) = work.Build();
+        Assert.All(assets["materials"], asset => Assert.Equal(asset.Values["damage"].GetDouble() > 0, asset.Values["mastery"].GetInt32() > 0));
     }
 
     // Слои и запись.

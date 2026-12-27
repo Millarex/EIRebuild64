@@ -9,6 +9,7 @@ class CItemWeapon;
 struct SRPGUnitStats;
 struct SRPGUserUnitStats;
 struct SIDBMaterial;
+struct SIDBItemGeneralShape;
 
 namespace NewCombat {
 
@@ -52,8 +53,9 @@ float GearDodge(const Settings& s, const HeroStats& hero, CUnit& unit, CItemWeap
 struct Duel { float lostShare = 0; bool casts = false; };
 bool Consider(const Settings& s, CUnitServer& hero, CUnitServer& enemy, Duel& duel);
 
-// Рекомендованное мастерство оружия этого вида из этого материала. -1: оружие из него не считается.
-int RecommendedFor(const Settings& s, const SIDBMaterial& material, int weaponType);
+// Рекомендованное мастерство: материал плюс форма оружия. Для материала отдельно, пока формы нет.
+int MaterialMastery(const SIDBMaterial& material);
+int RecommendedFor(const Settings& s, const SIDBMaterial& material, const SIDBItemGeneralShape& shape);
 
 // Наибольшее действие заклинания на юните.
 float Effect(const CUnit& unit, int spell);

@@ -2345,11 +2345,9 @@ static void DrawMaterialMastery(CI3DItemScreen *screen, CI3DSurface *surface, CR
     for (int i = 0; i < int(theItemDatabase.materials.GetNumEntries()); ++i)
     {
         const SIDBMaterial *material = theItemDatabase.materials.GetEntry(i);
-        if (!material || material->szType.CompareNoCase(shape.szMaterialType) != 0)
+        if (!material || material->szType.CompareNoCase(shape.szMaterialType) != 0 || material->fpDamageModifier <= 0)
             continue;
-        const int mastery = NewCombat::RecommendedFor(rules, *material, type);
-        if (mastery < 0)
-            continue;
+        const int mastery = NewCombat::RecommendedFor(rules, *material, shape);
         CString key = material->szName, name;
         key.Replace(' ', '_');
         key.MakeLower();
@@ -2428,9 +2426,9 @@ void CI3DObjectItemInfo::FormMaterialInfo()
 	szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
-	if (const int mastery = NewCombat::Enabled() ? NewCombat::RecommendedFor(NewCombat::Current(), *pMat, -1) : -1; mastery >= 0)
+	if (NewCombat::Enabled() && pMat->fpDamageModifier > 0)
 	{
-	    pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство оружия: %d", mastery)).c_str(), rc, 0, color, DT_LEFT);
+	    pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство материала: %d", NewCombat::MaterialMastery(*pMat))).c_str(), rc, 0, color, DT_LEFT);
 	    rc += shift;
 	}
 	CStringArray szResArray;
@@ -2521,9 +2519,9 @@ void CI3DObjectItemInfo::FormMaterialInfo()
     szOut.Format("%s %.1f", szStrings[DAMAGE].GetString(), pMat->fpDamageModifier);
     pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
     rc += shift;
-    if (const int mastery = NewCombat::Enabled() ? NewCombat::RecommendedFor(NewCombat::Current(), *pMat, -1) : -1; mastery >= 0)
+    if (NewCombat::Enabled() && pMat->fpDamageModifier > 0)
     {
-        pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство оружия: %d", mastery)).c_str(), rc, 0, color, DT_LEFT);
+        pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство материала: %d", NewCombat::MaterialMastery(*pMat))).c_str(), rc, 0, color, DT_LEFT);
         rc += shift;
     }
 
