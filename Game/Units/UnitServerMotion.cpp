@@ -209,11 +209,8 @@ bool CUnitServer::CrowdDestination(Navigation::Point goal,float maxLength,Naviga
     CMapObject* object=curCommand.pTarget;
     if(object&&!curCommand.IsMove()) {
         const float reach=GetHitDist(curCommand);
-        if(object->WhoAmI()==HPC_UNIT&&!curCommand.HasPointOfUse()) {
-            auto* target=static_cast<CUnit*>(object);
-            const auto center=nav.Position(target,static_cast<CWorldServer*>(GetWorld())->aiMap);
-            return nav.AttackPosition(lpUnit,target,center,reach,maxLength,result);
-        }
+        // MoveToTarget owns attack positions. Let NewPath retain the original reach.
+        if(object->WhoAmI()==HPC_UNIT&&!curCommand.HasPointOfUse())return false;
         const auto cp=object->GetCP();
         const Navigation::Point center=curCommand.HasPointOfUse()?goal:Navigation::Point{cp.x,cp.y,goal.z};
         return nav.FreePosition(lpUnit,center,0,reach,maxLength,result);

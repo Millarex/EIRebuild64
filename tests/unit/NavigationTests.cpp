@@ -16,6 +16,32 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Crowd failures follow a moving target and expire on a changed approach")
+{
+    CHECK(SameApproach({1,2,0},{3,2,0},{11,12,0},{13,12,0}));
+    CHECK_FALSE(SameApproach({1,2,0},{3,2,0},{15,12,0},{13,12,0}));
+}
+
+TEST_CASE("A retreat and persistent melee requests share one fair turn per tick")
+{
+    SearchTurn turns;
+    RetreatProbe shooter;
+    int counts[5]={};
+    for(unsigned tick=0;tick<80;++tick) {
+        int grants=0;
+        shooter.Begin(tick);
+        if(shooter.Full(0,turns)){++counts[0];++grants;}
+        for(int id=1;id<=4;++id) if(turns.Take(id,tick)){++counts[id];++grants;}
+        CHECK(grants==1);
+    }
+    for(int count:counts) CHECK(count>=4);
+    SearchTurn abandoned;
+    CHECK(abandoned.Take(1,0));
+    CHECK_FALSE(abandoned.Take(2,0));
+    CHECK_FALSE(abandoned.Take(3,1));
+    CHECK(abandoned.Take(3,2));
+}
+
 TEST_CASE("Retreat rotates five probes and staggers full searches")
 {
     RetreatProbe a,b;

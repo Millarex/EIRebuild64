@@ -3,6 +3,10 @@
 #include <deque>
 
 namespace Navigation {
+inline bool SameApproach(Point previous, Point oldTarget, Point current, Point target) {
+    return Distance({previous.x-oldTarget.x,previous.y-oldTarget.y,previous.z-oldTarget.z},
+                    {current.x-target.x,current.y-target.y,current.z-target.z}) <= 1.f;
+}
 class SearchTurn {
     struct Entry { int id; unsigned seen; };
     std::deque<Entry> pending;
@@ -43,8 +47,9 @@ struct RetreatProbe {
         const auto turn = turns[direction++ % 5];
         return {x*turn.x-y*turn.y,y*turn.x+x*turn.y};
     }
+    bool Due() const { return !searched || last-full >= 15; }
     bool Full(int id, SearchTurn& turns) {
-        if ((searched && last-full < 15) || !turns.Take(id,last)) return false;
+        if (!Due() || !turns.Take(id,last)) return false;
         searched = true;
         full = last;
         return true;

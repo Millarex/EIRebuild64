@@ -39,6 +39,7 @@ enum TallyId {
     TallyEnemyVisible, TallyAttacking, TallyNeighbours, TallyVisible, TallySounds,
     TallyTargets, TallyQuick, TallyChanged, TallyPairs, TallyVariants, TallyRejected,
     TallyHelpNear, TallyHelpCalled, TallyNoPosition, TallyMarkers, TallyMarkerFallbacks,
+    TallySearchGranted, TallySearchDeferred, TallyRetreatGranted, TallyRetreatDeferred,
     TallyCount
 };
 struct TallyInfo { Id scope; const char* name; };
@@ -48,7 +49,9 @@ inline constexpr TallyInfo Tallies[] = {
     {AiSelect, "targets"}, {AiSelect, "quick"}, {AiSelect, "changed"},
     {AiScore, "pairs"}, {AiScore, "variants"}, {AiValidate, "rejected"},
     {AiHelp, "near"}, {AiHelp, "called"}, {CombatFreePosition, "failed"},
-    {PathMarkers, "markers"}, {PathMarkers, "fallbacks"}
+    {PathMarkers, "markers"}, {PathMarkers, "fallbacks"},
+    {CombatFreePosition, "granted"}, {CombatFreePosition, "deferred"},
+    {AiRetreat, "granted"}, {AiRetreat, "deferred"}
 };
 static_assert(sizeof(Tallies) / sizeof(Tallies[0]) == TallyCount, "every tally needs a scope and a name");
 inline const char* Name(Id id) noexcept {
@@ -384,6 +387,7 @@ inline void Flush() noexcept {
             sprintf_s(extra, " dynamicObjs_mean=%.2f dynamicObjs_max=%llu activeSet_mean=%.2f activeSet_max=%llu",
                 c.calls ? double(s.dynamicTotal) / c.calls : 0.0, s.dynamicMax,
                 c.calls ? double(s.activeTotal) / c.calls : 0.0, s.activeMax);
+        if (i == CombatFreePosition || i == AiRetreat) sprintf_s(extra, " shared_limit_per_tick=1");
         for (int t = 0; t < TallyCount; ++t) {
             if (Tallies[t].scope != i) continue;
             const size_t used = std::strlen(extra);

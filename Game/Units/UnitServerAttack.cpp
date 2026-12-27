@@ -1169,8 +1169,13 @@ void CUnitServer::MoveToTarget()
             bool found = true;
             if (bodyMelee)
             {
+                bool deferred = false;
                 found = pWS->aiMap.Navigation().AttackPosition(lpUnit, (CUnit *)pTarget,
-                    {ptDest.x, ptDest.y, 0}, fpHitDist, fpMaxPathLength, approach);
+                    {ptDest.x, ptDest.y, 0}, fpHitDist, fpMaxPathLength, approach, &deferred);
+                if (deferred) {
+                    theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
+                    return;
+                }
                 if (found)
                 {
                     ptPathDest.x = approach.position.x;

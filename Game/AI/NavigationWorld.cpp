@@ -900,7 +900,8 @@ bool NavigationWorld::Reachable(CUnit* unit,CUnit* target,float maxLength,float 
     }
     return Connected(*mesh,a.polygon,b.polygon);
 }
-bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result) {
+bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred) {
+    if(deferred)*deferred=false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto center=Position(target,map);
     const float inner=target->IsDead()?0.f:CollisionRadius(unit)+CollisionRadius(target)+.01f;
@@ -920,23 +921,35 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
             result=saved.endpoint;return true;
         }
     }
-    if(FreePosition(unit,{goal.x,goal.y,center.z},inner,outer,maxLength,result,target->GetID())) {
+    if(FreePosition(unit,{goal.x,goal.y,center.z},inner,outer,maxLength,result,target->GetID(),deferred)) {
         attackGoals[unit->GetID()]={target->GetID(),center,result,reach,result.generation};return true;
     }
+    if(deferred&&*deferred)return false;
     attackGoals.erase(unit->GetID());
     GameJournal::Event("NAV","attack_position_failed","unit=%d target=%d reason=no_free_position inner=%.3f outer=%.3f reach=%.3f",unit->GetID(),target->GetID(),inner,outer,reach);
     return false;
 }
-bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId) {
+bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float outer,float maxLength,Location& result,int targetId,bool* deferred) {
     CorePerf::Timer timing(CorePerf::CombatFreePosition);
+    if(deferred)*deferred=false;
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     const auto from=Position(unit,map);
     auto* mesh=ForUnit(unit);if(!mesh||outer<inner)return false;
+    auto* victim=deferred?owner->GetUnit(targetId):nullptr;
+    const Point reference=victim?Position(victim,map):center;
     const auto failed=positionFailures.find(unit->GetID());
     if(failed!=positionFailures.end()) {
         for(const auto& saved:failed->second)
         if(saved.generation==mesh->generation&&GetTickCount64()<saved.after&&saved.target==targetId&&
-           saved.inner==inner&&saved.outer==outer&&Distance(saved.center,center)<=1.f&&Distance(saved.source,from)<=1.f)return false;
+           saved.inner==inner&&saved.outer==outer&&
+           (deferred?SameApproach(saved.source,saved.center,from,reference):
+                     Distance(saved.center,center)<=1.f&&Distance(saved.source,from)<=1.f))return false;
+    }
+    // Placement queries are synchronous. Attack commands can resume next tick.
+    if(deferred) {
+        *deferred=!searchTurns.Take(unit->GetID(),unsigned(owner->GetSegmentTimeCounter()));
+        CorePerf::Tally(*deferred?CorePerf::TallySearchDeferred:CorePerf::TallySearchGranted);
+        if(*deferred)return false;
     }
     std::vector<Point> candidates;
     if(inner==0)candidates.push_back(center);
@@ -993,7 +1006,7 @@ bool NavigationWorld::FreePosition(CUnit* unit,Point center,float inner,float ou
     CorePerf::Tally(CorePerf::TallyNoPosition);
     auto& failures=positionFailures[unit->GetID()];const auto now=GetTickCount64();
     failures.erase(std::remove_if(failures.begin(),failures.end(),[&](const PositionFailure& f){return f.after<=now||f.generation!=mesh->generation;}),failures.end());
-    failures.push_back({center,from,inner,outer,targetId,mesh->generation,now+1500});
+    failures.push_back({reference,from,inner,outer,targetId,mesh->generation,now+1500});
     GameJournal::Event("NAV","free_position_failed","unit=%d reason=no_candidate center=(%.3f,%.3f,%.3f) inner=%.3f outer=%.3f candidates=%zu support_rejected=%u occupied=%u unreachable=%u",unit->GetID(),center.x,center.y,center.z,inner,outer,candidates.size(),supportRejected,occupied,unreachable);
     return false;
 }
