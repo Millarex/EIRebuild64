@@ -13,6 +13,7 @@
     "idleSoundChance": 100, "footprint": 23, "legSegments": 3
   },
   "defaults": {
+    "role": "weak",
     "armor": 0, "attackCost": 40, "strength": 16, "critChance": 20, "critPower": 70, "skillGeneral": 5, "skillTame": 5,
     "sight": 10, "heatVision": 90, "hearing": 5, "smell": 2, "tracking": 10, "bodyTall": 0
   },
@@ -37,8 +38,8 @@
       },
       "prefabs": [
         { "game": "RatGiantF9", "name": "Крупная крыса", "tier": 12, "health": 88, "armor": 0, "attack": 44, "defense": 44, "damage": [8, 9.3], "power": 27598, "reward": 57, "drop": ["giantratskin", "wmeat"], "strength": 33, "dexterity": 32, "skillGeneral": 45, "skillTame": 65, "bodyTall": 0.3, "id": "7aca7f94-c1dc-41c6-bb9f-98af1a1cfe31" },
-        { "game": "RatGiantF10", "name": "Матёрая крыса", "tier": 15, "health": 104, "attack": 53, "defense": 53, "damage": [8.09, 9.4], "power": 62933, "reward": 119, "drop": ["giantratskin_2", "wmeat1"], "strength": 33, "skillGeneral": 50, "skillTame": 70, "bodyTall": 0.5, "id": "879dcdda-8b1b-48d5-b2d6-93bfd0e594ac" },
-        { "game": "RatGiantF11", "name": "Матёрая крыса", "tier": 18, "health": 125, "attack": 62, "defense": 62, "damage": [10.65, 12.36], "power": 137081, "reward": 256, "drop": ["giantratskin_3", "wmeat2", "wmeat2"], "id": "ed4608fb-a891-4901-97ad-4495fbebecf3" },
+        { "game": "RatGiantF10", "name": "Матёрая крыса", "tier": 15, "role": "seasoned", "health": 104, "attack": 53, "defense": 53, "damage": [8.09, 9.4], "power": 62933, "reward": 119, "drop": ["giantratskin_2", "wmeat1"], "strength": 33, "skillGeneral": 50, "skillTame": 70, "bodyTall": 0.5, "id": "879dcdda-8b1b-48d5-b2d6-93bfd0e594ac" },
+        { "game": "RatGiantF11", "name": "Матёрая крыса", "tier": 18, "role": "seasoned", "health": 125, "attack": 62, "defense": 62, "damage": [10.65, 12.36], "power": 137081, "reward": 256, "drop": ["giantratskin_3", "wmeat2", "wmeat2"], "id": "ed4608fb-a891-4901-97ad-4495fbebecf3" },
         { "game": "RatGiantF12", "name": "Крупная крыса", "tier": 21, "health": 146, "attack": 71, "defense": 71, "damage": [13.84, 16.08], "attackCost": 38, "power": 287630, "reward": 556, "drop": ["giantratskin_4", "wmeat3", "wmeat3"], "noDeathFear": true, "id": "aed24c21-c390-4a55-9394-d2e5c08372f2" },
         { "game": "RatGiantF15", "name": "Крупная крыса", "tier": 24, "health": 168, "attack": 81, "defense": 81, "damage": [14.17, 16.46], "attackCost": 38, "power": 586634, "reward": 1207, "drop": ["giantratskin_5", "wmeat4", "wmeat4"], "dexterity": 35, "noDeathFear": true, "id": "cc65ac03-f5bb-4397-b601-afd7338cf324" }
       ]

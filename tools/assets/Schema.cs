@@ -32,12 +32,15 @@ public static class Schema
             ("veins", List(Object(["object", "material", "amount"], [("object", Whole("Номер камня на карте", int.MaxValue)), ("material", Reference("материал")),
                 ("amount", Whole("Сколько единиц материала даёт жила", AssetSet.VeinAmountLimit)), ("note", Text("Пояснение, например координаты"))])))]));
         JsonObject Number(string description) => new() { ["type"] = "number", ["minimum"] = 0, ["description"] = description };
-        yield return File("enemies.json", Object(["health", "damage", "lootNorm", "equalFight"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
+        yield return File("enemies.json", Object(["health", "damage", "lootNorm", "roles", "heroes"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
             ("health", Object(["percent", "perAttack", "limit"], [("percent", Number("Здоровье всех врагов, процент от записанного у префаба")),
                 ("perAttack", Number("Сколько процентов добавляет каждая единица атаки врага")), ("limit", Number("Выше этого процента правило не поднимает"))])),
-            ("damage", Object(["percent"], [("percent", Number("Урон всех врагов, процент от мода"))])),
+            ("damage", Object(["percent"], [("percent", Number("Урон врагов без роли, процент от мода"))])),
             ("lootNorm", List(Object(["fromTier", "units"], [("fromTier", Number("С какой ступени врага")), ("units", Number("Норма добычи, единиц материала"))]))),
-            ("equalFight", Object(["wins"], [("wins", Number("Цель равного боя: сколько процентов побед даёт герою одна автоатака. От неё считают ownDamage равного врага"))]))]));
+            ("roles", List(Object(["key", "name", "loss"], [("key", Text("Имя роли, его пишут в поле role у врага")), ("name", Text("Подпись")),
+                ("loss", Number("Сколько процентов здоровья враг в среднем снимает у героя своей ступени"))]))),
+            ("heroes", List(Object(["tier", "health", "damage", "armor", "dodge", "period"], [("tier", Number("Ступень врага, с которым герой дерётся на равных")), ("health", Number("Здоровье героя")),
+                ("damage", Number("Средний урон удара до брони")), ("armor", Number("Броня")), ("dodge", Number("Уворот, процент")), ("period", Number("Тиков на удар, в секунде их 15"))])))]));
         yield return File("quest.json", Object(["name", "rewards"], [("$schema", Text("Схема")), ("name", Text("Название задания")), ("note", Text("Пояснение")),
             ("rewards", List(Object(["briefing", "blueprint"], [("briefing", Text("Разговор, после которого дают награду, имя из скриптов мода")), ("blueprint", Reference("оружие, чертёж которого дают")), ("note", Text("Пояснение"))])))]));
     }

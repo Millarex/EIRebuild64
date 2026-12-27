@@ -363,7 +363,11 @@
               },
               "kindDamage": {
                 "type": "number",
-                "description": "Сложность. Урон вида, процент"
+                "description": "Сложность. Урон вида, процент. Действует на врагов без роли"
+              },
+              "role": {
+                "type": "string",
+                "description": "Сложность. Роль из rules/enemies.json, по ней считается урон. Пусто: урон мода × общий процент × вид"
               },
               "ownHealth": {
                 "type": "number",

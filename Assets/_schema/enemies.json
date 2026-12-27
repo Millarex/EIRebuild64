@@ -7,7 +7,8 @@
     "health",
     "damage",
     "lootNorm",
-    "equalFight"
+    "roles",
+    "heroes"
   ],
   "properties": {
     "$schema": {
@@ -54,7 +55,7 @@
         "percent": {
           "type": "number",
           "minimum": 0,
-          "description": "Урон всех врагов, процент от мода"
+          "description": "Урон врагов без роли, процент от мода"
         }
       }
     },
@@ -81,17 +82,77 @@
         }
       }
     },
-    "equalFight": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "wins"
-      ],
-      "properties": {
-        "wins": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Цель равного боя: сколько процентов побед даёт герою одна автоатака. От неё считают ownDamage равного врага"
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "loss"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Имя роли, его пишут в поле role у врага"
+          },
+          "name": {
+            "type": "string",
+            "description": "Подпись"
+          },
+          "loss": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Сколько процентов здоровья враг в среднем снимает у героя своей ступени"
+          }
+        }
+      }
+    },
+    "heroes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tier",
+          "health",
+          "damage",
+          "armor",
+          "dodge",
+          "period"
+        ],
+        "properties": {
+          "tier": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Ступень врага, с которым герой дерётся на равных"
+          },
+          "health": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Здоровье героя"
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Средний урон удара до брони"
+          },
+          "armor": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Броня"
+          },
+          "dodge": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Уворот, процент"
+          },
+          "period": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Тиков на удар, в секунде их 15"
+          }
         }
       }
     }

@@ -182,13 +182,14 @@ inline Odds Fight(const Settings& s, const Fighter& hero, const Fighter& enemy, 
 enum class Threat { Weak, Fair, Dangerous, Grave, Deadly };
 
 // Слова описал пользователь 27.12.2026: низкая это пара царапин, средняя равный бой с лечением после, высокая «еле выжил,
-// иногда умер», очень высокая почти всегда смерть, смертельная не берётся и хитростью. Границы подобраны под эти описания.
+// иногда умер», очень высокая почти всегда смерть, смертельная не берётся и хитростью. Границы стоят между ролями врагов из
+// Assets/rules/enemies.json: слабый снимает 25% здоровья, равный 50%, матёрый 70%.
 inline Threat ThreatOf(const Odds& open, const Odds& tricked)
 {
     if (tricked.wins < .05f) return Threat::Deadly;
     if (open.wins < .5f) return Threat::Grave;
-    if (open.wins < .95f || open.loss >= .5f) return Threat::Dangerous;
-    return open.loss >= .25f ? Threat::Fair : Threat::Weak;
+    if (open.wins < .95f || open.loss >= .6f) return Threat::Dangerous;
+    return open.loss >= .35f ? Threat::Fair : Threat::Weak;
 }
 
 // tricks: лучшее, что герой может с этим оружием. Второй розыгрыш нужен, только если открытый бой почти безнадёжен.

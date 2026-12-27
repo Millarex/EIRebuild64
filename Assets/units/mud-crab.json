@@ -15,11 +15,12 @@
     "idleSoundChance": 15, "blood": 2, "footprint": 14, "legSegments": 3, "headHeight": 1
   },
   "defaults": {
+    "role": "equal",
     "armor": 4, "strength": 44, "dexterity": 20, "critChance": 8, "critPower": 35, "skillGeneral": 30, "skillTame": 45,
     "sight": 10, "heatVision": 90, "hearing": 3, "bodyTall": 0.7, "infoScale": 1.5
   },
   "prefabs": [
     { "game": "MudCrabMedium", "name": "Средний краб", "tier": 10, "health": 76, "attack": 28, "defense": 20, "damage": [12, 15], "power": 11942, "reward": 36, "drop": ["crabmeat", "crabmeat", "crabmeat", "material.dry bones [4]"], "id": "61a5c31e-7af0-435a-99e4-84c793cfa669" },
-    { "game": "MudCrabSmall", "name": "Маленький краб", "tier": 2, "health": 38, "armor": 1.5, "attack": 8, "defense": 5, "damage": [5.5, 6.5], "attackCost": 58, "power": 2264, "reward": 13, "drop": ["crabmeat", "material.decayed bones [2]"], "strength": 32, "dexterity": 22, "critChance": 5, "critPower": 25, "skillGeneral": 10, "skillTame": 30, "skin": 1, "bodyTall": 0, "id": "e8a171bd-c5f2-4ae8-b984-5cca1ca966a8" }
+    { "game": "MudCrabSmall", "name": "Маленький краб", "tier": 2, "role": "weak", "health": 38, "armor": 1.5, "attack": 8, "defense": 5, "damage": [5.5, 6.5], "attackCost": 58, "power": 2264, "reward": 13, "drop": ["crabmeat", "material.decayed bones [2]"], "strength": 32, "dexterity": 22, "critChance": 5, "critPower": 25, "skillGeneral": 10, "skillTame": 30, "skin": 1, "bodyTall": 0, "id": "e8a171bd-c5f2-4ae8-b984-5cca1ca966a8" }
   ]
 }

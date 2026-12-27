@@ -3,10 +3,10 @@ using System.Text.Json;
 namespace EIRebuild64.Assets;
 
 /// <summary>
-/// Общие числа врагов из Assets/rules/enemies.json. Число префаба, общее правило, вид и личная поправка перемножаются,
-/// поэтому сложность всех врагов, одного вида или одного врага меняется в одном месте.
+/// Общие числа врагов из Assets/rules/enemies.json. Здоровье: число префаба × общее правило × вид × личная поправка.
+/// Урон: у врага с ролью его выводит EnemyRoles, у остальных это число мода × общий процент × вид; сверху личная поправка.
 /// </summary>
-public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, decimal HealthLimit, decimal DamagePercent, IReadOnlyList<(int FromTier, int Units)> LootNorm, decimal EqualFightWins)
+public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, decimal HealthLimit, decimal DamagePercent, IReadOnlyList<(int FromTier, int Units)> LootNorm, EnemyRoles Roles)
 {
     /// <summary>Множитель действует, только если у врага включены общие правила: битые задания живут с числами мода.</summary>
     static bool Common(Asset asset) => asset.Values["commonRules"].GetBoolean();
@@ -24,29 +24,43 @@ public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, 
     }
 
     /// <summary>Урон в процентах от записанного. Его применяет движок: у врагов с оружием урон лежит в самом оружии, а оно общее с героем.</summary>
-    public decimal Damage(Asset asset) => Common(asset) ? DamagePercent * Number(asset, "kindDamage") * Number(asset, "ownDamage") / 10_000m : 100;
+    public decimal Damage(Asset asset)
+    {
+        if (!Common(asset)) return 100;
+        var common = Role(asset).Length > 0 ? (decimal)Roles.DamagePercent(asset, Health(asset)) : DamagePercent * Number(asset, "kindDamage") / 100;
+        return common * Number(asset, "ownDamage") / 100;
+    }
+
+    public static string Role(Asset asset) => asset.Values["role"].GetString()!;
 
     public int NormOf(int tier) => LootNorm.Last(step => step.FromTier <= tier).Units;
 }
 
 public sealed partial class AssetSet
 {
-    public EnemyRules Rules { get; private set; } = new(100, 0, 100, 100, [(0, 0)], 50);
+    public EnemyRules Rules { get; private set; } = new(100, 0, 100, 100, [(0, 0)], new(new Dictionary<string, double>(), []));
 
     void LoadRules()
     {
         const string file = "rules/enemies.json";
         if (Open(Path.Combine(root, "rules", "enemies.json")) is not { } document) return;
-        CheckKeys(document, file, "$schema", "note", "health", "damage", "lootNorm", "equalFight");
+        CheckKeys(document, file, "$schema", "note", "health", "damage", "lootNorm", "roles", "heroes");
         var health = Numbers(Section(document, "health") ?? default, $"{file}, health", "percent", "perAttack", "limit");
         var damage = Numbers(Section(document, "damage") ?? default, $"{file}, damage", "percent");
-        // В базы игры цель не идёт: по ней тест боя проверяет силу равного врага и подсказывает его ownDamage.
-        var equal = Numbers(Section(document, "equalFight") ?? default, $"{file}, equalFight", "wins");
-        if (equal[0] is < 5 or > 95) problems.Error(file, "equalFight, wins: процент побед от 5 до 95");
+        var roles = new Dictionary<string, double>();
+        foreach (var role in Items(document, "roles"))
+        {
+            CheckKeys(role, $"{file}, roles", "key", "name", "loss");
+            if (Text(role, "key") is not { Length: > 0 } key || !role.TryGetProperty("loss", out var loss) || loss.ValueKind != JsonValueKind.Number || loss.GetDouble() is <= 0 or > 200 || !roles.TryAdd(key, loss.GetDouble() / 100))
+                problems.Error(file, "roles: у каждой роли свой key и loss от 1 до 200, процент здоровья героя");
+        }
+        var heroes = Items(document, "heroes").Select(step => Numbers(step, $"{file}, heroes", "tier", "health", "damage", "armor", "dodge", "period"))
+            .Select(step => new HeroStep(step[0], (double)step[1], (double)step[2], (double)step[3], (double)step[4], (double)step[5])).ToArray();
+        if (heroes.Length == 0 || !heroes.Zip(heroes.Skip(1)).All(pair => pair.First.Tier < pair.Second.Tier)) problems.Error(file, "heroes: нужна хотя бы одна ступень, ступени tier по возрастанию");
         var steps = Items(document, "lootNorm").Select(step => Numbers(step, $"{file}, lootNorm", "fromTier", "units")).Select(step => ((int)step[0], (int)step[1])).ToArray();
         if (steps.Length == 0 || steps[0].Item1 != 0 || !steps.Zip(steps.Skip(1)).All(pair => pair.First.Item1 < pair.Second.Item1))
             problems.Error(file, "lootNorm: первая ступень fromTier должна быть 0, следующие идут по возрастанию");
-        else Rules = new(health[0], health[1], health[2], damage[0], steps, equal[0]);
+        else Rules = new(health[0], health[1], health[2], damage[0], steps, new(roles, heroes));
     }
 
     /// <summary>Объект, в котором есть все эти числа и ничего больше.</summary>

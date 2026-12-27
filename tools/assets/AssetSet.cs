@@ -199,8 +199,8 @@ public sealed partial class AssetSet
     static IEnumerable<JsonElement> Items(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
-    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm"];
-    static readonly string[] Sections = ["body", "defaults", "health", "damage", "equalFight"];
+    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm", "roles", "heroes"];
+    static readonly string[] Sections = ["body", "defaults", "health", "damage"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {
@@ -212,7 +212,7 @@ public sealed partial class AssetSet
                 if (field.Value.ValueKind != JsonValueKind.Array || field.Value.EnumerateArray().Any(entry => entry.ValueKind != JsonValueKind.Object))
                     problems.Error(where, $"{field.Name} должен быть списком объектов");
             }
-            else if (!Sections.Contains(field.Name) && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
+            else if (!Sections.Contains(field.Name) && field.Name != "loss" && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
         }
     }
 

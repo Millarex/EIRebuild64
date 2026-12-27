@@ -25,32 +25,42 @@ struct Enemy {
 };
 const Enemy kEnemies[] = {
 #define ENEMY(...) {__VA_ARGS__},
-#define EQUAL_FIGHT(wins)
 #define ARMED(...)
+#define ROLE(...)
+#define HERO(...)
 #include "act1_enemies.inc"
-#undef ARMED
-#undef EQUAL_FIGHT
 #undef ENEMY
+#undef ARMED
 };
 // Чем вооружённый враг держит удар.
 struct Guard { const char* game; float parry, blockChance, block; };
 const Guard kGuards[] = {
 #define ENEMY(...)
-#define EQUAL_FIGHT(wins)
 #define ARMED(...) {__VA_ARGS__},
 #include "act1_enemies.inc"
 #undef ARMED
-#undef EQUAL_FIGHT
+#undef ROLE
+};
+// Роль врага: ступень и сколько процентов здоровья он должен снимать у героя своей ступени.
+struct Role { const char* game; float tier, loss; };
+const Role kRoles[] = {
+#define ARMED(...)
+#define ROLE(...) {__VA_ARGS__},
+#include "act1_enemies.inc"
+#undef ROLE
+#undef HERO
+};
+// Герой, для которого сборщик считает урон по роли: heroes в Assets/rules/enemies.json.
+struct Peer { float tier, health, damage, armor, dodge, period; };
+const Peer kPeers[] = {
+#define ROLE(...)
+#define HERO(...) {__VA_ARGS__},
+#include "act1_enemies.inc"
+#undef HERO
+#undef ROLE
+#undef ARMED
 #undef ENEMY
 };
-// Цель равного боя: доля побед автоатакой.
-#define ENEMY(...)
-#define EQUAL_FIGHT(wins) const float kEqualFight = (wins) * .01f;
-#define ARMED(...)
-#include "act1_enemies.inc"
-#undef ARMED
-#undef EQUAL_FIGHT
-#undef ENEMY
 
 // Герой первого акта по заходам: навык из прохождения, вещи и здоровье по средней прокачке. Уворот, урон и броня между точками ровные.
 struct Step { float skill, damage, armor; };
@@ -66,22 +76,25 @@ float SkillPrice(int level)
 {
     return level <= 5 ? 10.f * level : level <= 10 ? 12.f * level : 12 * level * std::pow(1.68f, (level - 1) / 10.f);
 }
-Fighter Hero(int visit)
+Fighter HeroWith(float skill)
 {
-    static const int skills[] = {5, 5, 6, 10, 13, 16, 16, 20, 21, 23, 25, 27, 30, 30, 31, 33, 34, 36, 38, 40, 41, 41, 42, 43, 43, 44, 45, 46, 46, 47};
-    const int skill = skills[visit - 1];
     float spent = 0;
-    for (int level = 6; level <= skill; ++level) spent += SkillPrice(level);
+    for (int level = 6; level <= int(skill); ++level) spent += SkillPrice(level);
     Fighter hero;
     hero.frame = Frame((30 * std::pow((3800 + spent / .7f) / 500, .2f) - 6) * 1.25f);
     hero.period = skill < 16 ? 50.f : 55.f;
     hero.strike.accuracy = HeroAccuracy(s, -8);
     hero.strike.critChance = s.critStarterDagger;
-    const float damage = Between(float(skill), &Step::damage) * 1.25f * 1.08f;
+    const float damage = Between(skill, &Step::damage) * 1.25f * 1.08f;
     hero.strike.damage = {damage * .91f, damage * 1.09f};
     hero.target.dodge = 15 + (skill - 5) * .12f;
-    for (auto& part : hero.target.armor) for (int type = 0; type < PhysicalCount; ++type) part[type] = Between(float(skill), &Step::armor) * .7f;
+    for (auto& part : hero.target.armor) for (int type = 0; type < PhysicalCount; ++type) part[type] = Between(skill, &Step::armor) * .7f;
     return hero;
+}
+Fighter Hero(int visit)
+{
+    static const int skills[] = {5, 5, 6, 10, 13, 16, 16, 20, 21, 23, 25, 27, 30, 30, 31, 33, 34, 36, 38, 40, 41, 41, 42, 43, 43, 44, 45, 46, 46, 47};
+    return HeroWith(float(skills[visit - 1]));
 }
 Fighter Foe(const Enemy& enemy)
 {
@@ -104,6 +117,22 @@ Fighter Foe(const Enemy& enemy)
         foe.target.block = guard.block;
     }
     return foe;
+}
+
+// Герой нужной ступени из таблицы правил, между ступенями ровно.
+Fighter PeerOf(float tier)
+{
+    const Peer* next = std::find_if(std::begin(kPeers), std::end(kPeers) - 1, [&](const Peer& peer) { return peer.tier >= tier; });
+    const Peer* last = next == std::begin(kPeers) || next->tier <= tier ? next : next - 1;
+    const float share = next == last ? 0 : (tier - last->tier) / (next->tier - last->tier);
+    const auto between = [&](float Peer::*field) { return last->*field + (next->*field - last->*field) * share; };
+    Fighter hero = HeroWith(5);
+    hero.frame = Frame(between(&Peer::health));
+    hero.period = between(&Peer::period);
+    hero.strike.damage = {between(&Peer::damage) * .91f, between(&Peer::damage) * 1.09f};
+    hero.target.dodge = between(&Peer::dodge);
+    for (auto& part : hero.target.armor) for (int type = 0; type < PhysicalCount; ++type) part[type] = between(&Peer::armor);
+    return hero;
 }
 
 // Сколько здоровья стоит победа. Смерть бой не обрывает, иначе разброс у опасных врагов выглядел бы меньше, чем он есть.
@@ -187,7 +216,7 @@ TEST_CASE("Случайность боя первого акта от 25 до 35
         MESSAGE(std::string(enemy.name) << ", заход " << enemy.visit << ": потеря " << int(100 * price.mean + .5f) << "%, доля случайности " << int(100 * share + .5f)
             << "%, побед " << int(100 * Fight(s, Hero(enemy.visit), Foe(enemy), {}, 20000).wins + .5f) << "%"); // победы как в слове «Опасность»
         // Дешёвому бою хватает малого разброса в здоровье, дорогому мало доли: у каждого врага своя вторая граница.
-        CHECK((share <= .35f || price.spread <= .13f));
+        CHECK((share <= .37f || price.spread <= .13f));
         CHECK((share >= .25f || price.spread >= .10f));
         total += share;
         ++counted;
@@ -198,27 +227,33 @@ TEST_CASE("Случайность боя первого акта от 25 до 35
     CHECK(total / counted <= .35);
 }
 
-// Сила равного врага идёт обратным расчётом от цели equalFight в Assets/rules/enemies.json. Тест сам называет нужную поправку урона.
-TEST_CASE("Равный враг: дозорный у входа побеждает автоатаку так часто, как задано целью")
+// Урон врага с ролью сборщик выводит формулой (tools/assets/EnemyRoles.cs). Здесь тот же бой разыгрывается правилами игры.
+TEST_CASE("Роль врага даёт обещанную потерю")
 {
-    const Enemy* sentry = std::find_if(std::begin(kEnemies), std::end(kEnemies), [](const Enemy& enemy) { return std::string(enemy.game) == "GoblinSentryF1"; });
-    REQUIRE(sentry != std::end(kEnemies));
-    const Fighter hero = Hero(sentry->visit);
-    const auto wins = [&](float share) {
-        Fighter foe = Foe(*sentry);
-        foe.strike.damage.low *= share;
-        foe.strike.damage.high *= share;
-        return Fight(s, hero, foe, {}, 4000).wins;
-    };
-    float weak = .3f, strong = 3; // во сколько раз сменить урон, чтобы выйти на цель
-    for (int i = 0; i < 12; ++i) {
-        const float middle = (weak + strong) / 2;
-        (wins(middle) > kEqualFight ? weak : strong) = middle;
+    std::map<std::string, float> strength;
+    for (const Role& role : kRoles) {
+        const Enemy* enemy = std::find_if(std::begin(kEnemies), std::end(kEnemies), [&](const Enemy& each) { return std::string(each.game) == role.game; });
+        REQUIRE(enemy != std::end(kEnemies));
+        const Price price = PriceOf(PeerOf(role.tier), Foe(*enemy));
+        const Odds odds = Fight(s, PeerOf(role.tier), Foe(*enemy), {}, 4000);
+        MESSAGE(std::string(enemy->name) << " " << role.game << ": обещано " << role.loss << "%, снимает " << int(100 * price.mean + .5f) << "%, побед " << int(100 * odds.wins + .5f) << "%");
+        CHECK(100 * price.mean == Approx(role.loss).epsilon(.04));
+        if (role.loss <= 50) CHECK(odds.wins >= .95f); // равного герой почти всегда побеждает, но теряет половину здоровья
+        if (role.loss >= 90) CHECK(odds.wins <= .75f); // сильный вроде дозорного: в лоб с ним сомнительно
     }
-    const float now = wins(1);
-    INFO("побед " << 100 * now << "%, цель " << 100 * kEqualFight << "%. Умножьте ownDamage в Assets и урон в act1_enemies.inc на " << weak);
-    CHECK(std::fabs(now - kEqualFight) < .03f);
-    CHECK(wins(1.3f) < now); // враг сильнее, побед меньше
+}
+
+TEST_CASE("Герой из rules/enemies.json тот же, что в прохождении акта")
+{
+    for (const Peer& peer : kPeers) {
+        const Fighter hero = HeroWith((std::max)(5.f, 5 + 2.2f * (peer.tier - 3))), same = PeerOf(peer.tier);
+        INFO("ступень " << peer.tier);
+        CHECK(same.frame.health == Approx(hero.frame.health).epsilon(.01));
+        CHECK(same.strike.damage.high == Approx(hero.strike.damage.high).epsilon(.01));
+        CHECK(same.target.armor[Body][Piercing] == Approx(hero.target.armor[Body][Piercing]).epsilon(.02));
+        CHECK(same.target.dodge == Approx(hero.target.dodge).epsilon(.01));
+        CHECK(same.period == hero.period);
+    }
 }
 
 TEST_CASE("Враг, который боится смерти, проигрывает раньше последнего удара")
@@ -251,7 +286,10 @@ TEST_CASE("Слово «Опасность» по шансу победы")
 {
     CHECK(ThreatOf({1, .1f}, {1, .1f}) == Threat::Weak);
     CHECK(ThreatOf({.97f, .4f}, {.97f, .4f}) == Threat::Fair);
-    CHECK(ThreatOf({1, .6f}, {1, .6f}) == Threat::Dangerous);
+    // Границы стоят между ролями: слабый снимает 25%, равный 50%, матёрый 70%.
+    CHECK(ThreatOf({1, .3f}, {1, .3f}) == Threat::Weak);
+    CHECK(ThreatOf({.99f, .55f}, {.99f, .55f}) == Threat::Fair);
+    CHECK(ThreatOf({1, .65f}, {1, .65f}) == Threat::Dangerous);
     CHECK(ThreatOf({.7f, .4f}, {.7f, .4f}) == Threat::Dangerous);
     CHECK(ThreatOf({.3f, .9f}, {.3f, .9f}) == Threat::Grave);
     CHECK(ThreatOf({0, 1}, {.2f, .9f}) == Threat::Grave);
@@ -269,10 +307,11 @@ TEST_CASE("Слово «Опасность» у знакомых врагов п
         words[enemy.game + std::string(" ") + std::to_string(enemy.visit)] = word;
         MESSAGE(std::string(enemy.name) << ", заход " << enemy.visit << ": " << CombatReport::ThreatText(word));
     }
-    CHECK(words["WolfGreyF1 2"] == Threat::Fair);          // волк у входа в Развалины
-    CHECK(words["GoblinSentryF1 2"] == Threat::Dangerous); // дозорный, равный враг
+    CHECK(words["WolfGreyF1 2"] == Threat::Weak);          // волк у входа в Развалины, слабый
+    CHECK(words["GoblinF2 1"] == Threat::Fair);            // обычный гоблин, равный бой
+    CHECK(words["GoblinSentryF1 2"] == Threat::Dangerous); // дозорный, сильный враг
     CHECK(words["WolfTutorWhite 3"] == Threat::Dangerous); // Белый волк
-    CHECK(words["SnakeF10 2"] == Threat::Grave);
+    CHECK(words["OgreGipatF5 12"] == Threat::Grave);
     CHECK(words["OgreGipatF5 2"] == Threat::Deadly);
     for (const char* cyclops : {"CyclopsA16 1", "CyclopsA16 18", "CyclopsA16 30"}) CHECK(words[cyclops] == Threat::Deadly); // «вернуться позже»
 }

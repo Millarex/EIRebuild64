@@ -53,16 +53,18 @@ public sealed class AssetsTests : IDisposable
     static float Health(BuildOutput output, string game) =>
         BitConverter.ToSingle(Tlv.Read(Record(output.Units, 3, game)).First(field => field.Id == 9).Data);
 
-    /// <summary>В файлах врагов лежат числа мода, сложность складывается из общего правила, вида и личной поправки.</summary>
+    /// <summary>В файлах врагов лежат числа мода. Здоровье складывается из общего правила, вида и личной поправки, урон выводится из роли.</summary>
     [Fact]
     public void EnemyStrengthComesFromTheRuleTheKindAndTheEnemyItself()
     {
         var (assets, _, output) = work.Build();
         var damage = Lua(output, "EnemyDamage");
         Assert.Equal(53, Health(output, "GoblinF2"));   // 27 × (128% + 0,65% × 17) × 140%
-        Assert.Equal(["112"], damage["GoblinF2"]);      // 80% × 140%
+        static decimal Percent(IReadOnlyDictionary<string, string[]> rows, string game) => decimal.Parse(rows[game][0], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.InRange(Percent(damage, "GoblinSentryF1"), 220, 235); // сильный: сборка 11 с личной поправкой давала 225
+        Assert.InRange(Percent(damage, "GoblinF2"), 140, 155);       // равный
+        Assert.Equal(["160"], damage["SnakeF80"]);                   // без роли: 80% × 200% вида
         Assert.Equal(87, Health(output, "SnakeF10"));
-        Assert.Equal(["160"], damage["SnakeF10"]);
         Assert.Equal(117, Health(output, "HROrcMaleF5")); // атака орка это его навык ближнего боя
         Assert.Equal(["80"], damage["HROrcMaleF5"]);
         Assert.Equal(26, EnemyRules.Attack(assets["prefabs"].First(asset => asset.Game == "HROrcMaleF5")));
@@ -70,11 +72,31 @@ public sealed class AssetsTests : IDisposable
 
         work.Edit(Goblin, file => Prefab(file, GoblinF3)["ownHealth"] = 50);
         work.Edit("units/snake.json", file => file["defaults"]!["kindDamage"] = 100);
+        work.Edit("units/goblin.json", file => Prefab(file, GoblinF3)["ownDamage"] = 50);
+        work.Edit("rules/enemies.json", file => file["roles"]![3]!["loss"] = 45);
         work.Edit("rules/enemies.json", file => file["lootNorm"]![0]!["units"] = 4);
         output = work.Build().Output;
         Assert.Equal(30, Health(output, GoblinF3));
-        Assert.Equal(["80"], Lua(output, "EnemyDamage")["SnakeF10"]);
+        var changed = Lua(output, "EnemyDamage");
+        Assert.Equal(["80"], changed["SnakeF80"]);
+        Assert.InRange(Percent(changed, "GoblinSentryF1") / Percent(damage, "GoblinSentryF1"), .48m, .56m); // потеря вдвое меньше, урон почти вдвое
         Assert.Equal(["4"], Lua(output, "LootNorm")[GoblinF3]);
+    }
+
+    [Theory]
+    [InlineData("boss", "роли boss нет в rules/enemies.json")]
+    [InlineData("equal", "роль считается до ступени 24")]
+    public void WrongRoleIsReported(string role, string expected)
+    {
+        work.Edit("units/snake.json", file => file["prefabs"]!.AsArray().First(item => (string?)item!["game"] == "SnakeF80")!["role"] = role);
+        Assert.Contains(expected, work.Fails());
+    }
+
+    [Fact]
+    public void EnemyWithAWeaponCanNotHaveARole()
+    {
+        work.Edit("units/orc-male.json", file => Prefab(file, "HROrcMaleF5")["role"] = "equal");
+        Assert.Contains("роль работает только у врага с родным оружием", work.Fails());
     }
 
     /// <summary>Битые задания: числа Воеводы и Демона остаются как в моде.</summary>
@@ -108,7 +130,11 @@ public sealed class AssetsTests : IDisposable
             .Select(line => line["ENEMY(".Length..^1].Split(", ").Select(cell => cell.StartsWith('"') ? cell.Trim('"') : cell.TrimEnd('f')).ToArray()).ToArray();
         Assert.True(rows.Length > 30);
         var fearless = System.Text.Encoding.UTF8.GetString(output.Tables).Split("DeathFearExcludedPrototypes = {")[1].Split("\n}")[0];
-        Assert.Contains($"EQUAL_FIGHT({assets.Rules.EqualFightWins})", File.ReadLines(table));
+        double[][] Numbers(string macro, int from) => File.ReadLines(table).Where(line => line.StartsWith(macro + "(", StringComparison.Ordinal))
+            .Select(line => line[(macro.Length + 1)..^1].Split(", ").Skip(from).Select(cell => double.Parse(cell.TrimEnd('f'), System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToArray();
+        Assert.Equal(assets.Rules.Roles.Heroes.Select(hero => new[] { (double)hero.Tier, hero.Health, hero.Damage, hero.Armor, hero.Dodge, hero.Period }), Numbers("HERO", 0));
+        var expected = rows.Select(row => assets["prefabs"].First(item => item.Game == row[0])).Where(asset => EnemyRules.Role(asset).Length > 0).Distinct();
+        Assert.Equal(expected.Select(asset => new[] { asset.Values["tier"].GetDouble(), Math.Round(100 * assets.Rules.Roles.Losses[EnemyRules.Role(asset)]) }), Numbers("ROLE", 1));
         Assert.All(rows, row =>
         {
             float Cell(int index) => float.Parse(row[index], System.Globalization.CultureInfo.InvariantCulture);

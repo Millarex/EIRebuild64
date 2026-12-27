@@ -36,10 +36,25 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         items.Replace(Materials, assets["materials"].Select(asset => Record(asset, "materials")));
         items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
         CheckItemNames(units, items);
+        CheckRoles();
         units.Replace(Species, assets["species"].Select(asset => Record(asset, "body")));
         units.Replace(Prefabs, assets["prefabs"].Select(asset => Record(asset, "units")));
         problems.ThrowIfAny();
         return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()));
+    }
+
+    void CheckRoles()
+    {
+        var roles = assets.Rules.Roles;
+        foreach (var asset in assets["prefabs"])
+        {
+            if (EnemyRules.Role(asset) is not { Length: > 0 } role) continue;
+            if (!roles.Losses.ContainsKey(role)) problems.Error(asset.Where, $"роли {role} нет в rules/enemies.json. Есть: {string.Join(", ", roles.Losses.Keys)}");
+            if (asset.Values["tier"].GetDecimal() > roles.Heroes[^1].Tier) problems.Error(asset.Where, $"роль считается до ступени {roles.Heroes[^1].Tier}: дальше в rules/enemies.json нет героя");
+            // У врага с оружием урон лежит в самом оружии, по роли его не вывести.
+            if (asset.Values["damage"].EnumerateArray().All(value => value.GetDouble() <= 0) || asset.Values["weapon"].GetString() is { Length: > 0 })
+                problems.Error(asset.Where, "роль работает только у врага с родным оружием: нужен свой урон damage и пустое weapon");
+        }
     }
 
     byte[] Record(Asset asset, string section)
