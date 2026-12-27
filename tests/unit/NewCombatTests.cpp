@@ -2,6 +2,7 @@
 #include "Game/Combat/NewCombat.h"
 #include "Game/Combat/CombatReport.h"
 #include "Game/Combat/NewCombatSettings.h"
+#include "external/owned-renderer/Source/renderer_ui_ru.h"
 
 #include <random>
 #include <set>
@@ -549,8 +550,21 @@ TEST_CASE("Ползунки: начальные значения докумен�
         CHECK(defaults.*slider.field <= slider.high);
         CHECK(current.*slider.field == defaults.*slider.field);
         CHECK(keys.insert(slider.key).second);
+        CHECK(std::strlen(slider.help) > 20); // подсказка в F10 есть у каждого ползунка
     }
     CHECK(current.enabled);
+}
+
+TEST_CASE("У каждого ползунка боя есть русское название и подсказка")
+{
+    for (const Slider& slider : kSliders) {
+        CAPTURE(slider.key);
+        const auto* entry = std::find_if(std::begin(owned::ui_ru::kOptions), std::end(owned::ui_ru::kOptions),
+            [&](const owned::ui_ru::KeyEntry& row) { return !std::strcmp(row.key, slider.key); });
+        REQUIRE(entry != std::end(owned::ui_ru::kOptions));
+        CHECK(entry->label);
+        CHECK(entry->description);
+    }
 }
 
 TEST_CASE("Подпись «Враг»: рана руки, ускорение и Усиление не меняют покой юнита")

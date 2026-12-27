@@ -84,6 +84,37 @@ public sealed class AssetsTests : IDisposable
     }
 
     /// <summary>Забытое поле дало бы оружие, которое ничего не просит.</summary>
+    /// <summary>Утверждённая шкала чертежей по видам оружия (typeId). Другое число можно дать только явно, списком ниже.</summary>
+    [Fact]
+    public void EveryWeaponFormAsksForTheMasteryOfItsKind()
+    {
+        var (assets, _, output) = work.Build();
+        var rows = LuaTables.Rows(System.Text.Encoding.UTF8.GetString(output.Tables), "WeaponMastery");
+        var scale = new Dictionary<int, int[]>
+        {
+            [0] = [5, 10], [1] = [5, 10], [2] = [0], [3] = [0, 5], [4] = [10], [5] = [15], [6] = [15], [9] = [0],
+            [10] = [15], [11] = [5], [12] = [15], [13] = [15], [14] = [15], [15] = [15],
+        };
+        var exceptions = new Dictionary<string, int> { ["cheat dagger"] = -25 };
+        Assert.All(assets["weapons"], asset =>
+        {
+            var mastery = int.Parse(rows[asset.Game!][0]); // то же число читает движок, один расчёт для карточки, боя и окна героя
+            Assert.Equal(asset.Values["mastery"].GetInt32(), mastery);
+            if (exceptions.TryGetValue(asset.Game!, out var special)) Assert.Equal(special, mastery);
+            else Assert.Contains(mastery, scale[asset.Values["typeId"].GetInt32()]);
+        });
+    }
+
+    /// <summary>Новая группа оружия без мастерства не должна молча получить ноль.</summary>
+    [Theory]
+    [InlineData("items/weapons.json")]
+    [InlineData("items/materials.json")]
+    public void ForgottenMasteryIsReported(string file)
+    {
+        work.Edit(file, json => json["groups"]!.AsArray().First(group => group!["defaults"]!["mastery"] is not null)!["defaults"]!.AsObject().Remove("mastery"));
+        Assert.Contains("не задано mastery", work.Fails());
+    }
+
     [Fact]
     public void EveryWeaponMaterialAsksForMastery()
     {

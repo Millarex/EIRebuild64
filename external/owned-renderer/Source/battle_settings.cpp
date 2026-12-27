@@ -29,7 +29,7 @@ void register_battle_options(RendererConfig& config) {
     const NewCombat::Settings defaults;
     for (const auto& slider : NewCombat::kSliders)
         config.register_floating_point(slider.key, slider.label, NewCombat::kOptionGroup, defaults.*slider.field,
-            slider.low, slider.high, slider.step);
+            slider.low, slider.high, slider.step, false, slider.help);
 }
 
 void publish_battle_options(const RendererConfig& config) noexcept {
@@ -73,12 +73,26 @@ void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) 
         float value = option.floating_value;
         if (ImGui::SliderFloat("##value", &value, slider.low, slider.high, slider.format, ImGuiSliderFlags_AlwaysClamp))
             config.set_floating_point(slider.key, std::round(value / slider.step) * slider.step);
+        const bool hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled);
         ImGui::SameLine();
         // A moved value stands out against the initial one.
         const NewCombat::Settings defaults;
         const bool moved = std::fabs(option.floating_value - defaults.*slider.field) > slider.step * .5f;
         if (moved) ImGui::TextColored(ImVec4(1.f, .8f, .3f, 1.f), "%s", ui_option_label(option));
         else ImGui::TextUnformatted(ui_option_label(option));
+        if (hovered || ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled)) {
+            if (ImGui::BeginTooltip()) {
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.f);
+                ImGui::TextUnformatted(ui_option_description(option));
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                ImGui::TextUnformatted(ui_text("Initial value:"));
+                ImGui::SameLine();
+                ImGui::Text(slider.format, defaults.*slider.field);
+                ImGui::PopStyleColor();
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
         ImGui::PopID();
         ImGui::EndDisabled();
     }

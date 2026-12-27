@@ -611,8 +611,10 @@ void CUnitServer::InitializeUnit()
     wishPose.Convert(lpUnit->wishPose);
     L1ResetState();
     lpUnit->RecalcAIParams();
-    // select first weapon
-    lpUnit->dwWishWeapon = 0;
+    // Сюда попадают не только новые юниты, но и те, кого передвинули: крышкой сундука, телепортом, скриптом.
+    // Выбранное оружие остаётся в руках, первое берёт только тот, у кого выбора ещё нет.
+    if (!lpUnit->GetQWeapon(lpUnit->dwWishWeapon))
+        lpUnit->dwWishWeapon = 0;
     L1ChangeWeapon();
     L1StartIdle();
 }

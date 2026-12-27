@@ -295,6 +295,12 @@ void CModPackage::LoadMastery(){
   });
  }
 }
+int CModPackage::Mastery(const std::unordered_map<std::string,int>& table,const char* kind,const char* name)const{
+ if(const auto found=table.find(name);found!=table.end())return found->second;
+ static std::set<std::string> reported;
+ if(reported.insert(std::string(kind)+" "+name).second)GameJournal::Event("DIAG","mastery_missing","kind=%s name=\"%s\"",kind,name);
+ return 0;
+}
 void CModPackage::LoadQuestRewards(){
  questRewards.clear();
  ReadOwnTable("QuestRewards",2,[&](int at){

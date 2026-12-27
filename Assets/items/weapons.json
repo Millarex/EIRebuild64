@@ -6,7 +6,7 @@
     "size": 3, "mana": 24, "slots": 10, "components": 2, "shops": [], "deconstructable": true,
     "damageShare": [1, 0, 0, 0, 0, 0, 0], "range": 0, "attack": 0, "defense": -2, "statModifiers": [0, 0],
     "manualSkills": [0, 0, 0], "autoSkills": [0, 0, 0, 0, 0, 0, 0, 0], "hasExtra": true, "blockChance": 0,
-    "blockPower": 4, "critChance": 0, "critPower": 0, "parryChance": 1, "weightClass": 2, "mastery": 0
+    "blockPower": 4, "critChance": 0, "critPower": 0, "parryChance": 1, "weightClass": 2
   },
   "groups": [
     {
@@ -64,7 +64,7 @@
       "name": "Кинжалы",
       "defaults": {
         "type": "dagger", "typeId": 2, "texture": 9, "size": 1, "attack": 1, "defense": 0, "blockPower": 0,
-        "critChance": 36, "critPower": 46, "parryChance": 2, "weightClass": 1
+        "critChance": 36, "critPower": 46, "parryChance": 2, "weightClass": 1, "mastery": 0
       },
       "items": [
         { "game": "zatochka", "name": "Самодельная заточка", "price": 14, "weight": 5, "mana": 12, "slots": 5, "durability": 14.02, "components": 1, "deconstructable": false, "damage": [2.52, 2.65], "actions": 45, "attack": 2, "critChance": 37, "critPower": 47, "id": "d53e003c-dd37-4a86-9ce5-9a9a0e0587f2" },
@@ -176,7 +176,7 @@
       "name": "Щиты",
       "defaults": {
         "type": "shield", "texture": 7, "size": 4, "components": 3, "damageShare": [0, 0, 0, 0, 0, 0, 0],
-        "blockChance": 20, "blockPower": 4.56, "parryChance": 11.5, "weightClass": 3
+        "blockChance": 20, "blockPower": 4.56, "parryChance": 11.5, "weightClass": 3, "mastery": 0
       },
       "items": [
         { "game": "small leather shield", "name": "Малый кожаный щит", "materialType": "Leather", "texture": 1, "price": 10, "weight": 5, "mana": 12, "slots": 5, "durability": 166.8, "components": 1, "shops": [1], "damage": [0, 0], "actions": 50, "defense": 0, "blockChance": 22, "blockPower": 3.42, "parryChance": 12.5, "weightClass": 1, "id": "5cb96551-03ce-4623-b85d-5a6db17935fa" },

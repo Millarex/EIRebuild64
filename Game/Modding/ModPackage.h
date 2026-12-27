@@ -70,9 +70,10 @@ public:
     const MineralVeins::List& Veins() const { return veins; }
     // Сколько единиц материала даёт тело врага, 0: всё, как в моде. Имя прототипа как в базе.
     int LootNorm(const char* prototype) const { const auto found=lootNorm.find(prototype);return found==lootNorm.end()?0:found->second; }
-    // Рекомендованное мастерство: часть материала и часть формы оружия. Имена как в базе вещей, неизвестное имя: 0.
-    int MaterialMastery(const char* material) const { const auto found=materialMastery.find(material);return found==materialMastery.end()?0:found->second; }
-    int WeaponMastery(const char* shape) const { const auto found=weaponMastery.find(shape);return found==weaponMastery.end()?0:found->second; }
+    // Рекомендованное мастерство: часть материала и часть формы оружия. Имена как в базе вещей.
+    // Нет строки: значит таблицы собраны не из этих Assets, об этом пишет журнал, а мастерство считается нулевым.
+    int MaterialMastery(const char* material) const { return Mastery(materialMastery,"material",material); }
+    int WeaponMastery(const char* shape) const { return Mastery(weaponMastery,"weapon",shape); }
     struct QuestReward { std::string briefing, item; };
     const std::vector<QuestReward>& QuestRewards() const { return questRewards; }
     bool BaseCompanionExperienceEnabled() const { return baseCompanionExperience; }
@@ -264,6 +265,7 @@ private:
     bool registeredLoot=false;
     MineralVeins::List veins;
     std::unordered_map<std::string,int> lootNorm, materialMastery, weaponMastery;
+    int Mastery(const std::unordered_map<std::string,int>& table,const char* kind,const char* name) const;
     std::vector<QuestReward> questRewards;
     template<class Row> void ReadOwnTable(const char* name,int columns,Row row);
     void LoadVeins();
