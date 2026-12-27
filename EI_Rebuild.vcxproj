@@ -647,6 +647,7 @@
     <ClInclude Include="Game\Units\CastRhythm.h" />
     <ClInclude Include="Game\UI\TalentWindow.h" />
     <ClInclude Include="Game\Combat\NewCombatSettings.h" />
+    <ClInclude Include="Game\Combat\MeleeOverlap.h" />
     <ClInclude Include="Game\Combat\NewCombatRules.h" />
     <ClInclude Include="Game\Combat\CombatRolls.h" />
     <ClInclude Include="Game\Combat\ModCombat.h" />

@@ -618,6 +618,8 @@ private:
     // ATTACK PLANNING
     // определяет можно ли атаковать pTarget из текущей позиции, если можно создает план
     bool CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bool testPosition = false);
+    // тела бойца и цели зашли друг в друга так, что надо сначала отойти
+    bool MustLeaveOverlap(CUnit *target);
     void StartAttack();
     void MoveToTarget();
     void ExecAttack();

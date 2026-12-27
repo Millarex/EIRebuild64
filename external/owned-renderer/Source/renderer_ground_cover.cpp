@@ -2191,9 +2191,22 @@ GcVertexFrame gcVertexFrameAt(uint vertexId,uint slot,bool frozenSway=false){
  // lowering it 0.9x: a fully pressed blade grew to ~1.6x its length. Keep
  // each vertex at its rest distance from the root, so pressing lays the
  // blade down instead of stretching it.
+ // A flower head is a flat disc wider than its laid-down height: with each
+ // petal kept at its own rest distance the disc blew up several times under a
+ // corpse. Its centre (uv: the petal's arm + 4, make_flower) takes the press,
+ // the petals follow it rigidly.
+ precise float3 arm=0;
+#ifndef GC_HOSTED_VS
+ [branch]if(tuft&&v.uv.x>2){
+  const float2 a=(v.uv-4)*float2(stretch.x,1);v.uv=0;
+  arm=((a.x*yaw.x-a.y*yaw.y)*tx+(a.x*yaw.y+a.y*yaw.x)*ty)*scale;
+  offset-=arm;
+ }
+#endif
  const float rest=length(offset);
  offset.xy+=push*bend*1.6;offset.z-=tint.a*bend*.9;
  [branch]if(tint.a>0||any(push!=0)){const float pressed=length(offset);if(pressed>1e-6)offset*=rest/pressed;}
+ offset+=arm;
  #ifdef NATIVE_FIRE_BURN
  float2 burnRoot=float2(0,-1);
 #if !GC_VS_SNOW
@@ -3118,21 +3131,29 @@ GcMesh make_leaf() {
 }
 // Far flower: two two-segment blades and the same three heads as five-petal
 // fans, without stems (sub-pixel at that size).
+// uv of a head's vertex: its arm from the head's centre plus kHeadArm
+// (gcVertexFrameAt presses the centre and keeps the head's shape).
 GcMesh make_flower(std::uint32_t seed, bool distant = false) {
+    constexpr float kHeadArm = 4.0f;
     GcMesh m = distant ? make_blades(2, 0.08f, seed, 0.0f, {0, 0, 0}, .14f, 2) : make_blades(4, 0.05f, seed, 0.0f, {0, 0, 0}, .14f);
     Rng r(seed + 3);
     for (int k = 0; k < 3; ++k) {
         const float cx = r.r(-0.12f, 0.12f), cy = r.r(-0.12f, 0.12f), cz = r.r(0.75f, 1.05f), rad = r.r(0.13f, 0.18f);
         const auto c = std::uint32_t(m.v.size());
         const float centre[4]{1.0f, 0.9f, 0.45f, 1.0f}, petal[4]{1, 1, 1, 1.0f};
-        add(m, {cx, cy, cz + 0.01f}, {0, 0, 1}, centre, 0, 0, 1.15f, cz * cz);
+        add(m, {cx, cy, cz + 0.01f}, {0, 0, 1}, centre, kHeadArm, kHeadArm, 1.15f, cz * cz);
         const int petals = distant ? 5 : 10;
         for (int s = 0; s < petals; ++s) {
             const float a = s * 6.283f / petals, rr = distant ? rad * .85f : rad * (s % 2 ? 0.55f : 1.0f);
-            add(m, {cx + std::cos(a) * rr, cy + std::sin(a) * rr, cz}, {0, 0, 1}, petal, 0, 0, 1.1f, cz * cz);
+            const float ax = std::cos(a) * rr, ay = std::sin(a) * rr;
+            add(m, {cx + ax, cy + ay, cz}, {0, 0, 1}, petal, ax + kHeadArm, ay + kHeadArm, 1.1f, cz * cz);
         }
         for (int s = 0; s < petals; ++s) tri(m, c, c + 1 + s, c + 1 + (s + 1) % petals);
-        if (!distant) add_prism(m, {{cx * 0.3f, cy * 0.3f, 0}, {cx, cy, cz}}, 0.012f, 0.008f, 3, {0.3f, 0.45f, 0.2f}, 0.0f, false, {});
+        if (distant) continue;
+        // The stem bends with its head.
+        const auto stem = m.v.size();
+        add_prism(m, {{cx * 0.3f, cy * 0.3f, 0}, {cx, cy, cz}}, 0.012f, 0.008f, 3, {0.3f, 0.45f, 0.2f}, 0.0f, false, {});
+        for (auto v = stem; v < m.v.size(); ++v) m.v[v].ex[1] = std::max(m.v[v].p[2], 0.0f) * std::max(m.v[v].p[2], 0.0f);
     }
     return m;
 }

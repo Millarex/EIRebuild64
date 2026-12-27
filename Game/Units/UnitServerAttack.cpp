@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "UnitServer.h"
 #include "../Combat/NewCombatRules.h"
+#include "../Combat/MeleeOverlap.h"
 #include "../Combat/CombatFeed.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "../Diagnostics/EngineDiagnostics.h"
@@ -840,6 +841,22 @@ bool CUnitServer::CanAttackFrom(const SUnitBasicCmd &cmd, const CPlot3D &ptPos)
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! Attack planning system
 /////////////////////////////////////////////////////////////////////////////////////
+// Existing overlaps (including loaded ones) must clear before melee can stop
+// movement and leave both bodies standing inside one another. The target alone
+// may overlap a little: it grew by a spell or the attacker stood up. Clearing
+// that turned the hero's back on the enemy for a step of 15 cm.
+bool CUnitServer::MustLeaveOverlap(CUnit *target)
+{
+    auto &map = ((CWorldServer *)GetWorld())->aiMap;
+    const float radii = map.Navigation().CollisionRadius(lpUnit) + map.Navigation().CollisionRadius(target);
+    if (!MeleeOverlap::CanStay(sqrtf(distanceXY2(lpUnit->GetCP(), target->GetCP())), radii))
+        return map.CheckCircleCollision(lpUnit, lpUnit->GetCP()) != nullptr;
+    Navigation::BodyPolicy bodies;
+    bodies.ignored[0] = target->GetID();
+    bodies.count = 1;
+    return map.CheckCircleCollision(lpUnit, lpUnit->GetCP(), nullptr, true, &bodies) != nullptr;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 // function to create attack plans return TRUE if attack plan creation succeded
 // attack should be made from point unit standing on
 // calcs attackInfo
@@ -854,11 +871,9 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
     int nRotationTimeMax;
     CSpell *pSpell = 0;
 
-    // Existing overlaps (including loaded ones) must clear before melee can
-    // stop movement and leave both bodies standing inside one another.
     if (!testPosition && atk.IsAttack() && !atk.HasPointOfUse() && !HasRangedAttack() && GetCurrentWeaponType() != RPGWST_MAGIC &&
         !atk.pTarget.IsEmpty() && atk.pTarget->WhoAmI() == HPC_UNIT &&
-        ((CWorldServer *)GetWorld())->aiMap.CheckCircleCollision(lpUnit, lpUnit->GetCP()))
+        MustLeaveOverlap((CUnit *)(CMapObject *)atk.pTarget))
         return false;
     // check if we arrived to use point, if one is specified
     if (atk.HasPointOfUse())
@@ -1077,7 +1092,7 @@ void CUnitServer::MoveToTarget()
     CMapObject *pTarget = curCommand.pTarget;
     const bool bodyMelee = curCommand.IsAttack() && pTarget->WhoAmI() == HPC_UNIT &&
                            HasBodyMeleeAttack();
-    const bool overlapping = bodyMelee && pWS->aiMap.CheckCircleCollision(lpUnit, lpUnit->GetCP());
+    const bool overlapping = bodyMelee && MustLeaveOverlap((CUnit *)pTarget);
     fpHitDist = GetHitDist(curCommand);
     CPlot3D ptTargetPos = pTarget->GetTargetCP();
     if (!overlapping && !pTarget->IsMoving() && distanceXY2(ptTargetPos, lpUnit->GetCP()) <= sqr(fpHitDist) &&
