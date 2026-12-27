@@ -1,6 +1,9 @@
 #pragma once
 
 namespace MeleePursuit {
+inline bool FollowReplacesAttack(int follower, int leader) {
+    return leader>=0 && leader!=follower;
+}
 template<class Location>
 struct Order {
     Location aim;

@@ -1285,8 +1285,14 @@ BOOL CPlayerServer::PrsUnitFollow()
     }
     CAIUnitLogic &logic = ((CUnitServer *)pUnit->GetUnitSpecific())->logic;
     CUMPlayer *pUP = logic.GetPlayer();
-    if (pUP)
+    if (pUP) {
+        if (pTarget && MeleePursuit::FollowReplacesAttack(pUnit->GetID(),pTarget->GetID())) {
+            auto* server=logic.GetUnitServer();
+            if (logic.IsAttacking() || server->HasAttack()) server->CancelAttackForFollow();
+            pUP->DoStop(logic);
+        }
         pUP->DoFollow(logic, pTarget);
+    }
     LiveObserver::PlayerOrderResult(cmd.mapobjID, PID_CMD_FOLLOW);
     return TRUE;
 }

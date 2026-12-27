@@ -795,6 +795,10 @@ public:
     void CmdScience(CMapObject *pTarget, int nItemID, bool bRun);
     void CmdLoot(CUnit *pTarget, bool bRun);
     void CmdWait();
+    void CancelAttackForFollow() {
+        if (nextCommand.IsAttack()) nextCommand.Clear();
+        if (curCommand.IsAttack()) CmdWait();
+    }
     void StopGroupSearchMotion();
     bool GroupSearchPathMatches(const CPlot3D &target, float tolerance);
     void CmdRest();

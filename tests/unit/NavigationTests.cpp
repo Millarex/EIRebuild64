@@ -17,6 +17,13 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Only assigning a different leader replaces the attack")
+{
+    CHECK(MeleePursuit::FollowReplacesAttack(5,7));
+    CHECK_FALSE(MeleePursuit::FollowReplacesAttack(5,-1));
+    CHECK_FALSE(MeleePursuit::FollowReplacesAttack(5,5));
+}
+
 TEST_CASE("A weapon skill leaves the original aim and pace intact")
 {
     MeleePursuit::Order<int> order{6,false};
