@@ -98,6 +98,12 @@ public:
             fpHP -= fDamage / float(nCount);
     }
     void RestoreHP() { fpHP = fpMaxHP; }
+    // Новая копия вещи получает износ и заряд старой, при том же запасе ровно те же.
+    void TakeWear(const CItem &worn)
+    {
+        fpHP = fpMaxHP == worn.fpMaxHP || !(worn.fpMaxHP > 0) ? worn.fpHP : fpMaxHP * worn.GetQuality();
+        fpMP = Min(worn.fpMP, fpMaxMP);
+    }
     //
     bool IsBroken() const { return MINT(fpHP) <= 0; }
     // usability of item with science skill

@@ -211,6 +211,7 @@ Assets/
 
 | Хочу | Куда |
 |---|---|
+| Увидеть новые числа врагов в старом сохранении | Команда консоли [`refresh_map_data`](../testing/refresh-map-data.md) |
 | Изменить всех врагов сразу | `Assets/rules/enemies.json` |
 | Усилить всех гоблинов | `kindHealth`, `kindDamage` в `Assets/units/goblin.json` |
 | Изменить, насколько трудно бить равного врага | `equalFight` в `Assets/rules/enemies.json`, затем [`ownDamage`](../engine/act-1-balance.md#равный-враг) |

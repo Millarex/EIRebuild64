@@ -439,6 +439,7 @@ CUnitServer* AuthoritativeServer(CUnit*unit){
  return dynamic_cast<CUnitServer*>(unit->GetUnitSpecific());
 }
 }
+constexpr const char* kRefreshedSave="fix.refresh_map_data";
 void CModPackage::InitializeLoadedHeroes(){
  if(!refreshQueue->heroesPending||!theWorldServer.IsMapLoaded())return;
  refreshQueue->heroesPending=false;CMapObjPtrHashIterator iter;
@@ -480,6 +481,7 @@ void CModPackage::MigrateNpcEquipment(){
  if(!server||server->GetStatus()!=CPlayerServer::PSS_ACTIVE)return;
  const CString&zone=player->party.szCurrentZone;
  if(zone.IsEmpty())return;
+ if(player->party.vars.GetVar(kRefreshedSave)>=1.0f)GameJournal::Event("WORLD","refreshed_save","zone=%s",GameJournal::Quote(zone).c_str());
  CString marker;marker.Format("fix.npc.equipment.database.v5.%s",(LPCSTR)zone);
  if(player->party.vars.GetVar(marker)>=1.0f){npcEquipmentMigrationPending=false;return;}
  CItemManager*manager=theWorldServer.GetItemManager();if(!manager)return;
@@ -496,6 +498,7 @@ void CModPackage::MigrateNpcEquipment(){
  // A failed batch is retried after the next successful saved-game load.
  npcEquipmentMigrationPending=false;
 }
+#include "../Units/MapDataRefresh.inl"
 void CModPackage::SuccessfulWorldLoad(WorldLoadOrigin origin){ResetRuntimeState();SyncRuntimeState();LoadSkillCooldowns();JMV_RegisteredLootOnSuccessfulSaveLoad();JMV_NpcConsumablesLoaded(origin);npcEquipmentMigrationPending=npcDatabaseMigration&&origin==WorldLoadOrigin::SavedGame;InitializeLoadedHeroes();ApplyPartyVisualOptions();}
 bool CModPackage::SuppressLegacyRefreshSpell(const char*name)const{return npcStatRefresh&&name&&_stricmp(name,"invisibility{d05;d05}")==0;}
 bool CModPackage::CollectArmor(CUnit&unit,ArmorModifiers&mods){

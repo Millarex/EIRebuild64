@@ -20,6 +20,7 @@
 - [Модульные тесты: запуск и как добавить](testing/unit-tests.md)
 - [Тесты перед рефакторингом](testing/strategy.md)
 - [Диагностика кадра](testing/strategy.md#диагностика-кадра) и [проверки кэшей](testing/strategy.md#проверка-корректности-кэша)
+- [refresh_map_data: новые числа врагов в старом сохранении](testing/refresh-map-data.md)
 - [Захват F11 и сравнение кадров](testing/f11-capture.md)
 - [Проверка кода через clang на Mac](testing/clang-check.md)
 - [Системные требования и методика измерений](build/system-requirements.md)

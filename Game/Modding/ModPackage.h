@@ -38,6 +38,7 @@ class CMappedResource;
 class CUnit;
 class CItemWeapon;
 struct SRPGUnitStats;
+namespace MapDataRefresh { struct Result; }
 struct ModCampSpellLimitInput {const SRPGUnitStats* partyStats;int displayedIntelligence;};
 struct SRPGCommonStats;
 struct SPDBPerk;
@@ -116,6 +117,7 @@ public:
     void ResetRuntimeState();
     void TickStatRefresh();
     void MigrateNpcEquipment();
+    MapDataRefresh::Result RefreshMapData();
     bool RefreshUnitStatsFromMob(CUnit*);
     void SuccessfulWorldLoad(WorldLoadOrigin origin);
     bool SuppressLegacyRefreshSpell(const char*) const;

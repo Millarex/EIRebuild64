@@ -2727,6 +2727,12 @@
     <ClInclude Include="Game\Units\ModAnimationRules.h">
       <Filter>Game\Units</Filter>
     </ClInclude>
+    <None Include="Game\Units\MapDataRefresh.inl">
+      <Filter>Game\Units</Filter>
+    </None>
+    <ClInclude Include="Game\Units\MapDataRefresh.h">
+      <Filter>Game\Units</Filter>
+    </ClInclude>
     <None Include="Game\Units\ModNpcMigration.inl">
       <Filter>Game\Units</Filter>
     </None>
