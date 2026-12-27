@@ -401,6 +401,7 @@ inline std::string ToCp1251(const std::string& text) {
         else if (code >= 0x410 && code <= 0x44F) out += char(static_cast<unsigned char>(code - 0x410 + 0xC0));
         else if (code == 0x401) out += char(static_cast<unsigned char>(0xA8));
         else if (code == 0x451) out += char(static_cast<unsigned char>(0xB8));
+        else if (code == 0xAB || code == 0xBB) out += char(static_cast<unsigned char>(code)); // кавычки
         else if (code == 0x2013) out += '-';
         // Places of the game font that hold pictures: damage types and the resistance star.
         else if (code >= 0x2020 && code <= 0x2022) out += char(static_cast<unsigned char>(code == 0x2020 ? 0x86 : code == 0x2021 ? 0x87 : 0x95));

@@ -1767,6 +1767,9 @@
     <ClInclude Include="Game\Combat\CombatReport.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Combat\CombatTexts.h">
+      <Filter>Game\Combat</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Combat\CombatCaptions.h">
       <Filter>Game\Combat</Filter>
     </ClInclude>

@@ -12,7 +12,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModPackage.h"
 #include "../Items/ModItemUiPolicy.h"
-#include "../Combat/CombatReport.h"
+#include "../Combat/CombatTexts.h"
+#include "../Combat/NewCombatRules.h"
 #include <string>
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CMultipleResource::OpenResource(LPCSTR pszFileName, BOOL bWriteAccess)
@@ -191,15 +192,14 @@ BOOL CTextManager::GetText(LPCTSTR pszFileName)
     pszBegin = pszCurPos = (LPCTSTR)resource.GetFile(pszFileName, &dwLength);
     if (pszCurPos && dwLength > 0)
     {
-        // «Стрельба» у нас «Дальний бой», в пару к «Ближнему бою». Тексты мода не меняем, правим при чтении.
-        if (!_stricmp(pszFileName, "perk archery") && ModRuntime::Resources())
+        // Правила нового боя описаны своими словами. Файлы мода не меняем, правим при чтении.
+        if (NewCombat::Enabled() && ModRuntime::Resources())
         {
-            static const std::string before = CombatReport::ToCp1251(u8"Стрельба"), after = CombatReport::ToCp1251(u8"Дальний бой");
-            static std::string text; // живёт до следующего чтения этого же текста
-            text.assign(pszCurPos, dwLength);
-            if (text.compare(0, before.size(), before) == 0)
+            static std::string text; // живёт до следующего чтения
+            const std::string ours = CombatReport::ToCp1251(CombatTexts::Of(pszFileName, NewCombat::Current()));
+            if (!ours.empty())
             {
-                text.replace(0, before.size(), after);
+                text = ours + "\r\n";
                 pszBegin = pszCurPos = text.c_str();
                 dwLength = static_cast<DWORD>(text.size());
             }
