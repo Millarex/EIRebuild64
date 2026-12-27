@@ -13,6 +13,15 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Cached melee position must reach both current and predicted target")
+{
+    const Point endpoint{}, current{1,0,4};
+    CHECK(CanReuseAttackPosition(endpoint,current,{0,2,0},1,2));
+    CHECK_FALSE(CanReuseAttackPosition(endpoint,current,{2,1,0},1,2));
+    CHECK_FALSE(CanReuseAttackPosition(endpoint,current,{0,.5f,0},1,2));
+    CHECK_FALSE(CanReuseAttackPosition(endpoint,{3,0,0},current,1,2));
+}
+
 // Two flat shelves joined by a straight slope: x 0..8 is low, the slope is 6 m long, then 8 m of the high shelf.
 Geometry Hill(float degrees)
 {

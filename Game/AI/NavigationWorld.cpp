@@ -889,9 +889,9 @@ bool NavigationWorld::AttackPosition(CUnit* unit,CUnit* target,Navigation::Point
     }
     auto cached=attackGoals.find(unit->GetID());
     if(cached!=attackGoals.end()) {
-        const auto& saved=cached->second;const float distance=std::hypot(saved.endpoint.position.x-center.x,saved.endpoint.position.y-center.y);
+        const auto& saved=cached->second;
         if(saved.target==target->GetID()&&saved.reach==reach&&saved.generation==(ForUnit(unit)?ForUnit(unit)->generation:0)&&
-           Distance(saved.center,center)<=reach&&distance>=inner&&distance<=outer&&
+           Distance(saved.center,center)<=reach&&CanReuseAttackPosition(saved.endpoint.position,center,goal,inner,outer)&&
            !map.CheckCircleCollision(unit,CPlot3D(saved.endpoint.position.x,saved.endpoint.position.y,unit->GetCP().z),&saved.endpoint,false,nullptr,true)) {
             YieldAlong(unit,saved.endpoint.position,saved.endpoint.position);
             result=saved.endpoint;return true;

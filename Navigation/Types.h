@@ -10,6 +10,13 @@ constexpr std::uint32_t ContainerVersion = 10;
 constexpr std::uint32_t AlgorithmVersion = 33;
 constexpr std::uint32_t LibraryVersion = 0x010600;
 struct Point { float x = 0, y = 0, z = 0; };
+inline bool CanReuseAttackPosition(Point endpoint, Point current, Point predicted, float inner, float outer) {
+    const auto inRing = [&](Point center) {
+        const float distance = std::hypot(endpoint.x-center.x, endpoint.y-center.y);
+        return distance >= inner && distance <= outer;
+    };
+    return inRing(current) && inRing(predicted);
+}
 inline bool Finite(Point p) { return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z); }
 inline float Distance(Point a, Point b) {
     return std::sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)+(a.z-b.z)*(a.z-b.z));
