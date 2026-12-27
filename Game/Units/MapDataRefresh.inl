@@ -25,11 +25,9 @@ RefreshedUnit RefreshUnit(CUnit& unit, CUnitServer& server, CMapObjectManager& u
         if (!units.SetupStats(&freshCommon, &fresh, prototype->szName)) return RefreshedUnit::Failed;
         health = MapDataRefresh::TakeHealth(stats, common.ssHP.fpCurrent, fresh.fBaseHP, RPGALS_NOTUSED);
         numbers = MapDataRefresh::TakeNumbers(stats, fresh);
-        armor = MapDataRefresh::TakeArmor(common, freshCommon);
-        if (health == MapDataRefresh::Health::Changed || numbers || armor) {
-            server.RecalcRPGStats(false);
-            unit.RecalcAIParams();
-        }
+        server.RecalcRPGStats(false);
+        armor = !MapDataRefresh::SameArmor(oldCommon, common);
+        if (numbers) unit.RecalcAIParams();
     } catch (const std::exception& error) {
         stats = oldStats;
         common = oldCommon;

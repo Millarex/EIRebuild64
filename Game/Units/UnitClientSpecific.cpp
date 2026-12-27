@@ -1670,7 +1670,7 @@ static const ERPGArmorTypes hlArmors[][2][2] = {
     { { RPGAST_PANTS, RPGAST_BOOTS }, { RPGAST_LEGGINGS, RPGAST_UNKNOWN } }, // left leg
     { { RPGAST_PANTS, RPGAST_BOOTS }, { RPGAST_LEGGINGS, RPGAST_UNKNOWN } }  // right leg
 };
-void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, BYTE cFlags)
+void CUnitClientSpecific::HLDamaged(ERPGHitLocations hl, float fpDamage, WORD cFlags)
 {
     if (((cFlags & RPGSTAT_SHRINK) != 0) || (fpDamage <= 1e-4f))
         return; // don't need any processing

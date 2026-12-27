@@ -275,6 +275,7 @@ inline std::string Formula(const Strike& strike) {
     if (strike.critical == 1 || strike.backstab > 1) text += kGold;
     if (strike.backstab > 1) text += kIconBack;
     if (strike.critical == 1) text += kIconCritical;
+    if (strike.glance) text += kIconMiss;
     std::string others;
     for (int i = 0; i < kTypes; ++i) {
         const float value = std::round(in[i]);

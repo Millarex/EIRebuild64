@@ -37,13 +37,13 @@ template<class Stats> bool TakeNumbers(Stats& live, const Stats& fresh)
     return changed;
 }
 
-// Природная броня.
-template<class Common> bool TakeArmor(Common& live, const Common& fresh)
+// Броню из префаба не копируем: пересчёт (ModStats::Armor) сам складывает природную из текущей базы с надетой.
+// Остаётся узнать, изменилась ли она после него.
+template<class Common> bool SameArmor(const Common& before, const Common& after)
 {
-    bool changed = false;
-    for (size_t i = 0; i < std::size(live.psAbsorbtions); ++i)
-        Take(live.psAbsorbtions[i].fpBaseValue, fresh.psAbsorbtions[i].fpBaseValue, changed);
-    return changed;
+    for (size_t i = 0; i < std::size(before.psAbsorbtions); ++i)
+        if (before.psAbsorbtions[i].fpBaseValue != after.psAbsorbtions[i].fpBaseValue) return false;
+    return true;
 }
 
 enum class Health { Same, Changed, Refused };
