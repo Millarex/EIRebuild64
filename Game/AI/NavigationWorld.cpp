@@ -855,6 +855,15 @@ std::vector<CPlot3D> NavigationWorld::PathMarkers(CUnit* unit,CAIFullRoute& rout
     }
     return markers;
 }
+bool NavigationWorld::RunSupport(CUnit* unit,CAIMap& map,Navigation::Location& result) {
+    auto* mesh=ForUnit(unit);
+    if(!mesh)return false;
+    const auto from=Position(unit,map);
+    result=unit->navLocation;
+    if(result.surface&&result.generation==mesh->generation&&result.radius==mesh->profile.radius&&
+       result.height==Height(unit)&&Distance(result.position,from)<=.001f)return true;
+    return Support(unit,from,result);
+}
 bool NavigationWorld::Support(CUnit* unit,Navigation::Point point,Navigation::Location& result) {
     auto* mesh=ForUnit(unit);
     return mesh&&((dirtyObjects.empty()&&sourceDirty.empty())||!Pending(Type(unit,unit?TerrainClass(unit):3),point,point))&&Navigation::Project(*mesh,point,.001f,4.f,result,Height(unit),Navigation::ExcludeClass(unit?TerrainClass(unit):3));

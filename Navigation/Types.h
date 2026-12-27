@@ -70,6 +70,11 @@ struct Location {
     std::uint64_t polygon = 0, generation = 0;
 };
 enum class Status { Complete, NoMesh, Invalid, NoStart, NoGoal, NoPath, Limit, TooLong, Updating };
+inline bool CanRunOnSupport(const Location& support, const int* costs, int limit, bool waterBelow) {
+    if (!support.surface || support.area >= 16 || (support.surface == 1 && waterBelow)) return false;
+    const int cost = costs[support.area];
+    return cost > 0 && cost < limit;
+}
 const char* StatusName(Status status);
 // Physical standing-unit footprint, used only by one synchronous path query.
 struct Obstacle { Point position; float radius=0,height=0; int id=0; };

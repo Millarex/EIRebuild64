@@ -14,6 +14,21 @@
 namespace {
 using namespace Navigation;
 
+TEST_CASE("Running uses polygon material and distinguishes a bridge from water")
+{
+    int costs[16] = {-1,12000,11999};
+    Location support;
+    support.surface = 1;
+    CHECK_FALSE(CanRunOnSupport(support,costs,12000,false));
+    support.area = 2;
+    CHECK(CanRunOnSupport(support,costs,12000,false));
+    CHECK_FALSE(CanRunOnSupport(support,costs,12000,true));
+    support.surface = 2;
+    CHECK(CanRunOnSupport(support,costs,12000,true));
+    support.area = 0;
+    CHECK_FALSE(CanRunOnSupport(support,costs,12000,false));
+}
+
 TEST_CASE("Melee pursuit does not require retaliation")
 {
     CHECK(MeleePursuit::Keep(true,true,false,false));

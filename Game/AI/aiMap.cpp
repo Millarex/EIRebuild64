@@ -2362,23 +2362,15 @@ void CAIMap::CalcSpeeds(CUnit *pUnit, CAIRoute &route)
 /////////////////////////////////////////////////////////////////////////////////////
 bool CAIMap::CanRun(CUnit *pUnit)
 {
-    SRouteCostsInfo costsInfo;
-    GetRouteCosts(pUnit, costsInfo);
     int nDstX = Float2AITile(pUnit->GetCP().x);
     int nDstY = Float2AITile(pUnit->GetCP().y);
     if (!TileInBounds(nDstX, nDstY))
         return false;
-    if (TileIsDangerous(nDstX, nDstY))
-    {
-        STerrainTile terra;
-        int nAIClass = pUnit->GetAIClass();
-        int nUnitHeight = Float2Int(fpUnitsHeights[nAIClass] * fpZMult);
-        CalcOneTilePassability(terra, nAIClass, nUnitHeight, nDstX, nDstY);
-        return terra.nCost < N_AI_RUN_COST_LIMIT;
-    }
-    SAITile &srcTile = map[nDstY][nDstX];
-    int nCost = srcTile.GetTerrainCost(costsInfo);
-    return nCost > 0 && nCost < N_AI_RUN_COST_LIMIT;
+    if (pUnit->GetAIClass() == 0) return true; // Same terrain exemption as CalcSpeeds.
+    Navigation::Location support;
+    if (!navigation.RunSupport(pUnit, *this, support)) return false;
+    // Raw depth only. Object padding in dwTerrains does not describe the walkable polygon.
+    return Navigation::CanRunOnSupport(support, nTerrainCosts, N_AI_RUN_COST_LIMIT, map[nDstY][nDstX].nDepth > 0);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 bool CAIMap::CanPutUnit(CUnit *pUnit)
