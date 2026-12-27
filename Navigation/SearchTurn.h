@@ -1,0 +1,57 @@
+#pragma once
+#include "Types.h"
+#include <deque>
+
+namespace Navigation {
+class SearchTurn {
+    struct Entry { int id; unsigned seen; };
+    std::deque<Entry> pending;
+    unsigned tick = 0;
+    bool used = false;
+public:
+    bool Take(int id, unsigned now) {
+        if (now < tick) pending.clear();
+        if (now != tick) { tick = now; used = false; }
+        // Give the head one full tick to return before dropping a stale request.
+        while (!pending.empty() && now - pending.front().seen > 1) pending.pop_front();
+        if (!used && (pending.empty() || pending.front().id == id)) {
+            if (!pending.empty()) pending.pop_front();
+            used = true;
+            return true;
+        }
+        for (auto& entry : pending) if (entry.id == id) { entry.seen = now; return false; }
+        pending.push_back({id,now});
+        return false;
+    }
+};
+
+struct RetreatProbe {
+    unsigned direction = 0, last = 0, full = 0, attempts = 0;
+    bool started = false, searched = false;
+    bool Begin(unsigned tick) {
+        if (started && last == tick) return false;
+        started = true;
+        last = tick;
+        return true;
+    }
+    Point Next(float x, float y) {
+        const float length = std::hypot(x,y);
+        if (length > 0) { x /= length; y /= length; }
+        else { x = 1; y = 0; }
+        constexpr float d = .70710678f;
+        constexpr Point turns[] = {{1,0},{d,d},{d,-d},{0,1},{0,-1}};
+        const auto turn = turns[direction++ % 5];
+        return {x*turn.x-y*turn.y,y*turn.x+x*turn.y};
+    }
+    bool Full(int id, SearchTurn& turns) {
+        if ((searched && last-full < 15) || !turns.Take(id,last)) return false;
+        searched = true;
+        full = last;
+        return true;
+    }
+    float Side() {
+        constexpr float offsets[] = {0,3,-3};
+        return offsets[attempts++ % 3];
+    }
+};
+}

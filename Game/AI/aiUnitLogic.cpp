@@ -1308,6 +1308,7 @@ CUMFear::CUMFear(bool _bFearPlayer)
 namespace {
 // Transient retreat phases belong to the current world, never to a save record.
 struct ModRetreatCycle {
+    Navigation::RetreatProbe probe;
     CUnit *unit = nullptr;
     int phase = 0;
     DWORD since = 0;
@@ -1442,7 +1443,38 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
                         float fpRandomShift = 3;
                         const CPlot3D center = unitPos - majorLook;
                         Navigation::Point goal;
-                        const bool reachable = theWorldServer.aiMap.Navigation().RandomGoal(
+                        auto& map = theWorldServer.aiMap;
+                        auto& nav = map.Navigation();
+                        bool full = true;
+                        if (retreatEligible) {
+                            auto& probe = modRetreatCycles[pThis->GetID()].probe;
+                            if (!probe.Begin(modRetreatLastTick)) return ptPreparedRunaway.z ? 15000 : 3000;
+                            Navigation::StraightRequest request;
+                            request.source = nav.Position(pThis,map);
+                            request.direction = probe.Next(unitPos.x-enemyPos.x,unitPos.y-enemyPos.y);
+                            request.distance = 5;
+                            request.bodyRadius = nav.CollisionRadius(pThis);
+                            request.left = request.bottom = 0;
+                            request.right = AITile2Meter(float(map.XSize()));
+                            request.top = AITile2Meter(float(map.YSize()));
+                            const auto trace = nav.TraceStraight(pThis,request);
+                            const auto end = trace.endpoint.position;
+                            const CPlot3D place(end.x,end.y,0);
+                            if (trace.status == Navigation::Status::Complete &&
+                                std::hypot(end.x-unitPos.x,end.y-unitPos.y) >= request.distance-.001f &&
+                                logic.caster.CanAttackEnemyFrom(logic,place,pEnemy)) {
+                                ptPreparedRunaway = place;
+                                ptPreparedRunaway.z = 1;
+                                return 15000;
+                            }
+                            full = probe.Full(pThis->GetID(),nav.searchTurns);
+                            if (full) {
+                                // NewPath performs the only full search. RandomGoal would run several more.
+                                const float shift = probe.Side()/5.f;
+                                goal = {center.x-majorLook.y*shift,center.y+majorLook.x*shift,0};
+                            }
+                        }
+                        const bool reachable = retreatEligible ? full : nav.RandomGoal(
                             pThis, {center.x, center.y, 0}, fpRandomShift, goal,
                             Navigation::RandomShape::Square);
                         CPlot3D ptPlace(reachable ? goal.x : unitPos.x,

@@ -4,6 +4,7 @@
 #include "Navigation/Build.h"
 #include "Navigation/PathWorkBudget.h"
 #include "Navigation/PathMarkers.h"
+#include "Navigation/SearchTurn.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
 #include <algorithm>
@@ -14,6 +15,28 @@
 
 namespace {
 using namespace Navigation;
+
+TEST_CASE("Retreat rotates five probes and staggers full searches")
+{
+    RetreatProbe a,b;
+    CHECK(a.Side()==0);
+    CHECK(a.Side()==3);
+    CHECK(a.Side()==-3);
+    CHECK(a.Side()==0);
+    SearchTurn turns;
+    for(unsigned tick=0;tick<31;++tick) {
+        REQUIRE(a.Begin(tick));
+        CHECK_FALSE(a.Begin(tick));
+        const auto p=a.Next(3,0);
+        CHECK(std::abs(std::hypot(p.x,p.y)-1)<.001f);
+        CHECK(p.x>=0);
+        if(tick%5==3) CHECK(p.y==1);
+        if(tick%5==4) CHECK(p.y==-1);
+        b.Begin(tick);
+        CHECK(a.Full(1,turns)==(tick%15==0));
+        CHECK(b.Full(2,turns)==(tick%15==1));
+    }
+}
 
 TEST_CASE("Path markers consume each node once across bends, duplicates and speed changes")
 {

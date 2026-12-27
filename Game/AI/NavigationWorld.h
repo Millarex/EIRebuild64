@@ -2,6 +2,7 @@
 #include "../Math/Plot.h"
 #include "../../Navigation/Query.h"
 #include "../../Navigation/PathWorkBudget.h"
+#include "../../Navigation/SearchTurn.h"
 #include "../../Navigation/QueryFailure.h"
 #include "../../Navigation/BodyTable.h"
 #include "../../Navigation/Profiles.h"
@@ -128,6 +129,7 @@ class NavigationWorld {
     float Height(CUnit* unit,int aiClass=3);
     Navigation::Mesh* ForUnit(CUnit* unit,int aiClass=3);
 public:
+    Navigation::SearchTurn searchTurns;
     // Идёт расчёт сетки проходимости, а не игра.
     bool Baking() const { return baker != nullptr; }
     NavigationWorld();
