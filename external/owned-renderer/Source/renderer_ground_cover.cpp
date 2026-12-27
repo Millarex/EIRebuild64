@@ -2153,6 +2153,7 @@ StructuredBuffer<uint> gcHostedIndices:register(t113);
 // the vertex stages emit it outside the clip volume without pulling a vertex.
 bool gcHostedPad(uint vertexId,uint slot){return gcHostedIndices[gcInstances[slot].color.z-1u+(vertexId-gcDrawPadding.x)]==0xffffffffu;}
 #endif
+)" R"(
 GcVertexFrame gcVertexFrameAt(uint vertexId,uint slot,bool frozenSway=false){
 #ifdef GC_HOSTED_VS
  GcInstance inst=gcInstances[slot];
