@@ -1,6 +1,6 @@
 #include "StdAfx.h"
 #include "NewCombatRules.h"
-#include "ModMonsterProjectiles.h"
+#include "../Core/Difficulty.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/aiSettings.h"
 #include "../Items/Item.h"
@@ -207,6 +207,21 @@ CItemWeapon* ShieldInHand(const CUnit& unit)
     return unit.GetCurrentQWeapon() && left != unit.GetCurrentQWeapon() && IsShield(left) ? left : nullptr;
 }
 
+namespace {
+
+// Родное оружие дальше этого расстояния стреляет или плюёт: праща, дротик, стихия. Ближнее в Assets/units не дальше 2 метров, дальнее от 4.
+constexpr float kShotRange = 3;
+
+// Рана корпуса, усиление и ослабление меняют силу удара одинаково у героя и врага.
+float Shape(const Settings& s, const CUnit& unit, const SRPGUnitStats& stats, bool rested)
+{
+    return (rested ? 1 : (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN)) * .003f))
+        * (.8f + .2f * PartHealth(s, stats, RPGHLT_BODY));
+}
+Damage Scaled(const Damage& damage, float share) { return {damage.low * share, damage.high * share}; }
+
+} // namespace
+
 float GearDodge(const Settings& s, const HeroStats& hero, CUnit& unit, CItemWeapon* shield)
 {
     const Worn worn = WornOf(unit);
@@ -262,14 +277,10 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
         const HeroStats own = StatsOf(stats);
         WeaponSheet sheet = SheetOf(s, own, weapon, other);
         strike.accuracy = sheet.accuracy;
-        // То, что в моде меняет урон кроме силы: сложность, усиление и ослабление, рана корпуса.
-        const float common = (1 + theSettings.nDifficultyLevel * .25f)
-            * (rested ? 1 : (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN)) * .003f))
-            * (.8f + .2f * PartHealth(s, stats, RPGHLT_BODY));
         if (!weapon)
             sheet.damage = DamageRange(s, {stats.fpNAWDamageMin, stats.fpNAWDamageMin + stats.fpNAWDamageRnd},
                 Strength(s, own.strength, true), 0, true);
-        strike.damage = {sheet.damage.low * common, sheet.damage.high * common};
+        strike.damage = Scaled(sheet.damage, Shape(s, unit, stats, rested) * Difficulty::HeroDamage(theSettings.nDifficultyLevel));
         if (weapon && IsStaff(type) && mod) { // посохи пока по правилам мода, пачка 10
             strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
             strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
@@ -279,19 +290,29 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
         if (mod) mod->AttackParams(stats, unit, params, -1, rested);
         // Рана руки в новом бою режет только скорость, возвращаем снятую модом атаку.
         strike.accuracy = EnemyAccuracy(s, params.nAttack + 5 * (1 - PartHealth(s, stats, RPGHLT_HAND)));
-        strike.damage = {params.fDamageMin, params.fDamageMax};
-        if (weapon && mod) {
-            strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
-            strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
+        const char* prototype = unit.GetPrototype()->szName;
+        if (mod && mod->IsLayered(prototype)) {
+            // Враг из слоёв бьёт той же вещью так же, как герой. Родной урон записан уже с силой. Нехватку мастерства не даёт сборщик.
+            const Damage own = weapon ? DamageRange(s, {weapon->GetDamageMin(), weapon->GetDamageMax()},
+                    Strength(s, stats.psStrength.fpEffectiveValue, !IsShooter(type)), 0, true)
+                : Damage{stats.fpNAWDamageMin, stats.fpNAWDamageMin + stats.fpNAWDamageRnd};
+            strike.damage = Scaled(own, Shape(s, unit, stats, rested));
+        } else {
+            // Ещё не собран из слоёв: удар по формуле мода и общая доля из Assets/rules/enemies.json.
+            strike.damage = {params.fDamageMin, params.fDamageMax};
+            if (weapon && mod) {
+                strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
+                strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
+            }
+            if (mod) strike.damage = Scaled(strike.damage, mod->EnemyDamage(prototype));
         }
-        const float share = mod ? mod->EnemyDamage(unit.GetPrototype()->szName) : 1;
-        strike.damage = {strike.damage.low * share, strike.damage.high * share};
     }
     // Умения есть только у купивших их, у врагов эти ячейки пусты.
     if (!rested && Talents::State::Ready(attacker.talents.riposte, theWorldServer.GetSegmentTimeCounter()))
         strike.power = Talents::Faster(s.riposteDamage);
     if (type == RPGWST_DAGGER && Talents::Has(stats, Talents::Assassin)) strike.ambush = Talents::Faster(s.assassinDamage);
-    strike.surgeon = Talents::Has(stats, Talents::Surgeon);
+    strike.surgeon = Talents::Has(stats, Talents::Surgeon) && !Shoots(weapon);
+    strike.steady = Talents::Has(stats, Talents::SteadyHand) && weapon && IsShooter(type);
     // Только те, кто не в отряде: союзники и вызванные существа бьют как раньше.
     if (!hero && !unit.GetOwner()) { strike.damage.low *= s.enemyDamage * .01f; strike.damage.high *= s.enemyDamage * .01f; }
     strike.damage.high = (std::max)(strike.damage.high, strike.damage.low);
@@ -306,7 +327,7 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
     strike.backstabPays = !weapon || !(IsTwoHanded(type) || IsShooter(type) || IsStaff(type));
     const auto* race = unit.GetRaceModel();
     strike.unparried = main >= PhysicalCount || (weapon && (IsShooter(type) || IsStaff(type))) || (race && IsGiant(race->szRace)) ||
-        ModMonsterProjectiles::Classify(unit.GetPrototype()->szName).ranged;
+        (!weapon && stats.fpNAWRange >= kShotRange);
     return strike;
 }
 
@@ -334,7 +355,9 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
         SAttackParams params = {};
         if (mod) mod->AttackParams(stats, unit, params, -1, rested);
         // Рану ноги считает EnemyDodge, поэтому снятая модом защита возвращается.
-        target.dodge = EnemyDodge(s, params.nDefense + 6 * (1 - legs), legs, grace);
+        CItemWeapon* shield = ShieldInHand(unit);
+        target.dodge = EnemyDodge(s, params.nDefense + 6 * (1 - legs), GearBurden(s, WornOf(unit), shield ? ShieldDodge(s, shield->CItem::GetWeight()) : 0),
+            legs, grace);
         if (right) target.parry = Parry(s, ParryNumber(right), 0);
         if (right && left && !IsShield(left)) target.parry = ParryBoth(s, target.parry, Parry(s, ParryNumber(left), 0));
     }

@@ -17,10 +17,10 @@ public sealed class EnemyLayersTests : IDisposable
         change(all.Select(item => item!.AsObject()).First(item => (string?)item["game"] == game));
     });
 
-    /// <summary>Орк из примера в документе: без health, с дубиной.</summary>
+    /// <summary>Орк из примера в документе: в шкурах, с дубиной.</summary>
     void LayeredOrc(Action<JsonObject>? change = null) => EditPrefab(Orcs, Haru, orc =>
     {
-        orc.Remove("health");
+        orc["wears"] = new JsonArray([.. Fur.Select(name => (JsonNode)name)]);
         orc["role"] = "equal";
         orc["kindHealth"] = 110;
         orc["weapon"] = "bone club.decayed bones";
@@ -129,8 +129,6 @@ public sealed class EnemyLayersTests : IDisposable
     {
         EditPrefab(Goblins, GoblinF3, goblin =>
         {
-            goblin.Remove("health");
-            goblin["kindHealth"] = 80;
             goblin["weapon"] = "stone spear.rock";
             goblin["drop"] = new JsonArray();
         });
@@ -142,8 +140,6 @@ public sealed class EnemyLayersTests : IDisposable
 
     [Theory]
     [InlineData("weapon", "\"bone club.wrong\"", "нет в базе")]
-    [InlineData("wears", "[\"mmuniquegipat plate.bronze\"]", "у этой модели нет детали")]
-    [InlineData("weapon", "\"ancient bronze axe.bronze\"", "у этой модели нет детали")]
     [InlineData("weapon", "\"bone shield.decayed bones\"", "это щит")]
     [InlineData("role", "\"\"", "ему нужна роль role")]
     [InlineData("role", "\"boss\"", "роли boss нет")]
@@ -159,7 +155,7 @@ public sealed class EnemyLayersTests : IDisposable
     [Fact]
     public void ClothesOnABeastAreReported()
     {
-        EditPrefab(Goblins, GoblinF3, goblin => { goblin.Remove("health"); goblin["wears"] = new JsonArray("vlfsh.wolf hide"); });
+        EditPrefab(Goblins, GoblinF3, goblin => goblin["wears"] = new JsonArray("vlfsh.wolf hide"));
         Assert.Contains("нельзя переодеть", work.Fails());
     }
 
@@ -187,10 +183,39 @@ public sealed class EnemyLayersTests : IDisposable
         Assert.Throws<AssetException>(() => Command("suggest", Haru));
     }
 
-    [Fact]
-    public void BeyondDoesNotSetTheBlowOfAnOldEnemy()
+    [Theory]
+    [InlineData("wears", "[\"mmuniquegipat plate.bronze\"]")]
+    [InlineData("weapon", "\"ancient bronze axe.bronze\"")]
+    public void ThingTheModelCanNotShowIsAWarning(string key, string value)
     {
-        EditPrefab(Goblins, GoblinF3, goblin => goblin["role"] = "beyond");
+        LayeredOrc(orc => orc[key] = JsonNode.Parse(value));
+        var problems = new Problems();
+        var assets = new AssetSet(work.Assets, problems);
+        new Builder(assets, new AuthorFiles(work.Assets), problems).Build();
+        Assert.Contains(problems.Warnings, warning => warning.Contains(Haru, StringComparison.Ordinal) && warning.Contains("в игре их не будет видно", StringComparison.Ordinal));
+    }
+
+    /// <summary>Доспех и щит мешают врагу уворачиваться так же, как герою: GearBurden в NewCombat.h, лёгкое не мешает.</summary>
+    [Fact]
+    public void HeavyArmorAndShieldTakeDodge()
+    {
+        var (assets, author, _) = work.Build();
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        float Dodge(string shield, params string[] wears) => layers.Assemble(orc, new("bone club.decayed bones", shield, wears), "equal", 110).Body.Dodge;
+        var bare = Dodge("");
+        Assert.Equal(bare, Dodge("", Fur.Where(name => !name.StartsWith('m')).ToArray()), .01f);
+        Assert.Equal(bare - .75f, Dodge("", "mfh.wolf hide"), .01f);  // средний шлем: 5 × 15%
+        Assert.Equal(bare - 5, Dodge("", "hmp1.steel"), .01f);        // тяжёлый верх: 10 × 50%
+        Assert.InRange(bare - Dodge("bone shield.decayed bones"), 0, 7);
+    }
+
+    [Theory]
+    [InlineData("equal")]
+    [InlineData("beyond")]
+    public void RoleIsOnlyForLayeredEnemies(string role)
+    {
+        work.Edit("units/snake.json", file => file["prefabs"]!.AsArray().First(item => (string?)item!["game"] == "SnakeF80")!["role"] = role);
         Assert.Contains("только для врага, собранного из слоёв", work.Fails());
     }
 
@@ -231,7 +256,7 @@ public sealed class EnemyLayersTests : IDisposable
         Assert.Contains("дробящий", card);
         Assert.Contains("опасность", card);
         Assert.DoesNotContain("считается по-старому", card);
-        Assert.Contains("считается по-старому", Command("enemy", "WolfGreyF1"));
+        Assert.Contains("считается по-старому", Command("enemy", "DogGreyF3"));
     }
 
     [Fact]
@@ -341,7 +366,7 @@ public sealed class EnemyLayersTests : IDisposable
     [InlineData("enemy", "нет в Assets/units", "Nobody")]
     [InlineData("enemy", "это не один враг", "Орк (клан Хару)")]
     [InlineData("suggest", "нельзя переодеть", "WolfGreyF1")]
-    [InlineData("suggest", "роль не задана", Haru)]
+    [InlineData("suggest", "роль не задана", "Human Kania Gang DG F10")]
     [InlineData("suggest", "от 1 до 3", Haru, "--role", "equal", "--act", "9")]
     [InlineData("enemy", "Ключа --act", Haru, "--act", "1")]
     public void WrongCommandIsExplained(string command, string expected, params string[] arguments) =>

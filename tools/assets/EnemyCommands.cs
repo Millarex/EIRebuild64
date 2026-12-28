@@ -62,9 +62,10 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
         output.AppendLine($"  здоровье {enemy.Body.Health:0}, {Blow(enemy)}, раз в {EnemyLayers.Short(enemy.Body.Period / 15)} с");
         output.AppendLine($"  защита (колющий/рубящий/дробящий): {Armor(enemy.Body)}");
         output.AppendLine("  " + Price(fight));
-        // Роль считается по кинжалу. Камень и пластины держат его иначе, чем меч и молот, поэтому показываем и их.
-        var others = new[] { 1, 2 }.Select(type => $"{Types[type][..^2]}им {EnemyLayers.Percent(Fight.Run(With(enemy.Hero, type), enemy.Body).Loss)}");
-        output.AppendLine($"  если герой бьёт не колющим: {string.Join(", ", others)}");
+        // Роль считается по одному удару, обычно колющему. Камень, пластины и кость держат его иначе, чем меч и молот, поэтому показываем и остальные.
+        var usual = asset.Values["heroBlow"].GetInt32();
+        var others = new[] { 0, 1, 2 }.Where(type => type != usual).Select(type => $"{Types[type][..^2]}им {EnemyLayers.Percent(Fight.Run(With(enemy.Hero, type), enemy.Body).Loss)}");
+        output.AppendLine($"  роль считается по {Types[usual][..^2]}ему удару; если герой бьёт иначе: {string.Join(", ", others)}");
         output.AppendLine($"  опасность {Danger(fight)}");
         if (late is not null) output.AppendLine($"  {late}");
         if (enemy.Notes.Count > 0) output.AppendLine($"  посчитан не весь бой: {string.Join("; ", enemy.Notes)}");

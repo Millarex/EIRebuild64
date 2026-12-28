@@ -3,11 +3,11 @@ using System.Text.Json;
 namespace EIRebuild64.Assets;
 
 /// <summary>
-/// Общие числа врагов из Assets/rules/enemies.json. Здоровье: число префаба × общее правило × вид × личная поправка.
-/// Урон: у врага с ролью его выводит EnemyRoles, у остальных это число мода × общий процент × вид; сверху личная поправка.
-/// Враг без health собран из слоёв (EnemyLayers): его числа уже готовы, эти правила его не касаются.
+/// Общие числа врагов из Assets/rules/enemies.json. Враг без health собран из слоёв (EnemyLayers): его числа уже готовы, эти правила его не касаются.
+/// Остальные ждут своей очереди. Здоровье: число префаба × общее правило × вид × личная поправка, урон: число мода × общий процент × вид × личная поправка.
+/// Сверху у всех ждущих раздел waiting: он возвращает бою то, что раньше давала герою нормальная сложность.
 /// </summary>
-public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, decimal HealthLimit, decimal DamagePercent, IReadOnlyList<(int FromTier, int Units)> LootNorm, EnemyRoles Roles, LayerRules Layers,
+public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, decimal HealthLimit, decimal DamagePercent, decimal WaitingHealth, decimal WaitingDamage, IReadOnlyList<(int FromTier, int Units)> LootNorm, EnemyRoles Roles, LayerRules Layers,
     IReadOnlyList<string> Factions, IReadOnlyDictionary<string, string[]> Models)
 {
     /// <summary>Каких деталей снаряжения нет у модели: место или класс оружия и номер.</summary>
@@ -23,17 +23,16 @@ public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, 
     public float Health(Asset asset)
     {
         var health = Number(asset, "health");
-        if (asset.Layered || !Common(asset)) return (float)health;
-        var rule = Math.Min(HealthLimit, HealthPercent + HealthPerAttack * Attack(asset));
-        return (float)Math.Round(health * rule * Number(asset, "kindHealth") * Number(asset, "ownHealth") / 1_000_000m, MidpointRounding.AwayFromZero);
+        if (asset.Layered || health <= 0) return (float)health;
+        if (Common(asset)) health = health * Math.Min(HealthLimit, HealthPercent + HealthPerAttack * Attack(asset)) * Number(asset, "kindHealth") * Number(asset, "ownHealth") / 1_000_000m;
+        return (float)Math.Max(1, Math.Round(health * WaitingHealth / 100, MidpointRounding.AwayFromZero));
     }
 
     /// <summary>Урон в процентах от записанного. Его применяет движок: у врагов с оружием урон лежит в самом оружии, а оно общее с героем.</summary>
     public decimal Damage(Asset asset)
     {
-        if (asset.Layered || !Common(asset)) return 100;
-        var common = Role(asset).Length > 0 ? (decimal)Roles.DamagePercent(asset, Health(asset)) : DamagePercent * Number(asset, "kindDamage") / 100;
-        return common * Number(asset, "ownDamage") / 100;
+        if (asset.Layered) return 100;
+        return WaitingDamage * (Common(asset) ? DamagePercent * Number(asset, "kindDamage") * Number(asset, "ownDamage") / 1_000_000m : 1);
     }
 
     public static string Role(Asset asset) => asset.Values["role"].GetString()!;
@@ -43,15 +42,16 @@ public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, 
 
 public sealed partial class AssetSet
 {
-    public EnemyRules Rules { get; private set; } = new(100, 0, 100, 100, [(0, 0)], new(new Dictionary<string, double>(), []), new(0, 0, 0, 0, 0), [], new Dictionary<string, string[]>());
+    public EnemyRules Rules { get; private set; } = new(100, 0, 100, 100, 100, 100, [(0, 0)], new(new Dictionary<string, double>(), []), new(0, 0, 0, 0), [], new Dictionary<string, string[]>());
 
     void LoadRules()
     {
         const string file = "rules/enemies.json";
         if (Open(Path.Combine(root, "rules", "enemies.json")) is not { } document) return;
-        CheckKeys(document, file, "$schema", "note", "health", "damage", "lootNorm", "roles", "heroes", "layers", "factions", "models");
+        CheckKeys(document, file, "$schema", "note", "health", "damage", "waiting", "lootNorm", "roles", "heroes", "layers", "factions", "models");
         var health = Numbers(Section(document, "health") ?? default, $"{file}, health", "percent", "perAttack", "limit");
         var damage = Numbers(Section(document, "damage") ?? default, $"{file}, damage", "percent");
+        var waiting = Numbers(Section(document, "waiting") ?? default, $"{file}, waiting", "health", "damage");
         var roles = new Dictionary<string, double>();
         foreach (var role in Items(document, "roles"))
         {
@@ -64,7 +64,7 @@ public sealed partial class AssetSet
         var heroes = Items(document, "heroes").Select(step => Numbers(step, $"{file}, heroes", "tier", "health", "damage", "armor", "dodge", "period"))
             .Select(step => new HeroStep(step[0], (double)step[1], (double)step[2], (double)step[3], (double)step[4], (double)step[5])).ToArray();
         if (heroes.Length == 0 || !heroes.Zip(heroes.Skip(1)).All(pair => pair.First.Tier < pair.Second.Tier)) problems.Error(file, "heroes: нужна хотя бы одна ступень, ступени tier по возрастанию");
-        var layers = Numbers(Section(document, "layers") ?? default, $"{file}, layers", "health", "heroDamage", "fist", "tolerance", "leastBlows").Select(value => (double)value).ToArray();
+        var layers = Numbers(Section(document, "layers") ?? default, $"{file}, layers", "health", "fist", "tolerance", "leastBlows").Select(value => (double)value).ToArray();
         var factions = new List<string>();
         foreach (var faction in Items(document, "factions"))
         {
@@ -81,7 +81,7 @@ public sealed partial class AssetSet
         var steps = Items(document, "lootNorm").Select(step => Numbers(step, $"{file}, lootNorm", "fromTier", "units")).Select(step => ((int)step[0], (int)step[1])).ToArray();
         if (steps.Length == 0 || steps[0].Item1 != 0 || !steps.Zip(steps.Skip(1)).All(pair => pair.First.Item1 < pair.Second.Item1))
             problems.Error(file, "lootNorm: первая ступень fromTier должна быть 0, следующие идут по возрастанию");
-        else Rules = new(health[0], health[1], health[2], damage[0], steps, new(roles, heroes), new(layers[0], layers[1], layers[2], layers[3], layers[4]), factions, models);
+        else Rules = new(health[0], health[1], health[2], damage[0], waiting[0], waiting[1], steps, new(roles, heroes), new(layers[0], layers[1], layers[2], layers[3]), factions, models);
     }
 
     /// <summary>Объект, в котором есть все эти числа и ничего больше.</summary>

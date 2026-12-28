@@ -14,6 +14,15 @@ class CSpell;
 struct SAttackParams;
 struct SPDBPerk;
 namespace ModLua {
+// Пока жив и hero истинно, GetDifficulty отдаёт моду уровень от сложной игры: так считается здоровье героя.
+class HeroHealthDifficulty {
+ bool previous;
+public:
+ explicit HeroHealthDifficulty(bool hero);
+ ~HeroHealthDifficulty();
+ HeroHealthDifficulty(const HeroHealthDifficulty&)=delete;
+ HeroHealthDifficulty& operator=(const HeroHealthDifficulty&)=delete;
+};
 // Owned by a finite CModPackage; Lua registry and perk handles hold weak references only.
 struct PerkHostLifetime {};
 void BindPerkDatabase(lua_State*,const std::shared_ptr<PerkHostLifetime>&);

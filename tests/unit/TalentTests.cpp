@@ -46,7 +46,7 @@ TEST_CASE("Умения дорожают от числа купленных: ш�
         CHECK(Price(hero, id) == SkillPrice(bought));
         REQUIRE(Buy(hero, id, 2e9f));
     }
-    CHECK(SkillsBought(hero) == 17);
+    CHECK(SkillsBought(hero) == 18);
     CHECK(SkillPrice(16) > 0); // самая дорогая ещё помещается в число
 }
 

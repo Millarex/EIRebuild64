@@ -38,10 +38,10 @@
         "armor": 0.0005, "dexterity": 47, "critChance": 29
       },
       "prefabs": [
-        { "game": "BansheeLightF2", "name": "Баньши", "tier": 8, "health": 29, "attack": 40, "defense": 40, "damage": [14.63, 15.38], "power": 5534, "reward": 24, "drop": ["bansheerobe00_1"], "id": "12632f99-37dd-4365-ba85-926e05d1192f" },
+        { "game": "BansheeLightF2", "name": "Баньши", "tier": 8, "role": "equal", "attack": 40, "defense": 40, "damage": [15.82, 16.63], "power": 5534, "reward": 24, "drop": ["bansheerobe00_1"], "id": "12632f99-37dd-4365-ba85-926e05d1192f" },
         { "game": "BansheeLightF3", "name": "Баньши", "tier": 11, "health": 35, "armor": 0.0007, "attack": 50, "defense": 50, "damage": [19.03, 20.01], "power": 13634, "reward": 44, "drop": ["bansheerobe00_2"], "id": "9aee3e5a-70d2-4ffe-a52b-b258baf0e187" },
-        { "game": "BansheeLightF4", "name": "Баньши", "tier": 14, "health": 42, "armor": 0.001, "attack": 60, "defense": 60, "damage": [19.03, 20.01], "power": 33101, "reward": 90, "drop": ["bansheerobe00_3"], "id": "b3ddaba4-1e74-4437-b461-a46db9ce5bf8" },
-        { "game": "BansheeLightF5", "name": "Баньши", "tier": 17, "health": 49, "armor": 0.0014, "attack": 71, "defense": 71, "damage": [25.15, 26.44], "power": 76076, "reward": 194, "drop": ["bansheerobe00_4"], "dexterity": 48, "id": "7cd0cc69-6e27-45a0-b402-c6bd53db3e78" }
+        { "game": "BansheeLightF4", "name": "Баньши", "tier": 14, "role": "equal", "armor": 0.001, "attack": 60, "defense": 60, "damage": [21.05, 22.13], "power": 33101, "reward": 90, "drop": ["bansheerobe00_3"], "id": "b3ddaba4-1e74-4437-b461-a46db9ce5bf8" },
+        { "game": "BansheeLightF5", "name": "Баньши", "tier": 17, "role": "equal", "armor": 0.0014, "attack": 71, "defense": 71, "damage": [24.68, 25.95], "power": 76076, "reward": 194, "drop": ["bansheerobe00_4"], "dexterity": 48, "id": "7cd0cc69-6e27-45a0-b402-c6bd53db3e78" }
       ]
     },
     {
@@ -52,10 +52,10 @@
         "critChance": 0, "critPower": 0, "magicElemental": 90, "magicSenses": 35, "magicAstral": 35, "perkElemental": 15
       },
       "prefabs": [
-        { "game": "BansheeLightM5", "name": "Баньши", "tier": 8, "health": 24, "attack": 35, "defense": 35, "damage": [12.7, 12.7], "power": 6060, "reward": 24, "drop": ["bansheerobe00", "bansheerune00", "Spell Container[acid_ray]"], "spells": ["acid_ray"], "magicElemental": 65, "magicSenses": 25, "magicAstral": 25, "id": "1bab7160-f022-44e9-8f70-2cbfda479af6" },
-        { "game": "BansheeLightM6", "name": "Баньши", "tier": 11, "health": 29, "armor": 0.001, "attack": 42, "defense": 42, "damage": [16.52, 16.52], "power": 15420, "reward": 44, "drop": ["bansheerobe00", "bansheerune00_2", "Spell Container[acid_ray{e0;im0;im0}]"], "spells": ["acid_ray{e0;im0;im0}"], "magicElemental": 75, "magicSenses": 30, "magicAstral": 30, "perkElemental": 25, "id": "f011e153-a9f3-4713-bdbb-20e1f64135f1" },
-        { "game": "BansheeLightM7", "name": "Баньши", "tier": 14, "health": 34, "armor": 0.0016, "attack": 49, "defense": 49, "damage": [16.52, 16.52], "power": 37915, "reward": 90, "drop": ["bansheerobe00", "bansheerune00_3", "Spell Container[acid_ray{e0;e0;im0;im0;im0}]"], "spells": ["acid_ray{e0;e0;im0;im0;im0}"], "perkElemental": 35, "id": "d40b700f-2657-4b52-99d0-c6c0d58b7604" },
-        { "game": "BansheeLightM8", "name": "Баньши", "tier": 17, "health": 41, "armor": 0.0022, "attack": 57, "defense": 57, "damage": [22.02, 22.02], "power": 89218, "reward": 194, "drop": ["bansheerobe00", "bansheerune00_4", "Spell Container[acid_ray {e0;e0;e0;im1}]"], "spells": ["acid_ray{e0;e0;e0;im0;im0;im0;im0}"], "intelligence": 28, "perkElemental": 45, "id": "9ef0c89b-6bca-4c86-aa55-29c8a3d74943" }
+        { "game": "BansheeLightM5", "name": "Баньши", "tier": 8, "role": "equal", "attack": 35, "defense": 35, "damage": [22.53, 22.53], "power": 6060, "reward": 24, "drop": ["bansheerobe00", "bansheerune00", "Spell Container[acid_ray]"], "spells": ["acid_ray"], "magicElemental": 65, "magicSenses": 25, "magicAstral": 25, "id": "1bab7160-f022-44e9-8f70-2cbfda479af6" },
+        { "game": "BansheeLightM6", "name": "Баньши", "tier": 11, "role": "equal", "armor": 0.001, "attack": 42, "defense": 42, "damage": [25.77, 25.77], "power": 15420, "reward": 44, "drop": ["bansheerobe00", "bansheerune00_2", "Spell Container[acid_ray{e0;im0;im0}]"], "spells": ["acid_ray{e0;im0;im0}"], "magicElemental": 75, "magicSenses": 30, "magicAstral": 30, "perkElemental": 25, "id": "f011e153-a9f3-4713-bdbb-20e1f64135f1" },
+        { "game": "BansheeLightM7", "name": "Баньши", "tier": 14, "role": "equal", "armor": 0.0016, "attack": 49, "defense": 49, "damage": [29.28, 29.28], "power": 37915, "reward": 90, "drop": ["bansheerobe00", "bansheerune00_3", "Spell Container[acid_ray{e0;e0;im0;im0;im0}]"], "spells": ["acid_ray{e0;e0;im0;im0;im0}"], "perkElemental": 35, "id": "d40b700f-2657-4b52-99d0-c6c0d58b7604" },
+        { "game": "BansheeLightM8", "name": "Баньши", "tier": 17, "role": "equal", "armor": 0.0022, "attack": 57, "defense": 57, "damage": [34.16, 34.16], "power": 89218, "reward": 194, "drop": ["bansheerobe00", "bansheerune00_4", "Spell Container[acid_ray {e0;e0;e0;im1}]"], "spells": ["acid_ray{e0;e0;e0;im0;im0;im0;im0}"], "intelligence": 28, "perkElemental": 45, "id": "9ef0c89b-6bca-4c86-aa55-29c8a3d74943" }
       ]
     }
   ],

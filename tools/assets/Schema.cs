@@ -32,16 +32,17 @@ public static class Schema
             ("veins", List(Object(["object", "material", "amount"], [("object", Whole("Номер камня на карте", int.MaxValue)), ("material", Reference("материал")),
                 ("amount", Whole("Сколько единиц материала даёт жила", AssetSet.VeinAmountLimit)), ("note", Text("Пояснение, например координаты"))])))]));
         JsonObject Number(string description) => new() { ["type"] = "number", ["minimum"] = 0, ["description"] = description };
-        yield return File("enemies.json", Object(["health", "damage", "lootNorm", "roles", "heroes", "layers", "factions", "models"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
+        yield return File("enemies.json", Object(["health", "damage", "waiting", "lootNorm", "roles", "heroes", "layers", "factions", "models"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
             ("health", Object(["percent", "perAttack", "limit"], [("percent", Number("Здоровье всех врагов, процент от записанного у префаба")),
                 ("perAttack", Number("Сколько процентов добавляет каждая единица атаки врага")), ("limit", Number("Выше этого процента правило не поднимает"))])),
-            ("damage", Object(["percent"], [("percent", Number("Урон врагов без роли, процент от мода"))])),
+            ("damage", Object(["percent"], [("percent", Number("Урон врагов, записанных с health, процент от мода"))])),
+            ("waiting", Object(["health", "damage"], [("health", Number("Здоровье врага, который ещё не собран из слоёв, процент поверх остальных правил")), ("damage", Number("Его урон, процент поверх остальных правил"))])),
             ("lootNorm", List(Object(["fromTier", "units"], [("fromTier", Number("С какой ступени врага")), ("units", Number("Норма добычи, единиц материала"))]))),
             ("roles", List(Object(["key", "name"], [("key", Text("Имя роли, его пишут в поле role у врага")), ("name", Text("Подпись")),
                 ("loss", Number("Сколько процентов здоровья враг в среднем снимает у героя своей ступени. Без loss враг не по силам, подгонять его не надо"))]))),
             ("heroes", List(Object(["tier", "health", "damage", "armor", "dodge", "period"], [("tier", Number("Ступень врага, с которым герой дерётся на равных")), ("health", Number("Здоровье героя")),
-                ("damage", Number("Средний урон удара до брони")), ("armor", Number("Броня")), ("dodge", Number("Уворот, процент")), ("period", Number("Тиков на удар, в секунде их 15"))]))),
-            ("layers", Object(["health", "heroDamage", "fist", "tolerance", "leastBlows"], [("health", Number("Здоровье голого врага, процент от героя его ступени")), ("heroDamage", Number("Урон героя без надбавки сложности, процент от записанного в heroes")),
+                ("damage", Number("Средний урон удара до брони, с материалом и силой, на нормальной сложности")), ("armor", Number("Броня")), ("dodge", Number("Уворот, процент")), ("period", Number("Тиков на удар, в секунде их 15"))]))),
+            ("layers", Object(["health", "fist", "tolerance", "leastBlows"], [("health", Number("Здоровье голого врага, процент от героя его ступени")),
                 ("fist", Number("Урон кулака, если у гуманоида нет ни оружия, ни своего урона")), ("tolerance", Number("На сколько пунктов потеря может разойтись с ролью без предупреждения")), ("leastBlows", Number("Предупреждать, если враг умирает быстрее, ударов"))])),
             ("factions", List(Object(["name"], [("name", Text("Имя, его пишут в поле faction у врага. Кто с кем враждует, решает сторона на карте, а не фракция")), ("note", Text("Пояснение"))]))),
             ("models", List(Object(["model", "missing"], [("model", Text("Имя модели из body.model")), ("missing", new JsonObject { ["type"] = "array", ["items"] = Text("Место или класс оружия и номер детали") })])))]));

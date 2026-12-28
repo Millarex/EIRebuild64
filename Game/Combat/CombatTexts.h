@@ -14,7 +14,7 @@ inline std::string Percent(float value) { return Format("%.3g%%", double(value))
 
 inline std::string Glance(const NewCombat::Settings& s)
 {
-    return s.glance > 0 ? u8"Удар, которому не хватило меткости, скользит и наносит " + Percent(s.glance) + u8" урона."
+    return s.glance > 0 ? u8"Удар, которому не хватило меткости, соскальзывает в туловище и наносит " + Percent(s.glance) + u8" урона."
                         : std::string(u8"Удар, которому не хватило меткости, проходит мимо.");
 }
 

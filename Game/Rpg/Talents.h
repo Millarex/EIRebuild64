@@ -1,5 +1,5 @@
 #pragma once
-// Новая прокачка героя: три специализации и семнадцать умений. Без движка, проверяется tests/unit/TalentTests.cpp.
+// Новая прокачка героя: три специализации и восемнадцать умений. Без движка, проверяется tests/unit/TalentTests.cpp.
 // Правила и числа описаны в docs/specs/024-progression.md, сами числа лежат в NewCombat::Settings (F10, «Бой»).
 // Старые умения мода (cPerks) остались врагам и спутникам, их порядок и действие не менялись.
 #include "../Combat/NewCombat.h"
@@ -16,6 +16,7 @@ enum Id {
     Surgeon, Assassin, Moment,                              // Хирург, Убийца, Лови момент
     Weave, Fire, Water, Air, Source,                        // Беглое плетение, Огонь, Вода, Воздух, Исток
     Hunter, SecondSkin, Ambidexter, IronWill, BladeMagic,   // Глаза хищника, Вторая кожа, Амбидекстр, Железная воля, Меч и магия
+    SteadyHand,                                             // Твёрдая рука
     Count
 };
 constexpr int kLevels = 3;
@@ -58,6 +59,7 @@ inline const Info& Of(int id)
         {u8"Амбидекстр", Need::All, Dexterity, Strength, "", kIconHands, u8"ответ в полную силу"},
         {u8"Железная воля", Need::All, Strength, Intelligence, "\x85", -1, u8"урон меньше на треть"},
         {u8"Меч и магия", Need::All, Dexterity, Intelligence, "", kIconBladeMagic, u8"на 45%"},
+        {u8"Твёрдая рука", Need::One, Dexterity, Dexterity, "", kIconHands, ""},
     };
     return table[id];
 }
@@ -176,7 +178,7 @@ inline std::string Describe(int id, const NewCombat::Settings& s)
     case Reap: return Text(u8"Двуручное задевает соседа. Он получает %.0f%% урона, который прошёл по первому.", s.reapShare);
     case Bell: return Text(u8"Дробящее попало в голову: враг оглушён на %.0f сек, даже если шлем всё поглотил. Одного врага не чаще раза в %.0f сек.", s.bellSeconds, s.bellPause);
     case Rage: return Text(u8"Убили врага: %.0f сек удары и чтение быстрее на %.0f%%.", s.rageSeconds, s.rageSpeed);
-    case Surgeon: return Text(u8"Ваши раны на руках и ногах действуют на %.0f%% сильнее: враг раньше перестаёт бегать, бьёт и читает медленнее.", s.surgeonDepth);
+    case Surgeon: return Text(u8"Только ближний бой. Ваши раны на руках и ногах действуют на %.0f%% сильнее: враг раньше перестаёт бегать, бьёт и читает медленнее.", s.surgeonDepth);
     case Assassin: return Text(u8"Кинжал из скрытности бьёт сильнее на %.0f%%.", s.assassinDamage);
     case Moment: return Text(u8"Враг ударил вскользь или вы парировали удар: следующее действие быстрее на %.0f%%.", s.momentSpeed);
     case Weave: return Text(u8"Посох и простые заклинания быстрее на %.0f%%. Простые читаются около 3 секунд.", s.weaveSpeed);
@@ -190,6 +192,7 @@ inline std::string Describe(int id, const NewCombat::Settings& s)
         Text(u8"Парировали удар: вторая рука сразу отвечает в %.0f%% силы.", s.replyDamage);
     case IronWill: return Text(u8"Пока читаете, урон по вам меньше на %.0f%%. ", s.willGuard) +
         Text(u8"Каждый пропущенный удар удешевляет это заклинание на %.0f%%, но не больше чем на %.0f%%.", s.willDiscount, s.willDiscountMax);
+    case SteadyHand: return u8"Лук и арбалет. Прицельная стрела, которая вышла скользящей, остаётся там, куда вы целились. Без умения она уходит в корпус.";
     case BladeMagic: return Text(u8"После внезапной атаки в ближнем бою следующее заклинание читается быстрее на %.0f%%.", s.ambushCast);
     }
     return {};

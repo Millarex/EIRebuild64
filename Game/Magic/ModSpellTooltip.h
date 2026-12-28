@@ -1,4 +1,5 @@
 #pragma once
+#include "../Core/Difficulty.h"
 #include "../Rpg/RPGSystem.h"
 #include "SpellSystem.h"
 #include "../Rpg/PerkDatabase.h"
@@ -29,7 +30,7 @@ inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
     const bool wise = stats.cPerks[31] == 1;
     const float intelligenceMod = float((stats.cIntelligence * 0.01 - 0.25) * 2 * wise);
     const float attributeMod = (std::max)(0.0f, attacking ? 1 + intelligenceMod : 1.0f);
-    const float effectDifficulty = attacking ? 1 + difficulty * 0.25f : 1.0f;
+    const float effectDifficulty = attacking ? Difficulty::HeroDamage(difficulty) : 1.0f;
 
     float action = stats.cAction;
     if (std::abs(action) > 0.00001f) action = 15.0f / action;

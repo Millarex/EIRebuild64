@@ -447,6 +447,7 @@
     <ClInclude Include="Game\Core\GameBase.h" />
     <ClInclude Include="Game\Diagnostics\GameJournal.h" />
     <ClInclude Include="Game\GameMain.h" />
+    <ClInclude Include="Game\Core\Difficulty.h" />
     <ClInclude Include="Game\Core\GeneralSettings.h" />
     <ClInclude Include="Game\AI\GeneralUnitLogic.h" />
     <ClInclude Include="Game\Graphics\Geometry.h" />

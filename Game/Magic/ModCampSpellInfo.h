@@ -24,7 +24,7 @@ inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
     const bool attacking = id <= SPELL_ID_POISONFOG || id == SPELL_ID_VAMP;
     const float intelligenceMod = float((stats.cIntelligence * 0.01 - 0.25) * 2 * stats.cPerks[31]);
     const float attribute = (std::max)(0.0f, 1 + (attacking ? intelligenceMod : 0));
-    const float effectDifficulty = attacking ? 1 + difficulty * 0.25f : 1.0f;
+    const float effectDifficulty = attacking ? Difficulty::HeroDamage(difficulty) : 1.0f;
     const float power = spell.GetPower() + additional;
     const float bonus = attacking ? power * skillMod * attribute * effectDifficulty - power : 0;
     float action = stats.cAction;

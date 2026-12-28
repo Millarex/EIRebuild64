@@ -1,8 +1,9 @@
 {
   "$schema": "../_schema/enemies.json",
-  "note": "Общие правила врагов: одна правка меняет всех. Урон врага с ролью (role) сборщик выводит из доли здоровья, которую он снимает у героя своей ступени heroes. Множитель здоровья вида (kindHealth) стоит в файле вида, личная поправка (ownHealth, ownDamage) у префаба. Врага без health сборщик собирает из слоёв по разделу layers: tools/assets/docs/enemies.md. Как складываются: docs/architecture/game-data.md.",
+  "note": "Общие правила врагов. Врага без health сборщик собирает из слоёв: голый враг по разделу layers, шкура, броня, оружие. Роль (role) говорит, сколько здоровья он должен снять у героя heroes своей ступени, сборщик это проверяет. Остальные враги ждут своей очереди: их здоровье и урон складываются из health, damage, вида и личной поправки, а сверху действует waiting. Подробно: tools/assets/docs/enemies.md, docs/architecture/game-data.md.",
   "health": { "percent": 128, "perAttack": 0.65, "limit": 180 },
   "damage": { "percent": 80 },
+  "waiting": { "health": 80, "damage": 85 },
   "lootNorm": [
     { "fromTier": 0, "units": 3 },
     { "fromTier": 13, "units": 5 },
@@ -16,21 +17,21 @@
     { "key": "beyond", "name": "Не по силам: обходят или возвращаются позже" }
   ],
   "heroes": [
-    { "tier": 3, "health": 48.8, "damage": 14.8, "armor": 0.7, "dodge": 15.0, "period": 50 },
-    { "tier": 4, "health": 49.4, "damage": 16.0, "armor": 0.7, "dodge": 15.3, "period": 50 },
-    { "tier": 5, "health": 50.2, "damage": 17.0, "armor": 0.75, "dodge": 15.5, "period": 50 },
-    { "tier": 6, "health": 51.5, "damage": 17.5, "armor": 1, "dodge": 15.8, "period": 50 },
-    { "tier": 7, "health": 53.3, "damage": 19.2, "armor": 1.15, "dodge": 16.1, "period": 50 },
-    { "tier": 8, "health": 56.4, "damage": 21.1, "armor": 1.28, "dodge": 16.3, "period": 55 },
-    { "tier": 10, "health": 61.2, "damage": 24.3, "armor": 1.4, "dodge": 16.9, "period": 55 },
-    { "tier": 12, "health": 66.6, "damage": 26.9, "armor": 1.4, "dodge": 17.4, "period": 55 },
-    { "tier": 13, "health": 70.9, "damage": 28.2, "armor": 1.6, "dodge": 17.6, "period": 55 },
-    { "tier": 16, "health": 80, "damage": 32.1, "armor": 2.24, "dodge": 18.4, "period": 55 },
-    { "tier": 19, "health": 91.4, "damage": 36.6, "armor": 2.84, "dodge": 19.2, "period": 55 },
-    { "tier": 22, "health": 101.7, "damage": 42.2, "armor": 3.99, "dodge": 20.0, "period": 55 },
-    { "tier": 24, "health": 110.7, "damage": 45.9, "armor": 4.76, "dodge": 20.5, "period": 55 }
+    { "tier": 3, "health": 48.8, "damage": 11.84, "armor": 0.7, "dodge": 15.0, "period": 50 },
+    { "tier": 4, "health": 49.4, "damage": 12.8, "armor": 0.7, "dodge": 15.3, "period": 50 },
+    { "tier": 5, "health": 50.2, "damage": 13.6, "armor": 0.75, "dodge": 15.5, "period": 50 },
+    { "tier": 6, "health": 51.5, "damage": 14, "armor": 1, "dodge": 15.8, "period": 50 },
+    { "tier": 7, "health": 53.3, "damage": 15.36, "armor": 1.15, "dodge": 16.1, "period": 50 },
+    { "tier": 8, "health": 56.4, "damage": 16.88, "armor": 1.28, "dodge": 16.3, "period": 55 },
+    { "tier": 10, "health": 61.2, "damage": 19.44, "armor": 1.4, "dodge": 16.9, "period": 55 },
+    { "tier": 12, "health": 66.6, "damage": 21.52, "armor": 1.4, "dodge": 17.4, "period": 55 },
+    { "tier": 13, "health": 70.9, "damage": 22.56, "armor": 1.6, "dodge": 17.6, "period": 55 },
+    { "tier": 16, "health": 80, "damage": 25.68, "armor": 2.24, "dodge": 18.4, "period": 55 },
+    { "tier": 19, "health": 91.4, "damage": 29.28, "armor": 2.84, "dodge": 19.2, "period": 55 },
+    { "tier": 22, "health": 101.7, "damage": 33.76, "armor": 3.99, "dodge": 20.0, "period": 55 },
+    { "tier": 24, "health": 110.7, "damage": 36.72, "armor": 4.76, "dodge": 20.5, "period": 55 }
   ],
-  "layers": { "health": 70, "heroDamage": 80, "fist": 5, "tolerance": 10, "leastBlows": 3 },
+  "layers": { "health": 70, "fist": 5, "tolerance": 10, "leastBlows": 2.5 },
   "factions": [
     { "name": "Хару", "note": "Клан орков" },
     { "name": "Грозар", "note": "Клан орков" },

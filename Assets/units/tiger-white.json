@@ -20,8 +20,8 @@
         "armor": 6.14, "noDeathFear": true, "bodyTall": 1
       },
       "prefabs": [
-        { "game": "TigerRedF9", "name": "Матёрый тигр", "tier": 17, "role": "seasoned", "health": 114, "attack": 58, "defense": 58, "damage": [18.77, 22.94], "power": 62933, "reward": 194, "drop": ["material.tiger hide [4]", "material.thick [4]", "material.dry bones [5]", "wmeat4", "wmeat3"], "id": "d9319a76-d147-4988-8c21-0e7226412f5e" },
-        { "game": "TigerRedF10", "name": "Тигр-людоед", "tier": 20, "role": "strong", "health": 145, "attack": 73, "defense": 73, "damage": [24.4, 29.82], "attackCost": 53, "power": 137081, "reward": 1425, "drop": ["tigerhead00", "material.tiger hide [6]", "material.tanned thin [3]", "material.dry bones [5]", "wmeat4", "wmeat4"], "id": "dc7acea0-6c78-4c18-aae7-a94d7810dbb9" }
+        { "game": "TigerRedF9", "name": "Матёрый тигр", "tier": 17, "role": "seasoned", "kindHealth": 130, "attack": 58, "defense": 58, "damage": [9.83, 12.01], "power": 62933, "reward": 194, "drop": ["material.tiger hide [4]", "material.thick [4]", "material.dry bones [5]", "wmeat4", "wmeat3"], "id": "d9319a76-d147-4988-8c21-0e7226412f5e" },
+        { "game": "TigerRedF10", "name": "Тигр-людоед", "tier": 20, "role": "strong", "kindHealth": 130, "attack": 73, "defense": 73, "damage": [14.24, 17.4], "attackCost": 53, "power": 137081, "reward": 1425, "drop": ["tigerhead00", "material.tiger hide [6]", "material.tanned thin [3]", "material.dry bones [5]", "wmeat4", "wmeat4"], "id": "dc7acea0-6c78-4c18-aae7-a94d7810dbb9" }
       ]
     },
     {
@@ -43,7 +43,7 @@
     }
   ],
   "prefabs": [
-    { "game": "TigerRedF8F", "name": "Матёрая тигрица", "tier": 15, "role": "seasoned", "health": 106, "armor": 6.14, "attack": 53, "defense": 53, "damage": [18.77, 22.94], "power": 44293, "reward": 131, "drop": ["material.tiger hide [3]", "material.thick [3]", "material.dry bones [4]", "wmeat3", "wmeat3", "wmeat3"], "dexterity": 36, "noDeathFear": true, "bodyTall": 1, "id": "747d32c0-cce5-40b3-91ee-390e858209ce" },
+    { "game": "TigerRedF8F", "name": "Матёрая тигрица", "tier": 15, "role": "seasoned", "kindHealth": 130, "armor": 6.14, "attack": 53, "defense": 53, "damage": [8.57, 10.47], "power": 44293, "reward": 131, "drop": ["material.tiger hide [3]", "material.thick [3]", "material.dry bones [4]", "wmeat3", "wmeat3", "wmeat3"], "dexterity": 36, "noDeathFear": true, "bodyTall": 1, "id": "747d32c0-cce5-40b3-91ee-390e858209ce" },
     { "game": "TigerWhiteF7F", "name": "Белая тигрица", "tier": 17, "health": 114, "attack": 58, "defense": 58, "damage": [18.77, 22.94], "power": 62933, "reward": 194, "drop": ["material.tiger hide white [6]", "material.thick [4]", "material.dry bones [5]", "wmeat3", "wmeat2", "wmeat2"], "bodyTall": 0.6, "id": "5a26f5be-ee1b-4369-aaa9-54505c2c2c9c" },
     { "game": "TigerWhiteF9F", "name": "Белая тигрица", "tier": 20, "health": 133, "attack": 68, "defense": 68, "damage": [24.4, 29.82], "power": 137081, "reward": 425, "drop": ["material.tiger hide white [7]", "material.tanned thin [3]", "material.dry bones [5]", "wmeat4", "wmeat4"], "skillGeneral": 40, "skillTame": 40, "bodyTall": 1.1, "id": "b56c7afd-0dfa-4b99-9b9d-02c4610b3aa6" },
     { "game": "TigerWhiteF11F", "name": "Белая тигрица", "tier": 24, "health": 172, "attack": 84, "defense": 84, "damage": [31.89, 38.99], "power": 429814, "reward": 1378, "drop": ["material.tiger hide white [8]", "material.tanned thin [5]", "material.dry bones [5]", "wmeat5", "wmeat5", "wmeat3"], "strength": 37, "skillGeneral": 50, "skillTame": 50, "id": "2e641490-51df-4e56-8080-fd6280ac71d3" }

@@ -227,6 +227,7 @@ bool CUnitServer::DetermineNewHit(SRPGAttackPortion &portion, NewCombat::Strike 
     observed.Modern(strike.accuracy, bonus, strike.aimed ? NewCombat::PartPenalty(rules, strike.part) : 0, target.dodge, chance, roll);
     strike.glance = hit ? 1 : NewCombat::GlanceShare(rules);
     portion.fpToHit = strike.glance > 0 ? FLT_MAX : -FLT_MAX;
+    portion.hl = static_cast<ERPGHitLocations>(NewCombat::LandingPart(strike, strike.part, !hit));
     if (!hit && Talents::Has(rpgUnitStats, Talents::Moment)) // «Лови момент»: враг ударил вскользь или промахнулся
         talents.moment = Talents::State::After(theWorldServer.GetSegmentTimeCounter(), Talents::kReadySeconds);
     return strike.glance > 0;

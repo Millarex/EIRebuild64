@@ -15,6 +15,7 @@
 #include "../Combat/CombatFeed.h"
 #include "../Combat/NewCombatRules.h"
 #include "../Rpg/ModCampStats.h"
+#include "../Core/Difficulty.h"
 #include "../Core/GeneralSettings.h"
 #include "../AI/SocialStealthLua.h"
 #include "../Diagnostics/EngineDiagnostics.h"
@@ -286,10 +287,15 @@ void CModPackage::LoadLootNorm(){
  });
 }
 void CModPackage::LoadEnemyDamage(){
- enemyDamage.clear();
+ enemyDamage.clear();layeredEnemies.clear();
  ReadOwnTable("EnemyDamage",2,[&](int at){
   if(lua_type(state,at)!=LUA_TSTRING||!lua_isnumber(state,at+1)||lua_tonumber(state,at+1)<0)return false;
   enemyDamage[lua_tostring(state,at)]=float(lua_tonumber(state,at+1)*.01);
+  return true;
+ });
+ ReadOwnTable("LayeredEnemies",1,[&](int at){
+  if(lua_type(state,at)!=LUA_TSTRING)return false;
+  layeredEnemies.insert(lua_tostring(state,at));
   return true;
  });
 }
@@ -581,6 +587,7 @@ bool CModPackage::RecalcUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,CUn
  }
  ModStats::Armor(stagedCommon,unit,npcArmorCalculation);
  float effects[53]={};for(int i=0;i<unit.GetSpellEffects().GetSize();i++){const auto&e=unit.GetSpellEffects()[i];int id=e.GetEffectType();float power=e.GetPower();if(id>=0&&id<53){if(!std::isfinite(power))throw statsFailure("Non-finite spell effect",staged,stagedCommon);effects[id]=(std::max)(effects[id],power);}}
+ ModLua::HeroHealthDifficulty healthDifficulty(unit.GetID()>=1000000000u&&unit.GetID()<2000000000u);
  BeginCallback("RecalcUnitStatsJmv");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&stagedCommon,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);lua_pushboolean(state,true);lua_pushboolean(state,true);lua_pushstring(state,unit.GetPrototype()->szName);lua_pushboolean(state,true);Call(8,0);
  bool npc=unit.GetOwner()==nullptr;ArmorModifiers mods;bool hasMods=false;
  if(npc&&npcTrickster){int level=(std::min)(3,int(staged.cPerks[11]));if(level>0){const float day[]={0,1,3,6},night[]={0,.15f,.30f,.65f},speed[]={1,1.05f,1.1f,1.2f};staged.senses[RPGS_SIGHT].fpEffectiveValue=(std::max)(staged.senses[RPGS_SIGHT].fpEffectiveValue,staged.senses[RPGS_SIGHT].fpBaseValue+day[level]);staged.senses[RPGS_INFRA].fpEffectiveValue=(std::max)(staged.senses[RPGS_INFRA].fpEffectiveValue,staged.senses[RPGS_INFRA].fpBaseValue*(1+night[level]));staged.move.fpEffectiveValue*=speed[level];}}
@@ -2029,7 +2036,7 @@ float CModPackage::MagicMultiplier(CUnit&attacker,const SRPGAttackPortion&ap){
  auto finish=[&](const char*fn,int n){Call(n,1);float result=CombatNumber(state,fn);lua_pop(state,1);return result;};
  auto*server=AuthoritativeServer(&attacker);if(!server)throw std::runtime_error("Magic attacker has no server stats");SRPGUnitStats attackStats=*server->GetRPGStats();BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,&attacker,frame.scope);ModLua::Push(state,&attackStats,frame.scope);lua_pushnumber(state,attackStats.psIntelligence.fpEffectiveValue);float wise=finish("GetWiseManDamageModiferLS",3);
  BeginCallback("GetComplexSummStats");ModLua::Push(state,&attacker,frame.scope);lua_pushinteger(state,12);const float complex=finish("GetComplexSummStats",2);
- const float multiplier=wise*(.8f+(CombatInt(skill)*30.f/120.f)/100.f)*(attacker.GetOwner()?1+theSettings.nDifficultyLevel*.25f:1)*(1+complex);
+ const float multiplier=wise*(.8f+(CombatInt(skill)*30.f/120.f)/100.f)*(attacker.GetOwner()?Difficulty::HeroDamage(theSettings.nDifficultyLevel):1)*(1+complex);
  if(!std::isfinite(multiplier))throw std::runtime_error("Invalid magic multiplier");return multiplier;
 }
 ModCombat::Defense CModPackage::IncomingAttack(const SRPGUnitStats&stats,CUnit&unit,CUnit*attacker,const SRPGAttackPortion&ap,int roll){
@@ -2082,7 +2089,7 @@ float CModPackage::ScaleCustomMagic0(CUnit&attacker,const SRPGAttackPortion&ap,f
  CallbackFrame frame(state);int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}
  auto*client=attacker.GetUserUnitStats();int intelligence=int(client->cIntelligence)-25,perkType=type==4?5:type==5?4:type;
  float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL]);skill+=client->GetPerkModifier(RPGPRK_FIRE+perkType-3);
- int totalSkill=CombatInt(skill+intelligence);float skillModifier=.8f+(totalSkill*30.f/120.f)/100.f,difficulty=attacker.GetOwner()?1+theSettings.nDifficultyLevel*.25f:1;
+ int totalSkill=CombatInt(skill+intelligence);float skillModifier=.8f+(totalSkill*30.f/120.f)/100.f,difficulty=attacker.GetOwner()?Difficulty::HeroDamage(theSettings.nDifficultyLevel):1;
  auto*server=AuthoritativeServer(&attacker);if(!server)throw std::runtime_error("Custom0 magic attacker has no stats");SRPGUnitStats staged=*server->GetRPGStats();frame.scope->unit=&attacker;frame.scope->stagedStats=&staged;
  BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,&attacker,frame.scope);ModLua::Push(state,&staged,frame.scope);lua_pushnumber(state,staged.psIntelligence.fpEffectiveValue);Call(3,1);float wise=CombatNumber(state,"GetWiseManDamageModiferLS");lua_pop(state,1);
  BeginCallback("GetComplexSummStats");ModLua::Push(state,&attacker,frame.scope);lua_pushinteger(state,12);Call(2,1);float complexModifier=1+CombatNumber(state,"GetComplexSummStats");lua_pop(state,1);

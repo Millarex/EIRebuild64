@@ -35,7 +35,7 @@ public sealed class EnemyOutfitter(AssetSet assets, ItemCatalog items, EnemyLaye
 
         Suggestions Try(string source, Pool pool)
         {
-            var outfits = Outfits(asset, pool, pins).Where(outfit => !layers.Mistakes(asset, outfit, role).Any()).ToArray();
+            var outfits = Outfits(asset, pool, pins).Where(outfit => !layers.Mistakes(asset, outfit, role).Any() && !layers.Unseen(asset, outfit).Any()).ToArray();
             // Грубо считаем всех, точно только тех, кто близок к роли.
             Suggestion Fight(Outfit outfit, int fights)
             {

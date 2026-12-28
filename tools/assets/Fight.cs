@@ -150,6 +150,7 @@ public static class Fight
         var part = RandomPart[(int)(dice.Roll() * .2f) % 20];
         float critRoll = dice.Roll(), strength = dice.Roll() * .01f;
         var glanced = dice.Roll() >= Math.Clamp(from.Accuracy - to.Dodge, LeastHit, MostHit);
+        if (glanced) part = Body; // скользящий удар соскальзывает в корпус: NewCombat::LandingPart
         var crit = !glanced && critRoll < from.CritChance;
         var main = Array.IndexOf(from.Share, from.Share.Max());
         var multiplier = 1 + (!crit ? 0 : from.CritPower >= 0 ? from.CritPower : main == Piercing ? PiercingCrit : Crit) * .01f;

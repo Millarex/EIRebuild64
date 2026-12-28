@@ -1081,7 +1081,7 @@ void CI3DObjectItemInfo::FormTextInfo()
 							{
 								if (!NewCombat::OldDamage(pWeapon))
 								{
-									const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
+									const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
 									damageMin = sheet.damage.low * difficulty;
 									damageMax = sheet.damage.high * difficulty;
 								}
@@ -3276,7 +3276,7 @@ void CI3DObjectItemInfo::OutputNewSkill(CRect &rc, CPersonage &pers, bool archer
     line(u8"Меткость", step(now.accuracy, next.accuracy), INV_COLOR_INFO);
     if (!NewCombat::OldDamage(weapon))
     {
-        const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
+        const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
         const float low = now.damage.low * difficulty, better = next.damage.low * difficulty;
         line(u8"Урон от", CombatReport::Format(low == better ? "%.1f" : "%.1f > %.1f", low, better), INV_COLOR_INFO);
         line(u8"Урон до", CombatReport::Format("%.1f", now.damage.high * difficulty), INV_COLOR_INFO);
@@ -4673,13 +4673,12 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_RIGHT);
 					rc += shift;
 					float dificulty_mod = 1.0f;
-					dificulty_mod = 1.0f + theSettings.nDifficultyLevel * 0.25f;
+					dificulty_mod = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
 					float sum = (skill_mod + attr_mod + perk_mod + enc_mod + wperk_mod + complexityModifier);
 					if (pTxtMng->GetText("string infoitem_64")) pTxtMng->GetLine(szTmp);
 					if (pTxtMng->GetText("string infoskill_53")) pTxtMng->GetLine(szTmp2);
-					int difficultyDraw = theSettings.nDifficultyLevel == 1 ? 2 : 1;
 					if(dificulty_mod > 1)
-						szOut.Format("%s(%d %s)", szTmp.GetString(), difficultyDraw,  szTmp2.GetString());
+						szOut.Format("%s(1 %s)", szTmp.GetString(), szTmp2.GetString());
 					else
 						szOut.Format("%s", szTmp.GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, INV_COLOR_INFO, DT_LEFT);

@@ -849,6 +849,9 @@
     <ClInclude Include="Game\GameMain.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Core\Difficulty.h">
+      <Filter>Game\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Core\GeneralSettings.h">
       <Filter>Game\Core</Filter>
     </ClInclude>

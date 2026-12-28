@@ -71,7 +71,7 @@ enum ERPGAutoSkills // implicit automatic skills
 // **                                  PERKS                                     ** //
 // ******************************************************************************** //
 const DWORD RPG_NUM_PERKS = 36; // real number of unique perks
-const DWORD RPG_NUM_TALENTS = 24; // новая прокачка героя, порядок в Talents.h; занято 20
+const DWORD RPG_NUM_TALENTS = 24; // новая прокачка героя, порядок в Talents.h; занято 21
 enum ERPGPerks
 {
     // weapon (0)

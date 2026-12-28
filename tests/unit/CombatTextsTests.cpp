@@ -17,7 +17,7 @@ bool Has(const std::string& text, const char* part) { return text.find(part) != 
 TEST_CASE("Справка и карточки берут числа из настроек боя")
 {
     NewCombat::Settings s;
-    CHECK(Has(CombatTexts::Of("tutor zt15_text_screen4", s), u8"голова на 30%"));
+    CHECK(Has(CombatTexts::Of("tutor zt15_text_screen4", s), u8"голова на 20%"));
     s.headPenalty = 12; s.strengthDamage = 2.5f; s.overloadPenalty = 3; s.backstabDamage = 80;
     CHECK(Has(CombatTexts::Of("tutor zt15_text_screen4", s), u8"голова на 12%"));
     CHECK(Has(CombatTexts::Of("perk strength_desc", s), "2.5%"));

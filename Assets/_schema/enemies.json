@@ -6,6 +6,7 @@
   "required": [
     "health",
     "damage",
+    "waiting",
     "lootNorm",
     "roles",
     "heroes",
@@ -58,7 +59,27 @@
         "percent": {
           "type": "number",
           "minimum": 0,
-          "description": "Урон врагов без роли, процент от мода"
+          "description": "Урон врагов, записанных с health, процент от мода"
+        }
+      }
+    },
+    "waiting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "health",
+        "damage"
+      ],
+      "properties": {
+        "health": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Здоровье врага, который ещё не собран из слоёв, процент поверх остальных правил"
+        },
+        "damage": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Его урон, процент поверх остальных правил"
         }
       }
     },
@@ -138,7 +159,7 @@
           "damage": {
             "type": "number",
             "minimum": 0,
-            "description": "Средний урон удара до брони"
+            "description": "Средний урон удара до брони, с материалом и силой, на нормальной сложности"
           },
           "armor": {
             "type": "number",
@@ -163,7 +184,6 @@
       "additionalProperties": false,
       "required": [
         "health",
-        "heroDamage",
         "fist",
         "tolerance",
         "leastBlows"
@@ -173,11 +193,6 @@
           "type": "number",
           "minimum": 0,
           "description": "Здоровье голого врага, процент от героя его ступени"
-        },
-        "heroDamage": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Урон героя без надбавки сложности, процент от записанного в heroes"
         },
         "fist": {
           "type": "number",

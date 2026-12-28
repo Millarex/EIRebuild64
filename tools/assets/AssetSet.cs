@@ -204,7 +204,7 @@ public sealed partial class AssetSet
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
     static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm", "roles", "heroes", "factions", "models"];
-    static readonly string[] Sections = ["body", "defaults", "health", "damage", "layers"];
+    static readonly string[] Sections = ["body", "defaults", "health", "damage", "waiting", "layers"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {
