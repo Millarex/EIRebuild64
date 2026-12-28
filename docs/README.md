@@ -53,6 +53,8 @@
 - [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
+- [Длинный маршрут в Развалинах, столкновения и ближний бой](research/navigation-and-collisions.md)
+- [Стоимость решений врагов и план замеров](research/enemy-decisions-cost.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)
 - [Как думают враги: зрение, тревога, выбор цели](engine/enemy-ai.md)
 - [Магия: урон, мана, чтение, руны, все заклинания](engine/magic.md)
