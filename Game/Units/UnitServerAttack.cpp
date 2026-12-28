@@ -1086,6 +1086,31 @@ void CUnitServer::CheckChaseRecovery()
     LogChaseStop("animation");
 }
 
+bool CUnitServer::InMeleeReach(CUnit *target)
+{
+    SUnitBasicCmd cmd;
+    cmd.MakeAttack(target);
+    return IsTargetReachable(cmd) && distanceXY2(target->GetCP(), lpUnit->GetCP()) <= sqr(GetHitDist(cmd));
+}
+
+// Asks for a place without taking a turn in the queue; a refusal is remembered there for 1.5 s.
+bool CUnitServer::ApproachOpen(CUnit *target)
+{
+    if (InMeleeReach(target))
+        return true;
+    auto &map = ((CWorldServer *)GetWorld())->aiMap;
+    auto &nav = map.Navigation();
+    SUnitBasicCmd cmd;
+    cmd.MakeAttack(target);
+    const float distance = sqrtf(distanceXY2(target->GetCP(), lpUnit->GetCP()));
+    Navigation::Location place;
+    bool deferred = false;
+    return IsTargetReachable(cmd) &&
+           nav.AttackPosition(lpUnit, target, nav.Position(target, map), GetHitDist(cmd),
+                              lpUnit->GetMaxAttackPathLength(distance) + 5, place, &deferred, true) &&
+           !deferred;
+}
+
 void CUnitServer::MoveToTarget()
 {
     CorePerf::Timer timing(CorePerf::CombatApproach);
@@ -1096,6 +1121,7 @@ void CUnitServer::MoveToTarget()
 
     // Preserve a terminal failure until ExecAttack hands it to the AI.
     if(L1IsMoveFailed())return;
+    blockedApproach=-1;
     lpUnit->bNeedFastPath = TRUE;
     // if we need to move to the point of use or point of cast destination
     if (curCommand.HasPointOfUse() || curCommand.pTarget.IsEmpty())
@@ -1222,6 +1248,7 @@ void CUnitServer::MoveToTarget()
                 found = pWS->aiMap.Navigation().AttackPosition(lpUnit, (CUnit *)pTarget,
                     {ptDest.x, ptDest.y, 0}, fpHitDist, fpMaxPathLength, approach, &deferred,false,&wait);
                 if (deferred) {
+                    if(wait==Navigation::ApproachWait::Blocked)blockedApproach=pTarget->GetID();
                     if(RuntimeDiagnostics::Enabled())
                         LogChaseStop(wait==Navigation::ApproachWait::Queue?"queue":
                                      wait==Navigation::ApproachWait::Updating?"updating":"no_path");
@@ -1237,6 +1264,7 @@ void CUnitServer::MoveToTarget()
             else
                 theWorldServer.aiMap.RemoveObject(pTarget);
             if (!found) {
+                blockedApproach=pTarget->GetID();
                 LogChaseStop("no_path");
                 GameJournal::Event("NAV","attack_failed","unit=%d target=%d reason=no_free_destination reach=%.3f",lpUnit->GetID(),pTarget->GetID(),fpHitDist);
                 theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
@@ -1358,6 +1386,7 @@ void CUnitServer::StartAttack()
                     bPredictTarget = false;
             }
             // start attack itself
+            blockedApproach=-1;
             BYTE nSoundSet = 0;
             if (curCommand.cmd == UC_ATTACK)
             {

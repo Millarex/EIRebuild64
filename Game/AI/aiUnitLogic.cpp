@@ -1924,6 +1924,54 @@ static CUnit* PursuitTarget(CAIUnitLogic& logic, CMapObject* current)
     return victim->IsEnemy(hero) ? victim : nullptr;
 }
 
+// The order stays in pTarget while the hero strikes a neighbour, so it survives the detour and a save.
+bool CUMPlayer::FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *current)
+{
+    CUnit *hero = logic.GetUnit();
+    CUnitServer *server = logic.GetUnitServer();
+    CUnit *wanted = ordered ? ordered : current;
+    if (!wanted || wanted->IsDead() || !IsVisibleTarget(logic, wanted))
+        return false;
+    CUnit *neighbour = nullptr;
+    auto findNeighbour = [&]() {
+        float nearest = 1e30f;
+        for (POSITION pos = logic.environment.visibleUnits.GetHeadPosition(); pos;)
+        {
+            CUnit *unit = logic.environment.visibleUnits.GetNext(pos);
+            if (!unit || unit == wanted || unit->IsDead() || !unit->IsEnemy(hero) ||
+                !static_cast<CUnitServer *>(unit->GetUnitSpecific())->logic.IsEngaging(hero) ||
+                !server->InMeleeReach(unit))
+                continue;
+            const float distance = distanceXY2(unit->GetCP(), hero->GetCP());
+            if (distance < nearest)
+            {
+                nearest = distance;
+                neighbour = unit;
+            }
+        }
+        return neighbour != nullptr;
+    };
+    const bool detoured = ordered && current && current != ordered && !current->IsDead() && logic.IsAttacking();
+    switch (MeleePursuit::Surrounded(detoured,
+        [&] { return server->ApproachBlocked(wanted); }, [&] { return server->ApproachOpen(wanted); },
+        [&] { return server->InMeleeReach(current); }, findNeighbour))
+    {
+    case MeleePursuit::Detour::None:
+        return false;
+    case MeleePursuit::Detour::Keep:
+        break;
+    case MeleePursuit::Detour::Return:
+        GameJournal::Event("AI", "surrounded", "unit=%d target=%d action=return", hero->GetID(), wanted->GetID());
+        logic.StartPlayerAttack(wanted, pursuit.aim, pursuit.run, ACK_NOTHING);
+        break;
+    case MeleePursuit::Detour::Neighbour:
+        GameJournal::Event("AI", "surrounded", "unit=%d target=%d action=neighbour neighbour=%d", hero->GetID(), wanted->GetID(), neighbour->GetID());
+        logic.StartAttack(neighbour);
+        break;
+    }
+    return true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
 {
     CUnit *pThis = logic.GetUnit();
@@ -1935,6 +1983,8 @@ void CUMPlayer::SeekTargets(CAIUnitLogic &logic)
         auto* current = PursuitTarget(logic, logic.GetCurrentTarget());
         if (cmdState == PC_IDLE && (logic.IsAttacking() || logic.IsIdling()) && (ordered || current))
         {
+            if (FightSurrounded(logic, ordered, current))
+                return;
             auto* hit = logic.GetLastHitBy();
             const bool interrupted = hit && hit != current && !logic.WasHitByAlly();
             auto* victim = MeleePursuit::Select(ordered, current, interrupted,
@@ -3634,7 +3684,7 @@ void CAIUnitLogic::ResetLogic()
     SetLogic(alarmLogics[(int)nCurrentAlarm], nCurrentAlarm);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-void CAIUnitLogic::StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, bool bRun)
+void CAIUnitLogic::StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, bool bRun, DWORD dwAck)
 {
     if (!GetUnit()->IsHero())
     {
@@ -3647,7 +3697,7 @@ void CAIUnitLogic::StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, b
     }
     state = US_ATTACK;
     pTarget = pVictim;
-    pUnitServer->CmdAttack(pTarget, hl, bRun, ACK_HERO_ACK_ATTACK);
+    pUnitServer->CmdAttack(pTarget, hl, bRun, dwAck);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CAIUnitLogic::StartUsingSkill(CMapObject *pVictim, int nSkill, int nItemID, bool bRun)

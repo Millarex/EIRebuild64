@@ -649,9 +649,13 @@ void CUnitServer::CmdAttack(CMapObject *pTarget, ERPGHitLocations hl, bool bRun,
         nextCommand.Clear();
         return;
     }
+    blockedApproach=-1;
     if (!FindAttackPath(nextCommand, dwAck))
     {
-        if (pTarget->WhoAmI()==HPC_UNIT && HasBodyMeleeAttack()) bLcCommandFail=true;
+        if (pTarget->WhoAmI()==HPC_UNIT && HasBodyMeleeAttack()) {
+            bLcCommandFail=true;
+            blockedApproach=pTarget->GetID();
+        }
         nextCommand.Clear();
     }
 }

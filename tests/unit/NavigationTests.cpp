@@ -347,6 +347,32 @@ TEST_CASE("Player order survives another hit and resumes after casting")
     CHECK(select(&runner,&runner,false)==nullptr);
 }
 
+TEST_CASE("Surrounded hero strikes a neighbour and returns to the ordered target")
+{
+    using MeleePursuit::Detour;
+    bool blocked=false, open=false, reach=false, neighbour=false;
+    int searches=0;
+    auto decide = [&](bool detoured) {
+        return MeleePursuit::Surrounded(detoured,[&]{return blocked;},[&]{++searches;return open;},
+                                        [&]{return reach;},[&]{return neighbour;});
+    };
+    neighbour=true;
+    CHECK(decide(false)==Detour::None); // the way is free, neighbours do not distract
+    blocked=true;
+    CHECK(decide(false)==Detour::Neighbour);
+    neighbour=false;
+    CHECK(decide(false)==Detour::None); // nobody beats the hero: keep waiting for a place
+    CHECK(searches==0);
+    reach=true;
+    CHECK(decide(true)==Detour::Keep);
+    open=true;
+    CHECK(decide(true)==Detour::Return);
+    open=reach=false; neighbour=true;
+    CHECK(decide(true)==Detour::Neighbour); // the neighbour stepped away, the next one is close
+    neighbour=false;
+    CHECK(decide(true)==Detour::Return);
+}
+
 TEST_CASE("Cached melee position must reach both current and predicted target")
 {
     const Point endpoint{}, current{1,0,4};

@@ -20,4 +20,16 @@ Unit* Select(Unit* ordered, Unit* automatic, bool otherAttacker, Available avail
     if (!ordered && otherAttacker && !attacking(target)) return nullptr;
     return target;
 }
+
+// The way to the chosen target is closed by bodies: strike whoever is beating the
+// hero and come back as soon as a place at the target opens.
+enum class Detour { None, Keep, Return, Neighbour };
+template<class Blocked, class Open, class InReach, class Neighbour>
+Detour Surrounded(bool detoured, Blocked blocked, Open open, InReach inReach, Neighbour neighbour)
+{
+    if (!detoured) return blocked() && neighbour() ? Detour::Neighbour : Detour::None;
+    if (open()) return Detour::Return;
+    if (inReach()) return Detour::Keep;
+    return neighbour() ? Detour::Neighbour : Detour::Return;
+}
 }

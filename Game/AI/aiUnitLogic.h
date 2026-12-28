@@ -12,6 +12,7 @@ namespace Navigation { struct Location; }
 
 #include "aiScanUnits.h"
 #include "MeleePursuit.h"
+#include "../Formats/ackFormat.h"
 #include "aiMap.h"
 #include "GeneralUnitLogic.h"
 #include "../Save/SaveLoader.h"
@@ -502,6 +503,7 @@ private:
     MeleePursuit::Order<ERPGHitLocations> pursuit{RPGHL_ALL,false};
 
     void SeekTargets(CAIUnitLogic &logic);
+    bool FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *current);
     bool UpdateCompanionAttack(CAIUnitLogic &logic);
     void AddAttackedTargets(CAIUnitLogic &logic, CUnitList &targets);
     bool IsVisibleTarget(CAIUnitLogic &logic, CUnit *pUnit);
@@ -728,7 +730,7 @@ public:
     void ShowMove(const CPlot3D &ptDest, bool bGroup);
     void StartRotate(const CPlot3D &vecDest, float fpTurnSpeed = 0);
     void StartTurnLook(const SAIRallyPoint &newRally);
-    void StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, bool bRun);
+    void StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, bool bRun, DWORD dwAck = ACK_HERO_ACK_ATTACK);
     void StartAttack(CMapObject *pVictim);
     void StartEncounterAttack(CMapObject* victim,ERPGHitLocations location);
     void StartUsingSkill(CMapObject *pVictim, int nSkill, int nItemID, bool bRun);

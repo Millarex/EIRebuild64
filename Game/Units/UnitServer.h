@@ -515,6 +515,7 @@ private:
     void L1CheckRun();
     void L1ExecAttack();
     int meleeRecoveryTarget = -1;
+    int blockedApproach = -1;
     void CheckChaseRecovery();
     void LogChaseStop(const char* reason);
     void L1StandStill();
@@ -850,6 +851,10 @@ public:
     bool IsDanger();
     bool GetPathDestination(CPlot3D &ptRes);
     bool HasRangedAttack();
+    // The last attempt to reach this target in melee ended at bodies or without a route.
+    bool ApproachBlocked(const CUnit* target) const { return target && blockedApproach==target->GetID(); }
+    bool ApproachOpen(CUnit* target);
+    bool InMeleeReach(CUnit* target);
     bool HasBodyMeleeAttack() { return !HasRangedAttack() && GetCurrentWeaponType()!=RPGWST_MAGIC; }
     //
     virtual int Segment();
