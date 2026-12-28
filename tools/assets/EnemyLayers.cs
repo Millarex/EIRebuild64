@@ -209,7 +209,11 @@ public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
     /// <summary>О чём предупредить: роль не сошлась или враг слишком хрупкий.</summary>
     public IEnumerable<string> Doubts(Enemy enemy, FightResult fight)
     {
-        if (enemy.Role.Length > 0 && Math.Abs(100 * fight.Loss - Goal(enemy.Role)) > Rules.Tolerance)
+        if (Roles.IsBeyond(enemy.Role))
+        {
+            if (fight.Wins > .5f) yield return $"герой побеждает в {Percent(fight.Wins)} боёв, а роль {enemy.Role} значит, что враг не по силам";
+        }
+        else if (enemy.Role.Length > 0 && Math.Abs(100 * fight.Loss - Goal(enemy.Role)) > Rules.Tolerance)
             yield return $"снимает {Percent(fight.Loss)} здоровья героя, а роль {enemy.Role} обещает {Goal(enemy.Role):0}%";
         if (fight.Blows < Rules.LeastBlows) yield return $"умирает за {Short(fight.Blows)} удара, быстрее чем за {Rules.LeastBlows:0}";
     }

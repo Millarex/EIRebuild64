@@ -56,8 +56,10 @@ public sealed partial class AssetSet
         foreach (var role in Items(document, "roles"))
         {
             CheckKeys(role, $"{file}, roles", "key", "name", "loss");
-            if (Text(role, "key") is not { Length: > 0 } key || !role.TryGetProperty("loss", out var loss) || loss.ValueKind != JsonValueKind.Number || loss.GetDouble() is <= 0 or > 200 || !roles.TryAdd(key, loss.GetDouble() / 100))
-                problems.Error(file, "roles: у каждой роли свой key и loss от 1 до 200, процент здоровья героя");
+            // Роль без loss: враг не по силам, подгонять его не под что.
+            double? share = !role.TryGetProperty("loss", out var loss) ? double.PositiveInfinity : loss.ValueKind == JsonValueKind.Number && loss.GetDouble() is > 0 and <= 200 ? loss.GetDouble() / 100 : null;
+            if (Text(role, "key") is not { Length: > 0 } key || share is null || !roles.TryAdd(key, share.Value))
+                problems.Error(file, "roles: у каждой роли свой key и loss от 1 до 200, процент здоровья героя. Без loss враг не по силам");
         }
         var heroes = Items(document, "heroes").Select(step => Numbers(step, $"{file}, heroes", "tier", "health", "damage", "armor", "dodge", "period"))
             .Select(step => new HeroStep(step[0], (double)step[1], (double)step[2], (double)step[3], (double)step[4], (double)step[5])).ToArray();

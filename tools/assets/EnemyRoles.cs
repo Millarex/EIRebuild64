@@ -29,6 +29,8 @@ public sealed class EnemyRoles(IReadOnlyDictionary<string, double> losses, IRead
     const double Earliest = .2, Window = .7;
 
     public IReadOnlyDictionary<string, double> Losses => losses;
+    /// <summary>Враг с такой ролью герою не по силам, его тело и оружие ни подо что не подгоняются.</summary>
+    public bool IsBeyond(string role) => losses.TryGetValue(role, out var loss) && double.IsPositiveInfinity(loss);
     public IReadOnlyList<HeroStep> Heroes => heroes;
 
     static double Number(Asset asset, string key) => asset.Values[key].GetDouble();

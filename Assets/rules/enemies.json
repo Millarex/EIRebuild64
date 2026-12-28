@@ -12,7 +12,8 @@
     { "key": "weak", "name": "Слабый", "loss": 25 },
     { "key": "equal", "name": "Обычный, равный", "loss": 50 },
     { "key": "seasoned", "name": "Матёрый", "loss": 70 },
-    { "key": "strong", "name": "Сильный, вожак, квестовый", "loss": 90 }
+    { "key": "strong", "name": "Сильный, вожак, квестовый", "loss": 90 },
+    { "key": "beyond", "name": "Не по силам: обходят или возвращаются позже" }
   ],
   "heroes": [
     { "tier": 3, "health": 48.8, "damage": 14.8, "armor": 0.7, "dodge": 15.0, "period": 50 },

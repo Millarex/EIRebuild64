@@ -30,7 +30,7 @@
         "parryChance": 1.33, "hearing": 0.03, "mastery": 0
       },
       "items": [
-        { "game": "troll green", "name": "Шкура зелёного тролля", "acts": [1, 2, 3], "price": 24, "weight": 1.8, "mana": 26, "slots": 12, "durability": 77.53, "damage": 0, "regeneration": 60, "id": "6975e2a3-2bee-4d6a-8655-75ef77a005f8" },
+        { "game": "troll green", "name": "Шкура зелёного тролля", "acts": [2, 3], "price": 24, "weight": 1.8, "mana": 26, "slots": 12, "durability": 77.53, "damage": 0, "regeneration": 60, "id": "6975e2a3-2bee-4d6a-8655-75ef77a005f8" },
         { "game": "troll blue", "name": "Шкура синего тролля", "acts": [2, 3], "code": "tb", "index": 4, "price": 300, "weight": 2.6, "mana": 104, "slots": 40, "durability": 221.43, "skill": 8, "damage": 0, "absorption": [5.6, 6.55, 7.15, 4, 4.8, 4.8, 5.94], "regeneration": 70, "blockPower": 6.53, "parryChance": 1.75, "hearing": 0.04, "id": "adb6f237-93ac-44f8-8257-c4aa84ed7187" },
         { "game": "troll black", "name": "Шкура чёрного тролля", "acts": [3], "code": "tk", "index": 5, "price": 1800, "weight": 3.2, "mana": 130, "slots": 50, "durability": 374.21, "skill": 10, "damage": 0, "absorption": [9.45, 11, 12.05, 6.5, 8, 8, 10], "regeneration": 80, "blockPower": 11, "parryChance": 2, "hearing": 0.05, "id": "6b29326f-ae06-492f-a147-712bb75c71e2" },
         { "game": "dragon red", "name": "Шкура красного дракона", "acts": [2, 3], "code": "dr", "index": 6, "price": 300, "weight": 2.6, "mana": 88, "slots": 48, "durability": 199.29, "skill": 8, "damage": 0, "absorption": [5.34, 5.34, 5.34, 7.2, 6.7, 7.2, 5.34], "restoration": 4, "blockPower": 5.34, "parryChance": 1.75, "intelligence": 0.4, "hearing": 0.04, "id": "d2b49b58-f863-4b34-91fa-e127c54d277d" },

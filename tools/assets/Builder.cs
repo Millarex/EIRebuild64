@@ -71,6 +71,7 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         {
             if (EnemyRules.Role(asset) is not { Length: > 0 } role || asset.Layered) continue;
             if (!roles.Losses.ContainsKey(role)) problems.Error(asset.Where, $"роли {role} нет в rules/enemies.json. Есть: {string.Join(", ", roles.Losses.Keys)}");
+            if (roles.IsBeyond(role)) problems.Error(asset.Where, $"роль {role} не задаёт урон, она только для врага, собранного из слоёв. Уберите health или role");
             if (asset.Values["tier"].GetDecimal() > roles.Heroes[^1].Tier) problems.Error(asset.Where, $"роль считается до ступени {roles.Heroes[^1].Tier}: дальше в rules/enemies.json нет героя");
             // У врага с оружием урон лежит в самом оружии, по роли его не вывести.
             if (asset.Values["damage"].EnumerateArray().All(value => value.GetDouble() <= 0) || asset.Values["weapon"].GetString() is { Length: > 0 })

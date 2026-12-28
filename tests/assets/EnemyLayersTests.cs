@@ -174,6 +174,40 @@ public sealed class EnemyLayersTests : IDisposable
     }
 
     [Theory]
+    [InlineData("2h stone battle hammer.malachite", false)] // не по силам, как и обещано
+    [InlineData("bone club.decayed bones", true)] // слабый враг с этой ролью это ошибка в данных
+    public void EnemyBeyondTheHeroIsNotFitted(string weapon, bool warned)
+    {
+        LayeredOrc(orc => { orc["role"] = "beyond"; orc["weapon"] = weapon; });
+        var problems = new Problems();
+        var assets = new AssetSet(work.Assets, problems);
+        new Builder(assets, new AuthorFiles(work.Assets), problems).Build();
+        Assert.Equal(warned, problems.Warnings.Any(warning => warning.Contains("не по силам", StringComparison.Ordinal)));
+        Assert.Contains("не по силам", Command("enemy", Haru));
+        Assert.Throws<AssetException>(() => Command("suggest", Haru));
+    }
+
+    [Fact]
+    public void BeyondDoesNotSetTheBlowOfAnOldEnemy()
+    {
+        EditPrefab(Goblins, GoblinF3, goblin => goblin["role"] = "beyond");
+        Assert.Contains("только для врага, собранного из слоёв", work.Fails());
+    }
+
+    [Theory]
+    [InlineData("TrollGreenF7", "враг 2 акта: шкура зелёного тролля")]
+    [InlineData("CyclopsA16", "враг 3 акта")]
+    [InlineData("WolfGreyF1", null)]
+    public void LateMaterialTellsTheAct(string game, string? expected)
+    {
+        string text;
+        try { text = Command("enemy", game); }
+        catch (AssetException problem) { text = problem.Message; } // циклоп выше последнего расчётного героя
+        if (expected is null) Assert.DoesNotContain("по материалу", text);
+        else Assert.Contains(expected, text);
+    }
+
+    [Theory]
     [InlineData("items/materials.json", "[4]")]
     [InlineData("items/weapons.json", "[1, 1]")]
     public void WrongActsAreReported(string file, string value)

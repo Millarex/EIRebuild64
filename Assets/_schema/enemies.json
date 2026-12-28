@@ -92,8 +92,7 @@
         "additionalProperties": false,
         "required": [
           "key",
-          "name",
-          "loss"
+          "name"
         ],
         "properties": {
           "key": {
@@ -107,7 +106,7 @@
           "loss": {
             "type": "number",
             "minimum": 0,
-            "description": "Сколько процентов здоровья враг в среднем снимает у героя своей ступени"
+            "description": "Сколько процентов здоровья враг в среднем снимает у героя своей ступени. Без loss враг не по силам, подгонять его не надо"
           }
         }
       }

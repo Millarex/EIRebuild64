@@ -9,7 +9,7 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
 {
     public const string Usage = """
           enemy враг         карточка врага, собранного из слоёв: здоровье, удар, цена боя
-              --role роль        проверить с этой ролью: weak, equal, seasoned, strong
+              --role роль        проверить с этой ролью: weak, equal, seasoned, strong, beyond (не по силам)
               --kind процент     поправка здоровья вида
           suggest враг       предложить до трёх комплектов вещей под роль, те же ключи и ещё:
               --act номер        если во фракции ничего не подошло, взять вещи этого акта
@@ -51,7 +51,10 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
     void Card(StringBuilder output, EnemyLayers layers, Asset asset, string role, double kind)
     {
         var outfit = Outfit.Of(asset);
-        Check(layers.Mistakes(asset, outfit, role.Length > 0 ? role : assets.Rules.Roles.Losses.Keys.First()), asset);
+        var late = LateMaterial(asset) is var (material, act) ? $"по материалу это враг {act} акта: {material.Name.ToLowerInvariant()}" : null;
+        var mistakes = layers.Mistakes(asset, outfit, role.Length > 0 ? role : assets.Rules.Roles.Losses.Keys.First()).ToArray();
+        // Кого не собрать, про того тоже полезно знать, для какого он акта.
+        Check(mistakes.Length > 0 && late is not null ? [.. mistakes, late] : mistakes, asset);
         var enemy = layers.Assemble(asset, outfit, role, kind);
         var fight = Fight.Run(enemy.Hero, enemy.Body);
         output.AppendLine(Title(enemy, layers));
@@ -63,6 +66,7 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
         var others = new[] { 1, 2 }.Select(type => $"{Types[type][..^2]}им {EnemyLayers.Percent(Fight.Run(With(enemy.Hero, type), enemy.Body).Loss)}");
         output.AppendLine($"  если герой бьёт не колющим: {string.Join(", ", others)}");
         output.AppendLine($"  опасность {Danger(fight)}");
+        if (late is not null) output.AppendLine($"  {late}");
         if (enemy.Notes.Count > 0) output.AppendLine($"  посчитан не весь бой: {string.Join("; ", enemy.Notes)}");
         var doubts = layers.Doubts(enemy, fight).ToArray();
         foreach (var doubt in doubts) output.AppendLine($"  ВНИМАНИЕ: {doubt}");
@@ -74,6 +78,7 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
     {
         if (!EnemyLayers.CanWear(asset)) throw new AssetException($"{asset.Name}: этого врага нельзя переодеть, вещи носят только гуманоиды. Его силу меняют damage и ступень");
         if (role.Length == 0) throw new AssetException($"{asset.Name}: роль не задана. Добавьте --role: {string.Join(", ", assets.Rules.Roles.Losses.Keys)}");
+        if (assets.Rules.Roles.IsBeyond(role)) throw new AssetException($"{asset.Name}: роль {role} ни подо что не подгоняется, вещи подбирать не нужно. Он дерётся тем, что носит");
         int? act = !keys.TryGetValue("--act", out var number) ? null : int.TryParse(number, out var parsed) && parsed is >= 1 and <= Property.LastAct ? parsed : throw new AssetException($"--act: нужен номер от 1 до {Property.LastAct}");
         if (Text(asset, "faction").Length == 0 && act is null) throw new AssetException($"{asset.Name}: у врага нет фракции. Добавьте --act с номером акта, тогда вещи возьмутся из него");
         if (asset.Values["tier"].GetDecimal() > assets.Rules.Roles.Heroes[^1].Tier) throw new AssetException($"{asset.Name}: считать можно до ступени {assets.Rules.Roles.Heroes[^1].Tier}");
@@ -101,6 +106,20 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
         output.AppendLine().Append("Это предложение: в Assets ничего не записано. Добычу drop дописывать не надо, надетое добавит сборщик, когда у врага не будет health.").AppendLine();
     }
 
+    /// <summary>Самый поздний материал среди вещей и добычи врага: по нему видно, для какого он акта. Материалы первого акта не в счёт.</summary>
+    (Asset Material, int Act)? LateMaterial(Asset asset)
+    {
+        Asset? MaterialOf(string item)
+        {
+            var name = ItemCatalog.WithoutSpells(item);
+            return name.StartsWith("material.", StringComparison.OrdinalIgnoreCase) ? items.Material(name["material.".Length..]) : items.Weapon(name)?.Material ?? items.Wear(name)?.Material;
+        }
+        var late = Outfit.Of(asset).Items.Concat(Outfit.Texts(asset.Values["drop"])).Select(MaterialOf).OfType<Asset>()
+            .Select(material => (Material: material, Act: material.Values["acts"].EnumerateArray().Select(act => act.GetInt32()).DefaultIfEmpty(1).Min()))
+            .Where(each => each.Act > 1).ToArray();
+        return late.Length == 0 ? null : late.MaxBy(each => each.Act);
+    }
+
     Asset Find(string name)
     {
         var all = assets["prefabs"];
@@ -122,7 +141,7 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
     string Title(Enemy enemy, EnemyLayers layers)
     {
         var faction = Text(enemy.Asset, "faction");
-        return $"{enemy.Asset.Name} ({enemy.Asset.RowName}), ступень {enemy.Asset.Values["tier"]}{(faction.Length > 0 ? $", фракция «{faction}»" : "")}{(enemy.Role.Length > 0 ? $", роль {enemy.Role}: нужно {layers.Goal(enemy.Role):0}%" : "")}";
+        return $"{enemy.Asset.Name} ({enemy.Asset.RowName}), ступень {enemy.Asset.Values["tier"]}{(faction.Length > 0 ? $", фракция «{faction}»" : "")}{(enemy.Role.Length > 0 ? $", роль {enemy.Role}: {(assets.Rules.Roles.IsBeyond(enemy.Role) ? "не по силам" : $"нужно {layers.Goal(enemy.Role):0}%")}" : "")}";
     }
 
     string Hands(Outfit outfit)
