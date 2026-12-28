@@ -6,6 +6,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 // One processed blow and how it reads to the player and in the journal.
 // Pure data and text: no game types, no random numbers, nothing here can change a fight.
@@ -14,7 +15,7 @@ namespace CombatReport {
 
 enum class Outcome { Miss, Avoid, Parry, Block, Armor, Hit, Effect }; // Effect: a spell without damage, only a log line
 enum class Kind { Weapon, Magic, Other };
-enum class Tool { Unknown, Blade, Arrow, Spell }; // the sign between the two names
+enum class Tool { Unknown, Blade, Arrow, Spell, Armor }; // the sign between the two names
 enum class Forced { None, Miss, Hit };
 enum class Sign { None, Miss, Armor };
 constexpr int kTypes = 7;      // RPG_NUM_ATTACK_TYPES
@@ -183,6 +184,28 @@ inline std::string ThreatText(NewCombat::Threat threat, bool casts = false) {
 constexpr const char* kTypeSigns[kTypes] = {u8"\u2020", u8"\u2021", u8"\u2022", u8"\u00B5", u8"\u00B6", u8"\u00B7", ""};
 constexpr const char* kWardSign = u8"\u2026"; // сопротивление
 
+// Строки окна юнита, одни и те же для своих и чужих.
+// Урон бывает смешанным: змея колет и жжёт кислотой.
+inline std::string DamageLine(const NewCombat::Strike& blow) {
+    std::string damage;
+    for (int type = 0; type < NewCombat::DamageTypeCount; ++type)
+        if (blow.share[type] > 0)
+            damage += (damage.empty() ? "" : " + ") + std::string(kTypeSigns[type]) +
+                Range(blow.damage.low * blow.share[type], blow.damage.high * blow.share[type]);
+    return u8"Урон: " + (damage.empty() ? std::string("0") : damage);
+}
+inline std::string CriticalLine(const NewCombat::Settings& rules, const NewCombat::Strike& blow) {
+    const float power = NewCombat::DamageMultiplier(rules, blow, true, false);
+    return Format(u8"Крит %.0f%%: ", double(blow.critChance)) + Range(blow.damage.low * power, blow.damage.high * power);
+}
+// По три типа в строке: оружие, потом магия.
+inline std::string ArmorLine(const float* armor, int first) {
+    std::string line = u8"Броня: ";
+    for (int type = first; type < first + 3; ++type)
+        line += (type > first ? "|" : "") + std::string(kTypeSigns[type]) + Format("%d", int(armor[type]));
+    return line;
+}
+
 struct Caption {
     std::string brief, full; // UTF-8; an empty text is not drawn
 };
@@ -237,6 +260,37 @@ inline std::string HealNote(float restored, float now, float maximum) {
     return Format(u8"лечение +%s HP (%.0f/%.0f)", Number(restored).c_str(), double(std::ceil(now)), double(maximum));
 }
 
+// Чтение заклинания: началось и не дочитано, по любой причине.
+inline std::string ReadingNote(const std::string& spell) { return u8"читает: " + spell; }
+inline std::string BrokenNote(const std::string& spell) { return u8"чтение прервано: " + spell; }
+
+// Что на бойце: оружие в руках и надетые вещи, имена в UTF-8.
+struct Outfit {
+    std::string weapon; // пусто: безоружен
+    std::vector<std::string> worn;
+};
+// Пустая строка: ничего не сменилось.
+inline std::string WeaponNote(const Outfit& before, const Outfit& now) {
+    if (before.weapon == now.weapon) return {};
+    const auto name = [](const std::string& weapon) { return weapon.empty() ? std::string(u8"ничего") : weapon; };
+    return u8"в руках: " + name(now.weapon) + u8", до этого: " + name(before.weapon);
+}
+inline std::string ArmorNote(const Outfit& before, const Outfit& now) {
+    const auto extra = [](const std::vector<std::string>& from, std::vector<std::string> without) {
+        std::string names;
+        for (const auto& item : from) {
+            const auto same = std::find(without.begin(), without.end(), item);
+            if (same != without.end()) without.erase(same);
+            else names += (names.empty() ? "" : ", ") + item;
+        }
+        return names;
+    };
+    const std::string on = extra(now.worn, before.worn), off = extra(before.worn, now.worn);
+    std::string text = on.empty() ? on : u8"надето: " + on;
+    if (!off.empty()) text += (text.empty() ? u8"снято: " : u8"; снято: ") + off;
+    return text;
+}
+
 // Signs inside a line of the tab, the numbers of owned::CombatIcon (combat_icons.h) counted from the character '0'.
 // The panel draws \aI<n> as a picture in the colour of the line (CI3DScrollText).
 constexpr const char* kIconMiss = "\aI0", *kIconArmor = "\aI1", *kIconCritical = "\aI2", *kIconParry = "\aI3", *kIconBlock = "\aI4";
@@ -250,6 +304,7 @@ inline const char* ToolIcon(const Strike& strike) {
     switch (strike.tool) {
     case Tool::Arrow: return kIconArrow;
     case Tool::Spell: return kIconSpell;
+    case Tool::Armor: return kIconArmor;
     case Tool::Blade: return strike.left ? kIconLeftBlade : kIconBlade;
     default: return strike.kind == Kind::Weapon ? strike.left ? kIconLeftBlade : kIconBlade : kIconSpell;
     }

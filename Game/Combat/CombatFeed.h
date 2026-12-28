@@ -9,6 +9,8 @@
 class CUnit;
 class CUnitServer;
 class CItemWeapon;
+class CMapObject;
+class CSpell;
 namespace CombatFeed {
 
 // The blow being processed right now, or null (previews and other callers of the same formulas).
@@ -62,6 +64,20 @@ public:
 };
 // A spell that did no damage: a line of the tab, nothing over the head. note is UTF-8.
 void ReportEffect(CUnit* victim, CUnit* caster, const std::string& note, bool friendly) noexcept;
+
+// Свой боец читает заклинание. broken: начатое не дочитано, code и name от начала чтения.
+struct Reading {
+    std::string code, name; // CP1251 из данных игры и UTF-8 для игрока
+    int target = -1;
+    bool Active() const noexcept { return !code.empty(); }
+};
+void ReadingStarted(CUnit* caster, CMapObject* target, CSpell* spell, int ticks, Reading& reading) noexcept;
+void ReadingFinished(CUnit* caster, Reading& reading, bool cast) noexcept;
+
+// Раз в шаг сервера для каждого бойца: смену оружия и брони видно, чем бы она ни была вызвана:
+// клавишей, лагерем или поломкой. Помнит прошлую одежду и между картами.
+void WatchOutfit(CUnit* unit) noexcept;
+void ForgetOutfits() noexcept; // загружено сохранение или начата новая игра
 
 // Reports not taken yet. Each consumer has its own queue, both are bounded.
 std::vector<CombatReport::Strike> TakeForCaptions();

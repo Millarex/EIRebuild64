@@ -1366,7 +1366,10 @@ void CUnitServer::StartAttack()
             }
             L1StartAttack(bPredictTarget, nSoundSet);
             if (curCommand.IsCast())
+            {
                 talents.BeginReading();
+                CombatFeed::ReadingStarted(lpUnit, curCommand.pTarget, GetSpell(curCommand), level1Command.nHitTime - nCurSegment, reading);
+            }
             TraceMeleeReach(0, curCommand.pTarget);
         }
     }

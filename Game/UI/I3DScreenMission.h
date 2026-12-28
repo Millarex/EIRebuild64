@@ -477,7 +477,7 @@ private:
     // Новый бой: слово об опасности врага и его цвет. false: показывать подпись мода.
     bool Danger(CUnit *pEnemy, NewCombat::Threat &threat, bool &casts); // насколько опасен бой один на один
     CUnit *ComparedHero(); // выбранный герой, без выбора первый в отряде
-    void DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row);
+    void DrawCard(CUnit *pUnit, CUnitServer &server, CRect row, bool alien);
     CI3DScreenMission *pScreen;
 
     CUnit *pUnit;

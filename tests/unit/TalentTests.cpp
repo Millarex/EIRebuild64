@@ -130,6 +130,7 @@ TEST_CASE("Значки умений совпадают с рисунками ж
     using owned::CombatIcon;
     CHECK(kIconMiss == int(CombatIcon::miss));
     CHECK(kIconArmor == int(CombatIcon::armor));
+    CHECK(kIconArrow == int(CombatIcon::arrow));
     CHECK(kIconBack == int(CombatIcon::back));
     CHECK(kIconFull == int(CombatIcon::diamond));
     CHECK(kIconEmpty == int(CombatIcon::diamond_empty));

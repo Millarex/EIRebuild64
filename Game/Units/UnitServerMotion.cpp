@@ -156,6 +156,7 @@ void CUnitServer::L1SetPhase(EUnitL1State phase)
     //
     if (phase != UL1_ATTACK) //&& phase != UL1_SPECIAL )
     {
+        CombatFeed::ReadingFinished(lpUnit, reading, false); // дочитанное уже отмечено в UseSpell
         if (!pCastParticle.IsEmpty())
         {
             theWorldServer.RemoveEffect(pCastParticle->GetID());

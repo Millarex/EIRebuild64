@@ -138,7 +138,7 @@ struct PreparedAttackSnapshot {
 
 void CUnitServer::LcAttackCallback(ERPGHitLocations eAttackLocation, bool bCalledShot, bool leftHand, AttackCallbackOrigin origin)
 {
-    int pointSkill=PrepareExplosiveShot();if(pointSkill){LcCancelCommand();return;}
+    int pointSkill=PrepareExplosiveShot();if(pointSkill){CombatFeed::ReadingFinished(lpUnit,reading,pointSkill>0);LcCancelCommand();return;}
     const CMapObjectPtr target = curCommand.pTarget;
     auto* mod = ModRuntime::Current();
     const int activeSkillSlot=ModSkills::Slot(curCommand.dwParam);

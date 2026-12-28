@@ -214,6 +214,57 @@ TEST_CASE("Строка журнала: внезапная атака крито
     CHECK(Contains(log.Text().substr(log.Text().rfind('\n', log.Text().size() - 2)), ToCp1251(u8"Зак").c_str()));
 }
 
+TEST_CASE("Строка журнала: чтение, срыв, смена оружия и брони")
+{
+    Strike line = Blow();
+    line.kind = Kind::Other;
+    line.outcome = Outcome::Effect;
+    line.tool = Tool::Spell;
+    line.friendly = true;
+    line.note = ReadingNote(u8"Огненная стрела");
+    CHECK(LogLine(line) == u8"Зак \aI8 Волк: читает: Огненная стрела");
+    line.victim = line.attacker;
+    line.friendly = false;
+    line.note = BrokenNote(u8"Огненная стрела");
+    CHECK(LogLine(line) == u8"\aI8 Зак: чтение прервано: Огненная стрела");
+    CombatCaptions::Log log;
+    log.Add(line, 1000);
+    CHECK(log.Text().compare(0, 5, "\aC\xFF\x84\x68") == 0); // срыв виден красным
+
+    const Outfit before{u8"Железный меч", {u8"Кожаный шлем", u8"Кольчуга", u8"Перчатка", u8"Перчатка"}};
+    CHECK(WeaponNote(before, before).empty());
+    CHECK(ArmorNote(before, before).empty());
+    const Outfit archer{u8"Охотничий лук", {u8"Кольчуга", u8"Перчатка", u8"Железный шлем"}};
+    CHECK(WeaponNote(before, archer) == u8"в руках: Охотничий лук, до этого: Железный меч");
+    CHECK(ArmorNote(before, archer) == u8"надето: Железный шлем; снято: Кожаный шлем, Перчатка");
+    const Outfit bare;
+    CHECK(WeaponNote(before, bare) == u8"в руках: ничего, до этого: Железный меч");
+    CHECK(ArmorNote({"", {u8"Кольчуга"}}, bare) == u8"снято: Кольчуга");
+    line.tool = Tool::Armor;
+    line.note = ArmorNote(bare, archer);
+    CHECK(LogLine(line) == u8"\aI1 Зак: надето: Кольчуга, Перчатка, Железный шлем");
+    CHECK_FALSE(Contains(ToCp1251(LogLine(line)), "?"));
+}
+
+TEST_CASE("Карточка юнита: урон, крит и броня")
+{
+    NewCombat::Settings rules;
+    NewCombat::Strike blow;
+    blow.damage.low = 20;
+    blow.damage.high = 30;
+    blow.critChance = 15;
+    CHECK(DamageLine(blow) == std::string(u8"Урон: ") + kTypeSigns[0] + u8"20–30");
+    const float power = NewCombat::DamageMultiplier(rules, blow, true, false);
+    CHECK(power > 1);
+    CHECK(CriticalLine(rules, blow) == u8"Крит 15%: " + Range(20 * power, 30 * power));
+    blow.share[0] = .5f;
+    blow.share[4] = .5f; // змея
+    CHECK(DamageLine(blow) == std::string(u8"Урон: ") + kTypeSigns[0] + u8"10–15 + " + kTypeSigns[4] + u8"10–15");
+    const float armor[7] = {4, 5, 6, 1, 2, 3, 0};
+    CHECK(ArmorLine(armor, 0) == std::string(u8"Броня: ") + kTypeSigns[0] + "4|" + kTypeSigns[1] + "5|" + kTypeSigns[2] + "6");
+    CHECK(ArmorLine(armor, 3) == std::string(u8"Броня: ") + kTypeSigns[3] + "1|" + kTypeSigns[4] + "2|" + kTypeSigns[5] + "3");
+}
+
 TEST_CASE("Строка журнала: заклинание без урона и лечение")
 {
     Strike slow = Blow();

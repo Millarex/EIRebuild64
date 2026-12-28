@@ -14,6 +14,7 @@
 #include <cstdint>
 
 #include "Unit.h"
+#include "../Combat/CombatFeed.h"
 #include "../Combat/TalentState.h"
 #include "../World/MapObjectServer.h"
 #include "../AI/aiUnitLogic.h"
@@ -452,6 +453,7 @@ private:
 public:
     Talents::State talents; // недолгие последствия умений героя, в сохранение не идут
     bool IsReading() const;
+    CombatFeed::Reading reading;      // что читает свой боец, только для журнала
     float ReadingGuard() const;       // «Железная воля»: доля урона, которая проходит во время чтения
     float CastSpeed(CSpell *pSpell) const; // во сколько раз умения ускоряют это чтение
 private:

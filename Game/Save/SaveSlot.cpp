@@ -650,7 +650,7 @@ void Slot::Commit(std::unique_ptr<State> state)
             if(current->szLoadedMobs[i].CompareNoCase(current->szMobFileName)!=0)
                 OwnedRender::E1RestoreSavedWorldSource(nullptr,current->szLoadedMobs[i],renderMembers);
     }
-    if(active->fullSlot){active->uiState.Apply();theInterface.AdoptSavedInterface();CombatFeed::Clear();}
+    if(active->fullSlot){active->uiState.Apply();theInterface.AdoptSavedInterface();CombatFeed::Clear();CombatFeed::ForgetOutfits();}
     // Audio handles belong to the retired world. This is a non-throwing
     // best-effort stop, after acceptance, never a reason to reject a staged slot.
     try{IWorldClient.StopAllSounds();}catch(...){GameJournal::AllocationFailureInCatch("Save64 audio retirement");}

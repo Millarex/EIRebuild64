@@ -34,7 +34,7 @@ struct Info {
 };
 
 // Номера owned::CombatIcon (combat_icons.h), сверяются тестом.
-constexpr int kIconMiss = 0, kIconArmor = 1, kIconBack = 9, kIconFull = 18, kIconEmpty = 19, kIconSource = 20, kIconHands = 21, kIconBladeMagic = 22;
+constexpr int kIconMiss = 0, kIconArmor = 1, kIconArrow = 7, kIconBack = 9, kIconFull = 18, kIconEmpty = 19, kIconSource = 20, kIconHands = 21, kIconBladeMagic = 22;
 
 inline const Info& Of(int id)
 {
@@ -59,7 +59,7 @@ inline const Info& Of(int id)
         {u8"Амбидекстр", Need::All, Dexterity, Strength, "", kIconHands, u8"ответ в полную силу"},
         {u8"Железная воля", Need::All, Strength, Intelligence, "\x85", -1, u8"урон меньше на треть"},
         {u8"Меч и магия", Need::All, Dexterity, Intelligence, "", kIconBladeMagic, u8"на 45%"},
-        {u8"Твёрдая рука", Need::One, Dexterity, Dexterity, "", kIconHands, ""},
+        {u8"Твёрдая рука", Need::One, Dexterity, Dexterity, "", kIconArrow, ""},
     };
     return table[id];
 }

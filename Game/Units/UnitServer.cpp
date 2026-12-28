@@ -84,6 +84,7 @@ void CUnitServer::Clear()
     if(auto*mod=ModRuntime::Current())mod->ForgetAttack(level1AP);
     curCommand.Clear();
     nextCommand.Clear();
+    reading = {};
     // level0 clear
     bL0Frozen = false;
     bL0MovementFrozen = false;
@@ -397,6 +398,7 @@ int CUnitServer::Segment()
                 L1CancelAttack(true);
         }
         L1Segment();
+        CombatFeed::WatchOutfit(lpUnit);
     }
     else
     {
