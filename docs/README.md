@@ -11,7 +11,7 @@
 
 ## Разработка
 
-- [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
+- [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Возможные фичи](specs/ideas.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
 
 - [Собрать, поставить в игру и запустить одной командой](testing/test-game.md)
 - [Где лежат проверки и как их запускать](../tests/README.md)
