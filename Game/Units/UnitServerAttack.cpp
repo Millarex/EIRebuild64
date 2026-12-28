@@ -1148,9 +1148,13 @@ void CUnitServer::MoveToTarget()
             if (fpSpeed > 0)
             {
                 fpChaseTime = (fpDistance - fpHitDist) / fpSpeed;
-                if (fpChaseTime < nTimeToHit && (!bodyMelee || Navigation::CanRestInChase(
+                // Only the party holds its run at the edge of reach, the enemies chase as before.
+                if (fpChaseTime < nTimeToHit && (!bodyMelee || Navigation::CanSettleInChase(
+                        L1IsIdle() || !CrowdPlayer(),
                         distanceXY2(ptTargetPos,lpUnit->GetCP()),
-                        distanceXY2(pTarget->GetFuturePosition(nCurSegment+1),lpUnit->GetCP()),sqr(fpHitDist))))
+                        distanceXY2(pTarget->GetFuturePosition(nCurSegment+1),lpUnit->GetCP()),
+                        distanceXY2(pTarget->GetFuturePosition(nCurSegment+Navigation::ChaseRestTicks),lpUnit->GetCP()),
+                        sqr(fpHitDist))))
                 {
                     L1StartIdle();
                     LogChaseStop("rest");
@@ -1181,9 +1185,18 @@ void CUnitServer::MoveToTarget()
                 ptDir /= fpDirLeng;
             fpMaxSpeed += pTarget->GetSpeed() * (ptDir * pTarget->GetYAxis());
         }
+        const float fpClosing = AITile2Meter(fpMaxSpeed);
         fpMaxSpeed = Max(0.1f, fpMaxSpeed);
         nForwardTime = Min(64, Float2Int((fpTargetDist - fpHitDist) / fpMaxSpeed)); // 0.1f ) );
         nForwardTime = Max(2, nForwardTime);
+        if (bodyMelee && CrowdPlayer() && pTarget->IsMoving() &&
+            distanceXY2(pTarget->GetFuturePosition(nCurSegment + Navigation::ChaseRestTicks), lpUnit->GetCP()) >
+                distanceXY2(pTarget->GetCP(), lpUnit->GetCP()))
+        {
+            auto &nav = pWS->aiMap.Navigation();
+            nForwardTime = Max(nForwardTime, Navigation::ChaseLead(fpTargetDist,
+                nav.CollisionRadius(lpUnit) + nav.CollisionRadius((CUnit *)pTarget), fpClosing));
+        }
         ptDest = pTarget->GetFuturePosition(nCurSegment + nForwardTime);
         if (L1IsMoving() &&
             distanceXY2(ptDest, path.ptDestination) < sqr(0.1f + fpTargetDist * 0.1f + (bodyMelee ? fpHitDist : 0.f)))

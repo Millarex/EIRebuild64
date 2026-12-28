@@ -1,5 +1,6 @@
 #pragma once
 #include "Types.h"
+#include <algorithm>
 #include <deque>
 
 namespace Navigation {
@@ -22,6 +23,20 @@ enum class ApproachWait { Blocked, Queue, Updating };
 
 inline bool CanRestInChase(float currentSquared,float nextSquared,float reachSquared) {
     return nextSquared<currentSquared || (currentSquared<=reachSquared && nextSquared<=reachSquared);
+}
+
+// At the edge of reach the plain rule changes its mind several times a second.
+// Whoever is still running stops only if the target stays close for a while.
+constexpr int ChaseRestTicks = 10;
+inline bool CanSettleInChase(bool resting,float currentSquared,float nextSquared,float laterSquared,float reachSquared) {
+    if(resting)return CanRestInChase(currentSquared,nextSquared,reachSquared);
+    return laterSquared<currentSquared || (currentSquared<=reachSquared && laterSquared<=reachSquared);
+}
+// How far ahead to aim behind a runner. Two ticks end the route every few steps,
+// but a faster pursuer must not be sent through the runner's body.
+inline int ChaseLead(float distance,float bodies,float closing) {
+    if(closing<=0)return 16;
+    return int(std::clamp((distance-bodies)/closing,2.f,16.f));
 }
 
 inline bool ResumeChase(bool finished,bool moving,float currentSquared,float nextSquared,float reachSquared) {

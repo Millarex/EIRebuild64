@@ -28,6 +28,35 @@ TEST_CASE("Melee recovery follows an escaping target only after impact")
     CHECK_FALSE(CanRestInChase(5,5,4));
 }
 
+TEST_CASE("Chase at the edge of reach does not alternate between running and resting")
+{
+    // A runner pulls away and drops back by a hair around a reach of 2 m.
+    const float edge[] = {3.9f,4.1f,3.9f,4.1f,3.9f,4.1f,3.9f};
+    int plain = 0, settled = 0;
+    bool before = false, resting = false;
+    for (int i = 0; i + 1 < 7; ++i) {
+        const bool rest = CanRestInChase(edge[i],edge[i+1],4);
+        plain += rest!=before; before = rest;
+        const bool now = CanSettleInChase(resting,edge[i],edge[i+1],9,4);
+        settled += now!=resting; resting = now;
+    }
+    CHECK(plain>=5);
+    CHECK(settled==0);
+    CHECK(CanSettleInChase(false,3,3.5f,3.8f,4));
+    CHECK(CanSettleInChase(false,16,15,9,4)); // the target comes by itself
+    CHECK(CanSettleInChase(true,3,4,9,4));
+    CHECK_FALSE(CanSettleInChase(true,4,5,9,4));
+}
+
+TEST_CASE("Pursuer aims far ahead unless it would run into the target")
+{
+    CHECK(ChaseLead(1.2f,.8f,-.1f)==16);
+    CHECK(ChaseLead(1.2f,.8f,0)==16);
+    CHECK(ChaseLead(1.2f,.8f,.05f)==8);
+    CHECK(ChaseLead(.8f,.8f,.05f)==2);
+    CHECK(ChaseLead(9,.8f,.05f)==16);
+}
+
 TEST_CASE("Queue statistics keep scene waits separate across ticks")
 {
     SearchTurn turns;
