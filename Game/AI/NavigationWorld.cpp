@@ -1137,6 +1137,8 @@ void NavigationWorld::YieldAlong(CUnit* unit,Point from,Point next) {
     CUnitList nearby;map.GetUnitsNear(unit->GetCP(),nearby,10.f);
     for(POSITION i=nearby.GetHeadPosition();i;) {
         auto* other=nearby.GetNext(i);if(!CanYield(unit,other))continue;
+        // A fighter gives way only on contact, after a way around it was not found.
+        if(static_cast<CUnitServer*>(other->GetUnitSpecific())->CrowdFighting())continue;
         const auto at=Position(other,map);
         const float dx=next.x-from.x,dy=next.y-from.y,d=dx*dx+dy*dy;
         const float f=d>0?std::clamp(((at.x-from.x)*dx+(at.y-from.y)*dy)/d,0.f,1.f):0;
@@ -1170,6 +1172,7 @@ bool NavigationWorld::CanYield(CUnit* stronger,CUnit* weaker) {
 bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
     if(!CanYield(stronger,weaker))return false;
     auto* weak=static_cast<CUnitServer*>(weaker->GetUnitSpecific());
+    if(weak->CrowdSliding())return true;
     auto journal=[&](const char* result) {
         char key[128];sprintf_s(key,"unit=%d blocker=%d result=%s",stronger->GetID(),weaker->GetID(),result);
         GameJournal::Count("NAV","yield",key);
@@ -1200,7 +1203,7 @@ bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
         }
         const float endFraction=length>0?std::clamp(((at.position.x-origin.x)*dx+(at.position.y-origin.y)*dy)/length,0.f,1.f):0;
         if(clear&&std::hypot(at.position.x-origin.x-endFraction*dx,at.position.y-origin.y-endFraction*dy)<separation)continue;
-        if(clear&&weak->CrowdShift(at)){journal(weak->HasNoCommand()?"yielded":"shifted");return true;}
+        if(clear&&weak->CrowdShift(at,stronger->GetID())){journal(weak->HasNoCommand()?"yielded":"shifted");return true;}
     }
     yieldFailures[{stronger->GetID(),weaker->GetID()}]={origin,from,unsigned(owner->GetSegmentTimeCounter())};
     ++searchTurns.yieldFailures;
@@ -1374,7 +1377,10 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
     const auto chargeBodies=ModArena::Charge(unit)?ModArena::ChargeBodies():Navigation::BodyPolicy{};
     auto* neighbour=map.CheckCircleCollision(unit,pos,&move.support,true,ModArena::Charge(unit)?&chargeBodies:nullptr);
     if(neighbour&&ModArena::Charge(unit)){move.blocker=neighbour->GetID();ModArena::Blocked(boundary,move.desired,4);return observed(false);}
-    if(neighbour&&YieldFor(unit,neighbour,move.support.position)) {
+    // Whoever stands and fights is passed around. It moves over only if there is no way.
+    auto* fighter=neighbour?static_cast<CUnitServer*>(neighbour->GetUnitSpecific()):nullptr;
+    const bool bypass=fighter&&fighter->CrowdFighting()&&!fighter->CrowdSliding()&&CanYield(unit,neighbour);
+    if(neighbour&&!bypass&&YieldFor(unit,neighbour,move.support.position)) {
         neighbour=map.CheckCircleCollision(unit,pos,&move.support,true);
         if(neighbour&&++wait<27) {
             queues[unit->GetID()]={{path.ptDestination.x,path.ptDestination.y,path.ptDestination.z},neighbour->GetID()};
@@ -1395,7 +1401,8 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
             std::vector<Navigation::Obstacle> blockers;CUnitList nearby;
             map.GetUnitsNear(CPlot3D(from.x,from.y,from.z),nearby,24.f);
             for(POSITION i=nearby.GetHeadPosition();i;) {auto* other=nearby.GetNext(i);
-                if(other==unit||other->IsDead()||CanYield(unit,other))continue;
+                if(other==unit||other->IsDead()||
+                   (CanYield(unit,other)&&!static_cast<CUnitServer*>(other->GetUnitSpecific())->CrowdFighting()))continue;
                 const auto at=Position(other,map);
                 if(std::hypot(at.x-from.x,at.y-from.y)>24.f)continue;
                 blockers.push_back({at,CollisionRadius(other)+CollisionRadius(unit),Height(other),other->GetID()});
@@ -1436,6 +1443,9 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
                 // A new plan is not progress. Clear the wait only after passing the blocker.
                 queue.goal={path.ptDestination.x,path.ptDestination.y,path.ptDestination.z};
                 return observed(true);
+            }
+            if(bypass&&YieldFor(unit,neighbour,move.support.position)) {
+                move.waiting=true;move.blocker=neighbour->GetID();return observed(true);
             }
             move.blocker=neighbour->GetID();return observed(false);
         }

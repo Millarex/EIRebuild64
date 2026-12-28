@@ -373,6 +373,26 @@ TEST_CASE("Surrounded hero strikes a neighbour and returns to the ordered target
     CHECK(decide(true)==Detour::Return);
 }
 
+TEST_CASE("An ally slides aside in small steps and ends at the given place")
+{
+    CrowdSlide slide;
+    CHECK_FALSE(slide.Active());
+    Location goal; goal.position={1.2f,.5f,3};
+    slide.Begin(goal);
+    Point at{0,0,3};
+    unsigned steps=0;
+    while(slide.Active()) {
+        const Point next=slide.Next(at);
+        CHECK(std::hypot(next.x-at.x,next.y-at.y)<=CrowdSlide::Step+.0001f);
+        at=next; ++steps;
+    }
+    CHECK(Distance(at,goal.position)<.0001f);
+    CHECK(steps==26);
+    slide.Begin(goal); at={100,0,3};
+    for(steps=0;slide.Active();++steps)slide.Next(at);
+    CHECK(steps==CrowdSlide::Limit); // a slide that cannot finish does not last forever
+}
+
 TEST_CASE("Cached melee position must reach both current and predicted target")
 {
     const Point endpoint{}, current{1,0,4};

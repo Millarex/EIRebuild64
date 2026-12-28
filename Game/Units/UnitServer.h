@@ -516,6 +516,9 @@ private:
     void L1ExecAttack();
     int meleeRecoveryTarget = -1;
     int blockedApproach = -1;
+    Navigation::CrowdSlide crowdSlide;
+    int crowdStronger = -1; // the slide was checked without this body
+    void CrowdSlideStep();
     void CheckChaseRecovery();
     void LogChaseStop(const char* reason);
     void L1StandStill();
@@ -847,7 +850,10 @@ public:
     bool CrowdPlayer() { return logic.GetPlayer()!=nullptr; }
     float CrowdTargetDistance() { return !curCommand.pTarget.IsEmpty() && !curCommand.IsMove() ? GetHitDist(curCommand) : 0.f; }
     bool CrowdDestination(Navigation::Point goal,float maxLength,Navigation::Location& result);
-    bool CrowdShift(const Navigation::Location& support);
+    bool CrowdShift(const Navigation::Location& support, int stronger);
+    bool CrowdSliding() const { return crowdSlide.Active(); }
+    // Stands and fights: walkers go around it first.
+    bool CrowdFighting() { return L1IsAttacking() || (curCommand.IsAttack() && !L1IsMoving()); }
     bool IsDanger();
     bool GetPathDestination(CPlot3D &ptRes);
     bool HasRangedAttack();

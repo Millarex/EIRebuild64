@@ -181,29 +181,43 @@ void CUnitServer::L1StartSuffer()
     L0FreezeMovement(true);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-bool CUnitServer::CrowdShift(const Navigation::Location& support)
+bool CUnitServer::CrowdShift(const Navigation::Location& support, int stronger)
 {
     if(HasNoCommand()&&!L1IsAttacking()&&currentPose.pose==UP_STAND&&!bL1PlayingSuffer&&!lpUnit->CheckFlag(UNIT_STUN)) {
         if(L1IsMoving())return true;
         // Idle allies take an ordinary short walk, then resume their AI.
         return L1StartMove(CPlot3D(support.position.x,support.position.y,1.e6f),1.e6f,&support);
     }
-    auto& map=static_cast<CWorldServer*>(GetWorld())->aiMap;
     if(L1IsAttacking()&&!curCommand.pTarget.IsEmpty()) {
         const auto target=curCommand.pTarget->GetFuturePosition(level1Command.nHitTime);
         const float dx=support.position.x-target.x,dy=support.position.y-target.y;
         if(dx*dx+dy*dy>=level1Command.fpHitDist2)return false;
     }
-    CPlot3D point(support.position.x,support.position.y,lpUnit->GetCP().z);
-    if(!map.MoveObject(lpUnit,point))return false;
-    lpUnit->navLocation=support;
-    // Preserve commands and attack timing. A displaced walker replans from here.
+    crowdSlide.Begin(support);
+    crowdStronger=stronger;
+    return true;
+}
+void CUnitServer::CrowdSlideStep()
+{
+    auto& map=static_cast<CWorldServer*>(GetWorld())->aiMap;
+    auto& nav=map.Navigation();
+    const auto from=nav.Position(lpUnit,map);
+    const auto to=crowdSlide.Next(from);
+    Navigation::Location support;
+    const CPlot3D point(to.x,to.y,lpUnit->GetCP().z);
+    Navigation::BodyPolicy bodies;bodies.ignored[0]=crowdStronger;bodies.count=1;
+    const bool moved=nav.Step(lpUnit,from,to,support)&&
+               !map.CheckCircleCollision(lpUnit,point,&support,true,&bodies)&&
+               map.MoveObject(lpUnit,CPlot3D(support.position.x,support.position.y,point.z));
+    if(moved)lpUnit->navLocation=support;
+    else crowdSlide.Stop();
+    // Preserve commands and attack timing. A displaced walker replans at the end.
     if(L1IsMoving()) {
         path.navigationPending=true;
         path.curSegment.SetStartPos(lpUnit->GetCP(),-lpUnit->GetYAxis(),GetWorldBase()->GetSegmentTimeCounter());
     } else path.curSegment.RelocateStart(lpUnit->GetCP());
     lpUnit->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
-    lpUnit->LowNewRoute();return true;
+    lpUnit->LowNewRoute();
 }
 bool CUnitServer::CrowdDestination(Navigation::Point goal,float maxLength,Navigation::Location& result)
 {
@@ -399,6 +413,7 @@ void CUnitServer::L1ExecMove()
     bool bConvertLocks = false, bPathFound;
     int nTime = pWS->GetSegmentTimeCounter();
     CAIFullRoute &segment = path.curSegment;
+    if (crowdSlide.Active()) return; // makes way for a stronger ally, the route waits
 
     auto canWait = [&]() {
         if (!nextCommand.IsEmpty() || !(curCommand.IsMove() || curCommand.IsSkill()) ||
@@ -810,6 +825,7 @@ void CUnitServer::L1Segment()
         if (ModAttackTiming::CancelFailedRecheck(mod && mod->CombatSetting("DisableRunaway") != 0))
             L1CancelAttack();
     }
+    if (crowdSlide.Active()) CrowdSlideStep();
     // а не застанили ли нас ?
     if (lpUnit->CheckFlag(UNIT_STUN))
     {

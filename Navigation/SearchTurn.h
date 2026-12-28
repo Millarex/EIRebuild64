@@ -1,6 +1,7 @@
 #pragma once
 #include "Types.h"
 #include <algorithm>
+#include <cmath>
 #include <deque>
 
 namespace Navigation {
@@ -73,6 +74,24 @@ struct BlockedApproach {
         if(attempts>=Limit)return false;
         ++attempts;
         return true;
+    }
+};
+
+// An ally makes way in small steps, not in one jump.
+struct CrowdSlide {
+    static constexpr float Step = .05f; // metres per game tick
+    static constexpr unsigned Limit = 40;
+    Location goal;
+    unsigned left = 0;
+    bool Active() const { return left>0; }
+    void Begin(const Location& to) { goal=to; left=Limit; }
+    void Stop() { left=0; }
+    // The next point; the last step ends exactly at the goal.
+    Point Next(Point from) {
+        const float x=goal.position.x-from.x,y=goal.position.y-from.y,length=std::hypot(x,y);
+        if(length<=Step){left=0;return goal.position;}
+        --left;
+        return {from.x+x*Step/length,from.y+y*Step/length,from.z};
     }
 };
 
