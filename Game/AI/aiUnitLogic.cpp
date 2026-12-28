@@ -1419,7 +1419,7 @@ int CUMFear::GetPower(CAIUnitLogic &logic)
             // bow shooters run from enemies
             if ((retreatEligible || pUS->HasRangedAttack()) && pThis->GetAIClass() < 6 &&
                 (retreatEligible || pUS->GetUnit()->GetQSpell(0) == 0) &&
-                pUS->GetRPGStats()->CanRun(false) == ECR_CAN_RUN &&
+                pUS->GetRPGStats()->CanRun(false) == ECR_CAN_RUN && !pUS->GetRPGStats()->IsLame() &&
                 pUS->GetRPGStats()->GetMoveDamageModifier() > 0.6f)
             {
                 float fpSafeDist;

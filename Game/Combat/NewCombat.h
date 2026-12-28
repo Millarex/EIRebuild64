@@ -50,6 +50,8 @@ struct Settings {
     float shieldLight = 15, shieldHeavy = 18;
     float shieldLightDodge = 3, shieldHeavyDodge = 7;
     float shieldLightNoise = 10, shieldHeavyNoise = 25;
+    // Хромота: сколько от здоровой скорости остаётся с полностью выбитой ногой, процент. Бег при ней не запрещён.
+    float lameSpeed = 40;
     // Умения героя, Game/Rpg/Talents.h
     float riposteDamage = 50, reapShare = 50, assassinDamage = 60;
     float bellSeconds = 3, bellPause = 30;

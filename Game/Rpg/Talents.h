@@ -178,7 +178,7 @@ inline std::string Describe(int id, const NewCombat::Settings& s)
     case Reap: return Text(u8"Двуручное задевает соседа. Он получает %.0f%% урона, который прошёл по первому.", s.reapShare);
     case Bell: return Text(u8"Дробящее попало в голову: враг оглушён на %.0f сек, даже если шлем всё поглотил. Одного врага не чаще раза в %.0f сек.", s.bellSeconds, s.bellPause);
     case Rage: return Text(u8"Убили врага: %.0f сек удары и чтение быстрее на %.0f%%.", s.rageSeconds, s.rageSpeed);
-    case Surgeon: return Text(u8"Только ближний бой. Ваши раны на руках и ногах действуют на %.0f%% сильнее: враг раньше перестаёт бегать, бьёт и читает медленнее.", s.surgeonDepth);
+    case Surgeon: return Text(u8"Только ближний бой. Ваши раны на руках и ногах действуют на %.0f%% сильнее: враг медленнее бегает, бьёт и читает.", s.surgeonDepth);
     case Assassin: return Text(u8"Кинжал из скрытности бьёт сильнее на %.0f%%.", s.assassinDamage);
     case Moment: return Text(u8"Враг ударил вскользь или вы парировали удар: следующее действие быстрее на %.0f%%.", s.momentSpeed);
     case Weave: return Text(u8"Посох и простые заклинания быстрее на %.0f%%. Простые читаются около 3 секунд.", s.weaveSpeed);

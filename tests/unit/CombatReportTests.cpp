@@ -215,23 +215,8 @@ TEST_CASE("Строка журнала: внезапная атака крито
     CHECK(Contains(log.Text().substr(log.Text().rfind('\n', log.Text().size() - 2)), ToCp1251(u8"Зак").c_str()));
 }
 
-TEST_CASE("Строка журнала: чтение, срыв, смена оружия и брони")
+TEST_CASE("Строка журнала: смена оружия и брони")
 {
-    Strike line = Blow();
-    line.kind = Kind::Other;
-    line.outcome = Outcome::Effect;
-    line.tool = Tool::Spell;
-    line.friendly = true;
-    line.note = ReadingNote(u8"Огненная стрела");
-    CHECK(LogLine(line) == u8"Зак \aI8 Волк: читает: Огненная стрела");
-    line.victim = line.attacker;
-    line.friendly = false;
-    line.note = BrokenNote(u8"Огненная стрела");
-    CHECK(LogLine(line) == u8"\aI8 Зак: чтение прервано: Огненная стрела");
-    CombatCaptions::Log log;
-    log.Add(line, 1000);
-    CHECK(log.Text().compare(0, 5, "\aC\xFF\x84\x68") == 0); // срыв виден красным
-
     const Outfit before{u8"Железный меч", {u8"Кожаный шлем", u8"Кольчуга", u8"Перчатка", u8"Перчатка"}};
     CHECK(WeaponNote(before, before).empty());
     CHECK(ArmorNote(before, before).empty());
@@ -241,9 +226,13 @@ TEST_CASE("Строка журнала: чтение, срыв, смена ор�
     const Outfit bare;
     CHECK(WeaponNote(before, bare) == u8"в руках: ничего, до этого: Железный меч");
     CHECK(ArmorNote({"", {u8"Кольчуга"}}, bare) == u8"снято: Кольчуга");
-    line.tool = Tool::Armor;
-    line.note = ArmorNote(bare, archer);
-    CHECK(LogLine(line) == u8"\aI1 Зак: надето: Кольчуга, Перчатка, Железный шлем");
+    Strike line = Blow();
+    line.kind = Kind::Other;
+    line.outcome = Outcome::Effect;
+    line.victim = line.attacker;
+    line.tool = Tool::Blade;
+    line.note = WeaponNote(before, archer);
+    CHECK(LogLine(line) == u8"\aI5 Зак: в руках: Охотничий лук, до этого: Железный меч");
     CHECK_FALSE(Contains(ToCp1251(LogLine(line)), "?"));
 }
 

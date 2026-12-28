@@ -133,13 +133,15 @@ Units/Unit.cpp, CUnit::GetMaxAttackPathLength и CAISpellCaster::CanAttackEnemy.
 
 В Дежавю ступени из таблицы ниже не действуют: main.lua, RecalcDamageModifierLS заменяет этот расчёт плавным. Раненая нога снижает ход до −60%, рука снижает действия до −50%. Таблица описывает расчёт движка без мода.
 
+В новом бою запрета бега нет (пачка 13): хромой бежит, но медленнее, `Talents::LegSpeed`, предел задаёт `lameSpeed`, 40%. `DamageLevelRunLimit` остался только в решении ИИ об отходе стрелка: `SRPGUnitStats::IsLame`. Анимации хромого бега нет, хромой шаг показывают только на шагу.
+
 Rpg/RPGSystem.cpp, SRPGUnitStats::RecalcStats, RecalcMoveDamageModifier, RecalcActionDamageModifier и CanRun. Используется худшая доля HP среди ног для ходьбы (dwLocomotion == 1), среди рук для действий. AI/aiSettings.cpp, CAIGeneralSettings::ReadFromFile читает [RPG] без сборки.
 
 |Ключ|Исходно|Пример|
 |---|---:|---|
 |DamageLevel1, DamageLevel1Value|0,5 и 0,5|При половине HP руки множитель действий 0,5|
 |DamageLevel2, DamageLevel2Value|0 и 0,33|При нуле HP ноги множитель движения 0,33|
-|DamageLevelRunLimit|0,5|При 49% бег запрещён, при 50% эта проверка пропускает, но отход §6 уже блокируется|
+|DamageLevelRunLimit|0,5|В старом бою при 49% бег запрещён, при 50% эта проверка пропускает, но отход §6 уже блокируется|
 
 SRPGUnitStats::ProcessAttackPortion помечает удар в голову RPGSTAT_CRITICAL. Например, попадание в голову не входит в формулу замедления ног. Отдельной смены цели из-за раны головы не найдено. Modding/ModPackage.cpp, CrippledSpeed отдельно учитывает активный эффект увечья, ограничивая 1 − fpEffect/100 диапазоном 0,05…1. Например, эффект 30 даёт 0,7.
 

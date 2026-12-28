@@ -15,7 +15,7 @@ namespace CombatReport {
 
 enum class Outcome { Miss, Avoid, Parry, Block, Armor, Hit, Effect }; // Effect: a spell without damage, only a log line
 enum class Kind { Weapon, Magic, Other };
-enum class Tool { Unknown, Blade, Arrow, Spell, Armor }; // the sign between the two names
+enum class Tool { Unknown, Blade, Arrow, Spell }; // the sign between the two names
 enum class Forced { None, Miss, Hit };
 enum class Sign { None, Miss, Armor };
 constexpr int kTypes = 7;      // RPG_NUM_ATTACK_TYPES
@@ -260,10 +260,6 @@ inline std::string HealNote(float restored, float now, float maximum) {
     return Format(u8"лечение +%s HP (%.0f/%.0f)", Number(restored).c_str(), double(std::ceil(now)), double(maximum));
 }
 
-// Чтение заклинания: началось и не дочитано, по любой причине.
-inline std::string ReadingNote(const std::string& spell) { return u8"читает: " + spell; }
-inline std::string BrokenNote(const std::string& spell) { return u8"чтение прервано: " + spell; }
-
 // Что на бойце: оружие в руках и надетые вещи, имена в UTF-8.
 struct Outfit {
     std::string weapon; // пусто: безоружен
@@ -304,7 +300,6 @@ inline const char* ToolIcon(const Strike& strike) {
     switch (strike.tool) {
     case Tool::Arrow: return kIconArrow;
     case Tool::Spell: return kIconSpell;
-    case Tool::Armor: return kIconArmor;
     case Tool::Blade: return strike.left ? kIconLeftBlade : kIconBlade;
     default: return strike.kind == Kind::Weapon ? strike.left ? kIconLeftBlade : kIconBlade : kIconSpell;
     }

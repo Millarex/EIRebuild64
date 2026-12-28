@@ -543,7 +543,7 @@ bool CModPackage::NpcArmorPercepts(CUnit&unit,CUnit*fallback,float&sight,float&h
  }
  return false;
 }
-// «Глаза хищника» и раны «Хирурга»: поверх того, что насчитал мод.
+// «Глаза хищника», хромота и раны «Хирурга»: поверх того, что насчитал мод.
 static void ApplyTalents(SRPGUnitStats&stats,CUnit&unit,float haste){
  if(!NewCombat::Enabled())return;
  const auto rules=NewCombat::Current();
@@ -567,8 +567,8 @@ static void ApplyTalents(SRPGUnitStats&stats,CUnit&unit,float haste){
   float&action=stats.action.fpEffectiveValue;action=(std::max)(1.f,(action-haste)*slower+haste);
   stats.fpActionDamageModifier*=slower;
  }
- if(deepLeg<leg&&stats.fpMoveDamageModifier<1){ // летающим рана ноги не мешает
-  const float slower=Talents::LegSpeed(deepLeg)/Talents::LegSpeed(leg);
+ if(deepLeg<1&&stats.fpMoveDamageModifier<1){ // летающим рана ноги не мешает
+  const float slower=Talents::LegSpeed(deepLeg,rules.lameSpeed)/Talents::LegSpeed(leg,Talents::kModLameSpeed);
   stats.move.fpEffectiveValue*=slower;stats.fpMoveDamageModifier*=slower;
  }
 }

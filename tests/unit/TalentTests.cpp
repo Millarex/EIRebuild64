@@ -232,6 +232,16 @@ TEST_CASE("«Хирург»: рана на треть действует как 
     CHECK(WoundShare(s, 5, 0, 0) == doctest::Approx(1));
 }
 
+TEST_CASE("Хромота: скорость падает ровно вместе с ногой, до 40% у выбитой")
+{
+    const NewCombat::Settings s;
+    CHECK(LegSpeed(1, s.lameSpeed) == doctest::Approx(1));
+    CHECK(LegSpeed(.5f, s.lameSpeed) == doctest::Approx(.7f));
+    CHECK(LegSpeed(0, s.lameSpeed) == doctest::Approx(.4f));
+    CHECK(s.lameSpeed == kModLameSpeed); // начальное значение не меняет скорость, посчитанную модом
+    CHECK(LegSpeed(.5f, 100) == doctest::Approx(1));
+}
+
 TEST_CASE("Цена щита: лёгкий до 15, тяжёлый от 18, между ними ровно")
 {
     const NewCombat::Settings s;

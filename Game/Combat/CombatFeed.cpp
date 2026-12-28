@@ -235,12 +235,12 @@ void ReportEffect(CUnit* victim, CUnit* caster, const std::string& note, bool fr
 } catch (...) {}
 
 namespace {
-// A line of the tab about the unit itself or what it does to the target.
-void Note(CUnit* unit, CUnit* target, CombatReport::Tool tool, const std::string& note, bool good) {
+// A line of the tab about the unit itself.
+void Note(CUnit* unit, const std::string& note) {
     Strike strike;
-    Fill(strike.attacker, unit); Fill(strike.victim, target ? target : unit);
-    strike.tool = tool; strike.outcome = CombatReport::Outcome::Effect;
-    strike.friendly = good; strike.note = note;
+    Fill(strike.attacker, unit); Fill(strike.victim, unit);
+    strike.tool = CombatReport::Tool::Blade; strike.outcome = CombatReport::Outcome::Effect;
+    strike.friendly = true; strike.note = note;
     ToLog(strike);
 }
 std::string SpellName(CSpell* spell) {
@@ -272,12 +272,9 @@ void ReadingStarted(CUnit* caster, CMapObject* target, CSpell* spell, int ticks,
     reading = {};
     if (!InSquad(caster) || !spell || !spell->GetPrototype()) return;
     reading.code = spell->GetPrototype()->GetCodeName();
-    reading.name = SpellName(spell);
     if (target) reading.target = target->GetID();
     GameJournal::Event("COMBAT", "reading", "actor=%d spell=%s target=%d ticks=%d", caster->GetID(),
         GameJournal::Quote(reading.code.c_str()).c_str(), reading.target, ticks);
-    Note(caster, target && target->WhoAmI() == HPC_UNIT ? static_cast<CUnit*>(target) : nullptr,
-        CombatReport::Tool::Spell, CombatReport::ReadingNote(reading.name), true);
 } catch (...) {}
 
 void ReadingFinished(CUnit* caster, Reading& reading, bool cast) noexcept try {
@@ -286,7 +283,6 @@ void ReadingFinished(CUnit* caster, Reading& reading, bool cast) noexcept try {
     reading = {};
     GameJournal::Event("COMBAT", cast ? "cast" : "reading_broken", "actor=%d spell=%s target=%d", caster->GetID(),
         GameJournal::Quote(ended.code.c_str()).c_str(), ended.target);
-    if (!cast) Note(caster, nullptr, CombatReport::Tool::Spell, CombatReport::BrokenNote(ended.name), false);
 } catch (...) {}
 
 void WatchOutfit(CUnit* unit) noexcept try {
@@ -320,7 +316,7 @@ void WatchOutfit(CUnit* unit) noexcept try {
             if (notes[armor].empty()) continue;
             GameJournal::Event("COMBAT", armor ? "armor_changed" : "weapon_changed", "unit=%d change=%s", unit->GetID(),
                 GameJournal::Quote(CombatReport::ToCp1251(notes[armor]).c_str()).c_str());
-            Note(unit, nullptr, armor ? CombatReport::Tool::Armor : CombatReport::Tool::Blade, notes[armor], true);
+            if (!armor) Note(unit, notes[armor]);
         }
     }
     outfits[unit->GetID()] = std::move(now);

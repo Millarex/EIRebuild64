@@ -93,6 +93,8 @@ inline constexpr Slider kSliders[] = {
         "All damage enemies deal with weapons, teeth and claws. Magic is not changed. 100: our balance. Example at 130: a goblin hits for 13 instead of 10."},
     {"combat_new_enemy_health", "Damage", "Toughness of all enemies", &Settings::enemyHealth, 25, 300, 5, "%.0f%%",
         "How many weapon blows enemies take. 100: our balance. Example at 150: an enemy that fell after 4 blows falls after 6. The health number above it stays the same. Magic is not changed."},
+    {"combat_new_lame_speed", "Damage", "Speed with a crippled leg", &Settings::lameSpeed, 20, 100, 5, "%.0f%%",
+        "Heroes and enemies alike. How much of the walk and the run is left when a leg has no health at all. In between the speed falls evenly with the leg, nobody loses the ability to run. Example at 40: half of the leg left means 70% of the speed. 100: a wounded leg does not slow anybody."},
     {"combat_new_bow_damage", "Damage", "Damage of the squad's bows and crossbows", &Settings::bowDamage, 25, 300, 5, "%.0f%%",
         "Heroes only. 100: the bow hits as hard as its card says. Below 100 it is weaker."},
 
@@ -135,7 +137,7 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_rage_seconds", "Skills", "Blood rage: seconds", &Settings::rageSeconds, 0, 30, 1, "%.0f",
         "For a hero with this skill. How long the speed lasts after a kill."},
     {"combat_new_surgeon", "Skills", "Surgeon: deeper wounds", &Settings::surgeonDepth, 0, 200, 5, "+%.0f%%",
-        "For a hero with this skill, in melee only. How much worse wounds of arms and legs are for the enemy: it slows down sooner."},
+        "For a hero with this skill, in melee only. How much worse wounds of arms and legs are for the enemy: it runs, strikes and casts slower."},
     {"combat_new_assassin", "Skills", "Assassin: dagger from stealth", &Settings::assassinDamage, 0, 200, 5, "+%.0f%%",
         "For a hero with this skill. How much harder a dagger hits an enemy that has not noticed the hero."},
     {"combat_new_moment", "Skills", "Seize the moment: speed", &Settings::momentSpeed, 0, 100, 1, "+%.0f%%",
