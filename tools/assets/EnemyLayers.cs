@@ -1,0 +1,211 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace EIRebuild64.Assets;
+
+/// <summary>Раздел layers в rules/enemies.json. Health: процент здоровья героя, HeroDamage: процент урона героя без надбавки сложности, Tolerance: допуск роли в пунктах.</summary>
+public sealed record LayerRules(double Health, double HeroDamage, double Fist, double Tolerance, double LeastBlows);
+
+/// <summary>Что у врага в руках и на теле.</summary>
+public sealed record Outfit(string Weapon, string Second, IReadOnlyList<string> Wears)
+{
+    public static Outfit Of(Asset asset) => new(asset.Values["weapon"].GetString()!, asset.Values["weapon2"].GetString()!, Texts(asset.Values["wears"]));
+    public static string[] Texts(JsonElement list) => [.. list.EnumerateArray().Select(item => item.GetString()!)];
+    public IEnumerable<string> Items => new[] { Weapon, Second }.Concat(Wears).Where(name => name.Length > 0);
+}
+
+/// <summary>Враг, собранный из слоёв. Notes: чего расчёт не видит.</summary>
+public sealed record Enemy(Asset Asset, Outfit Outfit, string Role, Fighter Body, HeroStep Step, Fighter Hero, float AttackRange, IReadOnlyList<string> Notes);
+
+/// <summary>
+/// Собирает врага из слоёв: голый враг, шкура, броня, оружие. Правила: docs/generators/README.md.
+/// Так собирается враг, у которого не записано health. Скрытых множителей нет: вещь у врага та же, что у героя.
+/// </summary>
+public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
+{
+    const int Humanoid = 50, Head = 0, Body = 1, LeftHand = 2, RightHand = 3, LeftLeg = 4, RightLeg = 5, Physical = 3, Piercing = 0, Slashing = 1, Crushing = 2;
+    // Номера классов оружия: Game/Rpg/RPGSystemConsts.h, ERPGWeaponTypes.
+    const int Bow = 5, Crossbow = 6, ShortStaff = 11, LongStaff = 15;
+    static readonly int[] TwoHanded = [Bow, Crossbow, 10, 12, 13, 14, LongStaff];
+    // Правила удара, как в NewCombat::Settings.
+    const float EnemyHit = 75, HitPerAttack = .6f, MostHit = 95, EnemyDodge = 5, DodgePerDefense = .6f, MostDodge = 35, MostParry = 35, StrengthDamage = 2, StrengthFrom = 25;
+    static readonly float[] CritChance = [15, 10, 5, 0, 0, 0, 0];
+    const float Actions = 10, ActionsPerDexterity = .2f, Ticks = 15;
+    // Кинжал начинающего: меткость с нехваткой мастерства 8. Урон гуляет на 9% в обе стороны.
+    const float HeroAccuracy = 95, HeroCrit = 10, HeroSpread = .09f;
+
+    EnemyRoles Roles => assets.Rules.Roles;
+    LayerRules Rules => assets.Rules.Layers;
+
+    static float Number(Asset asset, string key) => asset.Values[key].GetSingle();
+    static int Whole(Asset asset, string key) => asset.Values[key].GetInt32();
+    static float[] Numbers(Asset asset, string key) => [.. asset.Values[key].EnumerateArray().Select(value => value.GetSingle())];
+
+    public static bool CanWear(Asset asset) => Whole(asset.Species!, "typeId") == Humanoid;
+    public static bool IsShield(Asset form) => form.Values["type"].GetString() == "shield";
+    public static bool IsTwoHanded(Asset form) => TwoHanded.Contains(Whole(form, "typeId"));
+    public static bool IsShooter(Asset form) => Whole(form, "typeId") is Bow or Crossbow;
+    public static bool IsStaff(Asset form) => Whole(form, "typeId") is ShortStaff or LongStaff;
+    public static bool IsMelee(Asset form) => !IsShield(form) && !IsShooter(form) && !IsStaff(form) && form.Values["damage"][0].GetDouble() > 0;
+    /// <summary>Какое мастерство просит оружие: доля формы и доля материала.</summary>
+    public static float Mastery(Asset form, Asset material) => Number(form, "mastery") + Number(material, "mastery");
+    /// <summary>Навык, которым враг держит это оружие.</summary>
+    public static float Skill(Asset asset, Asset form) => Number(asset, IsShooter(form) || IsStaff(form) ? "perkArchery" : "perkMelee");
+
+    /// <summary>Почему врага нельзя собрать с такими вещами. Пусто: можно.</summary>
+    public IEnumerable<string> Mistakes(Asset asset, Outfit outfit, string role)
+    {
+        if (role.Length == 0) yield return "враг без health собирается из слоёв, ему нужна роль role. Если собирать не надо, запишите health";
+        else if (!Roles.Losses.ContainsKey(role)) yield return $"роли {role} нет в rules/enemies.json. Есть: {string.Join(", ", Roles.Losses.Keys)}";
+        if (Whole(asset, "tier") > Roles.Heroes[^1].Tier) yield return $"собирать врага можно до ступени {Roles.Heroes[^1].Tier}: дальше в rules/enemies.json нет героя";
+        if (Number(asset, "ownDamage") != 100) yield return "ownDamage у собранного врага не действует: скрытых множителей урона нет. Меняйте оружие или damage";
+        var missing = assets.Rules.MissingParts(asset.Species!.Values["model"].GetString()!);
+        foreach (var (slot, name) in new[] { ("weapon", outfit.Weapon), ("weapon2", outfit.Second) })
+        {
+            if (name.Length == 0) continue;
+            if (items.Weapon(name) is not { } item) { yield return $"{slot}: оружия \"{name}\" нет в базе"; continue; }
+            var part = $"{item.Form.Values["type"].GetString()} {Whole(item.Form, "texture")}";
+            if (CanWear(asset) && missing.Contains(part)) yield return $"{slot}: у этой модели нет детали для \"{name}\", в руках ничего не нарисуется";
+        }
+        if (items.Weapon(outfit.Weapon) is { } main && IsShield(main.Form)) yield return $"weapon: \"{outfit.Weapon}\" это щит, его место в weapon2";
+        if (outfit.Second.Length > 0 && !CanWear(asset)) yield return "weapon2: этого врага нельзя переодеть, второе оружие и щит ему не дать";
+        if (outfit.Second.Length > 0 && items.Weapon(outfit.Weapon) is { } right && IsTwoHanded(right.Form)) yield return $"weapon2: \"{outfit.Weapon}\" держат двумя руками";
+        if (outfit.Wears.Count > 0 && !CanWear(asset)) yield return "wears: этого врага нельзя переодеть, одежду и броню носят только гуманоиды";
+        else foreach (var name in outfit.Wears)
+        {
+            if (items.Wear(name) is not { } item) yield return $"wears: брони \"{name}\" нет в базе";
+            else if (missing.Contains($"{item.Form.Slot} {item.Form.Texture}")) yield return $"wears: у этой модели нет детали для \"{name}\", броня не нарисуется";
+        }
+        if (outfit.Weapon.Length == 0 && !CanWear(asset) && Numbers(asset, "damage")[1] <= 0) yield return "нет ни оружия weapon, ни родного урона damage";
+    }
+
+    /// <summary>kind: поправка здоровья вида, процент.</summary>
+    public Enemy Assemble(Asset asset, Outfit outfit, string role, double kind)
+    {
+        var notes = new List<string>();
+        var step = Roles.HeroOf(Number(asset, "tier"));
+        var health = Math.Max(1, (float)Math.Round(step.Health * Rules.Health / 100 * kind / 100 * Number(asset, "ownHealth") / 100, MidpointRounding.AwayFromZero));
+        float strength = Number(asset, "strength"), attack = Number(asset, "attack"), defense = Number(asset, "defense");
+        var weapon = outfit.Weapon.Length > 0 ? items.Weapon(outfit.Weapon) : null;
+        var second = outfit.Second.Length > 0 ? items.Weapon(outfit.Second) : null;
+        var held = CanWear(asset);
+        if (attack <= 0) attack = weapon is { } a ? Skill(asset, a.Form) + Number(a.Form, "attack") : Number(asset, "perkMelee");
+        if (defense <= 0) defense = Number(asset, "perkMelee") + (weapon is { } d ? Number(d.Form, "defense") : 0) + (second is { } e ? Number(e.Form, "defense") : 0);
+
+        float[] range, share;
+        float actions, parry = 0, blockChance = 0, block = 0, crit = 0, distance;
+        var muscle = 1 + (strength - StrengthFrom) * StrengthDamage / 100;
+        if (weapon is var (form, material))
+        {
+            var power = Number(material, "damage") * (IsShooter(form) || IsStaff(form) ? 1 : muscle);
+            range = [.. Numbers(form, "damage").Select(value => value * power)];
+            share = Numbers(form, "damageShare");
+            // Глефа в базе колющая, а рубит: NewCombat::WeaponType.
+            if (form.RowName == "2h guan dao") (share[Slashing], share[Piercing]) = (share[Slashing] + share[Piercing], 0);
+            (actions, distance) = (Number(form, "actions"), Number(form, "range"));
+            if (held) (parry, crit) = (Math.Clamp(Number(form, "parryChance") * Number(material, "parryChance"), 0, MostParry), CritChance[MainType(share)]);
+            if (IsShooter(form)) notes.Add("стрельба на подходе не посчитана");
+            if (IsStaff(form)) notes.Add("посох посчитан как обычный удар");
+        }
+        else
+        {
+            range = Numbers(asset, "damage");
+            share = Numbers(asset.Species!, "attackShare");
+            (actions, distance) = (Number(asset, "attackCost"), Number(asset, "attackRange"));
+            if (range[1] <= 0)
+            {
+                range = [(float)Rules.Fist * .95f, (float)Rules.Fist * 1.05f];
+                share = new float[Fighter.Types];
+                share[Crushing] = 1;
+            }
+            // Растёт ли родная стихия от силы, не решено. Пока нет.
+            if (share.Skip(Physical).Sum() <= 0) range = [.. range.Select(value => value * muscle)];
+            else notes.Add("родная стихия от силы не растёт");
+            if (distance > 1) notes.Add("удары издали на подходе не посчитаны");
+        }
+        if (second is var (left, leftMaterial) && held)
+        {
+            if (IsShield(left)) (blockChance, block) = (Math.Clamp(Number(left, "blockChance") * Number(leftMaterial, "blockChance"), 0, 100), Number(left, "blockPower") * Number(leftMaterial, "blockPower"));
+            else notes.Add("второе оружие не посчитано");
+        }
+        if (asset.Values["spells"].GetArrayLength() > 0 || outfit.Weapon.Contains('[') || outfit.Second.Contains('[')) notes.Add("заклинания и приёмы не посчитаны");
+
+        // Свой крит врага берётся вместо крита оружия, если он чаще: NewCombat::OwnCrit.
+        var critPower = -1f;
+        if (Number(asset, "critChance") > crit) (crit, critPower) = (Number(asset, "critChance"), Math.Max(0, Number(asset, "critPower")));
+
+        var body = new Fighter
+        {
+            Health = health, Period = MathF.Floor(actions * Ticks / (Actions + ActionsPerDexterity * Number(asset, "dexterity"))), Fear = EnemyRoles.IsAfraid(asset) ? (float)EnemyRoles.Fear : 0,
+            Accuracy = Math.Min(MostHit, EnemyHit + HitPerAttack * attack), Low = range[0], High = range[1], Share = share, CritChance = crit, CritPower = critPower,
+            Dodge = Math.Clamp(EnemyDodge + DodgePerDefense * defense, 0, MostDodge), Parry = parry, BlockChance = blockChance, Block = block, Armor = Armor(asset, outfit),
+        };
+        return new(asset, outfit, role, body, step, HeroOf(step), distance, notes);
+    }
+
+    static int MainType(float[] share) => Array.IndexOf(share, share.Max());
+
+    /// <summary>Шкура и броня складываются. Куда идёт защита вещи: WornArmor в NewCombatRules.cpp.</summary>
+    float[,] Armor(Asset asset, Outfit outfit)
+    {
+        var armor = new float[Fighter.Parts, Fighter.Types];
+        var shares = Numbers(asset.Species!, "defenseShare");
+        for (var part = 0; part < Fighter.Parts; part++)
+            for (var type = 0; type < Fighter.Types; type++) armor[part, type] = shares[type] * Number(asset, "armor");
+        foreach (var name in outfit.Wears)
+        {
+            if (items.Wear(name) is not var (form, material)) continue;
+            var absorption = Numbers(material, "absorption");
+            void Add(int part, float[] layer)
+            {
+                for (var type = 0; type < Fighter.Types; type++) armor[part, type] += layer[type] * absorption[type];
+            }
+            if (form.Slot == "helm") Add(Head, form.Outer);
+            if (form.Slot is "plate" or "shirt") Add(Body, form.Outer);
+            if (form.Slot is "plate" or "shirt" or "gloves") { Add(LeftHand, form.Inner); Add(RightHand, form.Inner); }
+            if (form.Slot is "leggings" or "pants" or "boots") { Add(LeftLeg, form.Inner); Add(RightLeg, form.Inner); }
+        }
+        return armor;
+    }
+
+    Fighter HeroOf(HeroStep step)
+    {
+        var armor = new float[Fighter.Parts, Fighter.Types];
+        for (var part = 0; part < Fighter.Parts; part++)
+            for (var type = 0; type < Physical; type++) armor[part, type] = (float)step.Armor;
+        var damage = (float)(step.Damage * Rules.HeroDamage / 100);
+        return new() { Health = (float)step.Health, Period = (float)step.Period, Accuracy = HeroAccuracy, Low = damage * (1 - HeroSpread), High = damage * (1 + HeroSpread), Share = [1, 0, 0, 0, 0, 0, 0], CritChance = HeroCrit, Dodge = (float)step.Dodge, Armor = armor };
+    }
+
+    /// <summary>О чём предупредить: роль не сошлась или враг слишком хрупкий.</summary>
+    public IEnumerable<string> Doubts(Enemy enemy, FightResult fight)
+    {
+        if (enemy.Role.Length > 0 && Math.Abs(100 * fight.Loss - Goal(enemy.Role)) > Rules.Tolerance)
+            yield return $"снимает {Percent(fight.Loss)} здоровья героя, а роль {enemy.Role} обещает {Goal(enemy.Role):0}%";
+        if (fight.Blows < Rules.LeastBlows) yield return $"умирает за {Short(fight.Blows)} удара, быстрее чем за {Rules.LeastBlows:0}";
+    }
+
+    public double Goal(string role) => 100 * Roles.Losses[role];
+    public static string Percent(float share) => float.IsFinite(share) ? $"{(100 * share).ToString("0", CultureInfo.InvariantCulture)}%" : "всё";
+    public static string Short(double value) => Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("0.#", CultureInfo.InvariantCulture).Replace('.', ',');
+
+    /// <summary>Записывает собранного врага в его значения: дальше сборщик работает с ним как с обычным.</summary>
+    public void Write(Enemy enemy)
+    {
+        var (values, outfit) = (enemy.Asset.Values, enemy.Outfit);
+        void Set<T>(string key, T value) => values[key] = JsonSerializer.SerializeToElement(value);
+        Set("health", enemy.Body.Health);
+        // Всё надетое падает с тела. Что человек уже записал в drop, второй раз не добавляем.
+        var written = Outfit.Texts(values["drop"]).ToList();
+        var drop = new List<string>(written);
+        foreach (var item in outfit.Items) if (!written.Remove(item)) drop.Add(item);
+        Set("drop", drop);
+        if (outfit.Weapon.Length > 0 && CanWear(enemy.Asset)) return; // урон лежит в самом оружии
+        Set("damage", new[] { enemy.Body.Low, enemy.Body.High });
+        if (outfit.Weapon.Length == 0) return;
+        // Оружие нарисовано в самой модели: в базу идёт готовый удар, предмет остаётся в добыче.
+        Set("weapon", "");
+        Set("attackCost", items.Weapon(outfit.Weapon)!.Value.Form.Values["actions"]);
+        Set("attackRange", enemy.AttackRange);
+    }
+}

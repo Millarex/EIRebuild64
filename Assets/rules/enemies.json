@@ -1,6 +1,6 @@
 {
   "$schema": "../_schema/enemies.json",
-  "note": "Общие правила врагов: одна правка меняет всех. Урон врага с ролью (role) сборщик выводит из доли здоровья, которую он снимает у героя своей ступени heroes. Множитель здоровья вида (kindHealth) стоит в файле вида, личная поправка (ownHealth, ownDamage) у префаба. Как складываются: docs/architecture/game-data.md.",
+  "note": "Общие правила врагов: одна правка меняет всех. Урон врага с ролью (role) сборщик выводит из доли здоровья, которую он снимает у героя своей ступени heroes. Множитель здоровья вида (kindHealth) стоит в файле вида, личная поправка (ownHealth, ownDamage) у префаба. Врага без health сборщик собирает из слоёв по разделу layers: docs/generators/README.md. Как складываются: docs/architecture/game-data.md.",
   "health": { "percent": 128, "perAttack": 0.65, "limit": 180 },
   "damage": { "percent": 80 },
   "lootNorm": [
@@ -28,5 +28,31 @@
     { "tier": 19, "health": 91.4, "damage": 36.6, "armor": 2.84, "dodge": 19.2, "period": 55 },
     { "tier": 22, "health": 101.7, "damage": 42.2, "armor": 3.99, "dodge": 20.0, "period": 55 },
     { "tier": 24, "health": 110.7, "damage": 45.9, "armor": 4.76, "dodge": 20.5, "period": 55 }
+  ],
+  "layers": { "health": 70, "heroDamage": 80, "fist": 5, "tolerance": 10, "leastBlows": 3 },
+  "factions": [
+    { "name": "Хару", "note": "Клан орков" },
+    { "name": "Грозар", "note": "Клан орков" },
+    { "name": "Хэмси", "note": "Клан орков" },
+    { "name": "Шайвар", "note": "Клан орков" },
+    { "name": "Урук", "note": "Пещерные орки" },
+    { "name": "Вольные охотники", "note": "Гипат" },
+    { "name": "Посёлок", "note": "Жители посёлка, Гипат" },
+    { "name": "Экспедиция", "note": "Гипат" },
+    { "name": "Стража Кании" },
+    { "name": "Ополчение", "note": "Армия Кании" },
+    { "name": "Разбойники Кании" },
+    { "name": "Жители Кании" },
+    { "name": "Сопротивление", "note": "Хадаган" },
+    { "name": "Возвращённые", "note": "Хадаган" },
+    { "name": "Наёмники Хадагана" },
+    { "name": "Хадаган", "note": "Остальные хадаганцы" }
+  ],
+  "models": [
+    { "model": "unorma", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
+    { "model": "unorfe", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
+    { "model": "unhusk", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
+    { "model": "unhuzm", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
+    { "model": "unhuzf", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] }
   ]
 }

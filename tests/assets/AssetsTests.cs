@@ -324,8 +324,8 @@ public sealed class AssetsTests : IDisposable
     [Fact]
     public void MissingValueIsReported()
     {
-        work.Edit(Goblin, file => Prefab(file, GoblinF3).Remove("health"));
-        Assert.Contains("(GoblinF3): не задано health", work.Fails());
+        work.Edit(Goblin, file => Prefab(file, GoblinF3).Remove("power"));
+        Assert.Contains("(GoblinF3): не задано power", work.Fails());
     }
 
     [Theory]

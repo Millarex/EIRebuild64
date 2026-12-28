@@ -243,6 +243,50 @@ TEST_CASE("Роль врага даёт обещанную потерю")
     }
 }
 
+// Карточку врага и подбор вещей сборщик считает своим розыгрышем (tools/assets/Fight.cs). Здесь те же бои по правилам игры.
+TEST_CASE("Розыгрыш сборщика совпадает с игрой")
+{
+    struct Row {
+        const char* name;
+        float heroHealth, heroPeriod, heroLow, heroHigh, heroArmor, heroDodge;
+        float health, period, fear, accuracy, low, high;
+        int type;
+        float crit, critPower, dodge, parry, blockChance, block, head, body, hands, legs, loss, wins;
+    };
+    const Row rows[] = {
+#define FIGHT(...) {__VA_ARGS__},
+#include "fights.inc"
+#undef FIGHT
+    };
+    for (const Row& row : rows) {
+        Fighter hero = HeroWith(5), foe;
+        hero.frame = Frame(row.heroHealth);
+        hero.period = row.heroPeriod;
+        hero.strike.damage = {row.heroLow, row.heroHigh};
+        hero.target.dodge = row.heroDodge;
+        for (auto& part : hero.target.armor) for (int type = 0; type < PhysicalCount; ++type) part[type] = row.heroArmor;
+        foe.frame = Frame(row.health);
+        foe.period = row.period;
+        foe.fear = row.fear;
+        foe.strike.accuracy = row.accuracy;
+        foe.strike.damage = {row.low, row.high};
+        foe.strike.share[0] = 0;
+        foe.strike.share[row.type] = 1;
+        foe.strike.critChance = row.crit;
+        foe.strike.critPower = row.critPower;
+        foe.target.dodge = row.dodge;
+        foe.target.parry = row.parry;
+        foe.target.blockChance = row.blockChance;
+        foe.target.block = row.block;
+        const float armor[PartCount] = {row.head, row.body, row.hands, row.hands, row.legs, row.legs};
+        for (int part = 0; part < PartCount; ++part) for (int type = 0; type < PhysicalCount; ++type) foe.target.armor[part][type] = armor[part];
+        const float loss = 100 * PriceOf(hero, foe).mean, wins = 100 * Fight(s, hero, foe, {}, 4000).wins;
+        MESSAGE(std::string(row.name) << ": снимает " << loss << "%, побед " << wins << "%");
+        CHECK(std::abs(loss - row.loss) < 1.5f);
+        CHECK(std::abs(wins - row.wins) < 2.f);
+    }
+}
+
 TEST_CASE("Герой из rules/enemies.json тот же, что в прохождении акта")
 {
     for (const Peer& peer : kPeers) {

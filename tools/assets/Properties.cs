@@ -9,11 +9,13 @@ namespace EIRebuild64.Assets;
 /// Одно свойство из Assets/properties.json. Адрес at говорит, где оно лежит в сборке:
 /// "units.udb/3/9" поле записи, "units.udb/3/25[0]" число в массиве, "units.udb/3/27/0" вложенное поле,
 /// "a+b" два поля для пары от и до, "lua:UnitStat/3" столбец таблицы, "lua:UnitStat" вся строка таблицы,
-/// "own:LootNorm" наша таблица, которой у автора нет, "build:health" множитель, который применяет сборщик (EnemyRules).
+/// "own:LootNorm" наша таблица, которой у автора нет, "build:health" нужно только сборщику и в игру не попадает.
 /// </summary>
 public sealed partial record Property(string Key, string At, string Type, string Name, string Group, string Unit)
 {
     [GeneratedRegex(@"^(\w+)\[(\d+)\]$")] private static partial Regex ArrayType();
+
+    public const int LastAct = 3;
 
     public bool InLua => At.StartsWith("lua:", StringComparison.Ordinal);
     public bool IsOwn => At.StartsWith("own:", StringComparison.Ordinal);
@@ -43,6 +45,8 @@ public sealed partial record Property(string Key, string At, string Type, string
             "rowValues" => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => IsNumber("number", item)) ? null : "нужен список чисел",
             "bits" => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out var bit) && bit is >= 1 and <= 32)
                 ? null : "нужен список номеров от 1 до 32",
+            "acts" => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => IsNumber("uint", item) && item.GetUInt32() is >= 1 and <= LastAct)
+                && value.EnumerateArray().Select(item => item.GetUInt32()).Distinct().Count() == value.GetArrayLength() ? null : $"нужен список разных актов от 1 до {LastAct}, пустой список значит «ни в одном»",
             "range" => value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == 2 && value.EnumerateArray().All(item => IsNumber("float", item))
                 ? value[0].GetDecimal() <= value[1].GetDecimal() ? null : "первое число больше второго" : "нужна пара чисел [от, до]",
             "float" or "uint" or "int" or "number" => IsNumber(Type, value) ? null : Type switch { "uint" => "нужно целое число не меньше нуля", "int" => "нужно целое число", _ => "нужно число" },

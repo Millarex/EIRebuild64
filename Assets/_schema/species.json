@@ -346,6 +346,10 @@
           "type": "number",
           "description": "Живучесть. Здоровье"
         },
+        "faction": {
+          "type": "string",
+          "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
+        },
         "commonRules": {
           "type": "boolean",
           "description": "Сложность. Действуют общие правила rules/enemies.json и множители вида. false: здоровье и урон ровно как записаны"
@@ -932,6 +936,10 @@
               "health": {
                 "type": "number",
                 "description": "Живучесть. Здоровье"
+              },
+              "faction": {
+                "type": "string",
+                "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
               },
               "commonRules": {
                 "type": "boolean",
@@ -1523,6 +1531,10 @@
                 "health": {
                   "type": "number",
                   "description": "Живучесть. Здоровье"
+                },
+                "faction": {
+                  "type": "string",
+                  "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
                 },
                 "commonRules": {
                   "type": "boolean",
@@ -2118,6 +2130,10 @@
           "health": {
             "type": "number",
             "description": "Живучесть. Здоровье"
+          },
+          "faction": {
+            "type": "string",
+            "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
           },
           "commonRules": {
             "type": "boolean",

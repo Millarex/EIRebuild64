@@ -8,7 +8,10 @@
     "damage",
     "lootNorm",
     "roles",
-    "heroes"
+    "heroes",
+    "layers",
+    "factions",
+    "models"
   ],
   "properties": {
     "$schema": {
@@ -152,6 +155,88 @@
             "type": "number",
             "minimum": 0,
             "description": "Тиков на удар, в секунде их 15"
+          }
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "health",
+        "heroDamage",
+        "fist",
+        "tolerance",
+        "leastBlows"
+      ],
+      "properties": {
+        "health": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Здоровье голого врага, процент от героя его ступени"
+        },
+        "heroDamage": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Урон героя без надбавки сложности, процент от записанного в heroes"
+        },
+        "fist": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Урон кулака, если у гуманоида нет ни оружия, ни своего урона"
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "description": "На сколько пунктов потеря может разойтись с ролью без предупреждения"
+        },
+        "leastBlows": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Предупреждать, если враг умирает быстрее, ударов"
+        }
+      }
+    },
+    "factions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Имя, его пишут в поле faction у врага. Кто с кем враждует, решает сторона на карте, а не фракция"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "missing"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Имя модели из body.model"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Место или класс оружия и номер детали"
+            }
           }
         }
       }

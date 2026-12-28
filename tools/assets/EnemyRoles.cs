@@ -19,9 +19,9 @@ public sealed class EnemyRoles(IReadOnlyDictionary<string, double> losses, IRead
     const double HeroAccuracy = 95, HeroCrit = 10, HeroCritPower = 25, HeroCritArmor = .5;
     // Удары по голове стоят дороже: части тела по весам RandomPart, их цена из NewCombat::Frame.
     const double PartPrice = .1 * 1.01 / .769 + .35 * 1.01 + .55;
-    // Враг бежит, когда здоровья меньше 15% (DeathFearConfig в main.lua). Змеи, жабы и крабы не бегут: виды как в DF_Eligible (aiUnitLogic.cpp).
-    const double Fear = .15;
-    static readonly string[] Afraid = ["Goblin", "GoblinAxe", "Goblin_Sling", "Boar", "BoarBl", "Rat", "TigerRed", "TigerWhite", "WolfGrey", "WolfWhite", "WolfBlack", "Dog", "Hyena", "Fox",
+    // Враг бежит, когда здоровья меньше 15% (DeathFearConfig в main.lua). Змеи, жабы, крабы и нежить не бегут: виды как в DF_Eligible (aiUnitLogic.cpp).
+    public const double Fear = .15;
+    static readonly string[] Afraid = ["Human Male", "Human Female", "Orc Male", "Orc Female", "Goblin", "GoblinAxe", "Goblin_Sling", "Boar", "BoarBl", "Rat", "TigerRed", "TigerWhite", "WolfGrey", "WolfWhite", "WolfBlack", "Dog", "Hyena", "Fox",
         "LizardmanGreen", "LizardmanBlue", "LizardmanBlack", "Leopard", "Warg"];
     // Очки действия врага: 10 + 0,2 за ловкость, на средней сложности на 15% меньше. Тиков в секунде 15.
     const double Actions = 10, ActionsPerDexterity = .2, MiddleDifficulty = .85, Ticks = 15;
@@ -33,6 +33,8 @@ public sealed class EnemyRoles(IReadOnlyDictionary<string, double> losses, IRead
 
     static double Number(Asset asset, string key) => asset.Values[key].GetDouble();
     static double[] Shares(Asset asset, string key) => [.. asset.Species!.Values[key].EnumerateArray().Select(part => part.GetDouble())];
+
+    public static bool IsAfraid(Asset asset) => !asset.Values["noDeathFear"].GetBoolean() && Afraid.Contains(asset.Species!.RowName, StringComparer.OrdinalIgnoreCase);
 
     public HeroStep HeroOf(double tier)
     {
@@ -52,7 +54,7 @@ public sealed class EnemyRoles(IReadOnlyDictionary<string, double> losses, IRead
         var (blow, square) = Blow(hero.Damage, [1], armor, HeroAccuracy, Math.Min(MostDodge, EnemyDodge + DodgePerDefense * Number(asset, "defense")), HeroCrit, HeroCritPower, HeroCritArmor);
         (blow, square) = (blow * PartPrice, square * PartPrice * PartPrice);
         // Последний удар в среднем снимает лишнее, поэтому ударов чуть больше, чем здоровье, делённое на урон.
-        var alive = asset.Values["noDeathFear"].GetBoolean() || !Afraid.Contains(asset.Species!.RowName, StringComparer.OrdinalIgnoreCase) ? 1 : 1 - Fear;
+        var alive = IsAfraid(asset) ? 1 - Fear : 1;
         var blows = health * alive / blow + square / (2 * blow * blow);
         var period = Math.Floor(Number(asset, "attackCost") * Ticks / ((Actions + ActionsPerDexterity * Number(asset, "dexterity")) * MiddleDifficulty));
         // Бой кончается на целом ударе героя, поэтому ответы считаются для двух соседних чисел ударов.

@@ -37,10 +37,31 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
         CheckItemNames(units, items);
         CheckRoles();
+        problems.ThrowIfAny();
+        Assemble();
+        problems.ThrowIfAny();
         units.Replace(Species, assets["species"].Select(asset => Record(asset, "body")));
         units.Replace(Prefabs, assets["prefabs"].Select(asset => Record(asset, "units")));
         problems.ThrowIfAny();
         return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()));
+    }
+
+    /// <summary>Врагов без health собирает из слоёв и предупреждает, если роль не сошлась.</summary>
+    void Assemble()
+    {
+        var layered = assets["prefabs"].Where(asset => asset.Layered).ToArray();
+        if (layered.Length == 0) return;
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        foreach (var asset in layered)
+        {
+            var outfit = Outfit.Of(asset);
+            var mistakes = layers.Mistakes(asset, outfit, EnemyRules.Role(asset)).ToArray();
+            foreach (var mistake in mistakes) problems.Error(asset.Where, mistake);
+            if (mistakes.Length > 0) continue;
+            var enemy = layers.Assemble(asset, outfit, EnemyRules.Role(asset), asset.Values["kindHealth"].GetDouble());
+            foreach (var doubt in layers.Doubts(enemy, Fight.Run(enemy.Hero, enemy.Body))) problems.Warn(asset.Where, doubt);
+            layers.Write(enemy);
+        }
     }
 
     void CheckRoles()
@@ -48,7 +69,7 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         var roles = assets.Rules.Roles;
         foreach (var asset in assets["prefabs"])
         {
-            if (EnemyRules.Role(asset) is not { Length: > 0 } role) continue;
+            if (EnemyRules.Role(asset) is not { Length: > 0 } role || asset.Layered) continue;
             if (!roles.Losses.ContainsKey(role)) problems.Error(asset.Where, $"роли {role} нет в rules/enemies.json. Есть: {string.Join(", ", roles.Losses.Keys)}");
             if (asset.Values["tier"].GetDecimal() > roles.Heroes[^1].Tier) problems.Error(asset.Where, $"роль считается до ступени {roles.Heroes[^1].Tier}: дальше в rules/enemies.json нет героя");
             // У врага с оружием урон лежит в самом оружии, по роли его не вывести.

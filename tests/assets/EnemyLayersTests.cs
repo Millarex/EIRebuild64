@@ -1,0 +1,266 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+
+namespace EIRebuild64.Assets.Tests;
+
+/// <summary>Враг из слоёв, карточка и подбор вещей: docs/generators/README.md.</summary>
+public sealed class EnemyLayersTests : IDisposable
+{
+    const string Orcs = "units/orc-male.json", Haru = "HROrcMaleF5", Goblins = "units/goblin.json", GoblinF3 = "GoblinF3";
+    static readonly string[] Fur = ["vlfsh.wolf hide", "vlfgl.wolf hide", "vlfbt.wolf hide", "vlfpt.wolf hide", "mfh.wolf hide", "lfp1.wolf hide", "lfl1.wolf hide"];
+    readonly Workspace work = new();
+    public void Dispose() => work.Dispose();
+
+    void EditPrefab(string file, string game, Action<JsonObject> change) => work.Edit(file, species =>
+    {
+        var all = species["variants"]!.AsArray().SelectMany(variant => variant!["prefabs"]!.AsArray()).Concat(species["prefabs"]?.AsArray() ?? []);
+        change(all.Select(item => item!.AsObject()).First(item => (string?)item["game"] == game));
+    });
+
+    /// <summary>Орк из примера в документе: без health, с дубиной.</summary>
+    void LayeredOrc(Action<JsonObject>? change = null) => EditPrefab(Orcs, Haru, orc =>
+    {
+        orc.Remove("health");
+        orc["role"] = "equal";
+        orc["kindHealth"] = 110;
+        orc["weapon"] = "bone club.decayed bones";
+        orc["weapon2"] = "";
+        orc["drop"] = new JsonArray("tiny potion 4", "lfl1.wolf hide");
+        change?.Invoke(orc);
+    });
+
+    Asset Built(string game, out BuildOutput output)
+    {
+        (var assets, _, output) = work.Build();
+        return assets["prefabs"].First(asset => asset.Game == game);
+    }
+
+    static string[] Texts(Asset asset, string key) => Outfit.Texts(asset.Values[key]);
+
+    [Fact]
+    public void FightMatchesTheGame()
+    {
+        var table = Path.Combine(Path.GetDirectoryName(Workspace.Source)!, "tests", "unit", "fights.inc");
+        var rows = File.ReadLines(table).Where(line => line.StartsWith("FIGHT(u8", StringComparison.Ordinal))
+            .Select(line => line[(line.LastIndexOf('"') + 3)..^1].Split(", ").Select(cell => float.Parse(cell.TrimEnd('f'), CultureInfo.InvariantCulture)).ToArray()).ToArray();
+        Assert.True(rows.Length >= 5);
+        Assert.All(rows, row =>
+        {
+            static float[,] Armor(params float[] parts)
+            {
+                var armor = new float[Fighter.Parts, Fighter.Types];
+                for (var part = 0; part < Fighter.Parts; part++) for (var type = 0; type < 3; type++) armor[part, type] = parts[part];
+                return armor;
+            }
+            var hero = new Fighter { Health = row[0], Period = row[1], Low = row[2], High = row[3], Dodge = row[5], Accuracy = 95, CritChance = 10, Share = [1, 0, 0, 0, 0, 0, 0], Armor = Armor(row[4], row[4], row[4], row[4], row[4], row[4]) };
+            var share = new float[Fighter.Types];
+            share[(int)row[12]] = 1;
+            var enemy = new Fighter
+            {
+                Health = row[6], Period = row[7], Fear = row[8], Accuracy = row[9], Low = row[10], High = row[11], Share = share, CritChance = row[13], CritPower = row[14],
+                Dodge = row[15], Parry = row[16], BlockChance = row[17], Block = row[18], Armor = Armor(row[19], row[20], row[21], row[21], row[22], row[22]),
+            };
+            var fight = Fight.Run(hero, enemy);
+            Assert.Equal(row[23], 100 * fight.Loss, 1.5f);
+            Assert.Equal(row[24], 100 * fight.Wins, 2f);
+        });
+    }
+
+    [Fact]
+    public void HeroOfTheFightHitsLikeTheHeroOfTheGame() // голый удар героя идёт без надбавки сложности: 24,3 × 80%
+    {
+        var (assets, author, _) = work.Build();
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        var enemy = layers.Assemble(orc, Outfit.Of(orc), "equal", 110);
+        Assert.Equal(24.3f * .8f, (enemy.Hero.Low + enemy.Hero.High) / 2, .01f);
+        Assert.Equal(61.2f, enemy.Hero.Health, .01f);
+    }
+
+    [Fact]
+    public void EnemyWithoutHealthIsAssembledFromLayers()
+    {
+        LayeredOrc();
+        var orc = Built(Haru, out var output);
+        Assert.Equal(47, orc.Values["health"].GetSingle()); // 61,2 × 70% × 110%
+        Assert.Equal("bone club.decayed bones", orc.Values["weapon"].GetString());
+        Assert.Equal([0f, 0f], orc.Values["damage"].EnumerateArray().Select(value => value.GetSingle())); // урон лежит в дубине
+        // Надетое падает с тела, а записанное руками не повторяется.
+        Assert.Equal(new[] { "tiny potion 4", "bone club.decayed bones" }.Concat(Fur).Order(), Texts(orc, "drop").Order());
+        Assert.DoesNotContain(Haru, LuaTables.Rows(System.Text.Encoding.UTF8.GetString(output.Tables), "EnemyDamage").Keys); // множителя урона нет
+    }
+
+    [Fact]
+    public void OnlyTheEditedEnemyChanges()
+    {
+        LayeredOrc();
+        Assert.All(work.Changes(), change => Assert.StartsWith(Haru + ":", change));
+    }
+
+    [Fact]
+    public void HideAndArmorAddUpAndTheSameItemHitsWithStrength()
+    {
+        var (assets, author, _) = work.Build();
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        var club = new Outfit("bone club.decayed bones", "", Fur);
+        var plain = layers.Assemble(orc, club, "equal", 110).Body;
+        var form = assets["weapons"].First(asset => asset.Game == "bone club");
+        var material = assets["materials"].First(asset => asset.Game == "decayed bones");
+        var strength = 1 + (orc.Values["strength"].GetSingle() - 25) * .02f;
+        Assert.Equal(form.Values["damage"][0].GetSingle() * material.Values["damage"].GetSingle() * strength, plain.Low, .01f);
+        orc.Values["armor"] = System.Text.Json.JsonSerializer.SerializeToElement(3);
+        var thick = layers.Assemble(orc, club, "equal", 110).Body;
+        Assert.Equal(plain.Armor[1, 0] + 3 * orc.Species!.Values["defenseShare"][0].GetSingle(), thick.Armor[1, 0], .001f);
+    }
+
+    [Fact]
+    public void EmptyHandsOfAHumanoidAreFists()
+    {
+        LayeredOrc(orc => orc["weapon"] = "");
+        var damage = Built(Haru, out _).Values["damage"];
+        Assert.InRange(damage[0].GetSingle(), 4, 6.5f);
+        Assert.True(damage[1].GetSingle() > damage[0].GetSingle());
+    }
+
+    /// <summary>Копьё гоблина нарисовано в модели: в базу идёт готовый удар, а предмет в добычу.</summary>
+    [Fact]
+    public void WeaponOfAnUndressableEnemyBecomesItsOwnBlow()
+    {
+        EditPrefab(Goblins, GoblinF3, goblin =>
+        {
+            goblin.Remove("health");
+            goblin["kindHealth"] = 80;
+            goblin["weapon"] = "stone spear.rock";
+            goblin["drop"] = new JsonArray();
+        });
+        var goblin = Built(GoblinF3, out _);
+        Assert.Equal("", goblin.Values["weapon"].GetString());
+        Assert.Equal(["stone spear.rock"], Texts(goblin, "drop"));
+        Assert.True(goblin.Values["damage"][0].GetSingle() > 0);
+    }
+
+    [Theory]
+    [InlineData("weapon", "\"bone club.wrong\"", "нет в базе")]
+    [InlineData("wears", "[\"mmuniquegipat plate.bronze\"]", "у этой модели нет детали")]
+    [InlineData("weapon", "\"ancient bronze axe.bronze\"", "у этой модели нет детали")]
+    [InlineData("weapon", "\"bone shield.decayed bones\"", "это щит")]
+    [InlineData("role", "\"\"", "ему нужна роль role")]
+    [InlineData("role", "\"boss\"", "роли boss нет")]
+    [InlineData("tier", "25", "можно до ступени 24")]
+    [InlineData("ownDamage", "120", "скрытых множителей урона нет")]
+    [InlineData("faction", "\"Хара\"", "фракции Хара нет")]
+    public void WrongLayerIsReported(string key, string value, string expected)
+    {
+        LayeredOrc(orc => orc[key] = JsonNode.Parse(value));
+        Assert.Contains(expected, work.Fails());
+    }
+
+    [Fact]
+    public void ClothesOnABeastAreReported()
+    {
+        EditPrefab(Goblins, GoblinF3, goblin => { goblin.Remove("health"); goblin["wears"] = new JsonArray("vlfsh.wolf hide"); });
+        Assert.Contains("нельзя переодеть", work.Fails());
+    }
+
+    [Fact]
+    public void EnemyFarFromItsRoleIsAWarningNotAnError()
+    {
+        LayeredOrc(orc => orc["weapon"] = "stone hammer.silicon");
+        var problems = new Problems();
+        var assets = new AssetSet(work.Assets, problems);
+        new Builder(assets, new AuthorFiles(work.Assets), problems).Build();
+        Assert.Contains(problems.Warnings, warning => warning.Contains("роль equal обещает 50%", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("items/materials.json", "[4]")]
+    [InlineData("items/weapons.json", "[1, 1]")]
+    public void WrongActsAreReported(string file, string value)
+    {
+        work.Edit(file, items => items["groups"]![0]!["items"]![0]!["acts"] = JsonNode.Parse(value));
+        Assert.Contains("нужен список разных актов от 1 до 3", work.Fails());
+    }
+
+    string Command(string command, params string[] arguments)
+    {
+        var assets = new AssetSet(work.Assets, new Problems());
+        return new EnemyCommands(assets, new AuthorFiles(work.Assets)).Run(command, arguments);
+    }
+
+    [Fact]
+    public void CardShowsTheEnemyAndWhetherTheRoleFits()
+    {
+        LayeredOrc();
+        var card = Command("enemy", Haru);
+        Assert.Contains("здоровье 47", card);
+        Assert.Contains("дробящий", card);
+        Assert.Contains("опасность", card);
+        Assert.DoesNotContain("считается по-старому", card);
+        Assert.Contains("считается по-старому", Command("enemy", "WolfGreyF1"));
+    }
+
+    [Fact]
+    public void SuggestionsComeFromTheFactionAndFitTheRole()
+    {
+        var (assets, author, _) = work.Build();
+        var items = new ItemCatalog(assets, author.Items);
+        var layers = new EnemyLayers(assets, items);
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        var result = Assert.Single(new EnemyOutfitter(assets, items, layers).Suggest(orc, "equal", 110, 1, new()));
+        Assert.Contains("Хару", result.Source);
+        Assert.InRange(result.Found.Count, 1, 3);
+        Assert.Equal(result.Found.Count, result.Found.Select(each => each.Enemy.Outfit).Distinct().Count());
+        var worn = assets["prefabs"].Where(asset => asset.Values["faction"].GetString() == "Хару").SelectMany(asset => Outfit.Of(asset).Items).Select(name => name.Split('.')[0]).ToHashSet();
+        Assert.All(result.Found, each =>
+        {
+            Assert.InRange(100 * each.Fight.Loss, 40, 60);
+            Assert.All(each.Enemy.Outfit.Items, name => Assert.Contains(name.Split('.')[0], worn));
+        });
+    }
+
+    [Fact]
+    public void WithoutAFactionThingsComeFromTheAct()
+    {
+        EditPrefab(Orcs, Haru, orc => orc["faction"] = "");
+        Assert.Throws<AssetException>(() => Command("suggest", Haru, "--role", "equal"));
+        var (assets, author, _) = work.Build();
+        var items = new ItemCatalog(assets, author.Items);
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        var result = Assert.Single(new EnemyOutfitter(assets, items, new EnemyLayers(assets, items)).Suggest(orc, "equal", 110, 1, new()));
+        Assert.NotEmpty(result.Found);
+        Assert.All(result.Found, each =>
+        {
+            var (form, material) = items.Weapon(each.Enemy.Outfit.Weapon)!.Value;
+            Assert.All(new[] { form, material }.Concat(each.Enemy.Outfit.Wears.Select(name => items.Wear(name)!.Value.Material)),
+                item => Assert.Contains(1, item.Values["acts"].EnumerateArray().Select(act => act.GetInt32())));
+        });
+    }
+
+    [Fact]
+    public void PinnedWeaponStays()
+    {
+        var text = Command("suggest", Haru, "--role", "equal", "--kind", "110", "--weapon", "bone club.decayed bones", "--shield", "-");
+        Assert.Contains("\"weapon\": \"bone club.decayed bones\", \"weapon2\": \"\"", text);
+        Assert.DoesNotContain("stone hammer", text);
+    }
+
+    [Fact]
+    public void SuggestingWritesNothing()
+    {
+        string Everything() => string.Concat(Directory.EnumerateFiles(work.Assets, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
+        var before = Everything();
+        Command("suggest", Haru, "--role", "equal", "--act", "1");
+        Assert.Equal(before, Everything());
+    }
+
+    [Theory]
+    [InlineData("enemy", "нет в Assets/units", "Nobody")]
+    [InlineData("enemy", "это не один враг", "Орк (клан Хару)")]
+    [InlineData("suggest", "нельзя переодеть", "WolfGreyF1")]
+    [InlineData("suggest", "роль не задана", Haru)]
+    [InlineData("suggest", "от 1 до 3", Haru, "--role", "equal", "--act", "9")]
+    [InlineData("enemy", "Ключа --act", Haru, "--act", "1")]
+    public void WrongCommandIsExplained(string command, string expected, params string[] arguments) =>
+        Assert.Contains(expected, Assert.Throws<AssetException>(() => Command(command, arguments)).Message);
+}

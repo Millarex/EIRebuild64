@@ -5,9 +5,14 @@ namespace EIRebuild64.Assets;
 /// <summary>
 /// Общие числа врагов из Assets/rules/enemies.json. Здоровье: число префаба × общее правило × вид × личная поправка.
 /// Урон: у врага с ролью его выводит EnemyRoles, у остальных это число мода × общий процент × вид; сверху личная поправка.
+/// Враг без health собран из слоёв (EnemyLayers): его числа уже готовы, эти правила его не касаются.
 /// </summary>
-public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, decimal HealthLimit, decimal DamagePercent, IReadOnlyList<(int FromTier, int Units)> LootNorm, EnemyRoles Roles)
+public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, decimal HealthLimit, decimal DamagePercent, IReadOnlyList<(int FromTier, int Units)> LootNorm, EnemyRoles Roles, LayerRules Layers,
+    IReadOnlyList<string> Factions, IReadOnlyDictionary<string, string[]> Models)
 {
+    /// <summary>Каких деталей снаряжения нет у модели: место или класс оружия и номер.</summary>
+    public string[] MissingParts(string model) => Models.GetValueOrDefault(model, []);
+
     /// <summary>Множитель действует, только если у врага включены общие правила: битые задания живут с числами мода.</summary>
     static bool Common(Asset asset) => asset.Values["commonRules"].GetBoolean();
     static decimal Number(Asset asset, string key) => asset.Values[key].GetDecimal();
@@ -18,7 +23,7 @@ public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, 
     public float Health(Asset asset)
     {
         var health = Number(asset, "health");
-        if (!Common(asset)) return (float)health;
+        if (asset.Layered || !Common(asset)) return (float)health;
         var rule = Math.Min(HealthLimit, HealthPercent + HealthPerAttack * Attack(asset));
         return (float)Math.Round(health * rule * Number(asset, "kindHealth") * Number(asset, "ownHealth") / 1_000_000m, MidpointRounding.AwayFromZero);
     }
@@ -26,7 +31,7 @@ public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, 
     /// <summary>Урон в процентах от записанного. Его применяет движок: у врагов с оружием урон лежит в самом оружии, а оно общее с героем.</summary>
     public decimal Damage(Asset asset)
     {
-        if (!Common(asset)) return 100;
+        if (asset.Layered || !Common(asset)) return 100;
         var common = Role(asset).Length > 0 ? (decimal)Roles.DamagePercent(asset, Health(asset)) : DamagePercent * Number(asset, "kindDamage") / 100;
         return common * Number(asset, "ownDamage") / 100;
     }
@@ -38,13 +43,13 @@ public sealed record EnemyRules(decimal HealthPercent, decimal HealthPerAttack, 
 
 public sealed partial class AssetSet
 {
-    public EnemyRules Rules { get; private set; } = new(100, 0, 100, 100, [(0, 0)], new(new Dictionary<string, double>(), []));
+    public EnemyRules Rules { get; private set; } = new(100, 0, 100, 100, [(0, 0)], new(new Dictionary<string, double>(), []), new(0, 0, 0, 0, 0), [], new Dictionary<string, string[]>());
 
     void LoadRules()
     {
         const string file = "rules/enemies.json";
         if (Open(Path.Combine(root, "rules", "enemies.json")) is not { } document) return;
-        CheckKeys(document, file, "$schema", "note", "health", "damage", "lootNorm", "roles", "heroes");
+        CheckKeys(document, file, "$schema", "note", "health", "damage", "lootNorm", "roles", "heroes", "layers", "factions", "models");
         var health = Numbers(Section(document, "health") ?? default, $"{file}, health", "percent", "perAttack", "limit");
         var damage = Numbers(Section(document, "damage") ?? default, $"{file}, damage", "percent");
         var roles = new Dictionary<string, double>();
@@ -57,10 +62,24 @@ public sealed partial class AssetSet
         var heroes = Items(document, "heroes").Select(step => Numbers(step, $"{file}, heroes", "tier", "health", "damage", "armor", "dodge", "period"))
             .Select(step => new HeroStep(step[0], (double)step[1], (double)step[2], (double)step[3], (double)step[4], (double)step[5])).ToArray();
         if (heroes.Length == 0 || !heroes.Zip(heroes.Skip(1)).All(pair => pair.First.Tier < pair.Second.Tier)) problems.Error(file, "heroes: нужна хотя бы одна ступень, ступени tier по возрастанию");
+        var layers = Numbers(Section(document, "layers") ?? default, $"{file}, layers", "health", "heroDamage", "fist", "tolerance", "leastBlows").Select(value => (double)value).ToArray();
+        var factions = new List<string>();
+        foreach (var faction in Items(document, "factions"))
+        {
+            CheckKeys(faction, $"{file}, factions", "name", "note");
+            if (Text(faction, "name") is not { Length: > 0 } name || factions.Contains(name)) problems.Error(file, "factions: у каждой фракции своё имя name");
+            else factions.Add(name);
+        }
+        var models = new Dictionary<string, string[]>();
+        foreach (var model in Items(document, "models"))
+        {
+            var missing = Section(model, "missing") is { ValueKind: JsonValueKind.Array } list && list.EnumerateArray().All(part => part.ValueKind == JsonValueKind.String) ? Outfit.Texts(list) : null;
+            if (Text(model, "model") is not { Length: > 0 } name || missing is null || !models.TryAdd(name, missing)) problems.Error(file, "models: нужны имя модели model и список деталей missing, модель не повторяется");
+        }
         var steps = Items(document, "lootNorm").Select(step => Numbers(step, $"{file}, lootNorm", "fromTier", "units")).Select(step => ((int)step[0], (int)step[1])).ToArray();
         if (steps.Length == 0 || steps[0].Item1 != 0 || !steps.Zip(steps.Skip(1)).All(pair => pair.First.Item1 < pair.Second.Item1))
             problems.Error(file, "lootNorm: первая ступень fromTier должна быть 0, следующие идут по возрастанию");
-        else Rules = new(health[0], health[1], health[2], damage[0], steps, new(roles, heroes));
+        else Rules = new(health[0], health[1], health[2], damage[0], steps, new(roles, heroes), new(layers[0], layers[1], layers[2], layers[3], layers[4]), factions, models);
     }
 
     /// <summary>Объект, в котором есть все эти числа и ничего больше.</summary>

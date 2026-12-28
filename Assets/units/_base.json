@@ -23,7 +23,7 @@
         "mouthHeight": 16
       },
       "defaults": {
-        "commonRules": true, "kindHealth": 100, "role": "", "kindDamage": 100, "ownHealth": 100, "ownDamage": 100,
+        "faction": "", "commonRules": true, "kindHealth": 100, "role": "", "kindDamage": 100, "ownHealth": 100, "ownDamage": 100,
         "mana": 0, "armor": 0, "attackSpread": 25, "attackRange": 0, "attackCost": 50, "move": 1, "weaponWeight": 1,
         "weaponType": 8, "weaponSound": 8, "drop": [], "commonLootChance": 100, "commonLootMask": 0, "commonLootMin": 0,
         "commonLootMax": 0, "rareLootChance": 100, "rareLootMask": 0, "rareLootMin": 0, "rareLootMax": 0, "wears": [],
