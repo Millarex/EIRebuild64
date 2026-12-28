@@ -53,8 +53,8 @@
   "models": [
     { "model": "unorma", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
     { "model": "unorfe", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
-    { "model": "unhusk", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
-    { "model": "unhuzm", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] },
+    { "model": "unhusk", "missing": ["plate 33", "helm 32", "leggings 34", "shield 14"] },
+    { "model": "unhuzm", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "axe 10", "axe 13", "spear 15", "sword 13"] },
     { "model": "unhuzf", "missing": ["plate 33", "helm 31", "helm 32", "leggings 34", "shield 14", "axe 10", "axe 13", "spear 15", "sword 13"] }
   ]
 }

@@ -100,6 +100,8 @@ Start-Transcript -Path "$prefix.console.log" | Out-Null
 try {
     Write-Host "Logs: $prefix.*"
     & "$PSScriptRoot/prepare-worktree.ps1" -WorkspaceRoot $root -VSInstallDir $vs
+    . "$PSScriptRoot/stale-objects.ps1"
+    Remove-StaleObjects $repo
     & $msbuild $project @options /t:Build /m:4 /v:minimal "/flp:logfile=$prefix.msbuild.log;verbosity=normal;encoding=UTF-8"
     if ($LASTEXITCODE) {throw "MSBuild failed ($LASTEXITCODE)"}
     if (!(Test-Path -LiteralPath $meta.Properties.TargetPath)) {throw 'Missing executable'}
