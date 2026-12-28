@@ -14,14 +14,18 @@ const int N_ANIMATION_TIME_PHASE = 1000 / 8; // Время между смена
 CSize sizeBackBuffer(48, 48);
 ///////////////////////////////////////////////////////////////////////////////////
 CI3DCursor theCursor;
+static std::uint64_t NextCursorImage()
+{
+    static std::uint64_t image = 0;
+    return ++image;
+}
 ///////////////////////////////////////////////////////////////////////////////////
 SCursor2DInfo::SCursor2DInfo(const char *szImageFileName, int x, int y)
 {
     dwCurAnim = 0;
     SMMPFileHeader *pHdr = (SMMPFileHeader *)theWorld.GetTextureManager()->GetFile(szImageFileName);
-    static std::uint64_t nextImage = 0;
     auto strip = std::make_shared<OwnedRender::E3CursorStrip>();
-    strip->id = ++nextImage; strip->epoch = 1;
+    strip->id = NextCursorImage(); strip->epoch = 1;
     strip->width = pHdr->dwDimentionX; strip->height = pHdr->dwDimentionY;
     strip->frames = strip->height ? strip->width / strip->height : 0;
     strip->frame_width = strip->frames ? strip->width / strip->frames : 0;
@@ -154,8 +158,31 @@ void CI3DCursor::Publish()
         state.position = m_ptCursor; state.hotspot = m_pCursorInfo->ptHotSpot;
         state.frame = m_pCursorInfo->dwCurAnim; state.phase_time = m_dwAnimLastTime;
         state.visible = m_isShow != FALSE; state.locked = m_isLock;
+        if (m_eRefusal != RefusalSign::Kind::None && timeGetTime() - m_dwRefusalTime >= RefusalSign::kShowMs)
+            ShowRefusal(RefusalSign::Kind::None);
+        if (m_eRefusal != RefusalSign::Kind::None) {
+            if (!m_signedImage || m_pSignedCursor != m_pCursorInfo || m_dwSignedFrame != m_pCursorInfo->dwCurAnim) {
+                const auto &source = *m_pCursorInfo->image;
+                auto picture = RefusalSign::Compose(source.pixels, source.width, source.frame_width, source.height,
+                    m_pCursorInfo->dwCurAnim, m_pCursorInfo->ptHotSpot.x, m_pCursorInfo->ptHotSpot.y, m_eRefusal);
+                auto strip = std::make_shared<OwnedRender::E3CursorStrip>();
+                strip->id = NextCursorImage(); strip->epoch = 1; strip->frames = 1;
+                strip->width = strip->frame_width = picture.width; strip->height = picture.height;
+                strip->pixels = std::move(picture.pixels);
+                m_ptSignedHotSpot = CPoint(picture.hotX, picture.hotY);
+                m_pSignedCursor = m_pCursorInfo; m_dwSignedFrame = m_pCursorInfo->dwCurAnim;
+                m_signedImage = std::move(strip);
+            }
+            state.strip = m_signedImage; state.hotspot = m_ptSignedHotSpot; state.frame = 0;
+        }
     }
     OwnedRender::E3CursorPublish(std::move(state));
+}
+void CI3DCursor::ShowRefusal(RefusalSign::Kind eKind)
+{
+    m_eRefusal = eKind;
+    m_dwRefusalTime = timeGetTime();
+    m_signedImage.reset();
 }
 void CI3DCursor::Draw()
 {
@@ -194,6 +221,7 @@ void CI3DCursor::StartProcessing()
 void CI3DCursor::Fini()
 {
     OwnedRender::E3CursorStop();
+    ShowRefusal(RefusalSign::Kind::None);
     for (int i = 0; i < m_aCursorInfo.GetSize(); i++)
     {
         m_aCursorInfo[i]->image.reset();

@@ -714,7 +714,8 @@ public:
     {
         return (CMapObjectServer *)lpUnit->GetMapObjectSpecific();
     }
-    void InformFailure(DWORD dwAction);
+    void InformFailure(DWORD dwAction, bool lowPassage = false);
+    void InformPathNotFound(DWORD dwAction, const CPlot3D &ptGoal, float fpReach);
     void InformAttackPathNotFound(const SUnitCommand &cmd);
     //
     // вызывается из aiscanunits когда сообщение об изменении доходит до юнита

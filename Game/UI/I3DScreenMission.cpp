@@ -425,6 +425,16 @@ void CI3DScreenMission::PlayAcknowlegment(DWORD dwUnitID, DWORD dwAck, const cha
     if (!pU)
         return;
 
+    if (dwAck != ACK_NOTHING)
+    {
+        const bool bLowPassage = (dwAck & ACK_LOW_PASSAGE) != 0;
+        dwAck &= ~ACK_LOW_PASSAGE;
+        if (dwAck == ACK_HERO_REFUSE_NO_WAY_TO_ATTACK || dwAck == ACK_HERO_REFUSE_PATH_NOT_FOUND)
+            theCursor.ShowRefusal(bLowPassage ? RefusalSign::Kind::LowPassage : RefusalSign::Kind::NoWay);
+        else if (dwAck >= ACK_HERO_ACK_MOVE && dwAck <= ACK_HERO_ACK_FOLLOW)
+            theCursor.ShowRefusal(RefusalSign::Kind::None); // следующий приказ принят
+    }
+
     const SAckEntry *pEntry;
     if ((dwAck == ACK_HERO_SCENARIO) || (dwAck == ACK_HERO_SCENARIO_BLOCK))
         pEntry = PlayScenarioAck(pU, pszAckID, dwAck == ACK_HERO_SCENARIO_BLOCK);

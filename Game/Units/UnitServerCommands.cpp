@@ -504,7 +504,7 @@ void CUnitServer::LcSegment()
                 bLcCommandFail = true;
                 // в follow не информировать о траблах
                 if (!logic.GetPlayerLeader())
-                    InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
+                    InformPathNotFound(ACK_HERO_REFUSE_PATH_NOT_FOUND, curCommand.ptTarget, 0);
             }
             CmdWait();
             LcProcessNewCommand();

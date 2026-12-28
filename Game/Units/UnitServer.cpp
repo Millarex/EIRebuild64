@@ -449,7 +449,7 @@ void CUnitServer::RemoveReferencesOn(CMapObject *pTarget)
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // послать сообщение пользователю, что какое-либо действие окончилось неудачей
-void CUnitServer::InformFailure(DWORD dwAction)
+void CUnitServer::InformFailure(DWORD dwAction, bool lowPassage)
 {
     LiveObserver::PlayerOrderRefusal(lpUnit->GetID(), dwAction);
     if (!IsHeroAck(dwAction) && dwAction != ACK_UNIT_BECOME_KILLER)
@@ -458,15 +458,23 @@ void CUnitServer::InformFailure(DWORD dwAction)
         return;
     CPlayer *pPlayer = lpUnit->GetOwner();
     if (pPlayer)
-        ((CPlayerServer *)pPlayer->GetPlayerSpecific())->SendFailure(lpUnit, dwAction);
+        ((CPlayerServer *)pPlayer->GetPlayerSpecific())->SendFailure(lpUnit, lowPassage ? dwAction | ACK_LOW_PASSAGE : dwAction);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::InformAttackPathNotFound(const SUnitCommand &cmd)
 {
-    if (cmd.cmd == UC_ATTACK)
-        InformFailure(ACK_HERO_REFUSE_NO_WAY_TO_ATTACK);
-    else
-        InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
+    InformPathNotFound(cmd.cmd == UC_ATTACK ? ACK_HERO_REFUSE_NO_WAY_TO_ATTACK : ACK_HERO_REFUSE_PATH_NOT_FOUND,
+                       cmd.GetTargetCP(), GetHitDist(cmd));
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// отказ из-за пути: игроку заодно говорим, помешал ли рост
+void CUnitServer::InformPathNotFound(DWORD dwAction, const CPlot3D &ptGoal, float fpReach)
+{
+    auto &map = ((CWorldServer *)GetWorld())->aiMap;
+    // стрелку мешает не рост, а обзор
+    const bool close = fpReach < 3;
+    InformFailure(dwAction, close && lpUnit->GetOwner() && map.Navigation().LowPassage(
+                                lpUnit, {ptGoal.x, ptGoal.y, map.GetTileHeight(ptGoal)}, Max(0.3f, fpReach)));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // !!! FOOTSTEPs

@@ -464,6 +464,7 @@
     <ClInclude Include="Game\UI\I3DCursor.h" />
     <ClInclude Include="Game\UI\I3DEffects.h" />
     <ClInclude Include="Game\UI\CombatTabIcon.h" />
+    <ClInclude Include="Game\UI\RefusalSign.h" />
     <ClInclude Include="Game\UI\I3DFigure.h" />
     <ClInclude Include="Game\UI\I3DHandler.h" />
     <ClInclude Include="Game\UI\I3DInventory.h" />

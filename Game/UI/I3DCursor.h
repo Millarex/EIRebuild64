@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 #include "../Core/SimplyArray.h"
 #include "../Core/Win32Classes.h"
+#include "RefusalSign.h"
 namespace OwnedRender { struct E3CursorStrip; }
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 struct SCursor2DInfo
@@ -44,6 +45,13 @@ private:
     bool m_isInitialized;
     DWORD m_dwAnimLastTime;
 
+    RefusalSign::Kind m_eRefusal = RefusalSign::Kind::None;
+    DWORD m_dwRefusalTime = 0;
+    SCursor2DInfo *m_pSignedCursor = NULL; // курсор и кадр, для которых собрана картинка
+    DWORD m_dwSignedFrame = 0;
+    CPoint m_ptSignedHotSpot;
+    std::shared_ptr<const OwnedRender::E3CursorStrip> m_signedImage;
+
 private:
     CPoint GetDrawCursorPos() { return m_ptCursor - m_pCursorInfo->ptHotSpot; }
     bool UpdateCursorState();
@@ -73,6 +81,9 @@ public:
     CPoint GetPos() const { return m_ptCursor; }
     void SetPos(CPoint ptPos);
     void LockPos(bool bLock = true);
+
+    // Значок причины отказа над курсором, гаснет сам
+    void ShowRefusal(RefusalSign::Kind eKind);
 
     CPoint GetIncrement();
     void ResetIncrement() { m_ptLastInc = CPoint(0, 0); }

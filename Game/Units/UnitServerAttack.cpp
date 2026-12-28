@@ -1721,7 +1721,7 @@ void CUnitServer::ShowFoundMovePath(SAIPath &move, bool bFound)
     {
         ShowFoundPath(full, move.ptDestination, CPlayer::PPT_NOPATH, CPlayer::PPR_FAILED);
         if (!logic.GetPlayerLeader())
-            InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
+            InformPathNotFound(ACK_HERO_REFUSE_PATH_NOT_FOUND, move.ptDestination, 0);
     }
     else
     {
@@ -1737,7 +1737,7 @@ void CUnitServer::ShowFoundMovePath(SAIPath &move, bool bFound)
         {
             ShowFoundPath(full, move.ptDestination, CPlayer::PPT_MOVE, CPlayer::PPR_FAILED);
             if (!logic.GetPlayerLeader())
-                InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
+                InformPathNotFound(ACK_HERO_REFUSE_PATH_NOT_FOUND, move.ptDestination, 0);
         }
     }
 }

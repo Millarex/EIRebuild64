@@ -2,6 +2,7 @@
 #include "Game/Combat/CombatCaptions.h"
 #include "Game/Combat/CombatRolls.h"
 #include "Game/UI/CombatTabIcon.h"
+#include "Game/UI/RefusalSign.h"
 #include "external/owned-renderer/Source/combat_caption_layout.h"
 #include "external/owned-renderer/Source/combat_icons.h"
 #include "external/owned-renderer/Source/combat_text.h"
@@ -595,6 +596,31 @@ TEST_CASE("Человечек: красная часть та, куда попа
         CHECK(red > 5);
         CHECK(red < whole);
     }
+}
+
+TEST_CASE("Значок отказа стоит над остриём и не двигает его")
+{
+    // Две фазы курсора 32x32: первая красная, вторая зелёная.
+    std::vector<std::uint32_t> strip(64 * 32);
+    for (int i = 0; i < 64 * 32; ++i)
+        strip[i] = i % 64 < 32 ? 0xff0000u : 0x00ff00u;
+    for (int hot : {0, 16, 31})
+        for (auto kind : {RefusalSign::Kind::LowPassage, RefusalSign::Kind::NoWay})
+        {
+            CAPTURE(hot);
+            const auto picture = RefusalSign::Compose(strip, 64, 32, 32, 1, hot, 0, kind);
+            REQUIRE(picture.pixels.size() == std::size_t(picture.width) * picture.height);
+            const auto at = [&](int x, int y) { return picture.pixels[std::size_t(y) * picture.width + x]; };
+            CHECK(at(picture.hotX, picture.hotY) == 0x00ff00u);
+            CHECK(at(picture.hotX - hot + 31, picture.hotY + 31) == 0x00ff00u);
+            int sign = 0;
+            for (int y = 0; y < picture.hotY; ++y)
+                for (int x = 0; x < picture.width; ++x)
+                    sign += at(x, y) != 0;
+            CHECK(sign > 150);
+            for (int x = 0; x < picture.width; ++x)
+                CHECK(at(x, picture.hotY - 1) == 0); // просвет между значком и курсором
+        }
 }
 
 TEST_CASE("Скрещённые мечи помещаются в кнопку 30x20")

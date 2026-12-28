@@ -191,6 +191,8 @@ public:
     std::vector<Navigation::Location> UsePositions(CUnit* unit,CMapObject* object,float inner,float reach);
     // Walkable and on the unit's connected surface. Ignores the path budget, so it answers at once.
     bool Accessible(CUnit* unit,Navigation::Point point,float horizontal,Navigation::Location& result);
+    // The way is closed only by height: standing it does not exist, lying down it does. Bodies do not count.
+    bool LowPassage(CUnit* unit,Navigation::Point goal,float reach);
     bool CanPlace(CUnit* unit,Navigation::Point point,int aiClass=3);
     bool Support(CUnit* unit,Navigation::Point point,Navigation::Location& result);
     bool RunSupport(CUnit* unit,CAIMap& map,Navigation::Location& result);

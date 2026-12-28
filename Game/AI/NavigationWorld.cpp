@@ -1111,6 +1111,24 @@ bool NavigationWorld::Accessible(CUnit* unit,Point point,float horizontal,Locati
            Navigation::NearestSupport(*mesh,point,horizontal,1.5f,result,height,flags)&&
            Connected(*mesh,origin.polygon,result.polygon);
 }
+bool NavigationWorld::LowPassage(CUnit* unit,Point goal,float reach) {
+    auto* mesh=ForUnit(unit);if(!mesh||mesh->profile.movement!=Navigation::Movement::Ground||!dirtyObjects.empty()||!sourceDirty.empty())return false;
+    const float standing=Height(unit);
+    const float lying=Navigation::SelectedClearance(mesh->profile,(std::min)(Body(unit).height[2],standing));
+    if(!(lying<standing))return false;
+    const auto flags=Navigation::ExcludeClass(TerrainClass(unit));
+    const auto from=Position(unit,static_cast<CWorldServer*>(unit->GetWorld())->aiMap);
+    auto open=[&](float height) {
+        Location start,place;
+        if(!StartLocation(*mesh,from,start,height,flags)||!Navigation::NearestSupport(*mesh,goal,reach,1.5f,place,height,flags)||
+           !Connected(*mesh,start.polygon,place.polygon))return false;
+        Navigation::Request request;
+        request.source=from;request.goal=place.position;request.goalSupport=&place;
+        request.excludedFlags=flags;request.height=height;
+        return Navigation::Find(*mesh,request).status==Status::Complete;
+    };
+    return !open(standing)&&open(lying);
+}
 std::vector<Navigation::Location> NavigationWorld::UsePositions(CUnit* unit,CMapObject* object,float inner,float reach) {
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     auto center=object->GetCP();center.z+=map.GetOriginalTileHeight(center);
