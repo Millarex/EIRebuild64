@@ -13,10 +13,10 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
               --kind процент     поправка здоровья вида
           suggest враг       предложить до трёх комплектов вещей под роль, те же ключи и ещё:
               --act номер        если во фракции ничего не подошло, взять вещи этого акта
-              --weapon, --shield, --wears  закрепить вещь, форму или материал. --shield - значит без щита
+              --weapon, --second, --wears  закрепить вещь, форму или материал. --second - значит пустая вторая рука, --second pair пара
               Враг это имя мода, подпись или GUID, с пробелами в кавычках.
         """;
-    static readonly string[] CardKeys = ["--role", "--kind"], SuggestKeys = [.. CardKeys, "--act", "--weapon", "--shield", "--wears"];
+    static readonly string[] CardKeys = ["--role", "--kind"], SuggestKeys = [.. CardKeys, "--act", "--weapon", "--second", "--wears"];
 
     readonly ItemCatalog items = new(assets, author.Items);
     static string Text(Asset asset, string key) => asset.Values[key].GetString()!;
@@ -77,7 +77,7 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
         int? act = !keys.TryGetValue("--act", out var number) ? null : int.TryParse(number, out var parsed) && parsed is >= 1 and <= Property.LastAct ? parsed : throw new AssetException($"--act: нужен номер от 1 до {Property.LastAct}");
         if (Text(asset, "faction").Length == 0 && act is null) throw new AssetException($"{asset.Name}: у врага нет фракции. Добавьте --act с номером акта, тогда вещи возьмутся из него");
         if (asset.Values["tier"].GetDecimal() > assets.Rules.Roles.Heroes[^1].Tier) throw new AssetException($"{asset.Name}: считать можно до ступени {assets.Rules.Roles.Heroes[^1].Tier}");
-        var pins = new Pins(keys.GetValueOrDefault("--weapon"), keys.GetValueOrDefault("--shield"), keys.GetValueOrDefault("--wears"));
+        var pins = new Pins(keys.GetValueOrDefault("--weapon"), keys.GetValueOrDefault("--second"), keys.GetValueOrDefault("--wears"));
         var outfitter = new EnemyOutfitter(assets, items, layers);
         var results = outfitter.Suggest(asset, role, kind, act, pins);
 
@@ -143,7 +143,12 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
 
     static readonly string[] Types = ["колющий", "рубящий", "дробящий", "огонь", "кислота", "молния", "общий"];
 
-    static string Blow(Enemy enemy) => $"удар {EnemyLayers.Short(enemy.Body.Low * enemy.Body.Share.Sum())}–{EnemyLayers.Short(enemy.Body.High * enemy.Body.Share.Sum())} {string.Join(" и ", Types.Where((_, type) => enemy.Body.Share[type] > 0))}";
+    static string Blow(Enemy enemy)
+    {
+        static string Hand(Fighter hand) => $"{EnemyLayers.Short(hand.Low * hand.Share.Sum())}–{EnemyLayers.Short(hand.High * hand.Share.Sum())} {string.Join(" и ", Types.Where((_, type) => hand.Share[type] > 0))}";
+        var (right, left) = (Hand(enemy.Body), enemy.Body.Left is { } other ? Hand(other) : "");
+        return left.Length == 0 ? $"удар {right}" : left == right ? $"удар {right}, руки бьют по очереди" : $"удар правой {right}, левой {left}, по очереди";
+    }
 
     static string Armor(Fighter body)
     {

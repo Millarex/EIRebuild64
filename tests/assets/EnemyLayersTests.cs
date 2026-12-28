@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace EIRebuild64.Assets.Tests;
 
-/// <summary>Враг из слоёв, карточка и подбор вещей: docs/generators/README.md.</summary>
+/// <summary>Враг из слоёв, карточка и подбор вещей: tools/assets/docs/enemies.md.</summary>
 public sealed class EnemyLayersTests : IDisposable
 {
     const string Orcs = "units/orc-male.json", Haru = "HROrcMaleF5", Goblins = "units/goblin.json", GoblinF3 = "GoblinF3";
@@ -240,9 +240,58 @@ public sealed class EnemyLayersTests : IDisposable
     [Fact]
     public void PinnedWeaponStays()
     {
-        var text = Command("suggest", Haru, "--role", "equal", "--kind", "110", "--weapon", "bone club.decayed bones", "--shield", "-");
+        var text = Command("suggest", Haru, "--role", "equal", "--kind", "110", "--weapon", "bone club.decayed bones", "--second", "-");
         Assert.Contains("\"weapon\": \"bone club.decayed bones\", \"weapon2\": \"\"", text);
         Assert.DoesNotContain("stone hammer", text);
+    }
+
+    /// <summary>Правила пары: PairPoints и ParryBoth в NewCombat.h.</summary>
+    [Fact]
+    public void HandsOfAPairStrikeInTurnAndFaster()
+    {
+        var (assets, author, _) = work.Build();
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        Fighter With(string right, string left) => layers.Assemble(orc, new(right, left, Fur), "equal", 110).Body;
+        const string Sword = "bone sword.decayed bones", Axe = "bone axe.decayed bones";
+        Fighter sword = With(Sword, ""), axe = With(Axe, ""), pair = With(Sword, Axe);
+        Assert.Equal((sword.Low, sword.High), (pair.Low, pair.High));
+        Assert.Equal((axe.Low, axe.High), (pair.Left!.Low, pair.Left.High));
+        Assert.Equal(axe.Share, pair.Left.Share);
+        Assert.Equal((sword.Period + axe.Period) / 2 / 1.3f, pair.Period, 1.5f); // сервер отбрасывает доли тика
+        Assert.Equal(100 - (100 - sword.Parry) * (100 - axe.Parry) / 100, pair.Parry, .01f);
+
+        var hero = layers.Assemble(orc, new(Sword, "", Fur), "equal", 110).Hero;
+        Assert.Equal(Fight.Run(hero, pair with { Left = null }), Fight.Run(hero, pair with { Left = pair with { Left = null } })); // одинаковые руки
+        Assert.True(Fight.Run(hero, pair with { Left = pair.Left with { Low = 0, High = 0 } }).Loss < Fight.Run(hero, pair with { Left = null }).Loss * .7f);
+    }
+
+    [Fact]
+    public void PairsAreSuggestedToThoseWhoseFactionWearsThem()
+    {
+        var text = Command("suggest", "GZOrcMaleF5", "--role", "equal", "--kind", "110", "--second", "pair");
+        Assert.Matches("\"weapon\": \"(.+?)\", \"weapon2\": \"\\1\"", text);
+        Assert.Contains("руки бьют по очереди", text);
+
+        var (assets, author, _) = work.Build();
+        var items = new ItemCatalog(assets, author.Items);
+        var layers = new EnemyLayers(assets, items);
+        var orc = assets["prefabs"].First(asset => asset.Game == "GZOrcMaleF5");
+        var tried = new EnemyOutfitter(assets, items, layers).Suggest(orc, "equal", 110, null, new("bone sword.decayed bones"));
+        var alone = new EnemyOutfitter(assets, items, layers).Suggest(orc, "equal", 110, null, new("bone sword.decayed bones", Pins.Nothing));
+        Assert.True(tried[0].Tried > alone[0].Tried); // без закрепления пара сама попадает в перебор
+        orc.Values["perkMelee"] = System.Text.Json.JsonSerializer.SerializeToElement(24); // мечу нужно 10, паре 25
+        var weak = new EnemyOutfitter(assets, items, layers).Suggest(orc, "equal", 110, null, new("bone sword.decayed bones"));
+        Assert.True(weak[0].Tried < tried[0].Tried);
+    }
+
+    [Theory]
+    [InlineData("bone sword.decayed bones", "2h bone club.decayed bones", "держат двумя руками, в пару не годится")]
+    [InlineData("", "bone sword.decayed bones", "в правой руке пусто")]
+    public void WrongPairIsExplained(string right, string left, string expected)
+    {
+        LayeredOrc(orc => (orc["weapon"], orc["weapon2"]) = (right, left));
+        Assert.Contains(expected, Assert.Throws<AssetException>(() => work.Build()).Message);
     }
 
     [Fact]

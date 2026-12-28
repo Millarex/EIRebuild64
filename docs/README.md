@@ -40,7 +40,7 @@
 
 - [Данные игры: где что лежит и как менять](architecture/game-data.md), план принят, враги, материалы и оружие уже собираются из `Assets/`
 - [Где правила баланса живут сейчас](engine/balance-config.md)
-- [Генераторы данных: сборщик JSON и проект генератора врагов](generators/README.md) · [Библиотека врагов](generators/enemy-library.md)
+- [Утилита данных: сборщик JSON и генератор врагов](../tools/assets/docs/README.md), своя дока и roadmap рядом с ней
 
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)

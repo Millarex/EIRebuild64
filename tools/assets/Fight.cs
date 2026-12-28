@@ -22,6 +22,8 @@ public sealed record Fighter
     public float BlockChance { get; init; }
     public float Block { get; init; }
     public float[,] Armor { get; init; } = new float[Parts, Types];
+    /// <summary>Пара: удар левой руки, бьёт через раз. Берутся только урон, тип и крит, остальное у бойца одно.</summary>
+    public Fighter? Left { get; init; }
 }
 
 /// <summary>Чем кончается бой один на один. Loss: сколько здоровья стоит победа, 1 это всё здоровье. Blows: за сколько ударов героя умирает враг.</summary>
@@ -86,6 +88,7 @@ public static class Fight
         {
             var other = new Wounds(enemy.Health);
             float heroNext = 0, enemyNext = FirstAnswer(enemy.Period, dice), lost = 0;
+            var hand = 0;
             for (var count = 0; !other.Beaten(enemy.Fear);)
             {
                 if (heroNext <= enemyNext)
@@ -98,7 +101,7 @@ public static class Fight
                 }
                 else
                 {
-                    var (part, damage) = Blow(enemy, hero, dice);
+                    var (part, damage) = Blow(Hand(enemy, hand++), hero, dice);
                     lost += damage * Vitality[part] / (Share[part] * hero.Health);
                     enemyNext += enemy.Period;
                 }
@@ -116,6 +119,7 @@ public static class Fight
         {
             Wounds own = new(hero.Health), other = new(enemy.Health);
             float heroNext = 0, enemyNext = FirstAnswer(enemy.Period, dice);
+            var hand = 0;
             while (!own.Beaten(0) && !other.Beaten(enemy.Fear))
             {
                 if (heroNext <= enemyNext)
@@ -126,7 +130,7 @@ public static class Fight
                 }
                 else
                 {
-                    var (part, damage) = Blow(enemy, hero, dice);
+                    var (part, damage) = Blow(Hand(enemy, hand++), hero, dice);
                     own.Hit(part, damage);
                     enemyNext += enemy.Period;
                 }
@@ -138,6 +142,8 @@ public static class Fight
 
     // Первый удар врага приходит от 0,2 его цикла раньше героя до 0,5 позже.
     static float FirstAnswer(float period, Dice dice) => (-.2f + .7f * dice.Roll() * .01f) * period;
+
+    static Fighter Hand(Fighter enemy, int blow) => blow % 2 == 1 && enemy.Left is { } left ? left : enemy;
 
     static (int Part, float Damage) Blow(Fighter from, Fighter to, Dice dice)
     {

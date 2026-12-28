@@ -18,7 +18,7 @@ public sealed record Outfit(string Weapon, string Second, IReadOnlyList<string> 
 public sealed record Enemy(Asset Asset, Outfit Outfit, string Role, Fighter Body, HeroStep Step, Fighter Hero, float AttackRange, IReadOnlyList<string> Notes);
 
 /// <summary>
-/// Собирает врага из слоёв: голый враг, шкура, броня, оружие. Правила: docs/generators/README.md.
+/// Собирает врага из слоёв: голый враг, шкура, броня, оружие. Правила: tools/assets/docs/enemies.md.
 /// Так собирается враг, у которого не записано health. Скрытых множителей нет: вещь у врага та же, что у героя.
 /// </summary>
 public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
@@ -30,6 +30,8 @@ public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
     // Правила удара, как в NewCombat::Settings.
     const float EnemyHit = 75, HitPerAttack = .6f, MostHit = 95, EnemyDodge = 5, DodgePerDefense = .6f, MostDodge = 35, MostParry = 35, StrengthDamage = 2, StrengthFrom = 25;
     static readonly float[] CritChance = [15, 10, 5, 0, 0, 0, 0];
+    // Пара: Settings::pairSpeed и pairMastery.
+    const float PairSpeed = 30, PairMastery = 15;
     const float Actions = 10, ActionsPerDexterity = .2f, Ticks = 15;
     // Кинжал начинающего: меткость с нехваткой мастерства 8. Урон гуляет на 9% в обе стороны.
     const float HeroAccuracy = 95, HeroCrit = 10, HeroSpread = .09f;
@@ -49,6 +51,8 @@ public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
     public static bool IsMelee(Asset form) => !IsShield(form) && !IsShooter(form) && !IsStaff(form) && form.Values["damage"][0].GetDouble() > 0;
     /// <summary>Какое мастерство просит оружие: доля формы и доля материала.</summary>
     public static float Mastery(Asset form, Asset material) => Number(form, "mastery") + Number(material, "mastery");
+    /// <summary>Паре нужно больше мастерства, как у героя.</summary>
+    public static float Mastery(Asset form, Asset material, bool pair) => Mastery(form, material) + (pair ? PairMastery : 0);
     /// <summary>Навык, которым враг держит это оружие.</summary>
     public static float Skill(Asset asset, Asset form) => Number(asset, IsShooter(form) || IsStaff(form) ? "perkArchery" : "perkMelee");
 
@@ -70,6 +74,9 @@ public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
         if (items.Weapon(outfit.Weapon) is { } main && IsShield(main.Form)) yield return $"weapon: \"{outfit.Weapon}\" это щит, его место в weapon2";
         if (outfit.Second.Length > 0 && !CanWear(asset)) yield return "weapon2: этого врага нельзя переодеть, второе оружие и щит ему не дать";
         if (outfit.Second.Length > 0 && items.Weapon(outfit.Weapon) is { } right && IsTwoHanded(right.Form)) yield return $"weapon2: \"{outfit.Weapon}\" держат двумя руками";
+        if (items.Weapon(outfit.Second) is { } other && !IsShield(other.Form) && !IsMelee(other.Form)) yield return $"weapon2: \"{outfit.Second}\" не бьёт вблизи, в пару не годится";
+        else if (items.Weapon(outfit.Second) is { } large && IsTwoHanded(large.Form)) yield return $"weapon2: \"{outfit.Second}\" держат двумя руками, в пару не годится";
+        if (outfit.Second.Length > 0 && outfit.Weapon.Length == 0) yield return "weapon2: в правой руке пусто, запишите оружие в weapon";
         if (outfit.Wears.Count > 0 && !CanWear(asset)) yield return "wears: этого врага нельзя переодеть, одежду и броню носят только гуманоиды";
         else foreach (var name in outfit.Wears)
         {
@@ -97,13 +104,9 @@ public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
         var muscle = 1 + (strength - StrengthFrom) * StrengthDamage / 100;
         if (weapon is var (form, material))
         {
-            var power = Number(material, "damage") * (IsShooter(form) || IsStaff(form) ? 1 : muscle);
-            range = [.. Numbers(form, "damage").Select(value => value * power)];
-            share = Numbers(form, "damageShare");
-            // Глефа в базе колющая, а рубит: NewCombat::WeaponType.
-            if (form.RowName == "2h guan dao") (share[Slashing], share[Piercing]) = (share[Slashing] + share[Piercing], 0);
+            (range, share) = Strike(form, material, muscle);
             (actions, distance) = (Number(form, "actions"), Number(form, "range"));
-            if (held) (parry, crit) = (Math.Clamp(Number(form, "parryChance") * Number(material, "parryChance"), 0, MostParry), CritChance[MainType(share)]);
+            if (held) (parry, crit) = (Parry(form, material), CritChance[MainType(share)]);
             if (IsShooter(form)) notes.Add("стрельба на подходе не посчитана");
             if (IsStaff(form)) notes.Add("посох посчитан как обычный удар");
         }
@@ -123,25 +126,51 @@ public sealed class EnemyLayers(AssetSet assets, ItemCatalog items)
             else notes.Add("родная стихия от силы не растёт");
             if (distance > 1) notes.Add("удары издали на подходе не посчитаны");
         }
+        Fighter? leftHand = null;
         if (second is var (left, leftMaterial) && held)
         {
             if (IsShield(left)) (blockChance, block) = (Math.Clamp(Number(left, "blockChance") * Number(leftMaterial, "blockChance"), 0, 100), Number(left, "blockPower") * Number(leftMaterial, "blockPower"));
-            else notes.Add("второе оружие не посчитано");
+            else
+            {
+                // Руки бьют по очереди, на PairSpeed чаще: NewCombat::PairPoints и ParryBoth.
+                var (leftRange, leftShare) = Strike(left, leftMaterial, muscle);
+                leftHand = new() { Low = leftRange[0], High = leftRange[1], Share = leftShare, CritChance = CritChance[MainType(leftShare)] };
+                actions = (actions + Number(left, "actions")) / 2 / (1 + PairSpeed / 100);
+                parry = Math.Min(MostParry, 100 - (100 - parry) * (100 - Parry(left, leftMaterial)) / 100);
+            }
         }
         if (asset.Values["spells"].GetArrayLength() > 0 || outfit.Weapon.Contains('[') || outfit.Second.Contains('[')) notes.Add("заклинания и приёмы не посчитаны");
 
         // Свой крит врага берётся вместо крита оружия, если он чаще: NewCombat::OwnCrit.
-        var critPower = -1f;
-        if (Number(asset, "critChance") > crit) (crit, critPower) = (Number(asset, "critChance"), Math.Max(0, Number(asset, "critPower")));
+        (float Chance, float Power) Crit(float weapon) => Number(asset, "critChance") > weapon ? (Number(asset, "critChance"), Math.Max(0, Number(asset, "critPower"))) : (weapon, -1);
+        (crit, var critPower) = Crit(crit);
+        var accuracy = Math.Min(MostHit, EnemyHit + HitPerAttack * attack);
+        if (leftHand is not null)
+        {
+            var (chance, power) = Crit(leftHand.CritChance);
+            leftHand = leftHand with { Accuracy = accuracy, CritChance = chance, CritPower = power };
+        }
 
         var body = new Fighter
         {
             Health = health, Period = MathF.Floor(actions * Ticks / (Actions + ActionsPerDexterity * Number(asset, "dexterity"))), Fear = EnemyRoles.IsAfraid(asset) ? (float)EnemyRoles.Fear : 0,
-            Accuracy = Math.Min(MostHit, EnemyHit + HitPerAttack * attack), Low = range[0], High = range[1], Share = share, CritChance = crit, CritPower = critPower,
-            Dodge = Math.Clamp(EnemyDodge + DodgePerDefense * defense, 0, MostDodge), Parry = parry, BlockChance = blockChance, Block = block, Armor = Armor(asset, outfit),
+            Accuracy = accuracy, Low = range[0], High = range[1], Share = share, CritChance = crit, CritPower = critPower,
+            Dodge = Math.Clamp(EnemyDodge + DodgePerDefense * defense, 0, MostDodge), Parry = parry, BlockChance = blockChance, Block = block, Armor = Armor(asset, outfit), Left = leftHand,
         };
         return new(asset, outfit, role, body, step, HeroOf(step), distance, notes);
     }
+
+    /// <summary>Удар вещью, как у героя: предмет, материал и сила.</summary>
+    static (float[] Range, float[] Share) Strike(Asset form, Asset material, float muscle)
+    {
+        var power = Number(material, "damage") * (IsShooter(form) || IsStaff(form) ? 1 : muscle);
+        var share = Numbers(form, "damageShare");
+        // Глефа в базе колющая, а рубит: NewCombat::WeaponType.
+        if (form.RowName == "2h guan dao") (share[Slashing], share[Piercing]) = (share[Slashing] + share[Piercing], 0);
+        return ([.. Numbers(form, "damage").Select(value => value * power)], share);
+    }
+
+    static float Parry(Asset form, Asset material) => Math.Clamp(Number(form, "parryChance") * Number(material, "parryChance"), 0, MostParry);
 
     static int MainType(float[] share) => Array.IndexOf(share, share.Max());
 

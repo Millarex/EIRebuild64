@@ -1,6 +1,6 @@
 {
   "$schema": "../_schema/enemies.json",
-  "note": "Общие правила врагов: одна правка меняет всех. Урон врага с ролью (role) сборщик выводит из доли здоровья, которую он снимает у героя своей ступени heroes. Множитель здоровья вида (kindHealth) стоит в файле вида, личная поправка (ownHealth, ownDamage) у префаба. Врага без health сборщик собирает из слоёв по разделу layers: docs/generators/README.md. Как складываются: docs/architecture/game-data.md.",
+  "note": "Общие правила врагов: одна правка меняет всех. Урон врага с ролью (role) сборщик выводит из доли здоровья, которую он снимает у героя своей ступени heroes. Множитель здоровья вида (kindHealth) стоит в файле вида, личная поправка (ownHealth, ownDamage) у префаба. Врага без health сборщик собирает из слоёв по разделу layers: tools/assets/docs/enemies.md. Как складываются: docs/architecture/game-data.md.",
   "health": { "percent": 128, "perAttack": 0.65, "limit": 180 },
   "damage": { "percent": 80 },
   "lootNorm": [
