@@ -2464,9 +2464,9 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     }
     const bool wasPending=res.navigationPending;
     res.toGo.Clear();res.ptDestination=ptDst;res.bRouteFailed=false;res.navigationTurned=false;
-    if(!std::isfinite(ptDst.x)||!std::isfinite(ptDst.y)){GameJournal::Event("NAV","path_failed","unit=%d reason=nonfinite_goal",pUnit->GetID());res.bRouteFailed=true;return false;}
+    if(!std::isfinite(ptDst.x)||!std::isfinite(ptDst.y)){GameJournal::Event("NAV","path_failed","unit=%d reason=nonfinite_goal %s",pUnit->GetID(),navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;return false;}
     const bool inside=ptDst.x>=0&&ptDst.y>=0&&ptDst.x<AITile2Meter(float(XSize()))&&ptDst.y<AITile2Meter(float(YSize()));
-    if(!inside&&goalPolicy==Navigation::GoalPolicy::Exact){GameJournal::Event("NAV","path_failed","unit=%d reason=outside_map",pUnit->GetID());res.bRouteFailed=true;return false;}
+    if(!inside&&goalPolicy==Navigation::GoalPolicy::Exact){GameJournal::Event("NAV","path_failed","unit=%d reason=outside_map goal=(%.3f,%.3f) %s",pUnit->GetID(),ptDst.x,ptDst.y,navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;return false;}
     if(!known)navigation.Goal(pUnit,destination.position,destination);
     auto from=navigation.Position(pUnit,*this);
     // ptDst.z is a command distance, not world height.
@@ -2490,7 +2490,7 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     res.navigationGeneration=navigation.Generation();res.navigationPending=false;
     Navigation::Route decision;auto* result=detail?detail:&decision;
     if(!NavRoute(pUnit,from,goal,res.toGo,fpMaxPathLength,fpMinDistance,3,nullptr,goalPolicy,result,&destination)) {
-        if(result->status!=Navigation::Status::Updating){GameJournal::Event("NAV","path_failed","unit=%d reason=%s",pUnit->GetID(),Navigation::StatusName(result->status));res.bRouteFailed=true;return false;}
+        if(result->status!=Navigation::Status::Updating){GameJournal::Event("NAV","path_failed","unit=%d reason=%s goal=(%.3f,%.3f,%.3f) %s",pUnit->GetID(),Navigation::StatusName(result->status),goal.x,goal.y,goal.z,navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;return false;}
         // A pending scene is not a failed player order. Publish a stationary
         // segment; the existing movement owner resumes this same intent.
         res.curSegment.Clear();res.curSegment.SetStartPos(pUnit->GetCP(),-pUnit->GetYAxis(),static_cast<CWorldServer*>(pUnit->GetWorld())->GetSegmentTimeCounter()-1);
@@ -2507,7 +2507,7 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
         res.ptDestination.x=AITile2Meter(last.point.x);res.ptDestination.y=AITile2Meter(last.point.y);
         if(res.toGo.route.GetCount()<2){res.CreateStand(pUnit);return true;}
     }
-    if(res.toGo.route.GetCount()<2){GameJournal::Event("NAV","path_failed","unit=%d reason=short_route",pUnit->GetID());res.bRouteFailed=true;res.toGo.Clear();return false;}
+    if(res.toGo.route.GetCount()<2){GameJournal::Event("NAV","path_failed","unit=%d reason=short_route goal=(%.3f,%.3f,%.3f) %s",pUnit->GetID(),goal.x,goal.y,goal.z,navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;res.toGo.Clear();return false;}
     // Queries, including movement previews, never replace the live support.
     // Only placement and an accepted physical step own navLocation.
     res.nPathCost=int(res.toGo.route.GetCount());res.bFirstTry=false;

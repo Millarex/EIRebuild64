@@ -1,6 +1,7 @@
 #include "doctest/doctest.h"
 #include "Game/World/UseRing.h"
 #include "Game/AI/MeleePursuit.h"
+#include "Navigation/Blockage.h"
 #include "Navigation/Build.h"
 #include "Navigation/PathWorkBudget.h"
 #include "Navigation/PathMarkers.h"
@@ -732,6 +733,54 @@ TEST_CASE("Путь спрямляется, даже если поиск исч�
     REQUIRE(starved.status == Status::Complete);
     CHECK(starved.straightened);
     CHECK(starved.cost == doctest::Approx(rich.cost));
+}
+
+TEST_CASE("Журнал называет то, что закрыло проход, и высоту под ним")
+{
+    Geometry field;
+    for (int y = 0; y < 12; ++y)
+        for (int x = 0; x < 24; ++x)
+            AddQuad(field, {float(x), float(y), 0}, {float(x + 1), float(y + 1), 0}, 0, 0, true);
+    // A crown of the object 77 hangs 1.2 m above the ground across the whole field.
+    CeilingGrid crown;
+    crown.object = 77;
+    crown.x = 40, crown.width = 4, crown.height = 40;
+    crown.base = 1.2f;
+    crown.heights.assign(crown.width * crown.height, 0);
+    field.ceilings.push_back(crown);
+    const auto& profile = Agents[Human].profile;
+    const auto mesh = Bake(field, profile);
+
+    Request request;
+    request.source = {4, 6, 0};
+    request.goal = {20, 6, 0};
+    request.height = 1.6f;
+    CHECK(Find(*mesh, request).status == Status::NoPath);
+    request.height = 1;
+    const auto low = Find(*mesh, request);
+    REQUIRE(low.status == Status::Complete);
+
+    Point place;
+    REQUIRE(FirstLowPlace(*mesh, low.corridor, request.source, 1.6f, place));
+    CHECK(place.x > 11);
+    CHECK(place.x < 12.1f);
+    const float radius = profile.radius + profile.cellSize * 2;
+    const auto closed = FindBlockage(*mesh->sources, {}, profile, 3, place, radius, 1.6f);
+    CHECK(std::string(Cause(closed, profile)) == "crown");
+    CHECK(closed.crown == 77);
+    CHECK(std::abs(closed.crownGap - 1.2f) < .06f); // the mesh rounds heights to 5 cm
+    CHECK(std::string(Cause(FindBlockage(*mesh->sources, {77}, profile, 3, place, radius, 1.6f), profile)) == "unknown");
+
+    // A stone in the same place is the answer, the crown is only an addition.
+    Geometry stone = field;
+    AddQuad(stone, {11, 5, 0}, {13, 7, 0}, .5f, 3, false);
+    stone.Bounds();
+    IndexSources(stone, profile.tileCells * profile.cellSize);
+    const auto both = FindBlockage(stone, {}, profile, 3, {12, 6, 0}, radius, 1.6f);
+    CHECK(std::string(Cause(both, profile)) == "object");
+    CHECK(both.object == 5);
+    CHECK(both.crown == 77);
+    CHECK(both.gap > .5f);
 }
 
 TEST_CASE("На боевой паузе поиск пути получает время, чтобы закончить сразу")

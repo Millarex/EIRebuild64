@@ -1701,6 +1701,16 @@ void CUMPlayer::RemoveReferencesOn(CMapObject *_pTarget)
         pFollowTo = 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// The order of the player stays in pTarget or cmdState; whatever else the unit does it chose itself.
+const char* CUMPlayer::OrderSource(CAIUnitLogic &logic) const
+{
+    if (logic.IsFollowing())
+        return "follow";
+    if (logic.IsAttacking())
+        return logic.GetCurrentTarget() && logic.GetCurrentTarget() == static_cast<CMapObject *>(pTarget) ? "player" : "auto";
+    return resumeCompanionAttack ? "auto" : "player";
+}
+/////////////////////////////////////////////////////////////////////////////////////
 bool CUMPlayer::DoPathExist(CAIUnitLogic &logic, const CPlot3D &ptSrc, const CPlot3D &ptDst)
 {
     if (distanceXY2(ptSrc, ptDst) < 0.01f)
@@ -3174,6 +3184,25 @@ CAIUnitMotivation *CAIUnitLogic::FindMotivation(EAIMotivation motive)
     return 0;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+const char* CAIUnitLogic::OrderSource()
+{
+    switch (GetCurrentMotivationType())
+    {
+    case AI_UM_GUARD: return "guard";
+    case AI_UM_PATROL: return "patrol";
+    case AI_UM_SENTRY: return "sentry";
+    case AI_UM_SUSPECTION: return "suspicion";
+    case AI_UM_AGGRESSION: return "aggression";
+    case AI_UM_CORPSEWATCHER: return "corpse";
+    case AI_UM_PLAYER:
+    case AI_UM_TAMED: return static_cast<CUMPlayer *>(GetCurrentMotivation())->OrderSource(*this);
+    case AI_UM_FEAR: return "fear";
+    case AI_UM_FOLLOW: return "script_follow";
+    case AI_UM_IDLE: break;
+    }
+    return "none";
+}
+/////////////////////////////////////////////////////////////////////////////////////
 EAIMotivation CAIUnitLogic::GetCurrentMotivationType()
 {
     CAIUnitMotivation *pCur = pControl;

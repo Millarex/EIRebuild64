@@ -193,6 +193,9 @@ bool CUnitServer::CrowdShift(const Navigation::Location& support, int stronger)
         const float dx=support.position.x-target.x,dy=support.position.y-target.y;
         if(dx*dx+dy*dy>=level1Command.fpHitDist2)return false;
     }
+    if(!crowdSlide.Active())
+        GameJournal::Event("NAV","body_slide","unit=%d stronger=%d to=(%.3f,%.3f) attacking=%d %s",lpUnit->GetID(),stronger,support.position.x,support.position.y,
+                           int(L1IsAttacking()),static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation().Whereabouts(lpUnit).c_str());
     crowdSlide.Begin(support);
     crowdStronger=stronger;
     return true;
@@ -449,14 +452,14 @@ void CUnitServer::L1ExecMove()
 
     if (!accepted && movement.blocker >= 0 && !movement.boundaryBlocked &&
         detourRetry.Schedule(unsigned(nTime),canWait())) {
-        GameJournal::Event("NAV","queue_retry","unit=%d blocker=%d retry=%u tick=%d",
-                           lpUnit->GetID(),movement.blocker,detourRetry.attempts,nTime);
+        GameJournal::Event("NAV","queue_retry","unit=%d blocker=%d retry=%u tick=%d %s",
+                           lpUnit->GetID(),movement.blocker,detourRetry.attempts,nTime,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
         pauseRoute();
         return;
     }
     if(movement.waiting) {
         pauseRoute();
-        if(navigationWait==1)GameJournal::Event("NAV","queue_wait","unit=%d blocker=%d",lpUnit->GetID(),movement.blocker);
+        if(navigationWait==1)GameJournal::Event("NAV","queue_wait","unit=%d blocker=%d %s",lpUnit->GetID(),movement.blocker,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
         return;
     }
 
@@ -501,7 +504,7 @@ void CUnitServer::L1ExecMove()
             lpUnit->SetUpdateMask(CMapObject::VLD_MASK_POSROT);lpUnit->LowNewRoute();return;
         }
         if(movement.blocker>=0) {
-            GameJournal::Event("NAV","queue_stopped","unit=%d blocker=%d reason=no_detour",lpUnit->GetID(),movement.blocker);
+            GameJournal::Event("NAV","queue_stopped","unit=%d blocker=%d reason=no_detour goal=(%.3f,%.3f) %s",lpUnit->GetID(),movement.blocker,path.ptDestination.x,path.ptDestination.y,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
             L1StopMovement(true);L0Freeze(false);L0StartAnimation(*GetIdleAnimation());return;
         }
         path.ClearCalcedPath();

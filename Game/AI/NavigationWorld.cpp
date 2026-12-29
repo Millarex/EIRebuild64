@@ -5,6 +5,7 @@
 #include "NavigationBake.h"
 #include "NavigationObject.h"
 #include "../../Navigation/Profiles.h"
+#include "../../Navigation/Blockage.h"
 #include "../../Navigation/PathMarkers.h"
 #include "aiMap.h"
 #include "../Units/Unit.h"
@@ -56,7 +57,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
     searchTurns={};positionCursors.clear();yieldFailures.clear();
-    loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();attackGoals.clear();positionFailures.clear();blockedApproaches.clear();queryObstacles=nullptr;queryReuse=nullptr;
+    loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();explainedUntil.clear();attackGoals.clear();positionFailures.clear();blockedApproaches.clear();queryObstacles=nullptr;queryReuse=nullptr;
     sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
     if(baker) {
@@ -792,10 +793,13 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
     if(route.status==Status::Complete&&route.goalStatus!=Status::Complete&&unit&&!route.points.empty()) {
         const auto at=route.points.back().position;
         GameJournal::Event("NAV","goal_adjusted","unit=%d reason=%s requested=(%.3f,%.3f,%.3f) accepted=(%.3f,%.3f,%.3f) offset_xy=%.3f profile=%s height=%.3f",unit->GetID(),StatusName(route.goalStatus),goal.x,goal.y,goal.z,at.x,at.y,at.z,std::hypot(at.x-goal.x,at.y-goal.y),mesh->profileId.c_str(),request.height);
+        ExplainRefusal(unit,from,goal,goalRadius,StatusName(route.goalStatus),false,request.obstacles);
     }
     // Hero failures remain observable after NPCs exhaust the background quota.
-    if(route.status!=Navigation::Status::Complete&&((unit&&unit->IsHero())||failures++<16))
+    if(route.status!=Navigation::Status::Complete&&((unit&&unit->IsHero())||failures++<16)) {
         GameJournal::Event("NAV","query_failed","unit=%d reason=%s from=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) profile=%s class=%d pose=%d height=%.3f goal_radius=%.3f max_length=%.3f route_length=%.3f start_surface=%llu start_polygon=%llu mesh_generation=%llu obstacles=%zu",unit?unit->GetID():-1,Navigation::StatusName(route.status),from.x,from.y,from.z,goal.x,goal.y,goal.z,mesh->profileId.c_str(),unit?TerrainClass(unit):aiClass,unit?int(unit->GetCurrentPose()):-1,request.height,goalRadius,maxLength,route.length,static_cast<unsigned long long>(unit?unit->navLocation.surface:0),static_cast<unsigned long long>(unit?unit->navLocation.polygon:0),static_cast<unsigned long long>(mesh->generation),queryObstacles?queryObstacles->size():0);
+        ExplainRefusal(unit,from,goal,goalRadius,StatusName(route.status),false,request.obstacles);
+    }
     if(unit&&route.status==Status::Complete)for(const auto& at:route.points) {
         if(std::hypot(at.position.x-from.x,at.position.y-from.y)<.001f)continue;
         YieldAlong(unit,from,at.position);break;
@@ -1129,6 +1133,73 @@ bool NavigationWorld::LowPassage(CUnit* unit,Point goal,float reach) {
     };
     return !open(standing)&&open(lying);
 }
+std::string NavigationWorld::Whereabouts(CUnit* unit) {
+    const auto at=Position(unit,static_cast<CWorldServer*>(unit->GetWorld())->aiMap);
+    char text[160];
+    snprintf(text,sizeof(text),"at=(%.3f,%.3f,%.3f) pose=%d height=%.3f order=%s",at.x,at.y,at.z,int(unit->GetCurrentPose()),Height(unit),
+             static_cast<CUnitServer*>(unit->GetUnitSpecific())->logic.OrderSource());
+    return text;
+}
+void NavigationWorld::ExplainRefusal(CUnit* unit,Point from,Point goal,float reach,const char* reason,bool step,const std::vector<Navigation::Obstacle>* bodies) {
+    if(!RuntimeDiagnostics::Enabled()||!unit||!unit->GetUnitSpecific()||!owner)return;
+    auto* mesh=ForUnit(unit);if(!mesh||!mesh->sources||mesh->profile.movement!=Navigation::Movement::Ground)return;
+    // The searches below cost time: once a second for each of the party, once a second for all the others together.
+    const auto now=GetTickCount64();auto& until=explainedUntil[unit->GetOwner()?unit->GetID():-1];if(now<until)return;until=now+1000;
+    const auto began=std::chrono::steady_clock::now();
+    const auto flags=Navigation::ExcludeClass(TerrainClass(unit));const float height=Height(unit),tolerance=(std::max)(.15f,reach);
+    Navigation::Request request;request.source=from;request.goal=goal;request.goalRadius=reach;request.excludedFlags=flags;request.height=height;
+    const char* cause=nullptr;Point place=goal;float passes=0;std::string who;
+    if(!step) {
+        const bool crowded=bodies&&!bodies->empty();
+        // Free ground all the way: either somebody stands there or the way is too long.
+        if(Navigation::Find(*mesh,request).status==Status::Complete)cause=crowded||!strcmp(reason,"no_place")?"bodies":"length";
+        if(cause&&crowded) {
+            auto nearest=*bodies;
+            std::sort(nearest.begin(),nearest.end(),[&](const auto& a,const auto& b){return Distance(a.position,from)<Distance(b.position,from);});
+            for(size_t i=0;i<nearest.size()&&i<4;++i)who+=(i?",":"")+std::to_string(nearest[i].id);
+            place=nearest.front().position;
+        }
+        const auto& tiers=Navigation::ClearanceHeights(mesh->profile);
+        for(int i=3;!cause&&!passes&&i>=0&&std::chrono::steady_clock::now()-began<std::chrono::milliseconds(6);--i) {
+            if(tiers[i]>=Navigation::SelectedClearance(mesh->profile,height))continue;
+            request.height=tiers[i];
+            const auto low=Navigation::Find(*mesh,request);
+            if(low.status!=Status::Complete)continue;
+            passes=tiers[i];Navigation::FirstLowPlace(*mesh,low.corridor,from,height,place);
+        }
+        Location support;
+        if(!cause&&!passes&&Navigation::NearestSupport(*mesh,goal,tolerance,1.5f,support,height,flags)) {
+            // The goal itself is fine: look at the edge where the way ends.
+            request.height=height;request.goalRadius=0;request.goalPolicy=GoalPolicy::ClosestReachable;
+            const auto part=Navigation::Find(*mesh,request);
+            if(part.status==Status::Complete&&!part.points.empty()) {
+                place=part.points.back().position;
+                const float dx=goal.x-place.x,dy=goal.y-place.y,length=std::hypot(dx,dy),ahead=(std::min)(length,mesh->profile.radius);
+                if(length>.001f){place.x+=dx/length*ahead;place.y+=dy/length*ahead;}
+            }
+        }
+    }
+    const auto closed=Navigation::FindBlockage(*mesh->sources,mesh->excludedObjects,mesh->profile,unsigned(TerrainClass(unit)),place,
+                                               mesh->profile.radius+mesh->profile.cellSize*2,height);
+    if(!cause)cause=Navigation::Cause(closed,mesh->profile);
+    auto model=[&](int id) {
+        auto* object=id?owner->GetMapObject(Navigation::IsBridgeObject(id)?Navigation::BridgeOwner(id):id):nullptr;
+        return GameJournal::Quote(object?static_cast<const char*>(object->GetMaskName()):"none");
+    };
+    const auto moved=liveObjects.empty()?0:MovableNear(place,mesh->profile.radius+mesh->profile.cellSize*2,height);
+    GameJournal::Event("NAV","refusal","unit=%d reason=%s cause=%s place=(%.3f,%.3f,%.3f) needs=%.3f passes=%.3f object=%d model=%s gap=%.2f crown=%d crown_model=%s crown_gap=%.2f movable=%d movable_model=%s slope=%.1f water=%d bodies=%s goal=(%.3f,%.3f,%.3f) %s ms=%.3f",
+        unit->GetID(),reason,cause,place.x,place.y,place.z,height,passes,closed.object,model(closed.object).c_str(),closed.gap,closed.crown,model(closed.crown).c_str(),closed.crownGap,
+        moved,model(moved).c_str(),closed.slope,int(closed.forbidden),who.empty()?"none":who.c_str(),goal.x,goal.y,goal.z,Whereabouts(unit).c_str(),
+        std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count());
+}
+int NavigationWorld::MovableNear(Point at,float radius,float height) const {
+    for(const auto& entry:liveObjects)for(const auto& box:entry.second) {
+        Point low=box.corners[0],high=low;
+        for(auto p:box.corners){low={(std::min)(low.x,p.x),(std::min)(low.y,p.y),(std::min)(low.z,p.z)};high={(std::max)(high.x,p.x),(std::max)(high.y,p.y),(std::max)(high.z,p.z)};}
+        if(at.x>=low.x-radius&&at.x<=high.x+radius&&at.y>=low.y-radius&&at.y<=high.y+radius&&high.z>at.z+.35f&&low.z<at.z+height)return entry.first;
+    }
+    return 0;
+}
 std::vector<Navigation::Location> NavigationWorld::UsePositions(CUnit* unit,CMapObject* object,float inner,float reach) {
     auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
     auto center=object->GetCP();center.z+=map.GetOriginalTileHeight(center);
@@ -1257,6 +1328,7 @@ bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point 
         if((unit&&unit->IsHero())||stepFailures++<16||now>=nextStepLog) {
             nextStepLog=now+2000;
             GameJournal::Event("NAV","step_rejected","unit=%d reason=%s from=(%.3f,%.3f,%.3f) desired=(%.3f,%.3f,%.3f) profile=%s height=%.3f pose=%d path_points=%zu start_polygon=%llu mesh_generation=%llu",unit?unit->GetID():-1,reason,from.x,from.y,from.z,desired.x,desired.y,desired.z,mesh?mesh->profileId.c_str():"none",mesh?Height(unit):0.f,unit?int(unit->GetCurrentPose()):-1,size_t(route?route->route.GetCount():0),static_cast<unsigned long long>(address?address->polygon:0),static_cast<unsigned long long>(mesh?mesh->generation:0));
+            ExplainRefusal(unit,from,desired,0,reason,true);
         }
         return false;
     }

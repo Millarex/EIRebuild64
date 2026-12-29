@@ -50,6 +50,7 @@
 - [Подготовка кадра на процессоре: карта кода и замеры](engine/scene-prep.md)
 - [Экран загрузки](engine/loading-screen.md)
 - [Журнал боя: как читать строку, значки, примеры](engine/combat-log.md)
+- [Журнал навигации: почему боец не пошёл](engine/navigation-journal.md)
 - [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)

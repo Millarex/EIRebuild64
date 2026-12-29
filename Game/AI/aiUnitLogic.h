@@ -516,6 +516,7 @@ private:
 public:
     CUMPlayer();
     bool WindAttackIntent() const { return cmdState==PC_IDLE; }
+    const char* OrderSource(CAIUnitLogic &logic) const; // for the journal: who sent the unit
     const CPlot3D* MoveGoal() const {return cmdState==PC_MOVE?&ptSwarmTarget:nullptr;}
     void TurnMoveGoal(const CPlot3D& oldGoal,const CPlot3D& newGoal) {
         if(cmdState==PC_MOVE&&distanceXY2(ptSwarmTarget,oldGoal)<.0001f){ptSwarmTarget.x=newGoal.x;ptSwarmTarget.y=newGoal.y;}
@@ -645,6 +646,7 @@ public:
     //
     CAIUnitMotivation *GetCurrentMotivation() { return pControl; }
     EAIMotivation GetCurrentMotivationType();
+    const char* OrderSource(); // for the journal: "player", "auto", "follow" or the motive of an enemy
     CAIUnitMotivation *FindMotivation(EAIMotivation motive);
     CPlot3D GetCurrentRally() { return currentRally.ptPoint; }
     CMapObject *GetCurrentTarget() const { return pTarget; }

@@ -64,6 +64,7 @@ class NavigationWorld {
         float height=0,radius=0;
     };
     std::map<int,RejectedMove> rejectedMoves;
+    std::map<int,std::uint64_t> explainedUntil;
     struct AttackGoal {int target=0;Navigation::Point center;Navigation::Location endpoint;float reach=0;std::uint64_t generation=0;};
     std::map<int,AttackGoal> attackGoals;
     std::map<int,Navigation::PositionCursor> positionCursors;
@@ -193,6 +194,12 @@ public:
     bool Accessible(CUnit* unit,Navigation::Point point,float horizontal,Navigation::Location& result);
     // The way is closed only by height: standing it does not exist, lying down it does. Bodies do not count.
     bool LowPassage(CUnit* unit,Navigation::Point goal,float reach);
+    // Journal only: names what closed the way. Never changes a decision.
+    void ExplainRefusal(CUnit* unit,Navigation::Point from,Navigation::Point goal,float reach,const char* reason,bool step=false,
+                        const std::vector<Navigation::Obstacle>* bodies=nullptr);
+    // Where the unit is and who sent it, the common tail of refusal lines.
+    std::string Whereabouts(CUnit* unit);
+    int MovableNear(Navigation::Point at,float radius,float height) const; // a door, a chest, a barrel
     bool CanPlace(CUnit* unit,Navigation::Point point,int aiClass=3);
     bool Support(CUnit* unit,Navigation::Point point,Navigation::Location& result);
     bool RunSupport(CUnit* unit,CAIMap& map,Navigation::Location& result);

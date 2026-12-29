@@ -430,7 +430,11 @@ void CI3DScreenMission::PlayAcknowlegment(DWORD dwUnitID, DWORD dwAck, const cha
         const bool bLowPassage = (dwAck & ACK_LOW_PASSAGE) != 0;
         dwAck &= ~ACK_LOW_PASSAGE;
         if (dwAck == ACK_HERO_REFUSE_NO_WAY_TO_ATTACK || dwAck == ACK_HERO_REFUSE_PATH_NOT_FOUND)
+        {
             theCursor.ShowRefusal(bLowPassage ? RefusalSign::Kind::LowPassage : RefusalSign::Kind::NoWay);
+            GameJournal::Event("NAV", "refusal_sign", "unit=%d sign=%s order=%s at=(%.3f,%.3f)", pU->GetID(), bLowPassage ? "low_passage" : "no_way",
+                               dwAck == ACK_HERO_REFUSE_NO_WAY_TO_ATTACK ? "attack" : "move", pU->GetCP().x, pU->GetCP().y);
+        }
         else if (dwAck >= ACK_HERO_ACK_MOVE && dwAck <= ACK_HERO_ACK_FOLLOW)
             theCursor.ShowRefusal(RefusalSign::Kind::None); // следующий приказ принят
     }

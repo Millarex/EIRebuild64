@@ -322,6 +322,7 @@ twelve rings (146 vertices) bound the query; the graph uses an admissible
 distance/material-cost bound.
 An unavailable/limited bypass fails the movement command and returns control
 to its owner; queue_detour records the actual query status and endpoints.
+What closed the way is named by `Blockage.h`, for the journal only (docs/engine/navigation-journal.md).
 
 A departing zone snapshot stores the camera view without its removed party
 carrier or carrier-dependent FPS flag. Full-slot saves retain the strict map

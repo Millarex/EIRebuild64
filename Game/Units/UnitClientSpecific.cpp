@@ -20,6 +20,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Media/SoundManager.h"
 #include "../Effects/Particle.h"
 #include "../Formats/adFormat.h"
+#include "../Diagnostics/GameJournal.h"
 #include "../World/WorldClient.h"
 #include "../World/WorldServer.h"
 #include "../Formats/adFormat.h"
@@ -949,7 +950,14 @@ void CUnitClientSpecific::SetUnitPosition(float fpTime, float fpStep)
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitClientSpecific::NewRouteReceived()
 {
+    const CPlot3D before = lpUnit->GetCP();
+    const bool placed = !bFirstSetpos;
     SetUnitPosition(fpPrevSetPosTime, 0);
+    // No time passes here, so any shift is a jerk on the screen.
+    const CPlot3D after = lpUnit->GetCP();
+    if (placed && distanceXY2(before, after) > sqr(0.15f))
+        GameJournal::Event("NAV", "body_jump", "unit=%d party=%d from=(%.3f,%.3f) to=(%.3f,%.3f) distance=%.3f", lpUnit->GetID(),
+                           int(lpUnit->GetOwner() != nullptr), before.x, before.y, after.x, after.y, sqrt(distanceXY2(before, after)));
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitClientSpecific::SetExactPosition(float fpTime)

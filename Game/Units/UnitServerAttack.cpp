@@ -1266,7 +1266,9 @@ void CUnitServer::MoveToTarget()
             if (!found) {
                 blockedApproach=pTarget->GetID();
                 LogChaseStop("no_path");
-                GameJournal::Event("NAV","attack_failed","unit=%d target=%d reason=no_free_destination reach=%.3f",lpUnit->GetID(),pTarget->GetID(),fpHitDist);
+                GameJournal::Event("NAV","attack_failed","unit=%d target=%d reason=no_free_destination reach=%.3f %s",lpUnit->GetID(),pTarget->GetID(),fpHitDist,theWorldServer.aiMap.Navigation().Whereabouts(lpUnit).c_str());
+                auto& nav=theWorldServer.aiMap.Navigation();const auto cp=pTarget->GetCP();
+                nav.ExplainRefusal(lpUnit,nav.Position(lpUnit,theWorldServer.aiMap),{cp.x,cp.y,theWorldServer.aiMap.GetTileHeight(cp)},fpHitDist,"no_place");
                 theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
                 L1StopMovement(true);return;
             }
