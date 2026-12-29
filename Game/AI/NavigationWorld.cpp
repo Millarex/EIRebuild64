@@ -1187,8 +1187,8 @@ void NavigationWorld::ExplainRefusal(CUnit* unit,Point from,Point goal,float rea
         return GameJournal::Quote(object?static_cast<const char*>(object->GetMaskName()):"none");
     };
     const auto moved=liveObjects.empty()?0:MovableNear(place,mesh->profile.radius+mesh->profile.cellSize*2,height);
-    GameJournal::Event("NAV","refusal","unit=%d reason=%s cause=%s place=(%.3f,%.3f,%.3f) needs=%.3f passes=%.3f object=%d model=%s gap=%.2f crown=%d crown_model=%s crown_gap=%.2f movable=%d movable_model=%s slope=%.1f water=%d bodies=%s goal=(%.3f,%.3f,%.3f) %s ms=%.3f",
-        unit->GetID(),reason,cause,place.x,place.y,place.z,height,passes,closed.object,model(closed.object).c_str(),closed.gap,closed.crown,model(closed.crown).c_str(),closed.crownGap,
+    GameJournal::Event("NAV","refusal","unit=%d reason=%s cause=%s place=(%.3f,%.3f,%.3f) needs=%.3f passes=%.3f object=%d model=%s gap=%.2f movable=%d movable_model=%s slope=%.1f water=%d bodies=%s goal=(%.3f,%.3f,%.3f) %s ms=%.3f",
+        unit->GetID(),reason,cause,place.x,place.y,place.z,height,passes,closed.object,model(closed.object).c_str(),closed.gap,
         moved,model(moved).c_str(),closed.slope,int(closed.forbidden),who.empty()?"none":who.c_str(),goal.x,goal.y,goal.z,Whereabouts(unit).c_str(),
         std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count());
 }
@@ -1303,7 +1303,7 @@ bool NavigationWorld::CanPlace(CUnit* unit,Navigation::Point point,int aiClass) 
     auto* mesh=ForUnit(unit,aiClass);if(!mesh||((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,unit?TerrainClass(unit):aiClass),point,point)))return false;
     if(Navigation::Levitates(mesh->profile)&&unit)point.z=static_cast<CWorldServer*>(unit->GetWorld())->aiMap.GetTileSurface(CPlot3D(point.x,point.y,0));
     // A pose must fit at the actual point; projecting it by 5 cm can admit a
-    // taller pose beside a crown, then leave the new route outside its mesh.
+    // taller pose beside a low roof, then leave the new route outside its mesh.
     Navigation::Location location;return Navigation::Project(*mesh,point,.001f,4.f,location,Height(unit,aiClass),static_cast<unsigned short>(1u<<(std::clamp(unit?TerrainClass(unit):aiClass,0,7)+4)));
 }
 bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point desired,Navigation::Location& result,const CAIRoute* route) {
@@ -1857,7 +1857,7 @@ void NavigationWorld::UpdateSources(bool initial) {
             }
             sourceTask=*next;sourceChanged=false;stage="snapshot";const auto [type,x,z]=sourceTask;
             auto snapshot=sources;auto absent=absentStatic;auto profile=meshes[type]->profile;
-            std::vector<std::uint32_t> triangles,ceilings;
+            std::vector<std::uint32_t> triangles;
             const float width=profile.tileCells*profile.cellSize,sourceWidth=sources->tileWidth;
             const int sx0=int(std::floor(x*width/sourceWidth)),sz0=int(std::floor(z*width/sourceWidth));
             const int sx1=int(std::floor((x+1)*width/sourceWidth)),sz1=int(std::floor((z+1)*width/sourceWidth));
@@ -1868,7 +1868,7 @@ void NavigationWorld::UpdateSources(bool initial) {
                 }
                 std::sort(result.begin(),result.end());result.erase(std::unique(result.begin(),result.end()),result.end());
             };
-            collect(sources->tileTriangles,triangles);collect(sources->tileCeilings,ceilings);
+            collect(sources->tileTriangles,triangles);
             std::vector<Solid> boxes,airBoxes;
             if(Flies(profile))for(const auto& entry:appliedFlightObjects)airBoxes.insert(airBoxes.end(),entry.second.begin(),entry.second.end());
             const float border=2.1f;
@@ -1879,7 +1879,7 @@ void NavigationWorld::UpdateSources(bool initial) {
                 for(auto p:box.corners){p=ToNav(p);a=(std::min)(a,p.x);b=(std::min)(b,p.z);c=(std::max)(c,p.x);d=(std::max)(d,p.z);}
                 if(Flies(profile)||(c>=lowX&&a<=highX&&d>=lowZ&&b<=highZ))boxes.push_back(box);
             }
-            sourceJob=std::async(std::launch::async,[snapshot,absent,profile,x,z,triangles,ceilings,boxes=std::move(boxes),airBoxes=std::move(airBoxes)] {
+            sourceJob=std::async(std::launch::async,[snapshot,absent,profile,x,z,triangles,boxes=std::move(boxes),airBoxes=std::move(airBoxes)] {
                 Geometry input;input.minimum=snapshot->minimum;input.maximum=snapshot->maximum;input.doors=snapshot->doors;input.solids=boxes;
                 if(Flies(profile)) {
                     input.flightSolids=airBoxes;
@@ -1887,7 +1887,6 @@ void NavigationWorld::UpdateSources(bool initial) {
                     for(const auto& box:snapshot->flightBoxes)if(!absent.count(box.object))input.flightBoxes.push_back(box);
                 } else {
                     for(auto index:triangles){const auto& t=snapshot->ground[index];if(!t.object||!absent.count(t.object))input.ground.push_back(t);}
-                    for(auto index:ceilings){const auto& c=snapshot->ceilings[index];if(!absent.count(c.object))input.ceilings.push_back(c);}
                 }
                 return RebuildTile(input,profile,x,z);
             });

@@ -202,15 +202,17 @@ separate from this baker contract.
   and body tables together; 24/25 data cannot be reused with this runtime.
   No layer section exists. Loader validates exact profile, bounds and ABI.
 - <mpr>--<mob>.navworld: JSON version 5, baked static NIDs, bridges (id, states, state), ground dynamic boxes and flight_dynamic visual boxes.
-- <mpr>--<mob>.navgeom: shared NSRC version 8 (four parallel LZMS blocks), inner section 7,
+- <mpr>--<mob>.navgeom: shared NSRC version 8 (four parallel LZMS blocks), inner section 8,
   original bounds and indexed common float32 XYZ vertices, losslessly stored;
   per-triangle indices, float32 water depths, byte material/class metadata,
   static object and surface IDs. Centimetre rounding is not used: it changes
   thin BASE planes and slope classification. Byte columns encode vertices
-  and triangle records; canopy envelopes retain exact uint16 samples;
+  and triangle records, then come
   door apertures and reserved off-mesh endpoint/surface/radius/flag records.
   Includes precomputed triangle/surface/object tile indices. One copy serves
   all profiles. No source import or spatial binning occurs during gameplay.
+- Foliage (CROWN parts) is not in the ground sources and stops nobody; trunks and
+  stones are. Only flight_boxes keep crowns.
 - Surface 1 is terrain. BASE IDs encode (unsigned NID << 32) | (part + 2).
   Placement/step/restore and the local client resolve original terrain/BASE
   triangles through polygon provenance. Gameplay acceptance remains separate.

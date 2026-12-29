@@ -321,7 +321,7 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
     params.tileWidth=params.tileHeight=tileSize;params.maxTiles=int(dtNextPow2(nx*nz*4));params.maxPolys=32768;
     // Bin once, instead of scanning every triangle/solid again for each tile.
     // The margin is exactly the Recast border used below, including erosion.
-    struct TileInput {std::vector<int> triangles,solids,ceilings;};
+    struct TileInput {std::vector<int> triangles,solids;};
     std::vector<TileInput> inputs(nx*nz);
     std::unique_ptr<PreparedGeometry> owned;
     if(!prepared){owned=std::make_unique<PreparedGeometry>(g);prepared=owned.get();}
@@ -365,14 +365,6 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
         float minx=input.hull[0],maxx=minx,minz=input.hull[2],maxz=minz;
         for(size_t i=0;i<input.hull.size();i+=3){minx=std::min(minx,input.hull[i]);maxx=std::max(maxx,input.hull[i]);minz=std::min(minz,input.hull[i+2]);maxz=std::max(maxz,input.hull[i+2]);}
         bin(minx,minz,maxx,maxz,int(index),true);
-    }
-    for(size_t i=0;i<g.ceilings.size();++i) {
-        const auto& c=g.ceilings[i];
-        const int x0=std::max(0,int(std::floor((c.x*.3f-g.minimum.x-border)/tileSize))),
-            x1=std::min(nx-1,int(std::floor(((c.x+int(c.width))*.3f-g.minimum.x+border)/tileSize))),
-            z0=std::max(0,int(std::floor((-(c.y+int(c.height))*.3f-g.minimum.z-border)/tileSize))),
-            z1=std::min(nz-1,int(std::floor((-c.y*.3f-g.minimum.z+border)/tileSize)));
-        for(int z=z0;z<=z1;++z)for(int x=x0;x<=x1;++x)inputs[z*nx+x].ceilings.push_back(int(i));
     }
     // Workers own all Recast state and output blobs. Only the simulation thread
     // mutates Detour, in fixed z/x order, so cache bytes/references stay stable.
@@ -419,10 +411,6 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
         w.U(unsigned(in.solids.size()));for(int i:in.solids) {
             const auto& s=solids[i];w.F(s.low);w.F(s.high);w.U(unsigned(s.hull.size()));
             for(auto v:s.hull)w.F(v);
-        }
-        w.U(unsigned(in.ceilings.size()));for(int i:in.ceilings) {
-            const auto& c=g.ceilings[i];w.U(c.object);w.U(c.x);w.U(c.y);w.U(c.width);w.U(c.height);w.F(c.base);
-            for(auto h:c.heights)w.U(h);
         }
         const float x0=g.minimum.x+x*tileSize-border,x1=g.minimum.x+(x+1)*tileSize+border,
             z0=g.minimum.z+z*tileSize-border,z1=g.minimum.z+(z+1)*tileSize+border;
@@ -710,35 +698,6 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
                         }
                     }
                     if(cliff)field.areas[j]=RC_NULL_AREA;
-                }
-            }
-        }
-        // Canopies only cap existing floor spans. They cannot create extra
-        // floors, ledges or regions at their upper side. Above the tallest
-        // pose plus one climb they do not affect this profile at all.
-        for(int ci:inputs[index].ceilings) {
-            const auto& c=g.ceilings[ci];auto& chf=*r.compact;
-            for(unsigned gy=0;gy<c.height;++gy)for(unsigned gx=0;gx<c.width;++gx) {
-                const auto h=c.heights[size_t(gy)*c.width+gx];if(h==0xffff)continue;
-                const float lowX=(c.x+int(gx))*.3f,highX=(c.x+int(gx)+1)*.3f,
-                    lowZ=-(c.y+int(gy)+1)*.3f,highZ=-(c.y+int(gy))*.3f;
-                const int x0=std::max(0,int(std::floor((lowX-cfg.bmin[0])/cfg.cs))),x1=std::min(chf.width-1,int(std::floor((highX-cfg.bmin[0])/cfg.cs))),
-                    z0=std::max(0,int(std::floor((lowZ-cfg.bmin[2])/cfg.cs))),z1=std::min(chf.height-1,int(std::floor((highZ-cfg.bmin[2])/cfg.cs)));
-                const int ceiling=int(std::floor((c.base+h*.05f-cfg.bmin[1])/cfg.ch));
-                const int maximum=int(std::ceil(ClearanceHeights(p).back()/cfg.ch))+cfg.walkableClimb;
-                for(int iz=z0;iz<=z1;++iz)for(int ix=x0;ix<=x1;++ix) {
-                    // A shared boundary has no covered area. Inclusive source
-                    // bounds must not lower the next row/column of free cells.
-                    const float cellX=cfg.bmin[0]+ix*cfg.cs,cellZ=cfg.bmin[2]+iz*cfg.cs;
-                    if(std::min(highX,cellX+cfg.cs)-std::max(lowX,cellX)<=cfg.cs*.001f||
-                        std::min(highZ,cellZ+cfg.cs)-std::max(lowZ,cellZ)<=cfg.cs*.001f)continue;
-                    const auto& cell=chf.cells[ix+iz*chf.width];
-                    for(unsigned j=cell.index;j<cell.index+cell.count;++j) {
-                        auto& span=chf.spans[j];const int free=ceiling-int(span.y);
-                        if(free<0||free>=maximum)continue;
-                        span.h=static_cast<unsigned char>(std::min(int(span.h),free));
-                        if(free<cfg.walkableHeight)chf.areas[j]=RC_NULL_AREA;
-                    }
                 }
             }
         }
@@ -1178,7 +1137,7 @@ Bytes StoreSources(const Geometry& g,SourceReuse* reuse) {
     for(const auto& t:g.ground)for(auto p:{t.a,t.b,t.c}) {
         const auto v=vertex(p);if(indices.emplace(v,unsigned(vertices.size())).second)vertices.push_back(v);
     }
-    Wire w;w.U(0x4352534e);w.U(7);w.P(g.minimum);w.P(g.maximum);w.U(unsigned(vertices.size()));
+    Wire w;w.U(0x4352534e);w.U(8);w.P(g.minimum);w.P(g.maximum);w.U(unsigned(vertices.size()));
     const auto vertexStart=w.bytes.size();
     for(const auto& v:vertices)for(auto c:v)w.F(c);
     SourceArray(w.bytes,vertexStart,vertices.size(),12);
@@ -1191,12 +1150,6 @@ Bytes StoreSources(const Geometry& g,SourceReuse* reuse) {
         w.U(t.object);w.U(unsigned(t.surface));w.U(unsigned(t.surface>>32));
     }
     SourceArray(w.bytes,triangleStart,g.ground.size(),47);
-    w.U(unsigned(g.ceilings.size()));
-    for(const auto& c:g.ceilings) {
-        w.U(c.object);w.U(c.x);w.U(c.y);w.U(c.width);w.U(c.height);w.F(c.base);
-        Require(c.width&&c.height&&c.heights.size()==size_t(c.width)*c.height,"Nav64: invalid canopy grid");
-        for(auto h:c.heights){w.bytes.push_back(std::uint8_t(h));w.bytes.push_back(std::uint8_t(h>>8));}
-    }
     w.U(unsigned(g.flightBoxes.size()));
     for(const auto& box:g.flightBoxes){w.U(box.object);w.P(box.minimum);w.P(box.maximum);}
     w.U(unsigned(g.doors.size()));for(const auto& d:g.doors){w.U(d.object);w.U(d.openState);w.P(d.minimum);w.P(d.maximum);}
@@ -1212,7 +1165,7 @@ Bytes StoreSources(const Geometry& g,SourceReuse* reuse) {
             for(auto triangle:entry.second)w.U(unsigned(triangle));
         }
     };
-    catalogue(g.tileTriangles);catalogue(g.surfaceTriangles);catalogue(g.tileCeilings);
+    catalogue(g.tileTriangles);catalogue(g.surfaceTriangles);
     w.U(unsigned(g.objectTiles.size()));
     for(const auto& entry:g.objectTiles) {
         w.U(entry.first);w.U(unsigned(entry.second.size()));for(auto tile:entry.second){w.U(tile.first);w.U(tile.second);}
@@ -1266,7 +1219,7 @@ std::shared_ptr<Geometry> LoadSources(Bytes bytes,std::array<double,3>* stages) 
     Require(offset==size&&in.at==in.bytes.size(),"Nav64: source block size mismatch");
     for(auto& job:pending)job.get();const auto unpacked=std::chrono::steady_clock::now();
     const double unpackMs=ms(begin);
-    Require(w.U()==0x4352534e&&w.U()==7,"Nav64: incompatible source section");
+    Require(w.U()==0x4352534e&&w.U()==8,"Nav64: incompatible source section");
     auto g=std::make_shared<Geometry>();auto point=[&](){return Point{w.F(),w.F(),w.F()};};
     g->minimum=point();g->maximum=point();auto n=w.U();Require(n<12000000&&n<= (w.bytes.size()-w.at)/12,"Nav64: source vertex limit");
     const auto arrayStart=std::chrono::steady_clock::now();const SourceColumns<12> vertexColumns(w,n);
@@ -1283,17 +1236,6 @@ std::shared_ptr<Geometry> LoadSources(Bytes bytes,std::array<double,3>* stages) 
         t.surface=triangleColumns.U(i,39)|(std::uint64_t(triangleColumns.U(i,43))<<32);
     }});
     arrayMs=ms(arrayStart);
-    n=w.U();Require(n<=100000,"Nav64: canopy grid limit");g->ceilings.reserve(n);
-    for(unsigned i=0;i<n;++i) {
-        CeilingGrid c;c.object=int(w.U());c.x=int(w.U());c.y=int(w.U());c.width=w.U();c.height=w.U();c.base=w.F();
-        const auto count=std::uint64_t(c.width)*c.height;
-        Require(c.object>0&&c.width&&c.height&&count<=4000000&&count<=(w.bytes.size()-w.at)/2,"Nav64: invalid canopy grid");
-        // Windows x64 uses the same little-endian uint16 samples as NSRC.
-        // Keep both the quantized heights and the empty 0xffff sentinel exact.
-        c.heights.resize(size_t(count));const auto sampleBytes=size_t(count)*sizeof(std::uint16_t);
-        std::memcpy(c.heights.data(),w.bytes.data()+w.at,sampleBytes);w.at+=sampleBytes;
-        g->ceilings.push_back(std::move(c));
-    }
     n=w.U();Require(n<=1000000,"Nav64: flight box limit");
     for(unsigned i=0;i<n;++i) {
         FlightBox box;box.object=int(w.U());box.minimum=point();box.maximum=point();
@@ -1315,7 +1257,7 @@ std::shared_ptr<Geometry> LoadSources(Bytes bytes,std::array<double,3>* stages) 
             for(unsigned j=0;j<n;++j){auto triangle=w.U();Require(triangle<limit,"Nav64: invalid source index");list.push_back(triangle);}
         }
     };
-    catalogue(g->tileTriangles,g->ground.size());catalogue(g->surfaceTriangles,g->ground.size());catalogue(g->tileCeilings,g->ceilings.size());
+    catalogue(g->tileTriangles,g->ground.size());catalogue(g->surfaceTriangles,g->ground.size());
     n=w.U();Require(n<=100000,"Nav64: source object limit");
     for(unsigned i=0;i<n;++i) {
         const int id=int(w.U());auto count=w.U();Require(count<=131072,"Nav64: object tile limit");
@@ -1326,8 +1268,8 @@ std::shared_ptr<Geometry> LoadSources(Bytes bytes,std::array<double,3>* stages) 
     if(stages)*stages={unpackMs,arrayMs,ms(unpacked)-arrayMs};return g;
 }
 void IndexSources(Geometry& g,float width) {
-    Require(g.ground.size()<4000000&&g.ceilings.size()<=100000,"Nav64: source catalogue index limit");
-    g.tileWidth=width;g.tileTriangles.clear();g.surfaceTriangles.clear();g.tileCeilings.clear();g.objectTiles.clear();
+    Require(g.ground.size()<4000000,"Nav64: source catalogue index limit");
+    g.tileWidth=width;g.tileTriangles.clear();g.surfaceTriangles.clear();g.objectTiles.clear();
     const int nx=int(std::ceil((g.maximum.x-g.minimum.x)/width)),nz=int(std::ceil((g.maximum.z-g.minimum.z)/width));
     for(size_t i=0;i<g.ground.size();++i) {
         const auto& t=g.ground[i];
@@ -1339,14 +1281,6 @@ void IndexSources(Geometry& g,float width) {
         };
         bin(2.1f,g.tileTriangles,true);
         if(t.terrain||(t.surface>1&&t.area))bin(.075f,g.surfaceTriangles,false);
-    }
-    for(size_t i=0;i<g.ceilings.size();++i) {
-        const auto& c=g.ceilings[i];constexpr float border=2.1f;
-        const int x0=std::max(0,int(std::floor((c.x*.3f-border-g.minimum.x)/width))),
-            x1=std::min(nx-1,int(std::floor(((c.x+int(c.width))*.3f+border-g.minimum.x)/width))),
-            z0=std::max(0,int(std::floor((-(c.y+int(c.height))*.3f-border-g.minimum.z)/width))),
-            z1=std::min(nz-1,int(std::floor((-c.y*.3f+border-g.minimum.z)/width)));
-        for(int z=z0;z<=z1;++z)for(int x=x0;x<=x1;++x){g.tileCeilings[{x,z}].push_back(std::uint32_t(i));g.objectTiles[c.object].emplace(x,z);}
     }
     g.IndexSurfaceCells();
 }

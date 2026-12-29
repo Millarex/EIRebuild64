@@ -1746,9 +1746,6 @@
     <ClInclude Include="Game\AI\NavigationBake.h">
       <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AI\NavigationCanopy.h">
-      <Filter>Game\AI</Filter>
-    </ClInclude>
     <ClInclude Include="Game\AI\NavigationObject.h">
       <Filter>Game\AI</Filter>
     </ClInclude>

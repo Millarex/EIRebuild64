@@ -1,8 +1,6 @@
 #include "StdAfx.h"
 #include "NavigationBake.h"
 #include "environment_asset.h"
-#include "NavigationCanopy.h"
-#include "../Graphics/TextureManager.h"
 #include "NavigationObject.h"
 #include "../../Navigation/Profiles.h"
 #include "../../Navigation/Query.h"
@@ -92,33 +90,6 @@ NavigationBake::FigureJob NavigationBake::QueueFigure(CFigureManager& manager,co
         return figure;
     }).share();
     figures.emplace(key,pending);return pending;
-}
-
-const NavigationCanopy& NavigationBake::Canopy(const CMapObjectServer& object,const owned::FigureCpuAsset& figure) {
-    owned::StaticObjectSource source;
-    source.primary_texture=Navigation::ResourceName((LPCSTR)object.szPrimTexture);
-    source.secondary_texture=Navigation::ResourceName((LPCSTR)object.szSecTexture);
-    const auto* selected=owned::figure_texture_for_type(source,figure.texture_number);
-    if(!selected)throw std::runtime_error("Nav64: canopy has no selected texture");
-    auto found=canopyTextures.find(*selected);if(found!=canopyTextures.end())return *found->second;
-    if(!canopyResources) {
-        auto resources=std::make_shared<CTextureManager>();resources->SetWorld(sourceWorld);
-        const auto base=sourceWorld->GetResourcePath();
-        if(!resources->AddGraphicsResources("textures.res")||!resources->AddGraphicsResources("redress.res")||
-            !resources->AddNewResource(base+"textures.res")||!resources->AddNewResource(base+"redress.res"))
-            throw std::runtime_error("Nav64: cannot mount effective canopy textures");
-        canopyResources=std::move(resources);
-    }
-    const auto name=*selected+".mmp";DWORD size=0;auto* data=canopyResources->GetFile(name.c_str(),&size);
-    if(!data)throw std::runtime_error("Nav64: missing canopy texture "+name);
-    owned::ResourceBlob blob;
-    try {blob.bytes=std::make_shared<const std::vector<std::uint8_t>>(data,data+size);}
-    catch(...) {canopyResources->CloseFile(data);throw;}
-    canopyResources->CloseFile(data);blob.identity.canonical_name=name;blob.identity.bytes=size;
-    owned::TextureCpuAsset texture;owned::ResourceFailure failure;
-    if(!owned::parse_texture_asset(blob,texture,failure))throw std::runtime_error("Nav64: "+name+": "+failure.message);
-    auto coverage=std::make_shared<NavigationCanopy>(texture);
-    canopyTextures.emplace(*selected,coverage);return *coverage;
 }
 
 const Navigation::BodySize& NavigationBake::Body(CWorldServer& world,const std::string& mask,float strength,float grace,float tall) {
@@ -304,7 +275,7 @@ void NavigationBake::Object(CMapObject* object,bool remove,CAIMap& map) {
     // final contribution at the next query, not their intermediate absence.
     if(remove){objects.erase(id);return;}
     auto input=Import(object,id,map);
-    if(input.solids.empty()&&input.ground.empty()&&input.ceilings.empty()&&input.flightBoxes.empty())objects.erase(id);else objects[id]=std::move(input);
+    if(input.solids.empty()&&input.ground.empty()&&input.flightBoxes.empty())objects.erase(id);else objects[id]=std::move(input);
 }
 Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& map) {
     const auto kind=object->WhoAmI();
@@ -318,11 +289,6 @@ Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& ma
     }
     const CStringArray& parts=object->GetEnvironment()?environmentParts:(specific->szNames.GetSize()?specific->szNames:object->GetBodyPartNames());
     Navigation::Geometry input;
-    bool hasTrunk=false;
-    for(INT_PTR i=0;i<object->fbvs.GetSize();++i) {
-        const auto& bv=object->fbvs[i];
-        if(!bv.IsIgnored()&&!bv.IsBridge()&&bv.GetPassability()==AI_PASS_NO)hasTrunk=true;
-    }
     // Admit all selected part payloads before waiting for the first decoder.
     // Failure is reported by the original labelled per-part path below.
     for(INT_PTR n=0;n<parts.GetSize();++n) {
@@ -330,17 +296,13 @@ Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& ma
         if(object->GetEnvironment())continue;
         try {QueueFigure(*static_cast<CFigureManager*>(object->GetWorld()->GetFigureManager()),object->GetMaskName(),parts[n]);}catch(const std::exception&) {}
     }
-    constexpr float canopyCell=.3f;
-    std::map<std::pair<int,int>,float> canopy;
     for(INT_PTR n=0;n<parts.GetSize();++n){int i=object->GetFigureIndexByName(parts[n]);if(i<0)continue;
         const auto& bv=object->fbvs[i];
         if(bv.IsIgnored())continue;
-        const bool groundPart=!bv.IsIgnored();
         const auto partName=Navigation::ResourceName(parts[n]);
         const bool walkable=bv.IsBridge()||(authored.walkable.count(id)&&authored.walkable.at(id).count(partName));
         if(IsBridgeObject(id)&&!walkable)continue;
         const bool foliage=!walkable&&bv.GetPassability()!=AI_PASS_NO;
-        const bool groundFoliage=!foliage||(kind==HPC_TREE&&hasTrunk);
         {
             std::ostringstream label;label<<"object NID="<<id<<" model="<<object->GetMaskName()<<" part="<<parts[n].GetString();
             try {
@@ -377,40 +339,11 @@ Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& ma
                     top.maximum.x=(std::max)(top.maximum.x,p.x);top.maximum.y=(std::max)(top.maximum.y,p.y);top.maximum.z=(std::max)(top.maximum.z,p.z);
                 }
                 if(!vertices.empty()&&!IsBridgeObject(id))input.flightBoxes.push_back(top);
-                if(!groundPart||!groundFoliage)continue;
-                const NavigationCanopy* alpha=nullptr;
-                if(foliage) {
-                    if(object->GetEnvironment()) {
-                        const auto& texture=*object->GetEnvironment()->parts.at(i).texture;
-                        const auto key=texture.identity.key();auto& cached=canopyTextures[key];
-                        if(!cached)cached=std::make_shared<NavigationCanopy>(texture);alpha=cached.get();
-                    } else alpha=&Canopy(*specific,*figure);
-                }
+                // Leaves stop nobody on the ground: trunks and stones do. Only the flight box above keeps crowns.
+                if(foliage)continue;
                 const size_t first=input.ground.size();input.groundSources.emplace(first,label.str());
                 for(size_t j=0;j<figure->indices.size();j+=3) {
                     Triangle t{vertices[figure->indices[j]],vertices[figure->indices[j+1]],vertices[figure->indices[j+2]],walkable?map.NavigationBridgeArea():BYTE(0)};
-                    if(foliage) {
-                        // Clip world position and UV together. Only visible texture
-                        // coverage contributes to the lower envelope of this column.
-                        const int x0=int(std::floor((std::min)({t.a.x,t.b.x,t.c.x})/canopyCell)),x1=int(std::floor((std::max)({t.a.x,t.b.x,t.c.x})/canopyCell)),
-                            y0=int(std::floor((std::min)({t.a.y,t.b.y,t.c.y})/canopyCell)),y1=int(std::floor((std::max)({t.a.y,t.b.y,t.c.y})/canopyCell));
-                        NavigationCanopy::Polygon triangle;
-                        for(size_t k=0;k<3;++k) {
-                            const auto index=figure->indices[j+k];const auto& uv=figure->texture_coordinates[figure->components[index].texture];
-                            triangle.push_back({vertices[index],uv.u,uv.v});
-                        }
-                        for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x) {
-                            auto clipped=NavigationCanopy::Clip(triangle,0,x*canopyCell,true);
-                            clipped=NavigationCanopy::Clip(clipped,0,(x+1)*canopyCell,false);
-                            clipped=NavigationCanopy::Clip(clipped,1,y*canopyCell,true);
-                            clipped=NavigationCanopy::Clip(clipped,1,(y+1)*canopyCell,false);
-                            const auto key=std::make_pair(x,y);const auto previous=canopy.find(key);
-                            const float low=alpha->Minimum(clipped,previous==canopy.end()?FLT_MAX:previous->second);
-                            if(low==FLT_MAX)continue;
-                            if(previous==canopy.end())canopy.emplace(key,low);else previous->second=low;
-                        }
-                        continue;
-                    }
                     t.object=id;t.surface=walkable?(std::uint64_t(unsigned(id))<<32)|unsigned(i+2):0;
                     input.ground.push_back(t);
                 }
@@ -432,22 +365,6 @@ Navigation::Geometry NavigationBake::Import(CMapObject* object,int id,CAIMap& ma
             }
         }
     }
-    if(!canopy.empty()) {
-        CeilingGrid grid;grid.object=id;grid.x=grid.y=INT_MAX;
-        int x1=INT_MIN,y1=INT_MIN;
-        for(const auto& cell:canopy) {
-            grid.x=(std::min)(grid.x,cell.first.first);grid.y=(std::min)(grid.y,cell.first.second);
-            x1=(std::max)(x1,cell.first.first);y1=(std::max)(y1,cell.first.second);
-        }
-        grid.width=unsigned(x1-grid.x+1);grid.height=unsigned(y1-grid.y+1);grid.base=terrain.minimum.y-2;
-        grid.heights.assign(size_t(grid.width)*grid.height,0xffff);
-        for(const auto& cell:canopy) {
-            const int height=int(std::floor((cell.second-grid.base)/Agents[Human].profile.cellHeight));
-            if(height<0||height>=0xffff)throw std::runtime_error("Nav64: canopy height outside grid range");
-            grid.heights[size_t(cell.first.second-grid.y)*grid.width+cell.first.first-grid.x]=static_cast<std::uint16_t>(height);
-        }
-        input.ceilings.push_back(std::move(grid));
-    }
     return input;
 }
 
@@ -459,7 +376,6 @@ Navigation::Geometry NavigationBake::Geometry() {
         for(const auto& source:object.groundSources)input.groundSources.emplace(first+source.first,source.second);
         input.ground.insert(input.ground.end(),object.ground.begin(),object.ground.end());
         input.solids.insert(input.solids.end(),object.solids.begin(),object.solids.end());
-        input.ceilings.insert(input.ceilings.end(),object.ceilings.begin(),object.ceilings.end());
         input.flightBoxes.insert(input.flightBoxes.end(),object.flightBoxes.begin(),object.flightBoxes.end());
     }
     for(const auto& bridge:bridges)for(const auto& state:bridge.second.states) {

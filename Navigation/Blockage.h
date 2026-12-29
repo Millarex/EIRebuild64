@@ -8,10 +8,8 @@
 // What leaves a body no room at one point. For the journal only: refusals are decided by the baked mesh.
 namespace Navigation {
 struct Blockage {
-    int object = 0;     // whatever is not a crown: a wall, a stone, a trunk; 0 if nothing
+    int object = 0;     // a wall, a stone, a trunk; 0 if nothing
     float gap = 0;      // free height under it, metres
-    int crown = 0;      // the lowest foliage over the body
-    float crownGap = 0;
     bool forbidden = false; // terrain this body may not enter, usually water
     float slope = 0;    // degrees
 };
@@ -43,17 +41,7 @@ inline bool HeightsNear(const Triangle& t,Point at,float radius,float& low,float
 
 inline Blockage FindBlockage(const Geometry& g,const std::set<int>& excluded,const Profile& profile,unsigned bodyClass,
                              Point at,float radius,float height) {
-    Blockage found;found.gap=found.crownGap=height;
-    for(const auto& c:g.ceilings) {
-        const int x0=(std::max)(0,int(std::floor((at.x-radius)/.3f))-c.x),x1=(std::min)(int(c.width)-1,int(std::floor((at.x+radius)/.3f))-c.x),
-            y0=(std::max)(0,int(std::floor((at.y-radius)/.3f))-c.y),y1=(std::min)(int(c.height)-1,int(std::floor((at.y+radius)/.3f))-c.y);
-        if(x0>x1||y0>y1||excluded.count(c.object))continue;
-        for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x) {
-            const auto h=c.heights[size_t(y)*c.width+x];if(h==0xffff)continue;
-            const float gap=c.base+h*.05f-at.z;
-            if(gap>=0&&gap<found.crownGap){found.crownGap=gap;found.crown=c.object;}
-        }
-    }
+    Blockage found;found.gap=height;
     std::set<std::uint32_t> nearby;
     if(g.tileWidth>0)for(float dy:{-radius,0.f,radius})for(float dx:{-radius,0.f,radius})
         if(const auto* some=g.SurfaceCandidates(ToNav({at.x+dx,at.y+dy,at.z})))nearby.insert(some->begin(),some->end());
@@ -76,9 +64,9 @@ inline Blockage FindBlockage(const Geometry& g,const std::set<int>& excluded,con
     return found;
 }
 
-// One word for the journal. A crown is named only if nothing else would stop the body there.
+// One word for the journal.
 inline const char* Cause(const Blockage& b,const Profile& profile) {
-    return b.object?"object":b.forbidden?"terrain":b.slope>profile.slope?"slope":b.crown?"crown":"unknown";
+    return b.object?"object":b.forbidden?"terrain":b.slope>profile.slope?"slope":"unknown";
 }
 
 // The place where a route of a lower body becomes too low for a taller one.

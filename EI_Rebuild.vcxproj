@@ -635,7 +635,6 @@
     <ClInclude Include="Game\AI\ModStealingPolicy.h" />
     <None Include="Game\AI\ModStealingPolicyCheck.inl" />
     <ClInclude Include="Game\AI\NavigationBake.h" />
-    <ClInclude Include="Game\AI\NavigationCanopy.h" />
     <ClInclude Include="Game\AI\NavigationObject.h" />
     <ClInclude Include="Game\AI\NavigationWorld.h" />
     <ClInclude Include="Game\AI\SocialStealthLua.h" />

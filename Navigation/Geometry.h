@@ -30,20 +30,11 @@ inline Triangle Surface(Triangle t,const Profile& p) {
 struct Solid { std::array<Point,8> corners; std::string error; };
 struct Door { int object=0,openState=1; Point minimum,maximum; };
 struct OffMesh { Point from,to; float radius=0; std::uint64_t fromSurface=1,toSurface=1; unsigned flags=0; };
-// Bottom canopy envelope. Samples cover 0.3 m XY columns; 0xffff is empty.
-// Heights use the same outward 5 cm quantization as the offline rasterizer.
-struct CeilingGrid {
-    int object=0,x=0,y=0;
-    unsigned width=0,height=0;
-    float base=0;
-    std::vector<std::uint16_t> heights;
-};
 // Visual upper bounds, including non-walkable crowns and ignored collision parts.
 struct FlightBox { int object=0; Point minimum,maximum; };
 struct Geometry {
     std::vector<FlightBox> flightBoxes;
     std::vector<Triangle> ground;
-    std::vector<CeilingGrid> ceilings;
     std::vector<Door> doors;
     std::vector<OffMesh> connections;
     std::map<std::size_t,std::string> groundSources; // First triangle of each source sector, diagnostics only.
@@ -53,7 +44,7 @@ struct Geometry {
     float tileWidth=0;
     // Offline spatial catalogues shared by all profiles; no runtime binning.
     // NSRC indices are bounded uint32 values, also kept compact in memory.
-    std::map<std::pair<int,int>,std::vector<std::uint32_t>> tileTriangles,surfaceTriangles,tileCeilings;
+    std::map<std::pair<int,int>,std::vector<std::uint32_t>> tileTriangles,surfaceTriangles;
     std::map<int,std::set<std::pair<int,int>>> objectTiles;
     void Bounds();
     void IndexSurfaceCells();
