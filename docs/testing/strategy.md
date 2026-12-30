@@ -110,7 +110,7 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/M
 | `ai.validate` | Поиск лучшего варианта и проверка, можно ли ударить. Внутри `ai.reach`, `ai.test_plan`, `ai.attack_direction` | `rejected` отвергнуто |
 | `ai.command` | Приказ победившего поведения, внутри `ai.help` | `near` соседей найдено, `called` позвано |
 | `ai.lua` | Скрипты мода во время решения, входит и в `lua.call` | |
-| `combat.approach`, `combat.free_position` | Подход к цели и поиск места вокруг неё, обычно вне `unit.ai` | `failed` место не найдено |
+| `combat.approach`, `combat.place` | Подход к цели и поиск места вокруг неё, обычно вне `unit.ai` | `failed` место не найдено |
 | `nav.path_markers` | Точки показанного маршрута, внутри `nav.path_markers_walk`: где боец будет на каждом шаге | `markers`, `fallbacks` запасной поиск земли |
 
 `unit.ai` минус `ai.environment`, `ai.fear`, `ai.retreat`, `ai.aggression` и `ai.command` даёт остаток: прочие поведения и ведение текущего приказа.
