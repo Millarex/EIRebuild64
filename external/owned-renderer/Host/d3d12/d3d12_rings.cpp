@@ -1,6 +1,7 @@
 // Upload and readback rings; see d3d12_rings.h.
 #include "d3d12_rings.h"
 #include "d3d12_memory.h"
+#include "large_upload_reuse.h"
 
 #include <chrono>
 #include <cstring>
@@ -70,6 +71,7 @@ bool UploadRing::create(ID3D12Device* device, std::string& reason, const wchar_t
     device_ = device;
     name_ = name;
     blocks_.clear();
+    large_.clear();
     current_ = 0;
     head_ = 0;
     wanted_ = 0;
@@ -84,8 +86,8 @@ bool UploadRing::create(ID3D12Device* device, std::string& reason, const wchar_t
     return true;
 }
 
-bool UploadRing::make_block(Block& block, std::string& reason) const {
-    block.buffer = create_buffer(device_, D3D12_HEAP_TYPE_UPLOAD, kBlockBytes, D3D12_RESOURCE_STATE_GENERIC_READ, name_, reason);
+bool UploadRing::make_block(Block& block, const wchar_t* name, std::string& reason) const {
+    block.buffer = create_buffer(device_, D3D12_HEAP_TYPE_UPLOAD, block.bytes, D3D12_RESOURCE_STATE_GENERIC_READ, name, reason);
     if (!block.buffer) return false;
     const D3D12_RANGE none{0, 0};  // the CPU never reads it
     void* mapped = nullptr;
@@ -106,7 +108,7 @@ void UploadRing::spares_loop() noexcept {
         }
         Block block;
         std::string reason;
-        if (!make_block(block, reason)) {  // the render thread creates its own and names a failure there
+        if (!make_block(block, name_, reason)) {  // the render thread creates its own and names a failure there
             std::lock_guard<std::mutex> guard(lock_);
             wanted_ = 0;
             continue;
@@ -136,7 +138,7 @@ bool UploadRing::add_block(std::string& reason) {
     wake_.notify_one();
     if (!spare) {
         const auto begin = std::chrono::steady_clock::now();
-        if (!make_block(block, reason)) return false;
+        if (!make_block(block, name_, reason)) return false;
         ++frame_stats_.created;
         frame_stats_.create_ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
     }
@@ -147,19 +149,22 @@ bool UploadRing::add_block(std::string& reason) {
     return true;
 }
 
-bool UploadRing::transient(Core& core, std::uint64_t size, UploadAllocation& out, std::string& reason) {
-    ComPtr<ID3D12Resource> buffer = create_buffer(device_, D3D12_HEAP_TYPE_UPLOAD, size, D3D12_RESOURCE_STATE_GENERIC_READ,
-                                                  L"eid3d11 dedicated upload", reason);
-    if (!buffer) return false;
-    const D3D12_RANGE none{0, 0};  // the CPU never reads it
-    void* mapped = nullptr;
-    const HRESULT hr = buffer->Map(0, &none, &mapped);
-    if (FAILED(hr)) { reason = hresult_text("Map (dedicated upload)", hr); return false; }
-    out.cpu = static_cast<std::uint8_t*>(mapped);
-    out.gpu = buffer->GetGPUVirtualAddress();
-    out.resource = buffer.Get();
+bool UploadRing::allocate_large(std::uint64_t size, UploadAllocation& out, std::string& reason) {
+    std::size_t index = LargeUploadReuse::pick(large_, size, completed_);
+    if (index == LargeUploadReuse::kNone) {
+        Block block;
+        block.bytes = LargeUploadReuse::rounded(size);
+        if (!make_block(block, L"eid3d11 dedicated upload", reason)) return false;
+        index = large_.size();
+        large_.push_back(std::move(block));
+    }
+    Block& block = large_[index];
+    block.fence = kRecording;
+    block.used_frame = frame_;
+    out.cpu = block.cpu;
+    out.gpu = block.gpu;
+    out.resource = block.buffer.Get();
     out.offset = 0;  // a resource start meets every placement alignment
-    core.release_later(buffer);  // kept until the recording frame finished
     ++frame_stats_.dedicated;
     frame_stats_.dedicated_bytes += size;
     return true;
@@ -167,7 +172,7 @@ bool UploadRing::transient(Core& core, std::uint64_t size, UploadAllocation& out
 
 bool UploadRing::allocate(Core& core, std::uint64_t size, std::uint64_t alignment, UploadAllocation& out, std::string& reason) {
     if (!size) size = 1;
-    if (size >= kDedicatedBytes) return transient(core, size, out, reason);
+    if (size >= kDedicatedBytes) return allocate_large(size, out, reason);
     std::uint64_t start = align_up(head_, alignment);
     if (blocks_.empty() || start + size > kBlockBytes) {
         // The current block stays with its frames; the next is a block whose
@@ -201,6 +206,8 @@ bool UploadRing::push(Core& core, const void* data, std::uint64_t size, std::uin
 void UploadRing::end_frame(std::uint64_t fence_value) {
     for (auto& block : blocks_)
         if (block.fence == kRecording) block.fence = fence_value;
+    for (auto& block : large_)
+        if (block.fence == kRecording) block.fence = fence_value;
     last_ = frame_stats_;
     frame_stats_ = {};
     ++frame_;
@@ -212,6 +219,8 @@ void UploadRing::end_frame(std::uint64_t fence_value) {
         blocks_.erase(blocks_.begin() + std::ptrdiff_t(index));
         if (current_ > index) --current_;
     }
+    for (std::size_t index; (index = LargeUploadReuse::surplus(large_, frame_, completed_)) != LargeUploadReuse::kNone;)
+        large_.erase(large_.begin() + std::ptrdiff_t(index));
     if (added_frame_ + kIdleFrames <= frame_) {
         std::vector<Block> released;
         {

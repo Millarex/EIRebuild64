@@ -57,6 +57,7 @@
 #include "engine_bridge.h"
 #include "hosted_plants.h"
 #include "world_map_preview.h"
+#include "world_vertex_reclaim.h"
 #include "widescreen.h"
 #include "shadow_far_retention.h"
 #include "debug_overlay.h"
@@ -2996,6 +2997,8 @@ private:
     void native_range_freed(std::vector<NativeGpuRange>& ranges,UINT index) noexcept;
     void retire_native_world_range(NativePreparedMeshSlot& slot) noexcept;
     void retire_native_source_values() noexcept;
+    void retire_native_source_mesh_slot(std::size_t index) noexcept;
+    void reclaim_idle_native_world_ranges() noexcept;
     HRESULT create_native_shadow_resources();
     // Sun-shadow early-out cells (after create_native_shadow_resources).
     HRESULT build_native_shadow_range(std::uint8_t slices) noexcept;
@@ -6169,6 +6172,7 @@ private:
     std::vector<UINT> world_fault_seen_;
     std::size_t world_fault_lines_ = 0;
     bool native_world_reclaim_pending_ = false;
+    WorldVertexReclaim world_vertex_reclaim_;
     UINT native_indirect_args_capacity_ = 0;
     std::uint64_t native_geometry_live_bytes_ = 0;
     std::unordered_map<std::uint64_t, ComPtr<ID3D11RasterizerState>> raster_states_;

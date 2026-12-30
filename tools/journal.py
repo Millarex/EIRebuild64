@@ -141,6 +141,9 @@ def video_memory(rows):
     created.sort(key=lambda pair: -float(pair[1][2]))
     section("Крупные и долгие запросы видеопамяти, самые большие сверху",
             [f"{clock(row.time)}  {found[1]}: {float(found[2]):.0f} МБ за {float(found[3]):.1f} мс{found[4]}" for row, found in created])
+    section("Общий буфер вершин: удвоился (grown) и забрал место давно не нарисованного (reclaimed)",
+            [f"{clock(row.time)}  {row['event'].rsplit('_', 1)[1]}: {row.text.split('detail=', 1)[-1]}"
+             for row in rows if row["event"] in ("world_vertices_grown", "world_vertices_reclaimed")])
 
 
 STANDING = {"NAV route_ready", "NAV step_rejected", "NAV blocked", "NAV blocked_stop", "NAV detour", "NAV path_failed", "NAV no_headway"}
