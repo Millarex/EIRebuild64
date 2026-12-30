@@ -7,12 +7,15 @@
 #include <malloc.h>
 #include <new>
 #include <psapi.h>
+#include <wrl/client.h>
 #include <atomic>
 #include <cstdio>
 #include <deque>
 #include <iterator>
 #include <mutex>
 #include <unordered_map>
+
+namespace remote { void host_log(const char* format, ...); }
 
 namespace d3d12 {
 namespace {
@@ -69,6 +72,58 @@ constexpr GUID kTagGuid = {0x6c0f2b8e, 0x3a41, 0x4d5e, {0x9b, 0x7a, 0x2f, 0x8e, 
 
 double mib(std::int64_t bytes) noexcept { return double(bytes) / 1048576.0; }
 
+std::int64_t clock_ticks() noexcept { LARGE_INTEGER t{}; QueryPerformanceCounter(&t); return t.QuadPart; }
+double clock_ms(std::int64_t ticks) noexcept {
+    static const double scale = [] { LARGE_INTEGER f{}; QueryPerformanceFrequency(&f); return 1000.0 / double(f.QuadPart); }();
+    return double(ticks) * scale;
+}
+
+using Microsoft::WRL::ComPtr;
+
+std::mutex g_creation_lock;
+CreationJournal g_creations;
+thread_local const char* t_creation_pass = "background";
+thread_local CreationTally t_creations;
+
+// The object's allocation size; upload and readback heaps name their own kind.
+std::int64_t allocation_bytes(ID3D12Device* device, ID3D12Object* object, MemoryKind& kind) noexcept {
+    ComPtr<ID3D12Resource> resource;
+    ComPtr<ID3D12Heap> heap;
+    ComPtr<ID3D12DescriptorHeap> descriptors;
+    if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&resource)))) {
+        const D3D12_RESOURCE_DESC desc = resource->GetDesc();
+        D3D12_HEAP_PROPERTIES properties{};
+        D3D12_HEAP_FLAGS flags{};
+        if (SUCCEEDED(resource->GetHeapProperties(&properties, &flags))) {
+            if (properties.Type == D3D12_HEAP_TYPE_UPLOAD) kind = MemoryKind::upload;
+            else if (properties.Type == D3D12_HEAP_TYPE_READBACK) kind = MemoryKind::readback;
+        }
+        const D3D12_RESOURCE_ALLOCATION_INFO info = device->GetResourceAllocationInfo(0, 1, &desc);
+        return info.SizeInBytes == UINT64_MAX ? std::int64_t(desc.Width) : std::int64_t(info.SizeInBytes);
+    }
+    if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&heap)))) {
+        const D3D12_HEAP_DESC desc = heap->GetDesc();
+        if (desc.Properties.Type == D3D12_HEAP_TYPE_UPLOAD) kind = MemoryKind::upload;
+        return std::int64_t(desc.SizeInBytes);
+    }
+    if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&descriptors)))) {
+        const D3D12_DESCRIPTOR_HEAP_DESC desc = descriptors->GetDesc();
+        return std::int64_t(desc.NumDescriptors) * device->GetDescriptorHandleIncrementSize(desc.Type);
+    }
+    return 0;
+}
+
+void report_creation(MemoryKind kind, std::int64_t bytes, double ms) {
+    t_creations.add(std::uint64_t(bytes), ms);
+    bool named = false;
+    {
+        std::lock_guard<std::mutex> guard(g_creation_lock);
+        named = g_creations.add(clock_ms(clock_ticks()), std::uint64_t(bytes), ms);
+    }
+    if (named)
+        remote::host_log("d3d12: memory created: %s %.1f MiB in %.1f ms (pass %s)", kind_name(kind), mib(bytes), ms, t_creation_pass);
+}
+
 } // namespace
 
 // Developer mode only (EI_RENDERER_DEVELOPER, as renderer_developer_mode):
@@ -82,34 +137,28 @@ bool memory_accounting() noexcept {
     return on;
 }
 
-void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) noexcept try {
-    if (!device || !object || !memory_accounting()) return;
-    std::int64_t bytes = 0;
-    ID3D12Resource* resource = nullptr;
-    ID3D12Heap* heap = nullptr;
-    ID3D12DescriptorHeap* descriptors = nullptr;
-    if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&resource)))) {
-        const D3D12_RESOURCE_DESC desc = resource->GetDesc();
-        D3D12_HEAP_PROPERTIES properties{};
-        D3D12_HEAP_FLAGS flags{};
-        if (SUCCEEDED(resource->GetHeapProperties(&properties, &flags))) {
-            if (properties.Type == D3D12_HEAP_TYPE_UPLOAD) kind = MemoryKind::upload;
-            else if (properties.Type == D3D12_HEAP_TYPE_READBACK) kind = MemoryKind::readback;
-        }
-        const D3D12_RESOURCE_ALLOCATION_INFO info = device->GetResourceAllocationInfo(0, 1, &desc);
-        bytes = info.SizeInBytes == UINT64_MAX ? std::int64_t(desc.Width) : std::int64_t(info.SizeInBytes);
-        resource->Release();
-    } else if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&heap)))) {
-        const D3D12_HEAP_DESC desc = heap->GetDesc();
-        bytes = std::int64_t(desc.SizeInBytes);
-        if (desc.Properties.Type == D3D12_HEAP_TYPE_UPLOAD) kind = MemoryKind::upload;
-        heap->Release();
-    } else if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&descriptors)))) {
-        const D3D12_DESCRIPTOR_HEAP_DESC desc = descriptors->GetDesc();
-        bytes = std::int64_t(desc.NumDescriptors) * device->GetDescriptorHandleIncrementSize(desc.Type);
-        descriptors->Release();
+CreationClock::CreationClock() noexcept : start_(clock_ticks()) {}
+double CreationClock::ms() const noexcept { return clock_ms(clock_ticks() - start_); }
+
+void set_creation_pass(const char* pass) noexcept { t_creation_pass = pass ? pass : "none"; }
+const CreationTally& creations_here() noexcept { return t_creations; }
+
+void close_creation_window() noexcept {
+    CreationTally sum;
+    {
+        std::lock_guard<std::mutex> guard(g_creation_lock);
+        if (!g_creations.close(clock_ms(clock_ticks()), sum)) return;
     }
+    remote::host_log("d3d12: memory created: %u small requests %.1f MiB in %.1f ms", sum.count, mib(std::int64_t(sum.bytes)), sum.ms);
+}
+
+void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, const CreationClock& clock) noexcept try {
+    const double ms = clock.ms();
+    if (!device || !object) return;
+    const std::int64_t bytes = allocation_bytes(device, object, kind);
     if (bytes <= 0) return;
+    report_creation(kind, bytes, ms);
+    if (!memory_accounting()) return;
     void* stack[kFrames]{};
     ULONG hash = 0;
     const USHORT frames = RtlCaptureStackBackTrace(1, kFrames, stack, &hash);

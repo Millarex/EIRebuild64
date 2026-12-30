@@ -28,13 +28,14 @@ bool DescriptorHeap::create(ID3D12Device* device, D3D12_DESCRIPTOR_HEAP_TYPE typ
     // inside the heap (its unwritten tail is volatile and never read).
     desc.NumDescriptors = persistent + transient + (transient ? kD3D11ResourceSlots : 0u);
     desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+    const CreationClock clock;
     const HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(&heap_));
     if (FAILED(hr)) {
         reason = hresult_text(type == D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER ? "CreateDescriptorHeap (samplers)"
                                                                           : "CreateDescriptorHeap (CBV/SRV/UAV)", hr);
         return false;
     }
-    track_memory(device, heap_.Get(), MemoryKind::descriptors);
+    track_memory(device, heap_.Get(), MemoryKind::descriptors, clock);
     cpu_ = heap_->GetCPUDescriptorHandleForHeapStart();
     gpu_ = heap_->GetGPUDescriptorHandleForHeapStart();
     stride_ = device->GetDescriptorHandleIncrementSize(type);
@@ -59,9 +60,10 @@ bool DescriptorHeap::grow(ID3D12Device* device, std::uint32_t persistent, std::u
     desc.NumDescriptors = persistent + transient + kD3D11ResourceSlots;
     desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
     ComPtr<ID3D12DescriptorHeap> heap;
+    const CreationClock clock;
     const HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(&heap));
     if (FAILED(hr)) { reason = hresult_text("CreateDescriptorHeap (larger CBV/SRV/UAV ring)", hr); return false; }
-    track_memory(device, heap.Get(), MemoryKind::descriptors);
+    track_memory(device, heap.Get(), MemoryKind::descriptors, clock);
     // Shader-visible descriptors cannot be a copy source. Keep the same
     // persistent indices using the CPU-readable views that authored them.
     ComPtr<ID3D12DescriptorHeap> persistent_heap;

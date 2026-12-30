@@ -8115,8 +8115,10 @@ HRESULT Renderer::flush_native_d3d12(unsigned layout_slot){
  // Fur prototype (renderer_fur.cpp): this flush's unit records with fur,
  // while their world vertices and the flush's lighting are still bound
  // (once: with the material kept, in its phase 2).
- if(material_pass!=1)draw_fur_records();
+ // Its own passes from here: this work was charged to the batches' last pass.
+ if(material_pass!=1){d3d12_->marker("fur_prepare");draw_fur_records();}
  // Alt interact overlay (#315): once, with the material kept (phase 2 too).
+ d3d12_->marker("native_flush_end");
  if(material_pass!=1&&FAILED(hr=draw_interact_overlay_d3d12(layout,static_reuse)))return hr;
  // Later world passes (effects, marks) never write the history.
  if(world_history_bound12_&&world_d3d12_bound_&&!scene_composited_)bind_world_targets_d3d12();

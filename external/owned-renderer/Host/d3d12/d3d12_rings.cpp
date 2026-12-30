@@ -24,6 +24,7 @@ ComPtr<ID3D12Resource> create_buffer(ID3D12Device* device, D3D12_HEAP_TYPE heap,
     desc.SampleDesc.Count = 1;
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     ComPtr<ID3D12Resource> buffer;
+    const CreationClock clock;
     const HRESULT hr = device->CreateCommittedResource(&properties, D3D12_HEAP_FLAG_NONE, &desc, state, nullptr,
                                                        IID_PPV_ARGS(&buffer));
     if (FAILED(hr)) {
@@ -32,7 +33,7 @@ ComPtr<ID3D12Resource> create_buffer(ID3D12Device* device, D3D12_HEAP_TYPE heap,
         return nullptr;
     }
     buffer->SetName(name);
-    track_memory(device, buffer.Get(), MemoryKind::upload);  // or readback, by its heap
+    track_memory(device, buffer.Get(), MemoryKind::upload, clock);  // or readback, by its heap
     return buffer;
 }
 
