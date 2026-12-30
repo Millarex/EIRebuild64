@@ -82,8 +82,8 @@ using Microsoft::WRL::ComPtr;
 
 std::mutex g_creation_lock;
 CreationJournal g_creations;
-thread_local const char* t_creation_pass = "background";
-thread_local CreationTally t_creations;
+std::atomic<const char*> g_creation_pass{"none"};
+thread_local bool t_background = false;
 
 // The object's allocation size; upload and readback heaps name their own kind.
 std::int64_t allocation_bytes(ID3D12Device* device, ID3D12Object* object, MemoryKind& kind) noexcept {
@@ -114,14 +114,15 @@ std::int64_t allocation_bytes(ID3D12Device* device, ID3D12Object* object, Memory
 }
 
 void report_creation(MemoryKind kind, std::int64_t bytes, double ms) {
-    t_creations.add(std::uint64_t(bytes), ms);
     bool named = false;
     {
         std::lock_guard<std::mutex> guard(g_creation_lock);
+        if (!t_background) g_creations.record(std::uint64_t(bytes), ms);
         named = g_creations.add(clock_ms(clock_ticks()), std::uint64_t(bytes), ms);
     }
     if (named)
-        remote::host_log("d3d12: memory created: %s %.1f MiB in %.1f ms (pass %s)", kind_name(kind), mib(bytes), ms, t_creation_pass);
+        remote::host_log("d3d12: memory created: %s %.1f MiB in %.1f ms (pass %s)", kind_name(kind), mib(bytes), ms,
+                         t_background ? "background" : g_creation_pass.load());
 }
 
 } // namespace
@@ -140,8 +141,13 @@ bool memory_accounting() noexcept {
 CreationClock::CreationClock() noexcept : start_(clock_ticks()) {}
 double CreationClock::ms() const noexcept { return clock_ms(clock_ticks() - start_); }
 
-void set_creation_pass(const char* pass) noexcept { t_creation_pass = pass ? pass : "none"; }
-const CreationTally& creations_here() noexcept { return t_creations; }
+void set_creation_pass(const char* pass) noexcept { g_creation_pass = pass ? pass : "none"; }
+BackgroundCreation::BackgroundCreation() noexcept : outer_(t_background) { t_background = true; }
+BackgroundCreation::~BackgroundCreation() { t_background = outer_; }
+CreationTally recorded_creations() noexcept {
+    std::lock_guard<std::mutex> guard(g_creation_lock);
+    return g_creations.recorded();
+}
 
 void close_creation_window() noexcept {
     CreationTally sum;
