@@ -1,4 +1,5 @@
 #include "doctest/doctest.h"
+#include "Navigation/Pinning.h"
 #include "Navigation/Places.h"
 #include "Navigation/SearchTurn.h"
 #include "Navigation/Steering.h"
@@ -411,6 +412,124 @@ TEST_CASE("За убегающим бегут ровно, маршрут не к
     CHECK(stops == 0);
     CHECK(slowest > flee * .9f);
     CHECK(widest < .01f); // раньше герой вилял за спиной: до полуметра в стороны
+}
+
+namespace
+{
+struct Escape { int blocked = -1, sides = 0, overlaps = 0; float covered = 0; };
+// Герой бежит по прямой, за ним гонятся. Правила решений те же, что в ApproachBody.
+Escape Chase(int pursuers, float faster, float dash, bool turns = false)
+{
+    const float hero = .14f, radius = .55f, body = .65f, touch = radius + body;
+    std::vector<Fighter> all(1 + pursuers);
+    all[0].radius = body, all[0].speed = hero, all[0].side = 0;
+    for (int i = 1; i <= pursuers; ++i)
+        all[i].at = {-1.5f - .7f * i, (i % 2 ? .5f : -.5f) * i, 0}, all[i].radius = radius, all[i].speed = hero * faster;
+    std::vector<Point> goals(all.size());
+    std::vector<bool> behind(all.size());
+    const auto route = [&](float x) { return Point{x, turns ? 3 * std::sin(x * .15f) : 0, 0}; };
+    Pincer pincer;
+    Escape result;
+    Point last = all[0].at;
+    int slow = 0;
+    for (unsigned tick = 0; tick < 900; ++tick)
+    {
+        const auto future = [&](int ticks) { return route(all[0].at.x + hero * ticks); };
+        const Point now = future(0), later = future(10);
+        const auto runner = Running({all[0].at.x, all[0].at.y, 0}, {all[0].at.x + later.x - now.x, all[0].at.y + later.y - now.y, 0}, 10);
+        for (int id = 0; id < int(all.size()); ++id)
+        {
+            auto& one = all[id];
+            float speed = one.speed;
+            if (!id)
+                goals[0] = route(one.at.x + 1.5f), behind[0] = false;
+            else
+            {
+                bool followed = false;
+                for (int i = 1; i < int(all.size()); ++i)
+                    followed |= i != id && !pincer.Holds(i, tick) && Flat(all[i].at, all[0].at) < Flat(one.at, all[0].at);
+                if (!((tick + id * 3) % 9))
+                {
+                    const int side = pincer.Take(id, one.at, one.speed, runner, touch, followed, tick);
+                    behind[id] = !side;
+                    if (side)
+                        goals[id] = OvertakeGoal(one.at, one.speed, side, runner, touch, future);
+                    else
+                    {
+                        const Point there = future(14);
+                        const float away = Flat(one.at, all[0].at);
+                        goals[id] = {there.x + (one.at.x - all[0].at.x) / away * (touch + .06f), there.y + (one.at.y - all[0].at.y) / away * (touch + .06f), 0};
+                    }
+                }
+                if (!behind[id] && BlocksWay(runner, one.at, touch))
+                {
+                    one.age = 0;
+                    continue;
+                }
+                if (pincer.Dashes(id, tick))
+                    speed *= dash;
+            }
+            std::vector<Body> bodies;
+            for (int i = 0; i < int(all.size()); ++i)
+                if (i != id && Flat(all[i].at, one.at) < 4)
+                    bodies.push_back({all[i].at, all[i].radius, i, all[i].side != one.side, all[i].age > 0});
+            Stride stride;
+            stride.from = one.at, stride.aim = goals[id], stride.heading = one.heading, stride.speed = speed;
+            stride.left = Flat(one.at, goals[id]), stride.age = ++one.age, stride.radius = one.radius, stride.id = id;
+            stride.chased = behind[id] ? 0 : -1;
+            Pace follow;
+            bool walked = false;
+            for (auto manner : {Manner::Easy, Manner::Direct, Manner::Exact})
+            {
+                const auto pace = Steer(stride, bodies, manner);
+                if (pace.follows && !follow.follows)
+                    follow = pace;
+                if (pace.blocker >= 0)
+                    continue;
+                one.at = pace.to, one.heading = pace.heading, walked = true;
+                break;
+            }
+            if (!walked && follow.follows)
+                one.at = follow.to, one.heading = follow.heading;
+            else if (!walked)
+                one.age = 0;
+            if (id && Flat(one.at, all[0].at) < touch - .01f)
+                ++result.overlaps;
+        }
+        slow = all[0].at.x - last.x < hero * .4f ? slow + 1 : 0;
+        last = all[0].at;
+        if (slow >= 10)
+        {
+            result.blocked = int(tick);
+            for (int id = 1; id < int(all.size()); ++id)
+                if (Along(runner, all[id].at) > 0)
+                    result.sides |= Aside(runner, all[id].at) > 0 ? 1 : 2;
+            break;
+        }
+    }
+    result.covered = all[0].at.x;
+    return result;
+}
+}
+
+// Отзыв 30.12.2026: враги быстрее героя, а спереди не зажимают, все бегут следом.
+TEST_CASE("Быстрые враги обгоняют бегущего и закрывают дорогу спереди")
+{
+    for (float faster : {1.f, 1.03f})
+        CHECK(Chase(4, faster, 1).blocked == -1); // не быстрее героя: бегут следом
+    CHECK(Chase(1, 1.15f, 1).blocked == -1);      // один бежит следом
+    for (bool turns : {false, true})
+        for (float faster : {1.07f, 1.1f, 1.15f})
+        {
+            CAPTURE(turns);
+            CAPTURE(faster);
+            const auto plain = Chase(4, faster, 1, turns), dash = Chase(4, faster, 1.3f, turns);
+            MESSAGE("обогнали за ", plain.blocked * .033f, " с, с рывком 30% за ", dash.blocked * .033f, " с, стороны ", plain.sides);
+            CHECK(plain.blocked > 0);
+            CHECK(dash.blocked > 0);
+            CHECK(dash.blocked <= plain.blocked);
+            CHECK(plain.overlaps + dash.overlaps == 0);
+        }
 }
 
 TEST_CASE("Поворот на ходу плавный: ни остановки на углу, ни рывка")

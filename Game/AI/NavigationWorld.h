@@ -4,6 +4,7 @@
 #include "../../Navigation/PathWorkBudget.h"
 #include "../../Navigation/SearchTurn.h"
 #include "../../Navigation/Places.h"
+#include "../../Navigation/Pinning.h"
 #include "../../Navigation/QueryFailure.h"
 #include "../../Navigation/BodyTable.h"
 #include "../../Navigation/Profiles.h"
@@ -75,6 +76,7 @@ class NavigationWorld {
         unsigned badUntil=0;
     };
     std::map<int,Booking> places;
+    std::map<int,Navigation::Pincer> pincers; // по номеру бегущей цели: кто её обгоняет
     // Ходьба бойца: сколько шагов идёт и сколько раз искал обход, не продвинувшись.
     struct Walker { unsigned last=0,age=0,detours=0;Navigation::Point mark; };
     std::map<int,Walker> walkers;
@@ -169,7 +171,7 @@ public:
     std::uint64_t Generation() const { return generation; }
     void RejectMovement(CUnit* unit,Navigation::Point source,Navigation::Point goal);
     void ForgetUnit(int id) {
-        pathSearches.erase(id);places.erase(id);walkers.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id); }
+        pathSearches.erase(id);places.erase(id);pincers.erase(id);walkers.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id); }
     bool Goal(CUnit* unit,Navigation::Point reference,Navigation::Location& result);
     float Radius(CUnit* unit) { return (std::max)(.05f,Body(unit).radius); }
     bool RandomGoal(CUnit* unit,Navigation::Point center,float radius,Navigation::Point& goal,Navigation::RandomShape shape=Navigation::RandomShape::Circle);
@@ -198,6 +200,9 @@ public:
     // Боец бьёт с того места, где стоит. Отказ: место занято или обещано тому, кто крупнее.
     bool ClaimPlace(CUnit* unit,CUnit* target,float reach);
     void LeavePlace(int id) { places.erase(id); }
+    // Враг обгоняет бегущего бойца отряда: слева 1, справа -1, не обгоняет 0. StopOvertaking: там не пройти.
+    int Overtakes(CUnit* unit,CUnit* target,const Navigation::Runner& runner,float touch);
+    void StopOvertaking(CUnit* unit,CUnit* target);
     void RejectPlace(CUnit* unit); // к месту не подойти, какое-то время брать другие
     // Есть ли просвет между стоящими чужими в сторону цели.
     bool WayOut(CUnit* unit,Navigation::Point goal);

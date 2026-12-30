@@ -56,7 +56,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     if(sourceJob.valid())try{sourceJob.get();}catch(const std::exception& e){GameJournal::Event("NAV","update_discarded","reason=%s",GameJournal::Quote(e.what()).c_str());}
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
-    searchTurns={};places.clear();walkers.clear();
+    searchTurns={};places.clear();pincers.clear();walkers.clear();
     loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();explainedUntil.clear();queryObstacles=nullptr;queryReuse=nullptr;
     sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
@@ -1027,6 +1027,36 @@ NavigationWorld::PlaceKind NavigationWorld::TakePlace(CUnit* unit,CUnit* target,
     if(keep(false)||find(false))return PlaceKind::Rest;
     places.erase(ask.id);
     return PlaceKind::None;
+}
+int NavigationWorld::Overtakes(CUnit* unit,CUnit* target,const Navigation::Runner& runner,float touch) {
+    if(unit->GetOwner()||!target->GetOwner()||!runner.Runs())return 0;
+    const auto now=unsigned(owner->GetSegmentTimeCounter());
+    auto& pincer=pincers[target->GetID()];
+    const auto at=GamePoint(unit->GetCP());
+    const bool already=pincer.Holds(unit->GetID(),now);
+    bool followed=false;
+    if(!already)for(const auto& entry:places) {
+        if(followed)break;
+        if(entry.first==unit->GetID()||!entry.second.taken||entry.second.target!=target->GetID()||pincer.Holds(entry.first,now))continue;
+        const auto* other=owner->GetUnit(entry.first);
+        if(!other||other->IsDead())continue;
+        const auto from=GamePoint(other->GetCP());
+        followed=std::hypot(from.x-runner.at.x,from.y-runner.at.y)<std::hypot(at.x-runner.at.x,at.y-runner.at.y);
+    }
+    const float speed=AITile2Meter(unit->GetSpeed());
+    const int side=pincer.Take(unit->GetID(),at,speed,runner,touch,followed,now);
+    if(side&&!already)
+        GameJournal::Event("NAV","overtake","unit=%d target=%d side=%d speed=%.3f target_speed=%.3f distance=%.3f",unit->GetID(),target->GetID(),side,speed,runner.speed,std::hypot(at.x-runner.at.x,at.y-runner.at.y));
+    const float dash=CrowdRules::dash.load(std::memory_order_relaxed);
+    if(side&&dash>0&&pincer.Dashes(unit->GetID(),now)&&!Navigation::BlocksWay(runner,at,touch)) {
+        unit->dashFactor=1+dash/100;unit->dashUntil=int(now)+12; // дольше паузы между решениями
+    } else unit->dashUntil=0;
+    return side;
+}
+void NavigationWorld::StopOvertaking(CUnit* unit,CUnit* target) {
+    const auto found=pincers.find(target->GetID());
+    if(found!=pincers.end())found->second.Fail(unit->GetID());
+    unit->dashUntil=0;
 }
 void NavigationWorld::RejectPlace(CUnit* unit) {
     const auto found=places.find(unit->GetID());

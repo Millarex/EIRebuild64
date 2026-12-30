@@ -200,6 +200,7 @@ public:
     // Derived from saved MovementModifier GS at command/route/load events.
     bool scriptMovementEnabled=false;
     float scriptMovementOffset=0,scriptMovementFactor=1;
+    float dashFactor=1;int dashUntil=0; // рывок обгоняющего врага, до какого шага игры. В сохранение не идёт
 private:
     // Transient visual state; the SKN asset owner rebinds after loading.
     bool hasNalaSknBody = false;

@@ -1217,7 +1217,21 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
         approachFails = 0;
 
     const bool leave = MustLeavePlace(pTarget);
-    if (!leave && (pTarget->IsMoving() ? RestsBeforeHit(pTarget, reach, true)
+    // Быстрые враги обгоняют бегущего и встают у него на дороге: Navigation/Pinning.h.
+    const auto willBe = [&](int ticks) {
+        const auto there = pTarget->GetFuturePosition(int(now) + ticks);
+        return Navigation::Point{there.x, there.y, there.z};
+    };
+    const float touch = nav.CollisionRadius(lpUnit) + nav.CollisionRadius(pTarget);
+    int side = 0;
+    Navigation::Runner runner;
+    if (pTarget->IsMoving())
+    {
+        runner = Navigation::Running({at.x, at.y, at.z}, willBe(10), 10);
+        side = nav.Overtakes(lpUnit, pTarget, runner, touch);
+    }
+    const Navigation::Point here{from.x, from.y, from.z};
+    if (!leave && (pTarget->IsMoving() ? (side ? Navigation::BlocksWay(runner, here, touch) : RestsBeforeHit(pTarget, reach, true))
                                        : distance <= reach && AttackIsDirect(curCommand, pTarget->GetTargetCP(), int(now))))
     {
         if (distance <= reach)
@@ -1262,8 +1276,20 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
     else if (crowdedTarget == pTarget->GetID())
         crowdedTarget = -1;
     chasesBehind = false;
+    if (side)
+    {
+        const auto goal = Navigation::OvertakeGoal(here, AITile2Meter(lpUnit->GetSpeed()), side, runner, touch, willBe);
+        Navigation::Location ahead;
+        if (front && nav.Accessible(lpUnit, goal, .5f, ahead))
+            place = ahead;
+        else
+        {
+            nav.StopOvertaking(lpUnit, pTarget);
+            side = 0;
+        }
+    }
     // К бегущей цели идём туда, где её место будет.
-    if (pTarget->IsMoving())
+    if (pTarget->IsMoving() && !side)
     {
         // Скорость по её маршруту, а не по взгляду: отступать можно и спиной вперёд.
         constexpr int sample = 10;
@@ -1300,8 +1326,19 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
     }
     if (L1IsMoving() && std::hypot(place.position.x - path.ptDestination.x, place.position.y - path.ptDestination.y) < (front && !pTarget->IsMoving() ? .03f : .1f) + left * .1f)
         return;
-    if (!L1StartMove(CPlot3D(place.position.x, place.position.y, 0), lpUnit->GetMaxAttackPathLength(distance) + 5, &place))
+    if (L1StartMove(CPlot3D(place.position.x, place.position.y, 0), lpUnit->GetMaxAttackPathLength(distance) + (side ? 10 : 5), &place))
+        return;
+    if (!side)
+    {
         ApproachFailed();
+        return;
+    }
+    // Обогнать здесь негде: на следующем решении бежит следом, как все.
+    nav.StopOvertaking(lpUnit, pTarget);
+    nextApproach = now;
+    bL1MovementFailed = false;
+    if (!L1IsIdle())
+        L1StartIdle();
 }
 
 void CUnitServer::MoveToTarget()

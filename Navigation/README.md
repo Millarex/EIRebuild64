@@ -94,6 +94,18 @@ and profile in the baker log. The same selection runs during worker rebuilds.
 Any remaining multiple outline or other Recast error rejects the tile.
 No library sources are modified.
 
+### Abutments (algorithm 35)
+
+A deck covers the foot of a bank, and the strip left between deck and land can
+be steeper than the limit though it rises a step or two: in the foothills at
+(94, 117) this left a hole a metre wide at the end of the bridge. Steep terrain
+within BankWidth (0.8 m) of a walkable non-terrain surface and two climbs of its
+height counts as a low step, climb at most from a walkable anchor, exactly as
+low object faces do. A steep bank without a deck, a higher bank and the giant
+profile are unchanged. A face of one climb may take one voxel more: outward
+rounding closed single cells at plank joints. FindAround also tries the corners
+of the unobstructed route, not only points around the bodies.
+
 ### Drawbridges (algorithm 32)
 
 A lever that is not a door, has BASE parts and a bridge model (stbr*) is a

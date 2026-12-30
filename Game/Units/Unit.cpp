@@ -126,7 +126,7 @@ void CUnit::Destroy()
 void CUnit::Clear()
 {
     UnbindSknBody();
-    scriptMovementEnabled=false;scriptMovementOffset=0;scriptMovementFactor=1;
+    scriptMovementEnabled=false;scriptMovementOffset=0;scriptMovementFactor=1;dashFactor=1;dashUntil=0;
     szName.Empty();
     dwVoicePrototype = -1;
     //
@@ -1001,6 +1001,7 @@ void CUnit::GetSpeeds(float &fpMoveSpeed, float &fpRotateSpeed)
         break;
     }
     if(auto*mod=ModRuntime::Current()){float factor=mod->CrippledSpeed(*this),fear=mod->DeathFearSpeedFactor(*this);if(fear<factor)factor=fear;auto speeds=ModAttackTiming::ScaleMovement({fpMoveSpeed,fpRotateSpeed},factor);fpMoveSpeed=speeds.move;fpRotateSpeed=speeds.rotate;}
+    if(dashUntil&&currentPose==UP_RUN&&GetWorldBase()&&GetWorldBase()->GetSegmentTimeCounter()<dashUntil)fpMoveSpeed*=dashFactor;
     fpRotateSpeed *= theAIGeneralSettings.fpRotateSpeedMult;
     if(ModFinalGolem::RamSpeed(*this,fpMoveSpeed))return;
     fpMoveSpeed=ModFinalGolem::Speed(*this,fpMoveSpeed);
