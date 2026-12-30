@@ -12,6 +12,7 @@
 
 #include "build_version.h"
 #include "debug_overlay_config.h"
+#include "debug_output_paths.h"
 
 #include <bcrypt.h>
 #include <dxgi1_4.h>
@@ -94,11 +95,14 @@ std::wstring reports_folder() {
 
 bool newer(const FILETIME& a, const FILETIME& b) { return CompareFileTime(&a, &b) > 0; }
 
-// Where F11 captures go (render_profiler: EI_RENDERER_DEBUG_DIR, else %LOCALAPPDATA%\EID3D11).
-std::wstring captures_folder() {
-    const std::wstring debug = environment(L"EI_RENDERER_DEBUG_DIR");
-    return (debug.empty() ? environment(L"LOCALAPPDATA") + L"\\EID3D11" : debug) + L"\\captures\\";
+// The folder of the renderer's own files (debug_output_root, as a wide path):
+// bridge.jsonl and, in captures, what F11 saves.
+std::wstring debug_folder() {
+    const std::string root = debug_output_root();
+    wchar_t wide[MAX_PATH]{};
+    return MultiByteToWideChar(CP_ACP, 0, root.c_str(), -1, wide, MAX_PATH) ? std::wstring(wide) + L"\\" : std::wstring();
 }
+std::wstring captures_folder() { return debug_folder() + L"captures\\"; }
 
 // The newest file matching pattern in folder written after `after` (zero: any).
 std::wstring newest_file(const std::wstring& folder, const wchar_t* pattern, FILETIME after, bool directories = false) {
@@ -328,8 +332,7 @@ std::wstring write_report(const char* reason, const std::wstring& chosen, const 
         copy_text(dll_folder + name, folder, listed);
     copy_text(renderer_config_path(), folder, listed);
     // The in-process renderer's events (memory_status lines among them): the last 8 MB.
-    const std::wstring debug = environment(L"EI_RENDERER_DEBUG_DIR");
-    copy_text((debug.empty() ? environment(L"LOCALAPPDATA") + L"\\EID3D11" : debug) + L"\\bridge.jsonl", folder, listed, 8ull << 20);
+    copy_text(debug_folder() + L"bridge.jsonl", folder, listed, 8ull << 20);
     if (!chosen.empty()) {
         // The addon writes ei-*.dmp with its ei-*.dmp.txt description, at times only the description.
         const bool description = chosen.size() > 4 && _wcsicmp(chosen.c_str() + chosen.size() - 4, L".txt") == 0;

@@ -65,7 +65,7 @@
      | `EID3D11 reports\…zip` | папка игры | Отчёт об ошибке, Shift+F11 |
 
      Первые три строки таблицы задаёт одно место, `debug_output_root()` в `debug_output_paths.h`.
-   - **Заодно ошибка:** отчёт (`error_report.cpp`) ищет `bridge.jsonl` и снимки F11 в `EID3D11`, а x64 пишет их в `EID3D11-x64`. Значит, в отчёт они не попадают. С общей папкой это исправится.
+   - Отчёт (`error_report.cpp`) берёт `bridge.jsonl` и снимки F11 через ту же `debug_output_root()`, отдельной правки ему не нужно.
    - **Не переносить:** запасную копию отчётов AddressSanitizer в `%LOCALAPPDATA%\EIRebuild64\asan`, она нужна на случай, когда `Logs64` недоступна. Служебные `eid3d11.running` и `eid3d11_shader_crash_x64.txt`
      в `Config64` и кэш в `%LOCALAPPDATA%\EIRebuild64\D3D12` не отладка.
    - После переноса обновить [описание F11](../testing/f11-capture.md).

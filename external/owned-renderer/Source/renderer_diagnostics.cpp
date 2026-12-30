@@ -1184,6 +1184,8 @@ template<class Map> void compact_map(Map& map) {
 // core mode), which this releases instead.
 void Renderer::release_world_state() noexcept try{
  log_map_pools("at the map change (the map's peak)");
+ if(native12_.world_vertices)log_memory_owners("at the map change"); // called again for the emptied world: nothing new to say
+ memory_owners_due_ms_=0;
  discard_world_map_markers();
  clear_world_map_preview_gpu();
  // Neighbour draws first: they index the instance records cleared below.
