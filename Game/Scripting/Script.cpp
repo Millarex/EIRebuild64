@@ -662,6 +662,14 @@ SScriptFuncParam *SSCCmd::GetFirstFloatFuncParam()
 
 // static float sqr( float a ) { return a*a; }
 
+// Место бойца через ticks шагов игры. Отрицательные шаги: где он на самом деле был.
+static CPlot3D PositionInTime(CMapObject *object, float ticks)
+{
+    if (ticks < 0 && object->WhoAmI() == HPC_UNIT)
+        if (auto *unit = dynamic_cast<CUnitServer *>(static_cast<CUnit *>(object)->GetUnitSpecific()))
+            return unit->PastPosition(Float2Int(-ticks));
+    return object->GetFuturePosition(Float2Int(theWorldServer.GetSegmentTimeCounter() + ticks));
+}
 void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &res)
 {
     int i;
@@ -779,18 +787,14 @@ void SSCCmd::CalcFunction(CScript *pScript, SScriptVariablesSet &vars, float &re
     case SC_GETFUTUREX:
         pMO = oParams[0]->GetObject();
         if (pMO)
-            res = pMO->GetFuturePosition(
-                         Float2Int(theWorldServer.GetSegmentTimeCounter() + params[0]))
-                      .x;
+            res = PositionInTime(pMO, params[0]).x;
         else
             res = 0;
         break;
     case SC_GETFUTUREY:
         pMO = oParams[0]->GetObject();
         if (pMO)
-            res = pMO->GetFuturePosition(
-                         Float2Int(theWorldServer.GetSegmentTimeCounter() + params[0]))
-                      .y;
+            res = PositionInTime(pMO, params[0]).y;
         else
             res = 0;
         break;

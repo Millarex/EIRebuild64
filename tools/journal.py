@@ -20,6 +20,7 @@ DAY = 24 * 3600
 STILL = 0.4      # метров: ближе этого боец считается не сдвинувшимся
 STILL_TIME = 5   # секунд на месте, чтобы попасть в отчёт
 FRAME = 200      # мс: такую паузу видно на экране
+JUMP = 500       # МБ: такой скачок видеопамяти стоит объяснить
 ROWS = 12
 
 
@@ -101,6 +102,7 @@ def names(rows):
 def frames(rows):
     slow = [row for row in rows if row.kind == "CORE frame_spike" and row.number("frame_ms") >= FRAME]
     host = [row for row in rows if row.kind == "RENDER bridge" and "slow host frame" in row.text]
+    inner = [row for row in rows if row.kind == "RENDER bridge" and "d3d12: slow pass" in row.text]
     lines = []
     for row in sorted(slow, key=lambda row: -row.number("frame_ms")):
         top = ", ".join(f"{row[f'top{i}']} {row.number(f'top{i}_ms'):.0f}" for i in (1, 2) if row[f"top{i}"])
@@ -111,6 +113,10 @@ def frames(rows):
             worst = max(beside, key=busy)
             passes = re.search(r"top passes \(cpu\): ([^|]*)", worst.text)
             line += f"; рисование {busy(worst):.0f} мс" + (f": {passes[1].strip()}" if passes else "")
+            number = re.search(r"slow host frame (\d+)", worst.text)
+            inside = next((row.text for row in inner if number and f"in host frame {number[1]}:" in row.text), None)
+            if inside:
+                line += "\n    внутри " + inside.split("slow pass ", 1)[1]
         lines.append(line)
     section(f"Кадры дольше {FRAME} мс (пишется худший за секунду; паузы при загрузке тоже здесь)", lines)
 
@@ -118,6 +124,23 @@ def frames(rows):
 def memory(rows):
     shots = [row for row in rows if row.kind == "MEMORY snapshot" and row["private_mb"]]
     section("Память процесса", [f"{clock(row.time)}  {row.number('private_mb') / 1024:.1f} ГБ, {row['reason']}" for row in shots])
+
+
+def video_memory(rows):
+    used = []
+    for row in rows:
+        amount = re.search(r"video memory (\d+)/(\d+) MiB", row.text) if row["event"] == "memory_status" else None
+        if amount:
+            used.append((row.time, int(amount[1]), int(amount[2])))
+    jumps = [f"{clock(after[0])}  {before[1]} -> {after[1]} МБ из {after[2]}"
+             for before, after in zip(used, used[1:]) if after[1] - before[1] >= JUMP]
+    section(f"Видеопамять выросла за полминуты на {JUMP} МБ и больше", jumps)
+    created = [(row, re.search(r"memory created: (.*?) ([\d.]+) MiB in ([\d.]+) ms(.*)", row.text))
+               for row in rows if row.kind == "RENDER bridge" and "memory created:" in row.text and "slow pass" not in row.text]
+    created = [(row, found) for row, found in created if found]
+    created.sort(key=lambda pair: -float(pair[1][2]))
+    section("Крупные и долгие запросы видеопамяти, самые большие сверху",
+            [f"{clock(row.time)}  {found[1]}: {float(found[2]):.0f} МБ за {float(found[3]):.1f} мс{found[4]}" for row, found in created])
 
 
 STANDING = {"NAV route_ready", "NAV step_rejected", "NAV blocked", "NAV blocked_stop", "NAV detour", "NAV path_failed", "NAV no_headway"}
@@ -234,6 +257,7 @@ def report(rows, title, known):
 
     frames(rows)
     memory(rows)
+    video_memory(rows)
     still(rows, who)
     refusals(rows, who)
     repeats(rows, who)

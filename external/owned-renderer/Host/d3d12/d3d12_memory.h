@@ -15,6 +15,8 @@
 #include <windows.h>
 #include <d3d12.h>
 
+#include "creation_journal.h"
+
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -26,10 +28,28 @@ enum class MemoryKind : unsigned char {
     texture_heap, upload, readback, descriptors, swap_chain, other, count
 };
 
-// Tags a freshly created object (a resource, ID3D12Heap or descriptor heap).
+// Started right before a Create* call: how long the request took.
+class CreationClock {
+public:
+    CreationClock() noexcept;
+    double ms() const noexcept;
+private:
+    std::int64_t start_;
+};
+
+// Reports the request in the journal (creation_journal.h decides which) and,
+// in developer mode, tags a freshly created object (a resource, ID3D12Heap or descriptor heap).
 // A resource on an upload or readback heap counts as upload/readback
 // (system memory on a discrete adapter) whatever kind is passed.
-void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) noexcept;
+void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, const CreationClock& clock) noexcept;
+
+// The pass the calling thread records, named in its requests' lines
+// (threads that never name one: "background"). A string literal.
+void set_creation_pass(const char* pass) noexcept;
+// Every request the calling thread has made so far.
+const CreationTally& creations_here() noexcept;
+// Once a frame: the line for the second's small requests, if they added up.
+void close_creation_window() noexcept;
 
 // Report lines: the kind totals against the process's local use, then the
 // largest creation sites (live bytes, peak, count, kind, host-exe RVAs of

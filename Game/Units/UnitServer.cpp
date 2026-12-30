@@ -342,8 +342,18 @@ int CUnitServer::GetPlayerWhoTamed()
 // !!! Supporting code
 /////////////////////////////////////////////////////////////////////////////////////
 // main function, processing units low level commands and actions
+CPlot3D CUnitServer::PastPosition(int ticks) const
+{
+    CPlot3D at = lpUnit->GetCP();
+    Navigation::Point past;
+    if (trail.Before(unsigned((std::max)(0, ticks)), past))
+        at.x = past.x, at.y = past.y;
+    return at;
+}
 int CUnitServer::Segment()
 {
+    const auto here = lpUnit->GetCP();
+    trail.Add(unsigned(lpUnit->GetWorldBase()->GetSegmentTimeCounter()), {here.x, here.y, 0});
     if(ModEncounter::Arena(theWorldServer))FinishEncounterPerformance();
     CorePerf::Scope coreTiming(CorePerf::UnitSegment);
     // Observe loaded status without serializing cached speed.
