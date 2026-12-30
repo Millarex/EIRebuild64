@@ -1898,8 +1898,10 @@ HRESULT Renderer::resolve_native_pose(NativeWorldGeometry::Pose* pose,const Nati
   const auto extra=morphs+source.attachment_nodes;
   if(source.binding->tracks.size()>UINT_MAX-extra)return E_OUTOFMEMORY;
   const UINT count=static_cast<UINT>(source.baked?source.baked->size():source.binding->tracks.size()+extra);
-  const bool changed=slot.count!=count||std::memcmp(&slot.value,&value,sizeof(value))!=0||slot.binding!=source.binding||slot.baked!=source.baked||slot.overrides!=source.overrides;
+  const bool changed=slot.count!=count||std::memcmp(&slot.value,&value,sizeof(value))!=0||slot.binding!=source.binding||slot.baked_source!=source.baked||slot.overrides!=source.overrides;
   if(changed){
+   auto baked=source.baked;
+   if(baked&&source.fade){const HRESULT hr=fade_native_morphs(source,baked);if(FAILED(hr))return hr;}
    if(slot.allocation>=native_pose_ranges_.size()||slot.count!=count||native_pose_ranges_[slot.allocation].references){
     UINT allocation=UINT_MAX;
     const HRESULT hr=allocate_native_range(native_pose_ranges_,count,NativeRangeBuffer::pose,allocation);if(FAILED(hr))return hr;
@@ -1915,7 +1917,7 @@ HRESULT Renderer::resolve_native_pose(NativeWorldGeometry::Pose* pose,const Nati
    if(++native_pose_ranges_[slot.allocation].generation==0)++native_pose_ranges_[slot.allocation].generation;
    if(++slot.revision==0)++slot.revision;
    value.generation={static_cast<UINT>(slot.revision),static_cast<UINT>(slot.revision>>32)};
-   slot.value=value;slot.count=count;slot.binding=source.binding;slot.baked=source.baked;slot.overrides=source.overrides;slot.valid=false;
+   slot.value=value;slot.count=count;slot.binding=source.binding;slot.baked_source=source.baked;slot.baked=std::move(baked);slot.fade=source.fade;slot.overrides=source.overrides;slot.valid=false;
   }
   if(!slot.valid&&slot.scheduled!=slot.revision){
    native_pose_work_.push_back({slot.value,index,slot.count,slot.allocation,slot.revision,
@@ -2888,7 +2890,7 @@ void Renderer::retire_native_source_values() noexcept{
   if(slot.animation_allocation<native_animation_ranges_.size()&&native_animation_ranges_[slot.animation_allocation].owners)
    --native_animation_ranges_[slot.animation_allocation].owners;
   slot.animation_allocation=UINT_MAX;
-  slot.active=false;slot.valid=false;slot.count=0;slot.allocation=UINT_MAX;slot.binding.reset();slot.baked.reset();slot.overrides.reset();
+  slot.active=false;slot.valid=false;slot.count=0;slot.allocation=UINT_MAX;slot.binding.reset();slot.baked_source.reset();slot.baked.reset();slot.fade.reset();slot.overrides.reset();
   if(++slot.generation==0)++slot.generation;
  }
  for(UINT index=0;index<native_terrain_phases_.size();++index){

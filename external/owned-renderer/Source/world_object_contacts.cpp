@@ -145,7 +145,11 @@ bool owned_visual_pose_key_matches(const VisualPreparedResources::PoseKey& left,
 
 bool prepare_world_visual_pose(const RetainedVisualSample& sample, std::uint64_t* preparation_count) {
     auto& prepared=*sample.prepared;
-    if(prepared.derived_pose_valid && owned_visual_pose_key_matches(prepared.derived_pose_key,sample)) {
+    // A fade keeps moving under a clip that holds one frame.
+    auto& fade=prepared.pose_fade.timer;
+    const bool mixing=sample.values.unit && fade.Active() && fade.Time()!=sample.pose.time;
+    if(prepared.derived_pose_valid && !mixing && owned_visual_pose_key_matches(prepared.derived_pose_key,sample)) {
+        fade.Touch(sample.pose.time);
 #ifdef EID3D11_TESTING
         ++prepared.derived_pose_reuses;
 #endif

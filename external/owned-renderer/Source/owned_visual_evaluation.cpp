@@ -718,6 +718,49 @@ bool sample_visual_skeleton(const ModelCpuAsset& model,
     return true;
 }
 
+bool sample_visual_local_pose(const VisualSkeletonBinding& binding, double height,
+    const std::array<float,3>& center_shift, double phase, std::vector<VisualLocalPose>& result) {
+    result.clear();
+    if (!binding.model || binding.tracks.size()!=binding.model->nodes.size() ||
+        binding.model->links.size()!=binding.tracks.size()) return false;
+    result.resize(binding.tracks.size());
+    for (std::size_t i=0;i<result.size();++i) {
+        if (!binding.model->nodes[i].transform_available) continue;
+        VisualNodeSample value;
+        if (!sample_visual_track(binding.tracks[i],phase,value,false)) return false;
+        result[i].rotation=value.rotation;
+        // Bones place every other node; its own translation track is unused.
+        if (binding.model->links[i].parent_index==UINT_MAX) for (std::size_t axis=0;axis<3;++axis)
+            result[i].translation[axis]=static_cast<float>(value.translation[axis]*height-center_shift[axis]);
+    }
+    return true;
+}
+
+bool compose_visual_skeleton(const ModelCpuAsset& model, const std::array<float,3>& shape,
+    const std::vector<VisualLocalPose>& local, std::vector<VisualNodeSample>& nodes) {
+    nodes.clear();
+    if (local.size()!=model.nodes.size() || model.links.size()!=local.size() || !finite(shape)) return false;
+    const auto weights=shape_weights(shape);
+    nodes.resize(local.size());
+    for (std::size_t i=0;i<local.size();++i) {
+        if (!model.nodes[i].transform_available) continue;
+        auto& value=nodes[i];
+        const auto parent=model.links[i].parent_index;
+        if (parent==UINT_MAX) {
+            value.translation=local[i].translation;value.rotation=local[i].rotation;
+        } else {
+            std::array<float,3> bone{};
+            if (parent>=i || !bone_position(model.nodes[i],weights,bone)) return false;
+            const auto offset=rotate(nodes[parent].rotation,bone);
+            for (std::size_t axis=0;axis<3;++axis)
+                value.translation[axis]=nodes[parent].translation[axis]+offset[axis];
+            value.rotation=multiply(local[i].rotation,nodes[parent].rotation);
+        }
+        if (!finite(value.translation) || !finite(value.rotation)) return false;
+    }
+    return true;
+}
+
 std::array<float, 3> visual_root_vector(const VisualPoseState& pose,
                                       const std::array<float, 3>& vector) noexcept {
     if (pose.tilted_facing) return rotate(pose.root_rotation, vector);

@@ -51,6 +51,7 @@
 - [Экран загрузки](engine/loading-screen.md)
 - [Журнал боя: как читать строку, значки, примеры](engine/combat-log.md)
 - [Как бойцы ходят и встают вокруг цели](engine/crowd.md)
+- [Анимация старых моделей и плавная смена движений](engine/animation.md)
 - [Журнал навигации: почему боец не пошёл](engine/navigation-journal.md)
 - [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)

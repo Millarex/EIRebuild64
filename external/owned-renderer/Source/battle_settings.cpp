@@ -2,6 +2,7 @@
 #include "ui_language.h"
 #include "../../../Game/Combat/NewCombatSettings.h"
 #include "../../../Game/AI/CrowdRules.h"
+#include "../../../Game/Graphics/PoseFade.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,10 +11,12 @@
 namespace owned {
 namespace {
 constexpr int kCrowdFirst = NewCombat::kSwitchCount + NewCombat::kSliderCount;
+constexpr int kFade = kCrowdFirst + CrowdRules::kSliderCount;
+struct { const char* key; float low, high, step; const char* format; } const kFadeSlider{PoseFade::kKey, 0, 400, 10, "%.0f"};
 // The group is registered in one run, so one search finds all of it.
 const RendererOption* battle_options(const RendererConfig& config) noexcept {
     const RendererOption* first = config.find(NewCombat::kEnabledKey);
-    return first && first + kCrowdFirst + CrowdRules::kSliderCount <= config.options().data() + config.options().size() ? first : nullptr;
+    return first && first + kFade < config.options().data() + config.options().size() ? first : nullptr;
 }
 bool shown(const ImGuiTextFilter& filter, const RendererOption& option) {
     return !filter.IsActive() || filter.PassFilter(ui_option_label(option)) || filter.PassFilter(option.label.c_str()) ||
@@ -68,6 +71,9 @@ void register_battle_options(RendererConfig& config) {
     for (const auto& slider : CrowdRules::kSliders)
         config.register_floating_point(slider.key, slider.label, NewCombat::kOptionGroup, slider.initial,
             slider.low, slider.high, slider.step, false, slider.help);
+    config.register_floating_point(PoseFade::kKey, "Smooth change of movements, milliseconds", NewCombat::kOptionGroup, PoseFade::kMilliseconds,
+        kFadeSlider.low, kFadeSlider.high, kFadeSlider.step, false,
+        "How long a figure takes to pass from one movement to the next, such as from a broken off strike to a run. Strikes and spells take two thirds of it. 0: at once, as before. Only the picture changes, never the time of a hit.");
 }
 
 void publish_battle_options(const RendererConfig& config) noexcept {
@@ -81,6 +87,7 @@ void publish_battle_options(const RendererConfig& config) noexcept {
         shared.values[i].store(option[NewCombat::kSwitchCount + i].floating_value, std::memory_order_relaxed);
     for (int i = 0; i < CrowdRules::kSliderCount; ++i)
         CrowdRules::kSliders[i].value->store(option[kCrowdFirst + i].floating_value, std::memory_order_relaxed);
+    PoseFade::milliseconds.store(option[kFade].floating_value, std::memory_order_relaxed);
 }
 
 void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) {
@@ -94,6 +101,7 @@ void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) 
     if (ImGui::Button(ui_text("Restore the initial values"))) {
         for (const auto& slider : NewCombat::kSliders) config.reset_to_default(slider.key);
         for (const auto& slider : CrowdRules::kSliders) config.reset_to_default(slider.key);
+        config.reset_to_default(PoseFade::kKey);
     }
     const NewCombat::Settings defaults;
     const char* section = "";
@@ -123,6 +131,10 @@ void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) 
         any = true;
         if (!headed) { headed = true; open = section_header(filter, CrowdRules::kSection); }
         if (open) draw_slider(config, option, slider, slider.initial);
+    }
+    if (shown(filter, options[kFade])) {
+        any = true;
+        if (section_header(filter, "Movements")) draw_slider(config, options[kFade], kFadeSlider, PoseFade::kMilliseconds);
     }
     if (!any) ImGui::TextDisabled("%s", ui_text("No matching options."));
 }

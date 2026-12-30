@@ -750,6 +750,9 @@
     <ClInclude Include="Game\Graphics\AnimationSystem2.h">
       <Filter>Game\Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Graphics\PoseFade.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\AreaMap.h">
       <Filter>Game\World</Filter>
     </ClInclude>

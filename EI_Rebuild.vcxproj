@@ -395,6 +395,7 @@
     <ClInclude Include="Game\AI\aiUnitLogic.h" />
     <ClInclude Include="Game\Graphics\AnimationSystem.h" />
     <ClInclude Include="Game\Graphics\AnimationSystem2.h" />
+    <ClInclude Include="Game\Graphics\PoseFade.h" />
     <ClInclude Include="Game\World\AreaMap.h" />
     <ClInclude Include="Game\Items\AssortmentGenerator.h" />
     <ClInclude Include="Game\Graphics\Base2D.h" />
