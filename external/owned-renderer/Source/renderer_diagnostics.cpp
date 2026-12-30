@@ -1230,6 +1230,10 @@ void Renderer::release_world_state() noexcept try{
  // new range's generation and its record was never prepared (the screen-
  // centre streak: a zero world vertex projects to clip (0,0,0,0)).
  native12_.world_states.reset();native12_.world_vertices.reset();
+ // So do the instance rows, draw descriptors, poses and animation programs:
+ // their records and ranges were cleared above, the next world writes its own.
+ native12_.instances.reset();native12_.draws.reset();native12_.instance_capacity=0;
+ native12_.pose_nodes.reset();native12_.animation.reset();
  // The world flush's per-frame buffers and the deferred sets' own copies go
  // with their world too (as D3D11's per-frame buffers do): they only grow in
  // play (native_d3d12_frame_buffer), so the new map sizes them again to its
