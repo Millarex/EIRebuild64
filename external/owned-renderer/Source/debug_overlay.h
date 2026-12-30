@@ -422,6 +422,8 @@ public:
     // Another startup recovery owes the same one-time notice (appended when
     // the over-budget reset already owes one). Text is already translated.
     void add_graphics_reset_notice(const char* text) noexcept;
+    // The answer to a key just pressed: shown at once, in a menu too, for seconds.
+    void answer_notice(const char* text, unsigned seconds) noexcept;
 
     struct Implementation;
     // The window hook is installed (standard and core-input modes).

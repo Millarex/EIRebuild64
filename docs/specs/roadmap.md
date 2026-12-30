@@ -56,19 +56,13 @@
 
      | Файл | Куда сейчас | Когда |
      |---|---|---|
-     | `bridge.jsonl` | `%LOCALAPPDATA%\EID3D11-x64` | События рендера, без отдельного ключа |
-     | `captures\…`, снимки кадра | там же | По F11 |
-     | `outputs\attribution\…`, `bridge_profile.jsonl`, `captures\face-check-*.bmp` | там же | Только специальные замеры рендера |
      | `upscaler_trace.txt` | `%LOCALAPPDATA%\EID3D11` | `EI_RENDERER_UPSCALER_TRACE=1` |
      | `owned_renderer.log` | рядом с EXE | Рендер не смог загрузить ресурсы, сбой замера |
      | `eid3d11_units.txt` | рядом с EXE | По внешнему сигналу, для автотестов |
-     | `EID3D11 reports\…zip` | папка игры | Отчёт об ошибке, Shift+F11 |
 
-     Первые три строки таблицы задаёт одно место, `debug_output_root()` в `debug_output_paths.h`.
-   - Отчёт (`error_report.cpp`) берёт `bridge.jsonl` и снимки F11 через ту же `debug_output_root()`, отдельной правки ему не нужно.
+     Кадры F11 (`captures`), архивы (`reports`) и специальные замеры рендера перенесены 30.12.2026, место задаёт `debug_output_root()` в `debug_output_paths.h`.
    - **Не переносить:** запасную копию отчётов AddressSanitizer в `%LOCALAPPDATA%\EIRebuild64\asan`, она нужна на случай, когда `Logs64` недоступна. Служебные `eid3d11.running` и `eid3d11_shader_crash_x64.txt`
      в `Config64` и кэш в `%LOCALAPPDATA%\EIRebuild64\D3D12` не отладка.
-   - После переноса обновить [описание F11](../testing/f11-capture.md).
 3. **Прохождение первого акта сразу с магией.** Отдельного прохождения без неё не будет: магия появляется после задания знахарки, и игрок будет ею активно пользоваться.
 
 **Идея, не задание: профили боя в F10.** Пользователь, 30.12.2026: «пока просто идеи».

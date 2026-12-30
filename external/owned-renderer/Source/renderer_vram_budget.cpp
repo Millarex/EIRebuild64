@@ -233,7 +233,7 @@ void Renderer::report_vram_owners() noexcept try{
  DXGI_QUERY_VIDEO_MEMORY_INFO local{};
  if(adapter3_)adapter3_->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&local);
  {
-  log_memory_owners("Shift+F11 or a developer reveal");
+  log_memory_owners("on demand (F12, Shift+F11, a developer reveal)");
   struct Named{std::uint64_t bytes;const std::string* key;UINT width,height;DXGI_FORMAT format;};
   std::vector<Named> named;std::uint64_t total=0;std::array<std::uint64_t,3> by_side{};std::array<unsigned,3> count_side{};
   for(const auto& item:native_owned_textures_){const auto& t=item.second;
@@ -478,9 +478,9 @@ void Renderer::report_host_memory_async() noexcept{
 }
 
 void Renderer::update_vram_budget() noexcept{
- if(take_host_memory_report_request()){ // Shift+F11
+ if(take_host_memory_report_request()){ // F12, Shift+F11
   report_vram_owners();report_host_memory_async();
-  debug_overlay_.add_graphics_reset_notice(ui_text("Memory written to the journal. The package will be ready in a few seconds."));
+  debug_overlay_.answer_notice(ui_text("Memory written to the journal."),6);
  }
  if(memory_owners_due_ms_&&GetTickCount64()>=memory_owners_due_ms_){memory_owners_due_ms_=0;log_memory_owners("10 s after the reveal");}
  log_memory_status();

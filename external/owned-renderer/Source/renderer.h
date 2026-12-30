@@ -6343,7 +6343,7 @@ private:
     WorldReuseModels world_reuse_previous_, world_reuse_current_;
     void update_world_reuse() noexcept;
     // Live video memory by kind and by the pass that asked for it, into the
-    // journal: 10 s after each reveal, at the map change and on Shift+F11.
+    // journal: 10 s after each reveal, at the map change, on F12 and Shift+F11.
     void log_memory_owners(const char* when) noexcept;
     ULONGLONG memory_owners_due_ms_=0;
     void log_map_pools(const char* when) noexcept; // the load-time-sized pools (#289 sizing audit): at a reveal and at a map change

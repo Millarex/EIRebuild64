@@ -57,42 +57,6 @@ std::wstring environment(const wchar_t* name) {
     return length && length < 32768 ? std::wstring(value, length) : std::wstring();
 }
 
-// Reports go beside the game ("EID3D11 reports" next to Engine) so a tester
-// finds them without digging (on a Steam Deck the AppData folder is deep in
-// the Proton prefix). A game folder that cannot be written (Program Files)
-// falls back to %LOCALAPPDATA%\EID3D11\reports.
-std::wstring game_reports_folder() {
-    HMODULE self = nullptr;
-    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                            reinterpret_cast<LPCWSTR>(&game_reports_folder), &self)) return {};
-    wchar_t path[MAX_PATH]{};
-    const DWORD length = GetModuleFileNameW(self, path, MAX_PATH);
-    if (!length || length >= MAX_PATH) return {};
-    std::wstring folder(path, length);
-    for (int up = 0; up < 2; ++up) {  // the module's folder (Engine), then its parent
-        const auto slash = folder.find_last_of(L"\\/");
-        if (slash == std::wstring::npos) return {};
-        folder.resize(slash);
-    }
-    folder += L"\\EID3D11 reports";
-    if (!CreateDirectoryW(folder.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return {};
-    const std::wstring probe = folder + L"\\.write-test";
-    const HANDLE file = CreateFileW(probe.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
-                                    FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
-    if (file == INVALID_HANDLE_VALUE) return {};
-    CloseHandle(file);
-    return folder + L"\\";
-}
-
-std::wstring reports_folder() {
-    if (std::wstring beside = game_reports_folder(); !beside.empty()) return beside;
-    const std::wstring local = environment(L"LOCALAPPDATA");
-    if (local.empty()) return {};
-    CreateDirectoryW((local + L"\\EID3D11").c_str(), nullptr);
-    CreateDirectoryW((local + L"\\EID3D11\\reports").c_str(), nullptr);
-    return local + L"\\EID3D11\\reports\\";
-}
-
 bool newer(const FILETIME& a, const FILETIME& b) { return CompareFileTime(&a, &b) > 0; }
 
 // The folder of the renderer's own files (debug_output_root, as a wide path):
@@ -103,6 +67,13 @@ std::wstring debug_folder() {
     return MultiByteToWideChar(CP_ACP, 0, root.c_str(), -1, wide, MAX_PATH) ? std::wstring(wide) + L"\\" : std::wstring();
 }
 std::wstring captures_folder() { return debug_folder() + L"captures\\"; }
+std::wstring reports_folder() {
+    const std::wstring root = debug_folder();
+    if (root.empty()) return {};
+    CreateDirectoryW(root.c_str(), nullptr);
+    const std::wstring folder = root + L"reports\\";
+    return CreateDirectoryW(folder.c_str(), nullptr) || GetLastError() == ERROR_ALREADY_EXISTS ? folder : std::wstring();
+}
 
 // The newest file matching pattern in folder written after `after` (zero: any).
 std::wstring newest_file(const std::wstring& folder, const wchar_t* pattern, FILETIME after, bool directories = false) {
@@ -416,7 +387,7 @@ void report_and_show(const char* reason, const std::wstring& dump) {
     const std::wstring path = write_report(reason, dump);
     wchar_t text[1024];
     if (path.empty())
-        swprintf_s(text, L"The error report could not be written (neither the game's \"EID3D11 reports\" folder nor %%LOCALAPPDATA%%\\EID3D11\\reports).");
+        swprintf_s(text, L"The error report could not be written (the reports folder beside the game's logs is not writable).");
     else
         swprintf_s(text, L"The error report was saved to:\n\n%s\n\nPlease send this file to the developers. "
                          L"It holds the renderer logs, settings, crash dump and a hardware summary (GPU, driver, Windows version).\n\n"
@@ -511,7 +482,7 @@ DWORD WINAPI diagnostics_package(LPVOID) {
     owned::bridge_async_flush(1000);
     std::wstring path;
     try { path = write_report("manual diagnostics package (Shift+F11)", newest_dump(seconds_ago(24 * 3600)), L"-manual", capture, false); } catch (...) {}
-    std::string text = path.empty() ? "Diagnostics package failed: neither the game's \"EID3D11 reports\" folder nor %LOCALAPPDATA%\\EID3D11\\reports could be written."
+    std::string text = path.empty() ? "Diagnostics package failed: the reports folder beside the game's logs could not be written."
                                     : "Diagnostics package saved: " + narrow(path) + (capture.empty() ? " (no capture)" : "");
     {
         std::lock_guard<std::mutex> guard(g_package_lock);
@@ -529,6 +500,10 @@ void start_diagnostics_package() noexcept {
     InterlockedExchange(&g_host_memory_report_requested, 1);
     if (const HANDLE thread = CreateThread(nullptr, 0, &diagnostics_package, nullptr, 0, nullptr)) CloseHandle(thread);
     else InterlockedExchange(&g_package_running, 0);
+}
+
+void request_memory_snapshot() noexcept {
+    InterlockedExchange(&g_host_memory_report_requested, 1);
 }
 
 void host_memory_report_done() noexcept {
