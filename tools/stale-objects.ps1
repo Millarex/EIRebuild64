@@ -47,7 +47,7 @@ function Get-StaleObjects([string]$RepoRoot) {
     }
 
     $objectFolders = @()
-    foreach ($base in 'out/obj/x64/Release', 'obj') {
+    foreach ($base in 'out/obj/x64/Release', 'out/obj/x64/ASan', 'obj') {
         $base = Join-Path $root $base
         if (![IO.Directory]::Exists($base)) { continue }
         # CL.read есть только у проектов, которые компилирует сам MSBuild. LuaJIT собирает свой сценарий, его не трогаем.

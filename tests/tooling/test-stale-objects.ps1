@@ -39,6 +39,13 @@ Touch 'Navigation/Types.h' $before; Touch 'external/other/Menu.h' $after
 Expect 'одноимённый чужой заголовок' @()
 Touch 'Game/UI/Menu.cpp' $after
 Expect 'сам исходник' @('Menu.obj')
+# Сборка с AddressSanitizer лежит отдельно, но заголовки у неё те же.
+Put 'out/obj/x64/ASan/EI_Rebuild/E3Combat.obj' '' $build
+Put 'out/obj/x64/ASan/EI_Rebuild/EI_Rebuild.tlog/CL.read.1.tlog' '' $build
+Touch 'Game/UI/Menu.cpp' $before; Touch 'stdafx.h' $after
+Expect 'обе сборки' @('E3Combat.obj', 'E3Combat.obj')
+[IO.File]::Delete((Join-Path $FixtureRoot 'out/obj/x64/ASan/EI_Rebuild/E3Combat.obj'))
+Touch 'stdafx.h' $before; Touch 'Game/UI/Menu.cpp' $after
 Remove-StaleObjects $FixtureRoot
 if ([IO.File]::Exists((Join-Path $FixtureRoot "$objects/Menu.obj")) -or ![IO.File]::Exists((Join-Path $FixtureRoot "$objects/E3Combat.obj"))) { throw 'Удалено не то' }
 Expect 'после удаления' @()
