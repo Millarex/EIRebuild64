@@ -3,7 +3,6 @@
 #include "../UI/I3DScreenBase.h"
 #include "../UI/I3DScreenCamp.h"
 #include "../UI/I3DScreenMessageBox.h"
-#include "../UI/I3DScreenTutorial.h"
 #include "../UI/I3DScreenMission.h"
 #include "../UI/I3DScreenGlobalMap.h"
 #include "../UI/I3DCursor.h"
@@ -29,7 +28,6 @@ struct LiveUiAccess {
     }
     static std::string Name(CI3DScreen* screen) {
         if(!screen)return "none";
-        if(dynamic_cast<CI3DScreenTutorial*>(screen))return "tutorial";
         if(dynamic_cast<CI3DScreenMessageBox*>(screen))return "message_box";
         if(dynamic_cast<CI3DScreenCamp*>(screen))return "camp";
         if(dynamic_cast<CI3DScreenBase*>(screen))return "base";
@@ -67,17 +65,14 @@ struct LiveUiAccess {
         return Name(screen);
     }
     static CString Title(CI3DScreen* screen) {
-        if(auto* tutorial=dynamic_cast<CI3DScreenTutorial*>(screen))return tutorial->mszHeader;
         if(auto* box=dynamic_cast<CI3DScreenMessageBox*>(screen))return box->szTitle;
         return "";
     }
     static CString WindowText(CI3DScreen* screen) {
         if(auto* box=dynamic_cast<CI3DScreenMessageBox*>(screen))return box->szText;
-        if(auto* tutorial=dynamic_cast<CI3DScreenTutorial*>(screen))return tutorial->mszTutorial;
         return "";
     }
     static int Context(CI3DScreen* screen) {
-        if(auto* tutorial=dynamic_cast<CI3DScreenTutorial*>(screen))return tutorial->mnCurrentPage;
         if(auto* camp=dynamic_cast<CI3DScreenCamp*>(screen))return int(camp->eScreenMode);
         if(auto* base=dynamic_cast<CI3DScreenBase*>(screen))return int(base->eMode)*10000+base->nPos;
         return 0;
@@ -99,12 +94,6 @@ struct LiveUiAccess {
     static bool Availability(CI3DScreen* screen,CI3DObject* object,int area,bool& exact,CString& caption) {
         exact=false;
         if(object!=screen)return true;
-        if(auto* tutorial=dynamic_cast<CI3DScreenTutorial*>(screen)) {
-            exact=true;
-            if(area==0){if(tutorial->mnCurrentPage>0)caption=tutorial->mszPages[tutorial->mnCurrentPage-1];return tutorial->mnCurrentPage>0;}
-            if(area==1){if(caption.IsEmpty())caption="Close";return true;}
-            if(area==2){if(tutorial->mnCurrentPage+1<tutorial->mszPages.GetSize())caption=tutorial->mszPages[tutorial->mnCurrentPage+1];return tutorial->mnCurrentPage+1<tutorial->mszPages.GetSize();}
-        }
         if(auto* base=dynamic_cast<CI3DScreenBase*>(screen)) {
             exact=true;
             const int row=base->nPos+area;

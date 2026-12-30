@@ -235,7 +235,6 @@
     <ClCompile Include="Game\UI\I3DScreenObjectives.cpp" />
     <ClCompile Include="Game\UI\I3DScreenOptions.cpp" />
     <ClCompile Include="Game\UI\I3DScreenSaveLoad.cpp" />
-    <ClCompile Include="Game\UI\I3DScreenTutorial.cpp" />
     <ClCompile Include="Game\UI\I3DScrollBar.cpp" />
     <ClCompile Include="Game\UI\I3DScrollText.cpp" />
     <ClCompile Include="Game\UI\I3DToolTip.cpp" />
@@ -486,7 +485,6 @@
     <ClInclude Include="Game\UI\I3DScreenObjectives.h" />
     <ClInclude Include="Game\UI\I3DScreenOptions.h" />
     <ClInclude Include="Game\UI\I3DScreenSaveLoad.h" />
-    <ClInclude Include="Game\UI\I3DScreenTutorial.h" />
     <ClInclude Include="Game\UI\I3DScrollBar.h" />
     <ClInclude Include="Game\UI\I3DScrollText.h" />
     <ClInclude Include="Game\UI\I3DToolTip.h" />
@@ -556,6 +554,7 @@
     <ClInclude Include="Game\UI\RTFText.h" />
     <ClInclude Include="Game\Core\sArray.h" />
     <ClInclude Include="Game\Save\SaveLoader.h" />
+    <ClInclude Include="Game\Save\LegacyInterface.h" />
     <ClInclude Include="Game\Save\SavePrimitives.h" />
     <ClInclude Include="Game\Rpg\ScenarioTracker.h" />
     <ClInclude Include="Game\Scripting\Script.h" />

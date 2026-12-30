@@ -465,13 +465,6 @@ bool E3MessagePoint(CI3DObject* object,POINT pixel,POINT& native,bool captured,b
 }
 void E3MessageLayout(CI3DScrollText* text) {E3HudAccess::MessageLayout(text);}
 void E3RefreshMessages(CI3DObjectOutput* output) {E3HudAccess::RefreshMessages(output);}
-bool E3CaptureTutorial(CI3DScreen* screen,owned::HudLayoutContext& snapshot) {
-    snapshot.retire();
-    if(!screen || typeid(*screen)!=typeid(CI3DScreenMission) || theInterface.GetScreensNum()!=1 ||
-       theInterface.GetCurrentScreen()!=screen)return false;
-    E3PublishHud(static_cast<CI3DScreenMission*>(screen),theInterface.GetWidth(),theInterface.GetHeight());
-    snapshot=owned::embedded_hud_layout();return true;
-}
 bool E3ClockTooltip(CI3DToolTip* tooltip) {return E3HudAccess::ClockTooltip(tooltip);}
 bool E3HudDraw2D(CI3DObject* object) {return E3HudAccess::Draw2D(object);}
 bool E3HudBlit(CI3DSurface* surface) {return E3HudAccess::Blit(surface);}

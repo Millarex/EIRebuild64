@@ -543,27 +543,6 @@ void CI3DScreenCamp::OnExitFromModal(DWORD dwRetValue)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-LPCTSTR CI3DScreenCamp::GetTutorialScreenName()
-{
-    switch (eScreenMode)
-    {
-    case ISM_WEAPONS:
-        return "camp_weapons";
-    case ISM_SPELLS:
-        return "camp_skills";
-    case ISM_SPELLTRADE:
-        return "camp_spell_trade";
-    case ISM_SPELLCONSTR:
-        return "camp_spell_constr";
-    case ISM_ITEMTRADE:
-        return "camp_item_trade";
-    case ISM_ITEMCONSTR:
-        return "camp_item_constr";
-    case ISM_ITEMREPAIR:
-        return "camp_repair";
-    }
-    return 0;
-}
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenCamp::SetScreenMode(EItemScreenModes eNewMode)
 {
@@ -708,7 +687,6 @@ void CI3DScreenCamp::SetScreenMode(EItemScreenModes eNewMode)
         figures[2 + i]->SetAmbient(.5f, .5f, .5f);
     figures[2 + eScreenMode]->SetAmbient(1, 1, 1);
 
-    pI3D->CheckTutorial();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenCamp::Draw2D()

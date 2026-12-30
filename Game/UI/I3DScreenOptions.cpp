@@ -172,8 +172,6 @@ void CI3DScreenOptions::OnActivate()
             Redraw();
         }
     }
-    if (!bIntro)
-        pI3D->CheckTutorial();
 }
 ////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenOptions::OnDeactivate()
@@ -193,12 +191,6 @@ void CI3DScreenOptions::OnExitFromModal(DWORD dwRetValue)
     Redraw();
 }
 /////////////////////////////////////////////////////////////////////////////////////
-LPCTSTR CI3DScreenOptions::GetTutorialScreenName()
-{
-    if (!bKeyInput)
-        return "options";
-    return 0;
-}
 ////////////////////////////////////////////////////////////////////////////////
 BOOL CI3DScreenOptions::Draw(CRenderer *pRend)
 {
@@ -244,7 +236,6 @@ void CI3DScreenOptions::OnIdle()
         if (fIntroTime > 1)
         {
             bIntro = false;
-            pI3D->CheckTutorial();
         }
     }
 
@@ -625,7 +616,9 @@ void CI3DScreenOptions::FormActionsList()
         SKeyToActionRemap *pAction = &actions.back();
 
         pAction->pActionDesc = &NKeyMap::allActions[i];
-        if (!theWorld.GetTextManager()->GetSystemString(CString("action_") +
+        if (pAction->pActionDesc->eAction == KA_WIKI)
+            pAction->szActionLocalName = "\xD1\xEF\xF0\xE0\xE2\xEE\xF7\xED\xE8\xEA"; // Справочник
+        else if (!theWorld.GetTextManager()->GetSystemString(CString("action_") +
                                                             NKeyMap::allActions[i].pszActionName,
                                                         pAction->szActionLocalName))
             pAction->szActionLocalName = NKeyMap::allActions[i].pszActionName;
@@ -784,9 +777,14 @@ void CI3DScreenOptions::SetScreenMode(int nMode)
         if (NKeyMap::allActions[i].nGroup == nMode)
         {
             lines[NKeyMap::allActions[i].nLine].pAction = &actions[i - 1];
-            szTmp.Format("tip action_%s", NKeyMap::allActions[i].pszActionName);
-            if (theWorld.GetTextManager()->GetText(szTmp))
-                theWorld.GetTextManager()->GetUntilNextCommand(szTmp);
+            if (NKeyMap::allActions[i].eAction == KA_WIKI)
+                szTmp = actions[i - 1].szActionLocalName;
+            else
+            {
+                szTmp.Format("tip action_%s", NKeyMap::allActions[i].pszActionName);
+                if (theWorld.GetTextManager()->GetText(szTmp))
+                    theWorld.GetTextManager()->GetUntilNextCommand(szTmp);
+            }
             areas[2 + TOTAL_NUM_OPTION_GROUPS + NKeyMap::allActions[i].nLine]->SetToolTip(szTmp);
         }
 
@@ -898,7 +896,6 @@ void CI3DScreenOptions::GetParameters()
     controls[OPTION_SELECTION_TYPE].nValue = theSettings.nSelectionType;
     controls[OPTION_SHOW_PATH].nValue = theSettings.nDrawPath;
     controls[OPTION_SHOW_FLYINGHP].nValue = theSettings.nDrawFlyingHP;
-    controls[OPTION_SHOW_TUTORIAL].nValue = theSettings.nShowTutorial;
     controls[OPTION_AUTOSAVE].nValue = theSettings.nDoAutosave;
     controls[OPTION_SWITCH_FILTERS].nValue = theSettings.nSwitchFilters;
 
@@ -953,8 +950,6 @@ void CI3DScreenOptions::ApplyParameters()
     theSettings.nSelectionType = controls[OPTION_SELECTION_TYPE].nValue;
     theSettings.nDrawPath = controls[OPTION_SHOW_PATH].nValue;
     theSettings.nDrawFlyingHP = controls[OPTION_SHOW_FLYINGHP].nValue;
-    if(!ModRuntime::Resources()||!ModRuntime::Resources()->ForceTutorial())
-        theSettings.nShowTutorial = controls[OPTION_SHOW_TUTORIAL].nValue;
     theSettings.nDoAutosave = controls[OPTION_AUTOSAVE].nValue;
     theSettings.nSwitchFilters = controls[OPTION_SWITCH_FILTERS].nValue;
 

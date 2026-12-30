@@ -35,7 +35,7 @@ public:
 
     virtual void StoreSpecific() {}
 
-    virtual LPCTSTR GetTutorialScreenName() { return 0; }
+    virtual bool CanOpenWiki() const { return false; }
 
     virtual void MemoryBackup(BOOL bShow);
 

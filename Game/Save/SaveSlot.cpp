@@ -87,25 +87,28 @@ void Interface(Writer &w,const CInterface3D &v)
 {
     Field(w,v.bInfoClosed); Field(w,v.bTextClosed); Field(w,v.bMapClosed);
     Field(w,v.nInfoMode); Field(w,v.nTextMode); Field(w,v.nSpeed);
-    Field(w,v.szLastMissionTutorial); Field(w,v.nLastMissionTutorialPage); Field(w,v.szLastReceivedQuest);
-    Count(w,v.tutorials.size()); for (const auto &x:v.tutorials) { Field(w,x.first); Field(w,x.second); }
+    // Keep the legacy name, page and entry count in the slot layout.
+    const CString empty;
+    Field(w,empty); Field(w,0); Field(w,v.szLastReceivedQuest);
+    Count(w,0);
 }
 struct InterfaceState {
-    bool info=false,text=false,map=false; int infoMode=0,textMode=0,speed=0,page=0;
-    CString tutorial,quest; std::map<CString,int> tutorials;
+    bool info=false,text=false,map=false; int infoMode=0,textMode=0,speed=0;
+    CString quest;
     void Read(Reader &r) {
         Field(r,info);Field(r,text);Field(r,map);Field(r,infoMode);Field(r,textMode);Field(r,speed);
+        CString tutorial; int page;
+        std::set<CString> tutorials;
         Field(r,tutorial);Field(r,page);Field(r,quest);
         const auto n=r.Count();for(std::uint32_t i=0;i<n;++i) {
             CString name;int p;Field(r,name);Field(r,p);
-            if(!tutorials.emplace(name,p).second)Invalid("duplicate tutorial");
+            if(!tutorials.insert(name).second)Invalid("duplicate tutorial");
         }
     }
     void Apply() noexcept {
         auto &v=theInterface;v.bInfoClosed=info;v.bTextClosed=text;v.bMapClosed=map;
         v.nInfoMode=infoMode;v.nTextMode=textMode;v.nSpeed=speed;
-        std::swap(v.szLastMissionTutorial,tutorial);std::swap(v.szLastReceivedQuest,quest);
-        v.nLastMissionTutorialPage=page;v.tutorials.swap(tutorials);
+        std::swap(v.szLastReceivedQuest,quest);
     }
 };
 // The old per-screen native byte buffer is deliberately not a new slot payload.

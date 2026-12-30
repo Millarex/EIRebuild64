@@ -155,7 +155,6 @@ void CModPackage::Load(const std::string &directory){
  baseCompanionExperience = saveIdentity == SaveModIdentity::Make(
      u8"\u0414\u0435\u0436\u0430\u0432\u044e", u8"\u041d\u0430\u043b\u0430");
  saveInMod=config.GetInt("MOD","GameSaves",1)!=0;
-  forceTutorial=ModConfiguration::Bool(config,"MOD","ForceShowTutorial",false);
   gameDebugFile=(LPCSTR)config.GetString("Dev","GameDebugFile","");
   combatSettings["PreventZone1Animation"]=int(ModConfiguration::Bool(config,"MOD","PreventZone1Animation",false));
  singlePlayerAllowed=config.GetInt("MOD","Single",1)!=0;

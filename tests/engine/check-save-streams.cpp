@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "Save/SaveLoader.h"
+#include "Save/LegacyInterface.h"
 #include "Core/BasicChunk.h"
 #include <iostream>
 #include <stdexcept>
@@ -99,10 +100,43 @@ static void Children()
     Reject([&] { CStructureSaver reader; reader.Start(parent, true, 117); }, "structure.sav");
 }
 
+static void InterfaceTail()
+{
+    for (int version : {85, 86, 92, 93, 94, 95, 117}) {
+        CMemorySave file;
+        file.SetVersion(version);
+        if (version >= 86) {
+            file.Write(1);
+            file.Write(CString("camp"));
+            file.Write(4);
+            file.Write(CString("zt3"));
+        }
+        if (version >= 93) file.Write(2);
+        if (version >= 95) file.Write(CString("quest"));
+        file.Write(12345);
+        file.Seek(0);
+        CString quest;
+        LegacyInterface::ReadTail(file, quest);
+        int marker = 0;
+        file.Read(marker);
+        Check(marker == 12345, "legacy UI stream misaligned");
+        Check(quest == (version >= 95 ? "quest" : ""), "legacy quest changed");
+    }
+    CMemorySave file;
+    file.SetVersion(117);
+    LegacyInterface::WriteTail(file, CString("quest"));
+    file.Seek(0);
+    int count = -1, page = -1;
+    CString name, quest;
+    file.Read(count); file.Read(name); file.Read(page); file.Read(quest);
+    Check(count == 0 && name.IsEmpty() && page == 0 && quest == "quest", "legacy UI placeholders");
+}
+
 int main()
 {
     try {
         Contracts();
+        InterfaceTail();
         Children();
         std::cout << "STREAM_SUMMARY checks=" << checks << " errors=0\n";
         return 0;

@@ -320,7 +320,6 @@ bool CI3DScreenMission::Autosave()
         if (theSettings.nDoAutosave)
             CI3DScreenSaveLoad::QuickSave("savea", true);
         bNeedAutosave = false;
-        pI3D->CheckTutorial();
     }
     return true;
 }
@@ -907,9 +906,6 @@ void CI3DScreenMission::OnIdle()
 
     CI3DScreen::OnIdle();
 
-    // Подсказка ждёт, пока уйдёт картинка загрузки, иначе она вклинивается посреди неё.
-    if (OwnedRender::E2LoadRevealSettled(owned::bridge_current_world_epoch()))
-        pI3D->CheckMissionTutorials();
 
     if (bDoCheckExit)
     {
@@ -1895,10 +1891,6 @@ void CI3DScreenMission::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         pMap->NormalizeCamera();
         break;
 
-    case KA_TUTORIAL_SCRIPT:
-        pI3D->CheckMissionTutorials(true);
-        SetProcessed();
-        break;
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////

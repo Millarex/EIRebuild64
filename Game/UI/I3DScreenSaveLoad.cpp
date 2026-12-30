@@ -259,8 +259,6 @@ void CI3DScreenSaveLoad::OnActivate()
     RedrawSlots();
     ReloadPicture();
 
-    if (!bIntro)
-        pI3D->CheckTutorial();
 }
 ////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenSaveLoad::OnDeactivate()
@@ -286,10 +284,6 @@ void CI3DScreenSaveLoad::OnExitFromModal(DWORD dwRetValue)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-LPCTSTR CI3DScreenSaveLoad::GetTutorialScreenName()
-{
-    return 0;
-}
 ////////////////////////////////////////////////////////////////////////////////
 BOOL CI3DScreenSaveLoad::Draw(CRenderer *pRend)
 {
@@ -342,7 +336,6 @@ void CI3DScreenSaveLoad::OnIdle()
         if (fIntroTime > 1)
         {
             bIntro = false;
-            pI3D->CheckTutorial();
         }
     }
     int n;

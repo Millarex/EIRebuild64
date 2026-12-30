@@ -71,7 +71,7 @@ public:
     }
     virtual void OnActivate();
     virtual void OnDeactivate();
-    virtual LPCTSTR GetTutorialScreenName();
+    bool CanOpenWiki() const override { return true; }
 
     void SetParams(LPCTSTR pszZone, ZONE_ENTRANCES *pEntr = 0, BOOL bFromGM = FALSE,
                    BOOL bFromBase = FALSE);

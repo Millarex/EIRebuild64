@@ -42,7 +42,7 @@
 | `CI3DScreenSaveLoad` | [I3DScreenSaveLoad](../../Game/UI/I3DScreenSaveLoad.cpp) | Сохранение и загрузка | Модально |
 | `CI3DScreenOptions` | [I3DScreenOptions](../../Game/UI/I3DScreenOptions.cpp) | Настройки и клавиши | Модально |
 | `CI3DScreenObjectives` | [I3DScreenObjectives](../../Game/UI/I3DScreenObjectives.cpp) | Задания и выбор входа в зону | Модально |
-| `CI3DScreenTutorial` | [I3DScreenTutorial](../../Game/UI/I3DScreenTutorial.cpp) | Обучающие окна | Модально |
+| `WikiScreen` | [I3DMain](../../Game/UI/I3DMain.cpp#L800) | Справочник | Модально |
 | `CI3DScreenMessageBox` | [I3DScreenMessageBox](../../Game/UI/I3DScreenMessageBox.cpp) | Вопрос или сообщение | Модально |
 
 `CI3DLevelMessageBox` выбора сложности лежит в файле главного меню. Общая часть лагеря, `CI3DItemScreen` и окно сведений о
@@ -190,8 +190,9 @@ Esc и камеру, и последним назначенные действи
 добавить в таблицу, `GetParameters`, `ApplyParameters` и в чтение и запись
 [GeneralSettings](../../Game/Core/GeneralSettings.cpp).
 
-**Обучение.** Окна экрана открывает `CheckTutorial` по имени из `GetTutorialScreenName`, окна сценария
-`CheckMissionTutorials`. Что уже показано, хранится в `tutorial.ini` и в сохранении.
+**Справочник.** Действие `KA_WIKI` сохраняет старое имя `tutorial_script` в keyboard.ini.
+Экраны разрешают вызов через `CanOpenWiki()`. Автопоказа нет. Старый tutorial.ini игнорируется.
+Поля обучения в сохранениях читаются для совместимости и записываются пустыми.
 
 ## События из скриптов карты
 
@@ -200,7 +201,7 @@ Esc и камеру, и последним назначенные действи
 | Событие | Действие |
 |---|---|
 | `say <реплика> [кто]`, `say_block` | Реплика героя и текст в сообщениях |
-| `tutorial <имя>` | Окно обучения |
+| `tutorial <имя>` | Команда старых миссий игнорируется |
 | `briefing <имя>` | Брифинг, работает на экране базы |
 | `gameover [заголовок] [текст]` | Окно поражения |
 | `endofgame` | Окно конца игры. На базе показывается как поражение, см. ниже |

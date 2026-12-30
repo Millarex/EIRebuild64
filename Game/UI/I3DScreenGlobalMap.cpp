@@ -366,8 +366,6 @@ void CI3DScreenGlobalMap::OnActivate()
 
     // Автозапись делает OnIdle: в первом кадре на экране ещё свет прошлой локации и нет участков карты.
     nAutosaveFrames = 0;
-    if (!bNeedAutosave)
-        pI3D->CheckTutorial();
     const double activationMs = std::chrono::duration<double, std::milli>(
         std::chrono::steady_clock::now() - activationStart).count();
     PROCESS_MEMORY_COUNTERS_EX memoryAfter = {}; memoryAfter.cb = sizeof(memoryAfter);
@@ -390,7 +388,6 @@ void CI3DScreenGlobalMap::TakeAutosave()
     bNeedAutosave = false;
     if (theSettings.nDoAutosave)
         CI3DScreenSaveLoad::QuickSave("saveb", true);
-    pI3D->CheckTutorial();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenGlobalMap::OnDeactivate()
@@ -421,13 +418,6 @@ void CI3DScreenGlobalMap::OnExitFromModal(DWORD dwRetValue)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-LPCTSTR CI3DScreenGlobalMap::GetTutorialScreenName()
-{
-    if (nCampState == 1)
-        return "global_map_nocamp";
-    else
-        return "global_map";
-}
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenGlobalMap::ApplyCloudsParams()
 {

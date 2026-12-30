@@ -250,7 +250,6 @@ void CI3DScreenObjectives::OnActivate()
         ChangeZone(szAllZones[nCurZone]);
     }
 
-    pI3D->CheckTutorial();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenObjectives::ChangeZone(LPCTSTR pszZoneName)
@@ -455,13 +454,6 @@ void CI3DScreenObjectives::OnDeactivate()
     pI3D->GetRenderer()->SetRenderState(D3DRENDERSTATE_ALPHAREF, dwTempAlpha);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-LPCTSTR CI3DScreenObjectives::GetTutorialScreenName()
-{
-    if (bFromGM)
-        return "quest_global_map";
-    else
-        return "quest_mission";
-}
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenObjectives::RedrawObjectivesList()
 {

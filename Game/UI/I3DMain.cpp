@@ -37,8 +37,8 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "I3DScreenGlobalMap.h"
 #include "I3DScreenBase.h"
 #include "I3DScreenEndGame.h"
-#include "I3DScreenTutorial.h"
 #include "wiki.h"
+#include "../Save/LegacyInterface.h"
 #include "I3DScreenObjectives.h"
 #include "I3DScreenMessageBox.h"
 
@@ -207,23 +207,6 @@ void CInterface3D::Init(CRenderer *pNewRend)
 
     bNeedAutosave = false;
 
-    CStdioFile file;
-    CString tutorialPath = IWorld.GetWorkPath() + "config\\tutorial.ini";
-    std::string resolvedTutorialPath = RuntimePaths64::ConfigRead("tutorial.ini", ModRuntime::ConfigPath((LPCSTR)tutorialPath).c_str());
-    if (file.Open(resolvedTutorialPath.c_str(), CFile::modeRead | CFile::typeText))
-    {
-        CString szStr;
-        CStringArray szStrArray;
-        while (file.ReadString(szStr))
-        {
-            NStrProc::SplitStringMulti(szStr, szStrArray, ' ');
-            if (szStrArray.GetSize() > 1)
-                tutorials[szStrArray[0]] = atoi(szStrArray[1]);
-        }
-        file.Close();
-    }
-    nLastMissionTutorialPage = 0;
-
     pSurfaceFPS = 0;
     fRefreshFPSTime = 0;
     dwLastUpdateTime = timeGetTime();
@@ -240,19 +223,6 @@ void CInterface3D::Fini()
     OwnedRender::E1TextInterfaceEnd();
     OwnedRender::E3RetireInterface();
     DestroyScreens();
-
-    CStdioFile file;
-    if (!AgentBackground::Enabled() && file.Open(RuntimePaths64::Config("tutorial.ini").string().c_str(),
-                  CFile::modeCreate | CFile::modeWrite))
-    {
-        CString szStr;
-        for (auto it = tutorials.begin(); it != tutorials.end(); ++it)
-        {
-            szStr.Format("%s %d\n", static_cast<LPCSTR>(it->first), it->second);
-            file.WriteString(szStr);
-        }
-        file.Close();
-    }
 
     pSurfaceFPS = 0;
 
@@ -856,7 +826,7 @@ public:
             return;
         if (key == VK_ESCAPE && owned::wiki::dismiss_image())
             return;
-        if (key == VK_ESCAPE || NKeyMap::keyMap[flags & 0x1ff] == KA_TUTORIAL_SCRIPT)
+        if (key == VK_ESCAPE || NKeyMap::keyMap[flags & 0x1ff] == KA_WIKI)
             pI3D->ExitFromModal();
         else if (key == VK_F2)
             owned::wiki::reload();
@@ -872,9 +842,8 @@ void CInterface3D::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         pScreens.back()->OnKeyDown(nChar, nRepCnt, nFlags);
         return;
     }
-    if (!pScreens.empty() && !pConsole->IsVisible() && NKeyMap::keyMap[nKey] == KA_TUTORIAL_SCRIPT &&
-        (dynamic_cast<CI3DScreenMission*>(pScreens.back()) || dynamic_cast<CI3DScreenCamp*>(pScreens.back()) ||
-         pScreens.back()->GetTutorialScreenName()))
+    if (!pScreens.empty() && !pConsole->IsVisible() && NKeyMap::keyMap[nKey] == KA_WIKI &&
+        pScreens.back()->CanOpenWiki())
     {
         if (!(nFlags & 0x4000))
             DoModal(dbgnew WikiScreen(this), true, false);
@@ -926,21 +895,6 @@ void CInterface3D::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
     if (!pScreens.empty())
         pScreens.back()->OnKeyDown(nChar, nRepCnt, nFlags);
 
-    if (!pScreens.empty() && !pScreens.back()->GetProcessed())
-        switch (NKeyMap::keyMap[nFlags & 0x1ff])
-        {
-        case KA_TUTORIAL_SCRIPT:
-            CheckTutorial(true);
-            break;
-#ifndef NODEBUGINFO
-        case KA_DEBUG_SHOT: {
-        }
-        break;
-        case KA_DEBUG_SHOT_SEQ:
-            break;
-
-#endif // NODEBUGINFO
-        }
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CInterface3D::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags)
@@ -1110,9 +1064,7 @@ void CInterface3D::StringEvent(LPCTSTR pszMsg)
         }
         else if (szTmpArray[0] == "tutorial")
         {
-            if (szTmpArray.GetSize() < 2)
-                return;
-            missionTutorials.push_back(szTmpArray[1]);
+            // Legacy mission command. Consume it without opening a screen.
         }
         else if (szTmpArray[0] == "briefing")
         {
@@ -1171,25 +1123,7 @@ void CInterface3D::Load(CSave &file)
 
     file.Read(nSpeed);
 
-    if (file.GetVersion() < 86)
-        return;
-
-    int n, nTmp;
-    CString szTmp;
-    file.Read(n);
-    for (int i = 0; i < n; i++)
-    {
-        file.Read(szTmp);
-        file.Read(nTmp);
-    }
-
-    file.Read(szLastMissionTutorial);
-    if (file.GetVersion() < 93)
-        return;
-    file.Read(nLastMissionTutorialPage);
-    if (file.GetVersion() < 95)
-        return;
-    file.Read(szLastReceivedQuest);
+    LegacyInterface::ReadTail(file, szLastReceivedQuest);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CInterface3D::Store(CSave &file)
@@ -1201,71 +1135,13 @@ void CInterface3D::Store(CSave &file)
     file.Write(nTextMode);
     file.Write(nSpeed);
 
-    int nTmp = 0;
-    file.Write(nTmp);
-
-    file.Write(szLastMissionTutorial);
-    file.Write(nLastMissionTutorialPage);
-
-    file.Write(szLastReceivedQuest);
+    LegacyInterface::WriteTail(file, szLastReceivedQuest);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CInterface3D::StoreSpecific()
 {
     if (!pScreens.empty())
         pScreens[0]->StoreSpecific();
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CInterface3D::CheckTutorial(bool bForce)
-{
-    if (pScreens.empty())
-        return;
-
-    LPCTSTR pszName = pScreens.back()->GetTutorialScreenName();
-    if (!pszName)
-        return;
-
-    int nPos = -1;
-    auto it = tutorials.find(pszName);
-    if (it != tutorials.end())
-        nPos = it->second;
-    else
-        tutorials[pszName] = 0;
-
-    if (!theSettings.nShowTutorial && !bForce)
-        return;
-    if (bForce || nPos < 0)
-    {
-        CI3DScreenTutorial *pScr = dbgnew CI3DScreenTutorial(this, pszName, nPos);
-        DoModal(pScr, true, false);
-    }
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CInterface3D::CheckMissionTutorials(bool bForce)
-{
-    bool bNewTut = false;
-    if (!bForce && !missionTutorials.empty())
-    {
-        auto it = missionTutorials.begin();
-        CString szTut(*it);
-        missionTutorials.erase(it);
-        szLastMissionTutorial = szTut;
-        nLastMissionTutorialPage = 0;
-        bNewTut = true;
-    }
-
-    if (!bForce && !bNewTut)
-        return;
-
-    if (szLastMissionTutorial.IsEmpty())
-        return;
-
-    if (!theSettings.nShowTutorial && !bForce)
-        return;
-    CI3DScreenTutorial *pScr = dbgnew CI3DScreenTutorial(this, szLastMissionTutorial,
-                                                         nLastMissionTutorialPage, true);
-    pScr->CaptureMission(pScreens.size()==1?pScreens.back():nullptr);
-    DoModal(pScr, true, false);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 bool CInterface3D::IsConsoleVisible() const { return pConsole && pConsole->IsVisible(); }

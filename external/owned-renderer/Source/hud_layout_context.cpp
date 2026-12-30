@@ -823,32 +823,6 @@ bool HudLayoutContext::message_text_rect(RECT& placed,float& text_scale) noexcep
     if(!message_layout(geometry,text_scale))return false;
     placed=geometry.text;return true;
 }
-bool HudLayoutContext::tutorial_bounds(const TutorialTarget& target,HudPanelBounds& bounds) noexcept {
-    struct Reader {
-        HudLayoutContext& c;
-        const HudNativePanel* object=nullptr;
-        unsigned panel=0;
-        bool select(HudPanel role,HudPanelBounds& b) noexcept {
-            panel=unsigned(role);object=c.current_panel(panel);
-            return object && c.widescreen_hud_panel_bounds(role,b);
-        }
-        unsigned count() const noexcept {return object->native_count;}
-        int skill_type(unsigned slot) const noexcept {return slot<object->slots.size()?object->slots[slot].semantic_type:INT_MIN;}
-        RECT slot_rect(unsigned slot) const noexcept {
-            if(slot>=object->slots.size())return {};
-            auto r=object->slots[slot].rect;OffsetRect(&r,object->slots[slot].shift.x,object->slots[slot].shift.y);return r;
-        }
-        bool slot_bounds(unsigned slot,HudPanelBounds& b) noexcept {return c.slot_screen_bounds(panel,slot,object,b);}
-        const widescreen::Layout& layout() const noexcept {return c.g_layout;}
-        widescreen::Anchors anchor() const noexcept {return kPanelRoles[panel].anchor;}
-        widescreen::HudComposition composition() noexcept {return c.panel_composition(panel,object);}
-        HeaderLayout header(const HudPanelBounds&) noexcept {return c.header_layout(HudPanel(panel));}
-        float slide() const noexcept {return object->slide;}
-        void visible(const HeaderLayout& h,HudPanelBounds& b) noexcept {tutorial_visible_bounds(HudPanel(panel),object->slide,h,b);}
-        void control_target(unsigned area,const HeaderLayout& h,float& x,float& y) noexcept {c.header_control_target(HudPanel(panel),area,h,x,y);}
-    } reader{*this};
-    return resolve_tutorial_target(target,reader,bounds);
-}
 void HudLayoutContext::set_quest_items(const QuestItemSettings& settings) noexcept {
     g_quest_items.scale_percent=std::clamp(settings.scale_percent,50.f,300.f);
     g_quest_items.x_percent=settings.x_percent<0.f?-1.f:std::clamp(settings.x_percent,0.f,100.f);

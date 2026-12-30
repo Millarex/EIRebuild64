@@ -30,7 +30,6 @@ public:
     }
     CI3DScreenMessageBox(CInterface3D *pI, LPCTSTR pszTitleID, LPCTSTR pszTextID, DWORD dwPar,
                          DWORD dwFlags = MBF_OK | MBF_CANCEL, int nFormat = DT_CENTER);
-    CI3DScreenMessageBox(CInterface3D *pI, LPCTSTR pszTutorialID);
     virtual void OnActivate();
     virtual void OnDeactivate();
 

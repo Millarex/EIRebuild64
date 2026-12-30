@@ -165,7 +165,6 @@ SGeneralSettings::SGeneralSettings()
     nDrawVisibleOnly = 1;
     nDrawPath = 1;
     nDrawFlyingHP = 1;
-    nShowTutorial = 1;
     nDoAutosave = 1;
     fToolTipTime = 0.5f;
     nSwitchFilters = 1;
@@ -406,8 +405,6 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
     nDrawVisibleOnly = reg.GetInt(szGameSpecificSettings, "DrawVisibleOnly", nDrawVisibleOnly);
     nDrawPath = reg.GetInt(szGameSpecificSettings, "DrawPath", nDrawPath);
     nDrawFlyingHP = reg.GetInt(szGameSpecificSettings, "DrawFlyingHP", nDrawFlyingHP);
-    if(!ModRuntime::Resources()||!ModRuntime::Resources()->ForceTutorial())
-        nShowTutorial = reg.GetInt(szGameSpecificSettings, "ShowTutorial", nShowTutorial);
     nDoAutosave = reg.GetInt(szGameSpecificSettings, "Autosave", nDoAutosave);
     fToolTipTime = reg.GetFloat(szGameSpecificSettings, "ToolTip Time", fToolTipTime);
     nSwitchFilters = reg.GetInt(szGameSpecificSettings, "SwitchFilters", nSwitchFilters);
@@ -609,7 +606,6 @@ void SGeneralSettings::WriteSettingsToFile(LPCSTR szSettingsFileName)
     reg.SetInt(szGameSpecificSettings, "DrawVisibleOnly", nDrawVisibleOnly);
     reg.SetInt(szGameSpecificSettings, "DrawPath", nDrawPath);
     reg.SetInt(szGameSpecificSettings, "DrawFlyingHP", nDrawFlyingHP);
-    reg.SetInt(szGameSpecificSettings, "ShowTutorial", nShowTutorial);
     reg.SetInt(szGameSpecificSettings, "Autosave", nDoAutosave);
     reg.SetFloat(szGameSpecificSettings, "ToolTip Time", fToolTipTime);
     reg.SetInt(szGameSpecificSettings, "SwitchFilters", nSwitchFilters);
@@ -861,7 +857,6 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
     nDrawVisibleOnly = reg.GetInt(szGameSpecificSettings, "DrawVisibleOnly", nDrawVisibleOnly);
     nDrawPath = reg.GetInt(szGameSpecificSettings, "DrawPath", nDrawPath);
     nDrawFlyingHP = reg.GetInt(szGameSpecificSettings, "DrawFlyingHP", nDrawFlyingHP);
-    nShowTutorial = reg.GetInt(szGameSpecificSettings, "ShowTutorial", nShowTutorial);
     nDoAutosave = reg.GetInt(szGameSpecificSettings, "Autosave", nDoAutosave);
     fToolTipTime = reg.GetFloat(szGameSpecificSettings, "ToolTip Time", fToolTipTime);
     nSwitchFilters = reg.GetInt(szGameSpecificSettings, "SwitchFilters", nSwitchFilters);
@@ -1064,7 +1059,6 @@ void SGeneralSettings::WriteSettingsToRegistry(LPCSTR pszRegistryKey)
     reg.SetInt(szGameSpecificSettings, "DrawVisibleOnly", nDrawVisibleOnly);
     reg.SetInt(szGameSpecificSettings, "DrawPath", nDrawPath);
     reg.SetInt(szGameSpecificSettings, "DrawFlyingHP", nDrawFlyingHP);
-    reg.SetInt(szGameSpecificSettings, "ShowTutorial", nShowTutorial);
     reg.SetInt(szGameSpecificSettings, "Autosave", nDoAutosave);
     reg.SetFloat(szGameSpecificSettings, "ToolTip Time", fToolTipTime);
     reg.SetInt(szGameSpecificSettings, "SwitchFilters", nSwitchFilters);

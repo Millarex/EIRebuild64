@@ -147,7 +147,6 @@ public:
     float ManaBonus(const SRPGUserUnitStats&);
     float ChargeExperience(float exp,int count) const { return settingsProfile.Experience(exp,count); }
     int AutomaticSkillLimit(int index,bool nativeRedraw=false) const { return settingsProfile.SkillLimit(index,nativeRedraw); }
-    bool ForceTutorial() const { return forceTutorial; }
     void SpellTooltipOverrides(CUnit* server,ModSpellTooltip::Values&,float& durationTicks);
     void RecalcShops(SShopSet&,bool lmp);
     int ShopConstructLimit(int shop);
@@ -287,7 +286,6 @@ private:
     float experienceLimit=-1.0f;
     ModSettingsPolicy::Profile settingsProfile;
     ModSpellAddon::Profile spellAddon;
-    bool forceTutorial=false;
     std::string gameDebugFile;
     FalloutSettings falloutSettings;
     float magicRandomLimit=-1.0f;

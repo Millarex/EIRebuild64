@@ -570,9 +570,6 @@
     <ClCompile Include="Game\UI\I3DScreenSaveLoad.cpp">
       <Filter>Game\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Game\UI\I3DScreenTutorial.cpp">
-      <Filter>Game\UI</Filter>
-    </ClCompile>
     <ClCompile Include="Game\Diagnostics\DebugAlloc.cpp">
       <Filter>Game\Diagnostics</Filter>
     </ClCompile>
@@ -682,6 +679,9 @@
       <Filter>Game\Math</Filter>
     </ClInclude>
     <ClInclude Include="Game\Save\SaveLoader.h">
+      <Filter>Game\Save</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Save\LegacyInterface.h">
       <Filter>Game\Save</Filter>
     </ClInclude>
     <ClInclude Include="Game\Resources\SimpleCryptographer.h">
@@ -961,9 +961,6 @@
       <Filter>Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Game\UI\I3DScreenSaveLoad.h">
-      <Filter>Game\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\UI\I3DScreenTutorial.h">
       <Filter>Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Game\UI\I3DScrollBar.h">

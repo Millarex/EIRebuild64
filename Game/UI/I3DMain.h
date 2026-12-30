@@ -88,7 +88,6 @@ private:
     bool bSavedScreenPending = false;
     bool bActivatingSavedScreen = false;
 
-    std::list<CString> missionTutorials;
 
 
 public:
@@ -101,9 +100,6 @@ public:
     int nSpeed;
     CombatCaptions::Log combatLog; // text of the combat tab, not saved
 
-    std::map<CString, int> tutorials;
-    CString szLastMissionTutorial;
-    int nLastMissionTutorialPage;
     CString szLastReceivedQuest;
 
 public:
@@ -152,9 +148,6 @@ public:
     void SetModalPause(bool bPause) { bModalPause = bPause; }
 
 
-    // tutorial
-    void CheckTutorial(bool bForce = false);
-    void CheckMissionTutorials(bool bForce = false);
 
     // fonts
     CFont *GetFont(int i) { return pTTFonts[i]; }

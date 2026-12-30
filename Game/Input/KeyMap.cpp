@@ -180,8 +180,7 @@ SKbdActionDesc NKeyMap::allActions[TOTAL_NUM_KBD_ACTIONS] = {
     //	{ KA_SELECT5, "select5", OG_SELECT, 4 },
     //	{ KA_SELECT6, "select6", OG_SELECT, 5 },
     { KA_SELECTALL, "select_all", OG_SELECT, 4 },
-    //	{ KA_TUTORIAL_INTERFACE, "tutorial_interface", OG_GAME, 9 },
-    { KA_TUTORIAL_SCRIPT, "tutorial_script", OG_WINDOWS, 10 },
+    { KA_WIKI, "tutorial_script", OG_WINDOWS, 10 }, // Keep existing keyboard.ini bindings.
 #ifndef NODEBUGINFO
     // DEBUG{
     { KA_DEBUG_SHOT, "debug_shot", OG_DEBUG1, 0 },
@@ -230,7 +229,6 @@ SGameOptionDesc NKeyMap::allOptions[TOTAL_NUM_GAME_OPTIONS] = {
     { OPTION_CONTRAST, "contrast", OPTION_TYPE_SCROLL, 100, OG_VIDEO, 11 },
     { OPTION_GAMMA, "gamma", OPTION_TYPE_SCROLL, 100, OG_VIDEO, 12 },
     { OPTION_SHOW_FLYINGHP, "show_flying_hp", OPTION_TYPE_SWITCH, 2, OG_VIDEO, 8 },
-    { OPTION_SHOW_TUTORIAL, "show_tutorial", OPTION_TYPE_SWITCH, 2, OG_WINDOWS, 11 },
     { OPTION_AUTOSAVE, "autosave", OPTION_TYPE_SWITCH, 2, OG_GAME, 11 },
     { OPTION_TOOLTIP_TIME, "tooltip_time", OPTION_TYPE_SCROLL, 20, OG_SENS, 4 },
     { OPTION_SWITCH_FILTERS, "switch_filters", OPTION_TYPE_SWITCH, 2, OG_GAME, 12 },

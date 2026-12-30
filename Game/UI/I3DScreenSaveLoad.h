@@ -85,7 +85,6 @@ public:
     virtual void OnActivate();
     virtual void OnDeactivate();
     virtual void OnExitFromModal(DWORD dwRetValue);
-    virtual LPCTSTR GetTutorialScreenName();
 
     static void QuickSave(LPCTSTR pszSlotName, bool bIsAuto = false);
     static CString LatestSlot();

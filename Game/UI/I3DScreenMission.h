@@ -174,6 +174,7 @@ public:
     virtual void OnLButtonUp(UINT nFlags, CPoint point);
     virtual void OnMouseMove(UINT nFlags, CPoint point);
     virtual void OnLButtonDblClk(UINT nFlags, CPoint point);
+    bool CanOpenWiki() const override { return true; }
     virtual void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
     virtual void OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags);
     virtual BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);

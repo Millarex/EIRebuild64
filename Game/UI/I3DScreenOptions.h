@@ -104,7 +104,7 @@ public:
     virtual void OnActivate();
     virtual void OnDeactivate();
     virtual void OnExitFromModal(DWORD dwRetValue);
-    virtual LPCTSTR GetTutorialScreenName();
+    bool CanOpenWiki() const override { return !bKeyInput; }
 
     void SetParams(bool bIntroAnim) { bIntro = bIntroAnim; }
 

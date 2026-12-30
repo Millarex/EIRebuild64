@@ -144,7 +144,6 @@ public:
                               // units)
     int nDrawPath;            // draw expected path as a dots
     int nDrawFlyingHP;
-    int nShowTutorial;
     int nDoAutosave;
     float fToolTipTime; // time (in seconds) to appear tooltip
     int nSwitchFilters; // switch inventory filters when dropping items
