@@ -78,6 +78,7 @@
 
 ## Ресурсы и форматы
 
+- [Модели glTF: что уже есть и как работает](assets/gltf-models.md)
 - [Экспорт из Blender](assets/character-export.md) и [профиль human.v1](assets/character-profile.md)
 - [Экипировка glTF](assets/gltf-equipment.md) и [материалы](assets/gltf-equipment-materials.md)
 - [Вторичная анимация Налы](assets/nala-secondary-physics.md)
