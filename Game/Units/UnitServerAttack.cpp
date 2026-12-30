@@ -1697,8 +1697,7 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
 void CUnitServer::ShowFoundPath(CAIFullRoute &move, const CPlot3D &ptDest, int pathType,
                                 int pathResult, float fpShowLeng)
 {
-    auto* rider=lpUnit->MountedRider();
-    CPlayer *pPlayer = rider ? rider->GetOwner() : lpUnit->GetOwner();
+    CPlayer *pPlayer = lpUnit->GetOwner();
     if (!pPlayer)
         return;
     CPlayer::EPathType type = (CPlayer::EPathType)pathType;

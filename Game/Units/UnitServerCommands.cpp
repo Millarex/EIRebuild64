@@ -576,7 +576,6 @@ void CUnitServer::CmdMoveTo(const CPlot3D &ptDest, bool bRun, bool bGroupCmd, fl
     nextCommand.ptTarget.z = fpMaxPathDist;
 
     CPlayer *pPlayer = lpUnit->GetOwner();
-    if (auto* rider=lpUnit->MountedRider()) pPlayer=rider->GetOwner();
     if (pPlayer && ptDest.z != -1313)
     {
         if (!pWS->IsCombatPause())
@@ -782,8 +781,6 @@ void CUnitServer::CmdNewPose(EUnitPose pose)
                            lpUnit->GetCPX(), lpUnit->GetCPY());
     nBoredCounter = 0;
     lpUnit->wishPose = pose;
-    if(auto* horse=lpUnit->RiddenMount())
-        static_cast<CUnitServer*>(horse->GetUnitSpecific())->NotifyModSpeedChanged();
     if (LcCanChangePose(pose))
     {
         if (pose != UP_RUN || rpgUnitStats.CanRun(true) == ECR_CAN_RUN)

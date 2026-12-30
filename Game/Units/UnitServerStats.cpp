@@ -229,32 +229,12 @@ BOOL CUnitServer::ChangeWeapon(DWORD dwQWeaponIndex)
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-namespace {
-struct RidingExposure {float sound, sight;};
-bool RidingDetection(CUnit* unit,RidingExposure& exposure)
-{
-    auto* horse=unit->RiddenMount();
-    auto* rider=horse ? unit : unit->MountedRider();
-    if(!rider)return false;
-    if(!horse)horse=unit;
-    switch(rider->GetShowPose()) {
-    case UP_RUN: exposure={2.f,2.f};break;
-    case UP_CRAWL:case UP_LAY: exposure={.30f,.90f};break;
-    default: exposure={1.f,1.f};break;
-    }
-    if(!horse->IsMoving())exposure.sound=0;
-    return true;
-}
-}
 float CUnitServer::GetVisionDetect() const
 {
-    RidingExposure riding;
-    return RidingDetection(lpUnit,riding)?riding.sight:rpgUnitStats.percepts[RPGS_SIGHT].fpEffectiveValue*fpModVision;
+    return rpgUnitStats.percepts[RPGS_SIGHT].fpEffectiveValue*fpModVision;
 }
 float CUnitServer::GetFSSoundDetect() const
 {
-    RidingExposure riding;
-    if(RidingDetection(lpUnit,riding))return riding.sound;
     // Щит в руке шумит. Считается здесь, а не при пересчёте характеристик: смена оружия их не пересчитывает.
     float shield=1;
     if(NewCombat::Enabled()&&lpUnit->GetOwner())if(auto*item=NewCombat::ShieldInHand(*lpUnit))

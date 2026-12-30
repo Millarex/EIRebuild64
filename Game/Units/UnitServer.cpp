@@ -360,7 +360,7 @@ int CUnitServer::Segment()
                 AddUpdateMask(CMapObject::VLD_MASK_UNIT_STATS);
             }
        //
-        if (!lpUnit->RiddenMount()) CreateFootstep();
+        CreateFootstep();
         UseContinousSpells();
         // CRAP перерасчет заметности объекта
         if (lpUnit->IsHero()) //>CheckFlag( UNIT_RECALC_DETECT ) )

@@ -640,7 +640,6 @@ void CUnitServer::L1ExecMove()
     // run state processing (here we determine if unit is running or not)
     if (!lpUnit->bMoving)
         return;
-    if(auto* rider=lpUnit->MountedRider())wishPose.bRun=rider->GetShowPose()==UP_RUN;
     if (currentPose.pose != UP_STAND || wishPose.pose != UP_STAND)
         return;
     // В новом бою бег бесплатный, за него платит только остановленное восстановление.
