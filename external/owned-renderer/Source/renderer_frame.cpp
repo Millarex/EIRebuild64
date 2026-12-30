@@ -2125,7 +2125,7 @@ HRESULT Renderer::present_frame_d3d12(const ScenePresentInputs* inputs){
  fg_upscaler_valid_=false;
  if(fg_frame_image_){transition_profile_pass("fg_frame_composite");d3d12_->composite_frame_image();transition_profile_pass("present_bookkeeping");}
  world_output_this_present_=hudless_this_present_=false;
- {std::string package;if(take_diagnostics_package_result(package))debug_overlay_.add_graphics_reset_notice(package.c_str());} // Shift+F11's zip path, 20 s
+ {std::string package;if(take_diagnostics_package_result(package))debug_overlay_.answer_notice(package.c_str(),20);} // Shift+F11's zip path, 20 s
  const char* reset_notice=nullptr;
  if(debug_overlay_.graphics_reset_notice_pending()){AmbientWorldSource world;
   reset_notice=debug_overlay_.graphics_reset_notice(bridge_ambient_world_source(world)&&world.terrain);}
@@ -2546,7 +2546,7 @@ HRESULT Renderer::present_frame(const ScenePresentInputs* inputs){
  // (with critter labels on it waits for the overlay pass below).
  const HarnessRequest harness_request=[&]{const frame_acct::Scope scope(frame_acct::pf_harness);return step_test_harness(inputs);}();
  // Over-budget safety net: the one-time reset notice once a world is on screen.
- {std::string package;if(take_diagnostics_package_result(package))debug_overlay_.add_graphics_reset_notice(package.c_str());} // Shift+F11's zip path, 20 s
+ {std::string package;if(take_diagnostics_package_result(package))debug_overlay_.answer_notice(package.c_str(),20);} // Shift+F11's zip path, 20 s
  const char* reset_notice=nullptr;
  if(debug_overlay_.graphics_reset_notice_pending()){AmbientWorldSource world;
   reset_notice=debug_overlay_.graphics_reset_notice(bridge_ambient_world_source(world)&&world.terrain);}

@@ -13,6 +13,8 @@
 #include <deque>
 #include <iterator>
 #include <mutex>
+#include <functional>
+#include <string_view>
 #include <unordered_map>
 
 namespace remote { void host_log(const char* format, ...); }
@@ -32,13 +34,17 @@ const char* kind_name(MemoryKind kind) noexcept {
 
 struct Site {
     MemoryKind kind = MemoryKind::other;
-    USHORT frames = 0;
+    const char* pass = "none";
+    USHORT frames = 0;  // 0 outside developer mode
     void* stack[kFrames]{};
     std::atomic<std::int64_t> bytes{0}, count{0}, peak{0};
+    std::atomic<std::int64_t> requested_bytes{0}, requested_count{0};  // since the start, released ones too
 };
 
 std::mutex g_lock;
-std::deque<Site> g_sites;  // never shrinks: a few hundred creation sites at most
+// Never shrinks: a few hundred creation sites at most. Never destroyed: an
+// object released while the process exits still takes its bytes off here.
+std::deque<Site>& g_sites = *new std::deque<Site>;
 std::unordered_map<std::uint64_t, Site*> g_by_key;
 
 // Held by the object as private data: the runtime releases it with the object.
@@ -129,6 +135,7 @@ void report_creation(MemoryKind kind, std::int64_t bytes, double ms) {
 
 // Developer mode only (EI_RENDERER_DEVELOPER, as renderer_developer_mode):
 // the accounting captures a stack per tracked resource and allocation.
+// Without it resources are still counted, by kind and creating pass.
 bool memory_accounting() noexcept {
     static const bool on = [] {
         char value[8]{};
@@ -164,11 +171,11 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, c
     const std::int64_t bytes = allocation_bytes(device, object, kind);
     if (bytes <= 0) return;
     report_creation(kind, bytes, ms);
-    if (!memory_accounting()) return;
+    const char* const pass = t_background ? "background" : g_creation_pass.load();
     void* stack[kFrames]{};
     ULONG hash = 0;
-    const USHORT frames = RtlCaptureStackBackTrace(1, kFrames, stack, &hash);
-    const std::uint64_t key = (std::uint64_t(hash) << 8) | std::uint64_t(kind);
+    const USHORT frames = memory_accounting() ? RtlCaptureStackBackTrace(1, kFrames, stack, &hash) : USHORT(0);
+    const std::uint64_t key = ((std::uint64_t(std::hash<std::string_view>{}(pass)) ^ hash) << 8) | std::uint64_t(kind);
     Site* site = nullptr;
     {
         std::lock_guard<std::mutex> guard(g_lock);
@@ -176,6 +183,7 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, c
         if (found == g_by_key.end()) {
             Site& added = g_sites.emplace_back();
             added.kind = kind;
+            added.pass = pass;
             added.frames = frames;
             std::copy(stack, stack + frames, added.stack);
             found = g_by_key.emplace(key, &added).first;
@@ -185,6 +193,8 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, c
     Tag* tag = new Tag(site, bytes);
     site->bytes += bytes;
     ++site->count;
+    site->requested_bytes += bytes;
+    ++site->requested_count;
     if (FAILED(object->SetPrivateDataInterface(kTagGuid, tag))) {  // not held: not counted
         site->bytes -= bytes;
         --site->count;
@@ -197,11 +207,12 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, c
 }
 
 std::vector<std::string> memory_report(std::uint64_t process_local_bytes) {
-    struct Row { const Site* site; std::int64_t bytes, count, peak; };
+    struct Row { const Site* site; std::int64_t bytes, count, peak, requested; };
     std::vector<Row> rows;
     {
         std::lock_guard<std::mutex> guard(g_lock);
-        for (const Site& site : g_sites) rows.push_back({&site, site.bytes.load(), site.count.load(), site.peak.load()});
+        for (const Site& site : g_sites)
+            rows.push_back({&site, site.bytes.load(), site.count.load(), site.peak.load(), site.requested_bytes.load()});
     }
     std::int64_t kinds[std::size_t(MemoryKind::count)]{}, counts[std::size_t(MemoryKind::count)]{};
     std::int64_t local = 0, system = 0;
@@ -225,8 +236,8 @@ std::vector<std::string> memory_report(std::uint64_t process_local_bytes) {
     for (const Row& row : rows) {
         if (shown >= 30 || row.bytes < (1 << 20)) break;
         ++shown;
-        n = std::snprintf(text, sizeof(text), "%.1f MiB live, peak %.1f, %lld objects, %s, rva", mib(row.bytes), mib(row.peak),
-                          static_cast<long long>(row.count), kind_name(row.site->kind));
+        n = std::snprintf(text, sizeof(text), "%.1f MiB live, peak %.1f, %lld objects, %s, pass %s%s", mib(row.bytes), mib(row.peak),
+                          static_cast<long long>(row.count), kind_name(row.site->kind), row.site->pass, row.site->frames ? ", rva" : "");
         for (USHORT f = 0; f < row.site->frames && n > 0 && std::size_t(n) < sizeof(text); ++f) {
             const auto address = reinterpret_cast<std::uintptr_t>(row.site->stack[f]);
             HMODULE module = nullptr;
@@ -237,6 +248,15 @@ std::vector<std::string> memory_report(std::uint64_t process_local_bytes) {
             else
                 n += std::snprintf(text + n, sizeof(text) - std::size_t(n), " ext");
         }
+        lines.emplace_back(text);
+    }
+    // Who asked for the most since the start: a pass that keeps creating what
+    // it soon releases holds little and is not above.
+    std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.requested > b.requested; });
+    for (std::size_t index = 0; index < rows.size() && index < 12; ++index) {
+        const Row& row = rows[index];
+        std::snprintf(text, sizeof(text), "requested since the start %.0f MiB in %lld objects (%.1f MiB live), %s, pass %s", mib(row.requested),
+                      static_cast<long long>(row.site->requested_count.load()), mib(row.bytes), kind_name(row.site->kind), row.site->pass);
         lines.emplace_back(text);
     }
     return lines;

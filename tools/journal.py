@@ -144,6 +144,26 @@ def video_memory(rows):
     section("Общий буфер вершин: удвоился (grown) и забрал место давно не нарисованного (reclaimed)",
             [f"{clock(row.time)}  {row['event'].rsplit('_', 1)[1]}: {row.text.split('detail=', 1)[-1]}"
              for row in rows if row["event"] in ("world_vertices_grown", "world_vertices_reclaimed")])
+    owners(rows)
+
+
+def owners(rows):
+    """Замеры движка: 10 секунд после показа карты, перед уходом с неё и по Shift+F11."""
+    shots, held = [], {}
+    for row in rows:
+        text = row.text.split("detail=", 1)[-1]
+        if row["event"] == "vram_owners_at":
+            shots.append(f"{clock(row.time)} {text}")
+        elif row["event"] == "vram_owners" and shots:
+            owner = re.match(r"([\d.]+) MiB live, .*? objects, (\w+), pass ([\w -]+?)(?:,|$)", text)
+            total = re.match(r"tracked local (\d+) MiB of process (\d+)", text)
+            for name, amount in ([(f"{owner[2]}, {owner[3]}", owner[1])] if owner else
+                                 [("ВСЕГО", total[2]), ("не учтено движком", int(total[2]) - int(total[1]))] if total else []):
+                column = held.setdefault(name, {})
+                column[len(shots) - 1] = column.get(len(shots) - 1, 0) + float(amount)
+    lines = sorted(held.items(), key=lambda item: -max(item[1].values()))
+    section("Кто держит видеопамять, МБ. Столбцы по порядку: " + "; ".join(shots),
+            ["".join(f"{column.get(shot, 0):>7.0f}" for shot in range(len(shots))) + f"  {name}" for name, column in lines])
 
 
 STANDING = {"NAV route_ready", "NAV step_rejected", "NAV blocked", "NAV blocked_stop", "NAV detour", "NAV path_failed", "NAV no_headway"}

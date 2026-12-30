@@ -46,6 +46,7 @@
 #include <string>
 #include <psapi.h>
 #include "error_report.h"
+#include "ui_language.h"
 #include "stall_watchdog.h"
 #include <array>
 
@@ -225,14 +226,14 @@ void Renderer::log_memory_status() noexcept try{
 
 // The D3D12 owner breakdown (#289): live memory by kind and creation site,
 // the largest owned textures, geometry by model and held twice, world and
-// posed vertices. Developer mode, once per load reveal and on Shift+F11:
+// posed vertices. Once per load reveal in developer mode and on Shift+F11:
 // never periodic (#344).
 void Renderer::report_vram_owners() noexcept try{
  if(!d3d12_)return;
  DXGI_QUERY_VIDEO_MEMORY_INFO local{};
  if(adapter3_)adapter3_->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&local);
  {
-  for(const auto& owners:d3d12_->memory_report(local.CurrentUsage))bridge_report_event("vram_owners",owners.c_str());
+  log_memory_owners("on demand (F12, Shift+F11, a developer reveal)");
   struct Named{std::uint64_t bytes;const std::string* key;UINT width,height;DXGI_FORMAT format;};
   std::vector<Named> named;std::uint64_t total=0;std::array<std::uint64_t,3> by_side{};std::array<unsigned,3> count_side{};
   for(const auto& item:native_owned_textures_){const auto& t=item.second;
@@ -440,6 +441,16 @@ void Renderer::report_host_memory() noexcept try{
   }
 }catch(...){}
 
+// Cheap (the counters are kept anyway, no texture or mesh is walked), so
+// every journal says what a map added and what the menu got back.
+void Renderer::log_memory_owners(const char* when) noexcept try{
+ if(!d3d12_)return;
+ DXGI_QUERY_VIDEO_MEMORY_INFO local{};
+ if(adapter3_)adapter3_->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&local);
+ bridge_report_event("vram_owners_at",when);
+ for(const auto& line:d3d12_->memory_report(local.CurrentUsage))bridge_report_event("vram_owners",line.c_str());
+}catch(...){}
+
 // The pools sized at a map load that only grow in play (#289 sizing audit):
 // at a reveal their load-time size, at the map change their size then (the
 // map's peak). D3D12 sizes from the executor's buffers.
@@ -467,7 +478,11 @@ void Renderer::report_host_memory_async() noexcept{
 }
 
 void Renderer::update_vram_budget() noexcept{
- if(take_host_memory_report_request()){report_vram_owners();report_host_memory_async();} // Shift+F11
+ if(take_host_memory_report_request()){ // F12, Shift+F11
+  report_vram_owners();report_host_memory_async();
+  debug_overlay_.answer_notice(ui_text("Memory written to the journal."),6);
+ }
+ if(memory_owners_due_ms_&&GetTickCount64()>=memory_owners_due_ms_){memory_owners_due_ms_=0;log_memory_owners("10 s after the reveal");}
  log_memory_status();
  // Map switch memory (#289): one line at each reveal with the video memory
  // and private commit then and the bytes uploaded while the load held. In
@@ -509,6 +524,7 @@ void Renderer::update_vram_budget() noexcept{
     static_cast<unsigned long long>(native_frame_index_-p.start),mib(local.CurrentUsage),mib(memory.PrivateUsage),uploaded);
    bridge_report_event("map_switch_memory",detail);
    log_map_pools("at the reveal (load-time size)");
+   memory_owners_due_ms_=GetTickCount64()+10000;
    if(!p.start_kinds.empty())bridge_report_event("map_switch_memory",("at the hold's start: "+p.start_kinds).c_str());
    if(!p.peak_kinds.empty())bridge_report_event("map_switch_memory",("at the video memory peak: "+p.peak_kinds).c_str());
    p=SwitchPeak{};

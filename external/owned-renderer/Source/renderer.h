@@ -6342,6 +6342,10 @@ private:
     struct WorldReuseModels { std::uint64_t generation = 0; std::string map; std::unordered_set<std::string> stems; };
     WorldReuseModels world_reuse_previous_, world_reuse_current_;
     void update_world_reuse() noexcept;
+    // Live video memory by kind and by the pass that asked for it, into the
+    // journal: 10 s after each reveal, at the map change, on F12 and Shift+F11.
+    void log_memory_owners(const char* when) noexcept;
+    ULONGLONG memory_owners_due_ms_=0;
     void log_map_pools(const char* when) noexcept; // the load-time-sized pools (#289 sizing audit): at a reveal and at a map change
     void compact_kept_native_geometry() noexcept;
     std::uint64_t native_cache_older_owned_meshes_ = 0;
