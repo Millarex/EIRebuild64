@@ -1,6 +1,7 @@
 #include "battle_settings.h"
 #include "ui_language.h"
 #include "../../../Game/Combat/NewCombatSettings.h"
+#include "../../../Game/AI/CrowdRules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -8,14 +9,48 @@
 
 namespace owned {
 namespace {
+constexpr int kCrowdFirst = NewCombat::kSwitchCount + NewCombat::kSliderCount;
 // The group is registered in one run, so one search finds all of it.
 const RendererOption* battle_options(const RendererConfig& config) noexcept {
     const RendererOption* first = config.find(NewCombat::kEnabledKey);
-    return first && first + NewCombat::kSwitchCount + NewCombat::kSliderCount <= config.options().data() + config.options().size() ? first : nullptr;
+    return first && first + kCrowdFirst + CrowdRules::kSliderCount <= config.options().data() + config.options().size() ? first : nullptr;
 }
 bool shown(const ImGuiTextFilter& filter, const RendererOption& option) {
     return !filter.IsActive() || filter.PassFilter(ui_option_label(option)) || filter.PassFilter(option.label.c_str()) ||
         filter.PassFilter(option.key.c_str());
+}
+// One row: the slider, its name and a tooltip with the initial value.
+template <class Slider>
+void draw_slider(RendererConfig& config, const RendererOption& option, const Slider& slider, float initial) {
+    ImGui::PushID(slider.key);
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * .42f);
+    float value = option.floating_value;
+    if (ImGui::SliderFloat("##value", &value, slider.low, slider.high, slider.format, ImGuiSliderFlags_AlwaysClamp))
+        config.set_floating_point(slider.key, std::round(value / slider.step) * slider.step);
+    const bool hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled);
+    ImGui::SameLine();
+    // A moved value stands out against the initial one.
+    const bool moved = std::fabs(option.floating_value - initial) > slider.step * .5f;
+    if (moved) ImGui::TextColored(ImVec4(1.f, .8f, .3f, 1.f), "%s", ui_option_label(option));
+    else ImGui::TextUnformatted(ui_option_label(option));
+    if (hovered || ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled)) {
+        if (ImGui::BeginTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.f);
+            ImGui::TextUnformatted(ui_option_description(option));
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+            ImGui::TextUnformatted(ui_text("Initial value:"));
+            ImGui::SameLine();
+            ImGui::Text(slider.format, initial);
+            ImGui::PopStyleColor();
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    }
+    ImGui::PopID();
+}
+bool section_header(const ImGuiTextFilter& filter, const char* section) {
+    if (filter.IsActive()) ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+    return ImGui::CollapsingHeader(ui_text(section), ImGuiTreeNodeFlags_DefaultOpen);
 }
 } // namespace
 
@@ -30,6 +65,9 @@ void register_battle_options(RendererConfig& config) {
     for (const auto& slider : NewCombat::kSliders)
         config.register_floating_point(slider.key, slider.label, NewCombat::kOptionGroup, defaults.*slider.field,
             slider.low, slider.high, slider.step, false, slider.help);
+    for (const auto& slider : CrowdRules::kSliders)
+        config.register_floating_point(slider.key, slider.label, NewCombat::kOptionGroup, slider.initial,
+            slider.low, slider.high, slider.step, false, slider.help);
 }
 
 void publish_battle_options(const RendererConfig& config) noexcept {
@@ -41,6 +79,8 @@ void publish_battle_options(const RendererConfig& config) noexcept {
     shared.freeChests.store(option[2].boolean_value, std::memory_order_relaxed);
     for (int i = 0; i < NewCombat::kSliderCount; ++i)
         shared.values[i].store(option[NewCombat::kSwitchCount + i].floating_value, std::memory_order_relaxed);
+    for (int i = 0; i < CrowdRules::kSliderCount; ++i)
+        CrowdRules::kSliders[i].value->store(option[kCrowdFirst + i].floating_value, std::memory_order_relaxed);
 }
 
 void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) {
@@ -51,8 +91,11 @@ void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) 
         if (ImGui::Checkbox(ui_option_label(options[i]), &value)) config.set_boolean(options[i].key.c_str(), value);
         ImGui::SetItemTooltip("%s", ui_option_description(options[i]));
     }
-    if (ImGui::Button(ui_text("Restore the initial values")))
+    if (ImGui::Button(ui_text("Restore the initial values"))) {
         for (const auto& slider : NewCombat::kSliders) config.reset_to_default(slider.key);
+        for (const auto& slider : CrowdRules::kSliders) config.reset_to_default(slider.key);
+    }
+    const NewCombat::Settings defaults;
     const char* section = "";
     bool open = false, any = false;
     for (int i = 0; i < NewCombat::kSliderCount; ++i) {
@@ -62,39 +105,24 @@ void draw_battle_options(RendererConfig& config, const ImGuiTextFilter& filter) 
         any = true;
         if (std::strcmp(section, slider.section) != 0) {
             section = slider.section;
-            if (filter.IsActive()) ImGui::SetNextItemOpen(true, ImGuiCond_Always);
-            open = ImGui::CollapsingHeader(ui_text(section), ImGuiTreeNodeFlags_DefaultOpen);
+            open = section_header(filter, section);
         }
         if (!open) continue;
         // Loot and prices work without the new battle too.
         ImGui::BeginDisabled(!options[0].boolean_value && std::strcmp(section, NewCombat::kLootSection) != 0);
-        ImGui::PushID(slider.key);
-        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * .42f);
-        float value = option.floating_value;
-        if (ImGui::SliderFloat("##value", &value, slider.low, slider.high, slider.format, ImGuiSliderFlags_AlwaysClamp))
-            config.set_floating_point(slider.key, std::round(value / slider.step) * slider.step);
-        const bool hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled);
-        ImGui::SameLine();
-        // A moved value stands out against the initial one.
-        const NewCombat::Settings defaults;
-        const bool moved = std::fabs(option.floating_value - defaults.*slider.field) > slider.step * .5f;
-        if (moved) ImGui::TextColored(ImVec4(1.f, .8f, .3f, 1.f), "%s", ui_option_label(option));
-        else ImGui::TextUnformatted(ui_option_label(option));
-        if (hovered || ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled)) {
-            if (ImGui::BeginTooltip()) {
-                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.f);
-                ImGui::TextUnformatted(ui_option_description(option));
-                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-                ImGui::TextUnformatted(ui_text("Initial value:"));
-                ImGui::SameLine();
-                ImGui::Text(slider.format, defaults.*slider.field);
-                ImGui::PopStyleColor();
-                ImGui::PopTextWrapPos();
-                ImGui::EndTooltip();
-            }
-        }
-        ImGui::PopID();
+        draw_slider(config, option, slider, defaults.*slider.field);
         ImGui::EndDisabled();
+    }
+    // The crowd rules work without the new battle too.
+    open = false;
+    bool headed = false;
+    for (int i = 0; i < CrowdRules::kSliderCount; ++i) {
+        const auto& slider = CrowdRules::kSliders[i];
+        const auto& option = options[kCrowdFirst + i];
+        if (!shown(filter, option)) continue;
+        any = true;
+        if (!headed) { headed = true; open = section_header(filter, CrowdRules::kSection); }
+        if (open) draw_slider(config, option, slider, slider.initial);
     }
     if (!any) ImGui::TextDisabled("%s", ui_text("No matching options."));
 }
