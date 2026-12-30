@@ -112,6 +112,39 @@ inline const Body* Touches(Point from, Point to, float radius, const std::vector
     return nullptr;
 }
 
+// Двое стоящих чужих на пути, между которыми не пройти: это стена. Обходить каждого по очереди значит
+// качаться между ними на месте.
+inline const Body* Gate(const Stride& s, float dx, float dy, float distance, const std::vector<Body>& bodies) {
+    const Body* sides[2]={nullptr,nullptr};
+    float nearest[2]={0,0};
+    for(const auto& body : bodies) {
+        if(!body.solid||body.moving)continue;
+        const float ox=body.at.x-s.from.x, oy=body.at.y-s.from.y, along=ox*dx+oy*dy, aside=ox*dy-oy*dx, need=s.radius+body.radius;
+        if(along<=0||along>=distance||std::fabs(aside)>=need||std::hypot(ox,oy)>=need+.41f)continue;
+        const int side=aside>0;
+        if(sides[side]&&along>=nearest[side])continue;
+        sides[side]=&body; nearest[side]=along;
+    }
+    if(!sides[0]||!sides[1]||std::hypot(sides[0]->at.x-sides[1]->at.x,sides[0]->at.y-sides[1]->at.y)>=2*s.radius+sides[0]->radius+sides[1]->radius)return nullptr;
+    return nearest[0]<nearest[1]?sides[0]:sides[1];
+}
+
+// Идёт ли боец на самом деле. Каждый шаг может удаваться, а место оставаться прежним.
+class Headway {
+    static constexpr unsigned Window = 16; // столько шагов игры даём на разворот и обход
+    Point mark;
+    unsigned steps = 0;
+public:
+    void Reset() { steps=0; }
+    bool Stuck(Point at, float speed, bool crowded) {
+        if(!crowded||!steps) { mark=at; steps=crowded; return false; }
+        if(steps++<Window)return false;
+        const bool stuck=std::hypot(at.x-mark.x,at.y-mark.y)<.25f*speed*Window;
+        mark=at; steps=1;
+        return stuck;
+    }
+};
+
 // Какая часть шага проходит до касания с телом.
 inline float UntilTouch(Point from, Point to, float reach, Point body) {
     const float dx=to.x-from.x, dy=to.y-from.y, ox=from.x-body.x, oy=from.y-body.y;
@@ -126,6 +159,7 @@ inline Pace Steer(const Stride& s, const std::vector<Body>& bodies, Manner manne
     Pace pace{s.from,s.heading,0,-1};
     if(distance<.00001f)return pace;
     dx/=distance; dy/=distance;
+    if(const auto* gate=Gate(s,dx,dy,distance,bodies)) { pace.blocker=gate->id; return pace; }
     float x=dx, y=dy;
     if(manner==Manner::Easy) {
         // Расталкивание работает только в середине пути: с места и к месту боец идёт точно.

@@ -106,6 +106,12 @@ profile are unchanged. A face of one climb may take one voxel more: outward
 rounding closed single cells at plank joints. FindAround also tries the corners
 of the unobstructed route, not only points around the bodies.
 
+### Support height at a seam
+
+`Address` accepts a BASE face up to a quarter of a cell outside its footprint, to cover seams between imported faces.
+The height is then clamped to the face itself. Extrapolating a nearly vertical sliver by 2.5 cm put one point of the deck
+1.4 m too high and the step was rejected as `height_jump`. Query-time only, baked maps are unchanged.
+
 ### Drawbridges (algorithm 32)
 
 A lever that is not a door, has BASE parts and a bridge model (stbr*) is a

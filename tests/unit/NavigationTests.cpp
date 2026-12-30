@@ -5,7 +5,9 @@
 #include "Navigation/Build.h"
 #include "Navigation/PathWorkBudget.h"
 #include "Navigation/PathMarkers.h"
+#include "Navigation/Pinning.h"
 #include "Navigation/SearchTurn.h"
+#include "Navigation/Steering.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
 #include <algorithm>
@@ -401,6 +403,136 @@ TEST_CASE("С настила моста сходят на берег через 
     CHECK(cross(true, .45f) == "complete");
     CHECK(cross(false, .45f) == "no_path"); // the same bank without a bridge stays closed
     CHECK(cross(true, 1.5f) == "no_path");  // and so does a high one
+}
+
+// Bug found on 2026-12-30 on the bridge at (172, 147): at the joint of two decks the height came from a steep
+// face beside it, continued past its own edge. For one step the deck "rose" by 1.4 m and the patrol stopped.
+TEST_CASE("Высота на стыке досок не выше самих досок")
+{
+    Geometry bridge;
+    AddQuad(bridge, {0, 0}, {5, 4}, 1, 1, false);
+    AddQuad(bridge, {5, 0}, {10, 4}, 1, 1, false);
+    // The end face of a plank: 5 cm high, leaning by a millimetre.
+    Triangle face;
+    face.a = {5, 4, 1}, face.b = {5, 0, 1}, face.c = {5.001f, 2, 1.05f};
+    face.object = 5, face.surface = 2;
+    bridge.ground.push_back(face);
+    const auto mesh = Bake(bridge, Agents[Human].profile);
+    for (float x = 4.9f; x < 5.1f; x += .002f)
+    {
+        CAPTURE(x);
+        Location at;
+        REQUIRE(NearestSupport(*mesh, {x, 2, 1}, .1f, 3, at, 1.6f, 0));
+        CHECK(at.position.z < 1.06f);
+    }
+}
+
+// Bug found on 2026-12-30: whoever overtook a runner looked for his spot at height 0, because the game counts
+// a unit's future height from the ground. On land higher than 1.5 m every overtaking was cancelled at once.
+TEST_CASE("Место впереди бегущего находится на любой высоте земли")
+{
+    Geometry hills;
+    AddQuad(hills, {0, 0}, {30, 10}, 8, 20, true); // rises by 0.4 m per metre
+    const auto mesh = Bake(hills, Agents[Human].profile);
+    const auto height = [](float x) { return 8 + 12 * x / 30; };
+    const auto accessible = [&](Point goal, Location &found) { return NearestSupport(*mesh, goal, .5f, 1.5f, found, 1.6f, 0); };
+    for (float ahead : {-9.f, -3.f, 0.f, 3.f, 9.f})
+    {
+        CAPTURE(ahead);
+        const Point place{15, 5, height(15)}, goal{15 + ahead, 5, 0};
+        Location found;
+        CHECK_FALSE(accessible(goal, found));
+        REQUIRE(SupportAhead(place, goal, height(goal.x) - place.z, [&](Point at) { return accessible(at, found); }));
+        CHECK(found.position.z == doctest::Approx(height(goal.x)).epsilon(.02));
+    }
+}
+
+// Bug found on 2026-12-30 in the foothills at (71, 130): two boars stood ahead with a gap narrower than the hero.
+// Each step turned him away from one of them, so nothing was "blocked", no detour was asked for and he ran on the spot.
+TEST_CASE("Двоих стоящих рядом врагов герой обходит, а не качается между ними")
+{
+    Geometry field;
+    AddQuad(field, {0, 0}, {30, 30}, 0, 0, true);
+    const auto mesh = Bake(field, Agents[Human].profile);
+    const float hero = .65f, boar = .7f, speed = .14f, degree = 3.14159265f / 180.f;
+    int tried = 0, failed = 0, slowest = 0;
+    for (int reclick : {0, 10}) // the player keeps clicking: the plain route comes back every ten steps
+        for (float distance : {1.36f, 1.5f})
+            for (int first = -90; first <= 60; first += 15)
+                for (int second = first + 60; second <= 120; second += 15)
+                {
+                    const Point start{10, 15, 0}, goal{20, 15, 0};
+                    std::vector<Body> boars;
+                    std::vector<Obstacle> standing;
+                    for (int angle : {first, second})
+                    {
+                        const Point at{start.x + distance * std::cos(angle * degree), start.y + distance * std::sin(angle * degree), 0};
+                        boars.push_back({at, boar, int(boars.size()) + 1, true, false});
+                        standing.push_back({at, boar + hero, 1.6f, angle});
+                    }
+                    if (std::hypot(boars[0].at.x - boars[1].at.x, boars[0].at.y - boars[1].at.y) < 2 * boar)
+                        continue;
+                    ++tried;
+                    std::vector<Point> route{start, goal};
+                    Point at = start;
+                    float heading = 0;
+                    unsigned wait = 0;
+                    Headway headway;
+                    int tick = 0;
+                    for (; tick < 400 && std::hypot(goal.x - at.x, goal.y - at.y) > .2f; ++tick)
+                    {
+                        if (reclick && tick < 60 && tick % reclick == 0)
+                            route = {at, goal};
+                        while (route.size() > 2 && std::hypot(route[1].x - at.x, route[1].y - at.y) < .02f)
+                            route.erase(route.begin());
+                        Stride stride;
+                        stride.from = at, stride.aim = route[1], stride.heading = heading, stride.speed = speed;
+                        stride.left = std::hypot(route[1].x - at.x, route[1].y - at.y), stride.age = tick + 1, stride.radius = hero;
+                        for (size_t i = 2; i < route.size(); ++i)
+                            stride.left += std::hypot(route[i].x - route[i - 1].x, route[i].y - route[i - 1].y);
+                        bool crowded = false, walked = false;
+                        for (const auto& body : boars)
+                            crowded |= std::hypot(body.at.x - at.x, body.at.y - at.y) < hero + body.radius + .41f;
+                        if (headway.Stuck(at, speed, crowded))
+                            wait = 4;
+                        else
+                            for (auto manner : {Manner::Easy, Manner::Direct, Manner::Exact})
+                            {
+                                const auto pace = Steer(stride, boars, manner);
+                                if (pace.blocker >= 0)
+                                    continue;
+                                at = pace.to, heading = pace.heading, walked = true, wait = 0;
+                                break;
+                            }
+                        if (walked || ++wait < 4)
+                            continue;
+                        wait = 0;
+                        headway.Reset();
+                        Request request;
+                        request.source = at, request.goal = goal, request.height = 1.6f, request.obstacles = &standing;
+                        const auto detour = Find(*mesh, request);
+                        if (detour.status != Status::Complete)
+                            continue;
+                        route.clear();
+                        for (const auto& point : detour.points)
+                            route.push_back(point.position);
+                    }
+                    slowest = std::max(slowest, tick);
+                    if (tick < 400)
+                        continue;
+                    ++failed;
+                    CAPTURE(distance);
+                    CAPTURE(first);
+                    CAPTURE(second);
+                    CAPTURE(reclick);
+                    CAPTURE(at.x);
+                    CAPTURE(at.y);
+                    CHECK(tick < 400);
+                }
+    CAPTURE(slowest);
+    CHECK(tried > 50);
+    CHECK(failed == 0);
+    MESSAGE("расстановок ", tried, ", самый долгий путь в 10 м: ", slowest, " шагов");
 }
 
 // Bug found on 2026-12-23: a chest without authored use points was approached through its blocked center.

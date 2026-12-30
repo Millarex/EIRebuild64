@@ -1098,6 +1098,11 @@ bool NavigationWorld::Accessible(CUnit* unit,Point point,float horizontal,Locati
            Navigation::NearestSupport(*mesh,point,horizontal,1.5f,result,height,flags)&&
            Connected(*mesh,origin.polygon,result.polygon);
 }
+bool NavigationWorld::AccessibleAhead(CUnit* unit,Point place,Point goal,Location& result) {
+    auto& map=static_cast<CWorldServer*>(unit->GetWorld())->aiMap;
+    const float rise=map.GetTileHeight(CPlot3D(goal.x,goal.y,0))-map.GetTileHeight(CPlot3D(place.x,place.y,0));
+    return Navigation::SupportAhead(place,goal,rise,[&](Point at){return Accessible(unit,at,.5f,result);});
+}
 std::string NavigationWorld::Whereabouts(CUnit* unit) {
     const auto at=Position(unit,static_cast<CWorldServer*>(unit->GetWorld())->aiMap);
     char text[160];
@@ -1382,9 +1387,20 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
     if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,TerrainClass(unit)),from,stride.aim))return waiting();
 
     bool wall=false;
+    // Каждый шаг удаётся, а боец на месте: ближайший стоящий чужой и есть помеха, нужен обход.
+    int crowding=-1;float closest=.41f;
+    for(const auto& body:bodies) {
+        const float gap=std::hypot(body.at.x-from.x,body.at.y-from.y)-radius-body.radius;
+        if(body.solid&&!body.moving&&gap<closest){closest=gap;crowding=body.id;}
+    }
+    if(walker.headway.Stuck(from,stride.speed,crowding>=0&&!path.navigationTurned)) {
+        GameJournal::Event("NAV","no_headway","unit=%d blocker=%d at=(%.3f,%.3f,%.3f)",unit->GetID(),crowding,from.x,from.y,from.z);
+        move.blocker=crowding;wait=(std::max)(wait,3u);
+    }
+    const bool stuck=move.blocker>=0;
     Navigation::Pace behind; // вплотную за идущим, если пройти мимо не вышло
     for(const auto manner:{Navigation::Manner::Easy,Navigation::Manner::Direct,Navigation::Manner::Exact}) {
-        if(path.navigationTurned&&manner!=Navigation::Manner::Exact)continue;
+        if(stuck||(path.navigationTurned&&manner!=Navigation::Manner::Exact))continue;
         const auto pace=Navigation::Steer(stride,bodies,manner);
         if(pace.blocker>=0){move.blocker=pace.blocker;if(pace.follows&&!behind.follows)behind=pace;continue;}
         move.desired=pace.to;
@@ -1423,7 +1439,7 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
         }
         ++move.avoidanceAttempts;
         if(walker.detours<4&&!standing.empty()&&Detour(unit,path,standing,move.blocker,from)) {
-            ++walker.detours;wait=0;
+            ++walker.detours;walker.headway.Reset();wait=0;
             move.replanned=true;move.support=unit->navLocation;
             return observed(true);
         }

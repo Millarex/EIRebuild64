@@ -1280,7 +1280,7 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
     {
         const auto goal = Navigation::OvertakeGoal(here, AITile2Meter(lpUnit->GetSpeed()), side, runner, touch, willBe);
         Navigation::Location ahead;
-        if (front && nav.Accessible(lpUnit, goal, .5f, ahead))
+        if (front && nav.AccessibleAhead(lpUnit, place.position, goal, ahead))
             place = ahead;
         else
         {
@@ -1298,7 +1298,7 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
         const int ahead = Navigation::ChaseLead(distance - reach, AITile2Meter(lpUnit->GetSpeed()), away);
         const auto future = pTarget->GetFuturePosition(int(now) + ahead);
         Navigation::Location shifted;
-        if (nav.Accessible(lpUnit, {place.position.x + future.x - at.x, place.position.y + future.y - at.y, place.position.z}, .5f, shifted))
+        if (nav.AccessibleAhead(lpUnit, place.position, {place.position.x + future.x - at.x, place.position.y + future.y - at.y, 0}, shifted))
             place = shifted;
         // Место с нашей стороны: бежим следом. Место с другой стороны: цель надо обогнать.
         chasesBehind = (place.position.x - future.x) * (from.x - at.x) + (place.position.y - future.y) * (from.y - at.y) > 0;

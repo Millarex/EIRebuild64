@@ -60,6 +60,16 @@ struct Pincer {
     }
 };
 
+// Опора для точки впереди бегущей цели. Своей высоты у точки нет: будущее место бойца игра считает от земли.
+// Поэтому ищем на высоте нынешнего места у цели, а на склоне с поправкой на подъём земли до точки.
+template<class Accessible>
+bool SupportAhead(Point place, Point goal, float rise, Accessible accessible) {
+    goal.z=place.z;
+    if(accessible(goal))return true;
+    goal.z+=rise;
+    return std::fabs(rise)>.1f&&accessible(goal);
+}
+
 // Обогнавший стоит на дороге и ждёт, пока цель сама в него упрётся.
 inline bool BlocksWay(const Runner& runner, Point at, float touch) {
     return Along(runner,at)>touch*.5f&&std::fabs(Aside(runner,at))<touch*.9f&&

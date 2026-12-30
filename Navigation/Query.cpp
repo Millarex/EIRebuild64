@@ -69,7 +69,9 @@ Location Address(const Mesh& m,Point p,dtPolyRef ref,float height,float referenc
         const float e1=std::max(0.f,-v)*std::abs(det)/std::max(1.e-8f,std::hypot(ax,ay));
         const float e2=std::max(0.f,u+v-1)*std::abs(det)/std::max(1.e-8f,std::hypot(bx-ax,by-ay));
         if(std::max({e0,e1,e2})>tolerance)continue;
-        const float z=t.a.z+u*(t.b.z-t.a.z)+v*(t.c.z-t.a.z);
+        // The margin widens the footprint, not the height: a steep face at a plank joint,
+        // continued 2.5 cm past its edge, stood a metre and a half above the deck.
+        const float z=std::clamp(t.a.z+u*(t.b.z-t.a.z)+v*(t.c.z-t.a.z),std::min({t.a.z,t.b.z,t.c.z}),std::max({t.a.z,t.b.z,t.c.z}));
         if(t.terrain) {
             terrainZ=std::max(terrainZ,z);
         }
@@ -620,6 +622,13 @@ Route FindAround(const Mesh& mesh,const Request& input) {
         const Point p{o->position.x+radius*std::cos(angle),o->position.y+radius*std::sin(angle),o->position.z};
         if(Project(mesh,p,.001f,4.f,at,height,request.excludedFlags)&&clearSegment(at.position,at.position))nodes.push_back(at);
     }
+    // Вплотную к телу редкие точки вокруг него не видны: сначала нужен шаг в сторону от него.
+    if(std::any_of(rings.begin(),rings.end(),[&](const Obstacle* o){return std::hypot(o->position.x-request.source.x,o->position.y-request.source.y)<ringRadius(*o)+.05f;}))
+        for(int i=0;i<16;++i) {
+            const float angle=float(i)*6.283185307f/16;Location at;
+            const Point p{request.source.x+.35f*std::cos(angle),request.source.y+.35f*std::sin(angle),request.source.z};
+            if(Project(mesh,p,.001f,4.f,at,height,request.excludedFlags)&&clearSegment(source.position,at.position))nodes.push_back(at);
+        }
     Route edge;
     auto segment=[&](const Location& a,const Location& b) {
         edge.points.clear();edge.corridor.clear();edge.length=edge.cost=0;

@@ -5,6 +5,7 @@
 #include "../../Navigation/SearchTurn.h"
 #include "../../Navigation/Places.h"
 #include "../../Navigation/Pinning.h"
+#include "../../Navigation/Steering.h"
 #include "../../Navigation/QueryFailure.h"
 #include "../../Navigation/BodyTable.h"
 #include "../../Navigation/Profiles.h"
@@ -78,7 +79,7 @@ class NavigationWorld {
     std::map<int,Booking> places;
     std::map<int,Navigation::Pincer> pincers; // по номеру бегущей цели: кто её обгоняет
     // Ходьба бойца: сколько шагов идёт и сколько раз искал обход, не продвинувшись.
-    struct Walker { unsigned last=0,age=0,detours=0;Navigation::Point mark; };
+    struct Walker { unsigned last=0,age=0,detours=0;Navigation::Point mark;Navigation::Headway headway; };
     std::map<int,Walker> walkers;
     std::vector<Navigation::PlaceBody> BodiesNear(CUnit* unit,CUnit* target,Navigation::Point center,float radius);
     std::vector<Navigation::TakenPlace> TakenNear(CUnit* unit,CUnit* target,Navigation::Point center,float radius);
@@ -213,6 +214,7 @@ public:
     std::vector<Navigation::Location> UsePositions(CUnit* unit,CMapObject* object,float inner,float reach);
     // Walkable and on the unit's connected surface. Ignores the path budget, so it answers at once.
     bool Accessible(CUnit* unit,Navigation::Point point,float horizontal,Navigation::Location& result);
+    bool AccessibleAhead(CUnit* unit,Navigation::Point place,Navigation::Point goal,Navigation::Location& result);
     // Journal only: names what closed the way. Never changes a decision.
     void ExplainRefusal(CUnit* unit,Navigation::Point from,Navigation::Point goal,float reach,const char* reason,bool step=false,
                         const std::vector<Navigation::Obstacle>* bodies=nullptr);
