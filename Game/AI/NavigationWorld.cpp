@@ -1007,7 +1007,7 @@ NavigationWorld::PlaceKind NavigationWorld::TakePlace(CUnit* unit,CUnit* target,
     const auto keep=[&](bool front) {
         ask.front=front;Point point;
         if(!previous.taken||previous.target!=ask.target||previous.front!=front||!PlacePoint(previous,point))return false;
-        if((front&&previous.distance>=reach)||!PlaceFree(ask,point,bodies,taken)||!fits(point))return false;
+        if((front&&previous.distance>=reach-.03f)||!PlaceFree(ask,point,bodies,taken)||!fits(point))return false;
         at=support;return true;
     };
     const auto find=[&](bool front) {
@@ -1348,13 +1348,15 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
     stride.from=from;stride.aim=line.Aim();stride.heading=std::atan2(facing.y,facing.x);stride.speed=line.Speed();
     if(unit->walker.TurnSpeed()>0)stride.turn=unit->walker.TurnSpeed();
     stride.left=line.Left(from);stride.age=walker.age;stride.radius=radius;stride.id=unit->GetID();
+    stride.chased=static_cast<CUnitServer*>(unit->GetUnitSpecific())->ChasedTarget();
     if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,TerrainClass(unit)),from,stride.aim))return waiting();
 
     bool wall=false;
+    Navigation::Pace behind; // вплотную за идущим, если пройти мимо не вышло
     for(const auto manner:{Navigation::Manner::Easy,Navigation::Manner::Direct,Navigation::Manner::Exact}) {
         if(path.navigationTurned&&manner!=Navigation::Manner::Exact)continue;
         const auto pace=Navigation::Steer(stride,bodies,manner);
-        if(pace.blocker>=0){move.blocker=pace.blocker;continue;}
+        if(pace.blocker>=0){move.blocker=pace.blocker;if(pace.follows&&!behind.follows)behind=pace;continue;}
         move.desired=pace.to;
         const bool stays=std::hypot(pace.to.x-from.x,pace.to.y-from.y)<.00001f;
         const bool exact=manner==Navigation::Manner::Exact;
@@ -1368,6 +1370,13 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
         move.blocker=-1;wait=0;
         return observed(true);
     }
+    if(behind.follows&&!path.navigationTurned&&Step(unit,from,behind.to,move.support,nullptr,true)) {
+        move.desired=behind.to;move.blocker=-1;wait=0;
+        move.direction={std::cos(behind.heading),std::sin(behind.heading),0};
+        move.speed=std::hypot(move.support.position.x-from.x,move.support.position.y-from.y);
+        return observed(true);
+    }
+    move.support=unit->navLocation;move.support.position=from;
     move.desired=stride.aim;
     if(move.blocker<0||path.navigationTurned)return observed(false);
     // Дорогу закрыл чужой. Идущему даём отойти, стоящего обходим по новому маршруту.

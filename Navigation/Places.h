@@ -28,6 +28,14 @@ struct Place { Point at; float angle = 0, distance = 0; };
 
 inline bool Outranks(float mine, float other) { return mine>1.5f*other; }
 
+// Боец пришёл на место? У места для удара недостаточно быть рядом: оттуда должен доставать удар.
+enum class Arrival { Walk, Here, Useless }; // Useless: стоит точно на месте, а удар не достаёт
+inline Arrival Arrived(bool front, bool chase, float left, float distance, float reach) {
+    if(!front||distance<=reach)return left<.1f?Arrival::Here:Arrival::Walk;
+    if(left>=.02f)return Arrival::Walk;
+    return chase?Arrival::Here:Arrival::Useless;
+}
+
 // Бьющему нужно место для замаха: худой занимает рядом со своими не меньше этого.
 constexpr float ElbowRoom = .55f;
 
@@ -53,8 +61,8 @@ bool FindPlace(const PlaceAsk& ask, const std::vector<PlaceBody>& bodies, const 
     std::vector<Candidate> candidates;
     const float mine=std::atan2(ask.from.y-ask.center.y,ask.from.x-ask.center.x), touch=ask.radius+ask.targetRadius;
     if(ask.front&&ask.reach<touch+.02f)return false;
-    auto ring=[&](float distance) {
-        const int count=std::clamp(int(circle*distance/((std::max)(ask.radius,.05f)*1.1f)),8,40);
+    auto ring=[&](float distance,float step=1.1f) {
+        const int count=std::clamp(int(circle*distance/((std::max)(ask.radius,.05f)*step)),8,64);
         for(int i=0;i<count;++i) {
             const float angle=mine+(i%2?-1:1)*((i+1)/2)*circle/count;
             const Point at{ask.center.x+distance*std::cos(angle),ask.center.y+distance*std::sin(angle),ask.center.z};
@@ -73,7 +81,10 @@ bool FindPlace(const PlaceAsk& ask, const std::vector<PlaceBody>& bodies, const 
         return false;
     };
     if(ask.front) {
-        ring((std::min)(touch+.2f,ask.reach-.01f));
+        // Удар достаёт чуть дальше касания, поэтому место ближе края: дошёл, значит достаёт.
+        const float distance=touch+(std::min)((ask.reach-touch)*.4f,.2f);
+        ring(distance);
+        if(candidates.empty())ring(distance,.2f); // узкое место между своими редкие точки не находят
         return choose(4);
     }
     const float first=(std::max)(touch,ask.reach)+.55f, step=2*ask.radius+.25f;

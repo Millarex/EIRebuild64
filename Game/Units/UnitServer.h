@@ -524,6 +524,7 @@ private:
     unsigned standAnyway = 0;    // до этого шага бить с места, даже если тесно
     int crowdedTarget = -1;      // у этой цели недавно не нашлось места
     unsigned crowdedCheck = 0;   // раньше этого шага не перепроверять
+    bool chasesBehind = false;   // место за спиной бегущей цели: бежим следом, а не в обход
     bool stepAside = false;      // стрелок отходит от того, в ком стоит
     Navigation::MotionTrack track; // где боец был на последних шагах, по нему рисует экран
     void ApproachBody(CUnit *pTarget);
@@ -867,6 +868,7 @@ public:
     // The last attempt to reach this target in melee ended at bodies or without a route.
     bool ApproachBlocked(const CUnit* target) const { return target && blockedApproach==target->GetID(); }
     bool ApproachOpen(CUnit* target);
+    int ChasedTarget() const;
     void NewApproach() { approachTarget = -1; } // приказ заново: прежние неудачи не считаются
     bool InMeleeReach(CUnit* target);
     // Вокруг цели всё занято: врагу лучше выбрать другую.

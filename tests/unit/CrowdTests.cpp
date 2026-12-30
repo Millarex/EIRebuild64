@@ -1,5 +1,6 @@
 #include "doctest/doctest.h"
 #include "Navigation/Places.h"
+#include "Navigation/SearchTurn.h"
 #include "Navigation/Steering.h"
 #include "Game/AI/MeleePursuit.h"
 #include <map>
@@ -35,7 +36,7 @@ struct Field
 {
     std::vector<Fighter> fighters;
     unsigned tick = 0;
-    float gap = .75f; // просвет между телами, через который достаёт удар
+    float gap = .15f; // просвет между телами, через который достаёт удар, как в игре
 
     int Add(Point at, int side, float radius, bool still = false)
     {
@@ -132,7 +133,9 @@ struct Field
     void Walk(int id, Point goal)
     {
         auto& one = fighters[id];
-        if (Flat(one.at, goal) < .02f)
+        // Те же правила прихода, что в ApproachBody.
+        const auto ask = Ask(id, one.target);
+        if (Arrived(one.front, false, Flat(one.at, goal), Flat(one.at, ask.center), ask.reach) != Arrival::Walk)
         {
             one.age = 0;
             return;
@@ -148,15 +151,21 @@ struct Field
         Stride stride;
         stride.from = one.at, stride.aim = one.line.Aim(), stride.heading = one.heading, stride.speed = one.speed;
         stride.left = one.line.Left(one.at), stride.age = ++one.age, stride.radius = one.radius, stride.id = id;
+        Pace behind;
         for (auto manner : {Manner::Easy, Manner::Direct, Manner::Exact})
         {
             const auto pace = Steer(stride, bodies, manner);
+            if (pace.follows && !behind.follows)
+                behind = pace;
             if (pace.blocker >= 0)
                 continue;
             one.at = pace.to, one.heading = pace.heading;
             return;
         }
-        one.age = 0;
+        if (behind.follows)
+            one.at = behind.to, one.heading = behind.heading;
+        else
+            one.age = 0;
     }
     void Step()
     {
@@ -326,6 +335,82 @@ TEST_CASE("Бегущие следом не слипаются в одного")
     CAPTURE(close);
     CAPTURE(pairs);
     CHECK(close * 50 < pairs); // меньше двух процентов
+}
+
+// Журнал 30.12.2026, 16:03 и 16:08: боец останавливался в 9 см от места, удар не доставал, и оба стояли.
+TEST_CASE("Кто дошёл до места, тот достаёт ударом")
+{
+    for (const float radius : {.45f, .55f, .6f, .7f, 1.59f})
+        for (const float gap : {.03f, .15f, .4f, 1.f})
+        {
+            PlaceAsk ask;
+            ask.id = 1, ask.from = {5, 1, 0}, ask.radius = radius, ask.targetRadius = .65f, ask.reach = radius + .65f + gap;
+            Place place;
+            REQUIRE(FindPlace(ask, {}, {}, Anywhere, place));
+            CHECK(place.distance > radius + .65f);
+            CHECK(place.distance + .02f <= ask.reach + .01f);
+            // Рядом с местом, но удар ещё не достаёт: идти дальше, а не стоять.
+            CHECK(Arrived(true, false, .09f, ask.reach + .01f, ask.reach) == Arrival::Walk);
+        }
+    CHECK(Arrived(true, false, .05f, 1.3f, 1.35f) == Arrival::Here);
+    CHECK(Arrived(true, false, .01f, 1.4f, 1.35f) == Arrival::Useless); // место негодное, искать другое
+    CHECK(Arrived(true, true, .01f, 1.4f, 1.35f) == Arrival::Here);     // цель уходит, место уйдёт с ней
+    CHECK(Arrived(false, false, .09f, 3, 1.35f) == Arrival::Here);      // второй ряд просто ждёт
+}
+
+// Журнал 30.12.2026, 16:10: маршрут кончался каждые два шага, герой мелко перебирал ногами.
+TEST_CASE("За убегающим бегут ровно, маршрут не кончается через шаг")
+{
+    CHECK(ChaseLead(0, .13f, .12f) == 14);
+    CHECK(ChaseLead(1, .13f, .05f) == 14);
+    CHECK(ChaseLead(4, .13f, .1f) == 64);
+    CHECK(ChaseLead(4, .1f, .13f) == 64);
+    CHECK(ChaseLead(.3f, .13f, -.1f) == 2); // идёт навстречу: далеко вперёд не целимся
+    CHECK(ChaseLead(0, .13f, 0) == 2);
+
+    const float speed = .13f, flee = .11f, touch = 1.2f;
+    Point foe{1.3f, 0, 0}, at{}, goal{};
+    float heading = 0, slowest = 1, widest = 0;
+    int stops = 0;
+    for (int step = 0; step < 200; ++step)
+    {
+        foe.x += flee;
+        if (step % 9 == 0) // место у цели через ChaseLead шагов, решение раз в 9 шагов
+            goal = {foe.x + 14 * flee - touch - .06f, 0, 0};
+        Stride stride;
+        stride.from = at, stride.aim = goal, stride.left = Flat(at, goal), stride.heading = heading;
+        stride.speed = speed, stride.radius = .65f, stride.age = step, stride.chased = 7;
+        const std::vector<Body> bodies{{foe, .55f, 7, true, true}};
+        Pace pace, behind;
+        bool walked = false;
+        for (auto manner : {Manner::Easy, Manner::Direct, Manner::Exact})
+        {
+            pace = Steer(stride, bodies, manner);
+            if (pace.follows && !behind.follows)
+                behind = pace;
+            if (pace.blocker < 0)
+            {
+                walked = true;
+                break;
+            }
+        }
+        if (!walked)
+            pace = behind;
+        if (!walked && !behind.follows)
+        {
+            ++stops;
+            continue;
+        }
+        slowest = std::min(slowest, Flat(at, pace.to));
+        at = pace.to, heading = pace.heading;
+        widest = std::max(widest, std::fabs(at.y));
+        CHECK(Flat(at, foe) >= touch - .001f);
+    }
+    CAPTURE(widest);
+    CAPTURE(slowest);
+    CHECK(stops == 0);
+    CHECK(slowest > flee * .9f);
+    CHECK(widest < .01f); // раньше герой вилял за спиной: до полуметра в стороны
 }
 
 TEST_CASE("Поворот на ходу плавный: ни остановки на углу, ни рывка")

@@ -971,7 +971,8 @@ void CUnitClientSpecific::NewRouteReceived()
     SetUnitPosition(fpPrevSetPosTime, 0);
     // No time passes here, so any shift is a jerk on the screen.
     const CPlot3D after = lpUnit->GetCP();
-    if (placed && distanceXY2(before, after) > sqr(0.15f))
+    // Кадр мог не дождаться последнего шага игры, один шаг разницы это обычный бег.
+    if (placed && distanceXY2(before, after) > sqr(0.15f + 2 * AITile2Meter(lpUnit->GetSpeed())))
         GameJournal::Event("NAV", "body_jump", "unit=%d party=%d from=(%.3f,%.3f) to=(%.3f,%.3f) distance=%.3f", lpUnit->GetID(),
                            int(lpUnit->GetOwner() != nullptr), before.x, before.y, after.x, after.y, sqrt(distanceXY2(before, after)));
 }

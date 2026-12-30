@@ -505,11 +505,14 @@ private:
     // Враги закрыли дорогу. Не сохраняется: после загрузки счёт начинается заново.
     MeleePursuit::Patience patience;
     bool cornered = false; // приказ идти ждёт, пока герой пробивает себе дорогу
+    unsigned corneredSince = 0;
+    unsigned corneredReturn = 0; // когда герой последний раз снова пошёл, куда послали
+    bool returnFailed = false;   // тогда он опять упёрся: в просвет сразу не бросается
 
     void SeekTargets(CAIUnitLogic &logic);
     bool FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *current);
     bool FightCornered(CAIUnitLogic &logic);
-    void ForgetFight() { cornered = false; patience.Reset(); } // новый приказ
+    void ForgetFight() { cornered = returnFailed = false; corneredReturn = 0; patience.Reset(); } // новый приказ
     CUnit *NearestAttacker(CAIUnitLogic &logic, CUnit *except);
     bool UpdateCompanionAttack(CAIUnitLogic &logic);
     void AddAttackedTargets(CAIUnitLogic &logic, CUnitList &targets);

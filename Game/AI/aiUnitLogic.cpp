@@ -1999,7 +1999,11 @@ bool CUMPlayer::FightCornered(CAIUnitLogic &logic)
         if (!foe)
             return false;
         cornered = true;
-        patience.Reset();
+        // Просвет оказался не проходом: это тот же бой, счёт до «забыть» продолжается.
+        returnFailed = corneredReturn && now - corneredReturn < 90;
+        if (!returnFailed)
+            patience.Reset();
+        corneredSince = now;
         patience.Over(now, ForgetTicks());
         GameJournal::Event("AI", "cornered", "unit=%d action=fight neighbour=%d", hero->GetID(), foe->GetID());
         logic.StartAttack(foe);
@@ -2015,8 +2019,9 @@ bool CUMPlayer::FightCornered(CAIUnitLogic &logic)
         cmdState = PC_IDLE;
         return true;
     }
-    if (now % 8 == unsigned(hero->GetID()) % 8 && nav.WayOut(hero, goal))
+    if ((!returnFailed || now - corneredSince >= 90) && now % 8 == unsigned(hero->GetID()) % 8 && nav.WayOut(hero, goal))
     {
+        corneredReturn = now;
         GameJournal::Event("AI", "cornered", "unit=%d action=return", hero->GetID());
         cornered = false;
         CPlot3D ptDest = ptSwarmTarget;

@@ -90,8 +90,14 @@ struct Stride {
     unsigned age = 0;         // сколько шагов боец уже идёт
     float radius = 0;
     int id = 0;
+    int chased = -1;          // за этим бежим следом, а не в обход
 };
-struct Pace { Point to; float heading = 0, speed = 0; int blocker = -1; };
+struct Pace {
+    Point to;
+    float heading = 0, speed = 0;
+    int blocker = -1;
+    bool follows = false; // дорогу закрыл идущий: to это шаг вплотную к нему, а не остановка
+};
 
 // Сначала пробуем красиво, потом прямо к повороту в обход чужих, потом точно по маршруту.
 enum class Manner { Easy, Direct, Exact };
@@ -104,6 +110,14 @@ inline const Body* Touches(Point from, Point to, float radius, const std::vector
         if(now<radius+body.radius && now<std::hypot(body.at.x-from.x,body.at.y-from.y)-.00001f)return &body;
     }
     return nullptr;
+}
+
+// Какая часть шага проходит до касания с телом.
+inline float UntilTouch(Point from, Point to, float reach, Point body) {
+    const float dx=to.x-from.x, dy=to.y-from.y, ox=from.x-body.x, oy=from.y-body.y;
+    const float a=dx*dx+dy*dy, b=ox*dx+oy*dy, c=ox*ox+oy*oy-reach*reach, d=b*b-a*c;
+    if(a<=0||c<=0||d<=0)return 0;
+    return std::clamp((-b-std::sqrt(d))/a,0.f,1.f);
 }
 
 inline Pace Steer(const Stride& s, const std::vector<Body>& bodies, Manner manner) {
@@ -140,7 +154,7 @@ inline Pace Steer(const Stride& s, const std::vector<Body>& bodies, Manner manne
         x+=px*middle; y+=py*middle;
     }
     if(manner!=Manner::Exact)for(const auto& body : bodies) {
-        if(!body.solid)continue;
+        if(!body.solid||(body.moving&&body.id==s.chased))continue;
         const float ox=body.at.x-s.from.x, oy=body.at.y-s.from.y, gap=std::hypot(ox,oy), need=s.radius+body.radius+.06f;
         // Чужой у самой цели пути не отклоняет: место там уже проверено.
         if(gap>=need+.35f||x*ox+y*oy<=0||distance<=gap-body.radius)continue;
@@ -168,7 +182,16 @@ inline Pace Steer(const Stride& s, const std::vector<Body>& bodies, Manner manne
         const float part=pace.speed/distance;
         pace.to={s.from.x+(s.aim.x-s.from.x)*part,s.from.y+(s.aim.y-s.from.y)*part,s.from.z+(s.aim.z-s.from.z)*part};
     }
-    if(const auto* body=Touches(s.from,pace.to,s.radius,bodies)) { pace.blocker=body->id; pace.to=s.from; pace.speed=0; }
+    if(const auto* body=Touches(s.from,pace.to,s.radius,bodies)) {
+        pace.blocker=body->id;
+        // За уходящим идём следом с его скоростью: шаг, стоянка, шаг выглядят как топтание.
+        const float part=body->moving?UntilTouch(s.from,pace.to,s.radius+body->radius+.001f,body->at):0;
+        pace.speed*=part; pace.follows=pace.speed>.2f*s.speed;
+        if(!pace.follows)pace.speed=0;
+        const float step=pace.follows?part:0;
+        pace.to={s.from.x+(pace.to.x-s.from.x)*step,s.from.y+(pace.to.y-s.from.y)*step,s.from.z+(pace.to.z-s.from.z)*step};
+        if(pace.follows)if(const auto* other=Touches(s.from,pace.to,s.radius,bodies)) { pace.blocker=other->id; pace.to=s.from; pace.speed=0; pace.follows=false; }
+    }
     return pace;
 }
 

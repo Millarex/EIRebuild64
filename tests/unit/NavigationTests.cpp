@@ -48,15 +48,6 @@ TEST_CASE("Chase at the edge of reach does not alternate between running and res
     CHECK_FALSE(CanSettleInChase(true,4,5,9,4));
 }
 
-TEST_CASE("Pursuer aims far ahead unless it would run into the target")
-{
-    CHECK(ChaseLead(1.2f,.8f,-.1f)==16);
-    CHECK(ChaseLead(1.2f,.8f,0)==16);
-    CHECK(ChaseLead(1.2f,.8f,.05f)==8);
-    CHECK(ChaseLead(.8f,.8f,.05f)==2);
-    CHECK(ChaseLead(9,.8f,.05f)==16);
-}
-
 TEST_CASE("Queue statistics keep scene waits separate across ticks")
 {
     SearchTurn turns;

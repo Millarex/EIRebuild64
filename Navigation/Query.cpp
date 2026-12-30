@@ -577,7 +577,9 @@ Route FindAround(const Mesh& mesh,const Request& input) {
         for(const auto& o:obstacles)if(intersects(direct.points[i-1].position,direct.points[i].position,o)){rings.push_back(&o);break;}
     }
     if(rings.empty())return direct;
-    const auto ringRadius=[](const Obstacle& o){return (o.radius+.025f)/.965925826f;};
+    // Между телом и краем карты проход бывает уже 5 см, редкие точки его пропускают. Большой толпе хватает редких.
+    int around=24;float widen=.991444861f;
+    const auto ringRadius=[&](const Obstacle& o){return (o.radius+.01f)/widen;};
     constexpr size_t maxRings=12;
     for(size_t i=0;i<rings.size();++i)for(const auto& o:obstacles) {
         if(std::find(rings.begin(),rings.end(),&o)!=rings.end()||std::abs(o.position.z-rings[i]->position.z)>2.f)continue;
@@ -585,6 +587,7 @@ Route FindAround(const Mesh& mesh,const Request& input) {
         if(rings.size()==maxRings){Route failed;failed.status=Status::Limit;return failed;}
         rings.push_back(&o);
     }
+    if(rings.size()>4){around=12;widen=.965925826f;}
     float reach=0;
     for(const auto* o:rings)reach=std::max(reach,std::hypot(o->position.x-request.source.x,o->position.y-request.source.y)+ringRadius(*o)+1.f);
     if(reach>24.f){Route failed;failed.status=Status::Limit;return failed;}
@@ -605,9 +608,9 @@ Route FindAround(const Mesh& mesh,const Request& input) {
     if(!StartLocation(mesh,request.source,source,height,request.excludedFlags)){Route failed;failed.status=Status::NoStart;return failed;}
     if(!anchor.polygon&&!Project(mesh,anchor.position,.001f,4.f,anchor,height,request.excludedFlags)){Route failed;failed.status=Status::NoGoal;return failed;}
     nodes.push_back(source);nodes.push_back(anchor);
-    for(const auto* o:rings)for(int i=0;i<12;++i) {
+    for(const auto* o:rings)for(int i=0;i<around;++i) {
         if(exhausted()){Route failed;failed.status=Status::Limit;return failed;}
-        const float angle=float(i)*6.283185307f/12,radius=ringRadius(*o);Location at;
+        const float angle=float(i)*6.283185307f/around,radius=ringRadius(*o);Location at;
         const Point p{o->position.x+radius*std::cos(angle),o->position.y+radius*std::sin(angle),o->position.z};
         if(Project(mesh,p,.001f,4.f,at,height,request.excludedFlags)&&clearSegment(at.position,at.position))nodes.push_back(at);
     }

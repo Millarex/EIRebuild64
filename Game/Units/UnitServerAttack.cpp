@@ -1193,6 +1193,10 @@ void CUnitServer::ApproachFailed()
     if (!L1IsIdle())
         L1StartIdle();
 }
+int CUnitServer::ChasedTarget() const
+{
+    return chasesBehind && curCommand.IsAttack() && !curCommand.pTarget.IsEmpty() ? curCommand.pTarget->GetID() : -1;
+}
 // Ближний бой: занять место у цели и бить, а если мест нет, ждать вторым рядом.
 void CUnitServer::ApproachBody(CUnit *pTarget)
 {
@@ -1257,23 +1261,31 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
     }
     else if (crowdedTarget == pTarget->GetID())
         crowdedTarget = -1;
+    chasesBehind = false;
     // К бегущей цели идём туда, где её место будет.
     if (pTarget->IsMoving())
     {
-        const auto away = at - from;
-        float speed = AITile2Meter(lpUnit->GetSpeed());
-        if (distance > .01f)
-            speed += AITile2Meter(pTarget->GetSpeed()) * (away.x * pTarget->GetYAxis().x + away.y * pTarget->GetYAxis().y) / distance;
-        int ahead = std::clamp(int((distance - reach) / Max(.05f, speed)), 2, 64);
-        if (lpUnit->GetOwner() && distanceXY2(pTarget->GetFuturePosition(int(now) + Navigation::ChaseRestTicks), from) > distanceXY2(at, from))
-            ahead = Max(ahead, Navigation::ChaseLead(distance, nav.CollisionRadius(lpUnit) + nav.CollisionRadius(pTarget), speed));
+        // Скорость по её маршруту, а не по взгляду: отступать можно и спиной вперёд.
+        constexpr int sample = 10;
+        const auto shift = pTarget->GetFuturePosition(int(now) + sample) - at;
+        const float away = distance > .01f ? (shift.x * (at.x - from.x) + shift.y * (at.y - from.y)) / (distance * sample) : 0;
+        const int ahead = Navigation::ChaseLead(distance - reach, AITile2Meter(lpUnit->GetSpeed()), away);
         const auto future = pTarget->GetFuturePosition(int(now) + ahead);
         Navigation::Location shifted;
         if (nav.Accessible(lpUnit, {place.position.x + future.x - at.x, place.position.y + future.y - at.y, place.position.z}, .5f, shifted))
             place = shifted;
+        // Место с нашей стороны: бежим следом. Место с другой стороны: цель надо обогнать.
+        chasesBehind = (place.position.x - future.x) * (from.x - at.x) + (place.position.y - future.y) * (from.y - at.y) > 0;
     }
     const float left = std::hypot(place.position.x - from.x, place.position.y - from.y);
-    if (left < .1f)
+    const auto arrival = Navigation::Arrived(front, pTarget->IsMoving() != FALSE, left, distance, reach);
+    if (arrival == Navigation::Arrival::Useless)
+    {
+        GameJournal::Event("NAV", "place_short", "unit=%d target=%d distance=%.3f reach=%.3f", lpUnit->GetID(), pTarget->GetID(), distance, reach);
+        ApproachFailed();
+        return;
+    }
+    if (arrival == Navigation::Arrival::Here)
     {
         if (distance <= reach)
             standAnyway = now + 30;
@@ -1286,7 +1298,7 @@ void CUnitServer::ApproachBody(CUnit *pTarget)
             L1StartIdle();
         return;
     }
-    if (L1IsMoving() && std::hypot(place.position.x - path.ptDestination.x, place.position.y - path.ptDestination.y) < .1f + left * .1f)
+    if (L1IsMoving() && std::hypot(place.position.x - path.ptDestination.x, place.position.y - path.ptDestination.y) < (front && !pTarget->IsMoving() ? .03f : .1f) + left * .1f)
         return;
     if (!L1StartMove(CPlot3D(place.position.x, place.position.y, 0), lpUnit->GetMaxAttackPathLength(distance) + 5, &place))
         ApproachFailed();

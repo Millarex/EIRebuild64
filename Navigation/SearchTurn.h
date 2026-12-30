@@ -16,11 +16,11 @@ inline bool CanSettleInChase(bool resting,float currentSquared,float nextSquared
     if(resting)return CanRestInChase(currentSquared,nextSquared,reachSquared);
     return laterSquared<currentSquared || (currentSquared<=reachSquared && laterSquared<=reachSquared);
 }
-// How far ahead to aim behind a runner. Two ticks end the route every few steps,
-// but a faster pursuer must not be sent through the runner's body.
-inline int ChaseLead(float distance,float bodies,float closing) {
-    if(closing<=0)return 16;
-    return int(std::clamp((distance-bodies)/closing,2.f,16.f));
+// На сколько шагов игры вперёд брать место у движущейся цели. away: с какой скоростью она удаляется.
+// За убегающим маршрут длиннее паузы между решениями, иначе он кончается через шаг и ноги начинают заново.
+inline int ChaseLead(float gap,float speed,float away) {
+    const float ticks=gap/(std::max)(.05f,speed-away);
+    return int(std::clamp(ticks,away>.01f?14.f:2.f,64.f));
 }
 
 inline bool ResumeChase(bool finished,bool moving,float currentSquared,float nextSquared,float reachSquared) {
