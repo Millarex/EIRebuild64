@@ -10,11 +10,11 @@
     "textures": ["bhorbone05"], "centerShift": -0.293, "sounds": "animals\\dog", "blood": 8, "footprint": 25
   },
   "defaults": {
-    "armor": 1, "attackCost": 58, "move": 0.9, "strength": 32, "dexterity": 34, "intelligence": 0, "critChance": 10,
+    "kindHealth": 110, "heroBlow": 1, "armor": 1, "attackCost": 58, "move": 0.9, "strength": 32, "dexterity": 34, "intelligence": 0, "critChance": 10,
     "critPower": 40, "vampirism": [1, 0.75, 0.25], "skillGeneral": 40, "skillTame": 100, "sight": 15, "heatVision": 90,
     "hearing": 5, "bodyTall": 0.1, "hasPerks": false
   },
   "prefabs": [
-    { "game": "BoneHorror", "name": "Костяной ужас", "tier": 20, "health": 110, "attack": 50, "defense": 40, "damage": [24, 28], "power": 145000, "reward": 400, "drop": ["material.dry bones [8]", "material.burned bones [2]"], "id": "74db9af8-702e-417b-9bc4-1bfd701c729c" }
+    { "game": "BoneHorror", "name": "Костяной ужас", "tier": 20, "role": "equal", "attack": 50, "defense": 40, "damage": [10.81, 12.61], "power": 145000, "reward": 400, "drop": ["material.dry bones [8]", "material.burned bones [2]"], "id": "74db9af8-702e-417b-9bc4-1bfd701c729c" }
   ]
 }

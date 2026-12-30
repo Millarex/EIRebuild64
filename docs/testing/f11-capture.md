@@ -1,7 +1,8 @@
 # Захват кадра F11
 
-F11 сохраняет кадр в `captures\frame_*` под каталогом диагностики. В x64 это
-`%LOCALAPPDATA%\EID3D11-x64`, если запуск не задаёт отдельный `EI_RENDERER64_DEBUG_DIR`.
+F11 сохраняет кадр в `Logs64\captures\frame_*` рядом с журналом, если запуск не задаёт отдельный
+каталог в `EI_RENDERER64_DEBUG_DIR`. Shift+F11 складывает кадр в архив `Logs64\reports\<дата>-manual.zip`.
+F12 кадр не снимает, а пишет в журнал, кто держит память. Игра старые кадры и архивы не удаляет.
 Для парного замера используй отдельные каталоги от разных запусков. В диагностическом запуске
 с `--diagnostics` D3D12 добавляет сведения о кэшах и графических настройках.
 [render_profiler.cpp](../../external/owned-renderer/Source/render_profiler.cpp) · [renderer_diagnostics.cpp](../../external/owned-renderer/Source/renderer_diagnostics.cpp)

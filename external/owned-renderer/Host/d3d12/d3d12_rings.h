@@ -41,8 +41,8 @@ struct UploadAllocation {
 class UploadRing {
 public:
     static constexpr std::uint64_t kBlockBytes = 16u << 20;
-    // An allocation this large gets its own upload buffer, released once the
-    // recording frame finished (it would waste most of a block).
+    // An allocation this large gets an upload buffer of its own (it would waste
+    // most of a block), reused once its frame finished (LargeUploadReuse).
     static constexpr std::uint64_t kDedicatedBytes = 4u << 20;
     static constexpr std::uint64_t kIdleFrames = 3600;  // about a minute of frames
     static constexpr unsigned kSpares = 2;              // ready blocks while in demand
@@ -65,7 +65,7 @@ public:
     std::size_t blocks() const noexcept { return blocks_.size(); }
     // What the frame just ended took: blocks added (from the background
     // spares, and created here with their creation time), bytes allocated,
-    // dedicated buffers and their bytes.
+    // allocations with a dedicated buffer (new or reused) and their bytes.
     struct FrameStats {
         unsigned added = 0, created = 0;
         double create_ms = 0;
@@ -82,17 +82,20 @@ private:
         D3D12_GPU_VIRTUAL_ADDRESS gpu = 0;
         std::uint64_t fence = 0;       // the last frame that used it (kRecording: the frame being recorded)
         std::uint64_t used_frame = 0;  // frame_ when last used (idle release)
+        std::uint64_t bytes = kBlockBytes;
     };
     static constexpr std::uint64_t kRecording = ~0ull;
-    bool make_block(Block& block, std::string& reason) const;
+    // block.bytes of mapped upload memory.
+    bool make_block(Block& block, const wchar_t* name, std::string& reason) const;
     bool add_block(std::string& reason);
-    bool transient(Core& core, std::uint64_t size, UploadAllocation& out, std::string& reason);
+    bool allocate_large(std::uint64_t size, UploadAllocation& out, std::string& reason);
     void stop() noexcept;
     void spares_loop() noexcept;
 
     ID3D12Device* device_ = nullptr;
     const wchar_t* name_ = L"eid3d11 upload block";
     std::vector<Block> blocks_;
+    std::vector<Block> large_;  // the dedicated buffers
     std::size_t current_ = 0;
     std::uint64_t head_ = 0, completed_ = 0, frame_ = 0, added_frame_ = 0;
     FrameStats frame_stats_{}, last_{};

@@ -7,6 +7,7 @@
 #include "owned_visual_evaluation.h"
 #include "owned_terrain_front_end.h"
 #include "retained_publication.h"
+#include "../../../Game/Graphics/PoseFade.h"
 
 #include <atomic>
 #include <cstddef>
@@ -229,9 +230,11 @@ struct VisualPreparedResources {
         std::array<float,3> shape{},center{};
         std::uint32_t frame = 0;
         float fraction = 0,height = 1,alpha = 1,u = 0,v = 0;
+        std::uint64_t fade = 0;
         bool operator==(const DepthPose& other) const noexcept {
             return root==other.root && shape==other.shape && center==other.center && frame==other.frame &&
-                fraction==other.fraction && height==other.height && alpha==other.alpha && u==other.u && v==other.v;
+                fraction==other.fraction && height==other.height && alpha==other.alpha && u==other.u && v==other.v &&
+                fade==other.fade;
         }
     };
     struct AdmissionKey {
@@ -454,6 +457,15 @@ struct VisualPreparedResources {
         std::array<float, 3> shape{}; } object_space_model;
     std::shared_ptr<const VisualSkeletonBinding> skeleton_binding;
     NativeWorldGeometry::Pose gpu_pose;
+    // Smooth clip changes of legacy units (Game/Graphics/PoseFade.h).
+    struct {
+        PoseFade::Timer timer;
+        std::shared_ptr<const VisualSkeletonBinding> shown, from_binding; // last shown clip; the one being left
+        double shown_phase = 0;
+        std::uint32_t from_frame = 0;
+        std::vector<VisualLocalPose> from;
+        std::uint64_t revision = 0;
+    } pose_fade;
     std::shared_ptr<gltf::PlaybackState> gltf_playback;
     std::string attachment_action, previous_attachment_action;
     std::shared_ptr<const skm::Clip> motion_clip;
@@ -496,12 +508,6 @@ struct RetainedVisualSample {
     // Embedded units use the host's completed pose/materials, not the retail
     // route/intent evaluator. Their rendering still follows unit policy.
     bool completed_pose = false;
-    bool riding = false;
-    bool riding_calm = false;
-    int rideTransition = 0; // Signed flank, magnitude 1 to mount or 2 to dismount.
-    float rideProgress = 0.f;
-    std::string mountClip;
-    float mountTime = 0.f;
     VisualResourceIncarnation resource{};
     LifecycleIdentity lifecycle{};
     RetainedVisualStatus status = RetainedVisualStatus::awaiting_values;

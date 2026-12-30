@@ -189,6 +189,12 @@ CDX11::OwnedTerrainPassResult CDX11::SubmitC56TerrainPass(bool transparent)
             OwnedRender::E1TerrainDrawScope scope(terrain);
             OwnedRender::E1TerrainSubmission water;
             const HRESULT hr = OwnedRender::E1SubmitTerrainPass(renderer,true,water);
+            // The frame ends with this HRESULT alone: keep the reason in the journal.
+            if (FAILED(hr) || !water.completed)
+                GameJournal::Event("ERROR", "terrain_c56_failed",
+                    "transparent=1 hr=%08lx queued=%llu reason=%s detail=\"%s\"", static_cast<unsigned long>(hr),
+                    static_cast<unsigned long long>(water.queued), water.failure ? water.failure : "none",
+                    water.detail ? water.detail : "none");
             return SUCCEEDED(hr) && !water.completed ? E_FAIL : hr;
         });
         IfFailedThrowHR(queued);
@@ -203,9 +209,10 @@ CDX11::OwnedTerrainPassResult CDX11::SubmitC56TerrainPass(bool transparent)
     }
 
     GameJournal::Event("RENDER", "terrain_c56_failed",
-        "transparent=%u hr=%08lx queued=%llu reason=%s", transparent ? 1u : 0u,
+        "transparent=%u hr=%08lx queued=%llu reason=%s detail=\"%s\"", transparent ? 1u : 0u,
         static_cast<unsigned long>(hr), static_cast<unsigned long long>(submission.queued),
-        submission.failure ? submission.failure : "renderer_unavailable");
+        submission.failure ? submission.failure : "renderer_unavailable",
+        submission.detail ? submission.detail : "none");
     return OwnedTerrainPassResult::failed;
 }
 

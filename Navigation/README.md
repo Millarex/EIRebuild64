@@ -94,6 +94,24 @@ and profile in the baker log. The same selection runs during worker rebuilds.
 Any remaining multiple outline or other Recast error rejects the tile.
 No library sources are modified.
 
+### Abutments (algorithm 35)
+
+A deck covers the foot of a bank, and the strip left between deck and land can
+be steeper than the limit though it rises a step or two: in the foothills at
+(94, 117) this left a hole a metre wide at the end of the bridge. Steep terrain
+within BankWidth (0.8 m) of a walkable non-terrain surface and two climbs of its
+height counts as a low step, climb at most from a walkable anchor, exactly as
+low object faces do. A steep bank without a deck, a higher bank and the giant
+profile are unchanged. A face of one climb may take one voxel more: outward
+rounding closed single cells at plank joints. FindAround also tries the corners
+of the unobstructed route, not only points around the bodies.
+
+### Support height at a seam
+
+`Address` accepts a BASE face up to a quarter of a cell outside its footprint, to cover seams between imported faces.
+The height is then clamped to the face itself. Extrapolating a nearly vertical sliver by 2.5 cm put one point of the deck
+1.4 m too high and the step was rejected as `height_jump`. Query-time only, baked maps are unchanged.
+
 ### Drawbridges (algorithm 32)
 
 A lever that is not a door, has BASE parts and a bridge model (stbr*) is a
@@ -202,15 +220,17 @@ separate from this baker contract.
   and body tables together; 24/25 data cannot be reused with this runtime.
   No layer section exists. Loader validates exact profile, bounds and ABI.
 - <mpr>--<mob>.navworld: JSON version 5, baked static NIDs, bridges (id, states, state), ground dynamic boxes and flight_dynamic visual boxes.
-- <mpr>--<mob>.navgeom: shared NSRC version 8 (four parallel LZMS blocks), inner section 7,
+- <mpr>--<mob>.navgeom: shared NSRC version 8 (four parallel LZMS blocks), inner section 8,
   original bounds and indexed common float32 XYZ vertices, losslessly stored;
   per-triangle indices, float32 water depths, byte material/class metadata,
   static object and surface IDs. Centimetre rounding is not used: it changes
   thin BASE planes and slope classification. Byte columns encode vertices
-  and triangle records; canopy envelopes retain exact uint16 samples;
+  and triangle records, then come
   door apertures and reserved off-mesh endpoint/surface/radius/flag records.
   Includes precomputed triangle/surface/object tile indices. One copy serves
   all profiles. No source import or spatial binning occurs during gameplay.
+- Foliage (CROWN parts) is not in the ground sources and stops nobody; trunks and
+  stones are. Only flight_boxes keep crowns.
 - Surface 1 is terrain. BASE IDs encode (unsigned NID << 32) | (part + 2).
   Placement/step/restore and the local client resolve original terrain/BASE
   triangles through polygon provenance. Gameplay acceptance remains separate.
@@ -322,6 +342,7 @@ twelve rings (146 vertices) bound the query; the graph uses an admissible
 distance/material-cost bound.
 An unavailable/limited bypass fails the movement command and returns control
 to its owner; queue_detour records the actual query status and endpoints.
+What closed the way is named by `Blockage.h`, for the journal only (docs/engine/navigation-journal.md).
 
 A departing zone snapshot stores the camera view without its removed party
 carrier or carrier-dependent FPS flag. Full-slot saves retain the strict map

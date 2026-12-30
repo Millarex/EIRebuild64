@@ -2265,7 +2265,7 @@ bool retained_visual_depth_revision(const RetainedVisualSample& sample,std::size
             sample.selection,false);
     VisualPreparedResources::DepthPose value{};
     value.root=pose.root_to_world;value.shape=pose.shape;value.center=pose.center_shift;
-    value.frame=pose.frame;value.fraction=pose.fraction;value.height=pose.height_scale;
+    value.frame=pose.frame;value.fraction=pose.fraction;value.height=pose.height_scale;value.fade=pose.fade_revision;
     value.alpha=retained_visual_effective_alpha(sample,part);
     if(!retained_visual_texture_shift(part.texture_type,time,value.u,value.v))return false;
     if(!same_sources || !stored.depth_revision || !(stored.depth_pose==value)){
@@ -2557,6 +2557,83 @@ bool retained_visual_selection_envelope_radius(
 #include "gltf_submission.inl"
 #include "skm_submission.inl"
 
+namespace {
+// The pose of a legacy unit between two clips. False: no fade, the clip's own
+// pose stands. The host skeleton follows the same timer (AnimationSystem2.cpp).
+bool fade_visual_pose(const RetainedVisualSample& sample,const NativeWorldGeometry::Pose& current,
+    std::vector<VisualNodeSample>& nodes) {
+    auto& fade=sample.prepared->pose_fade;
+    PoseFade::Moment now;
+    now.phase=sample.pose.phase;now.time=sample.pose.time;
+    if (!current.binding->neutral && sample.selection.database &&
+        sample.selection.ordinal<sample.selection.database->entries.size()) {
+        const auto& entry=sample.selection.database->entries[sample.selection.ordinal];
+        const auto action=entry.flags&0x3c0000u;
+        now.clip=current.binding.get();now.length=entry.length;
+        now.cycled=(entry.flags&0xc0000000u)==0x80000000u;
+        now.action=action==0x80000u || action==0xc0000u;
+    }
+    const bool mixed=fade.timer.Active();
+    const float weight=fade.timer.Weight();
+    const auto mix=[&](std::vector<VisualLocalPose>& target,float share) {
+        for (std::size_t i=0;i<target.size();++i) {
+            target[i].rotation=PoseFade::MixRotation(fade.from[i].rotation,target[i].rotation,share);
+            for (unsigned axis=0;axis<3;++axis)
+                target[i].translation[axis]=PoseFade::Mix(fade.from[i].translation[axis],target[i].translation[axis],share);
+        }
+    };
+    if (fade.timer.Advance(now)) {
+        // Rebuild what the last frame showed, an unfinished fade included.
+        std::vector<VisualLocalPose> shown;
+        VisualFramePhase phase{};
+        const auto& model=*current.binding->model;
+        if (!fade.shown || fade.shown->tracks.size()!=current.binding->tracks.size() ||
+            !same_prepared_resource(fade.shown->model->model_container,model.model_container) ||
+            !same_prepared_resource(fade.shown->model->bone_container,model.bone_container) ||
+            (mixed && fade.from.size()!=fade.shown->tracks.size()) ||
+            !visual_frame_phase(fade.shown_phase,fade.shown->maximum_frame,phase) ||
+            !sample_visual_local_pose(*fade.shown,current.height_scale,current.center_shift,fade.shown_phase,shown))
+            fade.timer.Forget();
+        else {
+            if (mixed) mix(shown,weight);
+            fade.from=std::move(shown);fade.from_binding=fade.shown;
+            fade.from_frame=phase.frame+(phase.fraction>=.5f?1u:0u);
+        }
+    }
+    fade.shown=current.binding;fade.shown_phase=sample.pose.phase;
+    std::vector<VisualLocalPose> local;
+    if (!fade.timer.Active() || fade.from.size()!=current.binding->tracks.size() ||
+        !sample_visual_local_pose(*current.binding,current.height_scale,current.center_shift,sample.pose.phase,local)) {
+        fade.from_binding.reset();
+        return false;
+    }
+    mix(local,fade.timer.Weight());
+    return compose_visual_skeleton(*current.binding->model,current.shape,local,nodes);
+}
+
+// Model-local rows: the sink places them with root_to_world, as for SKM.
+bool publish_faded_pose(VisualPreparedResources& prepared,const std::vector<VisualNodeSample>& nodes) {
+    auto& current=prepared.gpu_pose;auto& state=prepared.pose_fade;
+    VisualPoseState local;
+    local.tilted_facing=local.root_rotation_valid=true;local.root_rotation={1,0,0,0};
+    auto rows=std::make_shared<std::vector<NativeWorldGeometry::Pose::Node>>(nodes.size());
+    for (std::size_t i=0;i<nodes.size();++i) {
+        std::array<float,16> matrix{};
+        if (!visual_node_world_matrix(local,nodes[i],{1,1,1},matrix)) return false;
+        auto& row=(*rows)[i];
+        for (unsigned r=0;r<3;++r) std::copy_n(matrix.begin()+r*4,4,row.rows[r].begin());
+        row.rotation=nodes[i].rotation;
+        std::copy_n(nodes[i].translation.begin(),3,row.translation.begin());
+    }
+    auto fade=std::make_shared<NativeWorldGeometry::Pose::Fade>();
+    fade->from=state.from_binding;fade->from_frame=state.from_frame;
+    fade->frame=current.frame+(current.fraction>=.5f?1u:0u);
+    fade->weight=state.timer.Weight();
+    current.baked=std::move(rows);current.fade=std::move(fade);current.fade_revision=++state.revision;
+    return true;
+}
+} // namespace
+
 bool retained_visual_gpu_pose(const RetainedVisualSample& sample,
     NativeWorldGeometry::Pose*& pose) {
     pose=nullptr;
@@ -2585,6 +2662,7 @@ bool retained_visual_gpu_pose(const RetainedVisualSample& sample,
     current.root_to_world=root;current.shape=retained_visual_shape(sample);current.center_shift=assembly.center_shift;
     current.frame=phase.frame;current.fraction=phase.fraction;current.height_scale=static_cast<float>(height);
     current.contact_world_height=0;current.physique_sole={};
+    current.fade.reset();current.fade_revision=0;
     // A glTF body owns its contact envelope and GPU pose. Attachment queries
     // need only socket ancestors; do not evaluate every legacy FIG node here.
     if(sample.values.unit) try {
@@ -2597,11 +2675,12 @@ bool retained_visual_gpu_pose(const RetainedVisualSample& sample,
     } catch(const std::exception& error) {
         skn::report_rejection(assembly.skeleton->visual_reference,error.what());return false;
     }
+    std::vector<VisualNodeSample> nodes;
+    const bool faded=sample.values.unit && fade_visual_pose(sample,current,nodes);
     if(object_pose){
         // Use the same selected skeleton pose and FIG boxes as the owned geometry,
         // without copying vertex or morph payloads. Pose-key reuse skips this work.
-        std::vector<VisualNodeSample> nodes;
-        if(!sample_visual_skeleton(*assembly.skeleton,sample.selection,current.shape,
+        if(!faded && !sample_visual_skeleton(*assembly.skeleton,sample.selection,current.shape,
             assembly.center_shift,sample.pose.phase,nodes,false))return false;
         float lo=FLT_MAX,hi=-FLT_MAX;
         VisualPoseState local_root;
@@ -2627,6 +2706,8 @@ bool retained_visual_gpu_pose(const RetainedVisualSample& sample,
         current.contact_world_height=hi>=lo?hi-lo:FLT_MAX;
     }
     if(!prepare_baked_motion(sample))return false;
+    // An SKM body brings its own baked motion.
+    if(faded && !prepared.motion_asset && !publish_faded_pose(prepared,nodes))return false;
     pose=&current;
     return true;
 }
@@ -2743,6 +2824,11 @@ bool retained_visual_combat_anchor(const RetainedVisualSample& sample,
         // never resize this body volume. Multiple effective roots stay separate.
         for (unsigned axis=0;axis<3;++axis)
             body_root.translation[axis]=body_root.translation[axis]*pose.height_scale-pose.center_shift[axis];
+        if (pose.fade) {
+            const auto& mixed=(*pose.baked)[body.root];
+            body_root.rotation=mixed.rotation;
+            std::copy_n(mixed.translation.begin(),3,body_root.translation.begin());
+        }
         std::array<float,16> local{};
         if (!visual_node_world_matrix(outer,body_root,{1,1,1},local)) return false;
         const auto world=retained_multiply_matrix(pose.root_to_world,local);
@@ -2807,13 +2893,29 @@ bool retained_visual_part_bounds(const RetainedVisualSample& sample,std::size_t 
     auto& prepared=*sample.prepared;
     if (!prepare_visual_part_envelope(sample,index)) return false;
     auto& target=prepared.parts[index];
-    const auto& root=prepared.gpu_pose.root_to_world;
+    const auto& pose=prepared.gpu_pose;
+    const auto& root=pose.root_to_world;
+    // The envelope covers one clip; between two clips the node itself does.
+    std::array<float,3> part_center=target.envelope_center;
+    double part_radius=target.envelope_radius;
+    if (pose.fade) {
+        const auto node=sample.assembly->parts[index].skeleton_node;
+        if (node>=pose.baked->size()) return false;
+        const auto& mixed=(*pose.baked)[node];
+        std::copy_n(mixed.translation.begin(),3,part_center.begin());
+        double size=0;
+        for (float value:mixed.rotation) size+=double(value)*value;
+        part_radius=target.geometry_radius;
+        if (pose.fade->from && node<pose.fade->from->tracks.size())
+            if (const auto* track=pose.fade->from->tracks[node]) part_radius+=track->morph_radius;
+        part_radius*=(std::max)(size,1.0);
+    }
     for (unsigned axis=0;axis<3;++axis) {
         double center=root[axis*4+3],squared=0;
         for (unsigned column=0;column<3;++column) {
-            const double value=root[axis*4+column];center+=value*target.envelope_center[column];squared+=value*value;
+            const double value=root[axis*4+column];center+=value*part_center[column];squared+=value*value;
         }
-        const double extent=target.envelope_radius*std::sqrt(squared);
+        const double extent=part_radius*std::sqrt(squared);
         bounds.minimum[axis]=next_float(static_cast<float>(center-extent),-INFINITY);
         bounds.maximum[axis]=next_float(static_cast<float>(center+extent),INFINITY);
     }
@@ -4051,7 +4153,7 @@ bool retained_visual_group_depth_revision(const RetainedVisualSample& sample,std
     if(!pose.binding||!part.material)return false;
     VisualPreparedResources::DepthPose value{};
     value.root=pose.root_to_world;value.shape=pose.shape;value.center=pose.center_shift;
-    value.frame=pose.frame;value.fraction=pose.fraction;value.height=pose.height_scale;
+    value.frame=pose.frame;value.fraction=pose.fraction;value.height=pose.height_scale;value.fade=pose.fade_revision;
     value.alpha=retained_visual_effective_alpha(sample,part);
     if(!retained_visual_texture_shift(part.texture_type,time,value.u,value.v))return false;
     // Group sources are fixed for its assembly (a rebuild starts a new group).

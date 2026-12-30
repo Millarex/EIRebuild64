@@ -464,27 +464,11 @@ void CEffectPointLight::Clear()
 /////////////////////////////////////////////////////////////////////////////////////
 int CEffectPointLight::Segment()
 {
-    CPlot3D moveVector;
     if (bMoving)
     {
         SetCP(GetCP() + vecSpeed);
         if (pLight)
-        {
-            moveVector = vecSpeed;
-            // CRAP
-            if ((theWorldServer.GetSegmentTimeCounter() & 15) == 0)
-            {
-                moveVector = vecSpeed;
-                theWorld.GetTerrain()->RemoveLight(pLight);
-                pLight->SetCP(GetCP());
-                theWorld.GetTerrain()->AddLight(pLight);
-            }
-            else
-            {
-                theWorld.GetTerrain()->MoveLight(pLight, &moveVector);
-                pLight->SetCP(GetCP());
-            }
-        }
+            pLight->SetCP(GetCP());
     }
     return TRUE;
 }
@@ -504,19 +488,9 @@ void CEffectPointLight::ApplyParams(EUpdateType tip)
     else
     {
         pLight->SetDiffuse(color.x, color.y, color.z);
-        if (fabs(pLight->GetRange() - fabs(fpRange)) < 1e-3f)
-        {
-            CPlot3D moveVector = GetCP() - pLight->GetCP();
-            theWorld.GetTerrain()->MoveLight(pLight, &moveVector);
-            pLight->SetCP(GetCP());
-        }
-        else
-        {
-            theWorld.GetTerrain()->RemoveLight(pLight);
-            pLight->SetCP(GetCP());
+        pLight->SetCP(GetCP());
+        if (fabs(pLight->GetRange() - fabs(fpRange)) >= 1e-3f)
             pLight->SetRange(fabs(fpRange));
-            theWorld.GetTerrain()->AddLight(pLight);
-        }
     }
     if (fpRange < 0)
         pLight->SetFlag(LIT_UNSHADOW);

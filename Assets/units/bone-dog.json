@@ -10,11 +10,11 @@
     "centerShift": -0.293, "sounds": "animals\\dog", "blood": 8, "footprint": 25
   },
   "defaults": {
-    "armor": 1, "attackCost": 50, "strength": 22, "intelligence": 0, "critChance": 5, "critPower": 30,
+    "heroBlow": 1, "armor": 1, "attackCost": 50, "strength": 22, "intelligence": 0, "critChance": 5, "critPower": 30,
     "vampirism": [1, 0.75, 0.25], "skillGeneral": 15, "skillTame": 100, "sight": 15, "heatVision": 90, "hearing": 5,
     "bodyTall": 0.1, "hasPerks": false
   },
   "prefabs": [
-    { "game": "BoneDog", "name": "Костяной пёс", "tier": 8, "health": 48, "attack": 20, "defense": 18, "damage": [7.5, 8.5], "power": 7500, "reward": 25, "drop": ["material.decayed bones [4]"], "id": "aee27f9e-509b-45b2-b25c-b04999acb1ae" }
+    { "game": "BoneDog", "name": "Костяной пёс", "tier": 8, "role": "equal", "attack": 20, "defense": 18, "damage": [13.39, 15.17], "power": 7500, "reward": 25, "drop": ["material.decayed bones [4]"], "id": "aee27f9e-509b-45b2-b25c-b04999acb1ae" }
   ]
 }

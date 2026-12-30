@@ -935,7 +935,7 @@ void CUnitServer::GetMoveAnimation(SL0AnimationSeq &res, bool bStart)
     else
     {
         dwAnimationFlags |= ADB_STAGE_CYCLE;
-        if (lpUnit->GetTypeID() == MOTID_HUMAN)
+        if (lpUnit->GetTypeID() == MOTID_HUMAN && !lpUnit->IsRunning()) // хромого бега в игре нет
         {
             if (rpgUnitStats.GetMoveDamageModifier() <= theAIGeneralSettings.fDamageLevel2Value)
                 dwAnimationFlags |= ADB_MODIFIER_WALK_LAME2;

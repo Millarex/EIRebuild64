@@ -840,6 +840,16 @@ struct NativeWorldGeometry {
         // Appended after body joints and morph records; only the equipped mechanism uses these.
         UINT attachment_nodes=0;
         std::shared_ptr<const std::vector<Node>> baked;
+        // A legacy clip change in progress: `baked` holds the mixed nodes. The
+        // renderer owns the morph tables' addresses and mixes the nearest
+        // authored frame of the old clip into that of the new one.
+        struct Fade {
+            std::shared_ptr<const VisualSkeletonBinding> from;
+            std::uint32_t from_frame = 0, frame = 0;
+            float weight = 0;
+        };
+        std::shared_ptr<const Fade> fade;
+        std::uint64_t fade_revision = 0; // 0: no fade; else a new value per mixed pose
         std::array<float,3> physique_sole{};
         std::array<float,16> placed_with_sole(std::array<float,16> matrix) const {
             for(unsigned r=0;r<3;++r)for(unsigned c=0;c<3;++c)matrix[r*4+3]+=matrix[r*4+c]*physique_sole[c];

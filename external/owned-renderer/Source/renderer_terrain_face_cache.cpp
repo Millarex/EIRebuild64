@@ -4,6 +4,7 @@
 // virtual atlas per map and level, pages baked on demand by rasterising
 // their triangles into one shared pool, read by the terrain pixel stage
 // instead of running terrain2Color.
+#include "debug_output_paths.h"
 #include "graphics_settings.h"
 #include "terrain_face_atlas.h"
 #include "neighbour_piece.h"
@@ -819,9 +820,7 @@ void Renderer::read_terrain_face_check() noexcept try {
     std::string image;
     if (face_check_image_ && SUCCEEDED(context_->Map(face_check_staging_view_.Get(), 0, D3D11_MAP_READ, 0, &mapped))) {
         D3D11_TEXTURE2D_DESC d{}; face_check_staging_view_->GetDesc(&d);
-        char folder[MAX_PATH]{}; DWORD n = GetEnvironmentVariableA("EI_RENDERER_DEBUG_DIR", folder, MAX_PATH);
-        std::string root = n && n < MAX_PATH ? std::string(folder) : std::string();
-        if (root.empty()) { n = GetEnvironmentVariableA("LOCALAPPDATA", folder, MAX_PATH); if (n && n < MAX_PATH) root = std::string(folder) + "\\EID3D11"; }
+        const std::string root = debug_output_root();
         if (!root.empty()) {
             CreateDirectoryA((root + "\\captures").c_str(), nullptr);
             image = root + "\\captures\\face-check-" + std::to_string(face_check_pending_) + ".bmp";

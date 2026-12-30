@@ -11,6 +11,8 @@ namespace Navigation { struct Location; }
  **********************************************************************/
 
 #include "aiScanUnits.h"
+#include "MeleePursuit.h"
+#include "../Formats/ackFormat.h"
 #include "aiMap.h"
 #include "GeneralUnitLogic.h"
 #include "../Save/SaveLoader.h"
@@ -198,7 +200,6 @@ private:
     EAttackType GetSpellType(CSpell *pSpell);
     bool IsValidHealToCast(EAttackType type, bool bHealOnly);
     float GetMinimalDistance(CUnit *pUnit, EAttackType at);
-    void GetCurrentEnemy(CAIUnitLogic &logic, CEnemy &res);
     bool IsSafeAttack(CAIUnitLogic &logic, CEnemy &a);
     float CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster, CUnitList &units,
                          CUnit *pCurrentTarget, CUnit *pTarget, float fpLowBorder,
@@ -208,6 +209,7 @@ public:
     void Initialize(CUnit *pUnit);
     void RefreshSkillCache(CUnit*);
     bool HasWeaponSkills(CUnit*);
+    void GetCurrentEnemy(CAIUnitLogic &logic, CEnemy &res);
     bool ApplyCompanionChoice(CAIUnitLogic&, const CEnemy&, const char* path);
     void ReportCompanionDecision(CAIUnitLogic&, const CEnemy&, const char* path,
                                  const char* reason=nullptr);
@@ -417,6 +419,7 @@ private:
     CMapObjectPtr pTarget; // для припоминания врагов в revenge
     bool bRevenge;
     CAISpellCaster::CEnemy tempEnemy; // for temprorary storage only
+    unsigned nextChoice = 0; // цель выбирается несколько раз в секунду, а не на каждом шаге; не сохраняется
                                       // int nRelaxation, nCurrentRelaxStart;
 public:
     CUMAggression() { bRevenge = false; }
@@ -461,6 +464,7 @@ class CUMFear : public CAIUnitMotivation
     float fpRandomShift;
     CPlot3D ptDangerousPlace;
     CPlot3D ptPreparedRunaway;
+    Navigation::RetreatRoute retreat;
     bool bFearPlayer;
 
 public:
@@ -497,8 +501,19 @@ private:
     ECmdState cmdState;
     bool bRun;
     bool resumeCompanionAttack; // Transient order continuation; not saved.
+    MeleePursuit::Order<ERPGHitLocations> pursuit{RPGHL_ALL,false};
+    // Враги закрыли дорогу. Не сохраняется: после загрузки счёт начинается заново.
+    MeleePursuit::Patience patience;
+    bool cornered = false; // приказ идти ждёт, пока герой пробивает себе дорогу
+    unsigned corneredSince = 0;
+    unsigned corneredReturn = 0; // когда герой последний раз снова пошёл, куда послали
+    bool returnFailed = false;   // тогда он опять упёрся: в просвет сразу не бросается
 
     void SeekTargets(CAIUnitLogic &logic);
+    bool FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *current);
+    bool FightCornered(CAIUnitLogic &logic);
+    void ForgetFight() { cornered = returnFailed = false; corneredReturn = 0; patience.Reset(); } // новый приказ
+    CUnit *NearestAttacker(CAIUnitLogic &logic, CUnit *except);
     bool UpdateCompanionAttack(CAIUnitLogic &logic);
     void AddAttackedTargets(CAIUnitLogic &logic, CUnitList &targets);
     bool IsVisibleTarget(CAIUnitLogic &logic, CUnit *pUnit);
@@ -511,6 +526,7 @@ private:
 public:
     CUMPlayer();
     bool WindAttackIntent() const { return cmdState==PC_IDLE; }
+    const char* OrderSource(CAIUnitLogic &logic) const; // for the journal: who sent the unit
     const CPlot3D* MoveGoal() const {return cmdState==PC_MOVE?&ptSwarmTarget:nullptr;}
     void TurnMoveGoal(const CPlot3D& oldGoal,const CPlot3D& newGoal) {
         if(cmdState==PC_MOVE&&distanceXY2(ptSwarmTarget,oldGoal)<.0001f){ptSwarmTarget.x=newGoal.x;ptSwarmTarget.y=newGoal.y;}
@@ -640,6 +656,7 @@ public:
     //
     CAIUnitMotivation *GetCurrentMotivation() { return pControl; }
     EAIMotivation GetCurrentMotivationType();
+    const char* OrderSource(); // for the journal: "player", "auto", "follow" or the motive of an enemy
     CAIUnitMotivation *FindMotivation(EAIMotivation motive);
     CPlot3D GetCurrentRally() { return currentRally.ptPoint; }
     CMapObject *GetCurrentTarget() const { return pTarget; }
@@ -725,7 +742,7 @@ public:
     void ShowMove(const CPlot3D &ptDest, bool bGroup);
     void StartRotate(const CPlot3D &vecDest, float fpTurnSpeed = 0);
     void StartTurnLook(const SAIRallyPoint &newRally);
-    void StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, bool bRun);
+    void StartPlayerAttack(CMapObject *pVictim, ERPGHitLocations hl, bool bRun, DWORD dwAck = ACK_HERO_ACK_ATTACK);
     void StartAttack(CMapObject *pVictim);
     void StartEncounterAttack(CMapObject* victim,ERPGHitLocations location);
     void StartUsingSkill(CMapObject *pVictim, int nSkill, int nItemID, bool bRun);

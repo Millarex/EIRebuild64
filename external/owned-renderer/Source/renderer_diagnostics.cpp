@@ -1184,6 +1184,8 @@ template<class Map> void compact_map(Map& map) {
 // core mode), which this releases instead.
 void Renderer::release_world_state() noexcept try{
  log_map_pools("at the map change (the map's peak)");
+ if(native12_.world_vertices)log_memory_owners("at the map change"); // called again for the emptied world: nothing new to say
+ memory_owners_due_ms_=0;
  discard_world_map_markers();
  clear_world_map_preview_gpu();
  // Neighbour draws first: they index the instance records cleared below.
@@ -1230,6 +1232,10 @@ void Renderer::release_world_state() noexcept try{
  // new range's generation and its record was never prepared (the screen-
  // centre streak: a zero world vertex projects to clip (0,0,0,0)).
  native12_.world_states.reset();native12_.world_vertices.reset();
+ // So do the instance rows, draw descriptors, poses and animation programs:
+ // their records and ranges were cleared above, the next world writes its own.
+ native12_.instances.reset();native12_.draws.reset();native12_.instance_capacity=0;
+ native12_.pose_nodes.reset();native12_.animation.reset();
  // The world flush's per-frame buffers and the deferred sets' own copies go
  // with their world too (as D3D11's per-frame buffers do): they only grow in
  // play (native_d3d12_frame_buffer), so the new map sizes them again to its

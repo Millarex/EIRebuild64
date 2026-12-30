@@ -406,6 +406,7 @@ struct DebugOverlay::Implementation {
     bool pending_save = false;
     bool f10_was_down = false;
     bool f11_was_down = false;
+    bool f12_was_down = false;
     bool full_input_active = false;
     CursorConfinementState cursor_confinement{};
     int marker_label = 0;
@@ -1476,8 +1477,8 @@ void draw_full_overlay(DebugOverlay& overlay, DebugOverlay::Implementation& stat
     bool open = true;
     if (ImGui::Begin(window_title(g_running_d3d12 ? "EID3D12 renderer" : "EID3D11 renderer", "renderer").c_str(), &open, ImGuiWindowFlags_NoCollapse)) {
         ImGui::TextDisabled("%s", ui_text(state.developer
-            ? "F10: hidden / monitor / configuration   Shift+F10: player settings   F11: capture next frame"
-            : "Shift+F10: hidden / monitor / configuration   F10: player settings   F11: capture next frame"));
+            ? "F10: hidden / monitor / configuration   Shift+F10: player settings   F11: capture next frame   F12: memory to the journal"
+            : "Shift+F10: hidden / monitor / configuration   F10: player settings   F11: capture next frame   F12: memory to the journal"));
         if (ImGui::BeginTabBar("RendererTabs")) {
             if (ImGui::BeginTabItem(window_title("Performance", "performance").c_str())) {
                 draw_performance_tab(state, profile, bridge, resources);
@@ -2540,6 +2541,7 @@ HRESULT DebugOverlay::initialize(HWND window, ID3D11Device* device, ID3D11Device
     if (!state->adapter_budget_bytes) state->adapter_budget_bytes = adapter_local_budget(device, native_adapter);
     state->f10_was_down = native_user_input_enabled() && (GetAsyncKeyState(VK_F10) & 0x8000) != 0;
     state->f11_was_down = native_user_input_enabled() && (GetAsyncKeyState(VK_F11) & 0x8000) != 0;
+    state->f12_was_down = native_user_input_enabled() && (GetAsyncKeyState(VK_F12) & 0x8000) != 0;
     state->ui_scale = overlay_scale_for_window(window);
     for (std::size_t index = 0; index < kMouseVirtualKeys.size(); ++index)
         state->mouse_was_down[index] =
@@ -2960,6 +2962,9 @@ void DebugOverlay::maintain() noexcept {
         }
     }
     implementation_->f11_was_down = f11_down;
+    const bool f12_down = !core_input && !host_child && native_user_input_enabled() && (GetAsyncKeyState(VK_F12) & 0x8000) != 0;
+    if (focused && f12_down && !implementation_->f12_was_down) request_memory_snapshot();
+    implementation_->f12_was_down = f12_down;
     if (implementation_->capture_warmup && --implementation_->capture_warmup == 0)
         implementation_->capture_requested = true;
     // Unattended measurement: EI_RENDERER_AUTO_CAPTURE=first,interval,count
@@ -3136,6 +3141,14 @@ void DebugOverlay::add_graphics_reset_notice(const char* text) noexcept {
     const std::size_t used = state.graphics_reset_pending ? std::strlen(state.graphics_reset_text) : 0;
     std::snprintf(state.graphics_reset_text + used, sizeof(state.graphics_reset_text) - used, "%s%s", used ? " " : "", text);
     state.graphics_reset_pending = true;
+}
+
+void DebugOverlay::answer_notice(const char* text, unsigned seconds) noexcept {
+    if (!implementation_ || !text || !*text) return;
+    auto& state = *implementation_;
+    std::snprintf(state.graphics_reset_text, sizeof(state.graphics_reset_text), "%s", text);
+    state.graphics_reset_pending = true;
+    state.graphics_reset_until = GetTickCount64() + seconds * 1000ull;
 }
 
 void DebugOverlay::sync_interface_profile() noexcept {

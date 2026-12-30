@@ -138,7 +138,7 @@ struct PreparedAttackSnapshot {
 
 void CUnitServer::LcAttackCallback(ERPGHitLocations eAttackLocation, bool bCalledShot, bool leftHand, AttackCallbackOrigin origin)
 {
-    int pointSkill=PrepareExplosiveShot();if(pointSkill){LcCancelCommand();return;}
+    int pointSkill=PrepareExplosiveShot();if(pointSkill){CombatFeed::ReadingFinished(lpUnit,reading,pointSkill>0);LcCancelCommand();return;}
     const CMapObjectPtr target = curCommand.pTarget;
     auto* mod = ModRuntime::Current();
     const int activeSkillSlot=ModSkills::Slot(curCommand.dwParam);
@@ -563,7 +563,9 @@ void CUnitServer::CmdMoveTo(const CPlot3D &ptDest, bool bRun, bool bGroupCmd, fl
        curCommand.ptTarget.x==ptDest.x&&curCommand.ptTarget.y==ptDest.y)return;
     CancelScriptWindPending();
     nextCommand.Clear();
+    preparedRetreat.points.clear();
     nextCommand.cmd = UC_MOVETO;
+    shownPath.valid = false;
     nextCommand.ptTarget = ptDest;
     if(goalSupport){nextCommand.navGoal=*goalSupport;nextCommand.navGoalValid=true;}
     nextCommand.pTarget = NULL;
@@ -573,7 +575,6 @@ void CUnitServer::CmdMoveTo(const CPlot3D &ptDest, bool bRun, bool bGroupCmd, fl
     nextCommand.ptTarget.z = fpMaxPathDist;
 
     CPlayer *pPlayer = lpUnit->GetOwner();
-    if (auto* rider=lpUnit->MountedRider()) pPlayer=rider->GetOwner();
     if (pPlayer && ptDest.z != -1313)
     {
         if (!pWS->IsCombatPause())
@@ -646,8 +647,15 @@ void CUnitServer::CmdAttack(CMapObject *pTarget, ERPGHitLocations hl, bool bRun,
         nextCommand.Clear();
         return;
     }
+    blockedApproach=-1;
     if (!FindAttackPath(nextCommand, dwAck))
+    {
+        if (pTarget->WhoAmI()==HPC_UNIT && HasBodyMeleeAttack()) {
+            bLcCommandFail=true;
+            blockedApproach=pTarget->GetID();
+        }
         nextCommand.Clear();
+    }
 }
 
 void CUnitServer::CmdCast(int nQSpellNum, const CPlot3D &pointToCast, bool bRun)
@@ -772,8 +780,6 @@ void CUnitServer::CmdNewPose(EUnitPose pose)
                            lpUnit->GetCPX(), lpUnit->GetCPY());
     nBoredCounter = 0;
     lpUnit->wishPose = pose;
-    if(auto* horse=lpUnit->RiddenMount())
-        static_cast<CUnitServer*>(horse->GetUnitSpecific())->NotifyModSpeedChanged();
     if (LcCanChangePose(pose))
     {
         if (pose != UP_RUN || rpgUnitStats.CanRun(true) == ECR_CAN_RUN)

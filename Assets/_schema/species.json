@@ -346,6 +346,10 @@
           "type": "number",
           "description": "Живучесть. Здоровье"
         },
+        "faction": {
+          "type": "string",
+          "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
+        },
         "commonRules": {
           "type": "boolean",
           "description": "Сложность. Действуют общие правила rules/enemies.json и множители вида. false: здоровье и урон ровно как записаны"
@@ -356,11 +360,16 @@
         },
         "kindDamage": {
           "type": "number",
-          "description": "Сложность. Урон вида, процент. Действует на врагов без роли"
+          "description": "Сложность. Урон вида, процент. Только у врага, записанного с health"
         },
         "role": {
           "type": "string",
-          "description": "Сложность. Роль из rules/enemies.json, по ней считается урон. Пусто: урон мода × общий процент × вид"
+          "description": "Сложность. Роль из rules/enemies.json: сколько здоровья враг снимает у героя. Нужна врагу, собранному из слоёв, без health"
+        },
+        "heroBlow": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Сложность. Каким ударом герой бьёт его при проверке роли: 0 колющим, 1 рубящим, 2 дробящим"
         },
         "ownHealth": {
           "type": "number",
@@ -933,6 +942,10 @@
                 "type": "number",
                 "description": "Живучесть. Здоровье"
               },
+              "faction": {
+                "type": "string",
+                "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
+              },
               "commonRules": {
                 "type": "boolean",
                 "description": "Сложность. Действуют общие правила rules/enemies.json и множители вида. false: здоровье и урон ровно как записаны"
@@ -943,11 +956,16 @@
               },
               "kindDamage": {
                 "type": "number",
-                "description": "Сложность. Урон вида, процент. Действует на врагов без роли"
+                "description": "Сложность. Урон вида, процент. Только у врага, записанного с health"
               },
               "role": {
                 "type": "string",
-                "description": "Сложность. Роль из rules/enemies.json, по ней считается урон. Пусто: урон мода × общий процент × вид"
+                "description": "Сложность. Роль из rules/enemies.json: сколько здоровья враг снимает у героя. Нужна врагу, собранному из слоёв, без health"
+              },
+              "heroBlow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Сложность. Каким ударом герой бьёт его при проверке роли: 0 колющим, 1 рубящим, 2 дробящим"
               },
               "ownHealth": {
                 "type": "number",
@@ -1524,6 +1542,10 @@
                   "type": "number",
                   "description": "Живучесть. Здоровье"
                 },
+                "faction": {
+                  "type": "string",
+                  "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
+                },
                 "commonRules": {
                   "type": "boolean",
                   "description": "Сложность. Действуют общие правила rules/enemies.json и множители вида. false: здоровье и урон ровно как записаны"
@@ -1534,11 +1556,16 @@
                 },
                 "kindDamage": {
                   "type": "number",
-                  "description": "Сложность. Урон вида, процент. Действует на врагов без роли"
+                  "description": "Сложность. Урон вида, процент. Только у врага, записанного с health"
                 },
                 "role": {
                   "type": "string",
-                  "description": "Сложность. Роль из rules/enemies.json, по ней считается урон. Пусто: урон мода × общий процент × вид"
+                  "description": "Сложность. Роль из rules/enemies.json: сколько здоровья враг снимает у героя. Нужна врагу, собранному из слоёв, без health"
+                },
+                "heroBlow": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Сложность. Каким ударом герой бьёт его при проверке роли: 0 колющим, 1 рубящим, 2 дробящим"
                 },
                 "ownHealth": {
                   "type": "number",
@@ -2119,6 +2146,10 @@
             "type": "number",
             "description": "Живучесть. Здоровье"
           },
+          "faction": {
+            "type": "string",
+            "description": "Основное. Фракция: чьи вещи предлагать врагу. Имена в rules/enemies.json. На вражду не влияет, её решает сторона на карте"
+          },
           "commonRules": {
             "type": "boolean",
             "description": "Сложность. Действуют общие правила rules/enemies.json и множители вида. false: здоровье и урон ровно как записаны"
@@ -2129,11 +2160,16 @@
           },
           "kindDamage": {
             "type": "number",
-            "description": "Сложность. Урон вида, процент. Действует на врагов без роли"
+            "description": "Сложность. Урон вида, процент. Только у врага, записанного с health"
           },
           "role": {
             "type": "string",
-            "description": "Сложность. Роль из rules/enemies.json, по ней считается урон. Пусто: урон мода × общий процент × вид"
+            "description": "Сложность. Роль из rules/enemies.json: сколько здоровья враг снимает у героя. Нужна врагу, собранному из слоёв, без health"
+          },
+          "heroBlow": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Сложность. Каким ударом герой бьёт его при проверке роли: 0 колющим, 1 рубящим, 2 дробящим"
           },
           "ownHealth": {
             "type": "number",

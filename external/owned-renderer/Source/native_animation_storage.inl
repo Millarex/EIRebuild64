@@ -23,8 +23,9 @@ HRESULT Renderer::get_native_gltf_library(
 }
 
 HRESULT Renderer::get_native_skeleton_asset(
- const std::shared_ptr<const VisualSkeletonBinding>& binding,UINT& offset,UINT& allocation){
- offset=0;allocation=UINT_MAX;
+ const std::shared_ptr<const VisualSkeletonBinding>& binding,UINT& offset,UINT& allocation,
+ std::shared_ptr<const std::vector<std::array<UINT,3>>>* morphs){
+ offset=0;allocation=UINT_MAX;if(morphs)morphs->reset();
  if(!binding||!binding->model||binding->tracks.size()!=binding->model->nodes.size()||
     binding->level_offsets.size()<2||binding->level_nodes.size()>binding->tracks.size()||
     binding->level_offsets.back()!=binding->level_nodes.size())return E_INVALIDARG;
@@ -43,6 +44,7 @@ HRESULT Renderer::get_native_skeleton_asset(
   const auto found=native_skeleton_assets_.find(key);
   if(found!=native_skeleton_assets_.end()){
    found->second.model=binding->model;found->second.clip=binding->clip;
+   if(morphs)*morphs=found->second.morphs;
    offset=found->second.offset;allocation=found->second.allocation;return S_OK;
   }
   struct Node{UINT parent,bones,bone_count,rotations,rotation_count,translations,translation_count,padding;
@@ -77,6 +79,11 @@ HRESULT Renderer::get_native_skeleton_asset(
    }
   }
   std::memcpy(bytes.data()+node_offset,nodes.data(),nodes.size()*sizeof(Node));
+  std::shared_ptr<std::vector<std::array<UINT,3>>> table;
+  for(UINT i=0;i<count;++i)if(nodes[i].morph_frames&&nodes[i].morph_points){
+   if(!table)table=std::make_shared<std::vector<std::array<UINT,3>>>(count);
+   (*table)[i]={nodes[i].morphs,nodes[i].morph_frames,nodes[i].morph_points};
+  }
   UINT gltf_offset=0,gltf_allocation=UINT_MAX;
   if(binding->gltf_animation){
    HRESULT hr=get_native_gltf_library(binding->gltf_animation,gltf_offset,gltf_allocation);if(FAILED(hr))return hr;
@@ -107,7 +114,7 @@ HRESULT Renderer::get_native_skeleton_asset(
    const UINT relative=gltf_offset-start;
    std::memcpy(bytes.data()+24,&relative,sizeof(relative));
   }
-  NativeSkeletonAsset asset{start,static_cast<UINT>(bytes.size()),allocation,binding->model,binding->clip,bool(binding->clip),gltf_allocation,shapeAllocation};
+  NativeSkeletonAsset asset{start,static_cast<UINT>(bytes.size()),allocation,binding->model,binding->clip,bool(binding->clip),gltf_allocation,shapeAllocation,table};
   D3D11_BOX box{};box.left=start;box.right=start+static_cast<UINT>(bytes.size());box.bottom=box.back=1;
   if(d3d12_){ // D3D12 backend: the skeleton asset into the executor's animation buffer
    const HRESULT written=d3d12_->write_buffer(*native12_.animation,start,bytes.data(),bytes.size());
@@ -118,9 +125,37 @@ HRESULT Renderer::get_native_skeleton_asset(
   if(gltf_allocation!=UINT_MAX)++native_animation_ranges_[gltf_allocation].owners;
   if(shapeAllocation!=UINT_MAX)++native_animation_ranges_[shapeAllocation].owners;
   profiler_.add_upload(bytes.size());
+  if(morphs)*morphs=std::move(table);
   offset=start;
   return S_OK;
  }catch(const std::bad_alloc&){return E_OUTOFMEMORY;}
+}
+
+// The morph half of a legacy fade: nativePoseCS does not run for mixed nodes,
+// so their shapes are addressed here. A part whose clips disagree on the point
+// count (or whose old clip has none) takes the new clip's shape at once.
+HRESULT Renderer::fade_native_morphs(const NativeWorldGeometry::Pose& source,
+ std::shared_ptr<const std::vector<NativePoseNodeGpu>>& nodes){
+ const auto& fade=*source.fade;
+ std::shared_ptr<const std::vector<std::array<UINT,3>>> before,now;
+ UINT before_base=0,now_base=0,allocation=UINT_MAX;
+ HRESULT hr=S_OK;
+ if(fade.from)hr=get_native_skeleton_asset(fade.from,before_base,allocation,&before);
+ // Last: its range may move the shared buffer, never these relative bases.
+ if(SUCCEEDED(hr))hr=get_native_skeleton_asset(source.binding,now_base,allocation,&now);
+ if(FAILED(hr)||!now)return hr;
+ auto result=std::make_shared<std::vector<NativePoseNodeGpu>>(*nodes);
+ const auto address=[](UINT base,const std::array<UINT,3>& morph,UINT frame){
+  return base+morph[0]+(std::min)(frame,morph[1]-1)*morph[2]*12;};
+ for(std::size_t i=0;i<result->size()&&i<now->size();++i){
+  const auto& target=(*now)[i];if(!target[1])continue;
+  auto& node=(*result)[i];
+  node.morph_first=node.morph_second=address(now_base,target,fade.frame);node.morph_count=target[2];
+  if(before&&i<before->size()&&(*before)[i][1]&&(*before)[i][2]==target[2]){
+   node.morph_first=address(before_base,(*before)[i],fade.from_frame);node.morph_fraction=fade.weight;
+  }
+ }
+ nodes=std::move(result);return S_OK;
 }
 
 void Renderer::retire_native_animation_assets(){

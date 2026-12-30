@@ -1070,7 +1070,6 @@ bool CObject3DClientSpecific::PrepareOwnedResources(bool publishAppearance)
         const auto* animation=object->GetAnimationSystem2();
         const auto* action=animation?animation->GetCurrentAnimation():nullptr;
         auto clip=base->view.clip;
-        bool pairedTransfer=false;
         bool distanceTimed=false;
         const auto* world=dynamic_cast<const CWorldBase*>(GetWorld());
         float seconds=world?float(world->GetSegmentTimeCounter())*(DW_SEGMENT_TIME/1000.f):0.f;
@@ -1086,25 +1085,9 @@ bool CObject3DClientSpecific::PrepareOwnedResources(bool publishAppearance)
         }
         if (object->WhoAmI()==HPC_UNIT && GetWorld()==&theWorld && theWorldServer.GetMapObjectManager()) {
             const auto* horse=theWorldServer.GetUnit(object->GetID());
-            const auto* rider=horse && horse->ridingPassenger>=0 ? theWorldServer.GetUnit(horse->ridingPassenger) : nullptr;
-            const double tick=theWorld.GetRenderTimeSegments();
-            const bool held=rider && rider->ridingHorse==horse->GetID() && !rider->RidingTransition(tick);
-            const bool calm=held && !horse->IsMoving() && !horse->IsDead() &&
-                (clip=="idle" || clip.rfind("cidle",0)==0);
-            const auto idle=nativeRidingIdle.Update(calm,tick*(DW_SEGMENT_TIME/1000.),false);
-            if (rider && (rider->ridingHorse==horse->GetID() || rider->dismountHorse==horse->GetID())) {
-                if (const int transition=rider->RidingTransitionClip(tick)) {
-                    const auto paired=base->clip_lengths.find(owned::gltf::riding_clip_name(transition));
-                    if (paired!=base->clip_lengths.end()) {
-                        clip=paired->first;
-                        seconds=paired->second*rider->RidingTransitionProgress(tick);
-                        pairedTransfer=true;
-                    }
-                }
-            }
-            if (!pairedTransfer && horse && horse->IsMoving() && horse->GetMaskName() &&
+            if (horse && horse->IsMoving() && horse->GetMaskName() &&
                 _stricmp(horse->GetMaskName(), "unanhoho") == 0) {
-                const bool gallop = (held ? rider->GetShowPose() : horse->GetCurrentPose()) == UP_RUN;
+                const bool gallop = horse->GetCurrentPose() == UP_RUN;
                 const auto gait = base->clip_lengths.find(gallop ? "crun" : "cwalk");
                 if (gait != base->clip_lengths.end()) {
                     const auto position = object->GetCP();
@@ -1122,19 +1105,10 @@ bool CObject3DClientSpecific::PrepareOwnedResources(bool publishAppearance)
                 }
             }
             trackingStride = distanceTimed;
-            if (held) {
-                const auto heldClip="tack_held_"+clip;
-                if (base->clip_lengths.count(heldClip)) clip=heldClip;
-            }
-            if (calm) {
-                const char* rest=idle.variant==1 ? "tack_held_riding_idle_perk_soft" :
-                    idle.variant==2 ? "tack_held_riding_idle_nod_soft" : "tack_held_idle";
-                if (base->clip_lengths.count(rest)) { clip=rest; seconds=idle.time; }
-            }
         }
         const auto duration=base->clip_lengths.find(clip);
         if(duration!=base->clip_lengths.end() && duration->second>0){
-            if (!pairedTransfer && !distanceTimed) {
+            if (!distanceTimed) {
                 if(!action || !action->IsUnique())seconds=std::fmod(seconds,duration->second);
                 seconds=std::floor(seconds*30.f)/30.f;
             }

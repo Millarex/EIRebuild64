@@ -48,19 +48,6 @@ struct SAnimatedTileInfo
 };
 //---------------------------- Sectors-based rectangle ---------------------------------------
 
-struct SSectorRect
-{
-    int nSecX0, nSecY0;
-    int nSecX1, nSecY1;
-
-    int nCellX0, nCellY0;
-    int nCellX1, nCellY1;
-};
-void GetSectorsRectangle(int x0, int y0, int x1, int y1, int nSectorsX, int nSectorsY,
-                         SSectorRect *pRect);
-void GetSectorsRectangle(float x0, float y0, float x1, float y1, int nSectorsX, int nSectorsY,
-                         SSectorRect *pRect);
-
 //------------------------------------ Typedefs ----------------------------------------------
 
 // Array of texture vertexes
@@ -81,7 +68,7 @@ public:
         ESS_NO = 0x0000,       // Sector is free
         ESS_GEOMETRY = 0x0001, // Sector geometry loaded
         ESS_D3D = 0x0002,      // D3D values calculated
-        ESS_LIGHTED = 0x0004,  // Light calculated
+        ESS_SHOWN = 0x0004,    // Taken into view and ready for the renderer
     };
     enum
     {
@@ -92,7 +79,6 @@ public:
     };
 
 private:
-    bool bHaveSpecular;          // this sector have a specular lighting component
     ESectorState state;          // state of sector data
     int nMapX, nMapY;            // Coordinates of sector in global map
     BOOL bHaveLayers;            // TRUE if sector have layer
@@ -131,7 +117,6 @@ private:
 
     // For sector manager
     int nMngAccessTime;
-    int nRelightDelay;
 
     // Static data
     static CXYZWArray xyzwVertexes;
@@ -143,11 +128,6 @@ private:
     float m_fShiftHieght;
 
 private:
-    // Compute light of vertex
-    void LightVertexWithSun(CLight *pSunLight, CPlot3D *pPlot, SLVertex3D *pVertex,
-                            CTerrain *pTerrain, BOOL bIsLayerVertex);
-    void LightVertex(CPlot3D *pPlot, SLVertex3D *pVertex, CTerrain *pTerrain, BOOL bIsLayerVertex);
-
     // Add sector state
     void AddState(ESectorState st) { state |= st; }
 
@@ -181,12 +161,6 @@ public:
     void SetClipFlag(CRenderer *pRend);
     void SetBorderLODsFlags();
     BOOL Transform(CDXGeometryProcessor *pGPU);
-    BOOL Draw(CRenderer *pRend, CTerrain *pTerrain, int nMat,
-              D3DMATRIX *pMatrix); // Draw sector with material nTex
-
-    // Light sector
-    void SetLight(CLight *pLight, CTerrain *pTerrain, BOOL bIsDynOnly = FALSE, int x1 = 0,
-                  int y1 = 0, int x2 = N_CL_PSECTOR_S, int y2 = N_CL_PSECTOR_S);
 
     // For sector manager
     void SetAccessTime(int nTime) { nMngAccessTime = nTime; }
@@ -208,8 +182,6 @@ public:
     BOOL IsHaveState(ESectorState st) { return state & st; }
     BOOL SetState(ESectorState st, CTerrain *);
     void InvalidateState(ESectorState st) { state &= ~st; }
-    void SetRelightDelay(int nNewRelightDelay);
-    void RelightSegment();
 
     // Level of detail
     int GetLOD() { return nLOD; }

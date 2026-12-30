@@ -46,7 +46,7 @@ static void HardGuard(CUnit* boss){
  for(int i=0;i<int(Read("FGL.PartyCount"))&&i<16;++i){auto* h=Party(i);if(!Valid(h)||!Hero(h))continue;float d=std::hypot(h->GetCP().x-g->GetCP().x,h->GetCP().y-g->GetCP().y);if(d<distance){distance=d;target=h;}}
  if(!target)return;const float reach=server->EncounterAttackRange(target);
  if(distance>reach+.20f){const auto p=target->GetCP();bool changed=Read("HG.GuardChase")!=1||std::hypot(p.x-Read("HG.GuardX"),p.y-Read("HG.GuardY"))>1;bool stopped=!server->GetScriptCommand().IsMove()&&!server->IsL1Moving();
-  if((changed||stopped)&&now>=Read("HG.GuardMoveDue")){auto& nav=theWorldServer.aiMap.Navigation();Navigation::Location goal;if(nav.AttackPosition(g,target,nav.Position(target,theWorldServer.aiMap),reach-.05f,1.e6f,goal)){
+  if((changed||stopped)&&now>=Read("HG.GuardMoveDue")){auto& nav=theWorldServer.aiMap.Navigation();Navigation::Location goal;if(nav.TakePlace(g,target,reach-.05f,goal,true)==NavigationWorld::PlaceKind::Front){
     const auto from=nav.Position(g,theWorldServer.aiMap);auto route=nav.Find(g,from,goal.position,1.e6f,0,nullptr,g->GetAIClass(),Navigation::GoalPolicy::Exact,&goal);
     if(route.status==Navigation::Status::Complete){auto point=goal.position;for(const auto& step:route.points){point=step.position;if(std::hypot(point.x-from.x,point.y-from.y)>=3.25f)break;}server->CmdMoveTo(CPlot3D(point.x,point.y,0),false);Set("HG.GuardX",p.x);Set("HG.GuardY",p.y);Set("HG.GuardChase",1);}
    }Set("HG.GuardMoveDue",float(now+9));}return;

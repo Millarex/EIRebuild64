@@ -89,7 +89,7 @@ bool CTerrain::TryOwnedTerrain(CRenderer* renderer)
     POSITION resident = sectorLRU.GetHeadPosition();
     while (resident) {
         CSector* sector = sectorLRU.GetNext(resident);
-        if (!sector->IsHaveState(CSector::ESS_LIGHTED)) continue;
+        if (!sector->IsHaveState(CSector::ESS_SHOWN)) continue;
         OwnedRender::E1TerrainSectorValues value;
         value.sector = uint32_t(sector->GetMapY()*nXSectors+sector->GetMapX());
         EIRenderTerrainSectorV5 row{};

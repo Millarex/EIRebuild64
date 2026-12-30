@@ -5,11 +5,11 @@
 
 namespace TalentWindow {
 
-constexpr int kRowHeight = 15, kGap = 9, kTop = 35;
+constexpr int kRowHeight = 15, kGap = 5, kTop = 35;
 constexpr int kTitle = -1; // строка «На стыке веток»
 inline constexpr int kRows[] = {
     Talents::Strength, Talents::Riposte, Talents::Reap, Talents::Bell, Talents::Rage,
-    Talents::Dexterity, Talents::Surgeon, Talents::Assassin, Talents::Moment,
+    Talents::Dexterity, Talents::Surgeon, Talents::Assassin, Talents::Moment, Talents::SteadyHand,
     Talents::Intelligence, Talents::Weave, Talents::Fire, Talents::Water, Talents::Air, Talents::Source,
     kTitle, Talents::Hunter, Talents::SecondSkin, Talents::Ambidexter, Talents::IronWill, Talents::BladeMagic,
 };

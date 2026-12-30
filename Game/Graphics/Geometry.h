@@ -32,27 +32,19 @@ class CTerrain;
 float GetZValue(float fpX, float fpY, CPlot3D *pV1, CPlot3D *pV2, CPlot3D *pV3);
 // ----------------------------- 3D L Vertex class -------------------------------------------
 
-typedef CSimplyPtrList<CLight *> CLightPtrList;
-
 #pragma pack(1)
 
 struct SLVertex3D
 {
     float sx, sy, sz, rhw; // transformed coordinates
     BYTE clip;             // clipping information
-    DWORD dwColor;         // Vertex color
-    DWORD dwSpecular;      // Specular color of the vertex
 
     CPlot3D baseVertex; // Base coordinates( for water, grass etc )
     WORD wObjectID;     // Map object for this vertex
     float fpDepth;      // Depth of the base vertex
 
     CPlot3D vNorm;             // Normal to vertex
-    float baseR, baseG, baseB; // Base vertex color
-    float emmR, emmG, emmB;    // Emissive vertex color
     BYTE cAlpha;               // Alpha component for this vertex
-
-    CLightPtrList lightsList; // List of lights that can affect this vertex
 };
 
 typedef CArray<SLVertex3D *, SLVertex3D *> CLVertexPtrArray;

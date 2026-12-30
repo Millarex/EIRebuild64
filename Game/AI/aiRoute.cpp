@@ -1,7 +1,7 @@
 #include "StdAfx.h"
 #include "../Save/SaveSchema.h"
 static const char LOCAL_FILE[] = __FILE__;
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 #include "aiRoute.h"
 #include "../Formats/mapFormat.h"
 #include "../Math/Spline.h"
@@ -23,11 +23,11 @@ static const char LOCAL_FILE[] = __FILE__;
  *>	Copyright (c) 1998, Nival Enterntainemnt
  **********************************************************************/
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 #ifndef _DEBUG
 #pragma optimize("agw", on)
 #endif
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // SRouteUnit &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 namespace {
 CPlot2D TurnPoint(CPlot2D p,float x,float y,float radians) {
@@ -77,9 +77,9 @@ SRouteUnit SRouteUnit::Move(EAIDirection dir)
     return *this;
 }
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // CAIRoute &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIRoute::Copy(const CAIRoute &src)
 {
     POSITION pos = src.route.GetHeadPosition();
@@ -89,7 +89,7 @@ void CAIRoute::Copy(const CAIRoute &src)
     }
 }
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 CAIRoute CAIRoute::Invert()
 {
     CAIRoute res;
@@ -101,7 +101,7 @@ CAIRoute CAIRoute::Invert()
     return res;
 }
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIRoute::EraseDuplicates()
 {
     bool have=false;CPlot2D previous;
@@ -111,7 +111,7 @@ void CAIRoute::EraseDuplicates()
         previous=node.point;have=true;if(duplicate)route.RemoveAt(current);
     }
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 BOOL CAIRoute::Is8Connected()
 {
     POSITION pos = route.GetHeadPosition();
@@ -126,140 +126,12 @@ BOOL CAIRoute::Is8Connected()
     }
     return TRUE;
 }
-/////////////////////////////////////////////////////////////////////////////////////
-// SRouteSegmentCache &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
-/////////////////////////////////////////////////////////////////////////////////////
-void SRouteSegmentCache::CalcPolys()
-{
-    polyX.Spline22(segment.start.x, segment.startV.x, segment.finish.x, segment.finishV.x,
-                   segment.fpAlpha);
-    polyY.Spline22(segment.start.y, segment.startV.y, segment.finish.y, segment.finishV.y,
-                   segment.fpAlpha);
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void SRouteSegmentCache::GetPos(float fpTime, CPlot3D &pos, CPlot3D &vec, float &fpSpeed)
-{
-    fpSpeed = segment.fpAlphaInc;
-    float fpAlpha = (fpTime - fpStartTime) * segment.fpAlphaInc;
-    pos.x = polyX.Calc(fpAlpha);
-    vec.x = polyX.CalcDer(fpAlpha);
-    pos.y = polyY.Calc(fpAlpha);
-    vec.y = polyY.CalcDer(fpAlpha);
-}
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // CRouteWalker &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
-/////////////////////////////////////////////////////////////////////////////////////
-void CRouteWalker::Clear()
-{
-    cache.Clear();
-    points.Clear();  // SetSize( 0 );
-    tpoints.Clear(); // SetSize( 0 );
-    speeds.Clear();  // SetSize( 0 );
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CRouteWalker::LimitAngularSpeed(float fpMaxAngSpeed)
-{
-    for (int i = 0; i < points.GetSize() - 1; i++)
-    {
-        float fpAng1, fpAng2, fpAngDif, fpTime, fpDist, fpTimeAng;
-        fpAng1 = points[i].GetAngle();
-        fpAng2 = points[i + 1].GetAngle();
-        fpAngDif = fabs(fpAng1 - fpAng2);
-        while (fpAngDif > 2 * FP_PI)
-            fpAngDif -= 2 * FP_PI;
-        if (fpAngDif > FP_PI)
-            fpAngDif = 2 * FP_PI - fpAngDif;
-        fpDist = Distance(points[i].point, points[i + 1].point);
-        fpTime = fpDist / points[i].fpSpeed;
-        fpTimeAng = fpAngDif / fpMaxAngSpeed;
-        if (fpTimeAng > fpTime)
-            points[i].fpSpeed = fpDist / fpTimeAng;
-    }
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CRouteWalker::MakeSegment(CPlot2D &start, CPlot2D &finish, int nCount, float fpStartMargin,
-                               float fpFinishMargin, int &nSpeedsCounter)
-{
-    int i;
-    SWalkerWaypoint a;
-
-    float fpLeng = Distance(start, finish);
-    if (fpLeng == 0)
-        fpLeng = 0.00001f;
-    a.speed.x = (finish.x - start.x) / fpLeng;
-    a.speed.y = (finish.y - start.y) / fpLeng;
-    a.nTileX = -1;
-    a.nTileY = -1;
-    if (fpStartMargin != 0 && fpFinishMargin != 0 && nCount == 1)
-    {
-        a.point = start;
-        a.fpSpeed = fpBaseSpeed * speeds[nSpeedsCounter] / N_RT_SPEED;
-        points.Add(a);
-        a.point = finish;
-        points.Add(a);
-        nSpeedsCounter++;
-        return;
-    }
-    // начальные и конечные интервалы считаются по 0.5
-    float fpLen1 = nCount + fpStartMargin - fpFinishMargin;
-    ASSERT(fpLen1 != 0);
-    fpLen1 = 1 / fpLen1;
-    for (i = 0; i < nCount; i++)
-    {
-        float fpPart = 0.5f + i + fpStartMargin;
-        fpPart *= fpLen1;
-        a.point.x = start.x * (1 - fpPart) + finish.x * fpPart;
-        a.point.y = start.y * (1 - fpPart) + finish.y * fpPart;
-        a.fpSpeed = fpBaseSpeed * speeds[nSpeedsCounter] / N_RT_SPEED;
-        points.Add(a);
-        nSpeedsCounter++;
-    }
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CRouteWalker::CreateWaypointList()
-{
-    int nSpeedsCounter = 0;
-    for (int i = 0; i < tpoints.GetSize() - 1; i++)
-    {
-        float fpStart = 0, fpFinish = 0;
-        if (i == 0)
-            fpStart = -0.5f;
-        if (i == tpoints.GetSize() - 2)
-            fpFinish = 0.5f;
-        MakeSegment(tpoints[i].point, tpoints[i + 1].point, tpoints[i].nNumber, fpStart, fpFinish,
-                    nSpeedsCounter);
-    }
-}
-/////////////////////////////////////////////////////////////////////////////////////
-void CRouteWalker::SetCheckTiles(CAIFullRoute &route)
-{
-    POSITION pos;
-    CAIRoute &r = route.route;
-    int nCurrentPoint = 0;
-    ASSERT((r.route.GetCount() == 1 && points.GetSize() == 2) ||
-           points.GetSize() == r.route.GetCount());
-    pos = r.route.GetHeadPosition();
-    while (pos)
-    {
-        SRouteUnit &cur = r.route.GetNext(pos);
-        if (nCurrentPoint >= points.GetSize())
-            break;
-        // ASSERT( cur.nX == Float2Int( points[ nCurrentPoint ].point.x )
-        //&& cur.nY == Float2Int( points[ nCurrentPoint ].point.y ) );
-        points[nCurrentPoint].nTileX = cur.nX;
-        points[nCurrentPoint].nTileY = cur.nY;
-        nCurrentPoint++;
-    }
-    if (r.route.GetCount() == 1)
-    {
-        points[points.GetSize() - 1].nTileX = r.route.GetHead().nX;
-        points[points.GetSize() - 1].nTileY = r.route.GetHead().nY;
-    }
-}
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CRouteWalker::CreateWalkerRoute(CAIFullRoute &route)
 {
-    Clear();fpStartAngle=route.fpStartAngle;
+    line.Clear();fpStartAngle=route.fpStartAngle;fpDeltaAngle=0;
     switch(route.GetMoveType()) {
     case CAIFullRoute::Stand:case CAIFullRoute::Attack:return;
     case CAIFullRoute::AttackPoint:StartRotation(float(cos(route.attack1.fpFinalAngle)),float(sin(route.attack1.fpFinalAngle)),0);return;
@@ -270,40 +142,12 @@ void CRouteWalker::CreateWalkerRoute(CAIFullRoute &route)
     // Detour already straightens the corridor. Never spline outside it or round
     // its corners back onto the legacy 0.5 m lattice.
     for(POSITION pos=route.route.route.GetHeadPosition();pos;) {
-        const auto& node=route.route.route.GetNext(pos);SWalkerWaypoint p;
-        p.point=node.point;p.speed=CPlot2D(0,0);p.nTileX=node.nX;p.nTileY=node.nY;
-        p.fpSpeed=(std::max)(.0001f,fpBaseSpeed*node.wSpeed256/N_RT_SPEED);points.Add(p);
+        const auto& node=route.route.route.GetNext(pos);
+        line.Add({AITile2Meter(node.point.x),AITile2Meter(node.point.y),node.supportZ},
+                 AITile2Meter((std::max)(.0001f,fpBaseSpeed*node.wSpeed256/N_RT_SPEED)));
     }
-    for(int i=0;i<points.GetSize()-1;++i) {
-        float length=Distance(points[i].point,points[i+1].point);
-        if(length>.00001f)points[i].speed=(points[i+1].point-points[i].point)/length;
-    }
-    if(points.GetSize()>1) {
-        points[points.GetSize()-1].speed=points[points.GetSize()-2].speed;
-        StartRotation(points[0].speed.x,points[0].speed.y);
-    } else fpDeltaAngle=0;
 }
-/////////////////////////////////////////////////////////////////////////////////////
-void CRouteWalker::RestartAt(CAIFullRoute& route,CUnit* unit,int tick)
-{
-    float time=float(tick-route.nStartSegment),angle=fpStartAngle;int first=0;
-    for(int i=0;i<points.GetSize()-1;++i) {
-        auto& a=points[i];auto& b=points[i+1];
-        const float desired=a.GetAngle(),delta=std::remainder(desired-angle,FP_2PI);
-        const float turn=std::abs(delta)/(std::max)(.0001f,fpAngularSpeed);
-        const float duration=Distance(a.point,b.point)/a.fpSpeed;
-        first=i;
-        if(time<turn+duration)break;
-        time-=turn+duration;angle=desired;first=i+1;
-    }
-    // Retain the next corner, replacing the consumed prefix by the body position.
-    SRouteUnit node;
-    for(int i=0;i<=first&&!route.route.route.IsEmpty();++i)node=route.route.route.RemoveHead();
-    node.point=CPlot2D(Meter2AITile(unit->GetCP().x),Meter2AITile(unit->GetCP().y));
-    node.nX=short(std::floor(node.point.x));node.nY=short(std::floor(node.point.y));node.supportZ=unit->navLocation.position.z;
-    route.route.route.AddHead(node);route.start=node.point;
-    const auto facing=-unit->GetYAxis();route.fpStartAngle=std::atan2(facing.y,facing.x);route.nStartSegment=tick;
-}
+/////////////////////////////////////////////////////////////////////////////////////
 void CRouteWalker::StartRotation(float fpX, float fpY, float fpAngSpeed)
 {
     float fpAngle;
@@ -324,7 +168,7 @@ void CRouteWalker::StartRotation(float fpX, float fpY, float fpAngSpeed)
     while (fpDeltaAngle < -FP_PI)
         fpDeltaAngle += 2 * FP_PI;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // получить направление поворота по прошествии fpTime от начала
 bool CRouteWalker::GetRotation(float fpTime, CPlot3D &vec)
 {
@@ -345,36 +189,7 @@ bool CRouteWalker::GetRotation(float fpTime, CPlot3D &vec)
     vec.y = float(sin(fpAngle));
     return bRv;
 }
-/////////////////////////////////////////////////////////////////////////////////////
-// получить направление поворота и, возможно, позицию юнита через fpTime после начала
-// движения
-bool CRouteWalker::GetMovement(float time, bool &rotating, CPlot3D &pos, CPlot3D &vec, float &speed, int &tileX, int &tileY, const CAIRoute &support, float *supportZ)
-{
-    if(points.GetSize()<2){speed=0;return false;}
-    POSITION at=support.route.GetHeadPosition();
-    const SRouteUnit* node=supportZ&&at?&support.route.GetNext(at):nullptr;
-    float angle=fpStartAngle;
-    for(int i=0;i<points.GetSize()-1;++i) {
-        auto& a=points[i];auto& b=points[i+1];
-        const SRouteUnit* next=supportZ&&at?&support.route.GetNext(at):nullptr;
-        if(supportZ&&(!node||!next))return false;
-        float desired=a.GetAngle(),delta=desired-angle;
-        while(delta>FP_PI)delta-=FP_2PI;while(delta<-FP_PI)delta+=FP_2PI;
-        float turn=std::abs(delta)/(std::max)(.0001f,fpAngularSpeed);
-        pos.x=a.point.x;pos.y=a.point.y;tileX=a.nTileX;tileY=a.nTileY;
-        if(supportZ)*supportZ=node->supportZ;
-        if(time<turn){rotating=true;angle+=delta*time/(std::max)(.0001f,turn);vec.x=std::cos(angle);vec.y=std::sin(angle);speed=0;return true;}
-        time-=turn;angle=desired;float length=Distance(a.point,b.point),duration=length/a.fpSpeed;
-        if(time<duration){float f=time/(std::max)(.00001f,duration);pos.x=a.point.x+(b.point.x-a.point.x)*f;pos.y=a.point.y+(b.point.y-a.point.y)*f;
-            if(supportZ)*supportZ=node->supportZ+(next->supportZ-node->supportZ)*f;
-            rotating=false;vec.x=a.speed.x;vec.y=a.speed.y;speed=a.fpSpeed;tileX=b.nTileX;tileY=b.nTileY;return true;}
-        time-=duration;node=next;
-    }
-    auto& last=points[points.GetSize()-1];pos.x=last.point.x;pos.y=last.point.y;vec.x=last.speed.x;vec.y=last.speed.y;vec.z=0;
-    if(supportZ&&node)*supportZ=node->supportZ;
-    tileX=last.nTileX;tileY=last.nTileY;speed=0;rotating=false;return false;
-}
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // NOTE, can be speed up immensely by caching...
 bool CRouteWalker::GetPosition(CWorldBase *pWorld, CAIFullRoute &route, float fpTime,
                                bool &bRotating, CPlot3D &pos, CPlot3D &vec, float &fpSpeed,
@@ -403,8 +218,22 @@ bool CRouteWalker::GetPosition(CWorldBase *pWorld, CAIFullRoute &route, float fp
         // << vec.y << endl;
         break;
     case CAIFullRoute::Walk:
-        bRv = GetMovement(fpTime - route.nStartSegment, bRotating, pos, vec, fpSpeed, nTileX,
-                          nTileY, route.route, supportZ);
+    {
+        // Где боец был бы через это время с начала маршрута. Настоящую ходьбу ведёт NavigationWorld::Move.
+        const float elapsed = fpTime - route.nStartSegment;
+        if (line.Empty())
+            return false;
+        Navigation::Point direction;
+        const Navigation::Point begin{AITile2Meter(route.start.x), AITile2Meter(route.start.y), 0};
+        const auto at = line.Ahead(begin, elapsed, direction);
+        pos.x = Meter2AITile(at.x);
+        pos.y = Meter2AITile(at.y);
+        vec.x = direction.x;
+        vec.y = direction.y;
+        fpSpeed = Meter2AITile(line.Speed());
+        const auto end = line.End();
+        bRv = std::hypot(at.x - end.x, at.y - end.y) > .0001f;
+    }
         break;
     case CAIFullRoute::AttackPoint:
         bRotating = GetRotation(fpTime - route.nStartSegment, vec);
@@ -457,14 +286,14 @@ bool CRouteWalker::GetPosition(CWorldBase *pWorld, CAIFullRoute &route, float fp
     }
     return bRv;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // CAIFullRoute implementation
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // return true if position changed
 void CAIFullRoute::RelocateStart(const CPlot3D& point)
 {
@@ -503,14 +332,14 @@ bool CAIFullRoute::SetStartPos(const CPlot3D &pos, const CPlot3D &look, int _nSt
     route.Clear();
     return !bRv;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::MakeRotation(const CPlot3D &dstVec, float fpAngSpeed)
 {
     moveType = Rotate;
     rotate.fpFinalAngle = (float)atan2(dstVec.y, dstVec.x);
     rotate.fpAngleSpeed = fpAngSpeed;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::MakeAttackMotion(int _nTargetID, int _nHitSegment, int _nTurnFinish)
 {
     moveType = Attack;
@@ -518,7 +347,7 @@ void CAIFullRoute::MakeAttackMotion(int _nTargetID, int _nHitSegment, int _nTurn
     attack.nHitSegment = _nHitSegment;
     attack.nTurnFinishSegment = _nTurnFinish;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::MakeAttackPointMotion(const CPlot3D &dstVec, int _nHitSegment, int _nTurnFinish)
 {
     moveType = AttackPoint;
@@ -526,14 +355,14 @@ void CAIFullRoute::MakeAttackPointMotion(const CPlot3D &dstVec, int _nHitSegment
     attack1.nHitSegment = _nHitSegment;
     attack1.nTurnFinishSegment = _nTurnFinish;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::MakeMovement(float _fpFinishX, float _fpFinishY)
 {
     moveType = Walk;
     walk.fpFinishX = _fpFinishX;
     walk.fpFinishY = _fpFinishY;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::DoNotTurnToAttack(int nWhomID)
 {
     if (moveType != Attack)
@@ -541,7 +370,7 @@ void CAIFullRoute::DoNotTurnToAttack(int nWhomID)
     if (attack.nTargetID == nWhomID)
         attack.nTargetID = -1;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::Freeze(int nStep)
 {
     nStartSegment += nStep;
@@ -551,20 +380,20 @@ void CAIFullRoute::Freeze(int nStep)
         attack.nTurnFinishSegment += nStep;
     }
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::SetSpeed(WORD wSpeed256)
 {
     for (POSITION pos = route.route.GetHeadPosition(); pos;)
         route.route.GetNext(pos).wSpeed256 = wSpeed256;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 CPlot3D CAIFullRoute::GetFinalPoint()
 {
     if (moveType != Walk)
         return CPlot3D(AITile2Meter(start.x), AITile2Meter(start.y), 0);
     return CPlot3D(AITile2Meter(walk.fpFinishX), AITile2Meter(walk.fpFinishY), 0);
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::Clear()
 {
     moveType = Stand;
@@ -574,7 +403,7 @@ void CAIFullRoute::Clear()
     nStartSegment = 0;
     route.Clear();
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 struct SUpdateRouteUnit
 {
     WORD wXDir : 2;
@@ -619,7 +448,7 @@ inline void FormUpdateUnit(SUpdateRouteUnit &res, SRouteUnit &u, short &nPrevX, 
     nPrevX = u.nX;
     nPrevY = u.nY;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 inline void WriteUpdateUnit(CUpdateHistory &pkt, SUpdateRouteUnit &res, SRouteUnit &u)
 {
     pkt.WriteDirect(&res, 2);
@@ -628,7 +457,7 @@ inline void WriteUpdateUnit(CUpdateHistory &pkt, SUpdateRouteUnit &res, SRouteUn
     if (res.wYDir == 3)
         pkt.WriteDirect(&u.nY, 2);
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 inline void ReadUpdateUnit(CUpdateHistory &pkt, SRouteUnit &u, short &nPrevX, short &nPrevY)
 {
     SUpdateRouteUnit res;
@@ -668,7 +497,7 @@ inline void ReadUpdateUnit(CUpdateHistory &pkt, SRouteUnit &u, short &nPrevX, sh
     nPrevX = u.nX;
     nPrevY = u.nY;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::UpdateTo(CUpdateHistory &pkt)
 {
     pkt << BYTE(moveType);
@@ -692,7 +521,7 @@ void CAIFullRoute::UpdateTo(CUpdateHistory &pkt)
         pkt.WriteDirect(&unit.point.x,4);pkt.WriteDirect(&unit.point.y,4);pkt.WriteDirect(&unit.supportZ,4);pkt.WriteDirect(&unit.terrain,2);
     }
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 void CAIFullRoute::UpdateFrom(CUpdateHistory &pkt)
 {
     int nCount;
@@ -718,8 +547,8 @@ void CAIFullRoute::UpdateFrom(CUpdateHistory &pkt)
         pkt.ReadDirect(&unit.point.x,4);pkt.ReadDirect(&unit.point.y,4);pkt.ReadDirect(&unit.supportZ,4);pkt.ReadDirect(&unit.terrain,2);
     }
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////

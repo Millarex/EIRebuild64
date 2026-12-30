@@ -57,6 +57,7 @@
 #include "engine_bridge.h"
 #include "hosted_plants.h"
 #include "world_map_preview.h"
+#include "world_vertex_reclaim.h"
 #include "widescreen.h"
 #include "shadow_far_retention.h"
 #include "debug_overlay.h"
@@ -2486,6 +2487,8 @@ private:
         std::weak_ptr<const AnimationClipAsset> clip;
         bool animated = false;
         UINT gltf_allocation = UINT_MAX,physique_allocation = UINT_MAX;
+        // Per node: byte offset from the asset, frames, points. Empty without morphs.
+        std::shared_ptr<const std::vector<std::array<UINT,3>>> morphs;
     };
     struct NativeGltfLibrary {
         UINT allocation = UINT_MAX;
@@ -2512,7 +2515,9 @@ private:
     static_assert(sizeof(NativePoseGpu)==140 && sizeof(NativePoseNodeGpu)==104 && sizeof(NativeWorldStateGpu)==28,
         "Pose records must match the structured HLSL layout");
     struct NativePoseSlot {
-        std::shared_ptr<const std::vector<NativePoseNodeGpu>> baked;
+        // baked_source: the nodes as submitted; baked: with a fade's morph addresses.
+        std::shared_ptr<const std::vector<NativePoseNodeGpu>> baked_source, baked;
+        std::shared_ptr<const NativeWorldGeometry::Pose::Fade> fade; // keeps the old clip's asset resident
         std::shared_ptr<const std::vector<NativeWorldGeometry::Pose::Override>> overrides;
         NativePreparedIdentity identity{};
         std::weak_ptr<const void> owner;
@@ -2625,6 +2630,7 @@ private:
         bool occupied = false, owned = true, uploaded = false, descriptor_uploaded = false, scheduled = false, group_bound = false;
         bool depth_current = false;
         std::uint64_t source_revision = 0, values_revision = 0;
+        MeshRegistration mesh_registration; // set with source_revision
         NativeShadowCasterRevision depth_revision;
         std::uint64_t depth_world_generation = 0;
         std::uint64_t depth_pose_revision = 0, depth_animation_generation = 0;
@@ -2925,7 +2931,10 @@ private:
     void erase_retiring_native_meshes() noexcept;
     void invalidate_native_prepared_handles() noexcept;
     HRESULT get_native_skeleton_asset(const std::shared_ptr<const VisualSkeletonBinding>& binding,
-                                     UINT& offset,UINT& allocation);
+                                     UINT& offset,UINT& allocation,
+                                     std::shared_ptr<const std::vector<std::array<UINT,3>>>* morphs=nullptr);
+    HRESULT fade_native_morphs(const NativeWorldGeometry::Pose& source,
+                               std::shared_ptr<const std::vector<NativePoseNodeGpu>>& nodes);
     HRESULT get_native_gltf_library(const std::shared_ptr<const gltf::GpuProgram>& program,
                                     UINT& offset,UINT& allocation);
     void retire_native_animation_assets();
@@ -2989,6 +2998,8 @@ private:
     void native_range_freed(std::vector<NativeGpuRange>& ranges,UINT index) noexcept;
     void retire_native_world_range(NativePreparedMeshSlot& slot) noexcept;
     void retire_native_source_values() noexcept;
+    void retire_native_source_mesh_slot(std::size_t index) noexcept;
+    void reclaim_idle_native_world_ranges() noexcept;
     HRESULT create_native_shadow_resources();
     // Sun-shadow early-out cells (after create_native_shadow_resources).
     HRESULT build_native_shadow_range(std::uint8_t slices) noexcept;
@@ -6162,6 +6173,7 @@ private:
     std::vector<UINT> world_fault_seen_;
     std::size_t world_fault_lines_ = 0;
     bool native_world_reclaim_pending_ = false;
+    WorldVertexReclaim world_vertex_reclaim_;
     UINT native_indirect_args_capacity_ = 0;
     std::uint64_t native_geometry_live_bytes_ = 0;
     std::unordered_map<std::uint64_t, ComPtr<ID3D11RasterizerState>> raster_states_;
@@ -6331,6 +6343,10 @@ private:
     struct WorldReuseModels { std::uint64_t generation = 0; std::string map; std::unordered_set<std::string> stems; };
     WorldReuseModels world_reuse_previous_, world_reuse_current_;
     void update_world_reuse() noexcept;
+    // Live video memory by kind and by the pass that asked for it, into the
+    // journal: 10 s after each reveal, at the map change, on F12 and Shift+F11.
+    void log_memory_owners(const char* when) noexcept;
+    ULONGLONG memory_owners_due_ms_=0;
     void log_map_pools(const char* when) noexcept; // the load-time-sized pools (#289 sizing audit): at a reveal and at a map change
     void compact_kept_native_geometry() noexcept;
     std::uint64_t native_cache_older_owned_meshes_ = 0;

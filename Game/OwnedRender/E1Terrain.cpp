@@ -346,19 +346,26 @@ bool E1PublishTerrainMaterial(const void* owner, bool transparent,
     materialGeometry[pass] = source.geometry->revision;
     return true;
 }
-bool E1PrepareTerrainPass(bool transparent, E1TerrainPassSource& output) noexcept {
+bool E1PrepareTerrainPass(bool transparent, E1TerrainPassSource& output, const char** failure) noexcept {
+    const auto reject = [failure](const char* reason) { if (failure) *failure = reason; return false; };
+    if (failure) *failure = nullptr;
     output = {};
     const auto* packet = E1TerrainView();
     const auto& data = drawing ? drawing->source : source;
     const unsigned pass = transparent ? 1u : 0u;
-    if (!packet || !data.geometry || (drawing ? drawing->transparent != transparent :
-        materialGeometry[pass] != data.geometry->revision || !materials[pass].enabled) ||
-        !E1ReadWorldLighting(output.lighting)) return false;
+    if (!packet || !data.geometry) return reject("terrain view unavailable");
+    if (drawing ? drawing->transparent != transparent :
+        materialGeometry[pass] != data.geometry->revision || !materials[pass].enabled)
+        return reject("terrain material unavailable");
+    if (!E1ReadWorldLighting(output.lighting)) return reject("world lighting unavailable");
     output.geometry = data.geometry;
     output.commands = transparent ? packet->transparent_commands.size() : packet->base_commands.size();
     return true;
 }
-bool E1PrepareTerrainCommand(bool transparent, std::size_t index, E1TerrainCommandSource& output) noexcept try {
+bool E1PrepareTerrainCommand(bool transparent, std::size_t index, E1TerrainCommandSource& output,
+    const char** failure) noexcept try {
+    const auto reject = [failure](const char* reason) { if (failure) *failure = reason; return false; };
+    if (failure) *failure = nullptr;
     output.view = {}; output.context = {};
     output.lighting = {};
     output.terrain.reset(); output.geometry.reset(); output.dynamic.reset(); output.atlas.reset();
@@ -366,15 +373,17 @@ bool E1PrepareTerrainCommand(bool transparent, std::size_t index, E1TerrainComma
     const unsigned pass = transparent ? 1u : 0u;
     const auto* packet = E1TerrainView();
     const auto& data = drawing ? drawing->source : source;
-    if (!packet || !data.geometry || (drawing ? drawing->transparent != transparent :
-        materialGeometry[pass] != data.geometry->revision || !materials[pass].enabled) ||
-        !E1ReadWorldLighting(output.lighting)) return false;
+    if (!packet || !data.geometry) return reject("terrain view unavailable");
+    if (drawing ? drawing->transparent != transparent :
+        materialGeometry[pass] != data.geometry->revision || !materials[pass].enabled)
+        return reject("terrain material unavailable");
+    if (!E1ReadWorldLighting(output.lighting)) return reject("world lighting unavailable");
     const auto& commands = transparent ? packet->transparent_commands : packet->base_commands;
-    if (index >= commands.size()) return false;
+    if (index >= commands.size()) return reject("terrain command index out of range");
     const auto& command = commands[index];
     auto dynamic = E1TerrainSector(command.source_sector);
     std::shared_ptr<const owned::OwnedVisualSurface> atlas;
-    if (!owned::bridge_terrain_atlas(command.material % (data.terrain->texture_count+2u), atlas))
+    if (!owned::bridge_terrain_atlas(command.material % (data.terrain->texture_count+2u), atlas, failure))
         return false;
     owned::NativeGeometryView* record = nullptr;
     if (!owned::prepare_owned_terrain_world_record(data, *packet, command, dynamic.get(),
@@ -387,7 +396,7 @@ bool E1PrepareTerrainCommand(bool transparent, std::size_t index, E1TerrainComma
         }
         output.context.borrowed_view = nullptr;
         output.context = {};
-        return false;
+        return reject(dynamic ? "terrain record rejected" : "terrain record rejected without sector phases");
     }
     output.view = *record;
     output.view.owned_fixed_state = drawing ? drawing->material : materials[pass];
@@ -408,6 +417,7 @@ bool E1PrepareTerrainCommand(bool transparent, std::size_t index, E1TerrainComma
     output.view = {}; output.context = {};
     output.terrain.reset(); output.geometry.reset(); output.dynamic.reset(); output.atlas.reset();
     output.prepared.reset();
+    if (failure) *failure = "exception while preparing the terrain command";
     return false;
 }
 bool E1PublishTerrainFrame(const void* owner, const owned::OwnedTerrainGeometryValues& input,

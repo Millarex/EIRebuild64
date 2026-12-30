@@ -7,12 +7,17 @@
 #include <malloc.h>
 #include <new>
 #include <psapi.h>
+#include <wrl/client.h>
 #include <atomic>
 #include <cstdio>
 #include <deque>
 #include <iterator>
 #include <mutex>
+#include <functional>
+#include <string_view>
 #include <unordered_map>
+
+namespace remote { void host_log(const char* format, ...); }
 
 namespace d3d12 {
 namespace {
@@ -29,13 +34,17 @@ const char* kind_name(MemoryKind kind) noexcept {
 
 struct Site {
     MemoryKind kind = MemoryKind::other;
-    USHORT frames = 0;
+    const char* pass = "none";
+    USHORT frames = 0;  // 0 outside developer mode
     void* stack[kFrames]{};
     std::atomic<std::int64_t> bytes{0}, count{0}, peak{0};
+    std::atomic<std::int64_t> requested_bytes{0}, requested_count{0};  // since the start, released ones too
 };
 
 std::mutex g_lock;
-std::deque<Site> g_sites;  // never shrinks: a few hundred creation sites at most
+// Never shrinks: a few hundred creation sites at most. Never destroyed: an
+// object released while the process exits still takes its bytes off here.
+std::deque<Site>& g_sites = *new std::deque<Site>;
 std::unordered_map<std::uint64_t, Site*> g_by_key;
 
 // Held by the object as private data: the runtime releases it with the object.
@@ -69,25 +78,24 @@ constexpr GUID kTagGuid = {0x6c0f2b8e, 0x3a41, 0x4d5e, {0x9b, 0x7a, 0x2f, 0x8e, 
 
 double mib(std::int64_t bytes) noexcept { return double(bytes) / 1048576.0; }
 
-} // namespace
-
-// Developer mode only (EI_RENDERER_DEVELOPER, as renderer_developer_mode):
-// the accounting captures a stack per tracked resource and allocation.
-bool memory_accounting() noexcept {
-    static const bool on = [] {
-        char value[8]{};
-        const DWORD length = GetEnvironmentVariableA("EI_RENDERER_DEVELOPER", value, sizeof(value));
-        return length > 0 && length < sizeof(value) && !(value[0] == '0' && value[1] == '\0');
-    }();
-    return on;
+std::int64_t clock_ticks() noexcept { LARGE_INTEGER t{}; QueryPerformanceCounter(&t); return t.QuadPart; }
+double clock_ms(std::int64_t ticks) noexcept {
+    static const double scale = [] { LARGE_INTEGER f{}; QueryPerformanceFrequency(&f); return 1000.0 / double(f.QuadPart); }();
+    return double(ticks) * scale;
 }
 
-void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) noexcept try {
-    if (!device || !object || !memory_accounting()) return;
-    std::int64_t bytes = 0;
-    ID3D12Resource* resource = nullptr;
-    ID3D12Heap* heap = nullptr;
-    ID3D12DescriptorHeap* descriptors = nullptr;
+using Microsoft::WRL::ComPtr;
+
+std::mutex g_creation_lock;
+CreationJournal g_creations;
+std::atomic<const char*> g_creation_pass{"none"};
+thread_local bool t_background = false;
+
+// The object's allocation size; upload and readback heaps name their own kind.
+std::int64_t allocation_bytes(ID3D12Device* device, ID3D12Object* object, MemoryKind& kind) noexcept {
+    ComPtr<ID3D12Resource> resource;
+    ComPtr<ID3D12Heap> heap;
+    ComPtr<ID3D12DescriptorHeap> descriptors;
     if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&resource)))) {
         const D3D12_RESOURCE_DESC desc = resource->GetDesc();
         D3D12_HEAP_PROPERTIES properties{};
@@ -97,23 +105,77 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) n
             else if (properties.Type == D3D12_HEAP_TYPE_READBACK) kind = MemoryKind::readback;
         }
         const D3D12_RESOURCE_ALLOCATION_INFO info = device->GetResourceAllocationInfo(0, 1, &desc);
-        bytes = info.SizeInBytes == UINT64_MAX ? std::int64_t(desc.Width) : std::int64_t(info.SizeInBytes);
-        resource->Release();
-    } else if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&heap)))) {
-        const D3D12_HEAP_DESC desc = heap->GetDesc();
-        bytes = std::int64_t(desc.SizeInBytes);
-        if (desc.Properties.Type == D3D12_HEAP_TYPE_UPLOAD) kind = MemoryKind::upload;
-        heap->Release();
-    } else if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&descriptors)))) {
-        const D3D12_DESCRIPTOR_HEAP_DESC desc = descriptors->GetDesc();
-        bytes = std::int64_t(desc.NumDescriptors) * device->GetDescriptorHandleIncrementSize(desc.Type);
-        descriptors->Release();
+        return info.SizeInBytes == UINT64_MAX ? std::int64_t(desc.Width) : std::int64_t(info.SizeInBytes);
     }
+    if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&heap)))) {
+        const D3D12_HEAP_DESC desc = heap->GetDesc();
+        if (desc.Properties.Type == D3D12_HEAP_TYPE_UPLOAD) kind = MemoryKind::upload;
+        return std::int64_t(desc.SizeInBytes);
+    }
+    if (SUCCEEDED(object->QueryInterface(IID_PPV_ARGS(&descriptors)))) {
+        const D3D12_DESCRIPTOR_HEAP_DESC desc = descriptors->GetDesc();
+        return std::int64_t(desc.NumDescriptors) * device->GetDescriptorHandleIncrementSize(desc.Type);
+    }
+    return 0;
+}
+
+void report_creation(MemoryKind kind, std::int64_t bytes, double ms) {
+    bool named = false;
+    {
+        std::lock_guard<std::mutex> guard(g_creation_lock);
+        if (!t_background) g_creations.record(std::uint64_t(bytes), ms);
+        named = g_creations.add(clock_ms(clock_ticks()), std::uint64_t(bytes), ms);
+    }
+    if (named)
+        remote::host_log("d3d12: memory created: %s %.1f MiB in %.1f ms (pass %s)", kind_name(kind), mib(bytes), ms,
+                         t_background ? "background" : g_creation_pass.load());
+}
+
+} // namespace
+
+// Developer mode only (EI_RENDERER_DEVELOPER, as renderer_developer_mode):
+// the accounting captures a stack per tracked resource and allocation.
+// Without it resources are still counted, by kind and creating pass.
+bool memory_accounting() noexcept {
+    static const bool on = [] {
+        char value[8]{};
+        const DWORD length = GetEnvironmentVariableA("EI_RENDERER_DEVELOPER", value, sizeof(value));
+        return length > 0 && length < sizeof(value) && !(value[0] == '0' && value[1] == '\0');
+    }();
+    return on;
+}
+
+CreationClock::CreationClock() noexcept : start_(clock_ticks()) {}
+double CreationClock::ms() const noexcept { return clock_ms(clock_ticks() - start_); }
+
+void set_creation_pass(const char* pass) noexcept { g_creation_pass = pass ? pass : "none"; }
+BackgroundCreation::BackgroundCreation() noexcept : outer_(t_background) { t_background = true; }
+BackgroundCreation::~BackgroundCreation() { t_background = outer_; }
+CreationTally recorded_creations() noexcept {
+    std::lock_guard<std::mutex> guard(g_creation_lock);
+    return g_creations.recorded();
+}
+
+void close_creation_window() noexcept {
+    CreationTally sum;
+    {
+        std::lock_guard<std::mutex> guard(g_creation_lock);
+        if (!g_creations.close(clock_ms(clock_ticks()), sum)) return;
+    }
+    remote::host_log("d3d12: memory created: %u small requests %.1f MiB in %.1f ms", sum.count, mib(std::int64_t(sum.bytes)), sum.ms);
+}
+
+void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, const CreationClock& clock) noexcept try {
+    const double ms = clock.ms();
+    if (!device || !object) return;
+    const std::int64_t bytes = allocation_bytes(device, object, kind);
     if (bytes <= 0) return;
+    report_creation(kind, bytes, ms);
+    const char* const pass = t_background ? "background" : g_creation_pass.load();
     void* stack[kFrames]{};
     ULONG hash = 0;
-    const USHORT frames = RtlCaptureStackBackTrace(1, kFrames, stack, &hash);
-    const std::uint64_t key = (std::uint64_t(hash) << 8) | std::uint64_t(kind);
+    const USHORT frames = memory_accounting() ? RtlCaptureStackBackTrace(1, kFrames, stack, &hash) : USHORT(0);
+    const std::uint64_t key = ((std::uint64_t(std::hash<std::string_view>{}(pass)) ^ hash) << 8) | std::uint64_t(kind);
     Site* site = nullptr;
     {
         std::lock_guard<std::mutex> guard(g_lock);
@@ -121,6 +183,7 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) n
         if (found == g_by_key.end()) {
             Site& added = g_sites.emplace_back();
             added.kind = kind;
+            added.pass = pass;
             added.frames = frames;
             std::copy(stack, stack + frames, added.stack);
             found = g_by_key.emplace(key, &added).first;
@@ -130,6 +193,8 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) n
     Tag* tag = new Tag(site, bytes);
     site->bytes += bytes;
     ++site->count;
+    site->requested_bytes += bytes;
+    ++site->requested_count;
     if (FAILED(object->SetPrivateDataInterface(kTagGuid, tag))) {  // not held: not counted
         site->bytes -= bytes;
         --site->count;
@@ -142,11 +207,12 @@ void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind) n
 }
 
 std::vector<std::string> memory_report(std::uint64_t process_local_bytes) {
-    struct Row { const Site* site; std::int64_t bytes, count, peak; };
+    struct Row { const Site* site; std::int64_t bytes, count, peak, requested; };
     std::vector<Row> rows;
     {
         std::lock_guard<std::mutex> guard(g_lock);
-        for (const Site& site : g_sites) rows.push_back({&site, site.bytes.load(), site.count.load(), site.peak.load()});
+        for (const Site& site : g_sites)
+            rows.push_back({&site, site.bytes.load(), site.count.load(), site.peak.load(), site.requested_bytes.load()});
     }
     std::int64_t kinds[std::size_t(MemoryKind::count)]{}, counts[std::size_t(MemoryKind::count)]{};
     std::int64_t local = 0, system = 0;
@@ -170,8 +236,8 @@ std::vector<std::string> memory_report(std::uint64_t process_local_bytes) {
     for (const Row& row : rows) {
         if (shown >= 30 || row.bytes < (1 << 20)) break;
         ++shown;
-        n = std::snprintf(text, sizeof(text), "%.1f MiB live, peak %.1f, %lld objects, %s, rva", mib(row.bytes), mib(row.peak),
-                          static_cast<long long>(row.count), kind_name(row.site->kind));
+        n = std::snprintf(text, sizeof(text), "%.1f MiB live, peak %.1f, %lld objects, %s, pass %s%s", mib(row.bytes), mib(row.peak),
+                          static_cast<long long>(row.count), kind_name(row.site->kind), row.site->pass, row.site->frames ? ", rva" : "");
         for (USHORT f = 0; f < row.site->frames && n > 0 && std::size_t(n) < sizeof(text); ++f) {
             const auto address = reinterpret_cast<std::uintptr_t>(row.site->stack[f]);
             HMODULE module = nullptr;
@@ -182,6 +248,15 @@ std::vector<std::string> memory_report(std::uint64_t process_local_bytes) {
             else
                 n += std::snprintf(text + n, sizeof(text) - std::size_t(n), " ext");
         }
+        lines.emplace_back(text);
+    }
+    // Who asked for the most since the start: a pass that keeps creating what
+    // it soon releases holds little and is not above.
+    std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.requested > b.requested; });
+    for (std::size_t index = 0; index < rows.size() && index < 12; ++index) {
+        const Row& row = rows[index];
+        std::snprintf(text, sizeof(text), "requested since the start %.0f MiB in %lld objects (%.1f MiB live), %s, pass %s", mib(row.requested),
+                      static_cast<long long>(row.site->requested_count.load()), mib(row.bytes), kind_name(row.site->kind), row.site->pass);
         lines.emplace_back(text);
     }
     return lines;

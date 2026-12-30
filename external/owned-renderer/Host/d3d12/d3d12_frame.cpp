@@ -270,6 +270,7 @@ public:
         : device_(device), owner_(std::move(owner)) {}
 
     HRESULT prepare_buffer(UINT64 bytes, const void* data, owned::D3D12PreparedUploadRef& out) noexcept override try {
+        const BackgroundCreation background;
         out.reset();
         if (!data && bytes) return E_INVALIDARG;
         const UINT64 size = (std::max<UINT64>)(16, (bytes + 15) & ~UINT64(15));
@@ -278,10 +279,11 @@ public:
         D3D12_RESOURCE_DESC desc = buffer_desc(size);
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+        const CreationClock clock;
         HRESULT hr = device_->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, nullptr,
                                                       IID_PPV_ARGS(&prepared->resource));
         if (FAILED(hr)) return hr;
-        track_memory(device_.Get(), prepared->resource.Get(), MemoryKind::buffer);
+        track_memory(device_.Get(), prepared->resource.Get(), MemoryKind::buffer, clock);
         std::uint8_t* cpu = nullptr;
         if (FAILED(hr = create_upload(size, prepared->upload, cpu))) return hr;
         if (bytes) std::memcpy(cpu, data, static_cast<std::size_t>(bytes));
@@ -296,6 +298,7 @@ public:
 
     HRESULT prepare_texture(UINT width, UINT height, DXGI_FORMAT format, UINT mips, const void* const* levels, const UINT* pitches,
                             owned::D3D12PreparedUploadRef& out) noexcept override try {
+        const BackgroundCreation background;
         out.reset();
         if (!width || !height || !mips || !levels || !pitches) return E_INVALIDARG;
         D3D12_RESOURCE_DESC desc{};
@@ -317,10 +320,11 @@ public:
             if (!levels[level] || pitches[level] < row_bytes[level]) return E_INVALIDARG;
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+        const CreationClock clock;
         HRESULT hr = device_->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
                                                       IID_PPV_ARGS(&prepared->resource));
         if (FAILED(hr)) return hr;
-        track_memory(device_.Get(), prepared->resource.Get(), MemoryKind::texture);
+        track_memory(device_.Get(), prepared->resource.Get(), MemoryKind::texture, clock);
         std::uint8_t* cpu = nullptr;
         if (FAILED(hr = create_upload(total, prepared->upload, cpu))) return hr;
         for (UINT level = 0; level < mips; ++level) {
@@ -344,6 +348,7 @@ public:
 
     HRESULT prepare_texture_batch(const TextureLevels* textures, std::size_t count,
                                   std::vector<owned::D3D12PreparedUploadRef>& out) noexcept override try {
+        const BackgroundCreation background;
         out.assign(count, nullptr);
         if (!count) return S_OK;
         if (!textures) return E_INVALIDARG;
@@ -395,9 +400,10 @@ public:
         heap_desc.Alignment = heap_alignment;
         heap_desc.Flags = D3D12_HEAP_FLAG_ALLOW_ONLY_NON_RT_DS_TEXTURES;
         ComPtr<ID3D12Heap> heap;
+        const CreationClock clock;
         HRESULT hr = device_->CreateHeap(&heap_desc, IID_PPV_ARGS(&heap));
         if (FAILED(hr)) return hr;
-        track_memory(device_.Get(), heap.Get(), MemoryKind::texture_heap);
+        track_memory(device_.Get(), heap.Get(), MemoryKind::texture_heap, clock);
         ComPtr<ID3D12Resource> upload;
         std::uint8_t* cpu = nullptr;
         if (FAILED(hr = create_upload(upload_bytes, upload, cpu))) return hr;
@@ -464,10 +470,11 @@ private:
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_UPLOAD;
         const D3D12_RESOURCE_DESC desc = buffer_desc((std::max<UINT64>)(bytes, 16));
+        const CreationClock clock;
         HRESULT hr = device_->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
                                                       IID_PPV_ARGS(&upload));
         if (FAILED(hr)) return hr;
-        track_memory(device_.Get(), upload.Get(), MemoryKind::upload);
+        track_memory(device_.Get(), upload.Get(), MemoryKind::upload, clock);
         const D3D12_RANGE none{0, 0};  // the CPU never reads it
         void* mapped = nullptr;
         if (FAILED(hr = upload->Map(0, &none, &mapped))) return hr;
@@ -1065,12 +1072,13 @@ public:
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
         auto texture = std::make_shared<D3D12Texture>();
+        const CreationClock clock;
         HRESULT hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
                                                              IID_PPV_ARGS(&texture->resource));
         if (FAILED(hr)) {
             return resource_failure(hr, "CreateCommittedResource (UI texture)", desc);
         }
-        track_memory(core_.device(), texture->resource.Get(), MemoryKind::texture);
+        track_memory(core_.device(), texture->resource.Get(), MemoryKind::texture, clock);
         texture->owner = resource_owner_;
         texture->width = width;
         texture->height = height;
@@ -1114,12 +1122,13 @@ public:
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
         auto texture = std::make_shared<D3D12Texture>();
+        const CreationClock clock;
         HRESULT hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
                                                              IID_PPV_ARGS(&texture->resource));
         if (FAILED(hr)) {
             return resource_failure(hr, "CreateCommittedResource (texture array)", desc);
         }
-        track_memory(core_.device(), texture->resource.Get(), MemoryKind::texture_array);
+        track_memory(core_.device(), texture->resource.Get(), MemoryKind::texture_array, clock);
         texture->owner = resource_owner_;
         texture->width = width;
         texture->height = height;
@@ -1160,6 +1169,7 @@ public:
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
         auto texture = std::make_shared<D3D12Texture>();
+        const CreationClock clock;
         HRESULT hr = E_FAIL;
         if (not_zeroed)  // an older runtime may refuse the flag: then cleared, as any other
             hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_CREATE_NOT_ZEROED, &desc, D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
@@ -1169,7 +1179,7 @@ public:
         if (FAILED(hr)) {
             return resource_failure(hr, "CreateCommittedResource (storage texture)", desc);
         }
-        track_memory(core_.device(), texture->resource.Get(), MemoryKind::storage_texture);
+        track_memory(core_.device(), texture->resource.Get(), MemoryKind::storage_texture, clock);
         texture->owner = resource_owner_;
         texture->state = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
         texture->width = width;
@@ -1361,12 +1371,13 @@ public:
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
         ComPtr<ID3D12Resource> resource;
+        const CreationClock clock;
         HRESULT hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, nullptr,
                                                              IID_PPV_ARGS(&resource));
         if (FAILED(hr)) {
             return resource_failure(hr, "CreateCommittedResource (native buffer)", desc);
         }
-        track_memory(core_.device(), resource.Get(), MemoryKind::buffer);
+        track_memory(core_.device(), resource.Get(), MemoryKind::buffer, clock);
         return adopt_buffer(std::move(resource), bytes, stride, flags, out);
     }
 
@@ -1679,16 +1690,20 @@ public:
                                   const owned::D3D12NativeState& state, const RECT* scissor, owned::D3D12Buffer& arguments,
                                   UINT offset) override {
         if (!accept_resource(&arguments)) return DXGI_ERROR_DEVICE_RESET;
+        SlowDraw slow(*this);
         ID3D12GraphicsCommandList* list = open_target();
+        slow.done(slow_open);
         if (!list) return failure_.empty() ? S_OK : E_FAIL;  // minimized: nothing visible
         if (!index_buffer_ || !indexed_signature_ || index_first_byte_ >= index_buffer_->bytes ||
             UINT64(offset) + 20 > arguments.bytes)
             return E_INVALIDARG;
         const ProgramCode* codes[2] = {};
         ID3D12PipelineState* pipeline = native_pipeline(vertex, pixel, state, nullptr, nullptr, codes);
+        slow.done(slow_lookup);
         if (!pipeline) return S_FALSE;
         const ProgramCode *vertex_code = codes[0], *pixel_code = codes[1];
         if (!bind_slots(list, false, vertex_code, pixel_code, &arguments)) return owned::kD3D12Dropped;
+        slow.done(slow_bind);
         transition(list, arguments, indirect_state(arguments));
         transition(list, *index_buffer_, D3D12_RESOURCE_STATE_INDEX_BUFFER);
         const D3D12_INDEX_BUFFER_VIEW view{index_buffer_->resource->GetGPUVirtualAddress() + index_first_byte_,
@@ -1700,8 +1715,10 @@ public:
         const D3D12_RECT clip = scissor ? D3D12_RECT{scissor->left, scissor->top, scissor->right, scissor->bottom}
                                         : D3D12_RECT{0, 0, LONG(target_width()), LONG(target_height())};
         set_scissor(list, clip);
+        slow.done(slow_target);
         if (g_hazards) hazard_native("draw_indexed_indirect", false, vertex_code, pixel_code, false, &arguments, index_buffer_);
         list->ExecuteIndirect(indexed_signature_.Get(), 1, arguments.resource.Get(), offset, nullptr, 0);
+        slow.done(slow_record);
         if (!depth_target_) drawn_ = true;
         if (offscreen_world_) world_drawn_ = true;
         return S_OK;
@@ -1824,9 +1841,10 @@ public:
         desc.MipLevels = 1;
         desc.SampleDesc.Count = 1;
         desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        const CreationClock clock;
         const HRESULT hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
                                                                    IID_PPV_ARGS(&out));
-        if (SUCCEEDED(hr)) track_memory(core_.device(), out.Get(), MemoryKind::readback);
+        if (SUCCEEDED(hr)) track_memory(core_.device(), out.Get(), MemoryKind::readback, clock);
         return hr;
     }
 
@@ -1876,11 +1894,12 @@ public:
         desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
         D3D12_HEAP_PROPERTIES heap{};
         heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+        const CreationClock clock;
         const HRESULT created = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, state, nullptr, IID_PPV_ARGS(&resource));
         if (SUCCEEDED(created)) {
             resource->SetName(name);
             track_memory(core_.device(), resource.Get(),
-                         state == D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE ? MemoryKind::rt_structure : MemoryKind::rt_scratch);
+                         state == D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE ? MemoryKind::rt_structure : MemoryKind::rt_scratch, clock);
         }
         return created;
     }
@@ -2326,13 +2345,17 @@ public:
                           const owned::ShaderProgram* domain = nullptr, bool strip = false) override {
         if (!accept_resource(&arguments)) return DXGI_ERROR_DEVICE_RESET;
         const bool patches = hull && domain;
+        SlowDraw slow(*this);
         ID3D12GraphicsCommandList* list = open_target();
+        slow.done(slow_open);
         if (!list) return failure_.empty() ? S_OK : E_FAIL;  // minimized: nothing visible
         const ProgramCode* codes[2] = {};
         ID3D12PipelineState* pipeline = native_pipeline(vertex, pixel, state, patches ? hull : nullptr, patches ? domain : nullptr, codes);
+        slow.done(slow_lookup);
         if (!pipeline || !draw_signature_) return S_FALSE;
         const ProgramCode *vertex_code = codes[0], *pixel_code = codes[1];
         if (!bind_slots(list, false, vertex_code, pixel_code, &arguments)) return owned::kD3D12Dropped;
+        slow.done(slow_bind);
         transition(list, arguments, indirect_state(arguments));
         bind_target(list, true);
         set_pipeline(list, pipeline);
@@ -2341,8 +2364,10 @@ public:
         const D3D12_RECT clip = scissor ? D3D12_RECT{scissor->left, scissor->top, scissor->right, scissor->bottom}
                                         : D3D12_RECT{0, 0, LONG(target_width()), LONG(target_height())};
         set_scissor(list, clip);
+        slow.done(slow_target);
         if (g_hazards) hazard_native("draw_indirect", false, vertex_code, pixel_code, patches, &arguments, nullptr);
         list->ExecuteIndirect(draw_signature_.Get(), 1, arguments.resource.Get(), offset, nullptr, 0);
+        slow.done(slow_record);
         if (!depth_target_) drawn_ = true;  // a shadow map draw leaves the frame undrawn
         if (offscreen_world_) world_drawn_ = true;
         return S_OK;
@@ -2590,10 +2615,11 @@ public:
         D3D12_DESCRIPTOR_HEAP_DESC views{};
         views.NumDescriptors = 1;
         if (format != DXGI_FORMAT_UNKNOWN) {
+            const CreationClock clock;
             hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_RENDER_TARGET, &clear,
                                                          IID_PPV_ARGS(&texture->resource));
             if (FAILED(hr)) return failed(hr, "CreateCommittedResource (offscreen colour)");
-            track_memory(core_.device(), texture->resource.Get(), MemoryKind::target);
+            track_memory(core_.device(), texture->resource.Get(), MemoryKind::target, clock);
             texture->format = desc.Format;
             texture->state = D3D12_RESOURCE_STATE_RENDER_TARGET;
             texture->srv = core_.staging().allocate();
@@ -2618,10 +2644,11 @@ public:
             desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
             clear.Format = depth_format;
             clear.DepthStencil = {1.0f, 0};
+            const CreationClock clock;
             if (FAILED(hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &clear,
                                                                     IID_PPV_ARGS(&texture->depth))))
                 return failed(hr, "CreateCommittedResource (offscreen depth)");
-            track_memory(core_.device(), texture->depth.Get(), MemoryKind::depth);
+            track_memory(core_.device(), texture->depth.Get(), MemoryKind::depth, clock);
             texture->depth_format = depth_format;
             texture->depth_state = D3D12_RESOURCE_STATE_DEPTH_WRITE;
             D3D12_DEPTH_STENCIL_VIEW_DESC dsv{};
@@ -2843,10 +2870,11 @@ public:
             report_once(texture_failures_, "depth array creation", hresult_text(what, hr));
             return hr;
         };
+        const CreationClock clock;
         HRESULT hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &clear,
                                                              IID_PPV_ARGS(&texture->resource));
         if (FAILED(hr)) return failed(hr, "CreateCommittedResource (depth array)");
-        track_memory(core_.device(), texture->resource.Get(), MemoryKind::depth);
+        track_memory(core_.device(), texture->resource.Get(), MemoryKind::depth, clock);
         texture->owner = resource_owner_;
         texture->width = texture->height = side;
         texture->slices = slices;
@@ -5401,10 +5429,11 @@ private:
         D3D12_CLEAR_VALUE clear{};
         clear.Format = kDepthFormat;
         clear.DepthStencil = {1.0f, 0};
+        const CreationClock clock;
         const HRESULT hr = core_.device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_DEPTH_WRITE,
                                                                    &clear, IID_PPV_ARGS(&depth_));
         if (FAILED(hr)) { reason = hresult_text("CreateCommittedResource (interface depth)", hr); return false; }
-        track_memory(core_.device(), depth_.Get(), MemoryKind::depth);
+        track_memory(core_.device(), depth_.Get(), MemoryKind::depth, clock);
         core_.device()->CreateDepthStencilView(depth_.Get(), nullptr, depth_dsv_);
         return true;
     }
@@ -6322,12 +6351,24 @@ private:
     // the uploads, and the time the host slept waiting for the game. A few
     // QPC reads per pass; at most one line a second, 600 a session.
     static constexpr double kSlowFrameMs = 40.0;
-    struct SlowPass { const char* name; std::int64_t ticks; };
+    // What a pass's indirect draws spend their time in; the rest of the pass
+    // is the renderer's own work between them.
+    enum SlowStep : unsigned { slow_open, slow_lookup, slow_bind, slow_target, slow_record, slow_step_count };
+    struct SlowPass {
+        const char* name = nullptr;
+        std::int64_t ticks = 0;
+        std::int64_t steps[slow_step_count]{};
+        unsigned draws = 0;
+        d3d12::CreationTally created;  // video memory requested while it ran
+    };
     struct SlowFrame {
         std::int64_t start = 0, pass_start = 0, segment_waits = 0, segment_idle = 0;
         const char* pass = nullptr;  // the pass being timed (nullptr: before the first)
         std::int64_t before_passes = 0, fence = 0, swap = 0, pipelines = 0, submit = 0, present = 0, limiter = 0, idle_mark = 0;
         std::int64_t past_table = 0;
+        std::int64_t steps[slow_step_count]{};  // the running segment's
+        unsigned draws = 0;
+        d3d12::CreationTally created_mark;      // recorded_creations() at the segment's start
         unsigned pipeline_misses = 0, pass_count = 0;
         std::uint64_t uploaded_mark = 0;
         SlowPass passes[160]{};  // a world frame marks over 48 passes (the first table filled up)
@@ -6345,6 +6386,22 @@ private:
         total += ticks;
         slow_.segment_waits += ticks;
     }
+    // One indirect draw, step by step (a few QPC reads). A named wait inside
+    // a step is left to that wait, as slow_pass does.
+    class SlowDraw {
+    public:
+        explicit SlowDraw(Executor& owner) noexcept
+            : slow_(owner.slow_), last_(slow_now()), waits_(slow_.segment_waits) { ++slow_.draws; }
+        void done(SlowStep step) noexcept {
+            const std::int64_t now = slow_now();
+            slow_.steps[step] += (std::max)(std::int64_t(0), now - last_ - (slow_.segment_waits - waits_));
+            last_ = now;
+            waits_ = slow_.segment_waits;
+        }
+    private:
+        SlowFrame& slow_;
+        std::int64_t last_, waits_;
+    };
     void slow_limit(int frame_limit) {
         const std::int64_t start = slow_now();
         presentation_limiter_.wait(frame_limit, nullptr, &remote::host_log);
@@ -6363,11 +6420,24 @@ private:
         } else {
             unsigned i = 0;
             while (i < slow_.pass_count && slow_.passes[i].name != slow_.pass) ++i;
-            if (i == slow_.pass_count && slow_.pass_count < std::size(slow_.passes)) slow_.passes[slow_.pass_count++] = {slow_.pass, 0};
-            if (i < slow_.pass_count) slow_.passes[i].ticks += own;
+            if (i == slow_.pass_count && slow_.pass_count < std::size(slow_.passes)) slow_.passes[slow_.pass_count++].name = slow_.pass;
+            if (i < slow_.pass_count) {
+                SlowPass& pass = slow_.passes[i];
+                pass.ticks += own;
+                pass.draws += slow_.draws;
+                for (unsigned step = 0; step < slow_step_count; ++step) pass.steps[step] += slow_.steps[step];
+                const auto created = d3d12::recorded_creations().since(slow_.created_mark);
+                pass.created.count += created.count;
+                pass.created.bytes += created.bytes;
+                pass.created.ms += created.ms;
+            }
             else slow_.past_table += own;  // more passes than the table: named apart
         }
+        std::fill(std::begin(slow_.steps), std::end(slow_.steps), 0);
+        slow_.draws = 0;
+        slow_.created_mark = d3d12::recorded_creations();
         slow_.pass = next;
+        d3d12::set_creation_pass(next);
         slow_.pass_start = now;
         slow_.segment_waits = 0;
     }
@@ -6409,6 +6479,18 @@ private:
                                      slow_.pass ? slow_.pass : "closed", passes,
                                      double(uploaded_total_ - slow_.uploaded_mark) / (1024.0 * 1024.0), slow_.pass_count,
                                      slow_suppressed_ ? (" | " + std::to_string(slow_suppressed_) + " more slow frames since the last line").c_str() : "");
+                    // Its own line: the journal cuts a renderer event at 768 characters.
+                    if (order[0] != UINT_MAX) {
+                        const SlowPass& top = slow_.passes[order[0]];
+                        std::int64_t drawing = 0;
+                        for (const std::int64_t step : top.steps) drawing += step;
+                        remote::host_log("d3d12: slow pass %s in host frame %llu: %u indirect draws (open %.1f, pipeline %.1f, bind %.1f, target %.1f, "
+                                         "record %.1f), other work %.1f ms | memory created: %u objects %.1f MiB in %.1f ms",
+                                         top.name, static_cast<unsigned long long>(frame_serial_), top.draws, slow_ms(top.steps[slow_open]),
+                                         slow_ms(top.steps[slow_lookup]), slow_ms(top.steps[slow_bind]), slow_ms(top.steps[slow_target]),
+                                         slow_ms(top.steps[slow_record]), slow_ms((std::max)(std::int64_t(0), top.ticks - drawing)),
+                                         top.created.count, double(top.created.bytes) / (1024.0 * 1024.0), top.created.ms);
+                    }
                     slow_suppressed_ = 0;
                 } else {
                     ++slow_suppressed_;
@@ -6416,6 +6498,8 @@ private:
             }
         }
         slow_ = SlowFrame{};
+        slow_.created_mark = d3d12::recorded_creations();
+        d3d12::close_creation_window();
         slow_.start = slow_.pass_start = now;
         slow_.idle_mark = slow_.segment_idle = idle_mark;
         slow_.uploaded_mark = uploaded_total_;

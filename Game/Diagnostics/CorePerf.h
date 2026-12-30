@@ -31,14 +31,15 @@ enum Id {
     // Detail of enemy decisions and approach, see docs/testing/strategy.md.
     AiEnvironment, AiFormLists, AiFear, AiRetreat, AiAggression, AiSelect, AiScore, AiArea, AiMagic,
     AiValidate, AiTestPlan, AiAttackDirection, AiReach, AiHelp, AiCommand, AiLua,
-    CombatApproach, CombatFreePosition, PathMarkers, PathMarkersWalk,
+    CombatApproach, CombatPlace, PathMarkers, PathMarkersWalk,
     Count
 };
 // Plain sums per journal window. Each one is printed on the line of its scope.
 enum TallyId {
     TallyEnemyVisible, TallyAttacking, TallyNeighbours, TallyVisible, TallySounds,
     TallyTargets, TallyQuick, TallyChanged, TallyPairs, TallyVariants, TallyRejected,
-    TallyHelpNear, TallyHelpCalled, TallyNoPosition, TallyMarkers, TallyMarkerFallbacks,
+    TallyHelpNear, TallyHelpCalled, TallyMarkers, TallyMarkerFallbacks,
+    TallyRetreatGranted, TallyRetreatDeferred,
     TallyCount
 };
 struct TallyInfo { Id scope; const char* name; };
@@ -47,8 +48,9 @@ inline constexpr TallyInfo Tallies[] = {
     {AiEnvironment, "neighbours"}, {AiEnvironment, "visible"}, {AiEnvironment, "sounds"},
     {AiSelect, "targets"}, {AiSelect, "quick"}, {AiSelect, "changed"},
     {AiScore, "pairs"}, {AiScore, "variants"}, {AiValidate, "rejected"},
-    {AiHelp, "near"}, {AiHelp, "called"}, {CombatFreePosition, "failed"},
-    {PathMarkers, "markers"}, {PathMarkers, "fallbacks"}
+    {AiHelp, "near"}, {AiHelp, "called"},
+    {PathMarkers, "markers"}, {PathMarkers, "fallbacks"},
+    {AiRetreat, "granted"}, {AiRetreat, "deferred"}
 };
 static_assert(sizeof(Tallies) / sizeof(Tallies[0]) == TallyCount, "every tally needs a scope and a name");
 inline const char* Name(Id id) noexcept {
@@ -77,7 +79,7 @@ inline const char* Name(Id id) noexcept {
         "ui.debug", "ui.fps", "ui.console", "ui.gdi_acquire", "ui.gdi_release",
         "ai.environment", "ai.form_lists", "ai.fear", "ai.retreat", "ai.aggression", "ai.select", "ai.score", "ai.area", "ai.magic",
         "ai.validate", "ai.test_plan", "ai.attack_direction", "ai.reach", "ai.help", "ai.command", "ai.lua",
-        "combat.approach", "combat.free_position", "nav.path_markers", "nav.path_markers_walk"
+        "combat.approach", "combat.place", "nav.path_markers", "nav.path_markers_walk"
     };
     static_assert(sizeof(names) / sizeof(names[0]) == Count, "every scope needs a name");
     return names[id];
@@ -384,6 +386,7 @@ inline void Flush() noexcept {
             sprintf_s(extra, " dynamicObjs_mean=%.2f dynamicObjs_max=%llu activeSet_mean=%.2f activeSet_max=%llu",
                 c.calls ? double(s.dynamicTotal) / c.calls : 0.0, s.dynamicMax,
                 c.calls ? double(s.activeTotal) / c.calls : 0.0, s.activeMax);
+        if (i == AiRetreat) sprintf_s(extra, " shared_limit_per_tick=1");
         for (int t = 0; t < TallyCount; ++t) {
             if (Tallies[t].scope != i) continue;
             const size_t used = std::strlen(extra);

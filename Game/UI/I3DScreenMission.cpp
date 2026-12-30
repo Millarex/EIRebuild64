@@ -244,7 +244,6 @@ void CI3DScreenMission::OnActivate()
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMission::OnDeactivate()
 {
-    CancelRidingApproach();
     OwnedRender::E1TextRetire(OwnedRender::E1TextKind::pane);
     OwnedRender::E3MissionLeave(this);
     DW_SEGMENT_TIME = DW_DEFAULT_SEGMENT_TIME;
@@ -517,203 +516,6 @@ void CI3DScreenMission::QuestUpdate(LPCTSTR pszQuestVar, float fState)
     nQuestSound = Max(nQuestSound, (int)fState);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-namespace {
-// Верховая езда не закончена и выключена. Без ключа HorseRiding нет кнопки, посадки
-// и восстановления всадника из сохранения: docs/engine/unfinished-mechanics.md.
-bool RidingEnabled() {
-    const auto* mod = ModRuntime::Current();
-    return mod && mod->CombatSetting("HorseRiding");
-}
-bool Rideable(CUnit* unit) {
-    return unit && !unit->IsDead() && unit->GetMaskName() &&
-        _stricmp(unit->GetMaskName(),"unanhoho") == 0;
-}
-CUnitServer* RidingDriver(CUnit* unit) {
-    return unit ? dynamic_cast<CUnitServer*>(unit->GetUnitSpecific()) : nullptr;
-}
-void WalkToRidingPoint(CUnit* rider,const Navigation::Location& side) {
-    auto& logic=RidingDriver(rider)->logic;
-    if(auto* player=logic.GetPlayer()) {
-        // Register the order with the same AI owner as a ground click. The idle
-        // player motivation can otherwise replace an isolated low-level order.
-        player->DoMoveTo(logic,CPlot3D(side.position.x,side.position.y,0),false,true,CPlot3D(0,0,0));
-    }
-}
-bool RidingSide(CUnit* rider,CUnit* horse,Navigation::Location& side) {
-    auto& map=theWorldServer.aiMap;
-    auto& nav=map.Navigation();
-    const auto center=nav.Position(horse,map);
-    const float inner=(std::max)(.8f,nav.CollisionRadius(horse)+nav.CollisionRadius(rider));
-    return nav.FreePosition(rider,center,inner,inner+.65f,1.e6f,side,horse->GetID());
-}
-// Test a small patch at the withers on either side. A free point behind
-// the tail or in front of the muzzle cannot start a mounting animation.
-bool RidingFlank(CUnit* rider,CUnit* horse,Navigation::Location& side,int& sign) {
-    auto& map=theWorldServer.aiMap;
-    auto& nav=map.Navigation();
-    auto center=nav.Position(horse,map);
-    const auto axis=horse->GetXAxis();
-    const auto offset=rider->GetCP()-horse->GetCP();
-    const int nearSide=offset.x*axis.x+offset.y*axis.y >= 0 ? 1 : -1;
-    // The contact position belongs to the flank, not the horse's long-axis
-    // navigation circle. Keep a shoe-width of room outside the barrel.
-    constexpr float radius=.76f;
-    const float horizontal=std::hypot(axis.x,axis.y);
-    if(horizontal<.01f)return false;
-    for(int flank : {nearSide,-nearSide}) {
-        const Navigation::Point goal{center.x+flank*radius*axis.x/horizontal,center.y+flank*radius*axis.y/horizontal,center.z};
-        if(nav.FreePosition(rider,goal,0,.14f,1.e6f,side,horse->GetID()) &&
-           std::hypot(side.position.x-goal.x,side.position.y-goal.y)<.16f) {
-            sign=flank;
-            return true;
-        }
-    }
-    return false;
-}
-bool PlaceBesideHorse(CUnit* rider,CUnit* horse,bool landing=false) {
-    Navigation::Location side;
-    if(landing) {
-        if(!RidingFlank(rider,horse,side,rider->rideFlank))return false;
-    } else if(!RidingSide(rider,horse,side))return false;
-    auto& map=theWorldServer.aiMap;
-    CPlot3D point(side.position.x,side.position.y,0);
-    point.z=side.position.z-map.GetTileHeight(point);
-    if(!map.MoveObject(rider,point))return false;
-    rider->navLocation=side;
-    RidingDriver(rider)->InitializeUnit();
-    rider->LowNewRoute();
-    rider->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
-    return true;
-}
-CString RidingSaveKey(CUnit* rider) {
-    CString key;
-    key.Format("jmv.riding.%s.%d.",theWorldServer.GetCurrentZoneName().GetString(),rider->GetID());
-    return key;
-}
-void StoreRiding(CUnit* rider) {
-    if(!rider->GetOwner())return;
-    auto& vars=rider->GetOwner()->party.vars;
-    const CString key=RidingSaveKey(rider);
-    if(rider->ridingHorse<0) {
-        vars.DelVar(key+"hi"); vars.DelVar(key+"lo");
-    } else {
-        vars.SetVar(key+"hi",float(1+(rider->ridingHorse>>16)));
-        vars.SetVar(key+"lo",float(rider->ridingHorse&65535));
-    }
-}
-void RestoreRiding(CUnit* rider) {
-    if(rider->ridingRestored || !rider->GetOwner())return;
-    rider->ridingRestored=true;
-    auto& vars=rider->GetOwner()->party.vars;
-    const CString key=RidingSaveKey(rider);
-    const int hi=int(vars.GetVar(key+"hi")),lo=int(vars.GetVar(key+"lo"));
-    if(hi<=0 || hi>32768 || lo<0 || lo>65535)return;
-    if(!RidingEnabled()) {
-        // Сохранение сделано верхом: герой остаётся стоять рядом с лошадью.
-        StoreRiding(rider);
-        GameJournal::Event("RIDING","disabled","rider=%d",rider->GetID());
-        return;
-    }
-    const int id=((hi-1)<<16)|lo;
-    if(auto* horse=theWorldServer.GetUnit(id); Rideable(horse) && !rider->IsDead()) {
-        rider->ridingHorse=id;horse->ridingPassenger=rider->GetID();
-        rider->rideTransitionTick=-1000;
-        GameJournal::Event("RIDING","restored","rider=%d horse=%d",rider->GetID(),id);
-    } else StoreRiding(rider);
-}
-const int RidingSkill = -3;
-}
-bool CI3DScreenMission::Dismount(CUnit* client) {
-    auto* rider = client ? theWorldServer.GetUnit(client->GetID()) : nullptr;
-    if (!rider || rider->ridingHorse < 0 || rider->RidingTransition(theWorld.GetRenderTimeSegments())) return false;
-    auto* horse = theWorldServer.GetUnit(rider->ridingHorse);
-    if (horse && RidingDriver(horse)) {
-        RidingDriver(horse)->CmdWait();
-        if(!PlaceBesideHorse(rider,horse,true))return false;
-        // Publish the landing heading to the same route that owns standing and
-        // the next footstep. Otherwise the body snaps back to its pre-ride yaw.
-        const float local=-18.f*rider->rideFlank*FP_PI/180.f;
-        const auto fore=horse->GetYAxis(),side=horse->GetXAxis();
-        const float heading=std::atan2(side.y*std::sin(local)-fore.y*std::cos(local),
-            side.x*std::sin(local)-fore.x*std::cos(local));
-        rider->SetOrientation(CQuaternion(CPlot3D(0,0,1),heading+FP_PI2));
-        RidingDriver(rider)->FaceScriptRoute(heading);
-        rider->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
-    }
-    // Keep the mount still until both feet have landed.
-    rider->dismountHorse = horse ? horse->GetID() : -1;
-    rider->rideTransitionTick = theWorld.GetRenderTimeSegments();
-    theCamera.SetCarrier(client);
-    rider->ridingHorse = -1;
-    StoreRiding(rider);
-    GameJournal::Event("RIDING","dismount","rider=%d",rider->GetID());
-    return true;
-}
-void CI3DScreenMission::CancelRidingApproach() {
-    if (approachingHorse >= 0 && theWorldServer.GetMapObjectManager()) {
-        auto* horse=theWorldServer.GetUnit(approachingHorse);
-        if(horse && horse->ridingPassenger==approachingRider) horse->ridingPassenger=-1;
-    }
-    approachingHorse=approachingRider=-1;
-    ridingClearanceStep=false;
-}
-void CI3DScreenMission::UpdateRidingApproach() {
-    if (!theWorldServer.GetMapObjectManager()) return;
-    if (approachingHorse < 0) {
-        // Keep the actor within the ridden unit's perception and trigger area.
-        // Its independent navigation cell remains beside the horse.
-        for (int i=0;i<pUnits.GetSize();++i) {
-            if (!pUnits[i]) continue;
-            auto* rider=theWorldServer.GetUnit(pUnits[i]->GetID());
-            if (!rider) continue;
-            RestoreRiding(rider);
-            if(rider->dismountHorse>=0 && !rider->RidingTransition(theWorld.GetRenderTimeSegments())) {
-                auto* landed=theWorldServer.GetUnit(rider->dismountHorse);
-                if(landed && landed->ridingPassenger==rider->GetID())landed->ridingPassenger=-1;
-                rider->dismountHorse=-1;
-            }
-            if (rider->ridingHorse<0 || rider->RidingTransition(theWorld.GetRenderTimeSegments())) continue;
-            auto* horse=theWorldServer.GetUnit(rider->ridingHorse);
-            if (!Rideable(horse) || rider->IsDead()) { Dismount(pUnits[i]); continue; }
-            auto delta=rider->GetCP()-horse->GetCP();
-            if (delta.x*delta.x+delta.y*delta.y<6.25f) continue;
-            PlaceBesideHorse(rider,horse);
-        }
-        return;
-    }
-    auto* rider = theWorldServer.GetUnit(approachingRider);
-    auto* horse = theWorldServer.GetUnit(approachingHorse);
-    if (!Rideable(horse) || !RidingDriver(rider) || rider->IsDead()) {
-        CancelRidingApproach();
-        return;
-    }
-    const auto gap=rider->GetCP()-ridingApproachPoint;
-    if(std::hypot(gap.x,gap.y)>.55f) {
-        if(theWorld.GetRenderTimeSegments()-ridingOrderTick>32 && RidingDriver(rider)->HasNoCommand() && !rider->IsMoving())
-            CancelRidingApproach();
-        return;
-    }
-    if(ridingClearanceStep) {
-        ridingClearanceStep=false;
-        ridingOrderTick=theWorld.GetRenderTimeSegments();
-        ridingApproachPoint=CPlot3D(ridingFlankSupport.position.x,ridingFlankSupport.position.y,0);
-        WalkToRidingPoint(rider,ridingFlankSupport);
-        return;
-    }
-    if(std::abs(rider->GetCP().z-horse->GetCP().z)>1.4f){CancelRidingApproach();return;}
-    auto& logic=RidingDriver(rider)->logic;
-    if(auto* player=logic.GetPlayer())player->DoStop(logic);
-    RidingDriver(rider)->CmdWait();
-    RidingDriver(horse)->CmdWait();
-    horse->ridingPassenger = rider->GetID();
-    rider->rideTransitionTick = theWorld.GetRenderTimeSegments();
-    rider->dismountHorse = -1;
-    rider->ridingHorse = approachingHorse;
-    StoreRiding(rider);
-    theCamera.SetCarrier(DWORD(approachingHorse));
-    approachingHorse = -1;
-    GameJournal::Event("RIDING","mount","rider=%d horse=%d flank=%d",rider->GetID(),horse->GetID(),rider->rideFlank);
-}
 void CI3DScreenMission::AllMove(CPlot3D plot, bool bSwarm, bool bRun)
 {
     // checking exits
@@ -737,17 +539,6 @@ void CI3DScreenMission::AllMove(CPlot3D plot, bool bSwarm, bool bRun)
     for (i = 0; i < pUnits.GetSize(); i++)
         if (pUnits[i] && pUnits[i]->CheckFlag(OBJ_SELECTED))
         {
-            CancelRidingApproach();
-            auto* rider = theWorldServer.GetMapObjectManager() ? theWorldServer.GetUnit(pUnits[i]->GetID()) : nullptr;
-            if (rider && rider->RidingTransition(theWorld.GetRenderTimeSegments())) continue;
-            auto* horse = rider && rider->ridingHorse >= 0 ? theWorldServer.GetUnit(rider->ridingHorse) : nullptr;
-            if (Rideable(horse) && RidingDriver(horse)) {
-                const auto stance=rider->GetShowPose();
-                const bool gallop=stance==UP_RUN;
-                RidingDriver(horse)->CmdMoveTo(plot,gallop);
-                GameJournal::Event("RIDING","move","horse=%d gait=%s x=%.2f y=%.2f",horse->GetID(),gallop?"gallop":(stance==UP_LAY || stance==UP_CRAWL)?"slow_walk":"walk",plot.x,plot.y);
-                continue;
-            }
             units.Add(pUnits[i]);
             pFaces->PlayAnim(i, 1);
         }
@@ -988,7 +779,6 @@ void CI3DScreenMission::SetInputMode(int nMode, int nSlot, int nPar)
     case MODE_SPELL_TARGET_TILE:
         pSpells->ShowSelectSpell(nSlot, TRUE);
         break;
-    case MODE_RIDE_TARGET:
     case MODE_SKILL_TARGET_UNIT:
     case MODE_SKILL_TARGET_OBJECT:
         pSkills->ShowSelectSkill(nSlot, TRUE);
@@ -1046,7 +836,6 @@ ERPGHitLocations CI3DScreenMission::GetCShotState()
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenMission::OnIdle()
 {
-    UpdateRidingApproach();
     static int fieldCampHeroId = -1;
     static DWORD fieldCampFinalizeStart = 0;
     static bool fieldCampMusicReady = false;
@@ -1472,65 +1261,6 @@ void CI3DScreenMission::PerformAction(CUnit *pU, CPoint point)
         }
         break;
 
-    case MODE_RIDE_TARGET:
-        if (RidingEnabled() && pHero && Rideable(pU) && theWorldServer.GetMapObjectManager()) {
-            auto* rider = theWorldServer.GetUnit(pHero->GetID());
-            auto* horse = theWorldServer.GetUnit(pU->GetID());
-            if (RidingDriver(rider) && RidingDriver(horse) && rider->ridingHorse < 0 && !rider->RidingTransition(theWorld.GetRenderTimeSegments())) {
-                CancelRidingApproach();
-                if (horse->ridingPassenger >= 0) break;
-                RidingDriver(horse)->CmdWait();
-                approachingRider = rider->GetID();
-                approachingHorse = horse->GetID();
-                horse->ridingPassenger = rider->GetID();
-                Navigation::Location side;
-                if (RidingFlank(rider,horse,side,rider->rideFlank)) {
-                    ridingOrderTick=theWorld.GetRenderTimeSegments();
-                    ridingFlankSupport=side;
-                    auto& map=theWorldServer.aiMap;
-                    auto& nav=map.Navigation();
-                    const auto center=nav.Position(horse,map);
-                    const auto from=nav.Position(rider,map);
-                    const float dx=from.x-center.x,dy=from.y-center.y;
-                    const float distance=std::hypot(dx,dy);
-                    const float radius=nav.CollisionRadius(horse)+nav.CollisionRadius(rider);
-                    if(distance>.02f && distance<radius+.08f && (dx*horse->GetXAxis().x+dy*horse->GetXAxis().y)*rider->rideFlank<0) {
-                        // A saved/placed actor may already overlap the horse's
-                        // navigation circle. Walk out radially before rounding it.
-                        const float scale=(radius+.55f)/distance;
-                        // When two horses stand close, the radial exit itself
-                        // may be occupied. Fan toward the selected flank first.
-                        const float handed=dx*(side.position.y-center.y)-dy*(side.position.x-center.x)>=0 ? 1.f : -1.f;
-                        for(float angle : {0.f,.92f,-.92f,.48f,-.48f}) {
-                            const float c=std::cos(angle),s=std::sin(angle)*handed;
-                            Navigation::Point outside{center.x+(dx*c-dy*s)*scale,center.y+(dy*c+dx*s)*scale,from.z};
-                            Navigation::Location clear;
-                            if(nav.FreePosition(rider,outside,0,.30f,1.e6f,clear,horse->GetID()) &&
-                               (clear.position.x-from.x)*dx+(clear.position.y-from.y)*dy>0) {
-                                ridingClearanceStep=true;
-                                side=clear;
-                                break;
-                            }
-                        }
-                        if(!ridingClearanceStep) {
-                            CancelRidingApproach();
-                            SetInputMode(MODE_SIMPLE);
-                            break;
-                        }
-                    }
-                    ridingApproachPoint=CPlot3D(side.position.x,side.position.y,0);
-                    const CPlot3D target(side.position.x,side.position.y,1.e6f);
-                    GameJournal::Event("RIDING","approach","horse=%d side=%d clearance=%d target=(%.2f,%.2f) flank=(%.2f,%.2f)",horse->GetID(),rider->rideFlank,int(ridingClearanceStep),target.x,target.y,ridingFlankSupport.position.x,ridingFlankSupport.position.y);
-                    WalkToRidingPoint(rider,side);
-                    UpdateRidingApproach();
-                } else {
-                    GameJournal::Event("RIDING","flank_unavailable","horse=%d",horse->GetID());
-                    CancelRidingApproach();
-                }
-                SetInputMode(MODE_SIMPLE);
-            }
-        }
-        break;
     case MODE_SKILL_TARGET_OBJECT:
         if (pU)
             pObj = pU;
@@ -1824,9 +1554,6 @@ void CI3DScreenMission::CheckAction(CUnit *pU, CPoint point)
             theCursor.SetMode(CT_CANCEL);
         break;
 
-    case MODE_RIDE_TARGET:
-        theCursor.SetMode(pHero && Rideable(pU) ? CT_USE : CT_CANCEL);
-        break;
     case MODE_SKILL_TARGET_OBJECT:
         if (pU)
             pObj = pU;
@@ -3507,7 +3234,6 @@ void CI3DObjectSkills::RemoveAllSkills()
     iSelected = -1;
     fieldCampButtonLastUpdate = 0;
     fieldCampButtonAvailability = -1;
-    lastRideTip = -1;
     for (int i = 0; i < 6; i++)
         GetArea(i)->SetToolTip(0);
 }
@@ -3638,11 +3364,6 @@ void CI3DObjectSkills::SetUnit(CUnit *pNewUnit, bool bIsSomeone)
         else goCampToolTip = "Camp";
         text->CloseText();
         GetArea(nSkills - 1)->SetToolTip(goCampToolTip, 1);
-        if (RidingEnabled() && pUnit && theWorldServer.GetMapObjectManager() &&
-            IWorldClient.GetPlayer()->GetPlayer()->IsMainHero(pUnit)) {
-            AddSkill("initqi1item","jmv_mount",RidingSkill);
-            GetArea(nSkills-1)->SetToolTip("\xd1\xe5\xf1\xf2\xfc\x20\xed\xe0\x20\xeb\xee\xf8\xe0\xe4\xfc",1);
-        }
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -3700,12 +3421,6 @@ void CI3DObjectSkills::ChangeSkill(int nSlot)
     WideScreen::Scope wideScope(owned::widescreen::kBottomLeft);
     if (ModRuntime::Current() && nSlot >= 0 && nSlot < nSkills) {
         const int command = nTypes[nSlot];
-        if (command == RidingSkill && pUnit) {
-            auto* rider = theWorldServer.GetUnit(pUnit->GetID());
-            if (rider && rider->ridingHorse >= 0) pScreen->Dismount(pUnit);
-            else pScreen->SetInputMode(MODE_RIDE_TARGET,nSlot,RidingSkill);
-            return;
-        }
         if (command == -1) { pI3D->BeginFX("buttons\\battle\\click.wav"); ShowTacticsMenu(); return; }
         if (command <= LS_COMPANION_MENU_CLOSE && command >= LS_COMPANION_MENU_BACK) {
             auto units = SelectedTacticsUnits(pScreen);
@@ -3766,16 +3481,6 @@ void CI3DObjectSkills::ChangeSkill(int nSlot)
 BOOL CI3DObjectSkills::Draw(CRenderer *pRend)
 {
     WideScreen::Scope wideScope(owned::widescreen::kBottomLeft);
-    for(int i=0;i<nSkills;++i) {
-        if(nTypes[i]!=RidingSkill || !pUnit || !theWorldServer.GetMapObjectManager()) continue;
-        auto* rider=theWorldServer.GetUnit(pUnit->GetID());
-        const int mounted=rider && rider->ridingHorse>=0;
-        if(mounted!=lastRideTip && OwnedRender::E3HudIcon(OwnedRender::E3HudLane::skill,
-            mounted ? "jmv_dismount" : "jmv_mount",256,64,64,64,64,(i/4)*64,(i%4)*64)) {
-            GetArea(i)->SetToolTip(mounted?"\xd1\xeb\xe5\xe7\xf2\xfc\x20\xf1\x20\xeb\xee\xf8\xe0\xe4\xe8":"\xd1\xe5\xf1\xf2\xfc\x20\xed\xe0\x20\xeb\xee\xf8\xe0\xe4\xfc",1);
-            lastRideTip=mounted;
-        }
-    }
     bool hasFieldCampButton = false;
     for (int i = 0; i < nSkills; ++i)
     {
@@ -5459,8 +5164,18 @@ static COLORREF ThreatColor(NewCombat::Threat threat)
     return colors[int(threat)];
 }
 /////////////////////////////////////////////////////////////////////////////////////
-// Окно чужого юнита в новом бою, ниже здоровья и концентрации. Только то, что помогает решить, драться или нет.
-void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
+// Насколько темно для зрения: в пещере всегда ночь, в последнем бою всегда день.
+static float SightNight()
+{
+    const bool finalBattle = ModSafetyLookup::FinalBattle(theWorldServer.GetPlayerManager() != nullptr,
+        [] { return theWorldServer.GetPlayer(0); },
+        [](CPlayer *player) { return player->party.szCurrentZone.CompareNoCase("gz20g") == 0; });
+    return ModSafetyLookup::NightPower(theWorld.GetNightPowerSlow(), theWorld.IsCaveZone(), finalBattle);
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Окно юнита в новом бою, ниже здоровья и концентрации. Урон, крит и броня у своих и чужих написаны одинаково.
+// О чужом сверх этого только то, что помогает решить, драться или нет.
+void CI3DObjectInfo::DrawCard(CUnit *pUnit, CUnitServer &server, CRect row, bool alien)
 {
     using CombatReport::Format;
     const auto draw = [&](const std::string &utf8, COLORREF color = INFO_COLOR) {
@@ -5477,14 +5192,34 @@ void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
     // С двумя оружиями строк больше, просветов между частями окна уже не хватает.
     const auto gap = [&] { if (!pair) row += CPoint(0, 5); };
 
-    if (hero && hero != pUnit)
+    if (!alien)
+    {
+        const SRPGUserUnitStats *stats = pUnit->GetUserUnitStats();
+        CString pose;
+        if (stats->cLocomotion > 1 && pUnit->GetShowPose() > 1)
+        {
+            pose.Format("move_%d", int(pUnit->GetShowPose()) - 1);
+            theWorld.GetTextManager()->GetSystemString(pose, pose);
+        }
+        draw(Format(u8"Скорость: %.1f ", double(pUnit->GetShowSpeed() * FP_CL_MP_SIZE * 7.5f)) + CombatReport::FromCp1251(pose));
+        const float night = SightNight();
+        draw(CombatReport::FromCp1251(szStrings[SIGHT]) + Format(" %d", MINT(stats->GetSightRange(night))) +
+             CombatReport::FromCp1251(szStrings[METERS]) +
+             Format("(%d%%)", int((stats->cSenses[RPGS_INFRA] * night * .01f + 1 - night) * 100)));
+    }
+    else if (hero && hero != pUnit)
     {
         const float own = hero->GetShowSpeed(UP_RUN), other = pUnit->GetShowSpeed(UP_RUN);
         draw(std::string(u8"Скорость: ") + (other > own * 1.05f ? u8"быстрее вас" : other < own * .95f ? u8"медленнее вас" : u8"как у вас"));
     }
     gap();
     NewCombat::Forecast there, here;
-    if (rival && rival != &server && NewCombat::Predict(rules, *rival, server, false, NewCombat::Body, there) &&
+    if (!alien)
+    {
+        draw(Format(u8"Меткость: %.0f%%", double(NewCombat::StrikeOf(rules, server, false).accuracy)));
+        draw(Format(u8"Уворот: %.0f%%", double(NewCombat::TargetOf(rules, server).dodge)));
+    }
+    else if (rival && rival != &server && NewCombat::Predict(rules, *rival, server, false, NewCombat::Body, there) &&
         NewCombat::Predict(rules, server, *rival, false, NewCombat::Body, here))
     {
         draw(Format(u8"Ваш полный удар: %.0f%%", double(there.hit)));
@@ -5493,26 +5228,26 @@ void CI3DObjectInfo::DrawStranger(CUnit *pUnit, CUnitServer &server, CRect row)
     for (int hand = 0; hand < (pair ? 2 : 1); ++hand)
     {
         const auto blow = NewCombat::StrikeOf(rules, server, hand == 1);
-        // Урон бывает смешанным: змея колет и жжёт кислотой.
-        std::string damage;
-        for (int type = 0; type < NewCombat::DamageTypeCount; ++type)
-            if (blow.share[type] > 0)
-                damage += (damage.empty() ? "" : " + ") + std::string(CombatReport::kTypeSigns[type]) +
-                          CombatReport::Range(blow.damage.low * blow.share[type], blow.damage.high * blow.share[type]);
-        draw(u8"Урон: " + (damage.empty() ? "0" : damage));
-        const float power = NewCombat::DamageMultiplier(rules, blow, true, false);
+        draw(CombatReport::DamageLine(blow));
         if (blow.critChance > 0)
-            draw(Format(u8"Крит %.0f%%: ", double(blow.critChance)) + CombatReport::Range(blow.damage.low * power, blow.damage.high * power));
+            draw(CombatReport::CriticalLine(rules, blow));
     }
     gap();
-    for (int group = 0; group < 2; ++group)
+    float armor[RPG_NUM_ATTACK_TYPES] = {};
+    if (IsIDofPersonage(pUnit->GetID()))
+        pUnit->GetUserUnitStats()->GetAbsorbtions(&pUnit->GetUserCommonStats(), armor, true);
+    else
+        for (int type = 0; type < int(RPG_NUM_ATTACK_TYPES); ++type)
+            armor[type] = pUnit->GetUserCommonStats().wAbsorbtions[type];
+    draw(CombatReport::ArmorLine(armor, 0));
+    draw(CombatReport::ArmorLine(armor, 3));
+    gap();
+    if (!alien)
     {
-        std::string line = u8"Броня: ";
-        for (int type = group * 3; type < group * 3 + 3; ++type)
-            line += (type % 3 ? "|" : "") + std::string(CombatReport::kTypeSigns[type]) + Format("%d", int(pUnit->GetUserCommonStats().wAbsorbtions[type]));
-        draw(line);
+        const float actions = server.GetRPGStats()->action.fpEffectiveValue;
+        draw(CombatReport::FromCp1251(szStrings[ACTIONS]) + Format(" %.1f(%d%%)", double(actions), int(actions * 100 / 15)));
+        return;
     }
-    gap();
     NewCombat::Threat threat;
     bool casts = false;
     if (Danger(pUnit, threat, casts))
@@ -5598,41 +5333,22 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
         value.Format("%s %d/%d",static_cast<LPCSTR>(szStrings[HEALTH]),(std::max)(0,pUnit->GetHP()),pUnit->GetMaxHP());draw(value);
         draw(CombatReport::ToCp1251(CombatReport::Format(u8"Концентрация: %d/%d",(std::max)(0,int(pUnit->GetMP())),int(pUnit->GetMaxMP()))).c_str());
         const bool newCombat=server&&NewCombat::Enabled();
-        if(alien&&newCombat){DrawStranger(pUnit,*server,row);return;}
         // По Alt подробности только о своих: лишнего о чужих не показываем.
+        if(newCombat&&(alien||!pI3D->IsAltDown())){DrawCard(pUnit,*server,row,alien);return;}
         if(alien||!pI3D->IsAltDown()) {
             if(stats->cLocomotion>1&&pUnit->GetShowPose()>1){value.Format("move_%d",int(pUnit->GetShowPose())-1);text->GetSystemString(value,label);}
             value.Format("%s %.1f %s",static_cast<LPCSTR>(szStrings[SPEED]),(alien?pUnit->GetShowSpeed(UP_RUN):pUnit->GetShowSpeed())*FP_CL_MP_SIZE*7.5f,static_cast<LPCSTR>(label));draw(value);
-            float night=theWorld.GetNightPowerSlow();
-            const bool finalBattle=ModSafetyLookup::FinalBattle(theWorldServer.GetPlayerManager()!=nullptr,
-                [](){return theWorldServer.GetPlayer(0);},
-                [](CPlayer* player){return player->party.szCurrentZone.CompareNoCase("gz20g")==0;});
-            night=ModSafetyLookup::NightPower(night,theWorld.IsCaveZone(),finalBattle);
+            const float night=SightNight();
             value.Format("%s %d%s(%d%%)",static_cast<LPCSTR>(szStrings[SIGHT]),MINT(stats->GetSightRange(night)),static_cast<LPCSTR>(szStrings[METERS]),int((stats->cSenses[RPGS_INFRA]*night*.01f+1-night)*100));draw(value);
             SAttackParams params;data.GetAttackParams(params);
-            const auto rules=NewCombat::Current();
-            const NewCombat::Strike ownStrike=newCombat?NewCombat::StrikeOf(rules,*server,false):NewCombat::Strike{};
-            if(newCombat) {
-                // Меткость, уворот
-                value.Format("\xCC\xE5\xF2\xEA\xEE\xF1\xF2\xFC %.0f%%",ownStrike.accuracy);draw(value);
-                value.Format("\xD3\xE2\xEE\xF0\xEE\xF2 %.0f%%",NewCombat::TargetOf(rules,*server).dodge);draw(value);
-            }else {
-                value.Format("%s %d",static_cast<LPCSTR>(szStrings[ATTACK]),params.nAttack);draw(value);
-                value.Format("%s %d",static_cast<LPCSTR>(szStrings[DEFENSE]),params.nDefense);draw(value);
-            }
+            value.Format("%s %d",static_cast<LPCSTR>(szStrings[ATTACK]),params.nAttack);draw(value);
+            value.Format("%s %d",static_cast<LPCSTR>(szStrings[DEFENSE]),params.nDefense);draw(value);
             int selectionCount=0,selectionIndex=-1;auto*selected=pScreen->GetSelection(selectionCount,selectionIndex);
             auto*comparison=selected?theWorldServer.GetUnit(selected->GetID()):nullptr;
             if(serverUnit&&comparison&&serverUnit!=comparison){
                 SAttackParams other;comparison->GetAttackParams(other);float incoming=0,outgoing=0;
                 float distance=sqrtf(sqr(serverUnit->GetCP().x-comparison->GetCP().x)+sqr(serverUnit->GetCP().y-comparison->GetCP().y)+sqr(serverUnit->GetCP().z-comparison->GetCP().z));
-                auto*rival=dynamic_cast<CUnitServer*>(comparison->GetUnitSpecific());
-                bool known=false;
-                if(newCombat&&rival) {
-                    NewCombat::Forecast there,here;
-                    known=NewCombat::Predict(rules,*rival,*server,false,NewCombat::Body,there)&&NewCombat::Predict(rules,*server,*rival,false,NewCombat::Body,here);
-                    outgoing=there.hit;incoming=here.hit;
-                }
-                if(known||LS_InfoPhysicalHitChance(serverUnit,comparison,params,other,distance,0,incoming)&&
+                if(LS_InfoPhysicalHitChance(serverUnit,comparison,params,other,distance,0,incoming)&&
                    LS_InfoPhysicalHitChance(comparison,serverUnit,other,params,distance,1,outgoing)){
                     value.Format("\xCF\xEE\xEF\xE0\xE4\xE0\xED\xE8\xE5 \xEF\xEE \xE2\xF0\xE0\xE3\xF3: %.0f%%",outgoing);draw(value);
                     value.Format("\xCF\xEE\xEF\xE0\xE4\xE0\xED\xE8\xE5 \xEF\xEE \xED\xE0\xEC: %.0f%%",incoming);draw(value);
@@ -5642,12 +5358,6 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
                 if(type<RPG_NUM_ATTACK_TYPES){value.Format("dmg_%d",type);text->GetSystemString(value,label);}
                 float lo=mod->PanelDamage(data,minimum,slot,left),hi=mod->PanelDamage(data,maximum,slot,left);
                 float chance=mod->PanelCritical(data,slot,left,false),critical=mod->PanelCritical(data,slot,left,true)*.01f;
-                if(newCombat) {
-                    const auto blow=left?NewCombat::StrikeOf(rules,*server,true):ownStrike;
-                    lo=blow.damage.low;hi=blow.damage.high;chance=blow.critChance;
-                    critical=NewCombat::DamageMultiplier(rules,blow,true,false)-1;
-                    if(type<RPG_NUM_ATTACK_TYPES&&slot>=0&&NewCombat::MainType(blow)!=type){value.Format("dmg_%d",NewCombat::MainType(blow));text->GetSystemString(value,label);}
-                }
                 if(fabs(lo-hi)<.0001f){
                     if(chance>0)value.Format("%s %s%.0f[%.0f%%]%.0f",static_cast<LPCSTR>(szStrings[DAMAGE]),static_cast<LPCSTR>(label),lo,chance,lo+lo*critical);
                     else value.Format("%s %s%.0f",static_cast<LPCSTR>(szStrings[DAMAGE]),static_cast<LPCSTR>(label),lo);

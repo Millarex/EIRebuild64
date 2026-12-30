@@ -110,7 +110,7 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Z7 /Foout/MemoryTimerCheck.obj /Feout/M
 | `ai.validate` | Поиск лучшего варианта и проверка, можно ли ударить. Внутри `ai.reach`, `ai.test_plan`, `ai.attack_direction` | `rejected` отвергнуто |
 | `ai.command` | Приказ победившего поведения, внутри `ai.help` | `near` соседей найдено, `called` позвано |
 | `ai.lua` | Скрипты мода во время решения, входит и в `lua.call` | |
-| `combat.approach`, `combat.free_position` | Подход к цели и поиск места вокруг неё, обычно вне `unit.ai` | `failed` место не найдено |
+| `combat.approach`, `combat.place` | Подход к цели и поиск места вокруг неё, обычно вне `unit.ai` | `failed` место не найдено |
 | `nav.path_markers` | Точки показанного маршрута, внутри `nav.path_markers_walk`: где боец будет на каждом шаге | `markers`, `fallbacks` запасной поиск земли |
 
 `unit.ai` минус `ai.environment`, `ai.fear`, `ai.retreat`, `ai.aggression` и `ai.command` даёт остаток: прочие поведения и ведение текущего приказа.
@@ -167,6 +167,10 @@ Navigation.ClosestReachable.Scan появляется, когда старт и 
 При HRESULT в инструментированных точках искать ERROR hresult_throw перед d3d12_failed. Сверить hr, thread, site, function, operation и стек. Для адресов внутри EXE
 вычесть image и сопоставить RVA с PDB той же сборки. tests/engine/HResultCheck.cpp проверяет однократное вычисление, S_FALSE, E_PENDING и E_OUTOFMEMORY с тестовым приёмником
 журнала. Обработчик GameMain по-прежнему завершает сессию. Не трактовать E_PENDING как разрешение повторить частично отправленный кадр.
+
+Кадр собирает и фоновый поток рендера, поэтому `hresult_throw` в `EndWorld` или другом `Visit` может показывать чужую ошибку. Настоящий источник стоит в журнале выше:
+`ERROR bridge event=render_thread_command_failed` называет команду (`site`, `stage`, `command`), а `ERROR terrain_c56_failed` для воды называет причину отказа (`reason`, `detail`)
+и номер команды (`queued`).
 
 ## Композиция портрета D3D12
 

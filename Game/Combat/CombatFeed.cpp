@@ -5,13 +5,18 @@
 #include "ModPhysicalHitChance.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Items/Item.h"
+#include "../Magic/SpellSystem.h"
+#include "../Rpg/ModStatRules.h"
+#include "../UI/TextManager.h"
 #include "../Players/PlayerClient.h"
 #include "../Units/Unit.h"
 #include "../Units/UnitServer.h"
 #include "../World/WorldClient.h"
 #include "../World/WorldServer.h"
 #include <deque>
+#include <map>
 #include <mutex>
+#include <utility>
 
 namespace {
 using CombatReport::Strike;
@@ -228,6 +233,95 @@ void ReportEffect(CUnit* victim, CUnit* caster, const std::string& note, bool fr
     strike.enchant = enchanting; strike.friendly = friendly; strike.note = note;
     ToLog(strike);
 } catch (...) {}
+
+namespace {
+// A line of the tab about the unit itself.
+void Note(CUnit* unit, const std::string& note) {
+    Strike strike;
+    Fill(strike.attacker, unit); Fill(strike.victim, unit);
+    strike.tool = CombatReport::Tool::Blade; strike.outcome = CombatReport::Outcome::Effect;
+    strike.friendly = true; strike.note = note;
+    ToLog(strike);
+}
+std::string SpellName(CSpell* spell) {
+    const char* code = spell->GetPrototype()->GetCodeName();
+    CString name;
+    auto* text = theWorld.GetTextManager();
+    if (text && text->GetText(CString("spell ") + code)) text->GetLine(name);
+    return name.IsEmpty() ? std::string(code) : CombatReport::FromCp1251(name);
+}
+// The spell of an item tells two equal bows apart.
+std::string ItemName(CItem* item) {
+    CString name, description, type;
+    if (auto* text = theWorld.GetTextManager()) text->GetItemNameAndDesc(item, name, description, type);
+    std::string result = name.IsEmpty() ? std::string(u8"вещь без имени") : CombatReport::FromCp1251(name);
+    auto* spell = item->GetSpellsCount() ? item->GetSpell(0) : nullptr;
+    if (spell && spell->GetPrototype()) result += " (" + SpellName(spell) + ")";
+    return result;
+}
+
+// What the unit had on at the last step.
+struct Worn {
+    CombatReport::Outfit outfit;
+    std::vector<std::pair<int, DWORD>> items; // number and kind of every item, a gap between hands and armour
+};
+std::map<int, Worn> outfits;
+}
+
+void ReadingStarted(CUnit* caster, CMapObject* target, CSpell* spell, int ticks, Reading& reading) noexcept try {
+    reading = {};
+    if (!InSquad(caster) || !spell || !spell->GetPrototype()) return;
+    reading.code = spell->GetPrototype()->GetCodeName();
+    if (target) reading.target = target->GetID();
+    GameJournal::Event("COMBAT", "reading", "actor=%d spell=%s target=%d ticks=%d", caster->GetID(),
+        GameJournal::Quote(reading.code.c_str()).c_str(), reading.target, ticks);
+} catch (...) {}
+
+void ReadingFinished(CUnit* caster, Reading& reading, bool cast) noexcept try {
+    if (!reading.Active()) return;
+    const Reading ended = std::move(reading);
+    reading = {};
+    GameJournal::Event("COMBAT", cast ? "cast" : "reading_broken", "actor=%d spell=%s target=%d", caster->GetID(),
+        GameJournal::Quote(ended.code.c_str()).c_str(), ended.target);
+} catch (...) {}
+
+void WatchOutfit(CUnit* unit) noexcept try {
+    // A wish not fulfilled yet: right after the camp the first weapon is in the hands for one step.
+    if (!InSquad(unit) || unit->GetCurrentWeaponIndex() != unit->GetCurrentWeaponSlotIndex()) return;
+    std::vector<CItem*> hands, worn;
+    const int right = int(unit->GetCurrentWeaponSlotIndex());
+    if (auto* weapon = unit->GetCurrentQWeapon()) {
+        hands.push_back(weapon);
+        const int left = ModStats::LeftHand(*unit);
+        if (left >= 0 && left != right && unit->GetQWeapon(left)) hands.push_back(unit->GetQWeapon(left));
+    }
+    for (int slot = 0; slot < int(RPG_NUM_ARMOR_TYPES); ++slot)
+        if (auto* armor = unit->GetQArmor(slot)) worn.push_back(armor);
+    std::vector<std::pair<int, DWORD>> items;
+    for (auto* item : hands) items.emplace_back(item->GetID(), item->GetSubtypeID());
+    items.emplace_back(-1, 0);
+    for (auto* item : worn) items.emplace_back(item->GetID(), item->GetSubtypeID());
+
+    const auto known = outfits.find(unit->GetID());
+    if (known != outfits.end() && known->second.items == items) return;
+    Worn now;
+    now.items = std::move(items);
+    for (auto* item : hands) now.outfit.weapon += (now.outfit.weapon.empty() ? "" : " + ") + ItemName(item);
+    for (auto* item : worn) now.outfit.worn.push_back(ItemName(item));
+    if (known != outfits.end()) {
+        // After the camp the same things are new objects, the names decide.
+        const std::string notes[] = {CombatReport::WeaponNote(known->second.outfit, now.outfit),
+            CombatReport::ArmorNote(known->second.outfit, now.outfit)};
+        for (int armor = 0; armor < 2; ++armor) {
+            if (notes[armor].empty()) continue;
+            GameJournal::Event("COMBAT", armor ? "armor_changed" : "weapon_changed", "unit=%d change=%s", unit->GetID(),
+                GameJournal::Quote(CombatReport::ToCp1251(notes[armor]).c_str()).c_str());
+            if (!armor) Note(unit, notes[armor]);
+        }
+    }
+    outfits[unit->GetID()] = std::move(now);
+} catch (...) {}
+void ForgetOutfits() noexcept { outfits.clear(); }
 
 std::vector<Strike> TakeForCaptions() { return Take(captions); }
 std::vector<Strike> TakeForLog() { return Take(records); }

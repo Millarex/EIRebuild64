@@ -10,7 +10,6 @@
  **********************************************************************/
 #include "StdAfx.h"
 #include <future>
-#include "../Encounters/ModArenaBoundary.h"
 #include "../Save/SaveSchema.h"
 #include "../Diagnostics/EngineDiagnostics.h"
 #include "NavigationBake.h"
@@ -1657,51 +1656,36 @@ BYTE CAIMap::GetUnitLockCheck(CUnit *pUnit)
     return GetLockCheckValue(pUnit->GetCollisionDistance());
 }
 /////////////////////////////////////////////////////////////////////////////////////
-CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support, bool allowEscape,const Navigation::BodyPolicy* bodies,bool planning)
+bool CAIMap::SameLevel(CUnit *pUnit, const Navigation::Location &support, CUnit *pOther)
 {
-    CUnitList nearUnits;const float radius=navigation.CollisionRadius(pUnit);
-    mapObjects.GetUnitsNear(newPos,nearUnits,10);
+    const auto second=navigation.Position(pOther,*this);
+    if(pUnit->GetUserUnitStats()->cLocomotion!=3&&pOther->GetUserUnitStats()->cLocomotion!=3)
+        return std::abs(support.position.z-second.z)<=2.f;
+    // Flying bodies occupy world height; units on the ground below them do not form an XY wall.
+    const float low=support.position.z+pUnit->GetCP().z,otherLow=second.z+pOther->GetCP().z;
+    return low<otherLow+pOther->GetUnitHeight()&&otherLow<low+pUnit->GetUnitHeight();
+}
+/////////////////////////////////////////////////////////////////////////////////////
+CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support, bool allowEscape,bool planning,CUnitList* gathered)
+{
+    CUnitList local;
+    auto& nearUnits=gathered?*gathered:local;
+    const float radius=navigation.CollisionRadius(pUnit);
+    if(!gathered)mapObjects.GetUnitsNear(newPos,nearUnits,10);
     for(POSITION pos=nearUnits.GetHeadPosition();pos;) {
-        auto* other=nearUnits.GetNext(pos);if(other==pUnit||other->IsDead()||(bodies&&bodies->Ignores(other->GetID())))continue;
+        auto* other=nearUnits.GetNext(pos);if(other==pUnit||other->IsDead()||navigation.Harmless(pUnit,other))continue;
         const float sum=radius+navigation.CollisionRadius(other);
         const float next=distanceXY2(newPos,other->GetCP());
+        if(gathered&&next>=100.f)continue;
         if(next>=sum*sum)continue;
-        if(other->ridingPassenger==pUnit->GetID()) {
-            // A mounted horse is long and narrow. Only its own rider may use
-            // the verified flank strip inside the ordinary crowd radius.
-            const auto axis=other->GetXAxis();
-            const float norm=std::hypot(axis.x,axis.y);
-            const auto gap=newPos-other->GetCP();
-            if(norm>.01f) {
-                const float lateral=std::abs(gap.x*axis.x+gap.y*axis.y)/norm;
-                const float longitudinal=std::abs(gap.y*axis.x-gap.x*axis.y)/norm;
-                // A capsule-radius circle includes empty space around the
-                // shoulders and rump. Test the swept approach against the body.
-                const float side=lateral/.60f,along=longitudinal/1.38f;
-                const float distance=side*side+along*along;
-                if(distance>=1.f)continue;
-                if(allowEscape) {
-                    const auto prior=pUnit->GetCP()-other->GetCP();
-                    const float sx=(prior.x*axis.x+prior.y*axis.y)/(norm*.60f);
-                    const float sy=(prior.y*axis.x-prior.x*axis.y)/(norm*1.38f);
-                    if(distance>sx*sx+sy*sy+.00001f)continue;
-                }
-            }
-        }
-        if(planning&&navigation.CanYield(pUnit,other))continue;
+        // Идущий свой место не занимает: сквозь своих ходят.
+        if(planning&&other->IsMoving()&&navigation.Passes(pUnit,other))continue;
         const float previous=distanceXY2(pUnit->GetCP(),other->GetCP());
         if(allowEscape&&previous<sum*sum&&next>previous+.00001f)continue;
-        auto first=support?support->position:navigation.Position(pUnit,*this);
-        const auto second=navigation.Position(other,*this);
-        if(pUnit->GetUserUnitStats()->cLocomotion==3||other->GetUserUnitStats()->cLocomotion==3) {
-            // Flying bodies occupy world height; units on the ground below
-            // them do not form an XY wall.
-            Navigation::Location at;
-            if(support)at=*support;
-            else if(!navigation.Support(pUnit,{newPos.x,newPos.y,first.z},at))continue;
-            const float low=at.position.z+pUnit->GetCP().z,otherLow=second.z+other->GetCP().z;
-            if(low>=otherLow+other->GetUnitHeight()||otherLow>=low+pUnit->GetUnitHeight())continue;
-        } else if(std::abs(first.z-second.z)>2.f)continue;
+        Navigation::Location at;
+        if(support)at=*support;
+        else if(!navigation.Support(pUnit,{newPos.x,newPos.y,navigation.Position(pUnit,*this).z},at))continue;
+        if(!SameLevel(pUnit,at,other))continue;
         return other;
     }
     return 0;
@@ -2362,23 +2346,15 @@ void CAIMap::CalcSpeeds(CUnit *pUnit, CAIRoute &route)
 /////////////////////////////////////////////////////////////////////////////////////
 bool CAIMap::CanRun(CUnit *pUnit)
 {
-    SRouteCostsInfo costsInfo;
-    GetRouteCosts(pUnit, costsInfo);
     int nDstX = Float2AITile(pUnit->GetCP().x);
     int nDstY = Float2AITile(pUnit->GetCP().y);
     if (!TileInBounds(nDstX, nDstY))
         return false;
-    if (TileIsDangerous(nDstX, nDstY))
-    {
-        STerrainTile terra;
-        int nAIClass = pUnit->GetAIClass();
-        int nUnitHeight = Float2Int(fpUnitsHeights[nAIClass] * fpZMult);
-        CalcOneTilePassability(terra, nAIClass, nUnitHeight, nDstX, nDstY);
-        return terra.nCost < N_AI_RUN_COST_LIMIT;
-    }
-    SAITile &srcTile = map[nDstY][nDstX];
-    int nCost = srcTile.GetTerrainCost(costsInfo);
-    return nCost > 0 && nCost < N_AI_RUN_COST_LIMIT;
+    if (pUnit->GetAIClass() == 0) return true; // Same terrain exemption as CalcSpeeds.
+    Navigation::Location support;
+    if (!navigation.RunSupport(pUnit, *this, support)) return false;
+    // SetWater already contributes to the baked material of the ground polygon.
+    return Navigation::CanRunOnSupport(support, nTerrainCosts, N_AI_RUN_COST_LIMIT);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 bool CAIMap::CanPutUnit(CUnit *pUnit)
@@ -2434,6 +2410,25 @@ void CAIMap::CreatePathSegment(CUnit *pUnit, SAIPath &path)
     // Speeds and exact corner points were assigned before segmenting.
 }
 /////////////////////////////////////////////////////////////////////////////////////
+void CAIMap::InstallRetreat(CUnit* unit,const Navigation::RetreatRoute& route,SAIPath& path)
+{
+    for(const auto& at:route.points) {
+        const auto p=at.position;
+        SRouteUnit node(WORD(Float2AITile(p.x)),WORD(Float2AITile(p.y)));
+        node.point=CPlot2D(Meter2AITile(p.x),Meter2AITile(p.y));
+        node.supportZ=p.z;
+        node.terrain=WORD(at.area);
+        path.toGo.route.AddTail(node);
+    }
+    path.ptFinish=path.toGo.route.GetTail().point;
+    path.ptDestination=path.GetFinalPoint();
+    path.navigationGeneration=route.generation;
+    path.navigationGoal=route.points.back();
+    path.bFirstTry=false;
+    path.nPathCost=int(path.toGo.route.GetCount());
+    CalcSpeeds(unit,path.toGo);
+    CreatePathSegment(unit,path);
+}
 bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpMaxPathLength, float fpMinDistance, Navigation::GoalPolicy goalPolicy, Navigation::Route* detail,const Navigation::Location* goalSupport)
 {
     Navigation::Location destination;bool known=goalSupport!=nullptr;
@@ -2450,24 +2445,24 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     }
     const bool wasPending=res.navigationPending;
     res.toGo.Clear();res.ptDestination=ptDst;res.bRouteFailed=false;res.navigationTurned=false;
-    if(!std::isfinite(ptDst.x)||!std::isfinite(ptDst.y)){GameJournal::Event("NAV","path_failed","unit=%d reason=nonfinite_goal",pUnit->GetID());res.bRouteFailed=true;return false;}
+    if(!std::isfinite(ptDst.x)||!std::isfinite(ptDst.y)){GameJournal::Event("NAV","path_failed","unit=%d reason=nonfinite_goal %s",pUnit->GetID(),navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;return false;}
     const bool inside=ptDst.x>=0&&ptDst.y>=0&&ptDst.x<AITile2Meter(float(XSize()))&&ptDst.y<AITile2Meter(float(YSize()));
-    if(!inside&&goalPolicy==Navigation::GoalPolicy::Exact){GameJournal::Event("NAV","path_failed","unit=%d reason=outside_map",pUnit->GetID());res.bRouteFailed=true;return false;}
+    if(!inside&&goalPolicy==Navigation::GoalPolicy::Exact){GameJournal::Event("NAV","path_failed","unit=%d reason=outside_map goal=(%.3f,%.3f) %s",pUnit->GetID(),ptDst.x,ptDst.y,navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;return false;}
     if(!known)navigation.Goal(pUnit,destination.position,destination);
     auto from=navigation.Position(pUnit,*this);
     // ptDst.z is a command distance, not world height.
     Navigation::Point goal{ptDst.x,ptDst.y,destination.position.z};
     if(!destination.surface)navigation.Support(pUnit,goal,destination);
-    if(!ModArena::Charge(pUnit)&&destination.surface&&
-       CheckCircleCollision(pUnit,CPlot3D(goal.x,goal.y,pUnit->GetCP().z),&destination,false,nullptr,true)) {
+    if(destination.surface&&
+       CheckCircleCollision(pUnit,CPlot3D(goal.x,goal.y,pUnit->GetCP().z),&destination,false,true)) {
         auto* server=static_cast<CUnitServer*>(pUnit->GetUnitSpecific());
         Navigation::Location free;
-        if(server->CrowdDestination(goal,fpMaxPathLength,free)) {
+        if(server->FreeDestination(goal,free)) {
             destination=free;goal=free.position;
             res.ptDestination.x=goal.x;res.ptDestination.y=goal.y;
         } else {
             // A free endpoint is optional; retain the original target and reach.
-            fpMinDistance=(std::max)(fpMinDistance,server->CrowdTargetDistance());
+            fpMinDistance=(std::max)(fpMinDistance,server->TargetReach());
             GameJournal::Event("NAV","crowd_fallback","unit=%d reason=no_free_destination goal=(%.3f,%.3f,%.3f) min_distance=%.3f",pUnit->GetID(),goal.x,goal.y,goal.z,fpMinDistance);
         }
     }
@@ -2476,7 +2471,7 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     res.navigationGeneration=navigation.Generation();res.navigationPending=false;
     Navigation::Route decision;auto* result=detail?detail:&decision;
     if(!NavRoute(pUnit,from,goal,res.toGo,fpMaxPathLength,fpMinDistance,3,nullptr,goalPolicy,result,&destination)) {
-        if(result->status!=Navigation::Status::Updating){GameJournal::Event("NAV","path_failed","unit=%d reason=%s",pUnit->GetID(),Navigation::StatusName(result->status));res.bRouteFailed=true;return false;}
+        if(result->status!=Navigation::Status::Updating){GameJournal::Event("NAV","path_failed","unit=%d reason=%s goal=(%.3f,%.3f,%.3f) %s",pUnit->GetID(),Navigation::StatusName(result->status),goal.x,goal.y,goal.z,navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;return false;}
         // A pending scene is not a failed player order. Publish a stationary
         // segment; the existing movement owner resumes this same intent.
         res.curSegment.Clear();res.curSegment.SetStartPos(pUnit->GetCP(),-pUnit->GetYAxis(),static_cast<CWorldServer*>(pUnit->GetWorld())->GetSegmentTimeCounter()-1);
@@ -2493,12 +2488,11 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
         res.ptDestination.x=AITile2Meter(last.point.x);res.ptDestination.y=AITile2Meter(last.point.y);
         if(res.toGo.route.GetCount()<2){res.CreateStand(pUnit);return true;}
     }
-    if(res.toGo.route.GetCount()<2){GameJournal::Event("NAV","path_failed","unit=%d reason=short_route",pUnit->GetID());res.bRouteFailed=true;res.toGo.Clear();return false;}
+    if(res.toGo.route.GetCount()<2){GameJournal::Event("NAV","path_failed","unit=%d reason=short_route goal=(%.3f,%.3f,%.3f) %s",pUnit->GetID(),goal.x,goal.y,goal.z,navigation.Whereabouts(pUnit).c_str());res.bRouteFailed=true;res.toGo.Clear();return false;}
     // Queries, including movement previews, never replace the live support.
     // Only placement and an accepted physical step own navLocation.
     res.nPathCost=int(res.toGo.route.GetCount());res.bFirstTry=false;
     CalcSpeeds(pUnit,res.toGo);
-    if(ModArena::Charge(pUnit))for(POSITION i=res.toGo.route.GetHeadPosition();i;)res.toGo.route.GetNext(i).terrain=512;
     CreatePathSegment(pUnit,res);return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////

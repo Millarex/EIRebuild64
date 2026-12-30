@@ -1089,16 +1089,6 @@ void CAIFullRoute::Load(SaveSchema::Reader &r)
     }
     r.Value(route);
 }
-void SRouteSegment::Store(SaveSchema::Writer &w) const
-{
-    w.Value(start); w.Value(startV); w.Value(finish); w.Value(finishV);
-    w.Float32(fpAlpha); w.Float32(fpAlphaInc);
-}
-void SRouteSegment::Load(SaveSchema::Reader &r)
-{
-    r.Value(start); r.Value(startV); r.Value(finish); r.Value(finishV);
-    fpAlpha=r.Float32(); fpAlphaInc=r.Float32();
-}
 void SWalkerWaypoint::Store(SaveSchema::Writer &w) const
 {
     w.Value(point); w.Value(speed); w.Float32(fpSpeed); w.Int32(nTileX); w.Int32(nTileY);
@@ -1111,17 +1101,18 @@ void SWalkerTempPoint::Store(SaveSchema::Writer &w) const { w.Value(point); w.In
 void SWalkerTempPoint::Load(SaveSchema::Reader &r) { r.Value(point); nNumber=r.Int32(); }
 void CRouteWalker::Store(SaveSchema::Writer &w) const
 {
-    SaveSchema::Array(w,points); SaveSchema::Array(w,tpoints);
-    SaveSchema::WriteCount(w,speeds.GetSize());
-    for(int i=0;i<speeds.GetSize();++i) w.Float32(speeds[i]);
+    // Маршрут после загрузки строится заново. Три пустых списка оставлены, чтобы читались прежние сохранения.
+    SaveSchema::Array(w,CAArray<SWalkerWaypoint>()); SaveSchema::Array(w,CAArray<SWalkerTempPoint>());
+    SaveSchema::WriteCount(w,0);
     w.Float32(fpBaseSpeed); w.Float32(fpAngularSpeed); w.Float32(fpActiveAngularSpeed);
     w.Float32(fpStartAngle); w.Float32(fpDeltaAngle);
-    // cache is derived from points and deliberately rebuilt, like the old Load.
 }
 void CRouteWalker::Load(SaveSchema::Reader &r)
 {
-    cache.Clear(); SaveSchema::Array(r,points); SaveSchema::Array(r,tpoints);
-    speeds.SetSize(r.Count()); for(int i=0;i<speeds.GetSize();++i) speeds[i]=r.Float32();
+    CAArray<SWalkerWaypoint> points; CAArray<SWalkerTempPoint> tpoints;
+    SaveSchema::Array(r,points); SaveSchema::Array(r,tpoints);
+    for(int i=0,count=int(r.Count());i<count;++i) r.Float32();
+    line.Clear();
     fpBaseSpeed=r.Float32(); fpAngularSpeed=r.Float32(); fpActiveAngularSpeed=r.Float32();
     fpStartAngle=r.Float32(); fpDeltaAngle=r.Float32();
 }
@@ -1292,12 +1283,6 @@ ValueType ValueCodec<CAIFullRoute>::Get()
     return {
         [](Writer &w, const void *p) { static_cast<const CAIFullRoute *>(p)->Store(w); },
         [](Reader &r, void *p) { static_cast<CAIFullRoute *>(p)->Load(r); }};
-}
-ValueType ValueCodec<SRouteSegment>::Get()
-{
-    return {
-        [](Writer &w, const void *p) { static_cast<const SRouteSegment *>(p)->Store(w); },
-        [](Reader &r, void *p) { static_cast<SRouteSegment *>(p)->Load(r); }};
 }
 ValueType ValueCodec<SWalkerWaypoint>::Get()
 {
