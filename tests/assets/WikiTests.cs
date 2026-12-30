@@ -17,6 +17,25 @@ public sealed class WikiTests
         Assert.Equal(File.ReadAllText(Path.Combine(work.Assets, "wiki", "combat-log.md")), File.ReadAllText(article));
         Assert.Equal("заметки", File.ReadAllText(extra));
         Assert.True(File.Exists(Path.Combine(folder, "combat-log.png")));
+        Assert.True(File.Exists(Path.Combine(folder, "index.json")));
+        Assert.True(File.Exists(Path.Combine(folder, "defense.md")));
+    }
+
+    [Fact]
+    public void BrokenArticleLinkFailsBeforeInstall()
+    {
+        using var work = new Workspace();
+        File.AppendAllText(Path.Combine(work.Assets, "wiki", "help.md"), "\n[Тест](missing.md)");
+        Assert.Contains("missing.md", Assert.Throws<AssetException>(() => new WikiFiles(work.Assets)).Message);
+    }
+
+    [Fact]
+    public void RejectsPageOutsideWiki()
+    {
+        using var work = new Workspace();
+        var index = Path.Combine(work.Assets, "wiki", "index.json");
+        File.WriteAllText(index, File.ReadAllText(index).Replace("help.md", "../help.md"));
+        Assert.Contains("../help.md", Assert.Throws<AssetException>(() => new WikiFiles(work.Assets)).Message);
     }
 
     [Fact]

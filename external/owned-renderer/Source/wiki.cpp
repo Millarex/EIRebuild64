@@ -10,6 +10,9 @@
 #include <fstream>
 #include <memory>
 #include <mutex>
+#include <nlohmann/json.hpp>
+#include <set>
+#include <vector>
 
 #pragma comment(lib, "windowscodecs.lib")
 #pragma comment(lib, "ole32.lib")
@@ -24,8 +27,54 @@ std::atomic_bool active{}, closing{}, dirty{};
 std::mutex state_lock;
 path folder, config;
 std::string article;
-int font_index = 1;
-constexpr float scales[] = { .85f, 1.f, 1.2f };
+int font_index = 2;
+constexpr float scales[] = { .60f, .72f, .85f, 1.f, 1.2f };
+using Json = nlohmann::json;
+Json contents;
+std::set<std::string> pages;
+struct Location { std::string file; float scroll = 0; };
+Location current;
+std::vector<Location> history;
+std::string requested;
+bool restore = false, missing = false;
+
+bool collect(const Json& nodes, unsigned depth)
+{
+    if (depth > 12 || !nodes.is_array() || nodes.empty()) return false;
+    for (const auto& node : nodes) {
+        if (!node.is_object() || node.at("title").get<std::string>().empty() ||
+            node.contains("children") == node.contains("file")) return false;
+        if (node.contains("children")) {
+            if (!collect(node.at("children"), depth + 1)) return false;
+        } else {
+            const auto file = node.at("file").get<std::string>();
+            if (file.size() < 4 || file.substr(file.size()-3) != ".md" ||
+                file.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-_.") != std::string::npos ||
+                !pages.insert(file).second) return false;
+        }
+    }
+    return true;
+}
+
+void tree(const Json& nodes)
+{
+    int id = 0;
+    for (const auto& node : nodes) {
+        ImGui::PushID(id++);
+        const auto& title = node.at("title").get_ref<const std::string&>();
+        if (node.contains("children")) {
+            ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+            if (ImGui::TreeNode(title.c_str())) {
+                tree(node.at("children"));
+                ImGui::TreePop();
+            }
+        } else {
+            const auto& file = node.at("file").get_ref<const std::string&>();
+            if (ImGui::Selectable(title.c_str(), file == current.file)) requested = file;
+        }
+        ImGui::PopID();
+    }
+}
 const ImVec4 gold(1.f, .82f, .46f, 1.f);
 ImFont* regular = nullptr;
 ImFont* bold = nullptr;
@@ -83,6 +132,8 @@ struct Article final : imgui_md {
     }
 
     ImFont* get_font() const override { return m_is_strong ? bold : regular; }
+    ImVec4 get_color() const override { return m_href.empty() ? imgui_md::get_color() : gold; }
+    void open_url() const override { if (!m_is_image) requested = m_href; }
 
     bool get_image(image_info& image) const override
     {
@@ -103,10 +154,15 @@ struct Article final : imgui_md {
 void open(path directory, path settings)
 {
     std::lock_guard<std::mutex> guard(state_lock);
+    if (folder != directory) {
+        current = {};
+        history.clear();
+    }
     folder = std::move(directory);
     config = std::move(settings);
-    const UINT saved = config.empty() ? 1 : GetPrivateProfileIntW(L"wiki", L"size", 1, config.c_str());
-    font_index = saved <= 2 ? static_cast<int>(saved) : 1;
+    const UINT old = config.empty() ? 0 : GetPrivateProfileIntW(L"wiki", L"size", 0, config.c_str());
+    const UINT saved = config.empty() ? 2 : GetPrivateProfileIntW(L"wiki", L"step", old <= 2 ? int(old)+2 : 2, config.c_str());
+    font_index = saved < 5 ? int(saved) : 2;
     closing = false;
     dirty = true;
     active = true;
@@ -147,8 +203,23 @@ void prepare()
     std::lock_guard<std::mutex> guard(state_lock);
     width = height = 0;
     article.clear();
+    contents = nullptr;
+    pages.clear();
+    missing = false;
     if (folder.empty()) return;
-    std::ifstream input(folder / L"combat-log.md", std::ios::binary | std::ios::ate);
+    try {
+        std::ifstream index(folder / L"index.json", std::ios::binary);
+        if (!index) return;
+        const auto data = Json::parse(index);
+        const auto start = data.at("start").get<std::string>();
+        if (!collect(data.at("items"), 0) || !pages.count(start)) return;
+        contents = data.at("items");
+        if (!pages.count(current.file)) current = {start};
+        history.erase(std::remove_if(history.begin(), history.end(),
+            [](const Location& entry) { return !pages.count(entry.file); }), history.end());
+    } catch (const Json::exception&) { return; }
+    restore = true;
+    std::ifstream input(folder / current.file, std::ios::binary | std::ios::ate);
     const std::streamoff length = input.tellg();
     if (length <= 0 || length > 1024 * 1024) return;
     article.resize(static_cast<size_t>(length));
@@ -157,6 +228,7 @@ void prepare()
         article.clear();
         return;
     }
+    if (article.find("combat-log.png") == std::string::npos) return;
     const HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     if (SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE) load_png(folder / L"combat-log.png");
     if (SUCCEEDED(hr)) CoUninitialize();
@@ -197,8 +269,8 @@ void draw()
         ImGui::SetCursorPosX((w - ImGui::CalcTextSize("Справочник").x) / 2);
         ImGui::TextColored(gold, "Справочник");
         ImGui::PopFont();
-        ImGui::SameLine(w - 238 * unit);
-        for (int i = 0; i < 3; ++i) {
+        ImGui::SameLine(w - 338 * unit);
+        for (int i = 0; i < 5; ++i) {
             ImGui::PushID(i);
             ImGui::PushFont(regular, base * scales[i]);
             if (i == font_index) ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(115, 86, 38, 255));
@@ -206,7 +278,7 @@ void draw()
             if (i == font_index) ImGui::PopStyleColor();
             if (clicked) {
                 font_index = i;
-                if (!config.empty()) WritePrivateProfileStringW(L"wiki", L"size", std::to_wstring(i).c_str(), config.c_str());
+                if (!config.empty()) WritePrivateProfileStringW(L"wiki", L"step", std::to_wstring(i).c_str(), config.c_str());
             }
             ImGui::PopFont();
             ImGui::PopID();
@@ -215,17 +287,17 @@ void draw()
         if (ImGui::Button("×", {42 * unit, 42 * unit})) closing = true;
         ImGui::Separator();
         const float left = w * .245f;
-        bool top = false;
+        bool back = false;
         if (ImGui::BeginChild("contents", {left, 0})) {
             ImGui::TextColored(gold, "Оглавление");
             ImGui::Separator();
-            ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-            if (ImGui::TreeNode("Боевая система")) {
-                ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(98, 79, 37, 255));
-                top = ImGui::Selectable("Журнал боя", true);
-                ImGui::PopStyleColor();
-                ImGui::TreePop();
-            }
+            ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(98, 79, 37, 255));
+            tree(contents);
+            ImGui::PopStyleColor();
+            ImGui::Separator();
+            ImGui::BeginDisabled(history.empty());
+            back = ImGui::Button("Назад");
+            ImGui::EndDisabled();
         }
         ImGui::EndChild();
         ImGui::SameLine();
@@ -234,13 +306,32 @@ void draw()
                                             IM_COL32(157, 125, 68, 255));
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 20 * unit);
         if (ImGui::BeginChild("article", {0, 0}, ImGuiChildFlags_None, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
-            if (top) ImGui::SetScrollY(0);
-            if (article.empty())
-                ImGui::TextWrapped("Не удалось прочитать wiki/combat-log.md. Проверьте установку данных и нажмите F5.");
+            if (restore) {
+                ImGui::SetScrollY(current.scroll);
+                restore = false;
+            } else current.scroll = ImGui::GetScrollY();
+            if (missing) ImGui::TextColored(gold, "Страница отсутствует в оглавлении");
+            if (contents.is_null())
+                ImGui::TextWrapped("Ошибка wiki/index.json. Проверьте оглавление и нажмите F5.");
+            else if (article.empty())
+                ImGui::TextWrapped("Не удалось прочитать wiki/%s. Нажмите F5.", current.file.c_str());
             else if (Article(size).print(article.data(), article.data() + article.size()) != 0)
                 ImGui::TextWrapped("Ошибка разбора статьи.");
         }
         ImGui::EndChild();
+        if (back) {
+            current = history.back();
+            history.pop_back();
+            dirty = true;
+        } else if (!requested.empty()) {
+            missing = !pages.count(requested);
+            if (!missing) {
+                if (requested != current.file) history.push_back(current);
+                current = {requested};
+                dirty = true;
+            }
+            requested.clear();
+        }
     }
     ImGui::End();
     ImGui::PopFont();

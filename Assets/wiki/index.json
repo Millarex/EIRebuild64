@@ -1,0 +1,13 @@
+{
+  "start": "combat-log.md",
+  "items": [
+    { "title": "Справочник", "file": "help.md" },
+    {
+      "title": "Боевая система",
+      "children": [
+        { "title": "Журнал боя", "file": "combat-log.md" },
+        { "title": "Защита", "file": "defense.md" }
+      ]
+    }
+  ]
+}

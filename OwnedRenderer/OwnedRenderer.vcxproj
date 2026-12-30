@@ -28,6 +28,7 @@
     <ClCompile Include="$(OwnedRendererRoot)Source\embedded_curse.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\debug_overlay.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\wiki.cpp">
+      <AdditionalIncludeDirectories>$(ProjectDir)..\out\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
