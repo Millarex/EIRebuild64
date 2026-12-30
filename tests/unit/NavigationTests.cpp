@@ -6,6 +6,7 @@
 #include "Navigation/PathWorkBudget.h"
 #include "Navigation/PathMarkers.h"
 #include "Navigation/SearchTurn.h"
+#include "Navigation/FollowWait.h"
 #include "Navigation/DetourRetry.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
@@ -777,6 +778,37 @@ TEST_CASE("Журнал называет то, что закрыло прохо�
     CHECK(std::string(Cause(both, profile)) == "object");
     CHECK(both.object == 5);
     CHECK(both.gap < 1);
+}
+
+TEST_CASE("За идущим своим ждут недолго, а стоящего и медленного обходят сразу")
+{
+    FollowWait wait;
+    CHECK_FALSE(wait.Wait(7, 100, false, 1, 1)); // stands
+    CHECK_FALSE(wait.Wait(7, 110, true, 1, .5f)); // walks, but slowly
+    CHECK(wait.Wait(7, 120, true, 1, .95f));
+    CHECK(wait.Waiting(121));
+    CHECK_FALSE(wait.Waiting(122));
+
+    unsigned tick = 200, waited = 0;
+    while (wait.Wait(7, tick, true, 1, 1) && waited < 1000) ++waited, ++tick;
+    CHECK(waited == FollowWait::Limit);
+    CHECK_FALSE(wait.Waiting(tick));
+    CHECK_FALSE(wait.Wait(8, tick + 1, true, 1, 1)); // the next one ahead does not start the wait anew
+    CHECK(wait.Wait(7, tick + 3, true, 1, 1)); // the body has moved in between
+}
+
+TEST_CASE("Цепочка ждёт, пока идёт её голова, а двое лицом к лицу не ждут друг друга")
+{
+    int ahead[] = {-1, 0, 1, 2}; // 3 waits for 2, 2 for 1, 1 for 0
+    bool headMoves = true;
+    const auto moving = [&](int id) { return id == 0 && headMoves; };
+    const auto waitsFor = [&](int id) { return ahead[id]; };
+    CHECK(LineMoves(3, 2, moving, waitsFor));
+    headMoves = false;
+    CHECK_FALSE(LineMoves(3, 2, moving, waitsFor));
+    ahead[0] = 1;
+    CHECK_FALSE(LineMoves(1, 0, moving, waitsFor)); // face to face
+    CHECK_FALSE(LineMoves(3, 2, moving, waitsFor)); // a ring further on ends too
 }
 
 TEST_CASE("На боевой паузе поиск пути получает время, чтобы закончить сразу")

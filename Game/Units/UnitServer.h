@@ -328,6 +328,7 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
+// Not used since the pursuit line moved to Navigation/FollowWait.h; kept as a part of the save format.
 struct STrainInfo
 {
 public:
@@ -853,6 +854,8 @@ public:
     bool CrowdDestination(Navigation::Point goal,float maxLength,Navigation::Location& result);
     bool CrowdShift(const Navigation::Location& support, int stronger);
     bool CrowdSliding() const { return crowdSlide.Active(); }
+    // Close to its target an attacker does not line up behind the others, it goes around them.
+    bool CrowdSurrounds();
     // Stands and fights: walkers go around it first.
     bool CrowdFighting() { return L1IsAttacking() || (curCommand.IsAttack() && !L1IsMoving()); }
     bool IsDanger();

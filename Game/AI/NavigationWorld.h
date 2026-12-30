@@ -3,6 +3,7 @@
 #include "../../Navigation/Query.h"
 #include "../../Navigation/PathWorkBudget.h"
 #include "../../Navigation/SearchTurn.h"
+#include "../../Navigation/FollowWait.h"
 #include "../../Navigation/QueryFailure.h"
 #include "../../Navigation/BodyTable.h"
 #include "../../Navigation/Profiles.h"
@@ -112,6 +113,8 @@ class NavigationWorld {
     std::map<int,int> liveDoors;
     struct Queue { Navigation::Point goal;int blocker=0; };
     std::map<int,Queue> queues;
+    std::map<int,Navigation::FollowWait> follows;
+    bool WaitBehind(CUnit* unit,CUnit* ahead);
     std::map<std::pair<int,int>,Navigation::YieldFailure> yieldFailures;
     const std::vector<Navigation::Obstacle>* queryObstacles=nullptr;
     const Navigation::Route* queryReuse=nullptr;
@@ -162,7 +165,7 @@ public:
     void ForgetUnit(int id) {
         for(auto it=yieldFailures.begin();it!=yieldFailures.end();)
             if(it->first.first==id||it->first.second==id)it=yieldFailures.erase(it);else ++it;
-        pathSearches.erase(id);Stop(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id);blockedApproaches.erase(id); }
+        pathSearches.erase(id);Stop(id);follows.erase(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id);blockedApproaches.erase(id); }
     // An explicit order gives the unit its full wait again.
     void NewAttackOrder(int id) { blockedApproaches.erase(id); }
     bool Goal(CUnit* unit,Navigation::Point reference,Navigation::Location& result);
@@ -210,7 +213,7 @@ public:
         Navigation::Location support;
         Navigation::Point desired,direction;
         float speed=0;
-        bool rotating=false,finished=false,waiting=false,replanned=false,boundaryBlocked=false;
+        bool rotating=false,finished=false,waiting=false,following=false,replanned=false,boundaryBlocked=false;
         double detourMs=0;
         int blocker=-1;
         unsigned avoidanceAttempts=0;

@@ -1086,6 +1086,12 @@ void CUnitServer::CheckChaseRecovery()
     LogChaseStop("animation");
 }
 
+bool CUnitServer::CrowdSurrounds()
+{
+    return IsAttacking() && !curCommand.pTarget.IsEmpty() &&
+           distanceXY2(curCommand.pTarget->GetCP(), lpUnit->GetCP()) <= sqr(Navigation::LineUpDistance);
+}
+
 bool CUnitServer::InMeleeReach(CUnit *target)
 {
     SUnitBasicCmd cmd;
@@ -1192,15 +1198,6 @@ void CUnitServer::MoveToTarget()
     // move to target
     if (L1IsFree() || L1IsIdle() || nMoveToTargetTime - nCurSegment < 16)
     {
-        if (train.bIsTrain)
-        {
-            CUnitServer *pMaster = (CUnitServer *)train.master->GetUnitSpecific();
-            if (pMaster->curCommand.pTarget == pTarget && pMaster->IsAttacking() &&
-                !pMaster->L1IsAttacking())
-                pTarget = train.master;
-            else
-                train.Clear();
-        }
         float fpTargetDist = fabs(pTarget->GetTargetCP() - lpUnit->GetCP());
         float fpMaxSpeed = lpUnit->GetSpeed();
         if (pTarget->IsMoving())

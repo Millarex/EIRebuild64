@@ -57,7 +57,7 @@ void NavigationWorld::Scene(const char* mpr,const char* mob,CWorldServer& world)
     iceVariant=false;preparedTiles.clear();originalSources.reset();sourceTransforms.clear();liveTransforms.clear();appliedTransforms.clear();
     for(auto& mesh:meshes)mesh.reset();bodySizes.clear();bodyTable.samples.clear();
     searchTurns={};positionCursors.clear();yieldFailures.clear();
-    loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();explainedUntil.clear();attackGoals.clear();positionFailures.clear();blockedApproaches.clear();queryObstacles=nullptr;queryReuse=nullptr;
+    loaded=false;error.clear();failures=stepFailures=0;nextStepLog=0;++generation;queues.clear();follows.clear();airJournal.clear();groundGoals.clear();failedQueries.clear();rejectedMoves.clear();explainedUntil.clear();attackGoals.clear();positionFailures.clear();blockedApproaches.clear();queryObstacles=nullptr;queryReuse=nullptr;
     sourceRetries.clear();flyingUnits.clear();meshDirectory.clear();flightDeferred=false;sources.reset();absentStatic.clear();sourceDirty.clear();liveDoors.clear();bridges.clear();removedBridges.clear();
     liveObjects.clear();appliedObjects.clear();liveFlightObjects.clear();appliedFlightObjects.clear();bakedStatic.clear();dirtyObjects.clear();
     if(baker) {
@@ -1258,6 +1258,21 @@ bool NavigationWorld::CanYield(CUnit* stronger,CUnit* weaker) {
     }
     return true;
 }
+bool NavigationWorld::WaitBehind(CUnit* unit,CUnit* ahead) {
+    if(unit->GetPlayerNum()!=ahead->GetPlayerNum())return false;
+    if(static_cast<CUnitServer*>(unit->GetUnitSpecific())->CrowdSurrounds())return false;
+    const auto now=unsigned(owner->GetSegmentTimeCounter());
+    const bool going=Navigation::LineMoves(unit->GetID(),ahead->GetID(),
+        [&](int id){auto* other=owner->GetUnit(id);return other&&other->IsMoving()&&!static_cast<CUnitServer*>(other->GetUnitSpecific())->CrowdSliding();},
+        [&](int id){const auto found=follows.find(id);return found!=follows.end()&&found->second.Waiting(now)?found->second.ahead:-1;});
+    auto& follow=follows[unit->GetID()];
+    const bool wait=follow.Wait(ahead->GetID(),now,going,unit->GetSpeed(),ahead->GetSpeed());
+    if(wait&&(follow.ticks==1||follow.ticks==Navigation::FollowWait::Limit)) {
+        char key[96];sprintf_s(key,"unit=%d ahead=%d result=%s",unit->GetID(),ahead->GetID(),follow.ticks==1?"wait":"limit");
+        GameJournal::Count("NAV","follow",key);
+    }
+    return wait;
+}
 bool NavigationWorld::YieldFor(CUnit* stronger,CUnit* weaker,Point next) {
     if(!CanYield(stronger,weaker))return false;
     auto* weak=static_cast<CUnitServer*>(weaker->GetUnitSpecific());
@@ -1467,6 +1482,9 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
     const auto chargeBodies=ModArena::Charge(unit)?ModArena::ChargeBodies():Navigation::BodyPolicy{};
     auto* neighbour=map.CheckCircleCollision(unit,pos,&move.support,true,ModArena::Charge(unit)?&chargeBodies:nullptr);
     if(neighbour&&ModArena::Charge(unit)){move.blocker=neighbour->GetID();ModArena::Blocked(boundary,move.desired,4);return observed(false);}
+    if(neighbour&&!path.navigationTurned&&WaitBehind(unit,neighbour)) {
+        move.waiting=move.following=true;move.blocker=neighbour->GetID();return observed(true);
+    }
     // Whoever stands and fights is passed around. It moves over only if there is no way.
     auto* fighter=neighbour?static_cast<CUnitServer*>(neighbour->GetUnitSpecific()):nullptr;
     const bool bypass=fighter&&fighter->CrowdFighting()&&!fighter->CrowdSliding()&&CanYield(unit,neighbour);

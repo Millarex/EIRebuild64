@@ -431,6 +431,15 @@ void CUnitServer::L1ExecMove()
         L0StartAnimation(*GetIdleAnimation());
         bL1MoveAnimationSet=false;
     };
+    // Stops in mid-step: such waits last a few ticks, a change to the idle pose would flicker.
+    // L0Segment shifts the route and the animation of a frozen unit.
+    auto holdStep = [&]() {
+        if (rpgUnitStats.dwLocomotion == 2 || rpgUnitStats.dwLocomotion == 3)
+            L0FreezeMovement(true);
+        else
+            L0Freeze(true);
+        LowSetMoving(FALSE);
+    };
     if (detourRetry.attempts) {
         const auto action = detourRetry.Decide(unsigned(nTime),canWait());
         if (action == Navigation::DetourRetry::Action::Cancel) {
@@ -455,6 +464,10 @@ void CUnitServer::L1ExecMove()
         GameJournal::Event("NAV","queue_retry","unit=%d blocker=%d retry=%u tick=%d %s",
                            lpUnit->GetID(),movement.blocker,detourRetry.attempts,nTime,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
         pauseRoute();
+        return;
+    }
+    if(movement.following) {
+        holdStep();
         return;
     }
     if(movement.waiting) {
@@ -600,11 +613,7 @@ void CUnitServer::L1ExecMove()
             break;
         case AI_LOCK_DYNAMIC:
             // подождем, пока динамический лок от движущегося юнита снимут
-            if ((rpgUnitStats.dwLocomotion == 2 || rpgUnitStats.dwLocomotion == 3))
-                L0FreezeMovement(true);
-            else
-                L0Freeze(true);
-            LowSetMoving(FALSE);
+            holdStep();
             break;
         }
     }
