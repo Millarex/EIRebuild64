@@ -69,8 +69,6 @@ public:
                               const CPlot3D &normale);
     D3DCOLORVALUE LightVertex(float factor, const D3DCOLORVALUE &dcvEmissive,
                               const CPlot3D &normale, const CPlot3D &dr, float ldr);
-    D3DCOLORVALUE LightVertexForTerrain(float factor, const D3DCOLORVALUE &dcvEmissive,
-                                        const CPlot3D &normale, const CPlot3D &dr, float ldr);
     float GetLuminanceInPoint(const CPlot3D &plot);
     // checks
     BOOL IsChanged() const { return CheckFlag(LIT_CHANGED) != 0; }

@@ -47,7 +47,7 @@ const float LOD_1_DISTANCE =
 const float LOD_2_DISTANCE = 75.f;
 
 // Radius of sphere to trace ray to sun
-const float FP_SUNTRACE_LEN = float(3 * N_CL_PSECTOR_S - 1) * FP_CL_MP_SIZE;
+
 
 /////////////////////////////////////////////////////////////////////////////////////
 SUVInfo *CTerrain::GetUVInfo(int nRot, int nTileInd, int nMat)
@@ -101,22 +101,9 @@ void CTerrain::Clear()
     nTileSize = -1;
     nTilesPerTex = -1;
     nSegmentCount = 1;
-    nSegmentsToRelight = -1;
-    nCurSegmentsToRelight = -1;
     memset(uvCoords, 0, sizeof(uvCoords));
     memset(uvLongCoords, 0, sizeof(uvLongCoords));
     sectorPos = NULL;
-    // Set default lighting variables
-    dcvAmbient.r = 0;
-    dcvAmbient.g = 0;
-    dcvAmbient.b = 0;
-    fpCA = 0;
-    fpCB = 0;
-    fpAC = 0;
-    fpBC = 0;
-    nAddCellsX = -1;
-    nAddCellsY = -1;
-    pSunLight = 0;
     // Set default wind
     CPlot3D windDirection = CPlot3D(0.0f, 0.0f, 1.f);
     SetWind(&windDirection, 0.f);
@@ -333,7 +320,7 @@ BOOL CTerrain::Draw(CRenderer *pRend, int nMatFrom, int nMapTo, bool prepareOnly
     {
         for (xs = viewableSectorsMinX[ys]; xs <= viewableSectorsMaxX[ys]; xs++)
         {
-            CSector *pSector = GetSector(xs, ys + nClipMinSectorY, CSector::ESS_LIGHTED);
+            CSector *pSector = GetSector(xs, ys + nClipMinSectorY, CSector::ESS_SHOWN);
             if (!pSector)
                 continue;
             SetLODForSector(pSector);
@@ -1074,192 +1061,6 @@ ETERRTYPE CTerrain::GetTerrainType(float fpX, float fpY)
 
 /////////////////////////////////////////////////////////////////////////////////////
 
-int _cdecl SectorsByCoordsCompare(const void *elem1, const void *elem2)
-{
-    CSector *pS1 = *(CSector * const *)elem1, *pS2 = *(CSector * const *)elem2;
-    if (pS1->GetMapY() < pS2->GetMapY())
-        return -1;
-    if (pS1->GetMapY() > pS2->GetMapY())
-        return 1;
-    if (pS1->GetMapX() < pS2->GetMapX())
-        return -1;
-    if (pS1->GetMapX() > pS2->GetMapX())
-        return 1;
-    return 0;
-}
-
-void CTerrain::SetSun(CLight *pLight, D3DCOLORVALUE &_dcvAmbient)
-{
-    dcvAmbient = _dcvAmbient;
-
-    if (!pLight)
-        return;
-
-    D3DVECTOR dvDir = pLight->GetDirection();
-    float fpX = -dvDir.x;
-    float fpY = -dvDir.y;
-    float fpZ = -dvDir.z;
-
-    if (fabs(fpX) < 1e-2f)
-        fpX = float(_copysign(1e-2f, fpX));
-    if (fabs(fpY) < 1e-2f)
-        fpY = float(_copysign(1e-2f, fpY));
-    if (fabs(fpZ) < 1e-2f)
-        fpZ = float(_copysign(1e-2f, fpZ));
-
-    // Normalize
-    float fpMult = 1.f / FSqrt(fpX * fpX + fpY * fpY + fpZ * fpZ);
-    fpX *= fpMult;
-    fpY *= fpMult;
-    fpZ *= fpMult;
-
-    fpCA = fpZ / fpX;
-    fpCB = fpZ / fpY;
-    fpAC = fpX / fpZ;
-    fpBC = fpY / fpZ;
-    nAddCellsX = Float2Int(fpX * FP_SUNTRACE_LEN / FP_CL_MP_SIZE);
-    nAddCellsY = Float2Int(fpY * FP_SUNTRACE_LEN / FP_CL_MP_SIZE);
-    pSunLight = pLight;
-
-
-
-    if (nSegmentsToRelight <= 0)
-    {
-        POSITION pos = sectorLRU.GetHeadPosition();
-        while (pos)
-            sectorLRU.GetNext(pos)->InvalidateState(CSector::ESS_LIGHTED);
-    }
-    else
-    {
-        // Gather array of cashed ESS_LIGHTED sectors
-        static CSimplyArray<CSector *, CSector *> sArray;
-        sArray.SetSize(0); // ARRAY BOUNDS CHECK
-        POSITION pos = sectorLRU.GetHeadPosition();
-        while (pos)
-        {
-            CSector *pSector = sectorLRU.GetNext(pos);
-            if (pSector->IsHaveState(CSector::ESS_LIGHTED))
-                sArray.Add(pSector);
-        }
-        // Set relight delays for each lighted sector
-        qsort(sArray.GetData(), sArray.GetSize(), sizeof(CSector *), SectorsByCoordsCompare);
-        if (sArray.GetSize())
-        {
-            float fpRelightInc = float(nSegmentsToRelight - 1) / float(sArray.GetSize());
-            float fpRelightDelay = 0.0f;
-            for (int i = 0; i < sArray.GetSize(); i++)
-            {
-                int nRelightDelay = MINT(fpRelightDelay);
-                fpRelightDelay += fpRelightInc;
-                sArray[i]->SetRelightDelay(nRelightDelay);
-                if (nRelightDelay == 0)
-                    sArray[i]->InvalidateState(CSector::ESS_LIGHTED);
-            }
-        }
-    }
-}
-
-/////////////////////////////////////////////////////////////////////////////////////
-void CTerrain::SetAutoRelightDelay(int nSegmentsNumber)
-{
-    nSegmentsToRelight = nSegmentsNumber;
-    if (nSegmentsToRelight < 0)
-        nCurSegmentsToRelight = -1;
-    if (nCurSegmentsToRelight < nSegmentsToRelight)
-        nCurSegmentsToRelight = nSegmentsToRelight;
-}
-
-/////////////////////////////////////////////////////////////////////////////////////
-
-BOOL CTerrain::TraceToSun(CPlot3D *pFrom)
-{
-    // Get starting values
-    int nX0 = nVXIndex;
-    int nY0 = nVYIndex;
-    int nX1 = nX0 + nAddCellsX;
-    int nY1 = nY0 + nAddCellsY;
-    const CPlot3D *pPlot = pSector->GetMeshPtr() + nY0 * (N_CL_PSECTOR_S + 1) + nX0;
-    int nSectorX = pSector->GetMapX();
-    int nSectorY = pSector->GetMapY();
-
-    int dx, dy;
-    float fpDzX, fpDzY;
-    int a = nX1 - nX0;
-    int b = nY1 - nY0;
-    if (a < 0 || (a == 0 && IsNegative(fpCA)))
-        dx = -1, a = -a, fpDzX = -fpCA;
-    else
-        dx = 1, fpDzX = fpCA;
-    if (b < 0 || (b == 0 && IsNegative(fpCB)))
-        dy = -1, b = -b, fpDzY = -fpCB;
-    else
-        dy = 1, fpDzY = fpCB;
-    int two_a = a << 1;
-    int two_b = b << 1;
-    int xcrit = -b + two_a;
-    int nAddLine = dy * (N_CL_PSECTOR_S + 1);
-    int eps = 0;
-
-    // This piece of code removes troubles that occure when sunlight vector components are about 0.f
-    if (IsNegative(fpDzX) || IsNegative(fpDzY))
-        return IsNegative(pSunLight->GetDirection().dvZ);
-
-    float fpZCur = pFrom->z;
-
-    for (int i = 0; i < Max(a, b); i++)
-    {
-        assert(fpZCur > -1e-4f);
-        assert(pPlot->z > -1e-4f);
-        if (Float2DW(pPlot->z) > Float2DW(fpZCur))
-            return FALSE;
-        if (eps <= xcrit)
-        {
-            nX0 += dx;
-            fpZCur += fpDzX;
-            eps += two_b;
-            if (nX0 == -1)
-            {
-                nX0 = N_CL_PSECTOR_S - 1;
-                nSectorX--;
-                goto MoveToNewSector;
-            }
-            if (nX0 == N_CL_PSECTOR_S + 1)
-            {
-                nX0 = 1;
-                nSectorX++;
-                goto MoveToNewSector;
-            }
-            pPlot += dx;
-        }
-        if (eps >= a || a <= b)
-        {
-            nY0 += dy;
-            fpZCur += fpDzY;
-            eps -= two_a;
-            if (nY0 == -1)
-            {
-                nY0 = N_CL_PSECTOR_S - 1;
-                nSectorY--;
-                goto MoveToNewSector;
-            }
-            if (nY0 == N_CL_PSECTOR_S + 1)
-            {
-                nY0 = 1;
-                nSectorY++;
-                goto MoveToNewSector;
-            }
-            pPlot += nAddLine;
-        }
-        continue;
-    MoveToNewSector:
-        CSector *pSectorCur = GetSector(nSectorX, nSectorY, CSector::ESS_GEOMETRY);
-        if (!pSectorCur)
-            return TRUE;
-        pPlot = pSectorCur->GetMeshPtr() + nY0 * (N_CL_PSECTOR_S + 1) + nX0;
-    }
-    return TRUE;
-}
-
 // ------------------ Trace ray to first terrain's surface for visible terrain part
 // ------------------------
 #pragma float_control(precise, on, push)
@@ -1287,7 +1088,7 @@ BOOL CTerrain::TraceRayForVisibleTerrain(const CPlot3D *pPtStart, const CQuatern
     float fpSectorSubX = float(nSectorX) * float(N_CL_PSECTOR_S);
     float fpSectorSubY = float(nSectorY) * float(N_CL_PSECTOR_S);
 
-    CSector *pSector = GetSector(nSectorX, nSectorY, CSector::ESS_LIGHTED, FALSE);
+    CSector *pSector = GetSector(nSectorX, nSectorY, CSector::ESS_SHOWN, FALSE);
     if (pSector && !pSector->IsVisible())
         pSector = NULL;
     int nMaxRayLen = Float2Int(fpMaxRayLen / FP_CL_MP_SIZE);
@@ -1303,7 +1104,7 @@ BOOL CTerrain::TraceRayForVisibleTerrain(const CPlot3D *pPtStart, const CQuatern
                 nSectorY = Float2Int(ptStart.y / float(N_CL_PSECTOR_S));
                 fpSectorSubX = float(nSectorX) * float(N_CL_PSECTOR_S);
                 fpSectorSubY = float(nSectorY) * float(N_CL_PSECTOR_S);
-                pSector = GetSector(nSectorX, nSectorY, CSector::ESS_LIGHTED, FALSE);
+                pSector = GetSector(nSectorX, nSectorY, CSector::ESS_SHOWN, FALSE);
                 if (pSector && !pSector->IsVisible())
                     pSector = NULL;
                 i--;
@@ -1480,10 +1281,7 @@ void CTerrain::AddLight(CLight *pLight)
         SLightInfo li;
         li.pLight = pLight;
         pLight->AddRef();
-        GetAffectedRegion(pLight, NULL, &li.affectedRect);
         lightInfo.SetAt(pLight->GetID(), li);
-        UpdateLight(pLight, NULL, &li.affectedRect, FALSE);
-        RelightRegion(&li.affectedRect);
     }
 }
 // Remove light source
@@ -1494,146 +1292,9 @@ void CTerrain::RemoveLight(CLight *pLight)
         assert(lightInfo.Seek(pLight->GetID()) != NULL);
         SLightInfo li = lightInfo.RemoveAt(pLight->GetID());
         assert(li.pLight == pLight);
-        UpdateLight(pLight, NULL, &li.affectedRect, TRUE);
-        RelightRegion(&li.affectedRect);
         pLight->Release();
     }
 }
-// Move light source
-void CTerrain::MoveLight(CLight *pLight, CPlot3D *pMoveVector)
-{
-    if (IsLoaded())
-    {
-        SLightInfo *pLi = lightInfo.Seek(pLight->GetID());
-        assert(pLi);
-        GetAffectedRegion(pLight, pMoveVector, &pLi->affectedRect);
-        UpdateLight(pLight, pMoveVector, &pLi->affectedRect, FALSE);
-        CPlot3D oldCP = pLight->GetCP();
-        pLight->SetCP(oldCP + *pMoveVector);
-        RelightRegion(&pLi->affectedRect);
-        GetAffectedRegion(pLight, NULL, &pLi->affectedRect);
-        pLight->SetCP(oldCP); // because light will be moved outside
-    }
-}
-
-// Set lights sources to sector
-void CTerrain::UpdateLightsForSector(CSector *pSector)
-{
-    // Iterate trough known light sources
-    for (auto pos = lightInfo.begin(); pos != lightInfo.end(); ++pos)
-    {
-        SLightInfo &li = pos->second;
-        if (pSector->GetMapX() >= li.affectedRect.nSecX0 &&
-            pSector->GetMapX() <= li.affectedRect.nSecX1 &&
-            pSector->GetMapY() >= li.affectedRect.nSecY0 &&
-            pSector->GetMapY() <= li.affectedRect.nSecY1)
-        {
-            UpdateLightForSector(pSector, li.pLight, li.pLight->GetCP(), &li.affectedRect, FALSE);
-        }
-    }
-}
-
-// Get region affected with this light source
-void CTerrain::GetAffectedRegion(CLight *pLight, CPlot3D *pMoveVector, SSectorRect *pRectAffect)
-{
-    assert(pLight->GetTypeID() == LTID_POINTLIGHT);
-    float fpRadius = pLight->GetRange();
-    CPlot3D cp = pLight->GetCP();
-    float fpX0 = cp.x - fpRadius, fpY0 = cp.y - fpRadius, fpX1 = cp.x + fpRadius,
-          fpY1 = cp.y + fpRadius;
-    if (pMoveVector)
-    {
-        if (IsNegative(pMoveVector->x))
-            fpX0 += pMoveVector->x;
-        else
-            fpX1 += pMoveVector->x;
-        if (IsNegative(pMoveVector->y))
-            fpY0 += pMoveVector->y;
-        else
-            fpY1 += pMoveVector->y;
-    }
-    GetSectorsRectangle(fpX0, fpY0, fpX1, fpY1, nXSectors, nYSectors, pRectAffect);
-}
-
-// Relight region only if region have been lighted before
-void CTerrain::RelightRegion(SSectorRect *pRect)
-{
-    for (int nSj = pRect->nSecY0; nSj <= pRect->nSecY1; nSj++)
-        for (int nSi = pRect->nSecX0; nSi <= pRect->nSecX1; nSi++)
-        {
-            CSector *pSector = GetSector(nSi, nSj, CSector::ESS_LIGHTED, FALSE);
-            if (pSector)
-            {
-                int nCellX0 = (nSi == pRect->nSecX0) ? pRect->nCellX0 : 0;
-                int nCellY0 = (nSj == pRect->nSecY0) ? pRect->nCellY0 : 0;
-                int nCellX1 = (nSi == pRect->nSecX1) ? pRect->nCellX1 : N_CL_PSECTOR_S;
-                int nCellY1 = (nSj == pRect->nSecY1) ? pRect->nCellY1 : N_CL_PSECTOR_S;
-                pSector->SetLight(pSunLight, this, TRUE, nCellX0, nCellY0, nCellX1, nCellY1);
-            }
-        }
-}
-// Update light source in sector's vertexes
-void CTerrain::UpdateLightForSector(CSector *pSector, CLight *pLight, const CPlot3D &cp,
-                                    SSectorRect *pRect, BOOL bIsRemove)
-{
-    int nCellX0 = (pSector->GetMapX() == pRect->nSecX0) ? pRect->nCellX0 : 0;
-    int nCellY0 = (pSector->GetMapY() == pRect->nSecY0) ? pRect->nCellY0 : 0;
-    int nCellX1 = (pSector->GetMapX() == pRect->nSecX1) ? pRect->nCellX1 : N_CL_PSECTOR_S;
-    int nCellY1 = (pSector->GetMapY() == pRect->nSecY1) ? pRect->nCellY1 : N_CL_PSECTOR_S;
-
-    float fpRadius2 = pLight->GetRange() * pLight->GetRange();
-
-    for (int j = nCellY0; j <= nCellY1; j++)
-    {
-        SLVertex3D *pVert = pSector->GetLVertexPtr() + j * (N_CL_PSECTOR_S + 1) + nCellX0;
-        CPlot3D *pPlot = pSector->GetMeshPtr() + j * (N_CL_PSECTOR_S + 1) + nCellX0;
-
-        for (int i = nCellX0; i <= nCellX1; i++, pVert++, pPlot++)
-        {
-            float fpDx = pPlot->x - cp.x, fpDy = pPlot->y - cp.y, fpDz = pPlot->z - cp.z;
-
-            CLight *pVertLight;
-            POSITION pos = pVert->lightsList.GetHeadPosition();
-            while (pos)
-            {
-                POSITION posOld = pos;
-                pVertLight = pVert->lightsList.GetNext(pos);
-                if (pVertLight == pLight)
-                {
-                    pos = posOld;
-                    break;
-                }
-            }
-            float fpLen2 = fpDx * fpDx + fpDy * fpDy + fpDz * fpDz;
-            if (!bIsRemove && fpLen2 < fpRadius2)
-            {
-                if (pos == NULL)
-                    pVert->lightsList.AddHead(pLight); // Add light source if not exist
-            }
-            else
-            {
-                if (pos)
-                    pVert->lightsList.RemoveAt(pos); // Remove light source if exist
-            }
-        }
-    }
-}
-// Update light source in sectors
-void CTerrain::UpdateLight(CLight *pLight, CPlot3D *pMoveVector, SSectorRect *pRect, BOOL bIsRemove)
-{
-    CPlot3D cp = pLight->GetCP();
-    if (pMoveVector)
-        cp += *pMoveVector;
-
-    for (int nSj = pRect->nSecY0; nSj <= pRect->nSecY1; nSj++)
-        for (int nSi = pRect->nSecX0; nSi <= pRect->nSecX1; nSi++)
-        {
-            CSector *pSector = GetSector(nSi, nSj, CSector::ESS_D3D, FALSE);
-            if (pSector)
-                UpdateLightForSector(pSector, pLight, cp, pRect, bIsRemove);
-        }
-}
-
 // Fog
 
 namespace {
@@ -1693,20 +1354,6 @@ BYTE CTerrain::GetFogAlpha(const CPlot3D &plot) const
 /////////////////////////////////////////////////////////////////////////////////////
 int CTerrain::Segment()
 {
-    // Relight
-    if (nCurSegmentsToRelight > 0)
-        if (--nCurSegmentsToRelight == 0)
-        {
-            nCurSegmentsToRelight = nSegmentsToRelight;
-            SetSun(GetSunLight(), GetAmbient());
-        }
-    POSITION pos = sectorLRU.GetHeadPosition();
-    while (pos)
-    {
-        CSector *pSector = sectorLRU.GetNext(pos);
-        if (pSector->IsHaveState(CSector::ESS_LIGHTED))
-            pSector->RelightSegment();
-    }
     // Ambient sounds
     if (IsHaveRenderState(ETRS_AMBIENT_SOUNDS))
         ProcessAmbientSounds();
@@ -1718,7 +1365,7 @@ int CTerrain::Segment()
     {
         for (int xs = viewableSectorsMinX[ys]; xs <= viewableSectorsMaxX[ys]; xs++)
         {
-            CSector *pSector = GetSector(xs, ys + nClipMinSectorY, CSector::ESS_LIGHTED, FALSE);
+            CSector *pSector = GetSector(xs, ys + nClipMinSectorY, CSector::ESS_SHOWN, FALSE);
             if (pSector && pSector->IsVisible())
                 pSector->Segment(this, nSegmentCount);
         }
@@ -2145,7 +1792,7 @@ void CTerrain::GetDupleVertex(int nX, int nY, CPlot3DPtrArray &aVertexs)
                                      CSector::ESS_GEOMETRY | CSector::ESS_D3D);
         pSector = GetSector(aInfoVertexs[i].nSectorX, aInfoVertexs[i].nSectorY, CSector::ESS_D3D,
                             TRUE);
-        pSector->InvalidateState(CSector::ESS_LIGHTED);
+        pSector->InvalidateState(CSector::ESS_SHOWN);
         pSector->SetModify(true);
         aVertexs.Add(pSector->GetVertex(aInfoVertexs[i].nLocalX, aInfoVertexs[i].nLocalY));
     }
@@ -2165,7 +1812,7 @@ void CTerrain::GetDupleLVertex(int nX, int nY, CLVertexPtrArray &aVertexs)
             continue;
         pSector = GetSector(aInfoVertexs[i].nSectorX, aInfoVertexs[i].nSectorY, CSector::ESS_D3D,
                             TRUE);
-        pSector->InvalidateState(CSector::ESS_LIGHTED);
+        pSector->InvalidateState(CSector::ESS_SHOWN);
         pSector->SetModify(true);
         aVertexs.Add(pSector->GetLVertex(aInfoVertexs[i].nLocalX, aInfoVertexs[i].nLocalY));
     }

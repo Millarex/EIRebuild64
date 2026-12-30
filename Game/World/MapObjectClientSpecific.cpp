@@ -133,8 +133,6 @@ int CMapObjectClientSpecific::Segment()
         plot.z -= LIT_MO_ADD_HEIGHT;
         if (fabs2(plot - lpMapObject->GetCP()) != 0)
         {
-            plot = lpMapObject->GetCP() - plot;
-            theWorld.GetTerrain()->MoveLight(pLight, &plot);
             plot = lpMapObject->GetCP();
             plot.z += LIT_MO_ADD_HEIGHT;
             pLight->SetCP(plot);

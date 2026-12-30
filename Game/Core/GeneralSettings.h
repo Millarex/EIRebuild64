@@ -84,7 +84,6 @@ public:
     int nTerrainEnableWaterWaves;
     int nTerrainEnableSelfShadowing;
     int nTerrainEnableDynamicLights;
-    int nTerrainLightingFreq;
     int nTerrainShadowingFreq;
     int nTerrainEnableFootprints;
     int nTerrainEnableBloodprints;

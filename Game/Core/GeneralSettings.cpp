@@ -90,7 +90,6 @@ SGeneralSettings::SGeneralSettings()
     nTerrainEnableSelfShadowing = 0;
     nTerrainEnableWaterWaves = 1;
     nTerrainEnableDynamicLights = 1;
-    nTerrainLightingFreq = 1000;
     nTerrainShadowingFreq = 6000;
     nTerrainEnableFootprints = 1;
     nTerrainEnableBloodprints = 1;
@@ -275,7 +274,6 @@ void SGeneralSettings::ReadSettingsFromFile(LPCSTR szSettingsFileName)
                                              nTerrainEnableDynamicLights);
     nTerrainEnableSelfShadowing = reg.GetInt(szTerrainSettings, "EnableSelfShadowing",
                                              nTerrainEnableSelfShadowing);
-    nTerrainLightingFreq = reg.GetInt(szTerrainSettings, "LightingFreq", nTerrainLightingFreq);
     nTerrainShadowingFreq = reg.GetInt(szTerrainSettings, "ShadowingFreq", nTerrainShadowingFreq);
     nTerrainEnableFootprints = reg.GetInt(szTerrainSettings, "EnableFootprints",
                                           nTerrainEnableFootprints);
@@ -520,7 +518,6 @@ void SGeneralSettings::WriteSettingsToFile(LPCSTR szSettingsFileName)
     reg.SetInt(szTerrainSettings, "EnableWaterWaves", nTerrainEnableWaterWaves);
     reg.SetInt(szTerrainSettings, "EnableDynamicLights", nTerrainEnableDynamicLights);
     reg.SetInt(szTerrainSettings, "EnableSelfShadowing", nTerrainEnableSelfShadowing);
-    reg.SetInt(szTerrainSettings, "LightingFreq", nTerrainLightingFreq);
     reg.SetInt(szTerrainSettings, "ShadowingFreq", nTerrainShadowingFreq);
     reg.SetInt(szTerrainSettings, "EnableFootprints", nTerrainEnableFootprints);
     reg.SetInt(szTerrainSettings, "EnableBloodprints", nTerrainEnableBloodprints);
@@ -733,7 +730,6 @@ void SGeneralSettings::ReadSettingsFromRegistry(LPCSTR pszRegistryKey)
                                              nTerrainEnableDynamicLights);
     nTerrainEnableSelfShadowing = reg.GetInt(szTerrainSettings, "EnableSelfShadowing",
                                              nTerrainEnableSelfShadowing);
-    nTerrainLightingFreq = reg.GetInt(szTerrainSettings, "LightingFreq", nTerrainLightingFreq);
     nTerrainShadowingFreq = reg.GetInt(szTerrainSettings, "ShadowingFreq", nTerrainShadowingFreq);
     nTerrainEnableFootprints = reg.GetInt(szTerrainSettings, "EnableFootprints",
                                           nTerrainEnableFootprints);
@@ -976,7 +972,6 @@ void SGeneralSettings::WriteSettingsToRegistry(LPCSTR pszRegistryKey)
     reg.SetInt(szTerrainSettings, "EnableWaterWaves", nTerrainEnableWaterWaves);
     reg.SetInt(szTerrainSettings, "EnableDynamicLights", nTerrainEnableDynamicLights);
     reg.SetInt(szTerrainSettings, "EnableSelfShadowing", nTerrainEnableSelfShadowing);
-    reg.SetInt(szTerrainSettings, "LightingFreq", nTerrainLightingFreq);
     reg.SetInt(szTerrainSettings, "ShadowingFreq", nTerrainShadowingFreq);
     reg.SetInt(szTerrainSettings, "EnableFootprints", nTerrainEnableFootprints);
     reg.SetInt(szTerrainSettings, "EnableBloodprints", nTerrainEnableBloodprints);
