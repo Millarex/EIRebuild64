@@ -34,6 +34,7 @@ private:
     bool bShiftDown; // is SHIFT down
 
     bool bVisible; // is visible?
+    bool bLinesDirty = false; // new output is painted once, by the next Draw2D
 
 private:
     void RedrawLines();   // redraw output
