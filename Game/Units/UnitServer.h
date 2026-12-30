@@ -20,6 +20,7 @@
 #include "../AI/aiUnitLogic.h"
 #include "../AI/aiMap.h"
 #include "../../Navigation/PathMarkers.h"
+#include "../../Navigation/Steering.h"
 #include "../AI/aiAck.h"
 /////////////////////////////////////////////////////////////////////////////////////
 class CEffectParticle;
@@ -382,6 +383,7 @@ class CUnitServer : public CUnitSpecific
 {
     bool scriptWindActive=false; // derived GS lease; no lookups for unarmed units
     unsigned navigationWait=0;
+    Navigation::Trail trail; // в сохранение не идёт
     Navigation::RetreatRoute preparedRetreat;
     unsigned navigationRejects=0; // transient; turns do not erase a failed-move retry
 
@@ -869,6 +871,7 @@ public:
     bool ApproachBlocked(const CUnit* target) const { return target && blockedApproach==target->GetID(); }
     bool ApproachOpen(CUnit* target);
     int ChasedTarget() const;
+    CPlot3D PastPosition(int ticks) const; // где стоял столько шагов игры назад
     void NewApproach() { approachTarget = -1; } // приказ заново: прежние неудачи не считаются
     bool InMeleeReach(CUnit* target);
     // Вокруг цели всё занято: врагу лучше выбрать другую.

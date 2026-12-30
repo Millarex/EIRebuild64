@@ -282,4 +282,24 @@ public:
                 a.heading+Turned(a.heading,b.heading)*part};
     }
 };
+
+// Где боец был недавно. Скрипты карт спрашивают прошлое и отводят по нему героя назад.
+class Trail {
+    static constexpr unsigned Size = 32;
+    Point marks[Size];
+    unsigned last = 0, count = 0;
+public:
+    void Add(unsigned tick, Point at) {
+        if(count&&tick==last)--count;
+        // Пропуск шагов или скачок: бойца переставили, прежних мест у него нет.
+        else if(count&&(tick!=last+1||std::hypot(marks[last%Size].x-at.x,marks[last%Size].y-at.y)>1.5f))count=0;
+        marks[tick%Size]=at; last=tick; count=(std::min)(count+1,Size);
+    }
+    // Самое давнее место, если помним меньше.
+    bool Before(unsigned ticks, Point& at) const {
+        if(!count)return false;
+        at=marks[(last-(std::min)(ticks,count-1))%Size];
+        return true;
+    }
+};
 }

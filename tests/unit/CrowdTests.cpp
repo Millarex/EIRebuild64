@@ -588,6 +588,65 @@ TEST_CASE("Просвет в кольце находится, сплошное �
     CHECK(heading == doctest::Approx(0));
 }
 
+// Bug found on 2026-12-30 on the bridge at (172, 147): the camp guards talk to the hero and a map script turns him
+// back, "to where he was 15 steps ago", every two steps while he is within 5 m of the bridge. The past was taken
+// for the present, so he was told to go where he stood and ignored every click until the talk ended.
+TEST_CASE("Скрипт отводит героя назад, а не держит на месте")
+{
+    const Point bridge{0, 0, 0};
+    for (bool remembers : {true, false})
+    {
+        CAPTURE(remembers);
+        Trail trail;
+        Stride stride;
+        stride.from = {-9, 0, 0}, stride.aim = {9, 0, 0}, stride.speed = .14f, stride.radius = .65f;
+        unsigned next = 0, inside = 0;
+        for (unsigned tick = 0; tick < 300; ++tick)
+        {
+            trail.Add(tick, stride.from);
+            const bool held = Flat(stride.from, bridge) < 5;
+            inside += held;
+            if (held && tick >= next)
+            {
+                next = tick + 2;
+                Point past = stride.from;
+                if (remembers)
+                    REQUIRE(trail.Before(15, past));
+                stride.aim = past, stride.age = 0;
+            }
+            stride.left = Flat(stride.from, stride.aim);
+            if (stride.left < .001f)
+                continue;
+            ++stride.age;
+            const auto pace = Steer(stride, {}, Manner::Easy);
+            stride.from = pace.to, stride.heading = pace.heading;
+        }
+        if (remembers)
+        {
+            CHECK(inside < 45); // about a second: he turns round and walks off
+            CHECK(Flat(stride.from, bridge) > 5.5f);
+        }
+        else
+            CHECK(inside > 200);
+    }
+}
+
+TEST_CASE("След бойца обрывается, когда его переставили")
+{
+    Trail trail;
+    Point at;
+    CHECK_FALSE(trail.Before(3, at));
+    for (unsigned tick = 0; tick < 50; ++tick)
+        trail.Add(tick, {tick * .1f, 0, 0});
+    REQUIRE(trail.Before(15, at));
+    CHECK(at.x == doctest::Approx(3.4f));
+    REQUIRE(trail.Before(400, at));
+    CHECK(at.x == doctest::Approx(1.8f));
+    trail.Add(50, {80, 0, 0});
+    REQUIRE(trail.Before(15, at));
+    CHECK(at.x == doctest::Approx(80));
+}
+
 TEST_CASE("Экран рисует бойца с задержкой в шаг и между шагами")
 {
     MotionTrack track;
