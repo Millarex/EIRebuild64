@@ -20,11 +20,10 @@ namespace owned {
 // right leg and the whole body. He faces the reader, so his left arm is on the right of the picture.
 enum class CombatIcon { miss, armor, critical, parry, block, blade, left_blade, arrow, spell, back, indent,
     man_head, man_body, man_left_arm, man_right_arm, man_left_leg, man_right_leg, man_whole,
-    diamond, diamond_empty, source, hands, blade_magic, // the skills window, Game/Rpg/Talents.h
-    low_passage, no_way }; // over the cursor, Game/UI/RefusalSign.h
+    diamond, diamond_empty, source, hands, blade_magic }; // the skills window, Game/Rpg/Talents.h
 constexpr int kCombatIconSize = 48;
 constexpr int kCombatIconCount = 2;     // signs in the texture of combat_icon_pixels
-constexpr int kCombatLineIconCount = 25; // signs of combat_line_icon
+constexpr int kCombatLineIconCount = 23; // signs of combat_line_icon
 
 namespace combat_icon_detail {
 struct Point { float x, y; };
@@ -160,17 +159,6 @@ inline Sample blade_magic(Point p) {
     const float hilt = (std::min)(segment(p, {10, 26}, {23, 39}) - 2.3f, segment(p, {16, 33}, {7, 42}) - 2.6f);
     return {(std::min)((std::min)(polygon(p, edge), hilt), (std::min)(polygon(p, spark), polygon(p, little))), 1e9f};
 }
-// A man under a ceiling that is too low: his head is in it.
-inline Sample low_passage(Point p) {
-    static constexpr Point ceiling[] = {{2, 2}, {46, 2}, {46, 11}, {34, 11}, {30, 15}, {18, 15}, {14, 11}, {2, 11}};
-    const float figure = man({24 + (p.x - 24) / .72f, (p.y - 17) / .66f + 2}, 0).shape * .66f;
-    return {(std::min)(polygon(p, ceiling), figure), 1e9f};
-}
-// The road sign: a crossed circle.
-inline Sample no_way(Point p) {
-    const float ring = std::fabs(std::hypot(p.x - 24, p.y - 24) - 17.5f) - 3.2f;
-    return {(std::min)(ring, segment(p, {12.5f, 12.5f}, {35.5f, 35.5f}) - 3.2f), 1e9f};
-}
 inline Sample sample(CombatIcon icon, Point p) {
     if (icon >= CombatIcon::man_head && icon <= CombatIcon::man_whole) return man(p, int(icon) - int(CombatIcon::man_head));
     switch (icon) {
@@ -189,8 +177,6 @@ inline Sample sample(CombatIcon icon, Point p) {
     case CombatIcon::source: return source(p);
     case CombatIcon::hands: return hands(p);
     case CombatIcon::blade_magic: return blade_magic(p);
-    case CombatIcon::low_passage: return low_passage(p);
-    case CombatIcon::no_way: return no_way(p);
     default: break; // indent
     }
     return {1e9f, 1e9f};

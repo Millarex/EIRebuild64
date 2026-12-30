@@ -68,8 +68,6 @@ const DWORD ACK_UNIT_BECOME_KILLER = 48;
 const DWORD ACK_UNIT_WHILE_IN_REST = 49;
 const DWORD ACK_UNIT_WHILE_IN_AGGRESSIVE = 50;
 const DWORD ACK_CLEAR = 0xFF;
-// Приписка к отказу: стоя не пролезть, а пригнувшись можно. Голос отказа прежний, меняется значок над курсором.
-const DWORD ACK_LOW_PASSAGE = 0x100;
 const DWORD ACK_NOTHING = 0xFFFFFFFF;
 
 // --------------------------------------------------------------------------------------------

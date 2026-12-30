@@ -897,9 +897,6 @@
     <ClInclude Include="Game\UI\CombatTabIcon.h">
       <Filter>Game\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\UI\RefusalSign.h">
-      <Filter>Game\UI</Filter>
-    </ClInclude>
     <ClInclude Include="Game\UI\I3DFigure.h">
       <Filter>Game\UI</Filter>
     </ClInclude>
