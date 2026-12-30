@@ -6,8 +6,6 @@
 #include "Navigation/PathWorkBudget.h"
 #include "Navigation/PathMarkers.h"
 #include "Navigation/SearchTurn.h"
-#include "Navigation/FollowWait.h"
-#include "Navigation/DetourRetry.h"
 #include "Navigation/Profiles.h"
 #include "Navigation/Query.h"
 #include <algorithm>
@@ -130,105 +128,6 @@ TEST_CASE("A weapon skill leaves the original aim and pace intact")
     order.Remember(2,false,false);
     CHECK(order.aim==2);
     CHECK_FALSE(order.run);
-}
-
-TEST_CASE("A stationary melee failure is invalidated by movement of either actor")
-{
-    CHECK(StationaryPair({},{2,0,0},{},{2,0,0}));
-    CHECK_FALSE(StationaryPair({},{2,0,0},{.1f,0,0},{2,0,0}));
-    CHECK_FALSE(StationaryPair({},{2,0,0},{},{2,.1f,0}));
-}
-
-TEST_CASE("A failed yield expires on movement of either body or after fifteen ticks")
-{
-    YieldFailure failed{{0,0,0},{1,0,0},10};
-    CHECK(failed.Active({},{1,0,0},24));
-    CHECK_FALSE(failed.Active({},{1,0,0},25));
-    CHECK_FALSE(failed.Active({0,.1f,0},{1,0,0},11));
-    CHECK_FALSE(failed.Active({},{1,.1f,0},11));
-}
-
-TEST_CASE("Resume the pending attack candidate only for the same approach")
-{
-    PositionCursor saved{7,{1,2,0},{4,5,0},2,10};
-    CHECK(saved.Matches(7,{1,2,0},{4,5,0},11));
-    CHECK(saved.Matches(7,{3,2,0},{6,5,0},11));
-    CHECK_FALSE(saved.Matches(8,{1,2,0},{4,5,0},11));
-    CHECK_FALSE(saved.Matches(7,{1,2,0},{4,6.1f,0},11));
-    CHECK_FALSE(saved.Matches(7,{1,2,0},{4,5,0},10+PositionCursor::MaxAge+1));
-}
-
-TEST_CASE("Waiting for a turn keeps the next position, an abandoned search expires")
-{
-    PositionCursor saved{7,{},{4,0,0},1,0};
-    for(unsigned tick=1;tick<=60;++tick) saved.KeepAlive(tick);
-    CHECK(saved.Matches(7,{},{4,0,0},61));
-    saved.KeepAlive(60+PositionCursor::MaxAge+1);
-    CHECK_FALSE(saved.Matches(7,{},{4,0,0},60+PositionCursor::MaxAge+1));
-}
-
-// Bug found on 2026-12-27: any neighbour made the party wait for an unreachable target forever.
-TEST_CASE("The party waits for bodies three times, then the attack is refused")
-{
-    BlockedApproach blocked;
-    for(int attempt=0;attempt<3;++attempt) CHECK(blocked.Wait(7,{},{5,0,0}));
-    CHECK_FALSE(blocked.Wait(7,{},{5,0,0}));
-    CHECK_FALSE(blocked.Wait(7,{},{5.5f,0,0}));
-    // Another target or a target that moved away is a new approach.
-    CHECK(blocked.Wait(7,{},{8,0,0}));
-    CHECK(blocked.Wait(8,{},{8,0,0}));
-    blocked={};
-    CHECK(blocked.Wait(8,{},{8,0,0}));
-}
-
-// Bug found on 2026-12-27: while the target walked, only the first position was ever tried and no refusal followed.
-TEST_CASE("A walking target does not restart the list of attack positions")
-{
-    PositionCursor saved;
-    unsigned tried[3]={};
-    unsigned tick=0;
-    for(bool refused=false;!refused&&tick<100;++tick) {
-        const Point target{10+.03f*tick,0,0};
-        PositionCursor cursor{7,{},target,0,tick};
-        if(saved.Matches(7,{},target,tick)) { cursor=saved; cursor.tick=tick; }
-        ++tried[cursor.index];
-        refused=++cursor.index==3;
-        saved=cursor;
-    }
-    CHECK(tick==3);
-    for(unsigned count:tried) CHECK(count==1);
-}
-
-TEST_CASE("Blocked movement pauses for three retries and resets on progress or a new order")
-{
-    DetourRetry retry;
-    using Action = DetourRetry::Action;
-    CHECK_FALSE(retry.Schedule(9,false));
-    retry.Hit();
-    unsigned tick=10;
-    for(unsigned delay:{20u,55u,110u}) {
-        REQUIRE(retry.Schedule(tick,true));
-        CHECK(retry.Decide(tick,true)==Action::Wait);
-        CHECK(retry.Decide(tick+delay-1,true)==Action::Wait);
-        CHECK(retry.Decide(tick+delay,true)==Action::Proceed);
-        CHECK(retry.Decide(tick+1,false)==Action::Cancel);
-        CHECK(retry.Decide(tick+delay,false)==Action::Cancel);
-        tick+=delay;
-    }
-    CHECK(tick==195);
-    CHECK_FALSE(retry.Schedule(tick,true));
-    retry.Hit();
-    CHECK(retry.Decide(tick,true)==Action::Cancel);
-    retry={};
-    CHECK(retry.Schedule(29,true));
-    retry={};
-    CHECK(retry.Decide(30,false)==Action::Proceed);
-}
-
-TEST_CASE("Crowd failures follow a moving target and expire on a changed approach")
-{
-    CHECK(SameApproach({1,2,0},{3,2,0},{11,12,0},{13,12,0}));
-    CHECK_FALSE(SameApproach({1,2,0},{3,2,0},{15,12,0},{13,12,0}));
 }
 
 TEST_CASE("A retreat and persistent melee requests share one fair turn per tick")
@@ -373,35 +272,6 @@ TEST_CASE("Surrounded hero strikes a neighbour and returns to the ordered target
     CHECK(decide(true)==Detour::Neighbour); // the neighbour stepped away, the next one is close
     neighbour=false;
     CHECK(decide(true)==Detour::Return);
-}
-
-TEST_CASE("An ally slides aside in small steps and ends at the given place")
-{
-    CrowdSlide slide;
-    CHECK_FALSE(slide.Active());
-    Location goal; goal.position={1.2f,.5f,3};
-    slide.Begin(goal);
-    Point at{0,0,3};
-    unsigned steps=0;
-    while(slide.Active()) {
-        const Point next=slide.Next(at);
-        CHECK(std::hypot(next.x-at.x,next.y-at.y)<=CrowdSlide::Step+.0001f);
-        at=next; ++steps;
-    }
-    CHECK(Distance(at,goal.position)<.0001f);
-    CHECK(steps==26);
-    slide.Begin(goal); at={100,0,3};
-    for(steps=0;slide.Active();++steps)slide.Next(at);
-    CHECK(steps==CrowdSlide::Limit); // a slide that cannot finish does not last forever
-}
-
-TEST_CASE("Cached melee position must reach both current and predicted target")
-{
-    const Point endpoint{}, current{1,0,4};
-    CHECK(CanReuseAttackPosition(endpoint,current,{0,2,0},1,2));
-    CHECK_FALSE(CanReuseAttackPosition(endpoint,current,{2,1,0},1,2));
-    CHECK_FALSE(CanReuseAttackPosition(endpoint,current,{0,.5f,0},1,2));
-    CHECK_FALSE(CanReuseAttackPosition(endpoint,{3,0,0},current,1,2));
 }
 
 // Two flat shelves joined by a straight slope: x 0..8 is low, the slope is 6 m long, then 8 m of the high shelf.
@@ -778,37 +648,6 @@ TEST_CASE("Журнал называет то, что закрыло прохо�
     CHECK(std::string(Cause(both, profile)) == "object");
     CHECK(both.object == 5);
     CHECK(both.gap < 1);
-}
-
-TEST_CASE("За идущим своим ждут недолго, а стоящего и медленного обходят сразу")
-{
-    FollowWait wait;
-    CHECK_FALSE(wait.Wait(7, 100, false, 1, 1)); // stands
-    CHECK_FALSE(wait.Wait(7, 110, true, 1, .5f)); // walks, but slowly
-    CHECK(wait.Wait(7, 120, true, 1, .95f));
-    CHECK(wait.Waiting(121));
-    CHECK_FALSE(wait.Waiting(122));
-
-    unsigned tick = 200, waited = 0;
-    while (wait.Wait(7, tick, true, 1, 1) && waited < 1000) ++waited, ++tick;
-    CHECK(waited == FollowWait::Limit);
-    CHECK_FALSE(wait.Waiting(tick));
-    CHECK_FALSE(wait.Wait(8, tick + 1, true, 1, 1)); // the next one ahead does not start the wait anew
-    CHECK(wait.Wait(7, tick + 3, true, 1, 1)); // the body has moved in between
-}
-
-TEST_CASE("Цепочка ждёт, пока идёт её голова, а двое лицом к лицу не ждут друг друга")
-{
-    int ahead[] = {-1, 0, 1, 2}; // 3 waits for 2, 2 for 1, 1 for 0
-    bool headMoves = true;
-    const auto moving = [&](int id) { return id == 0 && headMoves; };
-    const auto waitsFor = [&](int id) { return ahead[id]; };
-    CHECK(LineMoves(3, 2, moving, waitsFor));
-    headMoves = false;
-    CHECK_FALSE(LineMoves(3, 2, moving, waitsFor));
-    ahead[0] = 1;
-    CHECK_FALSE(LineMoves(1, 0, moving, waitsFor)); // face to face
-    CHECK_FALSE(LineMoves(3, 2, moving, waitsFor)); // a ring further on ends too
 }
 
 TEST_CASE("На боевой паузе поиск пути получает время, чтобы закончить сразу")

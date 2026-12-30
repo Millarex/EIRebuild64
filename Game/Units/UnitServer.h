@@ -20,7 +20,6 @@
 #include "../AI/aiUnitLogic.h"
 #include "../AI/aiMap.h"
 #include "../../Navigation/PathMarkers.h"
-#include "../../Navigation/DetourRetry.h"
 #include "../AI/aiAck.h"
 /////////////////////////////////////////////////////////////////////////////////////
 class CEffectParticle;
@@ -328,7 +327,7 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
-// Not used since the pursuit line moved to Navigation/FollowWait.h; kept as a part of the save format.
+// Not used: chasers queue by themselves now (Navigation/Steering.h). Kept as a part of the save format.
 struct STrainInfo
 {
 public:
@@ -383,7 +382,6 @@ class CUnitServer : public CUnitSpecific
 {
     bool scriptWindActive=false; // derived GS lease; no lookups for unarmed units
     unsigned navigationWait=0;
-    Navigation::DetourRetry detourRetry;
     Navigation::RetreatRoute preparedRetreat;
     unsigned navigationRejects=0; // transient; turns do not erase a failed-move retry
 
@@ -513,13 +511,25 @@ private:
     void L1StartRotateAnimation();
     void L1NewPathSegment();
     void L1ExecMove();
+    void RefreshMoveAnimation(); // шаг сменился на бег или обратно
     void L1CheckRun();
     void L1ExecAttack();
     int meleeRecoveryTarget = -1;
-    int blockedApproach = -1;
-    Navigation::CrowdSlide crowdSlide;
-    int crowdStronger = -1; // the slide was checked without this body
-    void CrowdSlideStep();
+    // Подход к цели ближнего боя, см. docs/engine/crowd.md. В сохранение не идёт.
+    int blockedApproach = -1;    // к этой цели не пройти или у неё нет места
+    int approachTarget = -1;
+    int approachFails = 0;       // сколько мест подряд оказались недоступны
+    unsigned approachFailed = 0; // шаг последней неудачи
+    unsigned nextApproach = 0;   // раньше этого шага место не перевыбирать
+    unsigned standAnyway = 0;    // до этого шага бить с места, даже если тесно
+    int crowdedTarget = -1;      // у этой цели недавно не нашлось места
+    unsigned crowdedCheck = 0;   // раньше этого шага не перепроверять
+    bool stepAside = false;      // стрелок отходит от того, в ком стоит
+    Navigation::MotionTrack track; // где боец был на последних шагах, по нему рисует экран
+    void ApproachBody(CUnit *pTarget);
+    void ApproachFailed();
+    bool RestsBeforeHit(CMapObject *pTarget, float fpHitDist, bool bBody);
+    bool StepAside();
     void CheckChaseRecovery();
     void LogChaseStop(const char* reason);
     void L1StandStill();
@@ -634,7 +644,7 @@ private:
     // определяет можно ли атаковать pTarget из текущей позиции, если можно создает план
     bool CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bool testPosition = false);
     // тела бойца и цели зашли друг в друга так, что надо сначала отойти
-    bool MustLeaveOverlap(CUnit *target);
+    bool MustLeavePlace(CUnit *target);
     void StartAttack();
     void MoveToTarget();
     void ExecAttack();
@@ -715,8 +725,7 @@ public:
     {
         return (CMapObjectServer *)lpUnit->GetMapObjectSpecific();
     }
-    void InformFailure(DWORD dwAction, bool lowPassage = false);
-    void InformPathNotFound(DWORD dwAction, const CPlot3D &ptGoal, float fpReach);
+    void InformFailure(DWORD dwAction);
     void InformAttackPathNotFound(const SUnitCommand &cmd);
     //
     // вызывается из aiscanunits когда сообщение об изменении доходит до юнита
@@ -849,22 +858,19 @@ public:
     bool IsAttacking() { return curCommand.IsAttack() || curCommand.IsCast(); }
     bool IsL1Attacking() { return L1IsAttacking(); }
     bool IsL1Moving() { return L1IsMoving(); }
-    bool CrowdPlayer() { return logic.GetPlayer()!=nullptr; }
-    float CrowdTargetDistance() { return !curCommand.pTarget.IsEmpty() && !curCommand.IsMove() ? GetHitDist(curCommand) : 0.f; }
-    bool CrowdDestination(Navigation::Point goal,float maxLength,Navigation::Location& result);
-    bool CrowdShift(const Navigation::Location& support, int stronger);
-    bool CrowdSliding() const { return crowdSlide.Active(); }
-    // Close to its target an attacker does not line up behind the others, it goes around them.
-    bool CrowdSurrounds();
-    // Stands and fights: walkers go around it first.
-    bool CrowdFighting() { return L1IsAttacking() || (curCommand.IsAttack() && !L1IsMoving()); }
+    const Navigation::MotionTrack& Track() const { return track; }
+    float TargetReach(); // на каком расстоянии от цели приказа можно остановиться, если вплотную не встать
+    bool FreeDestination(Navigation::Point goal, Navigation::Location &result);
     bool IsDanger();
     bool GetPathDestination(CPlot3D &ptRes);
     bool HasRangedAttack();
     // The last attempt to reach this target in melee ended at bodies or without a route.
     bool ApproachBlocked(const CUnit* target) const { return target && blockedApproach==target->GetID(); }
     bool ApproachOpen(CUnit* target);
+    void NewApproach() { approachTarget = -1; } // приказ заново: прежние неудачи не считаются
     bool InMeleeReach(CUnit* target);
+    // Вокруг цели всё занято: врагу лучше выбрать другую.
+    bool CrowdedOut(CUnit* target);
     bool HasBodyMeleeAttack() { return !HasRangedAttack() && GetCurrentWeaponType()!=RPGWST_MAGIC; }
     //
     virtual int Segment();

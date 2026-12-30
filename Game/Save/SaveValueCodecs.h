@@ -33,7 +33,6 @@ struct SRectRegion;
 struct SRouteUnit;
 class CAIRoute;
 class CAIFullRoute;
-struct SRouteSegment;
 struct SWalkerWaypoint;
 struct SWalkerTempPoint;
 class CRouteWalker;
@@ -97,7 +96,6 @@ template<> struct ValueCodec<SRectRegion> { static constexpr std::uint32_t Id = 
 template<> struct ValueCodec<SRouteUnit> { static constexpr std::uint32_t Id = 0x1661; static ValueType Get(); };
 template<> struct ValueCodec<CAIRoute> { static constexpr std::uint32_t Id = 0x1662; static ValueType Get(); };
 template<> struct ValueCodec<CAIFullRoute> { static constexpr std::uint32_t Id = 0x1663; static ValueType Get(); };
-template<> struct ValueCodec<SRouteSegment> { static constexpr std::uint32_t Id = 0x1664; static ValueType Get(); };
 template<> struct ValueCodec<SWalkerWaypoint> { static constexpr std::uint32_t Id = 0x1665; static ValueType Get(); };
 template<> struct ValueCodec<SWalkerTempPoint> { static constexpr std::uint32_t Id = 0x1666; static ValueType Get(); };
 template<> struct ValueCodec<CRouteWalker> { static constexpr std::uint32_t Id = 0x1667; static ValueType Get(); };

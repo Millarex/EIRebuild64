@@ -1656,32 +1656,36 @@ BYTE CAIMap::GetUnitLockCheck(CUnit *pUnit)
     return GetLockCheckValue(pUnit->GetCollisionDistance());
 }
 /////////////////////////////////////////////////////////////////////////////////////
-CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support, bool allowEscape,const Navigation::BodyPolicy* bodies,bool planning,CUnitList* gathered)
+bool CAIMap::SameLevel(CUnit *pUnit, const Navigation::Location &support, CUnit *pOther)
+{
+    const auto second=navigation.Position(pOther,*this);
+    if(pUnit->GetUserUnitStats()->cLocomotion!=3&&pOther->GetUserUnitStats()->cLocomotion!=3)
+        return std::abs(support.position.z-second.z)<=2.f;
+    // Flying bodies occupy world height; units on the ground below them do not form an XY wall.
+    const float low=support.position.z+pUnit->GetCP().z,otherLow=second.z+pOther->GetCP().z;
+    return low<otherLow+pOther->GetUnitHeight()&&otherLow<low+pUnit->GetUnitHeight();
+}
+/////////////////////////////////////////////////////////////////////////////////////
+CUnit *CAIMap::CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support, bool allowEscape,bool planning,CUnitList* gathered)
 {
     CUnitList local;
     auto& nearUnits=gathered?*gathered:local;
     const float radius=navigation.CollisionRadius(pUnit);
     if(!gathered)mapObjects.GetUnitsNear(newPos,nearUnits,10);
     for(POSITION pos=nearUnits.GetHeadPosition();pos;) {
-        auto* other=nearUnits.GetNext(pos);if(other==pUnit||other->IsDead()||(bodies&&bodies->Ignores(other->GetID())))continue;
+        auto* other=nearUnits.GetNext(pos);if(other==pUnit||other->IsDead()||navigation.Harmless(pUnit,other))continue;
         const float sum=radius+navigation.CollisionRadius(other);
         const float next=distanceXY2(newPos,other->GetCP());
         if(gathered&&next>=100.f)continue;
         if(next>=sum*sum)continue;
-        if(planning&&navigation.CanYield(pUnit,other))continue;
+        // Идущий свой место не занимает: сквозь своих ходят.
+        if(planning&&other->IsMoving()&&navigation.Passes(pUnit,other))continue;
         const float previous=distanceXY2(pUnit->GetCP(),other->GetCP());
         if(allowEscape&&previous<sum*sum&&next>previous+.00001f)continue;
-        auto first=support?support->position:navigation.Position(pUnit,*this);
-        const auto second=navigation.Position(other,*this);
-        if(pUnit->GetUserUnitStats()->cLocomotion==3||other->GetUserUnitStats()->cLocomotion==3) {
-            // Flying bodies occupy world height; units on the ground below
-            // them do not form an XY wall.
-            Navigation::Location at;
-            if(support)at=*support;
-            else if(!navigation.Support(pUnit,{newPos.x,newPos.y,first.z},at))continue;
-            const float low=at.position.z+pUnit->GetCP().z,otherLow=second.z+other->GetCP().z;
-            if(low>=otherLow+other->GetUnitHeight()||otherLow>=low+pUnit->GetUnitHeight())continue;
-        } else if(std::abs(first.z-second.z)>2.f)continue;
+        Navigation::Location at;
+        if(support)at=*support;
+        else if(!navigation.Support(pUnit,{newPos.x,newPos.y,navigation.Position(pUnit,*this).z},at))continue;
+        if(!SameLevel(pUnit,at,other))continue;
         return other;
     }
     return 0;
@@ -2450,15 +2454,15 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     Navigation::Point goal{ptDst.x,ptDst.y,destination.position.z};
     if(!destination.surface)navigation.Support(pUnit,goal,destination);
     if(destination.surface&&
-       CheckCircleCollision(pUnit,CPlot3D(goal.x,goal.y,pUnit->GetCP().z),&destination,false,nullptr,true)) {
+       CheckCircleCollision(pUnit,CPlot3D(goal.x,goal.y,pUnit->GetCP().z),&destination,false,true)) {
         auto* server=static_cast<CUnitServer*>(pUnit->GetUnitSpecific());
         Navigation::Location free;
-        if(server->CrowdDestination(goal,fpMaxPathLength,free)) {
+        if(server->FreeDestination(goal,free)) {
             destination=free;goal=free.position;
             res.ptDestination.x=goal.x;res.ptDestination.y=goal.y;
         } else {
             // A free endpoint is optional; retain the original target and reach.
-            fpMinDistance=(std::max)(fpMinDistance,server->CrowdTargetDistance());
+            fpMinDistance=(std::max)(fpMinDistance,server->TargetReach());
             GameJournal::Event("NAV","crowd_fallback","unit=%d reason=no_free_destination goal=(%.3f,%.3f,%.3f) min_distance=%.3f",pUnit->GetID(),goal.x,goal.y,goal.z,fpMinDistance);
         }
     }

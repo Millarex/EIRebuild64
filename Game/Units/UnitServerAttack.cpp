@@ -853,16 +853,21 @@ bool CUnitServer::CanAttackFrom(const SUnitBasicCmd &cmd, const CPlot3D &ptPos)
 // movement and leave both bodies standing inside one another. The target alone
 // may overlap a little: it grew by a spell or the attacker stood up. Clearing
 // that turned the hero's back on the enemy for a step of 15 cm.
-bool CUnitServer::MustLeaveOverlap(CUnit *target)
+// С этого места бить нельзя: оно занято своим, обещано крупному или боец зашёл в саму цель.
+bool CUnitServer::MustLeavePlace(CUnit *target)
 {
-    auto &map = ((CWorldServer *)GetWorld())->aiMap;
-    const float radii = map.Navigation().CollisionRadius(lpUnit) + map.Navigation().CollisionRadius(target);
-    if (!MeleeOverlap::CanStay(sqrtf(distanceXY2(lpUnit->GetCP(), target->GetCP())), radii))
-        return map.CheckCircleCollision(lpUnit, lpUnit->GetCP()) != nullptr;
-    Navigation::BodyPolicy bodies;
-    bodies.ignored[0] = target->GetID();
-    bodies.count = 1;
-    return map.CheckCircleCollision(lpUnit, lpUnit->GetCP(), nullptr, true, &bodies) != nullptr;
+    auto &world = *(CWorldServer *)GetWorld();
+    if (unsigned(world.GetSegmentTimeCounter()) < standAnyway)
+        return false;
+    auto &nav = world.aiMap.Navigation();
+    const float distance = sqrtf(distanceXY2(lpUnit->GetCP(), target->GetCP()));
+    SUnitBasicCmd cmd;
+    cmd.MakeAttack(target);
+    const float reach = GetHitDist(cmd);
+    if (distance > reach)
+        return false;
+    return !MeleeOverlap::CanStay(distance, nav.CollisionRadius(lpUnit) + nav.CollisionRadius(target)) ||
+           !nav.ClaimPlace(lpUnit, target, reach);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // function to create attack plans return TRUE if attack plan creation succeded
@@ -881,7 +886,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
 
     if (!testPosition && atk.IsAttack() && !atk.HasPointOfUse() && !HasRangedAttack() && GetCurrentWeaponType() != RPGWST_MAGIC &&
         !atk.pTarget.IsEmpty() && atk.pTarget->WhoAmI() == HPC_UNIT &&
-        MustLeaveOverlap((CUnit *)(CMapObject *)atk.pTarget))
+        MustLeavePlace((CUnit *)(CMapObject *)atk.pTarget))
         return false;
     // check if we arrived to use point, if one is specified
     if (atk.HasPointOfUse())
@@ -1086,12 +1091,6 @@ void CUnitServer::CheckChaseRecovery()
     LogChaseStop("animation");
 }
 
-bool CUnitServer::CrowdSurrounds()
-{
-    return IsAttacking() && !curCommand.pTarget.IsEmpty() &&
-           distanceXY2(curCommand.pTarget->GetCP(), lpUnit->GetCP()) <= sqr(Navigation::LineUpDistance);
-}
-
 bool CUnitServer::InMeleeReach(CUnit *target)
 {
     SUnitBasicCmd cmd;
@@ -1099,35 +1098,210 @@ bool CUnitServer::InMeleeReach(CUnit *target)
     return IsTargetReachable(cmd) && distanceXY2(target->GetCP(), lpUnit->GetCP()) <= sqr(GetHitDist(cmd));
 }
 
-// Asks for a place without taking a turn in the queue; a refusal is remembered there for 1.5 s.
+// Есть ли у цели место и просвет между врагами, чтобы к нему пройти.
 bool CUnitServer::ApproachOpen(CUnit *target)
 {
     if (InMeleeReach(target))
         return true;
-    auto &map = ((CWorldServer *)GetWorld())->aiMap;
-    auto &nav = map.Navigation();
+    auto &nav = ((CWorldServer *)GetWorld())->aiMap.Navigation();
     SUnitBasicCmd cmd;
     cmd.MakeAttack(target);
-    const float distance = sqrtf(distanceXY2(target->GetCP(), lpUnit->GetCP()));
     Navigation::Location place;
-    bool deferred = false;
     return IsTargetReachable(cmd) &&
-           nav.AttackPosition(lpUnit, target, nav.Position(target, map), GetHitDist(cmd),
-                              lpUnit->GetMaxAttackPathLength(distance) + 5, place, &deferred, true) &&
-           !deferred;
+           nav.TakePlace(lpUnit, target, GetHitDist(cmd), place, true) == NavigationWorld::PlaceKind::Front &&
+           nav.WayOut(lpUnit, place.position);
+}
+bool CUnitServer::CrowdedOut(CUnit *target)
+{
+    if (crowdedTarget != target->GetID())
+        return false;
+    const auto now = unsigned(GetWorldBase()->GetSegmentTimeCounter());
+    if (now < crowdedCheck)
+        return true;
+    crowdedCheck = now + 10;
+    if (!ApproachOpen(target))
+        return true;
+    crowdedTarget = -1;
+    return false;
+}
+// Цель движется, а удар ещё не готов: успеем догнать, можно постоять.
+bool CUnitServer::RestsBeforeHit(CMapObject *pTarget, float fpHitDist, bool bBody)
+{
+    const int now = GetWorldBase()->GetSegmentTimeCounter();
+    const int left = nCanAttackTime + N_MAXIMUM_HIT_FRAME - now;
+    const float speed = AITile2Meter(lpUnit->GetSpeed());
+    if (left <= 0 || speed <= 0)
+        return false;
+    const auto from = lpUnit->GetCP();
+    if (fabs(pTarget->GetFuturePosition(left + now) - from) - fpHitDist >= left * speed)
+        return false;
+    // Отряд на краю досягаемости держит бег, враги ведут погоню как раньше.
+    return !bBody || Navigation::CanSettleInChase(L1IsIdle() || !lpUnit->GetOwner(),
+        distanceXY2(pTarget->GetTargetCP(), from), distanceXY2(pTarget->GetFuturePosition(now + 1), from),
+        distanceXY2(pTarget->GetFuturePosition(now + Navigation::ChaseRestTicks), from), sqr(fpHitDist));
+}
+// Стрелок и маг не стоят внутри своего, отходят на ближайшее свободное место.
+bool CUnitServer::StepAside()
+{
+    if (stepAside && L1IsMoving())
+        return true;
+    auto &world = *(CWorldServer *)GetWorld();
+    auto &nav = world.aiMap.Navigation();
+    const auto now = unsigned(world.GetSegmentTimeCounter());
+    if (L1IsMoving() || now < nextApproach)
+        return false;
+    nextApproach = now + 15 + lpUnit->GetID() % 4;
+    Navigation::Location place;
+    if (!nav.StandsInside(lpUnit) || !nav.FreeNear(lpUnit, nav.Position(lpUnit, world.aiMap), 3.f, place) ||
+        !L1StartMove(CPlot3D(place.position.x, place.position.y, 0), 5.f, &place) || !L1IsMoving())
+    {
+        bL1MovementFailed = false;
+        return false;
+    }
+    stepAside = true;
+    return true;
+}
+// До выбранного места не дойти. Несколько неудач подряд отменяют удар, и боец выбирает другую цель.
+void CUnitServer::ApproachFailed()
+{
+    auto &world = *(CWorldServer *)GetWorld();
+    world.aiMap.Navigation().RejectPlace(lpUnit);
+    const auto now = unsigned(world.GetSegmentTimeCounter());
+    approachFailed = now;
+    nextApproach = now + 4;
+    if (!curCommand.pTarget.IsEmpty())
+    {
+        blockedApproach = crowdedTarget = curCommand.pTarget->GetID();
+        crowdedCheck = now + 10;
+    }
+    if (++approachFails >= 4)
+    {
+        approachFails = 0;
+        LogChaseStop("no_path");
+        if (!curCommand.pTarget.IsEmpty())
+        {
+            auto &nav = world.aiMap.Navigation();
+            const auto cp = curCommand.pTarget->GetCP();
+            const float reach = GetHitDist(curCommand);
+            GameJournal::Event("NAV", "attack_failed", "unit=%d target=%d reach=%.3f %s", lpUnit->GetID(), blockedApproach, reach, nav.Whereabouts(lpUnit).c_str());
+            nav.ExplainRefusal(lpUnit, nav.Position(lpUnit, world.aiMap), {cp.x, cp.y, world.aiMap.GetTileHeight(cp)}, reach, "no_place");
+        }
+        L1StopMovement(true);
+        return;
+    }
+    bL1MovementFailed = false;
+    if (!L1IsIdle())
+        L1StartIdle();
+}
+// Ближний бой: занять место у цели и бить, а если мест нет, ждать вторым рядом.
+void CUnitServer::ApproachBody(CUnit *pTarget)
+{
+    auto &world = *(CWorldServer *)GetWorld();
+    auto &nav = world.aiMap.Navigation();
+    const auto now = unsigned(world.GetSegmentTimeCounter());
+    const auto from = lpUnit->GetCP(), at = pTarget->GetCP();
+    const float reach = GetHitDist(curCommand), distance = sqrtf(distanceXY2(from, at));
+    if (approachTarget != pTarget->GetID())
+    {
+        approachTarget = pTarget->GetID();
+        approachFails = 0;
+        nextApproach = standAnyway = 0;
+        blockedApproach = -1;
+        nav.LeavePlace(lpUnit->GetID());
+    }
+    else if (approachFails && now - approachFailed > 90)
+        approachFails = 0;
+
+    const bool leave = MustLeavePlace(pTarget);
+    if (!leave && (pTarget->IsMoving() ? RestsBeforeHit(pTarget, reach, true)
+                                       : distance <= reach && AttackIsDirect(curCommand, pTarget->GetTargetCP(), int(now))))
+    {
+        if (distance <= reach)
+        {
+            blockedApproach = -1;
+            approachFails = 0;
+        }
+        L1StartIdle();
+        LogChaseStop("rest");
+        return;
+    }
+    // Место выбирается несколько раз в секунду, а не на каждом шаге игры.
+    if (now < nextApproach && !(pTarget->IsMoving() && L1IsFree()))
+    {
+        if (L1IsFree())
+            L1StartIdle();
+        return;
+    }
+    Navigation::Location place;
+    const auto kind = nav.TakePlace(lpUnit, pTarget, reach, place);
+    const bool front = kind == NavigationWorld::PlaceKind::Front;
+    nextApproach = now + (front ? 8 : 15) + lpUnit->GetID() % 3;
+    if (kind == NavigationWorld::PlaceKind::None)
+    {
+        blockedApproach = pTarget->GetID();
+        if (distance > reach)
+        {
+            ApproachFailed();
+            return;
+        }
+        // Отойти некуда: бить отсюда.
+        standAnyway = now + 30;
+        L1StartIdle();
+        return;
+    }
+    blockedApproach = front ? -1 : pTarget->GetID();
+    if (!front)
+    {
+        crowdedTarget = pTarget->GetID();
+        crowdedCheck = now + 10;
+    }
+    else if (crowdedTarget == pTarget->GetID())
+        crowdedTarget = -1;
+    // К бегущей цели идём туда, где её место будет.
+    if (pTarget->IsMoving())
+    {
+        const auto away = at - from;
+        float speed = AITile2Meter(lpUnit->GetSpeed());
+        if (distance > .01f)
+            speed += AITile2Meter(pTarget->GetSpeed()) * (away.x * pTarget->GetYAxis().x + away.y * pTarget->GetYAxis().y) / distance;
+        int ahead = std::clamp(int((distance - reach) / Max(.05f, speed)), 2, 64);
+        if (lpUnit->GetOwner() && distanceXY2(pTarget->GetFuturePosition(int(now) + Navigation::ChaseRestTicks), from) > distanceXY2(at, from))
+            ahead = Max(ahead, Navigation::ChaseLead(distance, nav.CollisionRadius(lpUnit) + nav.CollisionRadius(pTarget), speed));
+        const auto future = pTarget->GetFuturePosition(int(now) + ahead);
+        Navigation::Location shifted;
+        if (nav.Accessible(lpUnit, {place.position.x + future.x - at.x, place.position.y + future.y - at.y, place.position.z}, .5f, shifted))
+            place = shifted;
+    }
+    const float left = std::hypot(place.position.x - from.x, place.position.y - from.y);
+    if (left < .1f)
+    {
+        if (distance <= reach)
+            standAnyway = now + 30;
+        // Второй ряд отдыхает лицом к цели.
+        const CPlot3D look(at.x - from.x, at.y - from.y, 0);
+        const auto facing = -lpUnit->GetYAxis();
+        if (distance > .01f && (look.x * facing.x + look.y * facing.y) / distance < .8f)
+            L1StartRotate(look, 0);
+        else
+            L1StartIdle();
+        return;
+    }
+    if (L1IsMoving() && std::hypot(place.position.x - path.ptDestination.x, place.position.y - path.ptDestination.y) < .1f + left * .1f)
+        return;
+    if (!L1StartMove(CPlot3D(place.position.x, place.position.y, 0), lpUnit->GetMaxAttackPathLength(distance) + 5, &place))
+        ApproachFailed();
 }
 
 void CUnitServer::MoveToTarget()
 {
     CorePerf::Timer timing(CorePerf::CombatApproach);
     CPlot3D ptDest;
-    float fpDistance, fpSpeed, fpChaseTime, fpHitDist;
+    float fpHitDist;
     CWorldServer *pWS = (CWorldServer *)GetWorldBase();
-    int nCurSegment = pWS->GetSegmentTimeCounter(), nTimeToHit, nForwardTime;
+    int nCurSegment = pWS->GetSegmentTimeCounter(), nForwardTime;
 
     // Preserve a terminal failure until ExecAttack hands it to the AI.
     if(L1IsMoveFailed())return;
-    blockedApproach=-1;
     lpUnit->bNeedFastPath = TRUE;
     // if we need to move to the point of use or point of cast destination
     if (curCommand.HasPointOfUse() || curCommand.pTarget.IsEmpty())
@@ -1158,42 +1332,26 @@ void CUnitServer::MoveToTarget()
     CMapObject *pTarget = curCommand.pTarget;
     const bool bodyMelee = curCommand.IsAttack() && pTarget->WhoAmI() == HPC_UNIT &&
                            HasBodyMeleeAttack();
-    const bool overlapping = bodyMelee && MustLeaveOverlap((CUnit *)pTarget);
+    if (bodyMelee)
+    {
+        ApproachBody((CUnit *)pTarget);
+        return;
+    }
     fpHitDist = GetHitDist(curCommand);
+    if (StepAside())
+        return;
     CPlot3D ptTargetPos = pTarget->GetTargetCP();
-    if (!overlapping && !pTarget->IsMoving() && distanceXY2(ptTargetPos, lpUnit->GetCP()) <= sqr(fpHitDist) &&
+    if (!pTarget->IsMoving() && distanceXY2(ptTargetPos, lpUnit->GetCP()) <= sqr(fpHitDist) &&
         AttackIsDirect(curCommand, ptTargetPos, nCurSegment))
     {
         L1StartIdle();
-        LogChaseStop("rest");
         return;
     }
     // проверим, надо ли бежать за движущейсся целью или мы и так успеем и можно отдохнуть
-    if (pTarget->IsMoving() && !overlapping)
+    if (pTarget->IsMoving() && RestsBeforeHit(pTarget, fpHitDist, false))
     {
-        nTimeToHit = nCanAttackTime + N_MAXIMUM_HIT_FRAME - nCurSegment;
-        if (nTimeToHit > 0)
-        {
-            fpDistance = fabs(pTarget->GetFuturePosition(nTimeToHit + nCurSegment) -
-                              lpUnit->GetCP());
-            fpSpeed = AITile2Meter(lpUnit->GetSpeed());
-            if (fpSpeed > 0)
-            {
-                fpChaseTime = (fpDistance - fpHitDist) / fpSpeed;
-                // Only the party holds its run at the edge of reach, the enemies chase as before.
-                if (fpChaseTime < nTimeToHit && (!bodyMelee || Navigation::CanSettleInChase(
-                        L1IsIdle() || !CrowdPlayer(),
-                        distanceXY2(ptTargetPos,lpUnit->GetCP()),
-                        distanceXY2(pTarget->GetFuturePosition(nCurSegment+1),lpUnit->GetCP()),
-                        distanceXY2(pTarget->GetFuturePosition(nCurSegment+Navigation::ChaseRestTicks),lpUnit->GetCP()),
-                        sqr(fpHitDist))))
-                {
-                    L1StartIdle();
-                    LogChaseStop("rest");
-                    return;
-                }
-            }
-        }
+        L1StartIdle();
+        return;
     }
     // move to target
     if (L1IsFree() || L1IsIdle() || nMoveToTargetTime - nCurSegment < 16)
@@ -1208,21 +1366,12 @@ void CUnitServer::MoveToTarget()
                 ptDir /= fpDirLeng;
             fpMaxSpeed += pTarget->GetSpeed() * (ptDir * pTarget->GetYAxis());
         }
-        const float fpClosing = AITile2Meter(fpMaxSpeed);
         fpMaxSpeed = Max(0.1f, fpMaxSpeed);
         nForwardTime = Min(64, Float2Int((fpTargetDist - fpHitDist) / fpMaxSpeed)); // 0.1f ) );
         nForwardTime = Max(2, nForwardTime);
-        if (bodyMelee && CrowdPlayer() && pTarget->IsMoving() &&
-            distanceXY2(pTarget->GetFuturePosition(nCurSegment + Navigation::ChaseRestTicks), lpUnit->GetCP()) >
-                distanceXY2(pTarget->GetCP(), lpUnit->GetCP()))
-        {
-            auto &nav = pWS->aiMap.Navigation();
-            nForwardTime = Max(nForwardTime, Navigation::ChaseLead(fpTargetDist,
-                nav.CollisionRadius(lpUnit) + nav.CollisionRadius((CUnit *)pTarget), fpClosing));
-        }
         ptDest = pTarget->GetFuturePosition(nCurSegment + nForwardTime);
         if (L1IsMoving() &&
-            distanceXY2(ptDest, path.ptDestination) < sqr(0.1f + fpTargetDist * 0.1f + (bodyMelee ? fpHitDist : 0.f)))
+            distanceXY2(ptDest, path.ptDestination) < sqr(0.1f + fpTargetDist * 0.1f)) 
         {
             // set maximal path length
             path.ptDestination.z = lpUnit->GetMaxAttackPathLength(fpTargetDist) + 5;
@@ -1232,49 +1381,17 @@ void CUnitServer::MoveToTarget()
         float fpMaxPathLength = lpUnit->GetMaxAttackPathLength(fpTargetDist) + 5;
         // если до цели дойти нельзя, то облом
         bool bGraphRebuild = theWorldServer.aiMap.SetGraphRebuild(false);
-        if (bodyMelee || distanceXY2(lpUnit->cp, ptDest) > 0.1f)
+        if (distanceXY2(lpUnit->cp, ptDest) > 0.1f)
         {
             CPlot3D ptPathDest(lpUnit->GetCP() * 0.001f + ptDest * 0.999f);
             ptPathDest.z = ptDest.z;
-            Navigation::Location approach;
-            bool found = true;
-            if (bodyMelee)
-            {
-                bool deferred = false;
-                auto wait=Navigation::ApproachWait::Blocked;
-                found = pWS->aiMap.Navigation().AttackPosition(lpUnit, (CUnit *)pTarget,
-                    {ptDest.x, ptDest.y, 0}, fpHitDist, fpMaxPathLength, approach, &deferred,false,&wait);
-                if (deferred) {
-                    if(wait==Navigation::ApproachWait::Blocked)blockedApproach=pTarget->GetID();
-                    if(RuntimeDiagnostics::Enabled())
-                        LogChaseStop(wait==Navigation::ApproachWait::Queue?"queue":
-                                     wait==Navigation::ApproachWait::Updating?"updating":"no_path");
-                    theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
-                    return;
-                }
-                if (found)
-                {
-                    ptPathDest.x = approach.position.x;
-                    ptPathDest.y = approach.position.y;
-                }
-            }
-            else
-                theWorldServer.aiMap.RemoveObject(pTarget);
-            if (!found) {
-                blockedApproach=pTarget->GetID();
-                LogChaseStop("no_path");
-                GameJournal::Event("NAV","attack_failed","unit=%d target=%d reason=no_free_destination reach=%.3f %s",lpUnit->GetID(),pTarget->GetID(),fpHitDist,theWorldServer.aiMap.Navigation().Whereabouts(lpUnit).c_str());
-                auto& nav=theWorldServer.aiMap.Navigation();const auto cp=pTarget->GetCP();
-                nav.ExplainRefusal(lpUnit,nav.Position(lpUnit,theWorldServer.aiMap),{cp.x,cp.y,theWorldServer.aiMap.GetTileHeight(cp)},fpHitDist,"no_place");
-                theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
-                L1StopMovement(true);return;
-            }
-            if (!L1StartMove(ptPathDest, fpMaxPathLength, bodyMelee && found ? &approach : nullptr))
+            theWorldServer.aiMap.RemoveObject(pTarget);
+            if (!L1StartMove(ptPathDest, fpMaxPathLength))
             {
                 LogChaseStop("no_path");
                 L1SetMoveFailed();
             }
-            if (!bodyMelee)theWorldServer.aiMap.AddObject(pTarget);
+            theWorldServer.aiMap.AddObject(pTarget);
             theWorldServer.aiMap.SetGraphRebuild(bGraphRebuild);
             // если к цели нельзя подойти достаточно близко, то облом
             if (!path.navigationPending && distanceXY2(ptDest, path.GetFinalPoint()) > sqr(fpHitDist))
@@ -1639,14 +1756,15 @@ bool CUnitServer::FindAttackPath(SUnitCommand &cmd, DWORD dwPositiveAck)
             auto& nav=map.Navigation();
             auto* target=static_cast<CUnit*>(victim);
             Navigation::Location place;
-            if (nav.AttackPosition(lpUnit,target,nav.Position(target,map),GetHitDist(cmd),1.e6f,place,&pending,true))
+            // Место предварительное: к занятой цели боец всё равно пойдёт и встанет вторым рядом.
+            if (nav.TakePlace(lpUnit,target,GetHitDist(cmd),place,true)==NavigationWorld::PlaceKind::Front)
             {
                 SAIPath preview;
                 const CPlot3D end(place.position.x,place.position.y,0);
                 bCanAttack=LowFindPath(end,preview,TRUE,1.e6f,Navigation::GoalPolicy::Exact,&place);
                 if (bCanAttack && !preview.navigationPending) preview.GetWholeRoute(showPath);
             }
-            else bCanAttack=pending;
+            else bCanAttack=nav.Reachable(lpUnit,target,1.e6f,GetHitDist(cmd));
         }
         else
         if (!cmd.HasPointOfUse())
@@ -1719,7 +1837,7 @@ void CUnitServer::ShowFoundMovePath(SAIPath &move, bool bFound)
     {
         ShowFoundPath(full, move.ptDestination, CPlayer::PPT_NOPATH, CPlayer::PPR_FAILED);
         if (!logic.GetPlayerLeader())
-            InformPathNotFound(ACK_HERO_REFUSE_PATH_NOT_FOUND, move.ptDestination, 0);
+            InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
     }
     else
     {
@@ -1735,7 +1853,7 @@ void CUnitServer::ShowFoundMovePath(SAIPath &move, bool bFound)
         {
             ShowFoundPath(full, move.ptDestination, CPlayer::PPT_MOVE, CPlayer::PPR_FAILED);
             if (!logic.GetPlayerLeader())
-                InformPathNotFound(ACK_HERO_REFUSE_PATH_NOT_FOUND, move.ptDestination, 0);
+                InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
         }
     }
 }

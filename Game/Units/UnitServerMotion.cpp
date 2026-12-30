@@ -180,64 +180,28 @@ void CUnitServer::L1StartSuffer()
     L0FreezeMovement(true);
 }
 /////////////////////////////////////////////////////////////////////////////////////
-bool CUnitServer::CrowdShift(const Navigation::Location& support, int stronger)
+// Точка приказа занята стоящим: берётся ближайшая свободная рядом.
+bool CUnitServer::FreeDestination(Navigation::Point goal, Navigation::Location &result)
 {
-    if(HasNoCommand()&&!L1IsAttacking()&&currentPose.pose==UP_STAND&&!bL1PlayingSuffer&&!lpUnit->CheckFlag(UNIT_STUN)) {
-        if(L1IsMoving())return true;
-        // Idle allies take an ordinary short walk, then resume their AI.
-        return L1StartMove(CPlot3D(support.position.x,support.position.y,1.e6f),1.e6f,&support);
+    auto &nav = static_cast<CWorldServer *>(GetWorld())->aiMap.Navigation();
+    CMapObject *object = curCommand.pTarget;
+    if (object && !curCommand.IsMove())
+    {
+        // Место у живой цели выбирает ApproachBody.
+        if (object->WhoAmI() == HPC_UNIT && !curCommand.HasPointOfUse())
+            return false;
+        const auto cp = object->GetCP();
+        return nav.FreeNear(lpUnit, curCommand.HasPointOfUse() ? goal : Navigation::Point{cp.x, cp.y, goal.z},
+                            GetHitDist(curCommand), result);
     }
-    if(L1IsAttacking()&&!curCommand.pTarget.IsEmpty()) {
-        const auto target=curCommand.pTarget->GetFuturePosition(level1Command.nHitTime);
-        const float dx=support.position.x-target.x,dy=support.position.y-target.y;
-        if(dx*dx+dy*dy>=level1Command.fpHitDist2)return false;
-    }
-    if(!crowdSlide.Active())
-        GameJournal::Event("NAV","body_slide","unit=%d stronger=%d to=(%.3f,%.3f) attacking=%d %s",lpUnit->GetID(),stronger,support.position.x,support.position.y,
-                           int(L1IsAttacking()),static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation().Whereabouts(lpUnit).c_str());
-    crowdSlide.Begin(support);
-    crowdStronger=stronger;
-    return true;
+    return nav.FreeNear(lpUnit, goal, nav.CollisionRadius(lpUnit) + 2.5f, result);
 }
-void CUnitServer::CrowdSlideStep()
+float CUnitServer::TargetReach()
 {
-    auto& map=static_cast<CWorldServer*>(GetWorld())->aiMap;
-    auto& nav=map.Navigation();
-    const auto from=nav.Position(lpUnit,map);
-    const auto to=crowdSlide.Next(from);
-    Navigation::Location support;
-    const CPlot3D point(to.x,to.y,lpUnit->GetCP().z);
-    Navigation::BodyPolicy bodies;bodies.ignored[0]=crowdStronger;bodies.count=1;
-    const bool moved=nav.Step(lpUnit,from,to,support)&&
-               !map.CheckCircleCollision(lpUnit,point,&support,true,&bodies)&&
-               map.MoveObject(lpUnit,CPlot3D(support.position.x,support.position.y,point.z));
-    if(moved)lpUnit->navLocation=support;
-    else crowdSlide.Stop();
-    // Preserve commands and attack timing. A displaced walker replans at the end.
-    if(L1IsMoving()) {
-        path.navigationPending=true;
-        path.curSegment.SetStartPos(lpUnit->GetCP(),-lpUnit->GetYAxis(),GetWorldBase()->GetSegmentTimeCounter());
-    } else path.curSegment.RelocateStart(lpUnit->GetCP());
-    lpUnit->SetUpdateMask(CMapObject::VLD_MASK_POSROT);
-    lpUnit->LowNewRoute();
-}
-bool CUnitServer::CrowdDestination(Navigation::Point goal,float maxLength,Navigation::Location& result)
-{
-    auto& nav=static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation();
-    CMapObject* object=curCommand.pTarget;
-    if(object&&!curCommand.IsMove()) {
-        const float reach=GetHitDist(curCommand);
-        // MoveToTarget owns attack positions. Let NewPath retain the original reach.
-        if(object->WhoAmI()==HPC_UNIT&&!curCommand.HasPointOfUse())return false;
-        const auto cp=object->GetCP();
-        const Navigation::Point center=curCommand.HasPointOfUse()?goal:Navigation::Point{cp.x,cp.y,goal.z};
-        return nav.FreePosition(lpUnit,center,0,reach,maxLength,result);
-    }
-    auto& map=static_cast<CWorldServer*>(GetWorld())->aiMap;
-    Navigation::Location support;nav.Support(lpUnit,goal,support);
-    auto* blocker=map.CheckCircleCollision(lpUnit,CPlot3D(goal.x,goal.y,lpUnit->GetCP().z),&support,false);
-    const float outer=nav.CollisionRadius(lpUnit)+(blocker?nav.CollisionRadius(blocker):nav.CollisionRadius(lpUnit))+AITile2Meter(1.f);
-    return nav.FreePosition(lpUnit,goal,0,outer,maxLength,result);
+    if (curCommand.pTarget.IsEmpty() || curCommand.IsMove() ||
+        (curCommand.IsAttack() && curCommand.pTarget->WhoAmI() == HPC_UNIT && HasBodyMeleeAttack()))
+        return 0;
+    return GetHitDist(curCommand);
 }
 void CUnitServer::L1StandStill()
 {
@@ -250,9 +214,8 @@ void CUnitServer::L1StandStill()
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::L1StopMovement(bool bFailed)
 {
-    detourRetry = {};
     navigationRejects=navigationWait=0;
-    static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation().Stop(lpUnit->GetID());
+    stepAside=false;
     if(path.curSegment.GetMoveType()==CAIFullRoute::Rotate) {
         const auto facing=-lpUnit->GetYAxis();
         if (RuntimeDiagnostics::Enabled()) GameJournal::Event("UNIT", "turn_finished","unit=%d failed=%d requested=%.6f actual=%.6f",
@@ -347,7 +310,7 @@ bool CUnitServer::ProcessScriptWindAttack()
         auto dest=target->GetCP();Navigation::Location support;const Navigation::Location* goal=nullptr;
         const bool bodyMelee=target->WhoAmI()==HPC_UNIT&&!HasRangedAttack()&&GetCurrentWeaponType()!=RPGWST_MAGIC;
         if(bodyMelee) {
-            if(!static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation().AttackPosition(lpUnit,static_cast<CUnit*>(target),{dest.x,dest.y,0},GetHitDist(test),1.e6f,support)){clear();return false;}
+            if(static_cast<CWorldServer*>(GetWorld())->aiMap.Navigation().TakePlace(lpUnit,static_cast<CUnit*>(target),GetHitDist(test),support,true)!=NavigationWorld::PlaceKind::Front){clear();return false;}
             dest.x=support.position.x;dest.y=support.position.y;goal=&support;
         } else if(auto* targetUnit=dynamic_cast<CUnit*>(target)){support=targetUnit->navLocation;goal=&support;}
         CmdMoveTo(dest,run,false,1.e6f,goal);nextCommand.windApproach=true;
@@ -376,7 +339,7 @@ bool CUnitServer::TurnScriptPath(float radians)
         // A player motivation may already contain a newly queued click.
         if(nextCommand.IsEmpty())if(auto* player=logic.GetPlayer())player->TurnMoveGoal(oldGoal,goal);
     }
-    navigationWait=navigationRejects=0;map.Navigation().Stop(lpUnit->GetID());lpUnit->LowNewRoute();return true;
+    navigationWait=navigationRejects=0;lpUnit->LowNewRoute();return true;
 }
 bool CUnitServer::RestoreNavigation(bool invalidate)
 {
@@ -415,41 +378,13 @@ void CUnitServer::L1ExecMove()
     bool bConvertLocks = false, bPathFound;
     int nTime = pWS->GetSegmentTimeCounter();
     CAIFullRoute &segment = path.curSegment;
-    if (crowdSlide.Active()) return; // makes way for a stronger ally, the route waits
 
-    auto canWait = [&]() {
-        if (!nextCommand.IsEmpty() || !(curCommand.IsMove() || curCommand.IsSkill()) ||
-            path.navigationTurned || curCommand.windApproach) return false;
-        return lpUnit->GetOwner() != nullptr;
-    };
-    auto pauseRoute = [&]() {
-        segment.Freeze(1);
-        lpUnit->SetUpdateMask(CMapObject::VLD_MASK_ROUTE);
+    auto stand = [&]() {
         L0Freeze(false);
         LowSetMoving(FALSE);
         L0StartAnimation(*GetIdleAnimation());
         bL1MoveAnimationSet=false;
     };
-    // Stops in mid-step: such waits last a few ticks, a change to the idle pose would flicker.
-    // L0Segment shifts the route and the animation of a frozen unit.
-    auto holdStep = [&]() {
-        if (rpgUnitStats.dwLocomotion == 2 || rpgUnitStats.dwLocomotion == 3)
-            L0FreezeMovement(true);
-        else
-            L0Freeze(true);
-        LowSetMoving(FALSE);
-    };
-    if (detourRetry.attempts) {
-        const auto action = detourRetry.Decide(unsigned(nTime),canWait());
-        if (action == Navigation::DetourRetry::Action::Cancel) {
-            L1StopMovement(nextCommand.IsEmpty());
-            return;
-        }
-        if (action == Navigation::DetourRetry::Action::Wait) {
-            pauseRoute();
-            return;
-        }
-    }
 
     NavigationWorld::Movement movement;
     const auto from=pWS->aiMap.Navigation().Position(lpUnit,pWS->aiMap);
@@ -458,20 +393,10 @@ void CUnitServer::L1ExecMove()
     vec=CPlot3D(movement.direction.x,movement.direction.y,0);
     bRotating=movement.rotating;bSegmentFinished=movement.finished;fpSpeed=movement.speed;
 
-    if (!accepted && movement.blocker >= 0 &&
-        detourRetry.Schedule(unsigned(nTime),canWait())) {
-        GameJournal::Event("NAV","queue_retry","unit=%d blocker=%d retry=%u tick=%d %s",
-                           lpUnit->GetID(),movement.blocker,detourRetry.attempts,nTime,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
-        pauseRoute();
-        return;
-    }
-    if(movement.following) {
-        holdStep();
-        return;
-    }
     if(movement.waiting) {
-        pauseRoute();
-        if(navigationWait==1)GameJournal::Event("NAV","queue_wait","unit=%d blocker=%d %s",lpUnit->GetID(),movement.blocker,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
+        // Короткая остановка: ноги замирают сами, поза ожидания на доли секунды только мигала бы.
+        if(!navigationWait||navigationWait>8)stand();
+        if(navigationWait==1)GameJournal::Event("NAV","blocked","unit=%d blocker=%d %s",lpUnit->GetID(),movement.blocker,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
         return;
     }
 
@@ -515,8 +440,11 @@ void CUnitServer::L1ExecMove()
             lpUnit->SetUpdateMask(CMapObject::VLD_MASK_POSROT);lpUnit->LowNewRoute();return;
         }
         if(movement.blocker>=0) {
-            GameJournal::Event("NAV","queue_stopped","unit=%d blocker=%d reason=no_detour goal=(%.3f,%.3f) %s",lpUnit->GetID(),movement.blocker,path.ptDestination.x,path.ptDestination.y,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
-            L1StopMovement(true);L0Freeze(false);L0StartAnimation(*GetIdleAnimation());return;
+            GameJournal::Event("NAV","blocked_stop","unit=%d blocker=%d goal=(%.3f,%.3f) %s",lpUnit->GetID(),movement.blocker,path.ptDestination.x,path.ptDestination.y,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
+            const bool melee=curCommand.IsAttack()&&!curCommand.pTarget.IsEmpty()&&curCommand.pTarget->WhoAmI()==HPC_UNIT&&HasBodyMeleeAttack();
+            L1StopMovement(!melee);stand();
+            if(melee)ApproachFailed();
+            return;
         }
         path.ClearCalcedPath();
         if(++navigationRejects>1) {
@@ -569,7 +497,6 @@ void CUnitServer::L1ExecMove()
             lpUnit->navLocation=support;
             if(std::hypot(support.position.x-from.x,support.position.y-from.y)>.001f) {
                 navigationRejects=0;
-                detourRetry={};
             }
         }
         else lock=AI_LOCK_STATIC;
@@ -611,7 +538,8 @@ void CUnitServer::L1ExecMove()
             break;
         case AI_LOCK_DYNAMIC:
             // подождем, пока динамический лок от движущегося юнита снимут
-            holdStep();
+            L0Freeze(true);
+            LowSetMoving(FALSE);
             break;
         }
     }
@@ -744,15 +672,19 @@ bool CUnitServer::L1StartMove(const CPlot3D &ptTarget, float fpMaxPathLength, co
     nL1RunFailCounter = 0;
     L1NewPathSegment();
     L1SetPhase(UL1_MOVE);
-    if (bL1MoveAnimationSet)
-    {
-        SL0AnimationSeq move(*GetMoveAnimation()), tek;
-        L0GetAnimation(tek);
-        if (tek.animations.GetSize() != 1 || move.animations.GetSize() != 1 ||
-            tek.GetCycleId(0) != move.GetCycleId(0))
-            L0StartAnimation(move);
-    }
+    RefreshMoveAnimation();
     return true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+void CUnitServer::RefreshMoveAnimation()
+{
+    if (!bL1MoveAnimationSet)
+        return;
+    SL0AnimationSeq move(*GetMoveAnimation()), tek;
+    L0GetAnimation(tek);
+    if (tek.animations.GetSize() != 1 || move.animations.GetSize() != 1 ||
+        tek.GetCycleId(0) != move.GetCycleId(0))
+        L0StartAnimation(move);
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::L1SpeedChanged()
@@ -830,7 +762,6 @@ void CUnitServer::L1Segment()
         if (ModAttackTiming::CancelFailedRecheck(mod && mod->CombatSetting("DisableRunaway") != 0))
             L1CancelAttack();
     }
-    if (crowdSlide.Active()) CrowdSlideStep();
     // а не застанили ли нас ?
     if (lpUnit->CheckFlag(UNIT_STUN))
     {
@@ -860,11 +791,10 @@ void CUnitServer::L1Segment()
         L1ChangeWeapon();
         if (bL1SpeedChanged)
         {
-            if(path.navigationTurned) {
-                lpUnit->walker.RestartAt(path.curSegment,lpUnit,GetWorldBase()->GetSegmentTimeCounter()-1);
-                bL1SpeedChanged=false;lpUnit->LowNewRoute();
-            } else if (!L1StartMove(path.ptDestination, path.ptDestination.z))
-                break;
+            // Маршрут прежний, меняется только скорость: искать путь заново не нужно.
+            bL1SpeedChanged = false;
+            lpUnit->LowNewRoute();
+            RefreshMoveAnimation();
         }
         L1ExecMove();
         break;

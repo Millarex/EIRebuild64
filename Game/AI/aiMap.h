@@ -29,7 +29,7 @@ const int N_AI_MAX_HEIGHT = 0x1FF;        // max integer height in SAITile
 const int N_AI_MAX_DEPTH = 0x3E;          // max depth in SAITile
 const int N_AI_MAX_OBJECT_HEIGHT = 1020;  // max obstacle height for ai map objects
 const int N_AI_MAX_WAVE_SEARCH_LENG = 24; // максимальный путь в тайлах, рассчитываемый волной
-const int N_AI_MAX_SEGMENT_SIZE = 32;     // максимальное количество узлов в одном сегменте
+const int N_AI_MAX_SEGMENT_SIZE = 128;    // максимальное количество узлов в одном сегменте
 const int N_AI_MAX_DISTANCE_FROM_GRAPH_PATH =
     10;                               // не должно быть больше 2*N_AI_GRAPH_CELL_SIZE
                                       // и должно быть много меньше N_MAP_WAVE_SEARCH_SIZE
@@ -649,7 +649,9 @@ public:
     bool CanMoveTo(CUnit *pUnit, int nX, int nY, EAILock &res);
     // bool IsStaticLocked( int nUnitClass, int nX, int nY );
     // проверить на столкновение с другими юнитами по кругам ( TRUE если сталкивается )
-    CUnit *CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support = nullptr, bool allowEscape = true,const Navigation::BodyPolicy* bodies=nullptr,bool planning=false,CUnitList* gathered=nullptr);
+    CUnit *CheckCircleCollision(CUnit *pUnit, const CPlot3D &newPos, const Navigation::Location *support = nullptr, bool allowEscape = true,bool planning=false,CUnitList* gathered=nullptr);
+    // Тела на разной высоте друг другу не мешают.
+    bool SameLevel(CUnit *pUnit, const Navigation::Location &support, CUnit *pOther);
     // конвертировать динамические блокировки в статические и обратно в районе ptPlace
     void ConvertLocks(const CPlot3D &ptPlace, bool bLock);
     // bool IsWideUnit( int nUnitClass ) { return nUnitClass >= 5; }

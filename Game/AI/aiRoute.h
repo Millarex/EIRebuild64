@@ -1,9 +1,8 @@
 #pragma once
 #include "../Save/SaveSchema.h"
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 #include "../Math/Plot.h"
-#include "../Math/Spline.h"
-#include "../Math/Plot.h"
+#include "../../Navigation/Steering.h"
 #include "aiPathFinder.h"
 #include "../Save/SaveLoader.h"
 
@@ -16,12 +15,12 @@
  *>	Copyright (c) 1998, Nival Enterntainemnt
  **********************************************************************/
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 class CUpdateHistory;
 class CWorldBase;
 class CUnit;
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 const short N_RT_WATER_FLAG = 1;
 const short N_RT_NORUN = 2;
 const WORD N_RT_SPEED = 512;
@@ -77,7 +76,7 @@ inline int Is8Connected(const SRouteUnit &a, const SRouteUnit &b)
 {
     return abs(int(a.wX) - int(b.wX)) <= 1 && abs(int(a.wY) - int(b.wY)) <= 1;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // тайловый маршрут
 class CAIRoute
 {
@@ -120,7 +119,7 @@ public:
     void Store(CSave &file) = delete;
 };
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // описание маршрута для передачи по сети и выполнения CRouteWalker`om, помимо маршрута
 // включает в себя точные начальное и конечное положения, а так же начальный угол поворота юнита
 // также используется для описания вырожденного движения - поворота, в этом случае route не
@@ -197,31 +196,15 @@ public:
     friend class CRouteWalker;
 };
 
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // Walker &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 inline float Distance(CPlot2D &a, CPlot2D &b)
 {
     return float(sqrt(sqr(a.x - b.x) + sqr(a.y - b.y)));
 }
 
-/////////////////////////////////////////////////////////////////////////////////////
-// один сегмент маршрута
-struct SRouteSegment
-{
-public:
-    void Load(SaveSchema::Reader &);
-    void Store(SaveSchema::Writer &) const;
-    CPlot2D start, startV;
-    CPlot2D finish, finishV;
-    float fpAlpha,
-        fpAlphaInc; // alpha - maximal alpha for the segment, alphainc - alpha increment per segment
-    void Load(CSave &) = delete;
-    void Store(CSave &) = delete;
-};
-
-/////////////////////////////////////////////////////////////////////////////////////
-// waypoint маршрута ( должны стоять на каждом тайле вдоль маршрута, сам путь проходит от одного
-// waypoint к другому )
+//////////////////////////////////////////////////////////////////////////////////////
+// Точки прежней ходьбы. Остались только для чтения сохранений.
 struct SWalkerWaypoint
 {
 public:
@@ -254,26 +237,7 @@ public:
     void Store(CSave &) = delete;
 };
 
-/////////////////////////////////////////////////////////////////////////////////////
-// используется для ускорения повторяющихся запросов
-struct SRouteSegmentCache
-{
-    SRouteSegment segment;
-    SPolynom3 polyX, polyY;
-    float fpStartTime, fpFinishTime;
-    int nSegment;
-
-    void Clear() { nSegment = -1; }
-    void CalcPolys();
-    void GetPos(float fpTime, CPlot3D &pos, CPlot3D &vec, float &fpSpeed);
-    bool IsValid(float fpTime) const
-    {
-        return nSegment != -1 && fpTime >= fpStartTime && fpTime <= fpFinishTime;
-    }
-    bool IsValid() const { return nSegment != -1; }
-    SRouteSegmentCache() { Clear(); }
-};
-/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////
 // класс, осуществляющий перемещение по маршруту
 class CRouteWalker
 {
@@ -281,54 +245,25 @@ public:
     void Load(SaveSchema::Reader &);
     void Store(SaveSchema::Writer &) const;
 private:
-    CAArray<SWalkerWaypoint> points;
-    CAArray<SWalkerTempPoint> tpoints;
-    CAArray<float, float> speeds;
+    Navigation::WalkLine line; // Маршрут в метрах. В сохранение не идёт, после загрузки строится заново.
     float fpBaseSpeed; // units characteristics
     float fpAngularSpeed;
     float fpActiveAngularSpeed = 0; // реальная угловая скорость поворота, используется для медленных
                                 // поворотов
     float fpStartAngle = 0, fpDeltaAngle = 0;
-    SRouteSegmentCache cache;
 
-    void Clear();
-    void MarkPoint(float fpX, float fpY) { tpoints.Add(SWalkerTempPoint(fpX, fpY)); }
-    void AddSpeed(float fpSpeed)
-    {
-        ASSERT(tpoints.GetSize() > 0);
-        tpoints[tpoints.GetSize() - 1].nNumber++;
-        speeds.Add(fpSpeed);
-    }
-    void MakeSegment(CPlot2D &start, CPlot2D &finish, int nCount, float fpStartMargin,
-                     float fpFinishMargin, int &nSpeedsCounter);
-    void LimitAngularSpeed(float fpMaxAngSpeed);
-    void CreateWaypointList();
-    // set tiles, locks for which is required for every point on the path
-    void SetCheckTiles(CAIFullRoute &route);
     void StartRotation(float fpX, float fpY, float fpAngSpeed = 0);
     bool GetRotation(float fpTime, CPlot3D &vec);
-    bool GetMovement(float fpTime, bool &bRotating, CPlot3D &pos, CPlot3D &vec, float &fpSpeed,
-                     int &nTileX, int &nTileY, const CAIRoute &support, float *supportZ);
-    void GetSegment(int N, SRouteSegment &segment)
-    {
-        segment.start = points[N].point;
-        segment.startV = points[N].speed;
-        segment.finish = points[N + 1].point;
-        segment.finishV = points[N + 1].speed;
-        segment.fpAlpha = Distance(segment.start, segment.finish);
-        segment.fpAlphaInc = points[N].fpSpeed;
-    }
-    int GetSegmentsNumber() { return static_cast<int>(points.GetSize() - 1); }
 
 public:
     CRouteWalker()
     {
-        Clear();
         fpBaseSpeed = 0.1f;
         fpAngularSpeed = 0.1f;
     }
     void CreateWalkerRoute(CAIFullRoute &route);
-    void RestartAt(CAIFullRoute& route,CUnit* unit,int tick);
+    Navigation::WalkLine &Line() { return line; }
+    float TurnSpeed() const { return fpAngularSpeed; }
     // time in segments, speed in tiles per segment, nTileX, nTileY - tile which should be free for
     // this motion nTileX == -1 if no lock check is required return FALSE in case of
     // movement/rotation if action is over
@@ -337,7 +272,6 @@ public:
     // новые скорости перемещения, если при этом не перерасчитать путь, то юнит переместится скачком
     void SetSpeeds(float fpMoveSpeed, float fpNewAngSpeed)
     {
-        cache.Clear();
         fpBaseSpeed = fpMoveSpeed;
         fpAngularSpeed = fpNewAngSpeed;
     }

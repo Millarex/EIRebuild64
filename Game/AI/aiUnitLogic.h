@@ -200,7 +200,6 @@ private:
     EAttackType GetSpellType(CSpell *pSpell);
     bool IsValidHealToCast(EAttackType type, bool bHealOnly);
     float GetMinimalDistance(CUnit *pUnit, EAttackType at);
-    void GetCurrentEnemy(CAIUnitLogic &logic, CEnemy &res);
     bool IsSafeAttack(CAIUnitLogic &logic, CEnemy &a);
     float CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster, CUnitList &units,
                          CUnit *pCurrentTarget, CUnit *pTarget, float fpLowBorder,
@@ -210,6 +209,7 @@ public:
     void Initialize(CUnit *pUnit);
     void RefreshSkillCache(CUnit*);
     bool HasWeaponSkills(CUnit*);
+    void GetCurrentEnemy(CAIUnitLogic &logic, CEnemy &res);
     bool ApplyCompanionChoice(CAIUnitLogic&, const CEnemy&, const char* path);
     void ReportCompanionDecision(CAIUnitLogic&, const CEnemy&, const char* path,
                                  const char* reason=nullptr);
@@ -419,6 +419,7 @@ private:
     CMapObjectPtr pTarget; // для припоминания врагов в revenge
     bool bRevenge;
     CAISpellCaster::CEnemy tempEnemy; // for temprorary storage only
+    unsigned nextChoice = 0; // цель выбирается несколько раз в секунду, а не на каждом шаге; не сохраняется
                                       // int nRelaxation, nCurrentRelaxStart;
 public:
     CUMAggression() { bRevenge = false; }
@@ -501,9 +502,15 @@ private:
     bool bRun;
     bool resumeCompanionAttack; // Transient order continuation; not saved.
     MeleePursuit::Order<ERPGHitLocations> pursuit{RPGHL_ALL,false};
+    // Враги закрыли дорогу. Не сохраняется: после загрузки счёт начинается заново.
+    MeleePursuit::Patience patience;
+    bool cornered = false; // приказ идти ждёт, пока герой пробивает себе дорогу
 
     void SeekTargets(CAIUnitLogic &logic);
     bool FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *current);
+    bool FightCornered(CAIUnitLogic &logic);
+    void ForgetFight() { cornered = false; patience.Reset(); } // новый приказ
+    CUnit *NearestAttacker(CAIUnitLogic &logic, CUnit *except);
     bool UpdateCompanionAttack(CAIUnitLogic &logic);
     void AddAttackedTargets(CAIUnitLogic &logic, CUnitList &targets);
     bool IsVisibleTarget(CAIUnitLogic &logic, CUnit *pUnit);

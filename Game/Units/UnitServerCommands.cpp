@@ -315,7 +315,6 @@ void CUnitServer::LcConvertPoses()
 // nextCommand заменияет curCommand
 void CUnitServer::LcStartNextCommand()
 {
-    detourRetry = {};
     curCommand = nextCommand;
     nextCommand.Clear();
     if (curCommand.bDoItFast && currentPose.pose != UP_STAND)
@@ -504,7 +503,7 @@ void CUnitServer::LcSegment()
                 bLcCommandFail = true;
                 // в follow не информировать о траблах
                 if (!logic.GetPlayerLeader())
-                    InformPathNotFound(ACK_HERO_REFUSE_PATH_NOT_FOUND, curCommand.ptTarget, 0);
+                    InformFailure(ACK_HERO_REFUSE_PATH_NOT_FOUND);
             }
             CmdWait();
             LcProcessNewCommand();

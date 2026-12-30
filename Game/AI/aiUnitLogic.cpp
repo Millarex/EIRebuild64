@@ -8,6 +8,7 @@
  **********************************************************************/
 #include "StdAfx.h"
 #include "MeleePursuit.h"
+#include "CrowdRules.h"
 #include "../Save/SaveSchema.h"
 #include "../Modding/ModNativeCrtRandom.h"
 static const char LOCAL_FILE[] = __FILE__;
@@ -594,6 +595,9 @@ float CAISpellCaster::CalcAttackCost(const CPlot3D &ptPreferred, CUnit *pCaster,
     case AT_WEAPON:
         wDamage = attack.attack.CalcDamage(pTUS->GetUnifiedDefendInfo());
         fpCost += wDamage * FP_C_DAMAGEMULT;
+        // У цели нет места: если рядом виден другой противник, враг пойдёт к нему.
+        if (!pCaster->GetOwner() && server && server->HasBodyMeleeAttack() && server->CrowdedOut(pTarget))
+            fpCost -= 1000;
         break;
     case AT_DIRECT_DAMAGE:
         wDamage = attack.attack.CalcDamage(pTUS->GetUnifiedDefendInfo());
@@ -1227,9 +1231,21 @@ int CUMAggression::GetPower(CAIUnitLogic &logic)
     {
         if (!logic.bEnemyVisible)
             return AI_NO_MOTIVATION_POWER;
+        CUnit *pSelf = logic.GetUnit();
+        const auto now = unsigned(theWorldServer.GetSegmentTimeCounter());
+        CUnit *pChosen = pTarget.IsEmpty() || pTarget->WhoAmI() != HPC_UNIT ? nullptr : (CUnit *)(CMapObject *)pTarget;
+        // Прежний выбор держится четверть секунды. Получивший отказ выбирает сразу.
+        if (now < nextChoice && pChosen && !pChosen->IsDead() && !logic.IsIgnored(pChosen) &&
+            !logic.GetUnitServer()->IsCmdFailed() && logic.IsAttacking() && logic.GetCurrentTarget() == pChosen &&
+            logic.environment.IsUnitVisible(pSelf, pChosen))
+        {
+            logic.caster.GetCurrentEnemy(logic, tempEnemy);
+            if (!tempEnemy.IsEmpty())
+                return 10000;
+        }
+        nextChoice = now + 7 + pSelf->GetID() % 3;
         // get closest target, not in ignored list
         static CUnitList targets;
-        CUnit *pSelf = logic.GetUnit();
         logic.environment.GetTarget(pSelf, targets);
         logic.caster.FindBestTarget(logic, tempEnemy, targets, pSelf->GetCP(), false);
         pTarget = tempEnemy;
@@ -1729,6 +1745,7 @@ bool CUMPlayer::DoPathExist(CAIUnitLogic &logic, const CPlot3D &ptSrc, const CPl
 void CUMPlayer::DoMoveTo(CAIUnitLogic &logic, const CPlot3D &ptTarget, bool bGroup, bool _bRun,
                          const CPlot3D &ptOffset)
 {
+    ForgetFight();
     resumeCompanionAttack = false;
     cmdState = PC_MOVE;
     ptSwarmTarget = ptTarget;
@@ -1747,6 +1764,7 @@ void CUMPlayer::DoMoveTo(CAIUnitLogic &logic, const CPlot3D &ptTarget, bool bGro
 void CUMPlayer::DoSwarm(CAIUnitLogic &logic, const CPlot3D &ptTarget, bool bGroup, bool _bRun,
                         const CPlot3D &ptOffset)
 {
+    ForgetFight();
     resumeCompanionAttack = false;
     cmdState = PC_SWARM;
     ptSwarmTarget = ptTarget;
@@ -1761,13 +1779,14 @@ void CUMPlayer::DoSwarm(CAIUnitLogic &logic, const CPlot3D &ptTarget, bool bGrou
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPlayer::DoAttack(CAIUnitLogic &logic, CMapObject *_pTarget, ERPGHitLocations hl, bool _bRun)
 {
+    ForgetFight();
     resumeCompanionAttack = false;
     if (_pTarget == logic.GetUnit())
         return;
     cmdState = PC_IDLE;
     pursuit.Remember(hl,_bRun,manualWeaponSkill && pTarget==_pTarget);
     pTarget = _pTarget;
-    theWorldServer.aiMap.Navigation().NewAttackOrder(logic.GetUnit()->GetID());
+    logic.GetUnitServer()->NewApproach();
     logic.StartPlayerAttack(_pTarget, hl, _bRun);
     if (!manualWeaponSkill)
         UpdateCompanionAttack(logic);
@@ -1809,6 +1828,7 @@ bool CUMPlayer::UpdateCompanionAttack(CAIUnitLogic &logic)
 void CUMPlayer::DoSkill(CAIUnitLogic &logic, CMapObject *pTarget, int nSkill, int nItemID,
                         bool _bRun)
 {
+    ForgetFight();
     resumeCompanionAttack = false;
     cmdState = PC_IDLE;
     logic.StartUsingSkill(pTarget, nSkill, nItemID, _bRun);
@@ -1816,6 +1836,7 @@ void CUMPlayer::DoSkill(CAIUnitLogic &logic, CMapObject *pTarget, int nSkill, in
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPlayer::DoCast(CAIUnitLogic &logic, int nSpell, CMapObject *pTarget, bool _bRun)
 {
+    ForgetFight();
     auto*mod=ModRuntime::Current();auto*server=logic.GetUnitServer();
     auto*spell=server&&nSpell>=0&&nSpell<int(logic.GetUnit()->GetSpellSlotCount())?logic.GetUnit()->GetQSpell(nSpell):nullptr;ModSkills::Config config;
     if(mod&&mod->TargetSkill(spell)&&mod->SkillConfig(spell,config)){
@@ -1832,6 +1853,7 @@ void CUMPlayer::DoCast(CAIUnitLogic &logic, int nSpell, CMapObject *pTarget, boo
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPlayer::DoCast(CAIUnitLogic &logic, int nSpell, const CPlot3D &ptTarget, bool _bRun)
 {
+    ForgetFight();
     resumeCompanionAttack = false;
     auto*mod=ModRuntime::Current();auto*server=logic.GetUnitServer();
     auto*spell=server&&nSpell>=0&&nSpell<int(logic.GetUnit()->GetSpellSlotCount())?logic.GetUnit()->GetQSpell(nSpell):nullptr;ModSkills::Config config;
@@ -1875,6 +1897,7 @@ void CUMPlayer::DoFollow(CAIUnitLogic &logic, CUnit *pLeader)
 /////////////////////////////////////////////////////////////////////////////////////
 void CUMPlayer::DoStop(CAIUnitLogic &logic)
 {
+    ForgetFight();
     pTarget = 0;
     resumeCompanionAttack = false;
     cmdState = PC_IDLE;
@@ -1934,6 +1957,80 @@ static CUnit* PursuitTarget(CAIUnitLogic& logic, CMapObject* current)
     return victim->IsEnemy(hero) ? victim : nullptr;
 }
 
+CUnit *CUMPlayer::NearestAttacker(CAIUnitLogic &logic, CUnit *except)
+{
+    CUnit *hero = logic.GetUnit(), *result = nullptr;
+    float nearest = 1e30f;
+    for (POSITION pos = logic.environment.visibleUnits.GetHeadPosition(); pos;)
+    {
+        CUnit *unit = logic.environment.visibleUnits.GetNext(pos);
+        if (!unit || unit == except || unit->IsDead() || !unit->IsEnemy(hero) ||
+            !static_cast<CUnitServer *>(unit->GetUnitSpecific())->logic.IsEngaging(hero) ||
+            !logic.GetUnitServer()->InMeleeReach(unit))
+            continue;
+        const float distance = distanceXY2(unit->GetCP(), hero->GetCP());
+        if (distance < nearest)
+        {
+            nearest = distance;
+            result = unit;
+        }
+    }
+    return result;
+}
+static float ForgetTicks()
+{
+    return CrowdRules::forgetSeconds.load(std::memory_order_relaxed) * 1000.f / Max(1.f, float(DW_SEGMENT_TIME));
+}
+// Герою приказали идти, а дорогу закрыли враги: бьём ближайшего и помним, куда шли.
+// Возвращает true, пока приказ идти ждёт.
+bool CUMPlayer::FightCornered(CAIUnitLogic &logic)
+{
+    CUnit *hero = logic.GetUnit();
+    CUnitServer *server = logic.GetUnitServer();
+    const auto now = unsigned(theWorldServer.GetSegmentTimeCounter());
+    auto &nav = theWorldServer.aiMap.Navigation();
+    const Navigation::Point goal{ptSwarmTarget.x, ptSwarmTarget.y, 0};
+    if (!cornered)
+    {
+        if (!server->IsCmdFailed() || hero->GetAggression() != PAS_AGGRESSIVE || !hero->GetOwner() ||
+            !hero->GetOwner()->IsMainHero(hero) || !server->HasBodyMeleeAttack() || nav.WayOut(hero, goal))
+            return false;
+        CUnit *foe = NearestAttacker(logic, nullptr);
+        if (!foe)
+            return false;
+        cornered = true;
+        patience.Reset();
+        patience.Over(now, ForgetTicks());
+        GameJournal::Event("AI", "cornered", "unit=%d action=fight neighbour=%d", hero->GetID(), foe->GetID());
+        logic.StartAttack(foe);
+        return true;
+    }
+    if (hero->GetAggression() != PAS_AGGRESSIVE)
+        return false;
+    if (patience.Over(now, ForgetTicks()))
+    {
+        // Приказ забыт, дальше бой до конца.
+        GameJournal::Event("AI", "cornered", "unit=%d action=forget", hero->GetID());
+        cornered = false;
+        cmdState = PC_IDLE;
+        return true;
+    }
+    if (now % 8 == unsigned(hero->GetID()) % 8 && nav.WayOut(hero, goal))
+    {
+        GameJournal::Event("AI", "cornered", "unit=%d action=return", hero->GetID());
+        cornered = false;
+        CPlot3D ptDest = ptSwarmTarget;
+        ptDest.z = -1313; // do not show path
+        logic.StartMove(ptDest, bRun);
+        return true;
+    }
+    auto *current = static_cast<CMapObject *>(logic.GetCurrentTarget());
+    if (!logic.IsAttacking() || !current || current->WhoAmI() != HPC_UNIT || current->IsDead() ||
+        !server->InMeleeReach(static_cast<CUnit *>(current)))
+        if (CUnit *foe = NearestAttacker(logic, nullptr); foe && foe != current)
+            logic.StartAttack(foe);
+    return true;
+}
 // The order stays in pTarget while the hero strikes a neighbour, so it survives the detour and a save.
 bool CUMPlayer::FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *current)
 {
@@ -1944,24 +2041,21 @@ bool CUMPlayer::FightSurrounded(CAIUnitLogic &logic, CUnit *ordered, CUnit *curr
         return false;
     CUnit *neighbour = nullptr;
     auto findNeighbour = [&]() {
-        float nearest = 1e30f;
-        for (POSITION pos = logic.environment.visibleUnits.GetHeadPosition(); pos;)
-        {
-            CUnit *unit = logic.environment.visibleUnits.GetNext(pos);
-            if (!unit || unit == wanted || unit->IsDead() || !unit->IsEnemy(hero) ||
-                !static_cast<CUnitServer *>(unit->GetUnitSpecific())->logic.IsEngaging(hero) ||
-                !server->InMeleeReach(unit))
-                continue;
-            const float distance = distanceXY2(unit->GetCP(), hero->GetCP());
-            if (distance < nearest)
-            {
-                nearest = distance;
-                neighbour = unit;
-            }
-        }
+        neighbour = NearestAttacker(logic, wanted);
         return neighbour != nullptr;
     };
+    const auto now = unsigned(theWorldServer.GetSegmentTimeCounter());
     const bool detoured = ordered && current && current != ordered && !current->IsDead() && logic.IsAttacking();
+    if (!detoured && server->InMeleeReach(wanted))
+        patience.Reset();
+    if (detoured && patience.Over(now, ForgetTicks()))
+    {
+        // Выбранная цель забыта, дальше бой до конца.
+        GameJournal::Event("AI", "surrounded", "unit=%d target=%d action=forget", hero->GetID(), wanted->GetID());
+        patience.Reset();
+        pTarget = 0;
+        return true;
+    }
     switch (MeleePursuit::Surrounded(detoured,
         [&] { return server->ApproachBlocked(wanted); }, [&] { return server->ApproachOpen(wanted); },
         [&] { return server->InMeleeReach(current); }, findNeighbour))
@@ -2245,8 +2339,11 @@ void CUMPlayer::CommandUnit(CAIUnitLogic &logic)
         }
         break;
     case PC_MOVE:
-        if (logic.IsIdling())
+        if (cornered ? !FightCornered(logic) : logic.IsIdling() && !FightCornered(logic))
+        {
+            cornered = false;
             DoStop(logic); // move is over
+        }
         break;
     case PC_SWARM:
         if (ptSwarmTarget.z == 1)

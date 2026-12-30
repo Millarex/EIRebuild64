@@ -37,6 +37,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../AI/aiSettings.h"
 #include "../Items/ModItemSpellPolicy.h"
 #include "../dx11/Surface.h"
+#include "UnitServer.h"
 #include "../OwnedRender/E1Scene.h"
 #include "../OwnedRender/EquipmentSelection.h"
 #include "retained_static_submission.h"
@@ -877,31 +878,42 @@ bool CUnitClientSpecific::GetCastPointPosition(CPlot3D &position)
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitClientSpecific::SetUnitPosition(float fpTime, float fpStep)
 {
-    int nX, nY;
-    CPlot3D pos, vec;
-    float fpSpeed;
-    bool bMoved, bRotating;
     if (lpUnit->CheckFlag(UNIT_DONTMOVE))
         return;
-
-    pos = lpUnit->GetCP();
-    pos.x = Meter2AITile(pos.x);
-    pos.y = Meter2AITile(pos.y);
-    float supportZ=0;
-    const bool supported=route.IsMoving() && route.route.route.GetCount()>=2;
-    bMoved = lpUnit->walker.GetPosition(GetWorldBase(), route, fpTime, bRotating, pos, vec, fpSpeed,
-                                        nX, nY, supported?&supportZ:nullptr);
-    pos.x = AITile2Meter(pos.x);
-    pos.y = AITile2Meter(pos.y);
+    // Сервер в той же программе: рисуем кадры между его шагами и ничего не угадываем по маршруту.
+    auto *server = theWorldServer.GetUnit(lpUnit->GetID());
+    if (!server)
+        return;
+    const auto &track = static_cast<CUnitServer *>(server->GetUnitSpecific())->Track();
+    CPlot3D pos = lpUnit->GetCP(), vec = -server->GetYAxis();
+    float fpSpeed = 0, supportZ = server->navLocation.position.z;
+    const CPlot3D place = server->GetCP();
+    // Переставленный скриптом боец сразу виден на новом месте.
+    if (track.Started() && std::hypot(track.Now().at.x - place.x, track.Now().at.y - place.y) < .001f)
+    {
+        const auto mark = track.At(fpTime);
+        pos.x = mark.at.x;
+        pos.y = mark.at.y;
+        supportZ = mark.at.z;
+        vec = CPlot3D(std::cos(mark.heading), std::sin(mark.heading), 0);
+        fpSpeed = Meter2AITile(track.Speed(fpTime));
+    }
+    else
+    {
+        pos.x = place.x;
+        pos.y = place.y;
+    }
     // The single-player server owns the mesh. Resolve the interpolated XY on
     // its original support, instead of asking the BV bridge manager for a top.
-    if(auto* server=theWorldServer.GetUnit(lpUnit->GetID())) {
-        Navigation::Location location;
-        const float z=supported?supportZ:server->navLocation.position.z;
-        if(theWorldServer.aiMap.Navigation().Support(server,{pos.x,pos.y,z},location))lpUnit->navLocation=location;
-        else if(supported) return;
-        else {pos=lpUnit->GetCP();}
-    } else return;
+    Navigation::Location location;
+    if (theWorldServer.aiMap.Navigation().Support(server, {pos.x, pos.y, supportZ}, location))
+        lpUnit->navLocation = location;
+    else
+    {
+        // Середина шага у самого угла может оказаться за краем проходимого места.
+        lpUnit->navLocation = server->navLocation;
+        lpUnit->navLocation.position = {pos.x, pos.y, supportZ};
+    }
     // Airborne CalcZ already includes its database-relative altitude once.
     pos.z = lpUnit->CalcZ(pos.x, pos.y) + (lpUnit->GetUserUnitStats()->cLocomotion>=2&&lpUnit->GetUserUnitStats()->cLocomotion<=3?0.f:lpUnit->fpBaseZ);
     GetWorldBase()->MoveObject(lpUnit, pos);
@@ -937,7 +949,11 @@ void CUnitClientSpecific::SetUnitPosition(float fpTime, float fpStep)
     if (pAD && pAD->fpSpeed != 0)
     {
         float fpAnimationSpeed = pAD->GetMovementSpeed(lpUnit->complection.tall);
-        lpUnit->SetAnimationCoeff(15 * fpSpeed * fabs(vec) / (Meter2AITile(fpAnimationSpeed)));
+        float fpCoeff = 15 * fpSpeed / Meter2AITile(fpAnimationSpeed);
+        // Летающий машет крыльями и тогда, когда висит на месте.
+        if (lpUnit->GetUserUnitStats()->cLocomotion >= 2 && lpUnit->GetUserUnitStats()->cLocomotion <= 3)
+            fpCoeff = Max(fpCoeff, .5f);
+        lpUnit->SetAnimationCoeff(fpCoeff);
     }
     else
     {

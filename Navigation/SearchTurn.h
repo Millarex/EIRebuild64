@@ -5,23 +5,6 @@
 #include <deque>
 
 namespace Navigation {
-inline bool StationaryPair(Point a, Point b, Point from, Point target) {
-    return Distance(a,from)<.001f && Distance(b,target)<.001f;
-}
-inline bool SameApproach(Point previous, Point oldTarget, Point current, Point target) {
-    return Distance({previous.x-oldTarget.x,previous.y-oldTarget.y,previous.z-oldTarget.z},
-                    {current.x-target.x,current.y-target.y,current.z-target.z}) <= 1.f;
-}
-struct YieldFailure {
-    Point from, blocker;
-    unsigned tick;
-    bool Active(Point a, Point b, unsigned now) const {
-        return now-tick<15 && Distance(a,from)<.001f && Distance(b,blocker)<.001f;
-    }
-};
-
-enum class ApproachWait { Blocked, Queue, Updating };
-
 inline bool CanRestInChase(float currentSquared,float nextSquared,float reachSquared) {
     return nextSquared<currentSquared || (currentSquared<=reachSquared && nextSquared<=reachSquared);
 }
@@ -48,53 +31,6 @@ inline bool KeepFormationOffset(Status status) {
     return status==Status::Complete || status==Status::Updating;
 }
 
-// Remembers which attack position to try next. The place is kept relative to the
-// target, so a chase goes through every position instead of repeating the first.
-struct PositionCursor {
-    static constexpr unsigned MaxAge = 15;
-    int target = -1;
-    Point source{}, center{};
-    unsigned index = 0, tick = 0;
-    bool Matches(int id, Point from, Point goal, unsigned now) const {
-        return target==id && now-tick<=MaxAge && SameApproach(source,center,from,goal);
-    }
-    // A long queue must not make the unit start over, but an abandoned search expires.
-    void KeepAlive(unsigned now) { if(now-tick<=MaxAge)tick=now; }
-};
-
-// The party waits for bodies to clear an attack position, but not forever.
-// The count belongs to one approach: a target that moves away starts a new one.
-struct BlockedApproach {
-    static constexpr unsigned Limit = 3;
-    int target = -1;
-    Point source{}, center{};
-    unsigned attempts = 0;
-    bool Wait(int id, Point from, Point goal) {
-        if(target!=id || !SameApproach(source,center,from,goal))*this={id,from,goal,0};
-        if(attempts>=Limit)return false;
-        ++attempts;
-        return true;
-    }
-};
-
-// An ally makes way in small steps, not in one jump.
-struct CrowdSlide {
-    static constexpr float Step = .05f; // metres per game tick
-    static constexpr unsigned Limit = 40;
-    Location goal;
-    unsigned left = 0;
-    bool Active() const { return left>0; }
-    void Begin(const Location& to) { goal=to; left=Limit; }
-    void Stop() { left=0; }
-    // The next point; the last step ends exactly at the goal.
-    Point Next(Point from) {
-        const float x=goal.position.x-from.x,y=goal.position.y-from.y,length=std::hypot(x,y);
-        if(length<=Step){left=0;return goal.position;}
-        --left;
-        return {from.x+x*Step/length,from.y+y*Step/length,from.z};
-    }
-};
-
 struct QueueWait {
     std::uint64_t total=0, count=0;
     unsigned worst=0;
@@ -113,8 +49,8 @@ class SearchTurn {
     bool used = false, lastParty = false;
 public:
     QueueWait partyWait, enemyWait;
-    unsigned routes=0, grants=0, yieldFailures=0;
-    void EndTick() { routes=grants=yieldFailures=0; }
+    unsigned routes=0, grants=0;
+    void EndTick() { routes=grants=0; }
     bool Take(int id, unsigned now, bool hero=false) {
         if (now < tick) { party.clear(); enemies.clear(); lastParty=false; }
         if (now != tick) { tick = now; used = false; }

@@ -3,7 +3,7 @@
 #include "../../Navigation/Query.h"
 #include "../../Navigation/PathWorkBudget.h"
 #include "../../Navigation/SearchTurn.h"
-#include "../../Navigation/FollowWait.h"
+#include "../../Navigation/Places.h"
 #include "../../Navigation/QueryFailure.h"
 #include "../../Navigation/BodyTable.h"
 #include "../../Navigation/Profiles.h"
@@ -66,12 +66,24 @@ class NavigationWorld {
     };
     std::map<int,RejectedMove> rejectedMoves;
     std::map<int,std::uint64_t> explainedUntil;
-    struct AttackGoal {int target=0;Navigation::Point center;Navigation::Location endpoint;float reach=0;std::uint64_t generation=0;};
-    std::map<int,AttackGoal> attackGoals;
-    std::map<int,Navigation::PositionCursor> positionCursors;
-    struct PositionFailure {Navigation::Point center,source;float inner=0,outer=0;int target=0;std::uint64_t generation=0,after=0;bool stationary=false,waiting=false;};
-    std::map<int,std::vector<PositionFailure>> positionFailures;
-    std::map<int,Navigation::BlockedApproach> blockedApproaches;
+    // Место у цели, занятое бойцом: угол и расстояние от цели, поэтому место ходит вместе с ней. В сохранение не идёт.
+    struct Booking {
+        int target=-1;
+        float angle=0,distance=0,radius=0;
+        bool taken=false,front=false; // taken: место есть; front: место для удара, иначе отдых вторым рядом
+        Navigation::Point bad;        // сюда недавно не удалось подойти
+        unsigned badUntil=0;
+    };
+    std::map<int,Booking> places;
+    // Ходьба бойца: сколько шагов идёт и сколько раз искал обход, не продвинувшись.
+    struct Walker { unsigned last=0,age=0,detours=0;Navigation::Point mark; };
+    std::map<int,Walker> walkers;
+    std::vector<Navigation::PlaceBody> BodiesNear(CUnit* unit,CUnit* target,Navigation::Point center,float radius);
+    std::vector<Navigation::TakenPlace> TakenNear(CUnit* unit,CUnit* target,Navigation::Point center,float radius);
+    bool PlacePoint(const Booking& place,Navigation::Point& at);
+    bool StrikersLimit(CUnit* unit,CUnit* target);
+    void Evict(CUnit* unit,Navigation::Point at);
+    bool Detour(CUnit* unit,SAIPath& path,const std::vector<Navigation::Obstacle>& standing,int blocker,Navigation::Point from);
     bool ObserveAir(CUnit* unit,AirEvent event,unsigned& suppressed);
     bool loaded=false;
     bool iceVariant=false;
@@ -111,11 +123,6 @@ class NavigationWorld {
     void QueueFlightBox(const Navigation::Solid&);
     void LoadFlying();
     std::map<int,int> liveDoors;
-    struct Queue { Navigation::Point goal;int blocker=0; };
-    std::map<int,Queue> queues;
-    std::map<int,Navigation::FollowWait> follows;
-    bool WaitBehind(CUnit* unit,CUnit* ahead);
-    std::map<std::pair<int,int>,Navigation::YieldFailure> yieldFailures;
     const std::vector<Navigation::Obstacle>* queryObstacles=nullptr;
     const Navigation::Route* queryReuse=nullptr;
     void UpdateSources(bool initial);
@@ -160,14 +167,9 @@ public:
     bool Load();
     void Advance();
     std::uint64_t Generation() const { return generation; }
-    void Stop(int id) { queues.erase(id); }
     void RejectMovement(CUnit* unit,Navigation::Point source,Navigation::Point goal);
     void ForgetUnit(int id) {
-        for(auto it=yieldFailures.begin();it!=yieldFailures.end();)
-            if(it->first.first==id||it->first.second==id)it=yieldFailures.erase(it);else ++it;
-        pathSearches.erase(id);Stop(id);follows.erase(id);positionCursors.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id);attackGoals.erase(id);positionFailures.erase(id);blockedApproaches.erase(id); }
-    // An explicit order gives the unit its full wait again.
-    void NewAttackOrder(int id) { blockedApproaches.erase(id); }
+        pathSearches.erase(id);places.erase(id);walkers.erase(id);flyingUnits.erase(id);airJournal.erase(id);groundGoals.erase(id);failedQueries.erase(id);rejectedMoves.erase(id); }
     bool Goal(CUnit* unit,Navigation::Point reference,Navigation::Location& result);
     float Radius(CUnit* unit) { return (std::max)(.05f,Body(unit).radius); }
     bool RandomGoal(CUnit* unit,Navigation::Point center,float radius,Navigation::Point& goal,Navigation::RandomShape shape=Navigation::RandomShape::Circle);
@@ -185,18 +187,27 @@ public:
     Navigation::Route Find(CUnit* unit,Navigation::Point from,Navigation::Point goal,float maxLength,float goalRadius,const float* costs=nullptr,int aiClass=3,Navigation::GoalPolicy goalPolicy=Navigation::GoalPolicy::Exact,const Navigation::Location* goalSupport=nullptr);
     // Passage width and unit-to-unit separation have different footprints.
     float CollisionRadius(CUnit* unit);
-    bool FreePosition(CUnit*,Navigation::Point center,float inner,float outer,float maxLength,Navigation::Location&,int targetId=-1,bool* deferred=nullptr,bool preview=false,Navigation::ApproachWait* wait=nullptr);
-    void YieldAlong(CUnit*,Navigation::Point from,Navigation::Point next);
-    bool CanYield(CUnit* stronger,CUnit* weaker);
-    bool YieldFor(CUnit* stronger,CUnit* weaker,Navigation::Point next);
+    // Тело обходят по-разному: мелкая мирная живность не мешает никому, сквозь своих ходят, чужие твёрдые.
+    bool Harmless(CUnit* unit,CUnit* other);
+    bool Passes(CUnit* unit,CUnit* other);
+    // Стоит ли боец внутри своего, который тоже стоит.
+    bool StandsInside(CUnit* unit);
+    enum class PlaceKind { None, Front, Rest };
+    // Место у цели: сначала для удара, иначе отдых вторым рядом. preview ничего не занимает.
+    PlaceKind TakePlace(CUnit* unit,CUnit* target,float reach,Navigation::Location& at,bool preview=false);
+    // Боец бьёт с того места, где стоит. Отказ: место занято или обещано тому, кто крупнее.
+    bool ClaimPlace(CUnit* unit,CUnit* target,float reach);
+    void LeavePlace(int id) { places.erase(id); }
+    void RejectPlace(CUnit* unit); // к месту не подойти, какое-то время брать другие
+    // Есть ли просвет между стоящими чужими в сторону цели.
+    bool WayOut(CUnit* unit,Navigation::Point goal);
+    // Ближайшая свободная точка около занятой.
+    bool FreeNear(CUnit* unit,Navigation::Point center,float outer,Navigation::Location& result);
     bool Reachable(CUnit* unit,CUnit* target,float maxLength,float reach);
-    bool AttackPosition(CUnit* unit,CUnit* target,Navigation::Point goal,float reach,float maxLength,Navigation::Location& result,bool* deferred=nullptr,bool preview=false,Navigation::ApproachWait* wait=nullptr);
     // Free walkable places to use an object from, best first. The object stays on the map.
     std::vector<Navigation::Location> UsePositions(CUnit* unit,CMapObject* object,float inner,float reach);
     // Walkable and on the unit's connected surface. Ignores the path budget, so it answers at once.
     bool Accessible(CUnit* unit,Navigation::Point point,float horizontal,Navigation::Location& result);
-    // The way is closed only by height: standing it does not exist, lying down it does. Bodies do not count.
-    bool LowPassage(CUnit* unit,Navigation::Point goal,float reach);
     // Journal only: names what closed the way. Never changes a decision.
     void ExplainRefusal(CUnit* unit,Navigation::Point from,Navigation::Point goal,float reach,const char* reason,bool step=false,
                         const std::vector<Navigation::Obstacle>* bodies=nullptr);
@@ -207,13 +218,13 @@ public:
     bool Support(CUnit* unit,Navigation::Point point,Navigation::Location& result);
     bool RunSupport(CUnit* unit,CAIMap& map,Navigation::Location& result);
     std::vector<CPlot3D> PathMarkers(CUnit*,CAIFullRoute&,float limit);
-    bool Step(CUnit* unit,Navigation::Point from,Navigation::Point desired,Navigation::Location& result,const CAIRoute* route=nullptr);
+    bool Step(CUnit* unit,Navigation::Point from,Navigation::Point desired,Navigation::Location& result,const CAIRoute* route=nullptr,bool quiet=false);
     bool Restore(CUnit* unit,CAIMap& map);
     struct Movement {
         Navigation::Location support;
         Navigation::Point desired,direction;
         float speed=0;
-        bool rotating=false,finished=false,waiting=false,following=false,replanned=false;
+        bool rotating=false,finished=false,waiting=false,replanned=false;
         double detourMs=0;
         int blocker=-1;
         unsigned avoidanceAttempts=0;

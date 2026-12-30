@@ -1058,16 +1058,6 @@ void CUnit::SetExactPosition(float fpTime)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-bool CUnit::GetRoutePosition(float time,CPlot3D &position)
-{
-    auto& route=*lpUnitSpecific->GetRoute();
-    if(!route.IsMoving()||route.route.route.GetCount()<2)return false;
-    position=GetCP();position.x=Meter2AITile(position.x);position.y=Meter2AITile(position.y);
-    CPlot3D direction;float speed=0,supportZ=0;bool rotating=false;int tileX=-1,tileY=-1;
-    walker.GetPosition(GetWorldBase(),route,time,rotating,position,direction,speed,tileX,tileY,&supportZ);
-    position.x=AITile2Meter(position.x);position.y=AITile2Meter(position.y);position.z=supportZ;
-    return true;
-}
 CPlot3D CUnit::GetFuturePosition(int nSegment)
 {
     CAIFullRoute &route = *lpUnitSpecific->GetRoute();
@@ -1076,20 +1066,16 @@ CPlot3D CUnit::GetFuturePosition(int nSegment)
     if (!route.IsMoving() || CheckFlag(UNIT_GETFUTUREPOS))
         return GetCP();
 
-    float fpSpeed;
-    int nCheckTileX, nCheckTileY;
-    bool bRotate;
-    CPlot3D pos, vec;
-    pos = GetCP();
-    pos.x = Meter2AITile(pos.x);
-    pos.y = Meter2AITile(pos.y);
-    walker.GetPosition(GetWorldBase(), route, static_cast<float>(nSegment), bRotate, pos, vec, fpSpeed, nCheckTileX,
-                       nCheckTileY);
-    pos.x = AITile2Meter(pos.x);
-    pos.y = AITile2Meter(pos.y);
+    if (walker.Line().Empty())
+        return GetCP();
+    CPlot3D pos = GetCP();
+    Navigation::Point direction;
+    const auto at = walker.Line().Ahead({pos.x, pos.y, 0}, float(nSegment - GetWorldBase()->GetSegmentTimeCounter()), direction);
+    pos.x = at.x;
+    pos.y = at.y;
     return pos;
 }
-/////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
 CPlot3D CUnit::GetTargetCP()
 {
     if (IsDead())

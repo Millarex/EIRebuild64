@@ -131,7 +131,6 @@ void TrackGenocidePlayerKill(CWorldServer& world,CUnit& victim,CUnit* attacker){
 }
 void CUnitServer::TakeDamage(CUnit *pAttacker, BOOL bAreaSpell)
 {
-    if (pAttacker && pAttacker != lpUnit) detourRetry.Hit();
     StopAnimationLoop();
     const bool wasDead = lpUnit->IsDead() != FALSE;
     CPlot3D ptDamageFrom;

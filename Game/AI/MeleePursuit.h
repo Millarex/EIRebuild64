@@ -32,4 +32,17 @@ Detour Surrounded(bool detoured, Blocked blocked, Open open, InReach inReach, Ne
     if (inReach()) return Detour::Keep;
     return neighbour() ? Detour::Neighbour : Detour::Return;
 }
+
+// How long the hero remembers where he was sent while enemies close the way.
+class Patience {
+    unsigned since = 0;
+    bool started = false;
+public:
+    void Reset() { started = false; }
+    // True once the fight has lasted longer than the limit, in game ticks.
+    bool Over(unsigned now, float limit) {
+        if (!started) { started = true; since = now; }
+        return float(now - since) >= limit;
+    }
+};
 }
