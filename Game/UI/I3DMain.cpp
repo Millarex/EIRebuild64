@@ -858,7 +858,7 @@ public:
             return;
         if (key == VK_ESCAPE || NKeyMap::keyMap[flags & 0x1ff] == KA_TUTORIAL_SCRIPT)
             pI3D->ExitFromModal();
-        else if (key == VK_F5)
+        else if (key == VK_F2)
             owned::wiki::reload();
     }
 };

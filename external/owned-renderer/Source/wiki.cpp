@@ -415,9 +415,9 @@ void draw()
             } else current.scroll = ImGui::GetScrollY();
             if (missing) ImGui::TextColored(gold, "Страница отсутствует в оглавлении");
             if (contents.is_null())
-                ImGui::TextWrapped("Ошибка wiki/index.json. Проверьте оглавление и нажмите F5.");
+                ImGui::TextWrapped("Ошибка wiki/index.json. Проверьте оглавление и нажмите F2.");
             else if (article.empty())
-                ImGui::TextWrapped("Не удалось прочитать wiki/%s. Нажмите F5.", current.file.c_str());
+                ImGui::TextWrapped("Не удалось прочитать wiki/%s. Нажмите F2.", current.file.c_str());
             else if (Article(size).print(article.data(), article.data() + article.size()) != 0)
                 ImGui::TextWrapped("Ошибка разбора статьи.");
         }
