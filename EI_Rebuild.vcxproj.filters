@@ -1908,9 +1908,6 @@
     <ClInclude Include="Game\Encounters\ModArena.h">
       <Filter>Game\Encounters</Filter>
     </ClInclude>
-    <ClInclude Include="Game\Encounters\ModArenaBoundary.h">
-      <Filter>Game\Encounters</Filter>
-    </ClInclude>
     <ClInclude Include="Game\Encounters\ModArenaVisual.h">
       <Filter>Game\Encounters</Filter>
     </ClInclude>

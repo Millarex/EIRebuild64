@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "UnitServer.h"
-#include "../Encounters/ModArenaBoundary.h"
 #include "../Diagnostics/CorePerf.h"
 #include "../Modding/ModPackage.h"
 #include "../Combat/ModAttackTiming.h"
@@ -459,7 +458,7 @@ void CUnitServer::L1ExecMove()
     vec=CPlot3D(movement.direction.x,movement.direction.y,0);
     bRotating=movement.rotating;bSegmentFinished=movement.finished;fpSpeed=movement.speed;
 
-    if (!accepted && movement.blocker >= 0 && !movement.boundaryBlocked &&
+    if (!accepted && movement.blocker >= 0 &&
         detourRetry.Schedule(unsigned(nTime),canWait())) {
         GameJournal::Event("NAV","queue_retry","unit=%d blocker=%d retry=%u tick=%d %s",
                            lpUnit->GetID(),movement.blocker,detourRetry.attempts,nTime,pWS->aiMap.Navigation().Whereabouts(lpUnit).c_str());
@@ -505,7 +504,6 @@ void CUnitServer::L1ExecMove()
 
     auto support=movement.support;
     if(!accepted) {
-        if(movement.boundaryBlocked){StopEncounterMovement();return;}
         if(path.navigationTurned) {
             // A wind-turned route must stop here, never find a way around a wall.
             const auto stop=lpUnit->GetCP();const auto oldGoal=path.ptDestination;
@@ -718,9 +716,6 @@ void CUnitServer::L1CheckRun()
 /////////////////////////////////////////////////////////////////////////////////////
 bool CUnitServer::L1StartMove(const CPlot3D &ptTarget, float fpMaxPathLength, const Navigation::Location *goalSupport)
 {
-    const auto boundary=ModArena::MovementBoundary(lpUnit);
-    const auto current=lpUnit->GetCP();
-    if(!boundary.Goal({current.x,current.y,current.z},{ptTarget.x,ptTarget.y,ptTarget.z})){StopEncounterMovement();return false;}
     CWorldServer *pWS = (CWorldServer *)GetWorld();
 
     L1CheckRun();
@@ -736,7 +731,6 @@ bool CUnitServer::L1StartMove(const CPlot3D &ptTarget, float fpMaxPathLength, co
     else if (!LowFindPath(ptTarget, path, lpUnit->bNeedFastPath, fpMaxPathLength,goalPolicy,goalSupport))
     {
         bL1MoveAnimationSet = false;
-        if(boundary.Active()){StopEncounterMovement();return false;}
         L1StopMovement(path.bRouteFailed == TRUE);
         return false;
     }

@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "NavigationWorld.h"
-#include "../Encounters/ModArenaBoundary.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "NavigationBake.h"
 #include "NavigationObject.h"
@@ -657,21 +656,6 @@ void NavigationWorld::RejectMovement(CUnit* unit,Navigation::Point source,Naviga
 Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navigation::Point goal,float maxLength,float goalRadius,const float* costs,int aiClass,Navigation::GoalPolicy goalPolicy,const Navigation::Location* goalSupport) {
     ++searchTurns.routes;
     CorePerf::Scope total(CorePerf::NavigationTotal),timing(CorePerf::NavigationPath);
-    const auto boundary=ModArena::MovementBoundary(unit);
-    if(!boundary.Goal(from,goal)){Navigation::Route route;route.status=Status::NoPath;return route;}
-    if(ModArena::Charge(unit)) {
-        Navigation::Route route;route.status=Status::NoPath;
-        const float ex=ModEncounter::Read(theWorldServer,"FGL.EX"),ey=ModEncounter::Read(theWorldServer,"FGL.EY");
-        if(std::hypot(goal.x-ex,goal.y-ey)>=.1f)return route;
-        Navigation::StraightRequest request;request.source=from;request.distance=std::hypot(ex-from.x,ey-from.y);
-        if(request.distance<.001f)return route;
-        request.direction={(ex-from.x)/request.distance,(ey-from.y)/request.distance,0};
-        request.bodyRadius=(std::max)(.95f,unit->GetCollisionDistance());request.boundaryInset=request.bodyRadius+.16f;request.bodies=ModArena::ChargeBodies();
-        auto trace=TraceStraight(unit,request);route.status=trace.status;
-        if(trace.status!=Status::Complete)return route;
-        if(std::hypot(trace.endpoint.position.x-ex,trace.endpoint.position.y-ey)>.02f){route.status=Status::NoPath;ModArena::Blocked(boundary,trace.endpoint.position,3);return route;}
-        route.points=std::move(trace.points);route.length=request.distance;route.cost=route.plannedCost=route.length;route.sampledTail=0;return route;
-    }
     auto* mesh=ForUnit(unit,aiClass);if(!mesh){
         Navigation::Route route;route.status=Navigation::Status::NoMesh;
         if(unit&&unit->IsHero())GameJournal::Event("NAV","query_failed","unit=%d reason=no_mesh from=(%.3f,%.3f,%.3f) goal=(%.3f,%.3f,%.3f) detail=%s",unit->GetID(),from.x,from.y,from.z,goal.x,goal.y,goal.z,GameJournal::Quote(error.c_str()).c_str());
@@ -697,12 +681,6 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
             }
             rejectedMoves.erase(rejected);
         }
-    }
-    std::vector<Navigation::Obstacle> arenaObstacles;
-    if(boundary.seal&&std::hypot(from.x-boundary.cx,from.y-boundary.cy)>=boundary.radius){
-        if(queryObstacles)arenaObstacles=*queryObstacles;
-        arenaObstacles.push_back({{boundary.cx,boundary.cy,from.z},boundary.radius,10000.f,1000105});
-        request.obstacles=&arenaObstacles;
     }
     if(costs&&mesh->profile.movement==Navigation::Movement::Ground)std::copy(costs,costs+16,request.areaCosts);
     const bool remember=unit&&mesh->profile.movement==Navigation::Movement::Ground&&
@@ -760,9 +738,6 @@ Navigation::Route NavigationWorld::Find(CUnit* unit,Navigation::Point from,Navig
     }
     // Snapshot cache inputs before releasing the sliced job's owned supports.
     if(sliced)pathSearches.erase(unit->GetID());
-    if(route.status==Status::Complete&&!boundary.Route(route,from)){
-        route.status=Status::NoPath;route.points.clear();route.corridor.clear();return route;
-    }
     if(!sourceDirty.empty()) {
         const int profile=Type(unit,unit?TerrainClass(unit):aiClass);
         if(Pending(profile)) {
@@ -1323,8 +1298,6 @@ bool NavigationWorld::CanPlace(CUnit* unit,Navigation::Point point,int aiClass) 
 }
 bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point desired,Navigation::Location& result,const CAIRoute* route) {
     CorePerf::Scope total(CorePerf::NavigationTotal),timing(CorePerf::NavigationStep);
-    const auto boundary=ModArena::MovementBoundary(unit);
-    if(boundary.Block(from,desired))return false;
     auto* mesh=ForUnit(unit);
     const char* reason=mesh?"clearance":"no_mesh";
     struct Corners final:Navigation::PathView {
@@ -1347,8 +1320,7 @@ bool NavigationWorld::Step(CUnit* unit,Navigation::Point from,Navigation::Point 
         }
         return false;
     }
-    if(ModArena::Charge(unit)&&std::hypot(result.position.x-desired.x,result.position.y-desired.y)>.001f)return false;
-    return !boundary.Block(from,result.position);
+    return true;
 }
 Navigation::StraightResult NavigationWorld::TraceStraight(CUnit* unit,const Navigation::StraightRequest& request,bool retreat) {
     Navigation::StraightResult result;
@@ -1452,19 +1424,6 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
     };
     move.desired={AITile2Meter(pos.x),AITile2Meter(pos.y),segment.IsMoving()?z:from.z};
     move.direction={direction.x,direction.y,0};
-    const auto boundary=ModArena::MovementBoundary(unit);
-    if(segment.IsMoving()&&boundary.Active()){
-        auto walker=unit->walker;auto previous=from;
-        for(int i=0;i<=5;++i){
-            CPlot3D sample(Meter2AITile(from.x),Meter2AITile(from.y),0),axis;
-            bool rotating=false;float speed=0,height=from.z;int sx=-1,sy=-1;
-            const bool active=walker.GetPosition(unit->GetWorldBase(),segment,time+1.25f*i/5,rotating,sample,axis,speed,sx,sy,&height);
-            const Point at{AITile2Meter(sample.x),AITile2Meter(sample.y),height};
-            const int reason=boundary.Block(previous,at);
-            if(reason){move.boundaryBlocked=true;ModArena::Blocked(boundary,at,reason);return observed(false);}
-            previous=at;if(!active)break;
-        }
-    }
     // Script/patrol turns do not move the body. A clearance projection must
     // neither reject them nor replace their heading with a corridor tangent.
     if(!segment.IsMoving()) {
@@ -1473,15 +1432,11 @@ bool NavigationWorld::Move(CUnit* unit,SAIPath& path,float time,unsigned& wait,M
         return observed(true);
     }
     if((!dirtyObjects.empty()||!sourceDirty.empty())&&Pending(Type(unit,TerrainClass(unit)),from,move.desired))return waiting();
-    if(!Step(unit,from,move.desired,move.support,&segment.route)){
-        move.boundaryBlocked=boundary.Active();ModArena::Blocked(boundary,move.desired,3);return observed(false);
-    }
+    if(!Step(unit,from,move.desired,move.support,&segment.route))return observed(false);
     pos.x=move.support.position.x;pos.y=move.support.position.y;
     if(std::hypot(pos.x-from.x,pos.y-from.y)<.00001f)return observed(true);
     pos.z=move.support.position.z;
-    const auto chargeBodies=ModArena::Charge(unit)?ModArena::ChargeBodies():Navigation::BodyPolicy{};
-    auto* neighbour=map.CheckCircleCollision(unit,pos,&move.support,true,ModArena::Charge(unit)?&chargeBodies:nullptr);
-    if(neighbour&&ModArena::Charge(unit)){move.blocker=neighbour->GetID();ModArena::Blocked(boundary,move.desired,4);return observed(false);}
+    auto* neighbour=map.CheckCircleCollision(unit,pos,&move.support);
     if(neighbour&&!path.navigationTurned&&WaitBehind(unit,neighbour)) {
         move.waiting=move.following=true;move.blocker=neighbour->GetID();return observed(true);
     }

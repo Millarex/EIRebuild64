@@ -10,7 +10,6 @@
  **********************************************************************/
 #include "StdAfx.h"
 #include <future>
-#include "../Encounters/ModArenaBoundary.h"
 #include "../Save/SaveSchema.h"
 #include "../Diagnostics/EngineDiagnostics.h"
 #include "NavigationBake.h"
@@ -2450,7 +2449,7 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     // ptDst.z is a command distance, not world height.
     Navigation::Point goal{ptDst.x,ptDst.y,destination.position.z};
     if(!destination.surface)navigation.Support(pUnit,goal,destination);
-    if(!ModArena::Charge(pUnit)&&destination.surface&&
+    if(destination.surface&&
        CheckCircleCollision(pUnit,CPlot3D(goal.x,goal.y,pUnit->GetCP().z),&destination,false,nullptr,true)) {
         auto* server=static_cast<CUnitServer*>(pUnit->GetUnitSpecific());
         Navigation::Location free;
@@ -2490,7 +2489,6 @@ bool CAIMap::NewPath(CUnit *pUnit, const CPlot3D &ptDst, SAIPath &res, float fpM
     // Only placement and an accepted physical step own navLocation.
     res.nPathCost=int(res.toGo.route.GetCount());res.bFirstTry=false;
     CalcSpeeds(pUnit,res.toGo);
-    if(ModArena::Charge(pUnit))for(POSITION i=res.toGo.route.GetHeadPosition();i;)res.toGo.route.GetNext(i).terrain=512;
     CreatePathSegment(pUnit,res);return true;
 }
 /////////////////////////////////////////////////////////////////////////////////////

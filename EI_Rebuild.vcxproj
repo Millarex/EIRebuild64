@@ -689,7 +689,6 @@
     <ClInclude Include="Game\Effects\PhysicsFxPlayback.h" />
     <ClInclude Include="Game\Effects\PhysicsFxTerrain.h" />
     <ClInclude Include="Game\Encounters\ModArena.h" />
-    <ClInclude Include="Game\Encounters\ModArenaBoundary.h" />
     <ClInclude Include="Game\Encounters\ModArenaVisual.h" />
     <ClInclude Include="Game\Encounters\ModCurseEncounter.h" />
     <ClInclude Include="Game\Encounters\ModCurseState.h" />
