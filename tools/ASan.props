@@ -24,6 +24,9 @@
            their objects annotate_string/vector=0. With annotations on here the
            linker stops with LNK2038. Heap, stack and global checks do not need them. -->
       <PreprocessorDefinitions>_DISABLE_STL_ANNOTATION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Instrumentation adds sections: ModPackage.cpp exceeds the 65279 of a plain .obj (C1128).
+           Only the size limit of the object file changes, not the generated code. -->
+      <AdditionalOptions Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">/bigobj %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <!-- Instrumented frames take up to three times more stack than the default 1 MB allows for. -->
