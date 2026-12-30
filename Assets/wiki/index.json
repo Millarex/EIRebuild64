@@ -1,12 +1,126 @@
 {
-  "start": "combat-log.md",
+  "start": "help.md",
   "items": [
     { "title": "Справочник", "file": "help.md" },
+    { "title": "Что изменилось", "file": "intro/changes.md" },
+    {
+      "title": "Основы игры",
+      "children": [
+        { "title": "Сложность", "file": "basics/difficulty.md" },
+        { "title": "Характеристики", "file": "basics/stats.md" },
+        { "title": "Концентрация", "file": "basics/focus.md" },
+        { "title": "Камера", "file": "basics/camera.md" },
+        { "title": "Геймпад", "file": "basics/pad.md" },
+        { "title": "Сохранения", "file": "basics/saves.md" }
+      ]
+    },
+    {
+      "title": "Задания и карты",
+      "children": [
+        { "title": "Разговоры", "file": "basics/dialogue.md" },
+        { "title": "Задания", "file": "basics/quests.md" },
+        { "title": "Выбор входа", "file": "basics/travel.md" }
+      ]
+    },
+    {
+      "title": "В пути",
+      "children": [
+        { "title": "Отряд и пауза", "file": "basics/party.md" },
+        { "title": "Мини-карта", "file": "basics/map.md" }
+      ]
+    },
+    {
+      "title": "Развитие героя",
+      "children": [
+        { "title": "Развитие", "file": "growth/training.md" },
+        { "title": "Специализации", "file": "growth/spec.md" },
+        { "title": "Цены", "file": "growth/costs.md" },
+        { "title": "Мастерство", "file": "growth/mastery.md" },
+        { "title": "Воин", "file": "growth/warrior.md" },
+        { "title": "Ловкач", "file": "growth/rogue.md" },
+        { "title": "Маг", "file": "growth/mage.md" },
+        { "title": "Серые строки", "file": "growth/locked.md" }
+      ]
+    },
     {
       "title": "Боевая система",
       "children": [
         { "title": "Журнал боя", "file": "combat-log.md" },
-        { "title": "Защита", "file": "defense.md" }
+        { "title": "Защита", "file": "defense.md" },
+        { "title": "Урон", "file": "fight/damage.md" },
+        { "title": "Меткость", "file": "fight/accuracy.md" },
+        { "title": "Критический удар", "file": "fight/critical.md" },
+        { "title": "Внезапная атака", "file": "fight/surprise.md" },
+        { "title": "Виды урона", "file": "fight/types.md" },
+        { "title": "Прицеливание", "file": "fight/aim.md" },
+        { "title": "Парирование", "file": "fight/parry.md" },
+        { "title": "Блок щитом", "file": "fight/shield.md" },
+        { "title": "Поглощение", "file": "fight/armor.md" },
+        { "title": "Ранения", "file": "fight/wounds.md" },
+        { "title": "Дальний бой", "file": "fight/ranged.md" },
+        { "title": "Смена оружия", "file": "fight/switch.md" },
+        { "title": "Чары оружия", "file": "fight/enchants.md" }
+      ]
+    },
+    {
+      "title": "Скрытность и враги",
+      "children": [
+        { "title": "Зрение и слух", "file": "stealth/senses.md" },
+        { "title": "Шум снаряжения", "file": "stealth/noise.md" },
+        { "title": "Движение", "file": "stealth/poses.md" },
+        { "title": "Тревога", "file": "stealth/alarm.md" },
+        { "title": "Выбор цели", "file": "stealth/targets.md" },
+        { "title": "Погоня", "file": "stealth/chase.md" },
+        { "title": "Отступление", "file": "stealth/flee.md" },
+        { "title": "Спутники", "file": "stealth/companions.md" }
+      ]
+    },
+    {
+      "title": "Магия",
+      "children": [
+        { "title": "Заклинания", "file": "magic/spells.md" },
+        { "title": "Руны", "file": "magic/runes.md" },
+        { "title": "Время чтения", "file": "magic/casting.md" },
+        { "title": "Урон магией", "file": "magic/power.md" },
+        { "title": "Стихии", "file": "magic/resist.md" },
+        { "title": "Эффекты", "file": "magic/stack.md" },
+        { "title": "По области", "file": "magic/area.md" },
+        { "title": "Лечение", "file": "magic/healing.md" },
+        { "title": "Контроль", "file": "magic/control.md" },
+        { "title": "Невидимость", "file": "magic/invisible.md" }
+      ]
+    },
+    {
+      "title": "Снаряжение",
+      "children": [
+        { "title": "Материалы", "file": "gear/materials.md" },
+        { "title": "Материал оружия", "file": "gear/weapon.md" },
+        { "title": "Материал брони", "file": "gear/suit.md" },
+        { "title": "Нагрузка", "file": "gear/load.md" },
+        { "title": "Износ", "file": "gear/wear.md" },
+        { "title": "Ремонт", "file": "gear/repair.md" },
+        { "title": "Мастерская", "file": "gear/craft.md" }
+      ]
+    },
+    {
+      "title": "Добыча и торговля",
+      "children": [
+        { "title": "Находки", "file": "loot/drops.md" },
+        { "title": "Сколько выпадет", "file": "loot/quota.md" },
+        { "title": "Монеты", "file": "loot/coins.md" },
+        { "title": "Рудные жилы", "file": "loot/veins.md" },
+        { "title": "Лавка", "file": "loot/trade.md" }
+      ]
+    },
+    {
+      "title": "Частые вопросы",
+      "children": [
+        { "title": "Не попадаю", "file": "tips/miss.md" },
+        { "title": "Нет урона", "file": "tips/nodamage.md" },
+        { "title": "Меня заметили", "file": "tips/seen.md" },
+        { "title": "Щит не спас", "file": "tips/noblock.md" },
+        { "title": "Нет усиления", "file": "tips/weak.md" },
+        { "title": "Нет реакции", "file": "tips/orders.md" }
       ]
     }
   ]
