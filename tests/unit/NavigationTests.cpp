@@ -379,6 +379,30 @@ TEST_CASE("Ступенька под плитой без просвета неп
     CHECK(walkable == 0);
 }
 
+// Bug found on 2026-12-30: at the bridge of the foothills (94, 117) the short bank between deck and land
+// was steeper than the limit, and a hole a metre wide let one goblin close the whole bridge.
+TEST_CASE("С настила моста сходят на берег через короткий крутой край")
+{
+    const auto cross = [](bool deck, float top) {
+        Geometry geometry;
+        const float foot = 8.4f - (top + .5f) / std::tan(47.f * 3.14159265f / 180.f);
+        AddQuad(geometry, {0, 0}, {foot, 8}, -.5f, -.5f, true);
+        AddQuad(geometry, {foot, 0}, {8.4f, 8}, -.5f, top, true);
+        AddQuad(geometry, {8.4f, 0}, {16, 8}, top, top, true);
+        if (deck)
+            AddQuad(geometry, {0, 0}, {8, 8}, 0, 0, false);
+        const auto mesh = Bake(geometry, Agents[Human].profile);
+        Request request;
+        request.source = {4, 4, deck ? 0 : -.5f};
+        request.goal = {12, 4, top};
+        request.height = 1.6f;
+        return std::string(StatusName(Find(*mesh, request).status));
+    };
+    CHECK(cross(true, .45f) == "complete");
+    CHECK(cross(false, .45f) == "no_path"); // the same bank without a bridge stays closed
+    CHECK(cross(true, 1.5f) == "no_path");  // and so does a high one
+}
+
 // Bug found on 2026-12-23: a chest without authored use points was approached through its blocked center.
 TEST_CASE("К закрытому центру объекта пути нет, а место вокруг него находится")
 {

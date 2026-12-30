@@ -538,6 +538,32 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
                 const int indices[]={0,1,2};const unsigned char area=materialAreas[ti];
                 Require(rcRasterizeTriangles(&context,allVertices.data()+size_t(ti)*9,3,indices,&area,1,*steps,0),"Nav64: step rasterization failed");
             }
+            // A bridge or a porch ends on a bank. The deck covers the foot of the bank, and
+            // the strip left between deck and land can be steeper than the limit though its
+            // rise is a step or two. The original map read heights every half metre and let
+            // units over it. Steep terrain counts as a step only beside such a deck.
+            RawField banks(nullptr,rcFreeHeightField);
+            if(FiltersLedges(p)&&SlopePerAxis(p)&&std::any_of(inputs[index].triangles.begin(),inputs[index].triangles.end(),
+                [&](int ti){return allAreas[ti]&&!g.ground[ti].terrain;})) {
+                RawField decks(rcAllocHeightfield(),rcFreeHeightField);banks.reset(rcAllocHeightfield());
+                Require(decks&&banks&&rcCreateHeightfield(&context,*decks,cfg.width,cfg.height,cfg.bmin,cfg.bmax,cfg.cs,cfg.ch)&&
+                    rcCreateHeightfield(&context,*banks,cfg.width,cfg.height,cfg.bmin,cfg.bmax,cfg.cs,cfg.ch),"Nav64: bank heightfield allocation failed");
+                for(int ti:inputs[index].triangles) {
+                    const bool terrain=g.ground[ti].terrain;
+                    if(terrain?!materialAreas[ti]||allAreas[ti]:!allAreas[ti])continue;
+                    const int indices[]={0,1,2};const unsigned char area=materialAreas[ti];
+                    Require(rcRasterizeTriangles(&context,allVertices.data()+size_t(ti)*9,3,indices,&area,1,terrain?*banks:*decks,0),"Nav64: bank rasterization failed");
+                }
+                const int around=int(std::ceil(BankWidth/cfg.cs));
+                for(int iz=0;iz<cfg.height;++iz)for(int ix=0;ix<cfg.width;++ix)for(auto* bank=banks->spans[ix+iz*cfg.width];bank;bank=bank->next) {
+                    bool beside=false;
+                    for(int z=std::max(0,iz-around);z<=std::min(cfg.height-1,iz+around)&&!beside;++z)
+                        for(int x=std::max(0,ix-around);x<=std::min(cfg.width-1,ix+around)&&!beside;++x)
+                            for(auto* deck=decks->spans[x+z*cfg.width];deck&&!beside;deck=deck->next)
+                                beside=(x-ix)*(x-ix)+(z-iz)*(z-iz)<=around*around&&std::abs(int(deck->smax)-int(bank->smax))<=2*cfg.walkableClimb;
+                    if(!beside)bank->area=0;
+                }
+            }
             struct Step {rcSpan* span;int x,z,anchor;};
             std::vector<Step> pending;
             // Original walkable spans are the only anchors. Carry their height
@@ -556,9 +582,12 @@ static std::unique_ptr<Mesh> BuildProfile(const Geometry& g,const Profile& p,con
                         const int otherCeiling=current.span->next?current.span->next->smin:RC_SPAN_MAX_HEIGHT;
                         // Recast spans are unsigned: without the casts a negative gap passed as a huge one.
                         if(std::min(ceiling,otherCeiling)-std::max(int(span->smax),int(current.span->smax))<cfg.walkableHeight)continue;
-                        for(auto* permitted=steps->spans[ix+iz*cfg.width];permitted;permitted=permitted->next)
+                        // Rounding outwards adds a voxel to a face of exactly one step: without the
+                        // extra one a single cell at a plank joint stayed closed on a flat deck.
+                        for(const auto* source:{steps.get(),banks.get()})if(source&&!span->area)
+                        for(auto* permitted=source->spans[ix+iz*cfg.width];permitted;permitted=permitted->next)
                             if(permitted->area&&permitted->smax==span->smax&&
-                                int(permitted->smax)-int(permitted->smin)<=cfg.walkableClimb) {
+                                int(permitted->smax)-int(permitted->smin)<=cfg.walkableClimb+1) {
                                 span->area=permitted->area;pending.push_back({span,ix,iz,current.anchor});break;
                             }
                     }

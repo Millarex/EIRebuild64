@@ -7,7 +7,7 @@
 
 namespace Navigation {
 constexpr std::uint32_t ContainerVersion = 10;
-constexpr std::uint32_t AlgorithmVersion = 34;
+constexpr std::uint32_t AlgorithmVersion = 35;
 constexpr std::uint32_t LibraryVersion = 0x010600;
 struct Point { float x = 0, y = 0, z = 0; };
 inline bool Finite(Point p) { return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z); }
@@ -50,6 +50,8 @@ inline bool FiltersLedges(const Profile& p) { return p.movement==Movement::Groun
 // diagonal terrain slope passed up to about 50 degrees on foot. Giants keep the full
 // slope: their maps were accepted that way.
 inline bool SlopePerAxis(const Profile& p) { return p.movement!=Movement::Flying&&p.radius<1.f; }
+// How far from a deck a steep strip of terrain still counts as its abutment.
+constexpr float BankWidth = .8f;
 // Largest height change per metre in the plan that the terrain rule admits.
 inline float SteepestRise(const Profile& p) {
     return std::tan(p.slope*3.14159265f/180.f)*(SlopePerAxis(p)?1.41421356f:1.f);

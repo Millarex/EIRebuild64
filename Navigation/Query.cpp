@@ -608,6 +608,12 @@ Route FindAround(const Mesh& mesh,const Request& input) {
     if(!StartLocation(mesh,request.source,source,height,request.excludedFlags)){Route failed;failed.status=Status::NoStart;return failed;}
     if(!anchor.polygon&&!Project(mesh,anchor.position,.001f,4.f,anchor,height,request.excludedFlags)){Route failed;failed.status=Status::NoGoal;return failed;}
     nodes.push_back(source);nodes.push_back(anchor);
+    // The route already goes around the map's own corners. Beside a totem or a wall
+    // no point near the body is in sight, but those corners are.
+    for(size_t i=1;i+1<direct.points.size()&&i<tail&&nodes.size()<18;++i) {
+        const auto corner=direct.points[i].position;Location at;
+        if(Project(mesh,corner,.001f,4.f,at,height,request.excludedFlags)&&clearSegment(at.position,at.position))nodes.push_back(at);
+    }
     for(const auto* o:rings)for(int i=0;i<around;++i) {
         if(exhausted()){Route failed;failed.status=Status::Limit;return failed;}
         const float angle=float(i)*6.283185307f/around,radius=ringRadius(*o);Location at;
