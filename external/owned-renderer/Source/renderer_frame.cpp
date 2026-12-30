@@ -20,6 +20,7 @@
 #include "native_shader.h"
 #include "owned_terrain_decode.h"
 #include "renderer.h"
+#include "wiki.h"
 #include "gamma_shader_programs.h"
 #include "graphics_settings.h"
 #include "ui_language.h"
@@ -2144,7 +2145,7 @@ HRESULT Renderer::present_frame_d3d12(const ScenePresentInputs* inputs){
   const HRESULT debug_hr=render_debug_resource_view(requested_debug_view,debug_overlay_.mode());
   if(FAILED(debug_hr)||debug_hr==kD3D12Dropped)d3d12_->omit("debug_resource_view (draw failed)",false);
  }
- if(debug_overlay_.initialized()&&debug_overlay_pass_needed(overlay_visible||combat_ui_has_output(),
+ if(debug_overlay_.initialized()&&debug_overlay_pass_needed(overlay_visible||wiki::visible()||combat_ui_has_output(),
     debug_overlay_.has_status_notice()||debug_overlay_.has_harness_banner()||widescreen_hud_hovered(HudPanel::game_speed),!critters_summary_.labels.empty()||native_impostor_debug_)){
   if(!hudPending)transition_profile_pass("debug_overlay");
   RendererResourceSnapshot presented{};fill_live_statistics(presented); // FPS, VRAM, VRAM budget: already-sampled values, no resource walk
@@ -2163,7 +2164,7 @@ HRESULT Renderer::present_frame_d3d12(const ScenePresentInputs* inputs){
  PendingBlit generated_cursor{},lastCursor{};bool generated_cursor_wanted=false,lateCursor=false;
  if(cursor_pending_){
   cursor_pending_=false;
-  if(!debug_overlay_.captures_input()){
+  if(!wiki::visible() && !debug_overlay_.captures_input()){
    // Frame generation: the same cursor (render rate) on the generated image,
    // the newest position on both presents (decision 2026-11-01). A midpoint
    // cursor would add latency in a click-driven game; a present-time OS
@@ -2576,7 +2577,7 @@ HRESULT Renderer::present_frame(const ScenePresentInputs* inputs){
     requested_debug_view!=DebugResourceView::shadow_cascade_coverage)
   transition_profile_pass("debug_resource_view");
  render_debug_resource_view(requested_debug_view,debug_overlay_mode);
- if(debug_overlay_.initialized()&&debug_overlay_pass_needed(overlay_visible || combat_ui_has_output(),debug_overlay_.has_status_notice() || debug_overlay_.has_harness_banner() || widescreen_hud_hovered(HudPanel::game_speed),!critters_summary_.labels.empty()||native_impostor_debug_)){
+ if(debug_overlay_.initialized()&&debug_overlay_pass_needed(overlay_visible || wiki::visible() || combat_ui_has_output(),debug_overlay_.has_status_notice() || debug_overlay_.has_harness_banner() || widescreen_hud_hovered(HudPanel::game_speed),!critters_summary_.labels.empty()||native_impostor_debug_)){
   const frame_acct::Scope overlay_scope(frame_acct::pf_overlay);
   const auto shadows=debug_overlay_mode==DebugOverlayMode::full?debug_shadow_info():DebugShadowInfo{};
   transition_profile_pass("debug_overlay");
@@ -2591,7 +2592,7 @@ HRESULT Renderer::present_frame(const ScenePresentInputs* inputs){
  // The actual game cursor follows owned hover cards as well as ordinary HUD.
  if(cursor_pending_){
   cursor_pending_=false;
-  if(!debug_overlay_.captures_input()){
+  if(!wiki::visible() && !debug_overlay_.captures_input()){
    try{pending_blits_.push_back(std::move(pending_cursor_));}catch(const std::bad_alloc&){return failed_frame(2,"cursor_queue",E_OUTOFMEMORY);}
    const HRESULT cursor_hr=render_pending_blits();if(FAILED(cursor_hr))return failed_frame(2,"cursor_composition",cursor_hr);
   }

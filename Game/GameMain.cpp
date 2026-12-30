@@ -14,6 +14,7 @@
 #include "../external/owned-renderer/Source/engine_bridge.h"
 #include "OwnedRender/E4Camp.h"
 #include "OwnedRender/E3Input.h"
+#include "wiki.h"
 #include <game_focus.h>
 #include <cursor_confinement.h>
 #include "Diagnostics/GameJournal.h"
@@ -1237,6 +1238,10 @@ LRESULT NGame::WndProc(UINT message, WPARAM wParam, LPARAM lParam)
     // c56 focus/editor gate wraps overlay dispatch; both camp consumers see
     // original mouse coordinates, before the single native remap.
     OwnedRender::E3RefreshInterface();
+    // Queued mouse messages bypass DispatchMessage. Send the original coordinates
+    // to the overlay before either camp input handler can consume them.
+    if (owned::wiki::visible() && message >= WM_MOUSEFIRST && message <= WM_MOUSELAST)
+        return SendMessage(hWnd, message, wParam, lParam);
     if (OwnedRender::E3BlockInput(message, wParam))
         return SendMessage(hWnd, message, wParam, lParam);
     if (message==WM_MOUSEMOVE || message==WM_LBUTTONDOWN || message==WM_RBUTTONDOWN)

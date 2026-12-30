@@ -4,7 +4,7 @@ using EIRebuild64.Assets;
 // Сборщик данных игры. Описание: docs/architecture/game-data.md.
 const string Usage = """
     Сборщик данных игры. Команды:
-      build              проверить Assets и собрать build/units.udb, build/items.idb, build/tables.lua
+      build              проверить Assets и собрать в build/ базы, tables.lua и wiki/
       check              только проверить, ничего не записывать
       diff               показать, чем наши данные отличаются от файлов автора мода
       install папка      собрать и поставить в папку мода
@@ -31,6 +31,7 @@ try
 
     var clock = Stopwatch.StartNew();
     var folder = Path.Combine(root, "Assets");
+    var wiki = new WikiFiles(folder);
     var problems = new Problems();
     var assets = new AssetSet(folder, problems);
     var author = new AuthorFiles(folder);
@@ -54,6 +55,7 @@ try
         var target = Path.Combine(root, "build");
         Directory.CreateDirectory(target);
         foreach (var (name, data) in output.Files) File.WriteAllBytes(Path.Combine(target, name), data);
+        wiki.CopyTo(target);
     }
     Console.WriteLine($"Видов {assets["species"].Count}, врагов и людей {assets["prefabs"].Count}, материалов {assets["materials"].Count}, форм оружия {assets["weapons"].Count}, рудных жил {assets.Veins.Count}. Ошибок нет, {clock.Elapsed.TotalSeconds:0.0} с.");
 
@@ -70,8 +72,10 @@ try
     }
     if (command == "install")
     {
-        new ModFolder(ModPath(arguments[1])).Install(output, author);
-        Console.WriteLine("Наши данные стоят в папке мода, файлы самого мода не менялись.");
+        var mod = ModPath(arguments[1]);
+        new ModFolder(mod).Install(output, author);
+        wiki.CopyTo(mod);
+        Console.WriteLine("Данные установлены. Штатные файлы в wiki обновлены, остальные файлы справочника сохранены.");
     }
     return 0;
 }

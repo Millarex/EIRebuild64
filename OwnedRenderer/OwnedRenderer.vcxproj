@@ -27,6 +27,9 @@
     <ClCompile Include="$(OwnedRendererRoot)Source\embedded_golem.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\embedded_curse.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\debug_overlay.cpp" />
+    <ClCompile Include="$(OwnedRendererRoot)Source\wiki.cpp"><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="$(OwnedRendererRoot)ThirdParty\markdown\imgui_md.cpp"><WarningLevel>TurnOffAllWarnings</WarningLevel></ClCompile>
+    <ClCompile Include="$(OwnedRendererRoot)ThirdParty\markdown\md4c.c"><WarningLevel>TurnOffAllWarnings</WarningLevel></ClCompile>
     <ClCompile Include="$(OwnedRendererRoot)Source\battle_settings.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\combat_ui.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\imgui\imgui.cpp" />

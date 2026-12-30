@@ -1,5 +1,6 @@
 #include "test_harness.h"
 #include "debug_overlay.h"
+#include "wiki.h"
 #include <controller_input_state.h>
 #include "embedded_process_policy.h"
 #include "error_report.h"
@@ -499,6 +500,11 @@ LRESULT CALLBACK overlay_subclass_proc(HWND window, UINT message, WPARAM wparam,
         camp_inventory_cancel_drag();return DefSubclassProc(window, message, wparam, lparam);
     }
     const auto forward = overlay->core_forward();
+    if (!forward && wiki::visible() && message >= WM_MOUSEFIRST && message <= WM_MOUSELAST) {
+        std::lock_guard<std::recursive_mutex> guard(debug_overlay_lock());
+        ImGui_ImplWin32_WndProcHandler(window, message, wparam, lparam);
+        return 0;
+    }
     // Hover-only combat UI observes motion while gameplay keeps owning input.
     // Keep the backend's tracked position current after F10 has closed.
     if (!forward && !overlay->captures_input() && (message==WM_MOUSEMOVE || message==WM_MOUSELEAVE ||
@@ -2589,6 +2595,7 @@ HRESULT DebugOverlay::initialize(HWND window, ID3D11Device* device, ID3D11Device
     }
     implementation_ = std::move(state);
     implementation_->combat_ui.initialize();
+    wiki::initialize();
     if (initialize_host_child_) {
         implementation_->host_child = true;
         return S_OK;
@@ -2654,6 +2661,7 @@ void DebugOverlay::reload_config() noexcept {
 }
 
 bool DebugOverlay::process_camp_input(UINT message,WPARAM wparam,LPARAM lparam) noexcept {
+    if (wiki::visible()) return false;
     if(!implementation_ || implementation_->host_child)return false;
     const HWND window=implementation_->window;
     const bool controls=captures_input();
@@ -2684,6 +2692,7 @@ void DebugOverlay::shutdown() noexcept {
         // After the backend: it releases its copy of the combat icon atlas
         // (an ImGui user texture) before the atlas goes.
         implementation_->combat_ui.shutdown();
+        wiki::shutdown();
         ImGui_ImplWin32_Shutdown();
         ImGui::DestroyContext(implementation_->imgui);
     }
@@ -2745,20 +2754,21 @@ HRESULT DebugOverlay::render(const RenderProfileSnapshot* profile,
     if (world_map_notice_until_ && GetTickCount64() >= world_map_notice_until_) {
         world_map_notice_.clear(); world_map_notice_until_ = 0;
     }
-    if (!combat_visible && !visible() && resources.critters.labels.empty() && resources.impostor_labels.empty() && !notice_ &&
+    if (!wiki::visible() && !combat_visible && !visible() && resources.critters.labels.empty() && resources.impostor_labels.empty() && !notice_ &&
         world_map_notice_.empty() && !capture_notice &&
         harness_banner_.empty()) return S_FALSE;
 
     apply_ui_language(*implementation_, config_);
+    wiki::prepare();
     if (!renderer_) ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
     ImGuiIO& io = ImGui::GetIO();
-    implementation_->combat_ui.draw(config_,!captures_input());
+    if (!wiki::visible()) implementation_->combat_ui.draw(config_,!captures_input());
     // Full mode and the settings window are owned control surfaces, so their
     // DPI-scaled ImGui cursor is composed in the foreground after every
     // overlay window. Otherwise cursor presentation stays with the game.
-    io.MouseDrawCursor = implementation_->full_input_active;
+    io.MouseDrawCursor = implementation_->full_input_active || wiki::visible();
     if (captures_input()) {
         ImGui::SetNextFrameWantCaptureMouse(true);
         ImGui::SetNextFrameWantCaptureKeyboard(captures_keyboard());
@@ -2850,6 +2860,7 @@ HRESULT DebugOverlay::render(const RenderProfileSnapshot* profile,
                       IM_COL32(255, 80, 255, 255), 0.f, 0, 2.f);
         draw->AddText(at, IM_COL32(255, 255, 255, 255), harness_banner_.c_str());
     }
+    wiki::draw();
     ImGui::Render();
 
     if (packet && renderer_) {
@@ -2946,7 +2957,7 @@ void DebugOverlay::maintain() noexcept {
     const bool f10_down = !core_input && native_user_input_enabled() && (GetAsyncKeyState(VK_F10) & 0x8000) != 0;
     const bool focused = native_user_input_enabled() && (host_child ? implementation_->external_focused : GetForegroundWindow() == implementation_->window);
     const bool shift_down = native_user_input_enabled() && ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 || owned::controller_modifier_down(VK_SHIFT));
-    if (focused && f10_down && !implementation_->f10_was_down) press_f10(shift_down);
+    if (!wiki::visible() && focused && f10_down && !implementation_->f10_was_down) press_f10(shift_down);
     implementation_->f10_was_down = f10_down;
     // Core mode: F11 goes to the host as its own command (core_present).
     const bool f11_down = !core_input && !host_child && native_user_input_enabled() && (GetAsyncKeyState(VK_F11) & 0x8000) != 0;

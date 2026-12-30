@@ -37,6 +37,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "I3DScreenBase.h"
 #include "I3DScreenEndGame.h"
 #include "I3DScreenTutorial.h"
+#include "wiki.h"
 #include "I3DScreenObjectives.h"
 #include "I3DScreenMessageBox.h"
 
@@ -823,9 +824,58 @@ BOOL CInterface3D::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
+namespace {
+class WikiScreen final : public CI3DScreen
+{
+public:
+    explicit WikiScreen(CInterface3D* owner) : CI3DScreen(owner) {}
+    ~WikiScreen() override { owned::wiki::close(); }
+
+    void OnActivate() override
+    {
+        auto* mod = ModRuntime::Resources();
+        owned::wiki::open(mod ? std::filesystem::path(mod->Directory()) / L"wiki" : std::filesystem::path{},
+                          AgentBackground::Enabled() ? std::filesystem::path{} : RuntimePaths64::Config("wiki.ini"));
+    }
+
+    void OnDeactivate() override { owned::wiki::close(); }
+
+    void OnIdle() override
+    {
+        CI3DScreen::OnIdle();
+        if (owned::wiki::wants_close())
+            pI3D->ExitFromModal();
+    }
+
+    void OnKeyDown(UINT key, UINT, UINT flags) override
+    {
+        SetProcessed();
+        if (flags & 0x4000)
+            return;
+        if (key == VK_ESCAPE || NKeyMap::keyMap[flags & 0x1ff] == KA_TUTORIAL_SCRIPT)
+            pI3D->ExitFromModal();
+        else if (key == VK_F5)
+            owned::wiki::reload();
+    }
+};
+}
+
 void CInterface3D::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
     int nKey = (nFlags & 0x1ff);
+    if (!pScreens.empty() && owned::wiki::visible())
+    {
+        pScreens.back()->OnKeyDown(nChar, nRepCnt, nFlags);
+        return;
+    }
+    if (!pScreens.empty() && !pConsole->IsVisible() && NKeyMap::keyMap[nKey] == KA_TUTORIAL_SCRIPT &&
+        (dynamic_cast<CI3DScreenMission*>(pScreens.back()) || dynamic_cast<CI3DScreenCamp*>(pScreens.back()) ||
+         pScreens.back()->GetTutorialScreenName()))
+    {
+        if (!(nFlags & 0x4000))
+            DoModal(dbgnew WikiScreen(this), true, false);
+        return;
+    }
     switch (nKey)
     {
 #ifndef NODEBUGINFO
