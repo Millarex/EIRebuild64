@@ -755,7 +755,7 @@ float SRPGUnitStats::RecalcActionDamageModifier(bool bHero) const
         return 1.0f;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-ECanRun SRPGUnitStats::CanRun(bool bHero) const
+bool SRPGUnitStats::IsLame() const
 {
     float fMinPercentage = 1;
     for (int i = 0; i < RPG_NUM_HIT_LOCATIONS; ++i)
@@ -767,12 +767,17 @@ ECanRun SRPGUnitStats::CanRun(bool bHero) const
                 ? Talents::WoundShare(NewCombat::Current(), hls[i].fpHP, hls[i].fpMaxHP, hls[i].fpSurgeon)
                 : hls[i].fpHP / hls[i].fpMaxHP);
     }
-    //
+    return fMinPercentage < theAIGeneralSettings.fDamageLevelRunLimit;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+ECanRun SRPGUnitStats::CanRun(bool bHero) const
+{
     const CModPackage *mod = ModRuntime::Current();
     const bool skipWeight = mod && mod->SpellAddon().Feature17() == 1;
     if (bHero && !skipWeight && (fpCurrEncumbrance > fpMaxEncumbrance))
         return ECR_OVERLOADED;
-    if (fMinPercentage < theAIGeneralSettings.fDamageLevelRunLimit)
+    // В новом бою хромой бежит, но медленнее: Talents::LegSpeed.
+    if (!NewCombat::Enabled() && IsLame())
         return ECR_INJURED;
 
     return ECR_CAN_RUN;

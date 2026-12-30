@@ -750,6 +750,9 @@
     <ClInclude Include="Game\Graphics\AnimationSystem2.h">
       <Filter>Game\Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Graphics\PoseFade.h">
+      <Filter>Game\Graphics</Filter>
+    </ClInclude>
     <ClInclude Include="Game\World\AreaMap.h">
       <Filter>Game\World</Filter>
     </ClInclude>
@@ -848,6 +851,9 @@
     </ClInclude>
     <ClInclude Include="Game\GameMain.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Game\Core\Difficulty.h">
+      <Filter>Game\Core</Filter>
     </ClInclude>
     <ClInclude Include="Game\Core\GeneralSettings.h">
       <Filter>Game\Core</Filter>
@@ -1740,9 +1746,6 @@
     <ClInclude Include="Game\AI\NavigationBake.h">
       <Filter>Game\AI</Filter>
     </ClInclude>
-    <ClInclude Include="Game\AI\NavigationCanopy.h">
-      <Filter>Game\AI</Filter>
-    </ClInclude>
     <ClInclude Include="Game\AI\NavigationObject.h">
       <Filter>Game\AI</Filter>
     </ClInclude>
@@ -1903,9 +1906,6 @@
       <Filter>Game\Effects</Filter>
     </ClInclude>
     <ClInclude Include="Game\Encounters\ModArena.h">
-      <Filter>Game\Encounters</Filter>
-    </ClInclude>
-    <ClInclude Include="Game\Encounters\ModArenaBoundary.h">
       <Filter>Game\Encounters</Filter>
     </ClInclude>
     <ClInclude Include="Game\Encounters\ModArenaVisual.h">

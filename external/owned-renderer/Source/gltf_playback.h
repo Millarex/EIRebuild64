@@ -1,6 +1,5 @@
 #pragma once
 #include "gltf_animation.h"
-#include "riding_idle.h"
 #include <set>
 
 namespace owned::gltf {
@@ -115,7 +114,6 @@ struct PlaybackState {
     Playback value;
     double last_clock=0,transition_start=0,transition_duration=.12;
     EventCursor events;
-    RidingIdleState riding_idle;
     Playback Update(unsigned clip,float time,const ActionToken& next,double clock,bool seek,bool instant=false,float fadeSeconds=.12f){
         animation_require(std::isfinite(clock)&&std::isfinite(time),"playback clock");
         const bool reset=!active||seek||clock<last_clock;

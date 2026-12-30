@@ -8,6 +8,7 @@
 
 #include "../Formats/adFormat.h"
 #include "../OwnedRender/E1SkeletonSources.h"
+#include "PoseFade.h"
 #include <memory>
 namespace OwnedRender {
 struct E1AnimationSelection;
@@ -19,6 +20,7 @@ class CFigure;
 class CAnimationNode;
 class CUnit;
 class CModelResourceEntry;
+class CWorldClient;
 /////////////////////////////////////////////////////////////////////////////////////
 // главная идея смены анимаций заключается в том, что этим занимается CAnimationSystem2,
 // а не CAnimationNode. Учет времени тоже производится в CAnimationSystem2 и при необходимости
@@ -105,7 +107,15 @@ public:
     CPlot3D position;     // current position during interpolation
     CQuaternion rotation; // current rotation during interpolation
     CXYZW4Array morphing; // current morphing during interpolation
+
+private:
+    // Плавная смена движений: поза в начале перехода и последняя показанная.
+    CPlot3D fadePosition, shownPosition;
+    CQuaternion fadeRotation, shownRotation;
+    bool shown = false; // узел мог появиться посреди перехода
+
 public:
+    void ApplyFade(bool started, bool active, float weight);
     CAnimationNode();
     virtual ~CAnimationNode();
     // create/destroy functions
@@ -183,6 +193,8 @@ private:
     float tall;
     //
     bool bNeedRecalc; // do we need recalc skeleton, or no
+    PoseFade::Timer fade; // то же правило, что у рендера: docs/engine/animation.md
+    CWorldClient *FadeWorld() const; // пусто: этой модели плавная смена не нужна
 public:
     CAnimationSystem2();
     virtual ~CAnimationSystem2();

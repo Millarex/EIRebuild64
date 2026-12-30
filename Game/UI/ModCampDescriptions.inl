@@ -62,7 +62,7 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
   const float attrMod=attr(weapon.type,.5f),perkMod=attr(weapon.type,.25f*level(30)),enc=(damageOverload-1)*100;
   float wperk=0;if(CombatSetting("JMV136")){if(left)wperk=float(level(6));else if(weapon.weightClass!=3)wperk=perk(weapon.weightClass==1?16:24)*(weapon.weightClass==1?3:1);}
   const float sum=skillMod+attrMod+perkMod+enc+wperk+in.complexDamage;if(!left)rightSum=sum;
-  for(int t=0;t<RPG_NUM_ATTACK_TYPES;++t)if(weapon.distribution[t]!=0){float factor=(100+sum+wound)*.01f*(1+in.difficulty*.25f);out.damages.push_back({t,left,weapon.minimum,weapon.maximum,weapon.minimum*factor,weapon.maximum*factor,skillMod,attrMod,perkMod+wperk,enc,in.complexDamage,sum,left?skillMod+attrMod+attr(in.right.type,.25f*level(30))+enc:sum});}
+  for(int t=0;t<RPG_NUM_ATTACK_TYPES;++t)if(weapon.distribution[t]!=0){float factor=(100+sum+wound)*.01f*Difficulty::HeroDamage(in.difficulty);out.damages.push_back({t,left,weapon.minimum,weapon.maximum,weapon.minimum*factor,weapon.maximum*factor,skillMod,attrMod,perkMod+wperk,enc,in.complexDamage,sum,left?skillMod+attrMod+attr(in.right.type,.25f*level(30))+enc:sum});}
  };
  damage(in.right,false);damage(in.left,true);
  auto detailedDamage=[&](bool left){
@@ -71,8 +71,8 @@ ModCampDescriptions::Result CModPackage::EvaluateCampDescriptions(const ModCampD
   for(const auto& d:out.damages)if(d.left==left)out.damageRows.push_back({"damage",d.rawMinimum,d.rawMaximum,"%.0f-%.0f",d.type,false});
   heading(out.damageRows,"infoitem_59");const auto it=std::find_if(out.damages.begin(),out.damages.end(),[&](const Damage& d){return d.left==left;});if(it==out.damages.end())return;const auto& d=*it;
   add(out.damageRows,"infoitem_62",d.skill,"%+.0f%%");add(out.damageRows,"infoitem_60",d.attribute,"%+.0f%%");add(out.damageRows,left?"PERK dexter0":"infoitem_61",left?attr(in.right.type,.25f*level(30)):d.perk,"%+.0f%%");add(out.damageRows,left?"infoitem_63":"infoitem_57",d.overload+(left?0:d.complex),"%+.0f%%");
-  add(out.damageRows,"infoitem_64",d.shownSum+static_cast<float>(in.difficulty*25),"%.0f%%");out.damageRows.back().format=d.shownSum>0?"%+.0f%%":"%.0f%%";if(in.difficulty>0&&!left){out.damageRows.back().label+="|difficulty";out.damageRows.back().second=in.difficulty==1?2.f:1.f;}
-  for(const auto& range:out.damages)if(range.left==left){float factor=(100+rightSum+wound)*.01f*(1+in.difficulty*.25f);out.damageRows.push_back({"damage",weapon.minimum*factor,weapon.maximum*factor,"%.0f-%.0f",range.type,false});}
+  add(out.damageRows,"infoitem_64",d.shownSum+static_cast<float>(Difficulty::Easier(in.difficulty)*25),"%.0f%%");out.damageRows.back().format=d.shownSum>0?"%+.0f%%":"%.0f%%";if(Difficulty::Easier(in.difficulty)>0&&!left){out.damageRows.back().label+="|difficulty";out.damageRows.back().second=1.f;}
+  for(const auto& range:out.damages)if(range.left==left){float factor=(100+rightSum+wound)*.01f*Difficulty::HeroDamage(in.difficulty);out.damageRows.push_back({"damage",weapon.minimum*factor,weapon.maximum*factor,"%.0f-%.0f",range.type,false});}
  };
  detailedDamage(false);detailedDamage(true);return out;
 }

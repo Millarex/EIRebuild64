@@ -9,6 +9,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "FigureManager.h"
 
 #include "../World/World.h"
+#include "../World/WorldClient.h"
 #include "../World/MapObjectManager.h"
 #include "../OwnedRender/E1Scene.h"
 /////////////////////////////////////////////////////////////////////////////////////
@@ -485,6 +486,30 @@ void CAnimationNode::RecalcSkeleton(const CPlot3D &ptCenterShift)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
+// Дорожка только что поставлена на своё время: смешать её с позой, от которой уходим.
+void CAnimationNode::ApplyFade(bool started, bool active, float weight)
+{
+    auto &rotation = lpCurrent->rotation;
+    auto &position = lpCurrent->position;
+    if (started)
+    {
+        fadeRotation = shown ? shownRotation : rotation;
+        fadePosition = shown ? shownPosition : position;
+    }
+    if (active)
+    {
+        std::array<float, 4> from, to;
+        fadeRotation.GetComponents(from[0], from[1], from[2], from[3]);
+        rotation.GetComponents(to[0], to[1], to[2], to[3]);
+        const auto mixed = PoseFade::MixRotation(from, to, weight);
+        rotation = CQuaternion(mixed[0], mixed[1], mixed[2], mixed[3]);
+        position = fadePosition + weight * (position - fadePosition);
+    }
+    shownRotation = rotation;
+    shownPosition = position;
+    shown = true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
 void CAnimationNode::ClearCurrentTrack(const SADEntry *pADEntry)
 {
     lpCurrent->ClearAnimation();
@@ -558,6 +583,7 @@ void CAnimationSystem2::Clear()
     grace = 0;
     tall = 0;
     bNeedRecalc = true;
+    fade.Forget();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // set animation to all nodes as current and set this entry as current animation
@@ -897,8 +923,13 @@ void CAnimationSystem2::RecalcSkeletonWithCurrentTime()
 {
     static OwnedRender::E1PerfCounter counter{"host_animation_skeleton"};
     OwnedRender::E1PerfScope timing(counter);
+    CWorldClient *world = FadeWorld();
     if (!bNeedRecalc)
+    {
+        if (world)
+            fade.Touch(world->GetPreciseTime());
         return;
+    }
     // set time to all animation nodes
     POSITION pos = nodes.GetHeadPosition();
     CAnimationNode *lpNode = NULL;
@@ -909,7 +940,41 @@ void CAnimationSystem2::RecalcSkeletonWithCurrentTime()
         lpNode->GetCurrentTrack()->SetTime(fpTime);
     }
     // recalc skeleton
+    if (world)
+    {
+        PoseFade::Moment now;
+        now.time = world->GetPreciseTime();
+        now.phase = fpTime;
+        if (lpADEntry)
+        {
+            const DWORD action = lpADEntry->GetAction();
+            now.clip = lpADEntry;
+            now.length = lpADEntry->dwAnimationLength;
+            now.cycled = lpADEntry->IsCycled() != 0;
+            now.action = action == ADB_ACTION_ATTACK || action == ADB_ACTION_CAST;
+        }
+        const bool started = fade.Advance(now);
+        pos = nodes.GetHeadPosition();
+        while (pos)
+            nodes.GetNext(pos)->ApplyFade(started, fade.Active(), fade.Weight());
+    }
     RecalcSkeleton();
+    // Движение может стоять на последнем кадре, а переход к нему ещё идёт.
+    if (world && fade.Active())
+        bNeedRecalc = true;
+}
+/////////////////////////////////////////////////////////////////////////////////////
+// Плавно меняют движения только бойцы на карте. Серверу важны точные кадры, а куклы в окнах
+// живут по часам интерфейса.
+CWorldClient *CAnimationSystem2::FadeWorld() const
+{
+    if (!lpObject3D || lpObject3D->WhoAmI() != HPC_UNIT || lpObject3D->GetEnvironment())
+        return nullptr;
+    CWorld *world = GetWorld();
+    if (!world || world->IsServer())
+        return nullptr;
+    auto *client = static_cast<CWorldClient *>(world);
+    return client->GetMapObject(lpObject3D->GetID()) == lpObject3D ? client : nullptr;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CAnimationSystem2::SetMainAsCurrent()

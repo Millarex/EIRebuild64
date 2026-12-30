@@ -20,8 +20,8 @@
   },
   "prefabs": [
     { "game": "LizardwomanForestF2", "name": "Молодая лесная ящеролюдка", "tier": 7, "health": 50, "attack": 23, "defense": 24, "damage": [17.31, 19.14], "power": 5534, "reward": 21, "drop": ["material.lizard green [1]"], "id": "72c593ab-5b46-4f22-9ff5-71623aff97df" },
-    { "game": "LizardwomanForestF4", "name": "Лесная ящеролюдка", "tier": 13, "health": 67, "attack": 43, "defense": 44, "damage": [22.65, 25.03], "power": 33101, "reward": 71, "drop": ["material.lizard green [2]"], "bodyTall": 0.55, "id": "4c877fa7-8d86-41f3-8ef9-18c1efe21082" },
-    { "game": "LizardwomanForestF6", "name": "Лесная ящеролюдка", "tier": 19, "health": 100, "attack": 61, "defense": 62, "damage": [38.4, 42.5], "power": 166256, "reward": 330, "drop": ["material.lizard green [3]"], "strength": 29, "dexterity": 35, "noDeathFear": true, "bodyTall": 0.65, "id": "a163489c-5fd8-4b0f-a6b5-c29b45227d67" },
-    { "game": "LizardwomanForestF7", "name": "Лесная матрона", "tier": 22, "health": 128, "attack": 71, "defense": 72, "damage": [38.4, 42.5], "power": 349361, "reward": 720, "drop": ["material.lizard green [4]"], "strength": 29, "dexterity": 35, "noDeathFear": true, "bodyTall": 0.75, "lootNorm": 10, "id": "f46a90c7-0c96-4d5e-9e89-4a1d9ae41cbb" }
+    { "game": "LizardwomanForestF4", "name": "Лесная ящеролюдка", "tier": 13, "role": "equal", "attack": 43, "defense": 44, "damage": [13.71, 15.15], "power": 33101, "reward": 71, "drop": ["material.lizard green [2]"], "bodyTall": 0.55, "id": "4c877fa7-8d86-41f3-8ef9-18c1efe21082" },
+    { "game": "LizardwomanForestF6", "name": "Лесная ящеролюдка", "tier": 19, "role": "equal", "attack": 61, "defense": 62, "damage": [18.05, 19.97], "power": 166256, "reward": 330, "drop": ["material.lizard green [3]"], "strength": 29, "dexterity": 35, "noDeathFear": true, "bodyTall": 0.65, "id": "a163489c-5fd8-4b0f-a6b5-c29b45227d67" },
+    { "game": "LizardwomanForestF7", "name": "Лесная матрона", "tier": 22, "role": "seasoned", "attack": 71, "defense": 72, "damage": [30.19, 33.41], "power": 349361, "reward": 720, "drop": ["material.lizard green [4]"], "strength": 29, "dexterity": 35, "noDeathFear": true, "bodyTall": 0.75, "lootNorm": 10, "id": "f46a90c7-0c96-4d5e-9e89-4a1d9ae41cbb" }
   ]
 }

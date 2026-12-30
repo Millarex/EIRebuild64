@@ -1,4 +1,5 @@
 #pragma once
+#include "../Core/Difficulty.h"
 #include "../Rpg/RPGSystem.h"
 #include "../Magic/SpellSystem.h"
 #include "../Rpg/PerkDatabase.h"
@@ -68,7 +69,7 @@ inline CString Weapon(const WeaponInput& in){
  int hp=0;if(!in.broken&&Durability(in.hp,in.maxHP,hp)){row.Format("%s %d%%\n",(LPCSTR)in.hpLabel,hp);text+=row;}
  if(in.spell&&in.stats){
   const auto& spell=*in.spell;row.Format("%s %s\n",(LPCSTR)in.spellLabel,(LPCSTR)in.spellName);text+=row;
-  if(Attacking(spell))row.Format("%s %.0f %s\n",(LPCSTR)in.damage,spell.GetPower()*(1+in.difficulty*.25f)*SkillModifier(*in.stats,spell),(LPCSTR)in.spellDamageType);
+  if(Attacking(spell))row.Format("%s %.0f %s\n",(LPCSTR)in.damage,spell.GetPower()*Difficulty::HeroDamage(in.difficulty)*SkillModifier(*in.stats,spell),(LPCSTR)in.spellDamageType);
   else row.Format("%s %.0f\n",(LPCSTR)in.effectLabel,spell.GetPower());text+=row;
   row.Format("%s %d/%d (%d)\n",(LPCSTR)in.manaLabel,int(in.mp),int(in.maxMP),int(spell.GetManaCost()));text+=row;
  }

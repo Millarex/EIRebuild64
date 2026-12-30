@@ -37,23 +37,39 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
         CheckItemNames(units, items);
         CheckRoles();
+        problems.ThrowIfAny();
+        Assemble();
+        problems.ThrowIfAny();
         units.Replace(Species, assets["species"].Select(asset => Record(asset, "body")));
         units.Replace(Prefabs, assets["prefabs"].Select(asset => Record(asset, "units")));
         problems.ThrowIfAny();
         return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()));
     }
 
+    /// <summary>Врагов без health собирает из слоёв и предупреждает, если роль не сошлась.</summary>
+    void Assemble()
+    {
+        var layered = assets["prefabs"].Where(asset => asset.Layered).ToArray();
+        if (layered.Length == 0) return;
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        foreach (var asset in layered)
+        {
+            var outfit = Outfit.Of(asset);
+            var mistakes = layers.Mistakes(asset, outfit, EnemyRules.Role(asset)).ToArray();
+            foreach (var mistake in mistakes) problems.Error(asset.Where, mistake);
+            if (mistakes.Length > 0) continue;
+            var enemy = layers.Assemble(asset, outfit, EnemyRules.Role(asset), asset.Values["kindHealth"].GetDouble());
+            foreach (var doubt in layers.Doubts(enemy, Fight.Run(enemy.Hero, enemy.Body))) problems.Warn(asset.Where, doubt);
+            layers.Write(enemy);
+        }
+    }
+
     void CheckRoles()
     {
-        var roles = assets.Rules.Roles;
         foreach (var asset in assets["prefabs"])
         {
-            if (EnemyRules.Role(asset) is not { Length: > 0 } role) continue;
-            if (!roles.Losses.ContainsKey(role)) problems.Error(asset.Where, $"роли {role} нет в rules/enemies.json. Есть: {string.Join(", ", roles.Losses.Keys)}");
-            if (asset.Values["tier"].GetDecimal() > roles.Heroes[^1].Tier) problems.Error(asset.Where, $"роль считается до ступени {roles.Heroes[^1].Tier}: дальше в rules/enemies.json нет героя");
-            // У врага с оружием урон лежит в самом оружии, по роли его не вывести.
-            if (asset.Values["damage"].EnumerateArray().All(value => value.GetDouble() <= 0) || asset.Values["weapon"].GetString() is { Length: > 0 })
-                problems.Error(asset.Where, "роль работает только у врага с родным оружием: нужен свой урон damage и пустое weapon");
+            if (EnemyRules.Role(asset).Length == 0 || asset.Layered) continue;
+            problems.Error(asset.Where, "роль role только для врага, собранного из слоёв. Уберите health или role");
         }
     }
 
@@ -103,9 +119,11 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         foreach (var (kind, section) in tables)
             foreach (var property in assets.Properties[section].Where(property => property.IsOwn))
                 text += Own(property.LuaTable, assets[kind].Select(asset => $"{{{LuaTables.Quote(asset.RowName)},{Number(asset.Values[property.Key])}}}"));
-        // Множитель урона врага, процент. Без строки урон как в моде.
+        // Множитель урона врага, который ещё не собран из слоёв, процент. Без строки урон как в моде.
         text += Own("EnemyDamage", assets["prefabs"].Select(asset => (asset.RowName, Damage: assets.Rules.Damage(asset))).Where(row => row.Damage != 100)
             .Select(row => $"{{{LuaTables.Quote(row.RowName)},{row.Damage.ToString("0.##", CultureInfo.InvariantCulture)}}}"));
+        // Враги из слоёв: их вещь бьёт как у героя, StrikeOf в NewCombatRules.cpp.
+        text += Own("LayeredEnemies", assets["prefabs"].Where(asset => asset.Layered).Select(asset => $"{{{LuaTables.Quote(asset.RowName)}}}"));
         return text;
     }
 

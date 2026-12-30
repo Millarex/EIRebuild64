@@ -25,6 +25,8 @@ namespace SaveSchema { class Writer; class Reader; }
 #include <optional>
 #include <vector>
 #include <map>
+#include <unordered_map>
+#include <unordered_set>
 #include <memory>
 #include <functional>
 #include <nlohmann/json.hpp>
@@ -74,6 +76,8 @@ public:
     // Рекомендованное мастерство: часть материала и часть формы оружия. Имена как в базе вещей.
     // Нет строки: значит таблицы собраны не из этих Assets, об этом пишет журнал, а мастерство считается нулевым.
     // Доля урона, записанного у врага: общее правило, вид и личная поправка, Assets/rules/enemies.json.
+    // Враг собран из слоёв (Assets/units без health): удар считается предметом, как у героя.
+    bool IsLayered(const char* prototype) const { return layeredEnemies.count(prototype)!=0; }
     float EnemyDamage(const char* prototype) const { const auto found=enemyDamage.find(prototype); return found==enemyDamage.end()?1.f:found->second; }
     int MaterialMastery(const char* material) const { return Mastery(materialMastery,"material",material); }
     int WeaponMastery(const char* shape) const { return Mastery(weaponMastery,"weapon",shape); }
@@ -271,6 +275,7 @@ private:
     MineralVeins::List veins;
     std::unordered_map<std::string,int> lootNorm, materialMastery, weaponMastery;
     std::unordered_map<std::string,float> enemyDamage;
+    std::unordered_set<std::string> layeredEnemies;
     int Mastery(const std::unordered_map<std::string,int>& table,const char* kind,const char* name) const;
     std::vector<QuestReward> questRewards;
     template<class Row> void ReadOwnTable(const char* name,int columns,Row row);

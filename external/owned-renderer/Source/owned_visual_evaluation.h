@@ -244,6 +244,16 @@ bool sample_visual_skeleton(const ModelCpuAsset& model,
                             double phase,
                             std::vector<VisualNodeSample>& nodes,
                             bool include_morphs = true);
+// One node before its parent: the clip's own rotation, and the root's place.
+struct VisualLocalPose {
+    std::array<float,4> rotation{1,0,0,0};
+    std::array<float,3> translation{};
+};
+bool sample_visual_local_pose(const VisualSkeletonBinding& binding, double height_scale,
+    const std::array<float,3>& center_shift, double phase, std::vector<VisualLocalPose>& result);
+// The hierarchy sample_visual_skeleton builds, from local poses mixed beforehand.
+bool compose_visual_skeleton(const ModelCpuAsset& model, const std::array<float,3>& shape,
+    const std::vector<VisualLocalPose>& local, std::vector<VisualNodeSample>& nodes);
 // The ANM quaternion action preserves its supplied magnitude. This matrix is
 // shared by both visual passes, including attachments and non-unit samples.
 std::array<float, 3> visual_root_vector(const VisualPoseState& pose,

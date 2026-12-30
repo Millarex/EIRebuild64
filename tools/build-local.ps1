@@ -2,8 +2,9 @@
 # CmdletBinding нужен, чтобы неизвестный ключ был ошибкой, а не пропускался молча. Ключи проверяются только здесь, не в build-local.cmd.
 # Selected ставит сам сценарий, когда уже перезапустил себя в выбранном PowerShell.
 [CmdletBinding()]
-param([switch]$Check,[switch]$Tracy,[switch]$NavBake,[switch]$Selected)
+param([switch]$Check,[switch]$Tracy,[switch]$NavBake,[switch]$ASan,[switch]$Selected)
 $ErrorActionPreference='Stop'
+if ($ASan -and ($Tracy -or $NavBake)) { Write-Host 'ОШИБКА: ключ -ASan нельзя сочетать с -Tracy и -NavBake.' -ForegroundColor Red; exit 1 }
 function Get-PowerShellVersion([string]$path) {
     try {
         $text = & $path -NoProfile -Command '$v = $PSVersionTable.PSVersion; [string]$v.Major + [char]46 + $v.Minor'
@@ -41,6 +42,7 @@ if (!$Selected) {
     if ($Check) { $arguments += '-Check' }
     if ($Tracy) { $arguments += '-Tracy' }
     if ($NavBake) { $arguments += '-NavBake' }
+    if ($ASan) { $arguments += '-ASan' }
     # Версии 5.1 и 7 не должны наследовать пути модулей друг друга.
     $modulePath = $env:PSModulePath
     $env:PSModulePath = $null
@@ -75,6 +77,15 @@ foreach ($key in 'CL','_CL_','LINK','_LINK_') {[Environment]::SetEnvironmentVari
 $options = @('/nologo','/nr:false','/p:Configuration=Release','/p:Platform=x64','/p:PreferredToolArchitecture=x64',"/p:VCToolsVersion=$vc")
 # Список объектных файлов движка: из них собирается запекатель навигации.
 if ($NavBake) { $options += '/p:EIExportNavBakeObjects=true' }
+# Сборка для поиска ошибок памяти. Её файлы лежат отдельно, в out/x64/ASan и out/obj/x64/ASan: обычную она не портит.
+$asanDll = "$vs\VC\Tools\MSVC\$vc\bin\Hostx64\x64\clang_rt.asan_dynamic-x86_64.dll"
+if ($ASan) {
+    foreach ($path in $asanDll, "$vs\VC\Tools\MSVC\$vc\lib\x64\clang_rt.asan_dynamic-x86_64.lib", "$vs\VC\Tools\MSVC\$vc\lib\x64\clang_rt.asan_static_runtime_thunk-x86_64.lib") {
+        if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Не хватает AddressSanitizer для MSVC ${vc}: $path. В Visual Studio Installer нажмите «Изменить», откройте «Отдельные компоненты», найдите AddressSanitizer и отметьте «C++ AddressSanitizer». Если есть вариант с 14.44, нужен он." }
+    }
+    $options += "/p:ForceImportBeforeCppTargets=$PSScriptRoot\ASan.props"
+    Write-Host 'AddressSanitizer включён: игра будет медленнее, результат в out/x64/ASan'
+}
 if ($Tracy) { $options += '/p:EITracy=true'; Write-Host 'Tracy 0.15.0 enabled (localhost, on demand)' }
 Write-Host "Release x64 | MSVC $vc | PowerShell $($PSVersionTable.PSVersion) ($env:EIPowerShell)"
 Write-Host "MSVC: $vs\VC\Tools\MSVC\$vc"
@@ -82,6 +93,7 @@ Write-Host "MSVC: $vs\VC\Tools\MSVC\$vc"
 $meta = & $msbuild $project @options '-getProperty:TargetPath,PlatformToolset,VCToolsVersion' '-getItem:ProjectReference'
 $meta = $meta -join "`n" | ConvertFrom-Json
 if ($LASTEXITCODE -or $meta.Properties.PlatformToolset -ne 'v143' -or $meta.Properties.VCToolsVersion -ne $vc -or !$meta.Properties.TargetPath) {throw 'Unexpected MSBuild toolchain'}
+if ($ASan -and $meta.Properties.TargetPath -notlike '*\out\x64\ASan\*') {throw "tools/ASan.props не подключился, цель осталась прежней: $($meta.Properties.TargetPath)"}
 foreach ($ref in $meta.Items.ProjectReference) {
     $path = $ref.FullPath
     $info = & $msbuild $path @options '-getProperty:EIPowerShell,NMakeBuildCommandLine,PlatformToolset'
@@ -100,9 +112,12 @@ Start-Transcript -Path "$prefix.console.log" | Out-Null
 try {
     Write-Host "Logs: $prefix.*"
     & "$PSScriptRoot/prepare-worktree.ps1" -WorkspaceRoot $root -VSInstallDir $vs
+    . "$PSScriptRoot/stale-objects.ps1"
+    Remove-StaleObjects $repo
     & $msbuild $project @options /t:Build /m:4 /v:minimal "/flp:logfile=$prefix.msbuild.log;verbosity=normal;encoding=UTF-8"
     if ($LASTEXITCODE) {throw "MSBuild failed ($LASTEXITCODE)"}
     if (!(Test-Path -LiteralPath $meta.Properties.TargetPath)) {throw 'Missing executable'}
+    if ($ASan) { Copy-Item -LiteralPath $asanDll -Destination (Split-Path $meta.Properties.TargetPath) -Force }
     Write-Host "Built: $($meta.Properties.TargetPath)"
     if ($NavBake) {
         & $msbuild "$repo/EIRebuild64NavBake.vcxproj" @options /p:BuildProjectReferences=false /t:Build /m:4 /v:minimal "/flp:logfile=$prefix.navbake.msbuild.log;verbosity=normal;encoding=UTF-8"

@@ -20,7 +20,7 @@ class CGameBase;
 namespace SaveSchema {
 class Slot;
 using Bytes = std::vector<std::uint8_t>;
-constexpr std::uint32_t Version = 6; // Новая прокачка (cTalents) и глубина ран в SRPGUnitStats; прежние слоты не читаются.
+constexpr std::uint32_t Version = 7; // Player pursuit aim and pace.
 constexpr std::uint32_t HeaderBytes = 48;
 // Wire v3 (LE): magic[8], u32 version/headerBytes, u64 payloadBytes,
 // u32 fundamentCount/rootBytes/gameCount/reserved, u64 nextId.

@@ -16,6 +16,7 @@
 #include "../Magic/SpellSystem.h"
 #include "../Items/ItemDatabase.h"
 #include "../Rpg/PerkDatabase.h"
+#include "../Core/Difficulty.h"
 #include "../Core/GeneralSettings.h"
 #include <limits>
 #include <type_traits>
@@ -657,7 +658,10 @@ int IntegerMath(lua_State*s){
 }
 int UnitItemsWeight(lua_State*s){auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected unit");auto*u=(CUnit*)r.object;float weight=u->GetItemsWeight();if(u->GetUnitSpecific()&&(u->GetUnitSpecific()->WhoAmI()!=HPC_UNITCLIENTSPECIFIC||u->GetOwner()))for(DWORD i=0;i<u->GetSpellSlotCount();i++)if(u->GetQSpellItem(i))weight+=1;lua_pushnumber(s,weight);return 1;}
 int ClientHlsPercent(lua_State*s){auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected unit");int part=CheckedInteger(s,2);float result=1;for(const auto&h:((CUnit*)r.object)->GetUserUnitStats()->hls)if(h.hlt==part&&h.wMaxHP>0)result=(std::min)(result,(std::max)(.0001f,float(h.wHP)+.0001f)/float(h.wMaxHP));lua_pushnumber(s,result);return 1;}
-int Difficulty(lua_State*s){lua_pushinteger(s,theSettings.nDifficultyLevel);return 1;}
+// Мод умножает на это число урон героя и замедляет врагов, поэтому нормальная сложность для него ноль.
+// Здоровье героя мод считает той же функцией, а там прибавка нормальной сложности остаётся: HeroHealthDifficulty.
+bool heroHealth=false;
+int GetDifficulty(lua_State*s){lua_pushinteger(s,heroHealth?theSettings.nDifficultyLevel:Difficulty::Easier(theSettings.nDifficultyLevel));return 1;}
 int PlayUnitSound(lua_State*s){
  auto& ref=Get(s);if(ref.kind!=Unit)return luaL_error(s,"Expected unit");
  const char* name=luaL_checklstring(s,2,nullptr);
@@ -668,7 +672,7 @@ int PlayUnitSound(lua_State*s){
  manager->BeginFX(name,0,static_cast<CUnit*>(ref.object)->GetCP(),
                   float(minimum),float(maximum),FALSE);
  // Native Lua API ignores the sound handle and returns the difficulty level.
- return Difficulty(s);
+ return GetDifficulty(s);
 }
 int GetUnitGSVar(lua_State*s){
  auto&r=Get(s);if(r.kind!=Unit)return luaL_error(s,"Expected typed unit for GS variable");
@@ -738,7 +742,7 @@ void Register(lua_State*s){
  lua_pushcfunction(s,NativeGetWeaponRecord);lua_setglobal(s,"GetWeaponRecord");
  lua_pushcfunction(s,NativeGetQuickRecord);lua_setglobal(s,"GetQuickRecord");
  lua_pushcfunction(s,NativeGetArmorRecord);lua_setglobal(s,"GetArmorRecord");
- lua_pushcfunction(s,ArmorMaterialName);lua_setglobal(s,"GetEquippedArmorMaterialName");for(int mod=0;mod<2;mod++){lua_pushboolean(s,mod);lua_pushcclosure(s,IntegerMath,1);lua_setglobal(s,mod?"IMod":"IDiv");}lua_pushcfunction(s,Difficulty);lua_setglobal(s,"GetDifficulty");lua_pushcfunction(s,PlayUnitSound);lua_setglobal(s,"PlaySound");lua_pushcfunction(s,GetUnitSpell);lua_setglobal(s,"GetSpell");lua_pushcfunction(s,GetUnitGSVar);lua_setglobal(s,"GetGSVar");lua_pushcfunction(s,SetUnitGSVar);lua_setglobal(s,"SetGSVar");lua_pushcfunction(s,IsHostUnit);lua_setglobal(s,"UnitIsHost");lua_pushcfunction(s,NativeRound);lua_setglobal(s,"Round");lua_pushcfunction(s,FixHitLocations);lua_setglobal(s,"FixHls");lua_pushcfunction(s,EngineClassId);lua_setglobal(s,"GetClassId");lua_pushcfunction(s,NativeGetEffectValue);lua_setglobal(s,"GetEffectValue");lua_pushcfunction(s,NativeServerPerkModifier);lua_setglobal(s,"GetPerkModifierForServer");lua_pushcfunction(s,NativeClientPerkModifier);lua_setglobal(s,"GetPerkModifierForClient");lua_pushcfunction(s,NativeHeal);lua_setglobal(s,"Heal");lua_pushcfunction(s,NativeRegenMp);lua_setglobal(s,"RegenMp");lua_pushcfunction(s,NativeDistributeHp);lua_setglobal(s,"DistributeHp");lua_pushcfunction(s,NativeDistributeHpProportional);lua_setglobal(s,"DistributeHpProportional");lua_pushcfunction(s,NativeCollectHp);lua_setglobal(s,"CollectHp");lua_pushcfunction(s,NativeItemsWeight);lua_setglobal(s,"GetItemsWeight");lua_pushcfunction(s,NativeGetWeapon);lua_setglobal(s,"GetWeapon");lua_pushcfunction(s,NativeGetArmor);lua_setglobal(s,"GetArmor");lua_pushcfunction(s,NativeGetQuick);lua_setglobal(s,"GetQuick");lua_pushcfunction(s,NativeGetPerkIndex);lua_setglobal(s,"GetPerkIndex");lua_pushcfunction(s,NativeGetPerkRecord);lua_setglobal(s,"GetPerkRecord");luaL_newmetatable(s,meta);lua_pushcfunction(s,Index);lua_setfield(s,-2,"__index");lua_pushcfunction(s,NewIndex);lua_setfield(s,-2,"__newindex");lua_pushcfunction(s,GC);lua_setfield(s,-2,"__gc");lua_pushliteral(s,"engine object");lua_setfield(s,-2,"__metatable");lua_pop(s,1);lua_pushcfunction(s,Console);lua_setglobal(s,"ConsoleWriteLine");lua_pushcfunction(s,TempDumpVars);lua_setglobal(s,"TempDumpVars");
+ lua_pushcfunction(s,ArmorMaterialName);lua_setglobal(s,"GetEquippedArmorMaterialName");for(int mod=0;mod<2;mod++){lua_pushboolean(s,mod);lua_pushcclosure(s,IntegerMath,1);lua_setglobal(s,mod?"IMod":"IDiv");}lua_pushcfunction(s,GetDifficulty);lua_setglobal(s,"GetDifficulty");lua_pushcfunction(s,PlayUnitSound);lua_setglobal(s,"PlaySound");lua_pushcfunction(s,GetUnitSpell);lua_setglobal(s,"GetSpell");lua_pushcfunction(s,GetUnitGSVar);lua_setglobal(s,"GetGSVar");lua_pushcfunction(s,SetUnitGSVar);lua_setglobal(s,"SetGSVar");lua_pushcfunction(s,IsHostUnit);lua_setglobal(s,"UnitIsHost");lua_pushcfunction(s,NativeRound);lua_setglobal(s,"Round");lua_pushcfunction(s,FixHitLocations);lua_setglobal(s,"FixHls");lua_pushcfunction(s,EngineClassId);lua_setglobal(s,"GetClassId");lua_pushcfunction(s,NativeGetEffectValue);lua_setglobal(s,"GetEffectValue");lua_pushcfunction(s,NativeServerPerkModifier);lua_setglobal(s,"GetPerkModifierForServer");lua_pushcfunction(s,NativeClientPerkModifier);lua_setglobal(s,"GetPerkModifierForClient");lua_pushcfunction(s,NativeHeal);lua_setglobal(s,"Heal");lua_pushcfunction(s,NativeRegenMp);lua_setglobal(s,"RegenMp");lua_pushcfunction(s,NativeDistributeHp);lua_setglobal(s,"DistributeHp");lua_pushcfunction(s,NativeDistributeHpProportional);lua_setglobal(s,"DistributeHpProportional");lua_pushcfunction(s,NativeCollectHp);lua_setglobal(s,"CollectHp");lua_pushcfunction(s,NativeItemsWeight);lua_setglobal(s,"GetItemsWeight");lua_pushcfunction(s,NativeGetWeapon);lua_setglobal(s,"GetWeapon");lua_pushcfunction(s,NativeGetArmor);lua_setglobal(s,"GetArmor");lua_pushcfunction(s,NativeGetQuick);lua_setglobal(s,"GetQuick");lua_pushcfunction(s,NativeGetPerkIndex);lua_setglobal(s,"GetPerkIndex");lua_pushcfunction(s,NativeGetPerkRecord);lua_setglobal(s,"GetPerkRecord");luaL_newmetatable(s,meta);lua_pushcfunction(s,Index);lua_setfield(s,-2,"__index");lua_pushcfunction(s,NewIndex);lua_setfield(s,-2,"__newindex");lua_pushcfunction(s,GC);lua_setfield(s,-2,"__gc");lua_pushliteral(s,"engine object");lua_setfield(s,-2,"__metatable");lua_pop(s,1);lua_pushcfunction(s,Console);lua_setglobal(s,"ConsoleWriteLine");lua_pushcfunction(s,TempDumpVars);lua_setglobal(s,"TempDumpVars");
  const char* types[]={"Str","Float","Double","UInt32","UInt16","UInt8","Int32","Int16","Int8"};for(auto t:types)for(auto suffix:{"FromMem","ToMem"}){std::string name=std::string(t)+suffix;lua_pushcfunction(s,RawRejected);lua_setglobal(s,name.c_str());}}
 int BeginCallbackScope(lua_State*s){
  lua_pushlightuserdata(s,const_cast<char*>(&unitRefsKey));lua_rawget(s,LUA_REGISTRYINDEX);
@@ -765,6 +769,8 @@ void InstallFactories(lua_State*s){
  InstallItemConstructors(s);
 
 }
+HeroHealthDifficulty::HeroHealthDifficulty(bool hero):previous(heroHealth){heroHealth=hero;}
+HeroHealthDifficulty::~HeroHealthDifficulty(){heroHealth=previous;}
 CItemWeapon* Scope::Weapon(const CUnit&unit,int slot){
  if(slot<0||slot>=int(QI_MAX_WEAPONS))return nullptr;auto*specific=const_cast<CUnit&>(unit).GetUnitSpecific();if(!specific)throw std::runtime_error("Weapon view needs unit-specific owner");
  if(specific->WhoAmI()!=HPC_UNITCLIENTSPECIFIC||unit.GetOwner())return unit.GetQWeapon(slot);

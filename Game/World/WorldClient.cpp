@@ -1895,9 +1895,6 @@ BOOL CWorldClient::AdjustLightingWithTime()
         if (fpTime - fpOldAdjustTime < 1)
             return FALSE;
         fpOldAdjustTime = (float)floor(fpTime);
-        //
-        if (pTerrain)
-            pTerrain->SetSun(lpSunlight, dcvAmbient);
 
         return TRUE;
     }
@@ -1995,9 +1992,6 @@ BOOL CWorldClient::AdjustLightingWithTime()
     if (fpTime - fpOldAdjustTime < 1)
         return FALSE;
     fpOldAdjustTime = (float)floor(fpTime);
-    //
-    if (pTerrain)
-        pTerrain->SetSun(lpSunlight, dcvAmbient);
     // reset flag 'FIG_LIGHTED' from all figures in scene to relight it
 
     return TRUE;
@@ -2433,7 +2427,6 @@ BOOL CWorldClient::NewZone(CMemorySave &packet)
         lpTerrain->SetRenderState(CTerrain::ETRS_WAVES);
     if (!theSettings.nTerrainEnableSelfShadowing)
         lpTerrain->RemoveRenderState(CTerrain::ETRS_TRACE_SHADOWS);
-    lpTerrain->SetAutoRelightDelay(theSettings.nTerrainLightingFreq / 66);
     //
     if (pSky)
     {

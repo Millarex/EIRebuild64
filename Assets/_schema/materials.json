@@ -20,6 +20,13 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "acts": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Основное. В каких актах встречается, для подбора вещей врагам. Вещь подходит акту, если подходят и материал, и форма. Пусто: не предлагать"
+        },
         "type": {
           "type": "string",
           "description": "Основное. Род материала"
@@ -169,6 +176,13 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "acts": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Основное. В каких актах встречается, для подбора вещей врагам. Вещь подходит акту, если подходят и материал, и форма. Пусто: не предлагать"
+              },
               "type": {
                 "type": "string",
                 "description": "Основное. Род материала"
@@ -321,6 +335,13 @@
                 "note": {
                   "type": "string",
                   "description": "Пояснение"
+                },
+                "acts": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Основное. В каких актах встречается, для подбора вещей врагам. Вещь подходит акту, если подходят и материал, и форма. Пусто: не предлагать"
                 },
                 "type": {
                   "type": "string",

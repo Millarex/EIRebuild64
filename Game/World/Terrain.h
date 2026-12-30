@@ -1,6 +1,5 @@
 #pragma once
 
-float SectorBackgroundInverseDepth();
 /**********************************************************************
  *<
         FILE: Tarrain.H
@@ -129,7 +128,6 @@ typedef CArray<SVertexInfo, SVertexInfo &> CVertexInfoArray;
 struct SLightInfo
 {
     CLight *pLight;
-    SSectorRect affectedRect;
 
     SLightInfo() = default;
     SLightInfo(const int) { pLight = NULL; } // dummy constructor for HashMap
@@ -210,17 +208,7 @@ private:
     CList<CSector *, CSector *> sectorLRU;
     int nSegmentCount;
 
-    // Light calculation information
-
-    int nSegmentsToRelight;
-    int nCurSegmentsToRelight;
-    D3DCOLORVALUE dcvAmbient; // Ambient color
-    float fpCA, fpAC;         // Line equation coeffs
-    float fpCB, fpBC;
-    int nAddCellsX, nAddCellsY; // Number of cells to calculate fake sun projection
-    CSector *pSector;
-    int nVXIndex, nVYIndex;
-    CLight *pSunLight; // pointer to sun
+    // Lights of torches, spells and units; the terrain only keeps them alive
     CHashMap<int, SLightInfo> lightInfo;
 
     // Wind calculation information
@@ -290,17 +278,8 @@ public:
     const CPlot3D &GetWind() { return windDirection; }
 
     // Lights
-    void SetSun(CLight *pLight, D3DCOLORVALUE &dcvAmbient);
     void AddLight(CLight *pLight);
     void RemoveLight(CLight *pLight);
-    void MoveLight(CLight *pLight, CPlot3D *pDirection);
-    void SetAutoRelightDelay(int nSegmentsNumber = -1);
-
-    D3DCOLORVALUE &GetAmbient() { return dcvAmbient; }
-    CLight *GetSunLight() { return pSunLight; }
-    void GetBackgroundSun(float &ca,float &cb,float &inverseDepth,int &stepsX,int &stepsY,bool &trace) const
-    { ca=fpCA;cb=fpCB;inverseDepth=SectorBackgroundInverseDepth();stepsX=nAddCellsX;stepsY=nAddCellsY;trace=(renderState&ETRS_TRACE_SHADOWS)!=0; }
-    void UpdateLightsForSector(CSector *);
 
     // Level of detail - 0(max detail) .. 2(min detail)
     void SetMaxLOD(int nLOD);
@@ -370,11 +349,6 @@ public:
     void SetClip(float fpX1, float fpY1, float fpRadius1, float fpX2, float fpY2, float fpRadius2);
 
     // Ray trace methods
-    void SetSector(CSector *pS) { pSector = pS; }
-    void SetVXIndex(int nVXInd) { nVXIndex = nVXInd; }
-    void SetVYIndex(int nVYInd) { nVYIndex = nVYInd; }
-    BOOL TraceToSun(CPlot3D *pFrom);
-
     BOOL TraceRayForVisibleTerrain(const CPlot3D *pPtStart, const CQuaternion *pDirection,
                                    const float fpMaxRayLen, CPlot3D *pResult);
 
@@ -439,13 +413,6 @@ private:
     void SetMapSize(int _nMapSX, int _nMapSY);
     void ClearMapSize();
     void SetLODForSector(CSector *);
-
-    // Lights
-    void GetAffectedRegion(CLight *pLight, CPlot3D *pMoveVector, SSectorRect *pRectAffect);
-    void RelightRegion(SSectorRect *pRect);
-    void UpdateLightForSector(CSector *pSector, CLight *pLight, const CPlot3D &cp,
-                              SSectorRect *pRect, BOOL bIsRemove);
-    void UpdateLight(CLight *pLight, CPlot3D *pMoveVector, SSectorRect *pRect, BOOL bIsRemove);
 
     // Ambient sounds
     void ProcessAmbientSounds();

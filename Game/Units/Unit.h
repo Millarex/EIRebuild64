@@ -196,30 +196,11 @@ inline void CUnitSpecific::Destroy()
 class CUnit : public CMapObject
 {
 public:
-    int ridingPassenger = -1;
-    bool ridingRestored = false;
-    CUnit* MountedRider();
-    CUnit* RiddenMount();
-    static constexpr float rideMountTicks=50.f, rideDismountTicks=43.f;
-    int rideFlank=1;
-    bool RidingTransition(double now) const {
-        const double elapsed=now-rideTransitionTick;
-        return elapsed>=0 && (ridingHorse>=0 ? elapsed<rideMountTicks :
-            dismountHorse>=0 && elapsed<rideDismountTicks);
-    }
-    int RidingTransitionClip(double now) const {
-        return RidingTransition(now) ? (ridingHorse>=0 ? 1 : 2)*rideFlank : 0;
-    }
-    float RidingTransitionProgress(double now) const {
-        return std::clamp(float((now-rideTransitionTick)/(ridingHorse>=0 ? rideMountTicks : rideDismountTicks)),0.f,1.f);
-    }
-    int dismountHorse = -1;
-    double rideTransitionTick = -1000;
-    int ridingHorse = -1; // Authoritative local mission unit ID.
     Navigation::Location navLocation;
     // Derived from saved MovementModifier GS at command/route/load events.
     bool scriptMovementEnabled=false;
     float scriptMovementOffset=0,scriptMovementFactor=1;
+    float dashFactor=1;int dashUntil=0; // рывок обгоняющего врага, до какого шага игры. В сохранение не идёт
 private:
     // Transient visual state; the SKN asset owner rebinds after loading.
     bool hasNalaSknBody = false;
@@ -475,7 +456,6 @@ public:
     virtual void SetStunFlag(BOOL bStun);
     // position prediction, server only
     virtual CPlot3D GetFuturePosition(int nSegment);
-    bool GetRoutePosition(float time,CPlot3D &position);
     virtual CPlot3D GetTargetCP();
 
     // рассчитать высоту юнита над землей в точке (x,y)

@@ -288,9 +288,7 @@ SAIMark *CAIMarkManager::MakeNewMark(const CPlot3D &pos, int nPlayerNum)
 SAIMark *CAIMarkManager::AddFootStep(const CPlot3D &pos, CUnitServer *pUnitServer)
 {
     SAITileInfo &footstepTile = theWorldServer.aiMap.GetTileInfo(pos);
-    auto* rider = pUnitServer->GetUnit()->MountedRider();
-    auto* source = rider ? static_cast<CUnitServer*>(rider->GetUnitSpecific()) : pUnitServer;
-    ProduceSoundFootstep(source, pUnitServer->GetFSSoundDetect() * footstepTile.fpFootstepStrengths[2],
+    ProduceSoundFootstep(pUnitServer, pUnitServer->GetFSSoundDetect() * footstepTile.fpFootstepStrengths[2],
                          AI_HEAR_FOOTSTEP_DELAY, &pos);
     return 0; // CRAP now we have no footsteps
     /*

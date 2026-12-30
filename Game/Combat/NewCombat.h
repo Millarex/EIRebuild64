@@ -20,7 +20,7 @@ struct Settings {
     float masteryBonus = 10, masterySurplus = 20;    // запас, дающий полную прибавку
     float masteryPenalty = 25, masteryShortage = 40; // нехватка, дающая этот штраф, дальше по 1% за единицу
     float masteryWorst = 60;
-    float headPenalty = 30, handPenalty = 10, legPenalty = 5;
+    float headPenalty = 20, handPenalty = 10, legPenalty = 10;
     float enemyHit = 75, enemyHitPerAttack = .6f, enemyHitMax = 95;
     float glance = 50;                               // скользящий удар вместо промаха, процент силы; 0: промах без урона
     // Уворот
@@ -43,13 +43,15 @@ struct Settings {
     // Ручки для подбора сложности, сейчас ничего не меняют: утверждённые числа врагов лежат в Assets/rules/enemies.json
     float enemyDamage = 100;                         // урон врагов, процент от нынешнего
     float enemyHealth = 100;                         // сколько ударов держат враги, процент от нынешнего
-    float bowDamage = 85;                            // лук и арбалет отряда: первые выстрелы бесплатны, см. docs/engine/act-1-balance.md
+    float bowDamage = 100;                           // лук и арбалет отряда. Баланс луков лежит в чертежах, Assets/items/weapons.json
     float enemyCrit = 100;                           // собственный крит врага из мода, процент от его шанса
     float bowMastery = 0;                            // прибавка к рекомендованному мастерству лука и арбалета
     // Щит в руке: лёгкий весит до shieldLight, тяжёлый от shieldHeavy, между ними цена растёт ровно
     float shieldLight = 15, shieldHeavy = 18;
     float shieldLightDodge = 3, shieldHeavyDodge = 7;
     float shieldLightNoise = 10, shieldHeavyNoise = 25;
+    // Хромота: сколько от здоровой скорости остаётся с полностью выбитой ногой, процент. Бег при ней не запрещён.
+    float lameSpeed = 40;
     // Умения героя, Game/Rpg/Talents.h
     float riposteDamage = 50, reapShare = 50, assassinDamage = 60;
     float bellSeconds = 3, bellPause = 30;
@@ -147,6 +149,10 @@ inline float ArmorDodge(const Settings& s, const Worn& worn)
     return .15f * ArmorDodge(s, worn.head) + .5f * ArmorDodge(s, worn.body) + .35f * ArmorDodge(s, worn.legs);
 }
 
+// Врагу доспех и щит мешают уворачиваться так же, как герою. Лёгкий доспех у него уже в основе, поэтому считается разница с лёгким.
+// shield: цена щита, ноль без него.
+inline float GearBurden(const Settings& s, const Worn& worn, float shield) { return s.dodgeLight - ArmorDodge(s, worn) + shield; }
+
 // Формы брони мода названы по весу: vl и l лёгкие, m средние, h тяжёлые, vh сверхтяжёлые.
 // weight: вес формы нагрудника, для вещей с другими именами.
 inline ArmorClass ArmorClassOf(const char* shape, float plateWeight)
@@ -178,9 +184,10 @@ inline float HeroDodge(const Settings& s, float dexterity, float armorDodge, flo
     return Clamp(value, 0, s.dodgeMax);
 }
 
-inline float EnemyDodge(const Settings& s, float defense, float legs, float grace)
+// gear: сколько отнимают доспех и щит, GearBurden.
+inline float EnemyDodge(const Settings& s, float defense, float gear, float legs, float grace)
 {
-    const float value = Clamp(s.enemyDodge + s.enemyDodgePerDefense * defense, 0, s.enemyDodgeMax);
+    const float value = Clamp(s.enemyDodge + s.enemyDodgePerDefense * defense, 0, s.enemyDodgeMax) - gear;
     return Clamp(value - s.dodgeLegWound * (1 - Clamp(legs, 0, 1)) + grace, 0, s.dodgeMax);
 }
 
@@ -291,7 +298,8 @@ struct Strike {
     float critRoll = 100;                    // бросок крита делается при замахе, сравнивается при ударе
     float power = 1, ambush = 1;             // «Зуб за зуб» и «Убийца»: множитель удара и только внезапной атаки
     bool reply = false;                      // ответ второй рукой, новых ответов не вызывает
-    bool surgeon = false;                    // «Хирург»: раны рук и ног глубже
+    bool surgeon = false;                    // «Хирург»: раны рук и ног глубже. Только ближний бой
+    bool steady = false;                     // «Твёрдая рука»: скользящий выстрел не уходит из выбранной части тела
     float glance = 1;                        // меньше единицы: удар вышел скользящим, это доля его силы. Крита у него нет
 };
 
@@ -319,6 +327,12 @@ inline void OwnCrit(const Settings& s, Strike& strike, float chance, float power
     if (chance <= strike.critChance) return;
     strike.critChance = chance;
     strike.critPower = (std::max)(0.f, power);
+}
+
+// Скользящий удар соскальзывает в корпус, у всех и с любым оружием (решение пользователя 28.12.2026).
+inline int LandingPart(const Strike& strike, int part, bool glanced)
+{
+    return glanced && !(strike.aimed && strike.steady) ? int(Body) : part;
 }
 
 // Удар целиком: крит и внезапная атака складываются. Половину брони не видит только крит оружия.
@@ -391,6 +405,7 @@ template<class Roll> Outcome Resolve(const Settings& s, const Strike& strike, co
     if (result.glanced) blow.glance = GlanceShare(s);
     result.hit = blow.glance > 0;
     if (!result.hit) return result;
+    result.part = LandingPart(strike, result.part, result.glanced);
     result.crit = critRoll < CritChance(blow);
     result.raw = (blow.damage.low + (blow.damage.high - blow.damage.low) * strength) * DamageMultiplier(s, blow, result.crit, blow.backstab);
     result.parried = roll() < (strike.unparried || strike.backstab ? 0 : target.parry);

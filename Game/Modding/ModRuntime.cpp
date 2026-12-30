@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "ModRuntime.h"
 #include "../Diagnostics/GameJournal.h"
+#include "../Core/Difficulty.h"
 #include "../Core/SettingsProfile.h"
 #include "../ModWorldBackground/Native.h"
 #include "../Media/ScenarioSpeechDucking.h"
@@ -517,7 +518,7 @@ nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const s
             auto& client=*const_cast<SRPGUserUnitStats*>(actor.GetUserUnitStats());client={};client.wEncumbrance=100;client.cStrength=25;client.cDexterity=25;client.cIntelligence=25;client.cNAWDamageMin=10;client.cNAWDamageRnd=5;client.cNAWToHit=20;client.cNAWParry=20;client.cAutoSkills[RPGASKL_MELEE]=25;client.cAutoSkills[RPGASKL_ARCHERY]=25;
             for(int i=0;i<RPG_NUM_HIT_LOCATIONS;i++){auto&h=live.hls[i];h.state=RPGALS_ACTIVE;h.hlt=RPGHLT_BODY;h.fpHP=h.fpMaxHP=100;client.hls[i].hlt=RPGHLT_BODY;client.hls[i].wHP=client.hls[i].wMaxHP=100;}
             require(package.AttackCycle(live,actor,true)==45&&package.AttackCycle(live,actor,false)==15,"Native unarmed cycle contract");
-            float plain=package.ModifiedDamage(live,actor,10,0);require(fabs(plain-10*(1+theSettings.nDifficultyLevel*.25f))<.0001f,"Unarmed reference damage formula");
+            float plain=package.ModifiedDamage(live,actor,10,0);require(fabs(plain-10*Difficulty::HeroDamage(theSettings.nDifficultyLevel))<.0001f,"Unarmed reference damage formula");
             SAttackParams serverAttack={},clientAttack={};package.AttackParams(live,actor,serverAttack,0);package.AttackParams(client,actor,clientAttack);require(std::isfinite(serverAttack.fDamageMax)&&std::isfinite(clientAttack.fDamageMax),"Native combat callback failed");
             for(int type:{int(RPGWST_SWORD),int(RPGWST_BOW),int(RPGWST_HANDS3),int(RPGWST_HANDS4)}){
                 int shape=-1;for(int i=0;i<theItemDatabase.weapons.GetNumEntries();i++)if(theItemDatabase.weapons[i]->dwTypeID==type){shape=i;break;}require(shape>=0,"Combat weapon fixture missing");
@@ -734,7 +735,7 @@ nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const s
                 run("assert(__r15_stun[__r15_id]==17); __r15_stun[__r15_id]=nil; __r15_stun=nil; __r15_id=nil");stunRollback=true;
             }
             actor.SetID(1000000000+fullCases);live.RecalcStats(&result,&actor);
-            float expectedHero=live.RecalcHP()*1.05f*(1+theSettings.nDifficultyLevel*.25f);
+            float expectedHero=live.RecalcHP()*1.05f*Difficulty::HeroHealth(theSettings.nDifficultyLevel);
             require(fabs(result.ssHP.fpMax-expectedHero)<.001f && result.ssHP.fpCurrent>0 && live.fpVisionArc==-2 && live.fpSpeeds[0]>0,"Full hero HP/proportions/vision/speed mismatch");fullHeroCases++;
 
         }

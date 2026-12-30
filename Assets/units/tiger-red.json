@@ -9,7 +9,7 @@
     "centerShift": -0.47, "sounds": "animals\\Tiger", "idleSoundChance": 10, "footprint": 21
   },
   "defaults": {
-    "role": "equal",
+    "kindHealth": 120, "role": "equal",
     "armor": 6.14, "attackCost": 55, "strength": 36, "dexterity": 36, "critChance": 23, "critPower": 79,
     "skillGeneral": 10, "skillTame": 10, "smell": 2, "tracking": 10, "bodyTall": 0.3, "altitude": -0.1
   },
@@ -19,14 +19,14 @@
       "note": "TigerRedF",
       "defaults": {},
       "prefabs": [
-        { "game": "TigerRedF2", "name": "Молодой тигр", "tier": 8, "health": 68, "attack": 28, "defense": 28, "damage": [10.99, 13.43], "power": 4932, "reward": 24, "drop": ["material.tiger hide [1]", "material.thin [2]", "material.thin [1]", "material.decayed bones [4]", "material.decayed bones [1]", "wmeat2", "wmeat1"], "id": "48655fb2-bbfb-4e89-9964-fa24df9de97b" },
-        { "game": "TigerRedF4", "name": "Тигр", "tier": 11, "health": 81, "attack": 37, "defense": 37, "damage": [14.29, 17.46], "power": 11592, "reward": 44, "drop": ["material.tiger hide [1]", "material.thick [1]", "material.thin [1]", "material.decayed bones [2]", "wmeat2", "wmeat2", "wmeat2"], "skillGeneral": 20, "skillTame": 20, "bodyTall": 0.5, "id": "989b946a-2f45-4b76-9941-238b43b1bc99" },
-        { "game": "TigerRedF6", "name": "Матёрый тигр", "tier": 14, "role": "seasoned", "health": 96, "attack": 48, "defense": 48, "damage": [14.29, 17.46], "power": 27598, "reward": 90, "drop": ["material.tiger hide [2]", "material.thick [3]", "material.dry bones [4]", "wmeat3", "wmeat3"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.7, "id": "b75ba816-167f-450e-984c-65e6a0980434" }
+        { "game": "TigerRedF2", "name": "Молодой тигр", "tier": 8, "attack": 28, "defense": 28, "damage": [5.31, 6.49], "power": 4932, "reward": 24, "drop": ["material.tiger hide [1]", "material.thin [2]", "material.thin [1]", "material.decayed bones [4]", "material.decayed bones [1]", "wmeat2", "wmeat1"], "id": "48655fb2-bbfb-4e89-9964-fa24df9de97b" },
+        { "game": "TigerRedF4", "name": "Тигр", "tier": 11, "attack": 37, "defense": 37, "damage": [6.19, 7.57], "power": 11592, "reward": 44, "drop": ["material.tiger hide [1]", "material.thick [1]", "material.thin [1]", "material.decayed bones [2]", "wmeat2", "wmeat2", "wmeat2"], "skillGeneral": 20, "skillTame": 20, "bodyTall": 0.5, "id": "989b946a-2f45-4b76-9941-238b43b1bc99" },
+        { "game": "TigerRedF6", "name": "Матёрый тигр", "tier": 14, "role": "seasoned", "attack": 48, "defense": 48, "damage": [9.73, 11.89], "power": 27598, "reward": 90, "drop": ["material.tiger hide [2]", "material.thick [3]", "material.dry bones [4]", "wmeat3", "wmeat3"], "skillGeneral": 30, "skillTame": 30, "bodyTall": 0.7, "id": "b75ba816-167f-450e-984c-65e6a0980434" }
       ]
     }
   ],
   "prefabs": [
-    { "game": "TigerRedF3F", "name": "Тигрица", "tier": 9, "health": 75, "attack": 33, "defense": 33, "damage": [10.99, 13.43], "power": 7936, "reward": 31, "drop": ["material.tiger hide [1]", "material.thin [3]", "material.thin [1]", "material.decayed bones [4]", "material.decayed bones [1]", "wmeat2", "wmeat2"], "id": "a4a12797-9dd7-438e-a7f2-d1a35f69b426" },
-    { "game": "TigerRedF5F", "name": "Тигрица", "tier": 12, "health": 89, "attack": 43, "defense": 43, "damage": [14.29, 17.46], "power": 19029, "reward": 62, "drop": ["material.tiger hide [2]", "material.thick [2]", "material.dry bones [1]", "material.decayed bones [1]", "wmeat3", "wmeat2"], "skillGeneral": 20, "skillTame": 20, "bodyTall": 0.5, "id": "039491ab-f5dc-40fd-9c5e-827d03323e90" }
+    { "game": "TigerRedF3F", "name": "Тигрица", "tier": 9, "attack": 33, "defense": 33, "damage": [5.58, 6.82], "power": 7936, "reward": 31, "drop": ["material.tiger hide [1]", "material.thin [3]", "material.thin [1]", "material.decayed bones [4]", "material.decayed bones [1]", "wmeat2", "wmeat2"], "id": "a4a12797-9dd7-438e-a7f2-d1a35f69b426" },
+    { "game": "TigerRedF5F", "name": "Тигрица", "tier": 12, "attack": 43, "defense": 43, "damage": [6.42, 7.84], "power": 19029, "reward": 62, "drop": ["material.tiger hide [2]", "material.thick [2]", "material.dry bones [1]", "material.decayed bones [1]", "wmeat3", "wmeat2"], "skillGeneral": 20, "skillTame": 20, "bodyTall": 0.5, "id": "039491ab-f5dc-40fd-9c5e-827d03323e90" }
   ]
 }

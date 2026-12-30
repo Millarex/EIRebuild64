@@ -13,6 +13,8 @@ public sealed class Asset
     public required string? Game { get; init; }
     public required Dictionary<string, JsonElement> Values { get; init; }
     public Asset? Species { get; init; }
+    /// <summary>Здоровье не записано: врага собирает из слоёв EnemyLayers.</summary>
+    public bool Layered { get; init; }
 
     /// <summary>Имя строки в базе: имя мода или созданное сборщиком.</summary>
     public string RowName { get; set; } = "";
@@ -129,16 +131,18 @@ public sealed partial class AssetSet
         var game = Text(item, "game");
         var label = name ?? game ?? "без имени";
         if (TakeId(item, $"{file}, \"{label}\"") is not { } id) return null;
-        var asset = new Asset { Kind = kind, Id = id, Name = label, File = file, Game = game, Values = values, Species = species };
+        var asset = new Asset { Kind = kind, Id = id, Name = label, File = file, Game = game, Values = values, Species = species, Layered = kind == "prefabs" && !values.ContainsKey("health") };
         // Норма добычи идёт по ступени, своё число пишут только исключениям.
         if (kind == "prefabs" && !values.ContainsKey("lootNorm") && values.TryGetValue("tier", out var tier))
             values["lootNorm"] = JsonSerializer.SerializeToElement(Rules.NormOf(tier.GetInt32()));
         if (name is null && game is null) problems.Error(asset.Where, "у нового ассета нет подписи name");
         foreach (var property in Properties[kind switch { "species" => "body", "prefabs" => "units", _ => kind }])
         {
-            if (values.ContainsKey(property.Key) || property.InLua && !HasLuaRow(asset, property)) continue;
+            if (values.ContainsKey(property.Key) || asset.Layered && property.Key == "health" || property.InLua && !HasLuaRow(asset, property)) continue;
             problems.Error(asset.Where, $"не задано {property.Key} ({property.Name}) ни у него, ни в слоях выше");
         }
+        if (kind == "prefabs" && values.TryGetValue("faction", out var faction) && faction.GetString() is { Length: > 0 } clan && !Rules.Factions.Contains(clan))
+            problems.Error(asset.Where, $"фракции {clan} нет в rules/enemies.json. Есть: {string.Join(", ", Rules.Factions)}");
         assets[kind].Add(asset);
         return asset;
     }
@@ -199,8 +203,8 @@ public sealed partial class AssetSet
     static IEnumerable<JsonElement> Items(JsonElement item, string key) =>
         item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object) : [];
 
-    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm", "roles", "heroes"];
-    static readonly string[] Sections = ["body", "defaults", "health", "damage"];
+    static readonly string[] Lists = ["variants", "prefabs", "bases", "groups", "items", "veins", "rewards", "lootNorm", "roles", "heroes", "factions", "models"];
+    static readonly string[] Sections = ["body", "defaults", "health", "damage", "waiting", "layers"];
 
     void CheckKeys(JsonElement item, string where, params string[] allowed)
     {
@@ -212,7 +216,7 @@ public sealed partial class AssetSet
                 if (field.Value.ValueKind != JsonValueKind.Array || field.Value.EnumerateArray().Any(entry => entry.ValueKind != JsonValueKind.Object))
                     problems.Error(where, $"{field.Name} должен быть списком объектов");
             }
-            else if (!Sections.Contains(field.Name) && field.Name != "loss" && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
+            else if (!Sections.Contains(field.Name) && field.Name is not ("loss" or "missing") && field.Value.ValueKind != JsonValueKind.String) problems.Error(where, $"{field.Name} должен быть строкой");
         }
     }
 

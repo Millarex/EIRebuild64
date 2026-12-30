@@ -157,28 +157,6 @@ D3DCOLORVALUE CLight::LightVertex(float factor, const D3DCOLORVALUE &dcvEmissive
 }
 
 /////////////////////////////////////////////////////////////////////////////////////
-// D3DCOLORVALUE CLight::LightVertex( const D3DCOLORVALUE& dcvEmissive, const CPlot3D& normale,
-// const CPlot3D& dr ) lit vertex for point light, uses heuristic light calculation function
-D3DCOLORVALUE CLight::LightVertexForTerrain(float factor, const D3DCOLORVALUE &dcvEmissive,
-                                            const CPlot3D &normale, const CPlot3D &dr, float ldr)
-{
-    D3DCOLORVALUE color;
-    float kdist = 1.0f - ldr * ldr * rcpr_range2;
-
-    if (kdist < 0)
-        return dcvEmissive;
-    else
-    {
-        float fpScalPro = normale * dr;
-        kdist *= select_le(fpScalPro, 0, 1 + fpScalPro, 1) * factor;
-        color.r = Min(light.dcvDiffuse.r * kdist + dcvEmissive.r, 1.0f);
-        color.g = Min(light.dcvDiffuse.g * kdist + dcvEmissive.g, 1.0f);
-        color.b = Min(light.dcvDiffuse.b * kdist + dcvEmissive.b, 1.0f);
-    }
-
-    return color;
-}
-/////////////////////////////////////////////////////////////////////////////////////
 float CLight::GetLuminanceInPoint(const CPlot3D &plot)
 {
     if (GetTypeID() == LTID_POINTLIGHT)

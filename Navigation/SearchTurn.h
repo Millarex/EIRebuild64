@@ -1,0 +1,119 @@
+#pragma once
+#include "Types.h"
+#include <algorithm>
+#include <cmath>
+#include <deque>
+
+namespace Navigation {
+inline bool CanRestInChase(float currentSquared,float nextSquared,float reachSquared) {
+    return nextSquared<currentSquared || (currentSquared<=reachSquared && nextSquared<=reachSquared);
+}
+
+// At the edge of reach the plain rule changes its mind several times a second.
+// Whoever is still running stops only if the target stays close for a while.
+constexpr int ChaseRestTicks = 10;
+inline bool CanSettleInChase(bool resting,float currentSquared,float nextSquared,float laterSquared,float reachSquared) {
+    if(resting)return CanRestInChase(currentSquared,nextSquared,reachSquared);
+    return laterSquared<currentSquared || (currentSquared<=reachSquared && laterSquared<=reachSquared);
+}
+// На сколько шагов игры вперёд брать место у движущейся цели. away: с какой скоростью она удаляется.
+// За убегающим маршрут длиннее паузы между решениями, иначе он кончается через шаг и ноги начинают заново.
+inline int ChaseLead(float gap,float speed,float away) {
+    const float ticks=gap/(std::max)(.05f,speed-away);
+    return int(std::clamp(ticks,away>.01f?14.f:2.f,64.f));
+}
+
+inline bool ResumeChase(bool finished,bool moving,float currentSquared,float nextSquared,float reachSquared) {
+    return finished && moving && !CanRestInChase(currentSquared,nextSquared,reachSquared);
+}
+
+inline bool KeepFormationOffset(Status status) {
+    return status==Status::Complete || status==Status::Updating;
+}
+
+struct QueueWait {
+    std::uint64_t total=0, count=0;
+    unsigned worst=0;
+    void Add(unsigned steps) {
+        total+=steps;
+        ++count;
+        if(steps>worst)worst=steps;
+    }
+    double Mean() const { return count?double(total)/count:0.; }
+};
+
+class SearchTurn {
+    struct Entry { int id; unsigned seen, first; };
+    std::deque<Entry> party, enemies;
+    unsigned tick = 0;
+    bool used = false, lastParty = false;
+public:
+    QueueWait partyWait, enemyWait;
+    unsigned routes=0, grants=0;
+    void EndTick() { routes=grants=0; }
+    bool Take(int id, unsigned now, bool hero=false) {
+        if (now < tick) { party.clear(); enemies.clear(); lastParty=false; }
+        if (now != tick) { tick = now; used = false; }
+        for(auto* queue : {&party,&enemies})
+            while(!queue->empty() && now-queue->front().seen>1) queue->pop_front();
+        auto& own=hero?party:enemies;
+        const bool priority=hero ? (!lastParty || enemies.empty()) : (lastParty || party.empty());
+        if (!used && priority && (own.empty() || own.front().id == id)) {
+            (hero?partyWait:enemyWait).Add(own.empty()?0:now-own.front().first);
+            ++grants;
+            if (!own.empty()) own.pop_front();
+            used = true;
+            lastParty = hero;
+            return true;
+        }
+        for (auto& entry : own) if (entry.id == id) { entry.seen = now; return false; }
+        own.push_back({id,now,now});
+        return false;
+    }
+};
+
+inline float RetreatScanRadius(float length) {
+    return 10.f + length*1.001f + .01f;
+}
+
+struct RetreatRoute {
+    std::vector<Location> points;
+    std::uint64_t generation=0;
+    bool Valid(Point from, Point goal, std::uint64_t current) const {
+        return generation==current && points.size()>1 &&
+               Distance(points.front().position,from)<.001f &&
+               std::hypot(points.back().position.x-goal.x,points.back().position.y-goal.y)<.001f;
+    }
+};
+
+struct RetreatProbe {
+    unsigned direction = 0, last = 0, full = 0, attempts = 0;
+    bool started = false, searched = false;
+    bool Begin(unsigned tick) {
+        if (started && last == tick) return false;
+        started = true;
+        last = tick;
+        return true;
+    }
+    Point Next(float x, float y) {
+        const float length = std::hypot(x,y);
+        if (length > 0) { x /= length; y /= length; }
+        else { x = 1; y = 0; }
+        constexpr float d = .70710678f;
+        constexpr Point turns[] = {{1,0},{d,d},{d,-d},{0,1},{0,-1}};
+        const auto turn = turns[direction++ % 5];
+        return {x*turn.x-y*turn.y,y*turn.x+x*turn.y};
+    }
+    bool Due() const { return !searched || last-full >= 15; }
+    bool Full(int id, SearchTurn& turns,bool hero=false) {
+        if (!Due() || !turns.Take(id,last,hero)) return false;
+        searched = true;
+        full = last;
+        return true;
+    }
+    float Side() {
+        constexpr float offsets[] = {0,3,-3};
+        return offsets[attempts++ % 3];
+    }
+};
+}

@@ -2486,6 +2486,8 @@ private:
         std::weak_ptr<const AnimationClipAsset> clip;
         bool animated = false;
         UINT gltf_allocation = UINT_MAX,physique_allocation = UINT_MAX;
+        // Per node: byte offset from the asset, frames, points. Empty without morphs.
+        std::shared_ptr<const std::vector<std::array<UINT,3>>> morphs;
     };
     struct NativeGltfLibrary {
         UINT allocation = UINT_MAX;
@@ -2512,7 +2514,9 @@ private:
     static_assert(sizeof(NativePoseGpu)==140 && sizeof(NativePoseNodeGpu)==104 && sizeof(NativeWorldStateGpu)==28,
         "Pose records must match the structured HLSL layout");
     struct NativePoseSlot {
-        std::shared_ptr<const std::vector<NativePoseNodeGpu>> baked;
+        // baked_source: the nodes as submitted; baked: with a fade's morph addresses.
+        std::shared_ptr<const std::vector<NativePoseNodeGpu>> baked_source, baked;
+        std::shared_ptr<const NativeWorldGeometry::Pose::Fade> fade; // keeps the old clip's asset resident
         std::shared_ptr<const std::vector<NativeWorldGeometry::Pose::Override>> overrides;
         NativePreparedIdentity identity{};
         std::weak_ptr<const void> owner;
@@ -2925,7 +2929,10 @@ private:
     void erase_retiring_native_meshes() noexcept;
     void invalidate_native_prepared_handles() noexcept;
     HRESULT get_native_skeleton_asset(const std::shared_ptr<const VisualSkeletonBinding>& binding,
-                                     UINT& offset,UINT& allocation);
+                                     UINT& offset,UINT& allocation,
+                                     std::shared_ptr<const std::vector<std::array<UINT,3>>>* morphs=nullptr);
+    HRESULT fade_native_morphs(const NativeWorldGeometry::Pose& source,
+                               std::shared_ptr<const std::vector<NativePoseNodeGpu>>& nodes);
     HRESULT get_native_gltf_library(const std::shared_ptr<const gltf::GpuProgram>& program,
                                     UINT& offset,UINT& allocation);
     void retire_native_animation_assets();

@@ -14,10 +14,12 @@
 #include <cstdint>
 
 #include "Unit.h"
+#include "../Combat/CombatFeed.h"
 #include "../Combat/TalentState.h"
 #include "../World/MapObjectServer.h"
 #include "../AI/aiUnitLogic.h"
 #include "../AI/aiMap.h"
+#include "../../Navigation/PathMarkers.h"
 #include "../AI/aiAck.h"
 /////////////////////////////////////////////////////////////////////////////////////
 class CEffectParticle;
@@ -325,6 +327,7 @@ public:
     void Store(CSave &file) = delete;
 };
 /////////////////////////////////////////////////////////////////////////////////////
+// Not used: chasers queue by themselves now (Navigation/Steering.h). Kept as a part of the save format.
 struct STrainInfo
 {
 public:
@@ -379,6 +382,7 @@ class CUnitServer : public CUnitSpecific
 {
     bool scriptWindActive=false; // derived GS lease; no lookups for unarmed units
     unsigned navigationWait=0;
+    Navigation::RetreatRoute preparedRetreat;
     unsigned navigationRejects=0; // transient; turns do not erase a failed-move retry
 
     friend class CModPackage;
@@ -394,6 +398,7 @@ private:
     SL0AnimationSeq level0Animation;
     // Level I data
     SAIPath path;
+    Navigation::ShownPath shownPath; // Transient, scoped to the current move order.
     SL1Command level1Command;
     SRPGAttackPortion level1AP;
 
@@ -447,6 +452,7 @@ private:
 public:
     Talents::State talents; // недолгие последствия умений героя, в сохранение не идут
     bool IsReading() const;
+    CombatFeed::Reading reading;      // что читает свой боец, только для журнала
     float ReadingGuard() const;       // «Железная воля»: доля урона, которая проходит во время чтения
     float CastSpeed(CSpell *pSpell) const; // во сколько раз умения ускоряют это чтение
 private:
@@ -505,8 +511,28 @@ private:
     void L1StartRotateAnimation();
     void L1NewPathSegment();
     void L1ExecMove();
+    void RefreshMoveAnimation(); // шаг сменился на бег или обратно
     void L1CheckRun();
     void L1ExecAttack();
+    int meleeRecoveryTarget = -1;
+    // Подход к цели ближнего боя, см. docs/engine/crowd.md. В сохранение не идёт.
+    int blockedApproach = -1;    // к этой цели не пройти или у неё нет места
+    int approachTarget = -1;
+    int approachFails = 0;       // сколько мест подряд оказались недоступны
+    unsigned approachFailed = 0; // шаг последней неудачи
+    unsigned nextApproach = 0;   // раньше этого шага место не перевыбирать
+    unsigned standAnyway = 0;    // до этого шага бить с места, даже если тесно
+    int crowdedTarget = -1;      // у этой цели недавно не нашлось места
+    unsigned crowdedCheck = 0;   // раньше этого шага не перепроверять
+    bool chasesBehind = false;   // место за спиной бегущей цели: бежим следом, а не в обход
+    bool stepAside = false;      // стрелок отходит от того, в ком стоит
+    Navigation::MotionTrack track; // где боец был на последних шагах, по нему рисует экран
+    void ApproachBody(CUnit *pTarget);
+    void ApproachFailed();
+    bool RestsBeforeHit(CMapObject *pTarget, float fpHitDist, bool bBody);
+    bool StepAside();
+    void CheckChaseRecovery();
+    void LogChaseStop(const char* reason);
     void L1StandStill();
     void L1StopMovement(bool bFailed);
     void L1SetPhase(EUnitL1State phase);
@@ -619,7 +645,7 @@ private:
     // определяет можно ли атаковать pTarget из текущей позиции, если можно создает план
     bool CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bool testPosition = false);
     // тела бойца и цели зашли друг в друга так, что надо сначала отойти
-    bool MustLeaveOverlap(CUnit *target);
+    bool MustLeavePlace(CUnit *target);
     void StartAttack();
     void MoveToTarget();
     void ExecAttack();
@@ -790,6 +816,11 @@ public:
     void CmdScience(CMapObject *pTarget, int nItemID, bool bRun);
     void CmdLoot(CUnit *pTarget, bool bRun);
     void CmdWait();
+    void PrepareRetreat(Navigation::RetreatRoute route) { preparedRetreat=std::move(route); }
+    void CancelAttackForFollow() {
+        if (nextCommand.IsAttack()) nextCommand.Clear();
+        if (curCommand.IsAttack()) CmdWait();
+    }
     void StopGroupSearchMotion();
     bool GroupSearchPathMatches(const CPlot3D &target, float tolerance);
     void CmdRest();
@@ -828,13 +859,20 @@ public:
     bool IsAttacking() { return curCommand.IsAttack() || curCommand.IsCast(); }
     bool IsL1Attacking() { return L1IsAttacking(); }
     bool IsL1Moving() { return L1IsMoving(); }
-    bool CrowdPlayer() { return logic.GetPlayer()!=nullptr; }
-    float CrowdTargetDistance() { return !curCommand.pTarget.IsEmpty() && !curCommand.IsMove() ? GetHitDist(curCommand) : 0.f; }
-    bool CrowdDestination(Navigation::Point goal,float maxLength,Navigation::Location& result);
-    bool CrowdShift(const Navigation::Location& support);
+    const Navigation::MotionTrack& Track() const { return track; }
+    float TargetReach(); // на каком расстоянии от цели приказа можно остановиться, если вплотную не встать
+    bool FreeDestination(Navigation::Point goal, Navigation::Location &result);
     bool IsDanger();
     bool GetPathDestination(CPlot3D &ptRes);
     bool HasRangedAttack();
+    // The last attempt to reach this target in melee ended at bodies or without a route.
+    bool ApproachBlocked(const CUnit* target) const { return target && blockedApproach==target->GetID(); }
+    bool ApproachOpen(CUnit* target);
+    int ChasedTarget() const;
+    void NewApproach() { approachTarget = -1; } // приказ заново: прежние неудачи не считаются
+    bool InMeleeReach(CUnit* target);
+    // Вокруг цели всё занято: врагу лучше выбрать другую.
+    bool CrowdedOut(CUnit* target);
     bool HasBodyMeleeAttack() { return !HasRangedAttack() && GetCurrentWeaponType()!=RPGWST_MAGIC; }
     //
     virtual int Segment();

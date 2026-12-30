@@ -2,13 +2,14 @@ using System.Diagnostics;
 using EIRebuild64.Assets;
 
 // Сборщик данных игры. Описание: docs/architecture/game-data.md.
-const string Usage = """
+const string Usage = $"""
     Сборщик данных игры. Команды:
       build              проверить Assets и собрать в build/ базы, tables.lua и wiki/
       check              только проверить, ничего не записывать
       diff               показать, чем наши данные отличаются от файлов автора мода
       install папка      собрать и поставить в папку мода
       remove папка       убрать наши данные из папки мода, вернётся база мода
+    {EnemyCommands.Usage}
     Ключ --root папка задаёт репозиторий, если команда запущена не из него.
     """;
 
@@ -18,7 +19,8 @@ try
     var root = FindRoot(arguments);
     var command = arguments.FirstOrDefault() ?? "";
     var needsFolder = command is "install" or "remove";
-    if (command is not ("build" or "check" or "diff" or "install" or "remove") || arguments.Count != (needsFolder ? 2 : 1))
+    var aboutEnemy = command is "enemy" or "suggest";
+    if (!aboutEnemy && (command is not ("build" or "check" or "diff" or "install" or "remove") || arguments.Count != (needsFolder ? 2 : 1)))
     {
         Console.Error.WriteLine(Usage);
         return 2;
@@ -35,6 +37,12 @@ try
     var problems = new Problems();
     var assets = new AssetSet(folder, problems);
     var author = new AuthorFiles(folder);
+    if (aboutEnemy)
+    {
+        // До сборки: она заменяет слои готовыми числами.
+        Console.Write(new EnemyCommands(assets, author).Run(command, arguments[1..]));
+        return 0;
+    }
     var output = new Builder(assets, author, problems).Build();
     foreach (var warning in problems.Warnings) Console.WriteLine($"ВНИМАНИЕ: {warning}");
 

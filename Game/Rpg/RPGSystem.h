@@ -430,6 +430,7 @@ public:
     float RecalcMoveDamageModifier(bool bHero) const;
     float RecalcActionDamageModifier(bool bHero) const;
     ECanRun CanRun(bool bHero) const;
+    bool IsLame() const; // худшая нога ниже DamageLevelRunLimit
     //
     // Combat/NewCombatDamage.inl
     BOOL ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const SRPGAttackPortion &portion, CItem *weapon, CUnit *attacker,

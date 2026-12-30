@@ -23,11 +23,11 @@
       "note": "RatSmallF",
       "defaults": {},
       "prefabs": [
-        { "game": "RatSmallF1", "name": "Крыса", "tier": 0, "health": 18, "attack": 10, "defense": 10, "damage": [3.21, 3.93], "power": 2150, "reward": 11, "drop": ["ratsmall00"], "id": "15f24365-63e2-4b5f-83be-37cbc561c95c" },
-        { "game": "RatSmallF2", "name": "Крыса", "tier": 1, "health": 20, "attack": 14, "defense": 14, "damage": [3.42, 4.18], "power": 2261, "reward": 12, "drop": ["ratsmall01"], "id": "8ee896da-4b7d-4850-b2bc-0d58a8115c3b" },
-        { "game": "RatSmallF3", "name": "Крыса", "tier": 3, "health": 24, "attack": 18, "defense": 18, "damage": [3.6, 4.4], "power": 2601, "reward": 13, "drop": ["ratsmall02"], "id": "b946d8da-753b-478c-b1f3-1a0a0d9dec47" },
-        { "game": "RatSmallF4", "name": "Крыса", "tier": 4, "health": 27, "attack": 23, "defense": 23, "damage": [4.94, 6.04], "power": 3563, "reward": 15, "drop": ["ratsmall03"], "id": "5c9f99db-3017-406a-bfc3-650ac34ab759" },
-        { "game": "RatSmallF5", "name": "Крыса", "tier": 6, "health": 30, "attack": 27, "defense": 27, "damage": [5.2, 6.35], "power": 4932, "reward": 18, "drop": ["ratsmall04"], "id": "f58363cf-f8ff-4887-b1e2-067d5bb4a514" }
+        { "game": "RatSmallF1", "name": "Крыса", "tier": 0, "attack": 10, "defense": 10, "damage": [5.6, 6.85], "power": 2150, "reward": 11, "drop": ["ratsmall00"], "id": "15f24365-63e2-4b5f-83be-37cbc561c95c" },
+        { "game": "RatSmallF2", "name": "Крыса", "tier": 1, "attack": 14, "defense": 14, "damage": [5.47, 6.68], "power": 2261, "reward": 12, "drop": ["ratsmall01"], "id": "8ee896da-4b7d-4850-b2bc-0d58a8115c3b" },
+        { "game": "RatSmallF3", "name": "Крыса", "tier": 3, "attack": 18, "defense": 18, "damage": [5.3, 6.48], "power": 2601, "reward": 13, "drop": ["ratsmall02"], "id": "b946d8da-753b-478c-b1f3-1a0a0d9dec47" },
+        { "game": "RatSmallF4", "name": "Крыса", "tier": 4, "attack": 23, "defense": 23, "damage": [5.46, 6.68], "power": 3563, "reward": 15, "drop": ["ratsmall03"], "id": "5c9f99db-3017-406a-bfc3-650ac34ab759" },
+        { "game": "RatSmallF5", "name": "Крыса", "tier": 6, "attack": 27, "defense": 27, "damage": [6, 7.33], "power": 4932, "reward": 18, "drop": ["ratsmall04"], "id": "f58363cf-f8ff-4887-b1e2-067d5bb4a514" }
       ]
     },
     {
@@ -37,11 +37,11 @@
         "armor": 2, "strength": 34, "dexterity": 33, "skillGeneral": 55, "skillTame": 75, "bodyTall": 0.7
       },
       "prefabs": [
-        { "game": "RatGiantF9", "name": "Крупная крыса", "tier": 12, "health": 88, "armor": 0, "attack": 44, "defense": 44, "damage": [8, 9.3], "power": 27598, "reward": 57, "drop": ["giantratskin", "wmeat"], "strength": 33, "dexterity": 32, "skillGeneral": 45, "skillTame": 65, "bodyTall": 0.3, "id": "7aca7f94-c1dc-41c6-bb9f-98af1a1cfe31" },
-        { "game": "RatGiantF10", "name": "Матёрая крыса", "tier": 15, "role": "seasoned", "health": 104, "attack": 53, "defense": 53, "damage": [8.09, 9.4], "power": 62933, "reward": 119, "drop": ["giantratskin_2", "wmeat1"], "strength": 33, "skillGeneral": 50, "skillTame": 70, "bodyTall": 0.5, "id": "879dcdda-8b1b-48d5-b2d6-93bfd0e594ac" },
-        { "game": "RatGiantF11", "name": "Матёрая крыса", "tier": 18, "role": "seasoned", "health": 125, "attack": 62, "defense": 62, "damage": [10.65, 12.36], "power": 137081, "reward": 256, "drop": ["giantratskin_3", "wmeat2", "wmeat2"], "id": "ed4608fb-a891-4901-97ad-4495fbebecf3" },
-        { "game": "RatGiantF12", "name": "Крупная крыса", "tier": 21, "health": 146, "attack": 71, "defense": 71, "damage": [13.84, 16.08], "attackCost": 38, "power": 287630, "reward": 556, "drop": ["giantratskin_4", "wmeat3", "wmeat3"], "noDeathFear": true, "id": "aed24c21-c390-4a55-9394-d2e5c08372f2" },
-        { "game": "RatGiantF15", "name": "Крупная крыса", "tier": 24, "health": 168, "attack": 81, "defense": 81, "damage": [14.17, 16.46], "attackCost": 38, "power": 586634, "reward": 1207, "drop": ["giantratskin_5", "wmeat4", "wmeat4"], "dexterity": 35, "noDeathFear": true, "id": "cc65ac03-f5bb-4397-b601-afd7338cf324" }
+        { "game": "RatGiantF9", "name": "Крупная крыса", "tier": 12, "armor": 0, "attack": 44, "defense": 44, "damage": [5.99, 6.96], "power": 27598, "reward": 57, "drop": ["giantratskin", "wmeat"], "strength": 33, "dexterity": 32, "skillGeneral": 45, "skillTame": 65, "bodyTall": 0.3, "id": "7aca7f94-c1dc-41c6-bb9f-98af1a1cfe31" },
+        { "game": "RatGiantF10", "name": "Матёрая крыса", "tier": 15, "role": "seasoned", "attack": 53, "defense": 53, "damage": [13.86, 16.1], "power": 62933, "reward": 119, "drop": ["giantratskin_2", "wmeat1"], "strength": 33, "skillGeneral": 50, "skillTame": 70, "bodyTall": 0.5, "id": "879dcdda-8b1b-48d5-b2d6-93bfd0e594ac" },
+        { "game": "RatGiantF11", "name": "Матёрая крыса", "tier": 18, "role": "seasoned", "attack": 62, "defense": 62, "damage": [16.11, 18.69], "power": 137081, "reward": 256, "drop": ["giantratskin_3", "wmeat2", "wmeat2"], "id": "ed4608fb-a891-4901-97ad-4495fbebecf3" },
+        { "game": "RatGiantF12", "name": "Крупная крыса", "tier": 21, "attack": 71, "defense": 71, "damage": [7.64, 8.87], "attackCost": 38, "power": 287630, "reward": 556, "drop": ["giantratskin_4", "wmeat3", "wmeat3"], "noDeathFear": true, "id": "aed24c21-c390-4a55-9394-d2e5c08372f2" },
+        { "game": "RatGiantF15", "name": "Крупная крыса", "tier": 24, "attack": 81, "defense": 81, "damage": [9.12, 10.59], "attackCost": 38, "power": 586634, "reward": 1207, "drop": ["giantratskin_5", "wmeat4", "wmeat4"], "dexterity": 35, "noDeathFear": true, "id": "cc65ac03-f5bb-4397-b601-afd7338cf324" }
       ]
     }
   ]

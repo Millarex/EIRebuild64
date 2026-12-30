@@ -15,6 +15,7 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "I3DScreenMessageBox.h"
 #include "ResetIcon.h"
 #include "TalentWindow.h"
+#include "../Core/Difficulty.h"
 #include "../World/WorldInterface.h"
 #include "../World/WorldClient.h"
 #include "../World/MapObjectManager.h"
@@ -1471,7 +1472,7 @@ void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &un
         }
         else
         {
-            const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
+            const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
             low *= difficulty;
             high *= difficulty;
         }
@@ -1512,7 +1513,7 @@ void CI3DObjectNameStats::OutputNewPrimary(CRect &rc, int primary, CPersonage &p
     if (primary == 0)
     {
         next.psStrength.fpEffectiveValue += 1;
-        const float difficulty = 1 + theSettings.nDifficultyLevel * .25f;
+        const float difficulty = Difficulty::HeroHealth(theSettings.nDifficultyLevel);
         text = CombatReport::Format(u8"+1: урон +%.3g%%, здор. +%.1f", rules.strengthDamage,
                                     (mod->CalcBaseHealth(next) - mod->CalcBaseHealth(pers.stats)) * difficulty);
     }
@@ -1712,7 +1713,7 @@ void CI3DObjectNameStats::UpdateModStats()
 			float damages[RPG_NUM_ATTACK_TYPES];
 			CItemWeapon* pWeapon = pPers->weapons[pPers->dwCurrentWeapon];
 			float dificulty_mod = 1.0f;
-			dificulty_mod = 1.0f + theSettings.nDifficultyLevel * 0.25f;
+			dificulty_mod = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
 			if(pWeapon)
 				pWeapon->GetDamageDistribution(damages);
 			int i = 0;
@@ -2027,7 +2028,7 @@ void CI3DObjectNameStats::UpdateModStats()
 		rc += shift;
 		rc += shift;
 		float val;
-        float dificulty_mod = 1.0f + theSettings.nDifficultyLevel * 0.25f;
+        float dificulty_mod = Difficulty::HeroHealth(theSettings.nDifficultyLevel);
 		OutputSkill(rc, "Health" , int(pUnit->GetMaxHP() * dificulty_mod));
 		rc += shift;
 		val = pStats->RecalcMP() * ovrldManacost;
@@ -2313,7 +2314,7 @@ void CI3DObjectNameStats::UpdateStats()
         OutputSkill(rc,"Strength",int(user->cStrength));rc+=shift;
         OutputSkill(rc,"Dexterity",int(user->cDexterity));rc+=shift;
         OutputSkill(rc,"Intelligence",int(user->cIntelligence));rc+=shift;rc+=shift;
-        OutputSkill(rc,"Health",int(pUnit->GetMaxHP()*(1+theSettings.nDifficultyLevel*.25f)));rc+=shift;
+        OutputSkill(rc,"Health",int(pUnit->GetMaxHP()*Difficulty::HeroHealth(theSettings.nDifficultyLevel)));rc+=shift;
         OutputSkill(rc,"Mana",int(mana));rc+=shift;
         OutputSkill(rc,"Actions",actions);rc+=shift;
         OutputSkill(rc,"Experience",int(pStats->GetRealExp()));rc+=shift;

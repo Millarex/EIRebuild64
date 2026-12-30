@@ -17,6 +17,7 @@
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "I3DMain.h"
+#include "../Combat/CombatFeed.h"
 #include "../Modding/ModRuntime.h"
 #include "../Modding/ModPackage.h"
 #include "../Diagnostics/EngineDiagnostics.h"
@@ -293,6 +294,7 @@ void CInterface3D::ClearStates()
     nTextMode = 0;
     nSpeed = 0;
     combatLog.Clear();
+    CombatFeed::ForgetOutfits();
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CInterface3D::Draw()

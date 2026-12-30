@@ -28,6 +28,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
     auto *report = CombatFeed::Active();
     if (report) {
         report->detailed = report->modern = true;
+        report->aimed = strike.part; // куда метили: скользящий удар к этому месту уже ушёл в корпус
         report->landed = int(part);
         report->block = block; report->parry = parried; report->parryChance = strike.unparried || strike.backstab ? 0 : target.parry;
         report->blockChance = strike.backstab ? 0 : target.blockChance;

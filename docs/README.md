@@ -11,7 +11,7 @@
 
 ## Разработка
 
-- [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
+- [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Возможные фичи](specs/ideas.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
 
 - [Собрать, поставить в игру и запустить одной командой](testing/test-game.md)
 - [Где лежат проверки и как их запускать](../tests/README.md)
@@ -40,6 +40,7 @@
 
 - [Данные игры: где что лежит и как менять](architecture/game-data.md), план принят, враги, материалы и оружие уже собираются из `Assets/`
 - [Где правила баланса живут сейчас](engine/balance-config.md)
+- [Утилита данных: сборщик JSON и генератор врагов](../tools/assets/docs/README.md), своя дока и roadmap рядом с ней
 
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)
@@ -49,9 +50,14 @@
 - [Подготовка кадра на процессоре: карта кода и замеры](engine/scene-prep.md)
 - [Экран загрузки](engine/loading-screen.md)
 - [Журнал боя: как читать строку, значки, примеры](engine/combat-log.md)
+- [Как бойцы ходят и встают вокруг цели](engine/crowd.md)
+- [Анимация старых моделей и плавная смена движений](engine/animation.md)
+- [Журнал навигации: почему боец не пошёл](engine/navigation-journal.md)
 - [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
+- [Длинный маршрут в Развалинах, столкновения и ближний бой](research/navigation-and-collisions.md)
+- [Стоимость решений врагов и план замеров](research/enemy-decisions-cost.md)
 - [Физический удар, слои брони и HP](engine/physical-damage.md)
 - [Как думают враги: зрение, тревога, выбор цели](engine/enemy-ai.md)
 - [Магия: урон, мана, чтение, руны, все заклинания](engine/magic.md)
@@ -59,6 +65,7 @@
 - [Норма добычи с врагов и монеты](engine/loot-norm.md)
 - [Баланс первого акта: принятые числа](engine/act-1-balance.md)
 - [Скрипты карт первого акта: задания и сцены](research/act1-scripts/README.md)
+- [Старая x86-версия как справочник: движение, отрисовка, где искать](x86-reference/README.md)
 
 ## Рендеринг
 
@@ -71,6 +78,7 @@
 
 ## Ресурсы и форматы
 
+- [Модели glTF: что уже есть и как работает](assets/gltf-models.md)
 - [Экспорт из Blender](assets/character-export.md) и [профиль human.v1](assets/character-profile.md)
 - [Экипировка glTF](assets/gltf-equipment.md) и [материалы](assets/gltf-equipment-materials.md)
 - [Вторичная анимация Налы](assets/nala-secondary-physics.md)

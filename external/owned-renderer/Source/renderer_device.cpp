@@ -432,15 +432,19 @@ bool scene_thread_default() noexcept{return std::thread::hardware_concurrency()>
 // joined the graphics presets (#318): Low drops cover shadows and hosted
 // plants, Lowest also the rest. A file on a named preset takes them; Custom
 // keeps its values.
-// Version 15: aiming at the head costs 30 accuracy instead of 20 (the
-// "Battle" tab, Game/Combat/NewCombat.h headPenalty).
-constexpr int kSettingsVersion=15;
+// Version 16 ("Battle" tab, Game/Combat/NewCombat.h): a glancing blow now
+// slides to the body, so aiming at the head costs 20 accuracy again, at a leg
+// 10 like at an arm, and the squad's bows lose their hidden 85%: the bows
+// themselves are weaker (Assets/items/weapons.json).
+constexpr int kSettingsVersion=16;
 constexpr struct{const char* key;int version;float old_default;} kChangedDefaults[]={
  {"depth_of_field",1,2.f}, // 2 -> 0, in no preset (candidate-67)
  {"render_thread",1,0.f},  // off -> on, off below 4 logical processors (candidate-71)
  {"hud_width",12,2.f},     // 16:9 cap -> full width; in no preset
  {"fur_mode",5,0.f},       // prototype off -> full fur (High preset), in the player menu; an old 3 clamps to 2 (full)
- {"combat_new_head_penalty",15,20.f}, // 20 -> 30 (user decision 2026-12-27); in no preset
+ {"combat_new_head_penalty",16,30.f}, // 30 -> 20 (user decision 2026-12-28); in no preset
+ {"combat_new_leg_penalty",16,5.f},   // 5 -> 10, the same decision
+ {"combat_new_bow_damage",16,85.f},   // 85 -> 100, the same decision
  {"rt_reflection_roughness",7,.4f}, // 0.4 -> 0.5 (user decision 2026-11-14); no ray tracing preset sets it, so every preset with reflections takes it
 };
 

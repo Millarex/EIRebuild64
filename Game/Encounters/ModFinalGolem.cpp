@@ -2,7 +2,6 @@
 #include "ModFinalGolem.h"
 #include "ModGolemReflect.h"
 #include "ModFinalGolemState.h"
-#include "ModArenaBoundary.h"
 #include "../Scripting/ModScriptMotion.h"
 #include "../Units/ModUnitSpawns.h"
 #include "../Media/MusicSystem.h"
@@ -31,13 +30,13 @@ void Prepare(CUnit* boss,CUnit* target) {
  if(len<.01f){dx=0;dy=-1;}else{dx/=len;dy/=len;}
  auto& nav=theWorldServer.aiMap.Navigation();const auto from=nav.Position(boss,theWorldServer.aiMap);
  Navigation::StraightRequest request;request.source=from;request.direction={dx,dy,0};request.distance=99.92f;
- request.bodyRadius=(std::max)(.95f,Body(boss));request.boundaryInset=request.bodyRadius+.16f;request.bodies=ModArena::ChargeBodies();
+ request.bodyRadius=(std::max)(.95f,Body(boss));request.boundaryInset=request.bodyRadius+.16f;
  const auto trace=nav.TraceStraight(boss,request);
  if(trace.status==Navigation::Status::Updating)throw std::runtime_error("golem ram corridor is updating; retry before committing charge");
  if(trace.status!=Navigation::Status::Complete)throw std::runtime_error("golem ram has no valid straight corridor");
  Set("FGL.OX",p.x);Set("FGL.OY",p.y);Set("FGL.PX",p.x);Set("FGL.PY",p.y);Set("FGL.DX",dx);Set("FGL.DY",dy);
  Set("FGL.EX",trace.endpoint.position.x);Set("FGL.EY",trace.endpoint.position.y);Set("FGL.EZ",trace.endpoint.position.z);
- Set("FGL.Charge",Read("FGL.Charge")+1);Set("FGL.Blocked",0);Facing(boss,std::atan2(dx,-dy)*57.295779513f,true);
+ Set("FGL.Charge",Read("FGL.Charge")+1);Facing(boss,std::atan2(dx,-dy)*57.295779513f,true);
  Server(boss)->ScriptSpeedChanged();
 }
 void Contact(CUnit* boss,CUnit* hero) {
@@ -81,7 +80,7 @@ void Action(CUnit* boss,CUnit* other,int op) {
  if(op==2){Prepare(boss,other);HardRamBegin();return;}
  if(op==3){Contact(boss,other);return;}
  if(op==4){Set("FGL.PX",boss->GetCP().x);Set("FGL.PY",boss->GetCP().y);return;}
- if(op==5){bool arrived=std::hypot(boss->GetCP().x-Read("FGL.EX"),boss->GetCP().y-Read("FGL.EY"))<.65f||Read("FGL.Blocked")!=0;Set("FGL.Arrived",arrived?1.f:0.f);Set("FGL.Resume",!arrived&&Read("FGL.Timer")>1&&!s->GetScriptCommand().IsMove()?1.f:0.f);return;}
+ if(op==5){bool arrived=std::hypot(boss->GetCP().x-Read("FGL.EX"),boss->GetCP().y-Read("FGL.EY"))<.65f||Read("FGL.Timer")>90;Set("FGL.Arrived",arrived?1.f:0.f);Set("FGL.Resume",!arrived&&Read("FGL.Timer")>1&&!s->GetScriptCommand().IsMove()?1.f:0.f);return;}
  if(op==6){s->ScriptSpeedChanged();return;}
  if(op==7){if(Valid(boss)){ModInvincible::Change(boss,"effects",1);ModGolemReflect::Reset();Set("FGL.DeathBorn",0);Set("FGL.DetachBorn",0);s->Heal(Hard()?5000.f:2500.f);s->RecalcRPGStats(false);Set("DJW.Stage",1);}return;}
  if(op==8){if(Valid(other)&&Hero(other)){int n=int(Read("FGL.PartyCount"));if(n>=0&&n<16){char key[48];const unsigned id=unsigned(other->GetID());std::snprintf(key,sizeof(key),"FGL.Party%d.Lo",n);Set(key,float(id&65535));std::snprintf(key,sizeof(key),"FGL.Party%d.Hi",n);Set(key,float(id>>16));Set("FGL.PartyCount",float(n+1));}}return;}

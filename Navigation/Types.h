@@ -7,7 +7,7 @@
 
 namespace Navigation {
 constexpr std::uint32_t ContainerVersion = 10;
-constexpr std::uint32_t AlgorithmVersion = 33;
+constexpr std::uint32_t AlgorithmVersion = 35;
 constexpr std::uint32_t LibraryVersion = 0x010600;
 struct Point { float x = 0, y = 0, z = 0; };
 inline bool Finite(Point p) { return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z); }
@@ -50,6 +50,8 @@ inline bool FiltersLedges(const Profile& p) { return p.movement==Movement::Groun
 // diagonal terrain slope passed up to about 50 degrees on foot. Giants keep the full
 // slope: their maps were accepted that way.
 inline bool SlopePerAxis(const Profile& p) { return p.movement!=Movement::Flying&&p.radius<1.f; }
+// How far from a deck a steep strip of terrain still counts as its abutment.
+constexpr float BankWidth = .8f;
 // Largest height change per metre in the plan that the terrain rule admits.
 inline float SteepestRise(const Profile& p) {
     return std::tan(p.slope*3.14159265f/180.f)*(SlopePerAxis(p)?1.41421356f:1.f);
@@ -63,17 +65,17 @@ struct Location {
     std::uint64_t polygon = 0, generation = 0;
 };
 enum class Status { Complete, NoMesh, Invalid, NoStart, NoGoal, NoPath, Limit, TooLong, Updating };
+inline bool CanRunOnSupport(const Location& support, const int* costs, int limit) {
+    if (!support.surface || support.area >= 16) return false;
+    const int cost = costs[support.area];
+    return cost > 0 && cost < limit;
+}
 const char* StatusName(Status status);
 // Physical standing-unit footprint, used only by one synchronous path query.
 struct Obstacle { Point position; float radius=0,height=0; int id=0; };
-// Synchronous straight queries never remove actors from the spatial index.
-struct BodyPolicy {
-    std::array<int,16> ignored{};unsigned count=0;
-    bool Ignores(int id) const {for(unsigned i=0;i<count&&i<ignored.size();++i)if(ignored[i]==id)return true;return false;}
-};
 struct StraightRequest {
     Point source,direction;float distance=0,bodyRadius=0,boundaryInset=0;
-    float left=28,right=100,bottom=26,top=62;BodyPolicy bodies;
+    float left=0,right=0,bottom=0,top=0; // край карты
 };
 struct StraightResult {Status status=Status::Invalid;Location endpoint;std::vector<Location> points;};
 // Ground movement orders (player and scripts) can approach an unavailable

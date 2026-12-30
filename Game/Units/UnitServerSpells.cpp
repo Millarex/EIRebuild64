@@ -325,6 +325,7 @@ void CUnitServer::UseSpell()
                 pSpell, mod ? mod->MagicRandomLimit() : -1.0f);
             pWS->CastSpell(pSpell, lpUnit, lpUnit->GetCP(), cmd.pTarget, ptCastTo);
         }
+        CombatFeed::ReadingFinished(lpUnit, reading, true);
         // produce some sound so enemies should know that you are doing something
         if (pSpell->GetMagicSchool() != RPGMS_SENSES)
             pWS->aiMap.marks.ProduceSoundFootstep(this, GetFSSoundNativeDetect() * AI_ATTACK_SOUND);

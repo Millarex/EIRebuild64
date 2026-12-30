@@ -84,6 +84,7 @@ void CUnitServer::Clear()
     if(auto*mod=ModRuntime::Current())mod->ForgetAttack(level1AP);
     curCommand.Clear();
     nextCommand.Clear();
+    reading = {};
     // level0 clear
     bL0Frozen = false;
     bL0MovementFrozen = false;
@@ -359,7 +360,7 @@ int CUnitServer::Segment()
                 AddUpdateMask(CMapObject::VLD_MASK_UNIT_STATS);
             }
        //
-        if (!lpUnit->RiddenMount()) CreateFootstep();
+        CreateFootstep();
         UseContinousSpells();
         // CRAP перерасчет заметности объекта
         if (lpUnit->IsHero()) //>CheckFlag( UNIT_RECALC_DETECT ) )
@@ -388,6 +389,7 @@ int CUnitServer::Segment()
         lpUnit->ResetFlag(MAPOBJ_MOVED);
         RecalcEnemy();
         // commands execution
+        if (L1IsAttacking() || meleeRecoveryTarget!=-1) CheckChaseRecovery();
         if (L1IsInterruptable())
             LcSegment();
         else
@@ -396,6 +398,7 @@ int CUnitServer::Segment()
                 L1CancelAttack(true);
         }
         L1Segment();
+        CombatFeed::WatchOutfit(lpUnit);
     }
     else
     {
@@ -428,6 +431,9 @@ int CUnitServer::Segment()
         }
     }
     L0Segment();
+    const auto cp = lpUnit->GetCP(), facing = -lpUnit->GetYAxis();
+    track.Add(unsigned(GetWorldBase()->GetSegmentTimeCounter()),
+              {{cp.x, cp.y, lpUnit->navLocation.position.z}, std::atan2(facing.y, facing.x)});
     return 1;
 }
 /////////////////////////////////////////////////////////////////////////////////////

@@ -46,7 +46,7 @@ TEST_CASE("Умения дорожают от числа купленных: ш�
         CHECK(Price(hero, id) == SkillPrice(bought));
         REQUIRE(Buy(hero, id, 2e9f));
     }
-    CHECK(SkillsBought(hero) == 17);
+    CHECK(SkillsBought(hero) == 18);
     CHECK(SkillPrice(16) > 0); // самая дорогая ещё помещается в число
 }
 
@@ -130,6 +130,7 @@ TEST_CASE("Значки умений совпадают с рисунками ж
     using owned::CombatIcon;
     CHECK(kIconMiss == int(CombatIcon::miss));
     CHECK(kIconArmor == int(CombatIcon::armor));
+    CHECK(kIconArrow == int(CombatIcon::arrow));
     CHECK(kIconBack == int(CombatIcon::back));
     CHECK(kIconFull == int(CombatIcon::diamond));
     CHECK(kIconEmpty == int(CombatIcon::diamond_empty));
@@ -229,6 +230,16 @@ TEST_CASE("«Хирург»: рана на треть действует как 
     CHECK(WoundShare(s, 30, 30, 10) == doctest::Approx(1));
     CHECK(WoundShare(s, 0, 30, 30) == doctest::Approx(0));
     CHECK(WoundShare(s, 5, 0, 0) == doctest::Approx(1));
+}
+
+TEST_CASE("Хромота: скорость падает ровно вместе с ногой, до 40% у выбитой")
+{
+    const NewCombat::Settings s;
+    CHECK(LegSpeed(1, s.lameSpeed) == doctest::Approx(1));
+    CHECK(LegSpeed(.5f, s.lameSpeed) == doctest::Approx(.7f));
+    CHECK(LegSpeed(0, s.lameSpeed) == doctest::Approx(.4f));
+    CHECK(s.lameSpeed == kModLameSpeed); // начальное значение не меняет скорость, посчитанную модом
+    CHECK(LegSpeed(.5f, 100) == doctest::Approx(1));
 }
 
 TEST_CASE("Цена щита: лёгкий до 15, тяжёлый от 18, между ними ровно")

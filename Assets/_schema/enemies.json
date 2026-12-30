@@ -6,9 +6,13 @@
   "required": [
     "health",
     "damage",
+    "waiting",
     "lootNorm",
     "roles",
-    "heroes"
+    "heroes",
+    "layers",
+    "factions",
+    "models"
   ],
   "properties": {
     "$schema": {
@@ -55,7 +59,27 @@
         "percent": {
           "type": "number",
           "minimum": 0,
-          "description": "Урон врагов без роли, процент от мода"
+          "description": "Урон врагов, записанных с health, процент от мода"
+        }
+      }
+    },
+    "waiting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "health",
+        "damage"
+      ],
+      "properties": {
+        "health": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Здоровье врага, который ещё не собран из слоёв, процент поверх остальных правил"
+        },
+        "damage": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Его урон, процент поверх остальных правил"
         }
       }
     },
@@ -89,8 +113,7 @@
         "additionalProperties": false,
         "required": [
           "key",
-          "name",
-          "loss"
+          "name"
         ],
         "properties": {
           "key": {
@@ -104,7 +127,7 @@
           "loss": {
             "type": "number",
             "minimum": 0,
-            "description": "Сколько процентов здоровья враг в среднем снимает у героя своей ступени"
+            "description": "Сколько процентов здоровья враг в среднем снимает у героя своей ступени. Без loss враг не по силам, подгонять его не надо"
           }
         }
       }
@@ -136,7 +159,7 @@
           "damage": {
             "type": "number",
             "minimum": 0,
-            "description": "Средний урон удара до брони"
+            "description": "Средний урон удара до брони, с материалом и силой, на нормальной сложности"
           },
           "armor": {
             "type": "number",
@@ -152,6 +175,82 @@
             "type": "number",
             "minimum": 0,
             "description": "Тиков на удар, в секунде их 15"
+          }
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "health",
+        "fist",
+        "tolerance",
+        "leastBlows"
+      ],
+      "properties": {
+        "health": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Здоровье голого врага, процент от героя его ступени"
+        },
+        "fist": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Урон кулака, если у гуманоида нет ни оружия, ни своего урона"
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "description": "На сколько пунктов потеря может разойтись с ролью без предупреждения"
+        },
+        "leastBlows": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Предупреждать, если враг умирает быстрее, ударов"
+        }
+      }
+    },
+    "factions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Имя, его пишут в поле faction у врага. Кто с кем враждует, решает сторона на карте, а не фракция"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "missing"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Имя модели из body.model"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Место или класс оружия и номер детали"
+            }
           }
         }
       }

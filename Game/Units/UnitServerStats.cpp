@@ -165,13 +165,18 @@ void CUnitServer::CalcUnifiedDefend()
 /////////////////////////////////////////////////////////////////////////////////////
 void CUnitServer::ExportStats()
 {
+    const BYTE bMove = lpUnit->rpgUserUnitStats.cMove;
     BYTE bSpeeds[4];
     memcpy(bSpeeds, lpUnit->rpgUserUnitStats.cSpeeds, 4);
     rpgUnitStats.Export(lpUnit, &lpUnit->rpgUserUnitStats);
     rpgUnitStats.bFlags = 0;
     CalcUnifiedDefend();
     AddUpdateMask(CMapObject::VLD_MASK_UNIT_STATS);
-    if (memcmp(bSpeeds, lpUnit->rpgUserUnitStats.cSpeeds, 4) != 0)
+    // Маршрут этого шага сервер уже рассчитал по прежней скорости, а клиент получит его вместе с новой и
+    // разойдётся с сервером до следующего маршрута. Маршрут, отправленный раньше, обе стороны доводят одинаково.
+    const bool bRouteOutdated = bMove != lpUnit->rpgUserUnitStats.cMove &&
+                                lpUnit->update.IsUpdateMask(CMapObject::VLD_MASK_ROUTE);
+    if (bRouteOutdated || memcmp(bSpeeds, lpUnit->rpgUserUnitStats.cSpeeds, 4) != 0)
         L1SpeedChanged();
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -224,32 +229,12 @@ BOOL CUnitServer::ChangeWeapon(DWORD dwQWeaponIndex)
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-namespace {
-struct RidingExposure {float sound, sight;};
-bool RidingDetection(CUnit* unit,RidingExposure& exposure)
-{
-    auto* horse=unit->RiddenMount();
-    auto* rider=horse ? unit : unit->MountedRider();
-    if(!rider)return false;
-    if(!horse)horse=unit;
-    switch(rider->GetShowPose()) {
-    case UP_RUN: exposure={2.f,2.f};break;
-    case UP_CRAWL:case UP_LAY: exposure={.30f,.90f};break;
-    default: exposure={1.f,1.f};break;
-    }
-    if(!horse->IsMoving())exposure.sound=0;
-    return true;
-}
-}
 float CUnitServer::GetVisionDetect() const
 {
-    RidingExposure riding;
-    return RidingDetection(lpUnit,riding)?riding.sight:rpgUnitStats.percepts[RPGS_SIGHT].fpEffectiveValue*fpModVision;
+    return rpgUnitStats.percepts[RPGS_SIGHT].fpEffectiveValue*fpModVision;
 }
 float CUnitServer::GetFSSoundDetect() const
 {
-    RidingExposure riding;
-    if(RidingDetection(lpUnit,riding))return riding.sound;
     // Щит в руке шумит. Считается здесь, а не при пересчёте характеристик: смена оружия их не пересчитывает.
     float shield=1;
     if(NewCombat::Enabled()&&lpUnit->GetOwner())if(auto*item=NewCombat::ShieldInHand(*lpUnit))

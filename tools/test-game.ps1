@@ -8,6 +8,7 @@ param(
     [switch]$NoRun,
     [switch]$Rollback,
     [switch]$Tracy,
+    [switch]$ASan,
     [switch]$Diagnostics,
     [switch]$OldLoading,
     [switch]$OldData
@@ -15,10 +16,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $settingsPath = Join-Path $PSScriptRoot 'test-game.user'
-$output = Join-Path $repo 'out/x64/Release/EI_Rebuild'
+$release = Join-Path $repo 'out/x64/Release/EI_Rebuild'
+# Сборка с AddressSanitizer лежит отдельно и ставится в игру вместе со своей библиотекой.
+$output = if ($ASan) { Join-Path $repo 'out/x64/ASan/EI_Rebuild' } else { $release }
+$asanDll = 'clang_rt.asan_dynamic-x86_64.dll'
 $builtExe = Join-Path $output 'EIRebuild64.exe'
 $bakerExe = Join-Path $repo 'out/x64/Release/EIRebuild64NavBake/EIRebuild64NavBake.exe'
-$stampPath = Join-Path $repo 'out/test-game-build.txt'
+$stampPath = Join-Path $repo $(if ($ASan) { 'out/test-game-build-asan.txt' } else { 'out/test-game-build.txt' })
 
 function Say([string]$text) { Write-Host ''; Write-Host "== $text" -ForegroundColor Cyan }
 function Warn([string]$text) { Write-Host "ВНИМАНИЕ: $text" -ForegroundColor Yellow }
@@ -119,6 +123,17 @@ function Show-BuildErrors([datetime]$since) {
     Write-Host "Полный журнал: $($log.FullName)"
 }
 
+function Invoke-Build([string[]]$options) {
+    $began = Get-Date
+    & (Join-Path $PSScriptRoot 'build-local.cmd') @options
+    if ($LASTEXITCODE -ne 0) {
+        $code = $LASTEXITCODE
+        Write-Host ''
+        Show-BuildErrors $began
+        throw "Сборка не прошла (код $code). Игра не изменена."
+    }
+}
+
 # Что должно лежать в Engine64. Состав повторяет комплект tools/build-task.ps1.
 function Get-Payload {
     $files = New-Object Collections.Specialized.OrderedDictionary
@@ -128,6 +143,9 @@ function Get-Payload {
         'amd_fidelityfx_loader_dx12.dll', 'amd_fidelityfx_framegeneration_dx12.dll', 'amd_fidelityfx_upscaler_dx12.dll', 'D3D12/D3D12Core.dll') {
         $files[$name] = Join-Path $output $name
     }
+    # Ресурсы рендера собираются один раз, для обеих сборок.
+    $files['EI.RenderResources.dll'] = Join-Path $release 'EI.RenderResources.dll'
+    if ($ASan) { $files[$asanDll] = Join-Path $output $asanDll }
     foreach ($name in 'avcodec-63.dll', 'avformat-63.dll', 'avutil-61.dll', 'swscale-10.dll', 'swresample-7.dll') {
         $files[$name] = Join-Path $repo "dependencies/ffmpeg/9.0.2/x64/bin/$name"
     }
@@ -154,6 +172,19 @@ function Install-Files([string[]]$names, [string]$source, [string]$engine, [stri
     }
 }
 
+# Сборка с AddressSanitizer временная: место прежней версии для -Rollback она не занимает. $replaced это файлы, которые только что сняли
+# с неё. В $backup уже лежит то, что стояло до неё, поэтому добавляем только то, чего там нет, а остальное удаляем.
+function Merge-Backup([string]$replaced, [string]$backup) {
+    if ((Test-Folder $replaced) -and (Test-Folder $backup)) {
+        $prefix = (Get-Item -LiteralPath $replaced).FullName.Length + 1
+        foreach ($file in @(Get-ChildItem -LiteralPath $replaced -Recurse -File)) {
+            $name = $file.FullName.Substring($prefix)
+            if ($name -ne $asanDll -and !(Test-File (Join-Path $backup $name))) { Move-One $file.FullName (Join-Path $backup $name) }
+        }
+    }
+    Remove-OwnFolder $replaced
+}
+
 function Install-Build([string]$engine, [string]$incoming, [string]$backup) {
     $payload = Get-Payload
     Remove-OwnFolder $incoming
@@ -174,6 +205,17 @@ function Install-Build([string]$engine, [string]$incoming, [string]$backup) {
     }
     Write-Lines (Join-Path $incoming 'build-info.txt') @($label)
     $names += 'build-info.txt'
+    $installedDll = Join-Path $engine $asanDll
+    if (Test-File $installedDll) {
+        $replaced = "$backup.asan"
+        Remove-OwnFolder $replaced
+        try { Install-Files $names $incoming $engine $replaced } catch { Remove-OwnFolder $replaced; throw }
+        Merge-Backup $replaced $backup
+        if (!$ASan) { [IO.File]::Delete($installedDll) }
+        Remove-OwnFolder $incoming
+        Write-Host "Заменено файлов: $($names.Count). Сборка: $label"
+        return
+    }
     # Откат возвращает состояние перед последней заменой. Более старую копию удаляем только после успеха.
     $older = "$backup.old"
     Remove-OwnFolder $older
@@ -199,6 +241,8 @@ function Restore-Previous([string]$engine, [string]$incoming, [string]$backup) {
     try { Install-Files $names $incoming $engine $backup }
     catch { Remove-OwnFolder $backup; [IO.Directory]::Move($incoming, $backup); throw }
     Remove-OwnFolder $incoming
+    # Библиотека AddressSanitizer уходит вместе со своей сборкой.
+    if ($names -notcontains $asanDll -and (Test-File (Join-Path $engine $asanDll))) { Move-One (Join-Path $engine $asanDll) (Join-Path $backup $asanDll) }
     $info = Join-Path $engine 'build-info.txt'
     # У версии, которую ставили руками, описания нет.
     if ($names -notcontains 'build-info.txt') {
@@ -327,6 +371,22 @@ function Build-AssetsTool {
     $dotnet
 }
 
+# Отчёты пишет сама игра: Game/Diagnostics/ASanReporting64.inl.
+function Show-MemoryReports([string]$logs, [datetime]$began, [string[]]$journals) {
+    $active = $false
+    foreach ($journal in $journals) { foreach ($line in [IO.File]::ReadLines($journal)) { if ($line.Contains('SESSION asan_reporting')) { $active = $true; break } } }
+    if (!$active) { Warn 'проверка памяти не включилась: в журнале нет строки SESSION asan_reporting. Пришлите журнал.' }
+    $folder = Join-Path $logs 'asan'
+    $files = @()
+    if (Test-Folder $folder) { $files = @(Get-ChildItem -LiteralPath $folder -Filter '*.txt' | Where-Object { $_.LastWriteTime -ge $began -and $_.Length } | Sort-Object Name) }
+    $count = 0
+    foreach ($file in $files) { if ($file.Name -like 'asan-*') { foreach ($line in [IO.File]::ReadLines($file.FullName)) { if ($line.Contains('= ASAN REPORT =')) { $count++ } } } }
+    if ($count) { Warn "разных ошибок памяти: $count. Пришлите файлы ниже и журнал." }
+    elseif ($files.Count) { Warn 'отчёт об ошибках памяти есть, но не разобран. Пришлите файлы ниже и журнал.' }
+    elseif ($active) { Write-Host 'Ошибок памяти не найдено.' }
+    foreach ($file in $files) { Write-Host "Отчёт: $($file.FullName)" }
+}
+
 function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
     $start = New-Object Diagnostics.ProcessStartInfo
     $start.FileName = Join-Path $engine 'EIRebuild64.exe'
@@ -361,6 +421,7 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
             $bad | Select-Object -First 5 | ForEach-Object { Write-Host "  $($_.Substring(0, [Math]::Min(300, $_.Length)))" }
         } else { Write-Host 'Ошибок в журнале нет.' }
         foreach ($journal in $journals) { Write-Host "Журнал: $($journal.FullName)" }
+        if ($ASan) { Show-MemoryReports $logs $began @($journals | ForEach-Object { $_.FullName }) }
     } else { Warn "новый журнал в $logs не появился, игра не дошла до запуска." }
     if ($code -ne 0) {
         Warn 'игра завершилась с ошибкой. Вернуть прежнюю версию движка: tools\test-game.cmd -Rollback'
@@ -372,7 +433,8 @@ function Start-Game([string]$root, [string]$engine, [string]$modArgument) {
 try {
     if ($Diagnostics -and ($Check -or $NoRun)) { throw 'Ключ -Diagnostics нужен для запуска игры, с -Check и -NoRun он не сочетается.' }
     if ($OldData -and $Check) { throw 'Ключ -OldData убирает наши данные из мода, с -Check он не сочетается.' }
-    if ($Rollback -and ($Check -or $NoBuild -or $Tracy)) { throw 'Ключ -Rollback нельзя сочетать с -Check, -NoBuild и -Tracy.' }
+    if ($Rollback -and ($Check -or $NoBuild -or $Tracy -or $ASan)) { throw 'Ключ -Rollback нельзя сочетать с -Check, -NoBuild, -Tracy и -ASan.' }
+    if ($ASan -and $Tracy) { throw 'Ключ -ASan нельзя сочетать с -Tracy.' }
     $saved = @{ game = ''; mod = '' }
     if (Test-File $settingsPath) {
         try {
@@ -443,16 +505,17 @@ try {
             Say "Сборка: $label"
             $options = @()
             if ($Tracy) { $options += '-Tracy' }
-            if ($navStale) { $options += '-NavBake' }
+            if ($navStale -and !$ASan) { $options += '-NavBake' }
+            if ($ASan) { $options += '-ASan' }
             if ($Check) { $options += '-Check' }
-            $began = Get-Date
-            & (Join-Path $PSScriptRoot 'build-local.cmd') @options
-            if ($LASTEXITCODE -ne 0) {
-                Write-Host ''
-                Show-BuildErrors $began
-                throw "Сборка не прошла (код $LASTEXITCODE). Игра не изменена."
+            if ($ASan -and $navStale -and !$Check) {
+                # Карты считает обычный запекатель, а он собирается из файлов обычной сборки. С проверкой памяти это шло бы намного дольше.
+                Write-Host 'Сначала обычная сборка: она нужна, чтобы пересчитать карты. Потом сборка с AddressSanitizer.'
+                Invoke-Build @('-NavBake')
             }
+            Invoke-Build $options
             if (!$Check) {
+                if ($ASan) { $label += ', AddressSanitizer' }
                 if (!(Test-File $builtExe)) { throw "Сборка завершилась, но нет файла $builtExe" }
                 Write-Lines $stampPath @((Get-Sha $builtExe), "$label, собрано $(Get-Date -Format 'dd.MM.yyyy HH:mm')")
             }

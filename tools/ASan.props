@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <!-- Opt-in only: /p:ForceImportBeforeCppTargets=<absolute path to this file>.
+  <!-- Opt-in only: build-local.cmd -ASan passes
+       /p:ForceImportBeforeCppTargets=<absolute path to this file>.
        Keep Release shader resources and prebuilt dependencies; isolate every
        instrumented object, PCH, library, EXE and PDB under out/.../ASan. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)'=='EI_Rebuild' Or '$(MSBuildProjectName)'=='OwnedRenderer'">
@@ -18,28 +19,30 @@
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
-      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <!-- DirectXTex, DirectXTK and ScriptCompilerCore stay uninstrumented and mark
+           their objects annotate_string/vector=0. With annotations on here the
+           linker stops with LNK2038. Heap, stack and global checks do not need them. -->
+      <PreprocessorDefinitions>_DISABLE_STL_ANNOTATION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Instrumentation adds sections: ModPackage.cpp exceeds the 65279 of a plain .obj (C1128).
+           Only the size limit of the object file changes, not the generated code. -->
+      <AdditionalOptions Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">/bigobj %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
+      <!-- Instrumented frames take up to three times more stack than the default 1 MB allows for. -->
+      <StackReserveSize>8388608</StackReserveSize>
       <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
-  <!-- Third-party compiled sources stay uninstrumented. The miniaudio TU
-       also contains host glue: that glue is outside ASan coverage as well.
+  <!-- The miniaudio TU stays uninstrumented, together with the host glue in it.
+       Renderer ThirdParty sources share the instrumented RendererPch, so they
+       have to be instrumented too: a PCH cannot be mixed with /fsanitize.
        Do not reuse the instrumented host PCH for this mixed TU. -->
   <ItemGroup Condition="'$(MSBuildProjectName)'=='EI_Rebuild'">
     <ClCompile Update="Game\Media\MiniaudioOneShotSfx.cpp">
       <EnableASAN>false</EnableASAN>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <!-- MSVC's supported mixed-library mode: retain compatible STL container
-           annotations without compiler instrumentation of the miniaudio TU. -->
-      <PreprocessorDefinitions>_ANNOTATE_VECTOR;_ANNOTATE_STRING;%(ClCompile.PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)'=='OwnedRenderer'">
-    <ClCompile Update="$(OwnedRendererRoot)ThirdParty\**\*.cpp">
-      <EnableASAN>false</EnableASAN>
     </ClCompile>
   </ItemGroup>
 </Project>

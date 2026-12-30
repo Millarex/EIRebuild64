@@ -73,19 +73,19 @@ Fighter Enemy(float hp, float period, Damage damage, int type, float crit, float
     result.strike.damage = damage;
     result.strike.critChance = crit;
     SetType(result.strike, type);
-    result.target.dodge = EnemyDodge(s, defense, 1, 0);
+    result.target.dodge = EnemyDodge(s, defense, 0, 1, 0);
     for (auto& part : result.target.armor) for (int i = 0; i < PhysicalCount; ++i) part[i] = armor;
     return result;
 }
 
-// Новая игра, средняя сложность: шерстяная одежда и каменный кинжал, навык 5.
+// Новая игра, нормальная сложность: шерстяная одежда и каменный кинжал, навык 5.
 Fighter Novice()
 {
     Fighter result;
     result.frame = Frame(48.76f);
     result.period = 3.533f;
     result.strike.accuracy = HeroAccuracy(s, 5.f - 5.f); // навык и мастерство камня
-    result.strike.damage = {9.88f * 1.25f, 10.38f * 1.25f};
+    result.strike.damage = {9.88f, 10.38f};
     result.strike.critChance = CritChance(s, Piercing);
     result.target.dodge = HeroDodge(s, 25, ArmorDodge(s, Worn{}), .1f, 1, 0);
     result.target.parry = Parry(s, 2.34f, 0);
@@ -112,9 +112,9 @@ TEST_CASE("Мастерство: запас, равенство и нехват�
 TEST_CASE("Попадание: уворот, часть тела и пределы 5 и 95%")
 {
     CHECK(HitChance(s, 100, 15, Body, true, false) == Approx(85));
-    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(55));
+    CHECK(HitChance(s, 100, 15, Head, true, false) == Approx(65));
     CHECK(HitChance(s, 100, 15, LeftHand, true, false) == Approx(75));
-    CHECK(HitChance(s, 100, 15, RightLeg, true, false) == Approx(80));
+    CHECK(HitChance(s, 100, 15, RightLeg, true, false) == Approx(75));
     CHECK(HitChance(s, 110, 0, Body, false, false) == Approx(95));
     CHECK(HitChance(s, 40, 40, Head, true, false) == Approx(5));
 }
@@ -152,9 +152,13 @@ TEST_CASE("Враг: меткость и уворот из нынешних ат
 {
     CHECK(EnemyAccuracy(s, 10) == Approx(81));
     CHECK(EnemyAccuracy(s, 200) == Approx(95));
-    CHECK(EnemyDodge(s, 20, 1, 0) == Approx(17));
-    CHECK(EnemyDodge(s, 200, 1, 0) == Approx(35));
-    CHECK(EnemyDodge(s, 0, 0, 0) == Approx(0));
+    CHECK(EnemyDodge(s, 20, 0, 1, 0) == Approx(17));
+    CHECK(EnemyDodge(s, 200, 0, 1, 0) == Approx(35));
+    CHECK(EnemyDodge(s, 0, 0, 0, 0) == Approx(0));
+    // Доспех и щит мешают врагу так же, как герою: лёгкий доспех ничего не отнимает, тяжёлый 10, щит от 3 до 7.
+    CHECK(GearBurden(s, Worn{}, 0) == Approx(0));
+    CHECK(GearBurden(s, Worn{ArmorClass::Heavy, ArmorClass::Heavy, ArmorClass::Heavy}, ShieldDodge(s, 18)) == Approx(17));
+    CHECK(EnemyDodge(s, 200, 10, 1, 0) == Approx(25)); // отнимается от предела, а не от числа до него
 }
 
 TEST_CASE("Уворот героя: ловкость, броня, груз, рана ноги и предел 40%")
@@ -432,11 +436,37 @@ TEST_CASE("Лягушки Развалин не забивают голого н
 {
     Fighter naked = Novice();
     for (auto& part : naked.target.armor) for (float& armor : part) armor = 0;
-    const FightResult common = Fight(naked, Enemy(52, 4.6f, {9.42f, 9.42f}, 4, 0, 10, 10, 0), 1); // ToadM1
+    const FightResult common = Fight(naked, Enemy(34, 3.87f, {6, 6}, 4, 0, 10, 10, 0), 1); // ToadM1
     CHECK(common.wins > 99);
-    CHECK(common.loss < 55); // со скользящими ударами 51: жаба больше не мажет совсем
-    const FightResult strong = Fight(naked, Enemy(74, 4.6f, {13.55f, 13.55f}, 4, 0, 21, 21, 0), 1); // ToadM4
+    CHECK(common.loss < 35);
+    const FightResult strong = Fight(naked, Enemy(35, 3.87f, {12.32f, 12.32f}, 4, 0, 21, 21, 0), 1); // ToadM4
     CHECK(strong.wins > 30); // взрослая жаба голому новичку уже опасна
+}
+
+TEST_CASE("Скользящий удар уходит в корпус, а твёрдая рука держит прицел")
+{
+    Strike shot;
+    shot.accuracy = 40;
+    shot.aimed = true;
+    shot.part = Head;
+    Target target;
+    const auto places = [&] {
+        FixedDice dice;
+        int full = 0, glanced = 0;
+        for (int i = 0; i < 2000; ++i) {
+            const Outcome blow = Resolve(s, shot, target, dice);
+            CHECK(blow.part == LandingPart(shot, Head, blow.glanced));
+            (blow.glanced ? glanced : full) += blow.part == Head;
+        }
+        CHECK(full > 0);
+        return glanced;
+    };
+    CHECK(places() == 0);
+    shot.steady = true;
+    CHECK(places() > 0);
+    shot.aimed = false; // без прицела умение ничего не даёт
+    CHECK(LandingPart(shot, Head, true) == Body);
+    CHECK(LandingPart(shot, Head, false) == Head);
 }
 
 TEST_CASE("Конец первого акта: один орк по силам, два почти смерть")
@@ -447,7 +477,7 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     warrior.period = 3.867f;
     const float surplus = 48.f - 45.f; // обсидиан 40, топор 5
     warrior.strike.accuracy = HeroAccuracy(s, surplus);
-    warrior.strike.damage = DamageRange(s, {34.4f, 40.f}, Strength(s, 28, true) * 1.25f, surplus, false);
+    warrior.strike.damage = DamageRange(s, {34.4f, 40.f}, Strength(s, 28, true), surplus, false);
     warrior.strike.critChance = CritChance(s, Slashing);
     SetType(warrior.strike, Slashing);
     warrior.target.dodge = HeroDodge(s, 27, ArmorDodge(s, Worn{}), .45f, 1, 0);
@@ -457,8 +487,8 @@ TEST_CASE("Конец первого акта: один орк по силам, 
     const float armor[] = {1.6f, 3.2f, 3.1f, 3.1f, 2.8f, 2.8f};
     for (int part = 0; part < PartCount; ++part) for (int i = 0; i < PhysicalCount; ++i) warrior.target.armor[part][i] = armor[part];
 
-    // Орк из Тоннеля, два каменных молота: пара бьёт на 30% чаще одного.
-    const Fighter orc = Enemy(147, PairPoints(s, 60, 60) / 9.9f, {21.f, 21.5f}, Crushing, CritChance(s, Crushing), 28, 33, 9.5f);
+    // Пещерный орк (Урук), собран из слоёв: каменный боевой молот и гранитный доспех, UROrcMaleF6.
+    const Fighter orc = Enemy(55, 4.5f, {25.4f, 26}, Crushing, CritChance(s, Crushing), 28, 33, 5.6f);
     const FightResult one = Fight(warrior, orc, 1), two = Fight(warrior, orc, 2);
     MESSAGE("один орк: " << one.wins << "%, -" << one.loss << "; два: " << two.wins << "%");
     CHECK(one.wins > 85);

@@ -61,7 +61,8 @@ inline float NightSight(float sight, float night, float gain)
 {
     return sight + gain <= 0 ? night : (sight * (std::min)(night, 100.f) * .01f + gain) / (sight + gain) * 100;
 }
-inline float LegSpeed(float share) { return .4f + .6f * share; }
+inline constexpr float kModLameSpeed = 40; // то же число в main.lua мода
+inline float LegSpeed(float share, float lameSpeed) { return (lameSpeed + (100 - lameSpeed) * share) * .01f; }
 inline float HandSpeed(float share) { return .5f + .5f * share; }
 
 } // namespace Talents

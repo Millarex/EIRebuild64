@@ -214,6 +214,46 @@ TEST_CASE("Строка журнала: внезапная атака крито
     CHECK(Contains(log.Text().substr(log.Text().rfind('\n', log.Text().size() - 2)), ToCp1251(u8"Зак").c_str()));
 }
 
+TEST_CASE("Строка журнала: смена оружия и брони")
+{
+    const Outfit before{u8"Железный меч", {u8"Кожаный шлем", u8"Кольчуга", u8"Перчатка", u8"Перчатка"}};
+    CHECK(WeaponNote(before, before).empty());
+    CHECK(ArmorNote(before, before).empty());
+    const Outfit archer{u8"Охотничий лук", {u8"Кольчуга", u8"Перчатка", u8"Железный шлем"}};
+    CHECK(WeaponNote(before, archer) == u8"в руках: Охотничий лук, до этого: Железный меч");
+    CHECK(ArmorNote(before, archer) == u8"надето: Железный шлем; снято: Кожаный шлем, Перчатка");
+    const Outfit bare;
+    CHECK(WeaponNote(before, bare) == u8"в руках: ничего, до этого: Железный меч");
+    CHECK(ArmorNote({"", {u8"Кольчуга"}}, bare) == u8"снято: Кольчуга");
+    Strike line = Blow();
+    line.kind = Kind::Other;
+    line.outcome = Outcome::Effect;
+    line.victim = line.attacker;
+    line.tool = Tool::Blade;
+    line.note = WeaponNote(before, archer);
+    CHECK(LogLine(line) == u8"\aI5 Зак: в руках: Охотничий лук, до этого: Железный меч");
+    CHECK_FALSE(Contains(ToCp1251(LogLine(line)), "?"));
+}
+
+TEST_CASE("Карточка юнита: урон, крит и броня")
+{
+    NewCombat::Settings rules;
+    NewCombat::Strike blow;
+    blow.damage.low = 20;
+    blow.damage.high = 30;
+    blow.critChance = 15;
+    CHECK(DamageLine(blow) == std::string(u8"Урон: ") + kTypeSigns[0] + u8"20–30");
+    const float power = NewCombat::DamageMultiplier(rules, blow, true, false);
+    CHECK(power > 1);
+    CHECK(CriticalLine(rules, blow) == u8"Крит 15%: " + Range(20 * power, 30 * power));
+    blow.share[0] = .5f;
+    blow.share[4] = .5f; // змея
+    CHECK(DamageLine(blow) == std::string(u8"Урон: ") + kTypeSigns[0] + u8"10–15 + " + kTypeSigns[4] + u8"10–15");
+    const float armor[7] = {4, 5, 6, 1, 2, 3, 0};
+    CHECK(ArmorLine(armor, 0) == std::string(u8"Броня: ") + kTypeSigns[0] + "4|" + kTypeSigns[1] + "5|" + kTypeSigns[2] + "6");
+    CHECK(ArmorLine(armor, 3) == std::string(u8"Броня: ") + kTypeSigns[3] + "1|" + kTypeSigns[4] + "2|" + kTypeSigns[5] + "3");
+}
+
 TEST_CASE("Строка журнала: заклинание без урона и лечение")
 {
     Strike slow = Blow();
