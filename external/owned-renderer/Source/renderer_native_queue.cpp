@@ -379,14 +379,17 @@ HRESULT Renderer::trim_native_mesh_cache(){
  retire_native_source_values();
  trim_native_tables();
  if(native_world_reclaim_pending_)reclaim_native_world_ranges();
+ reclaim_idle_native_world_ranges();
  // A live slot's world range is never retired apart from the slot (#343):
  // its warm records (queue_native_records' registered path) keep drawing and
  // preparing the range they were resolved with. The idle sweep of #289
  // freed ranges of characters hidden by the inventory or shop screen; best
  // fit gave them to other slots while the old records still drew them
  // (spikes, missing parts, shadow streaks). A range goes with its slot
- // (retire_native_source_values, erase_retiring_native_meshes) or on a key
- // change (resolve_native_world_range).
+ // (retire_native_source_values, reclaim_idle_native_world_ranges,
+ // erase_retiring_native_meshes) or on a key change
+ // (resolve_native_world_range): the slot's new generation makes every warm
+ // record register again.
  if(d3d12_)d3d12_->marker("tail_dedicated_geometry");
  if(dedicated_geometry_stale_){
   dedicated_geometry_stale_=false;dedicated_geometry_release_frame_=native_frame_index_;
@@ -2432,12 +2435,18 @@ HRESULT Renderer::ensure_native_world_buffer(UINT required){
   if(SUCCEEDED(hr)){
    // Why it grew: records on screen, or freed ranges too small to reuse and
    // spare tails. A doubling is rare, so the walk over the ranges is too.
-   std::uint64_t free_vertices=0;std::size_t free_count=0;
+   std::uint64_t free_vertices=0,idle_vertices=0,land_vertices=0;std::size_t free_count=0;
    for(const auto& range:native_world_ranges_)if(!range.owned&&!range.references){free_vertices+=range.count;++free_count;}
+   for(const auto& slot:native_prepared_mesh_slots_){
+    if(!slot.active||slot.world_base==UINT_MAX)continue;
+    if(slot.decoded_channels&native_decoded_terrain)land_vertices+=slot.world_count;
+    if(WorldVertexReclaim::idle(native_frame_index_,slot.last_used_frame))idle_vertices+=slot.world_count;
+   }
    const auto mib=[](std::uint64_t vertices){return double(vertices*sizeof(NativeWorldVertexGpu))/1048576.0;};
    char text[256];
-   std::snprintf(text,sizeof(text),"%.0f -> %.0f MiB: needed %.1f, of it freed %.1f MiB in %zu ranges of %zu",
-    mib(native_world_vertex_capacity_),mib(capacity),mib(required),mib(free_vertices),free_count,native_world_ranges_.size());
+   std::snprintf(text,sizeof(text),"%.0f -> %.0f MiB: needed %.1f, of it freed %.1f MiB in %zu ranges of %zu; held by land %.1f, held but long not drawn %.1f",
+    mib(native_world_vertex_capacity_),mib(capacity),mib(required),mib(free_vertices),free_count,native_world_ranges_.size(),
+    mib(land_vertices),mib(idle_vertices));
    bridge_report_event("world_vertices_grown",text);
    native_world_vertex_capacity_=capacity;
   }
@@ -2878,15 +2887,48 @@ void Renderer::retire_native_world_range(NativePreparedMeshSlot& slot) noexcept{
  slot.world_allocation=UINT_MAX;slot.world_valid=false;slot.world_base=UINT_MAX;slot.world_count=0;
 }
 
+// A source's mesh slot goes with its world range. The handle that named it no
+// longer matches the generation: the next draw of a live source registers anew.
+void Renderer::retire_native_source_mesh_slot(std::size_t index) noexcept{
+ auto& slot=native_prepared_mesh_slots_[index];
+ if(slot.mesh&&slot.mesh->owned_references)--slot.mesh->owned_references;
+ ++native_released_mesh_slots_;
+ retire_native_world_range(slot);slot.active=false;slot.mesh=nullptr;slot.owner.reset();
+ if(++slot.generation==0)++slot.generation;
+ native_prepared_mesh_reuse_cursor_=std::min(native_prepared_mesh_reuse_cursor_,index);
+}
+
+// The world vertices of what is alive but long out of the picture
+// (world_vertex_reclaim.h). A range that a queued draw or a kept set (static
+// colour, baked shadows) references is in use whatever its slot's last frame.
+void Renderer::reclaim_idle_native_world_ranges() noexcept{
+ constexpr std::uint64_t vertex=sizeof(NativeWorldVertexGpu);
+ const std::uint64_t used=native_world_vertex_used_*vertex,capacity=native_world_vertex_capacity_*vertex;
+ if(!native_pending_draws_.empty()||!WorldVertexReclaim::pressed(used,capacity))return;
+ const bool world_drawn=std::any_of(native_prepared_mesh_slots_.begin(),native_prepared_mesh_slots_.end(),[&](const auto& slot){
+  return slot.active&&slot.last_used_frame==native_frame_index_&&(slot.decoded_channels&native_decoded_terrain);});
+ if(!world_vertex_reclaim_.due(native_frame_index_,world_drawn,used,capacity))return;
+ std::uint64_t vertices=0,land=0;std::size_t count=0;
+ for(std::size_t index=0;index<native_prepared_mesh_slots_.size();++index){
+  const auto& slot=native_prepared_mesh_slots_[index];
+  if(!slot.active||!slot.source_revision||slot.world_allocation>=native_world_ranges_.size()||
+     native_world_ranges_[slot.world_allocation].references||
+     !WorldVertexReclaim::idle(native_frame_index_,slot.last_used_frame))continue;
+  vertices+=slot.world_count;++count;
+  if(slot.decoded_channels&native_decoded_terrain)land+=slot.world_count;
+  retire_native_source_mesh_slot(index);
+ }
+ const auto mib=[](std::uint64_t value){return double(value*vertex)/1048576.0;};
+ if(mib(vertices)<1.0)return;
+ char text[160];
+ std::snprintf(text,sizeof(text),"%.1f MiB of %.0f in %zu ranges long not drawn, land %.1f",mib(vertices),double(used)/1048576.0,count,mib(land));
+ bridge_report_event("world_vertices_reclaimed",text);
+}
+
 void Renderer::retire_native_source_values() noexcept{
  for(std::size_t index=0;index<native_prepared_mesh_slots_.size();++index){
-  auto& slot=native_prepared_mesh_slots_[index];if(slot.active&&slot.source_revision&&slot.owner.expired()){
-  if(slot.mesh&&slot.mesh->owned_references)--slot.mesh->owned_references;
-  ++native_released_mesh_slots_;
-  retire_native_world_range(slot);slot.active=false;slot.mesh=nullptr;slot.owner.reset();
-  if(++slot.generation==0)++slot.generation;
-  native_prepared_mesh_reuse_cursor_=std::min(native_prepared_mesh_reuse_cursor_,index);
- }
+  const auto& slot=native_prepared_mesh_slots_[index];
+  if(slot.active&&slot.source_revision&&slot.owner.expired())retire_native_source_mesh_slot(index);
  }
  for(std::size_t index=0;index<native_prepared_material_slots_.size();++index){
   auto& slot=native_prepared_material_slots_[index];if(slot.active&&slot.persistent&&slot.owner.expired()){

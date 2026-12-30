@@ -1,5 +1,6 @@
 #include "doctest/doctest.h"
 #include "external/owned-renderer/Host/d3d12/creation_journal.h"
+#include "external/owned-renderer/Source/world_vertex_reclaim.h"
 
 using d3d12::CreationJournal;
 using d3d12::CreationTally;
@@ -57,6 +58,32 @@ TEST_CASE("Счёт запросов кадра один на все поток�
     CHECK(frame.count == 1);
     CHECK(frame.bytes == 16 * MiB);
     CHECK(frame.ms == doctest::Approx(4));
+}
+
+// 30.12.2026, 20:03: герой прошёл полкарты, и общий буфер вершин вырос с 40 до 640 МБ: всё, мимо чего он прошёл, держало место.
+TEST_CASE("Место давно не нарисованного забирают, когда буфер вот-вот удвоится")
+{
+    owned::WorldVertexReclaim reclaim;
+    CHECK_FALSE(reclaim.due(1000, true, 100 * MiB, 160 * MiB));
+    CHECK(reclaim.due(1000, true, 130 * MiB, 160 * MiB));
+    CHECK_FALSE(reclaim.due(1060, true, 130 * MiB, 160 * MiB));
+    CHECK(reclaim.due(1120, true, 130 * MiB, 160 * MiB));
+    CHECK_FALSE(reclaim.due(2000, true, 40 * MiB, 40 * MiB));
+}
+
+TEST_CASE("Нарисованное недавно остаётся на месте")
+{
+    CHECK_FALSE(owned::WorldVertexReclaim::idle(5000, 5000));
+    CHECK_FALSE(owned::WorldVertexReclaim::idle(5000, 4400));
+    CHECK(owned::WorldVertexReclaim::idle(5000, 4399));
+    CHECK_FALSE(owned::WorldVertexReclaim::idle(10, 5000));
+}
+
+TEST_CASE("За открытым инвентарём мир не рисуется, и его вершины не трогают")
+{
+    owned::WorldVertexReclaim reclaim;
+    CHECK_FALSE(reclaim.due(5000, false, 150 * MiB, 160 * MiB));
+    CHECK(reclaim.due(5001, true, 150 * MiB, 160 * MiB));
 }
 
 TEST_SUITE_END();
