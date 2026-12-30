@@ -225,6 +225,17 @@ void Renderer::finish_embedded_figure_run() {
  bridge_report_event("interface_figures_failed", detail);
 }
 
+// The host sees only the HRESULT at its next sync, so name the command that
+// failed here. Called on the scene thread. Changes no result.
+static void report_embedded_command_failure(HRESULT hr,const char* site,const char* stage,const char* command) noexcept {
+ static std::uint64_t failures=0;
+ if((++failures&(failures-1))!=0)return; // 1, 2, 4, 8, ...
+ char detail[700];
+ std::snprintf(detail,sizeof(detail),"hr=%08lx site=%s stage=%s failures=%llu command=%.500s",
+  static_cast<unsigned long>(hr),site,stage,static_cast<unsigned long long>(failures),command);
+ bridge_report_event("render_thread_command_failed",detail);
+}
+
 // Captured world and effect payloads stay in FIFO order. Frame values are
 // installed once before the opaque pass; effect commands inherit that context.
 HRESULT Renderer::queue_embedded_draw(EmbeddedDraw draw,bool startWorld) {
@@ -238,16 +249,21 @@ HRESULT Renderer::queue_embedded_draw(EmbeddedDraw draw,bool startWorld) {
   values=std::make_shared<BridgeFrameValues>();
   if(!bridge_capture_frame_values(*values))return E_FAIL;
  }
- const bool posted=scene_thread_->post([this,draw=std::move(draw),values=std::move(values)]() noexcept {
+ const bool posted=scene_thread_->post([this,draw=std::move(draw),values=std::move(values),startWorld]() noexcept {
   if(FAILED(embedded_scene_result_))return;
+  const char* stage="prepare";
   try {
    if(values)bridge_install_frame_values(*values);
    finish_embedded_figure_run();
    embedded_scene_result_=finish_embedded_blit_run();
-   if(SUCCEEDED(embedded_scene_result_))embedded_scene_result_=draw(*this);
+   if(SUCCEEDED(embedded_scene_result_)){stage="draw";embedded_scene_result_=draw(*this);}
   } catch(const std::bad_alloc&){embedded_scene_result_=E_OUTOFMEMORY;}
     catch(...){embedded_scene_result_=E_FAIL;}
-  if(FAILED(embedded_scene_result_))discard_native();
+  if(FAILED(embedded_scene_result_)){
+   report_embedded_command_failure(embedded_scene_result_,startWorld?"embedded_world_pass":"embedded_effects",
+    stage,draw.target_type().name());
+   discard_native();
+  }
  },false,startWorld?"embedded_world_pass":"embedded_effects");
  if(!posted)return E_OUTOFMEMORY;
  embedded_scene_pending_=true;
@@ -272,14 +288,18 @@ HRESULT Renderer::queue_embedded_batch(EmbeddedBatch batch){
  if(!embedded_render_thread_active())return record();
  BridgeFrameValues values;
  if(!bridge_capture_frame_values(values))return E_FAIL;
- const bool posted=scene_thread_->post([this,record,values=std::move(values)]() noexcept {
+ const bool posted=scene_thread_->post([this,record,batch,values=std::move(values)]() noexcept {
   if(FAILED(embedded_scene_result_))return;
   try {
    bridge_install_frame_values(values);
    embedded_scene_result_=record();
   } catch(const std::bad_alloc&){embedded_scene_result_=E_OUTOFMEMORY;}
     catch(...){embedded_scene_result_=E_FAIL;}
-  if(FAILED(embedded_scene_result_))discard_native();
+  if(FAILED(embedded_scene_result_)){
+   report_embedded_command_failure(embedded_scene_result_,"embedded_frame_batch","draw",
+    batch==EmbeddedBatch::geometry?"geometry":batch==EmbeddedBatch::composite?"composite":"end_scene");
+   discard_native();
+  }
  },batch==EmbeddedBatch::end_scene,"embedded_frame_batch");
  if(!posted)return E_OUTOFMEMORY;
  embedded_scene_pending_=true;

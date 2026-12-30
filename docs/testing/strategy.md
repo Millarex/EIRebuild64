@@ -168,6 +168,10 @@ Navigation.ClosestReachable.Scan появляется, когда старт и 
 вычесть image и сопоставить RVA с PDB той же сборки. tests/engine/HResultCheck.cpp проверяет однократное вычисление, S_FALSE, E_PENDING и E_OUTOFMEMORY с тестовым приёмником
 журнала. Обработчик GameMain по-прежнему завершает сессию. Не трактовать E_PENDING как разрешение повторить частично отправленный кадр.
 
+Кадр собирает и фоновый поток рендера, поэтому `hresult_throw` в `EndWorld` или другом `Visit` может показывать чужую ошибку. Настоящий источник стоит в журнале выше:
+`ERROR bridge event=render_thread_command_failed` называет команду (`site`, `stage`, `command`), а `ERROR terrain_c56_failed` для воды называет причину отказа (`reason`, `detail`)
+и номер команды (`queued`).
+
 ## Композиция портрета D3D12
 
 `--diagnostics` или `EI_PORTRAIT_COMPOSITION=1` включают диагностику при запуске. При штатном выходе или освобождении устройства игра пишет

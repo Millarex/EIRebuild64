@@ -7,6 +7,7 @@ struct E1TerrainSubmission {
     std::size_t queued = 0;
     bool completed = false;
     const char* failure = nullptr;
+    const char* detail = nullptr; // why the source rejected the pass or the command at index `queued`
 };
 // Synchronous pass boundary. Failure aborts the frame; it is never permission
 // to replay an already partially submitted pass through a second renderer.
@@ -15,7 +16,7 @@ template<class Sink>
 HRESULT E1SubmitTerrainPassTo(Sink& sink, bool transparent, E1TerrainSubmission& result) noexcept {
     result = {};
     E1TerrainPassSource pass;
-    if (!E1PrepareTerrainPass(transparent, pass)) {
+    if (!E1PrepareTerrainPass(transparent, pass, &result.detail)) {
         result.failure = "terrain.pass_source";
         return E_PENDING;
     }
@@ -32,8 +33,12 @@ HRESULT E1SubmitTerrainPassTo(Sink& sink, bool transparent, E1TerrainSubmission&
         if (FAILED(hr)) return fail(hr, "terrain.begin");
         for (std::size_t index = 0; index < pass.commands; ++index) {
             E1TerrainCommandSource command;
-            if (!E1PrepareTerrainCommand(transparent, index, command) ||
-                command.geometry != pass.geometry) return fail(E_PENDING, "terrain.command_source");
+            if (!E1PrepareTerrainCommand(transparent, index, command, &result.detail))
+                return fail(E_PENDING, "terrain.command_source");
+            if (command.geometry != pass.geometry) {
+                result.detail = "geometry changed during the pass";
+                return fail(E_PENDING, "terrain.command_source");
+            }
             hr = sink.Queue(command);
             if (FAILED(hr)) return fail(hr, "terrain.queue");
             ++result.queued;
