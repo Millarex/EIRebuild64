@@ -2630,6 +2630,7 @@ private:
         bool occupied = false, owned = true, uploaded = false, descriptor_uploaded = false, scheduled = false, group_bound = false;
         bool depth_current = false;
         std::uint64_t source_revision = 0, values_revision = 0;
+        MeshRegistration mesh_registration; // set with source_revision
         NativeShadowCasterRevision depth_revision;
         std::uint64_t depth_world_generation = 0;
         std::uint64_t depth_pose_revision = 0, depth_animation_generation = 0;

@@ -94,6 +94,26 @@ TEST_CASE("За открытым инвентарём мир не рисуетс
     CHECK(reclaim.due(5001, true, 150 * MiB, 160 * MiB));
 }
 
+// 30.12.2026, 21:35: дыры в земле и вытянутые треугольники. Место забрали, тень завела предмет заново,
+// а цвет продолжал рисовать вершины, которые уже отдали другим.
+TEST_CASE("После возврата места заново заводятся и цвет, и тень")
+{
+    std::uint32_t slot = 7, generation = 3; // общая ручка модели у обоих проходов
+    owned::MeshRegistration colour{slot, generation}, shadow{slot, generation};
+    CHECK(colour.current(slot, generation));
+
+    ++generation; // место забрали
+    CHECK_FALSE(shadow.current(slot, generation));
+    ++generation; // тень завела предмет заново на том же месте таблицы
+    shadow = {slot, generation};
+    CHECK(shadow.current(slot, generation));
+    CHECK_FALSE(colour.current(slot, generation));
+
+    slot = 8; // предмет мог попасть и на другое место таблицы
+    CHECK_FALSE(shadow.current(slot, generation));
+    CHECK_FALSE(owned::MeshRegistration{}.current(UINT32_MAX, 0));
+}
+
 // 30.12.2026: ролик и окно на весь экран брали новую память под каждую картинку, до 1,7 ГБ в секунду.
 TEST_CASE("Ролик обходится несколькими буферами, а после него они отдаются")
 {

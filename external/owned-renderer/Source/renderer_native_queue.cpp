@@ -2899,20 +2899,25 @@ void Renderer::retire_native_source_mesh_slot(std::size_t index) noexcept{
 }
 
 // The world vertices of what is alive but long out of the picture
-// (world_vertex_reclaim.h). A range that a queued draw or a kept set (static
-// colour, baked shadows) references is in use whatever its slot's last frame.
-void Renderer::reclaim_idle_native_world_ranges() noexcept{
+// (world_vertex_reclaim.h). A slot whose record a kept set holds (static colour,
+// baked shadows) is in use whatever its last frame: the set draws the slot's
+// geometry, and may hold a range the slot has replaced since. The other records
+// of a slot taken back register anew (MeshRegistration).
+void Renderer::reclaim_idle_native_world_ranges() noexcept try{
  constexpr std::uint64_t vertex=sizeof(NativeWorldVertexGpu);
  const std::uint64_t used=native_world_vertex_used_*vertex,capacity=native_world_vertex_capacity_*vertex;
  if(!native_pending_draws_.empty()||!WorldVertexReclaim::pressed(used,capacity))return;
  const bool world_drawn=std::any_of(native_prepared_mesh_slots_.begin(),native_prepared_mesh_slots_.end(),[&](const auto& slot){
   return slot.active&&slot.last_used_frame==native_frame_index_&&(slot.decoded_channels&native_decoded_terrain);});
  if(!world_vertex_reclaim_.due(native_frame_index_,world_drawn,used,capacity))return;
+ std::vector<bool> held(native_prepared_mesh_slots_.size());
+ for(const auto& record:native_instance_records_)
+  if(record.occupied&&record.references&&record.command.world_slot<held.size())held[record.command.world_slot]=true;
  std::uint64_t vertices=0,land=0;std::size_t count=0;
  for(std::size_t index=0;index<native_prepared_mesh_slots_.size();++index){
   const auto& slot=native_prepared_mesh_slots_[index];
   if(!slot.active||!slot.source_revision||slot.world_allocation>=native_world_ranges_.size()||
-     native_world_ranges_[slot.world_allocation].references||
+     held[index]||native_world_ranges_[slot.world_allocation].references||
      !WorldVertexReclaim::idle(native_frame_index_,slot.last_used_frame))continue;
   vertices+=slot.world_count;++count;
   if(slot.decoded_channels&native_decoded_terrain)land+=slot.world_count;
@@ -2923,7 +2928,7 @@ void Renderer::reclaim_idle_native_world_ranges() noexcept{
  char text[160];
  std::snprintf(text,sizeof(text),"%.1f MiB of %.0f in %zu ranges long not drawn, land %.1f",mib(vertices),double(used)/1048576.0,count,mib(land));
  bridge_report_event("world_vertices_reclaimed",text);
-}
+}catch(const std::bad_alloc&){}
 
 void Renderer::retire_native_source_values() noexcept{
  for(std::size_t index=0;index<native_prepared_mesh_slots_.size();++index){
@@ -3296,6 +3301,7 @@ HRESULT Renderer::queue_native_terrain(const NativeGeometryView& view,const Fixe
    same_prepared_identity(native_prepared_mesh_slots_[mesh_index].identity,view.prepared_identity,true);
   const bool warm=mesh_current&&current<native_instance_records_.size()&&native_instance_records_[current].owned&&
    native_instance_records_[current].source_revision==view.world.record_revision&&
+   native_instance_records_[current].mesh_registration.current(mesh_index,view.prepared_mesh->generation)&&
    native_instance_records_[current].terrain_texture_id==texture_id&&
    native_instance_records_[current].terrain_texture_generation==texture_generation&&
    native_instance_records_[current].terrain_texture_owned==owned;
@@ -3361,6 +3367,7 @@ HRESULT Renderer::queue_native_terrain(const NativeGeometryView& view,const Fixe
   }
   if(current>=native_instance_records_.size())return fail(E_FAIL,"terrain.registration");
   auto& record=native_instance_records_[current];record.source_revision=view.world.record_revision;
+  record.mesh_registration={view.prepared_mesh->slot,view.prepared_mesh->generation};
   record.terrain_texture_id=texture_id;record.terrain_texture_generation=texture_generation;record.terrain_texture_owned=owned;
   if((!record.uploaded||!record.descriptor_uploaded)&&!record.scheduled){native_instance_dirty_.push_back(current);record.scheduled=true;}
   enqueue_native_record({current,passes});return S_OK;
@@ -3486,6 +3493,7 @@ HRESULT Renderer::queue_native_depth(const NativeDepthSubmission& submission,
    const D3D12TextureRef texture12=group.texture_d3d12; // the D3D12 texture stays with the re-keyed bucket
    const auto semantic=group.semantic_kind;const auto opacity=group.opacity;
    const auto owner=record.owner;const auto source_revision=record.source_revision;
+   const auto mesh_registration=record.mesh_registration;
    const auto values_revision=record.values_revision;const auto depth_revision=record.depth_revision;
    const auto depth_world_generation=record.depth_world_generation;
    const auto depth_pose_revision=record.depth_pose_revision;
@@ -3503,6 +3511,7 @@ HRESULT Renderer::queue_native_depth(const NativeDepthSubmission& submission,
    index=draw.persistent_instance;
    auto& updated=native_instance_records_[index];
    updated.source_revision=source_revision;updated.values_revision=values_revision;
+   updated.mesh_registration=mesh_registration;
    updated.depth_revision=depth_revision;updated.depth_world_generation=depth_world_generation;
    updated.depth_pose_revision=depth_pose_revision;
    updated.depth_animation_generation=depth_animation_generation;
@@ -3727,6 +3736,7 @@ HRESULT Renderer::queue_native_records(const NativePreparedSubmission& submissio
     same_prepared_identity(native_prepared_mesh_slots_[mesh_index].identity,identity,true);
    const bool registered=mesh_current&&current<native_instance_records_.size()&&native_instance_records_[current].owned&&
     native_instance_records_[current].source_revision==source.world.record_revision&&
+    native_instance_records_[current].mesh_registration.current(mesh_index,source.prepared_mesh->generation)&&
     native_instance_records_[current].wound_id==(wound?wound->id:0)&&
     native_instance_records_[current].wound_generation==(wound?wound->generation:0);
    if(color){if(registered)++color->warm_parts;else ++color->cold_parts;}
@@ -3870,6 +3880,7 @@ HRESULT Renderer::queue_native_records(const NativePreparedSubmission& submissio
    }
    auto& record=native_instance_records_[current];
    record.source_revision=source.world.record_revision;record.values_revision=part->values_revision;
+   record.mesh_registration={source.prepared_mesh->slot,source.prepared_mesh->generation};
    record.inherited_state=inherited;record.wound_id=wound?wound->id:0;record.wound_generation=wound?wound->generation:0;
    // Fur grows from the part's own colour record only. The wound layer is a
    // second record of the same mesh with the blended wound texture (black

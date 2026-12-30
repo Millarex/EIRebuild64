@@ -4,6 +4,22 @@
 
 namespace owned {
 
+// The prepared mesh slot, and its generation, that a retained draw record was
+// registered with. The colour and the depth record of one source share one mesh
+// handle: once the slot was taken back, the pass that draws first registers the
+// source anew and moves that handle on. The other pass's record then still
+// names the old geometry and world vertices, which may belong to somebody else
+// by now, and only this tells it from a current one (journal of 30.12.2026,
+// 21:35: holes in the land and triangles stretched across the picture).
+struct MeshRegistration {
+    std::uint32_t slot = UINT32_MAX;
+    std::uint32_t generation = 0;
+
+    constexpr bool current(std::uint32_t mesh_slot, std::uint32_t mesh_generation) const noexcept {
+        return slot != UINT32_MAX && slot == mesh_slot && generation == mesh_generation;
+    }
+};
+
 // When the shared world vertex buffer takes back the copies of what is no
 // longer drawn. A copy belongs to an object or a piece of land for as long as
 // that lives, and the map's scenery lives as long as the map: everything the
