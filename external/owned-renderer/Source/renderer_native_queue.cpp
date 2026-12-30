@@ -2429,7 +2429,18 @@ HRESULT Renderer::ensure_native_world_buffer(UINT required){
   const UINT capacity=native_world_capacity(required,addressable);
   const HRESULT hr=native_d3d12_persistent(native12_.world_vertices,UINT64(capacity)*sizeof(NativeWorldVertexGpu),sizeof(NativeWorldVertexGpu),
    UINT64(native_world_vertex_used_)*sizeof(NativeWorldVertexGpu));
-  if(SUCCEEDED(hr))native_world_vertex_capacity_=capacity;
+  if(SUCCEEDED(hr)){
+   // Why it grew: records on screen, or freed ranges too small to reuse and
+   // spare tails. A doubling is rare, so the walk over the ranges is too.
+   std::uint64_t free_vertices=0;std::size_t free_count=0;
+   for(const auto& range:native_world_ranges_)if(!range.owned&&!range.references){free_vertices+=range.count;++free_count;}
+   const auto mib=[](std::uint64_t vertices){return double(vertices*sizeof(NativeWorldVertexGpu))/1048576.0;};
+   char text[256];
+   std::snprintf(text,sizeof(text),"%.0f -> %.0f MiB: needed %.1f, of it freed %.1f MiB in %zu ranges of %zu",
+    mib(native_world_vertex_capacity_),mib(capacity),mib(required),mib(free_vertices),free_count,native_world_ranges_.size());
+   bridge_report_event("world_vertices_grown",text);
+   native_world_vertex_capacity_=capacity;
+  }
   return hr;
  }
  if(!device_||!context_)return E_FAIL;

@@ -97,6 +97,7 @@ bool UploadRing::make_block(Block& block, std::string& reason) const {
 }
 
 void UploadRing::spares_loop() noexcept {
+    const BackgroundCreation background;
     for (;;) {
         {
             std::unique_lock<std::mutex> guard(lock_);

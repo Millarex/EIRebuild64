@@ -17,6 +17,7 @@ struct CreationTally {
         bytes += request_bytes;
         ms += request_ms;
     }
+    CreationTally since(const CreationTally& mark) const noexcept { return {count - mark.count, bytes - mark.bytes, ms - mark.ms}; }
 };
 
 class CreationJournal {
@@ -33,6 +34,12 @@ public:
         return false;
     }
 
+    // The frame's own requests, whichever thread records it: a load records on
+    // the game's thread, play on the render thread, and a frame may begin on
+    // one and end on the other. Background preparation is not the frame's.
+    void record(std::uint64_t bytes, double ms) noexcept { recorded_.add(bytes, ms); }
+    const CreationTally& recorded() const noexcept { return recorded_; }
+
     // Once a frame. True: the window ended and its small requests deserve a line.
     bool close(double now_ms, CreationTally& out) noexcept {
         if (!window_.count || now_ms - window_start_ < kWindowMs) return false;
@@ -42,7 +49,7 @@ public:
     }
 
 private:
-    CreationTally window_;
+    CreationTally window_, recorded_;
     double window_start_ = 0;
 };
 

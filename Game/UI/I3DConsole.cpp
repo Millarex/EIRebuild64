@@ -159,6 +159,8 @@ void CI3DConsole::Draw2D()
     if (nFontPixels != Max(1,MulDiv(int(output.Height()),12,1080)) || nWidth != int(output.Width()) || nHeight != Min(int(output.Height()),
         Max(3 * nBorder + 3 * nLineHeight, MulDiv(int(output.Height()), rcRequested.Height(), 600))))
         SetRect(rcRequested);
+    if (bLinesDirty)
+        RedrawLines();
     // Submit to the output layer: the native canvas is composed below mission portraits.
     auto *dx = pI3D->GetD3D();
     IfFailedThrowHR(pSurface->GetSurface()->BlitPublishedToFacade(dx->GetRendererFacade(),
@@ -196,7 +198,8 @@ void CI3DConsole::Output(const char *pszText)
     if (nCurrentLine)
         nCurrentLine += static_cast<int>(szNewLines.GetSize());
     RemoveExcess();
-    RedrawLines();
+    // Перерисовка всего окна стоит до 17 мс, а за один шаг игры приходят десятки сообщений.
+    bLinesDirty = true;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DConsole::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
@@ -427,6 +430,7 @@ void CI3DConsole::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DConsole::RedrawLines()
 {
+    bLinesDirty = false;
     if (nCurrentLine > szLines.GetSize() - nVisibleLines)
         nCurrentLine = static_cast<int>(szLines.GetSize() - nVisibleLines);
     if (nCurrentLine < 0)

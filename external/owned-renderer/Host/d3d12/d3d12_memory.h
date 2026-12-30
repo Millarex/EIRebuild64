@@ -43,11 +43,22 @@ private:
 // (system memory on a discrete adapter) whatever kind is passed.
 void track_memory(ID3D12Device* device, ID3D12Object* object, MemoryKind kind, const CreationClock& clock) noexcept;
 
-// The pass the calling thread records, named in its requests' lines
-// (threads that never name one: "background"). A string literal.
+// The pass being recorded, named in the lines of the requests it makes. A
+// string literal; null: none.
 void set_creation_pass(const char* pass) noexcept;
-// Every request the calling thread has made so far.
-const CreationTally& creations_here() noexcept;
+// Requests made while it lives, on this thread, prepare something ahead of
+// the frame: their lines say "background" and no pass is charged with them.
+class BackgroundCreation {
+public:
+    BackgroundCreation() noexcept;
+    ~BackgroundCreation();
+    BackgroundCreation(const BackgroundCreation&) = delete;
+    BackgroundCreation& operator=(const BackgroundCreation&) = delete;
+private:
+    bool outer_;
+};
+// Every request the recorded frames have made so far.
+CreationTally recorded_creations() noexcept;
 // Once a frame: the line for the second's small requests, if they added up.
 void close_creation_window() noexcept;
 

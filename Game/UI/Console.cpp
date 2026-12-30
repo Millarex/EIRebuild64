@@ -115,6 +115,9 @@ int CConsoleBuf::overflow(int nCh)
 int CConsoleBuf::sync()
 {
     overflow();
+    // Выключенный фильтр не оставляет текста, показывать нечего.
+    if (szBuf.IsEmpty())
+        return 0;
     theInterface.ConsoleOutput(szBuf);
     szBuf = "";
     return 0;

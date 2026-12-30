@@ -270,6 +270,7 @@ public:
         : device_(device), owner_(std::move(owner)) {}
 
     HRESULT prepare_buffer(UINT64 bytes, const void* data, owned::D3D12PreparedUploadRef& out) noexcept override try {
+        const BackgroundCreation background;
         out.reset();
         if (!data && bytes) return E_INVALIDARG;
         const UINT64 size = (std::max<UINT64>)(16, (bytes + 15) & ~UINT64(15));
@@ -297,6 +298,7 @@ public:
 
     HRESULT prepare_texture(UINT width, UINT height, DXGI_FORMAT format, UINT mips, const void* const* levels, const UINT* pitches,
                             owned::D3D12PreparedUploadRef& out) noexcept override try {
+        const BackgroundCreation background;
         out.reset();
         if (!width || !height || !mips || !levels || !pitches) return E_INVALIDARG;
         D3D12_RESOURCE_DESC desc{};
@@ -346,6 +348,7 @@ public:
 
     HRESULT prepare_texture_batch(const TextureLevels* textures, std::size_t count,
                                   std::vector<owned::D3D12PreparedUploadRef>& out) noexcept override try {
+        const BackgroundCreation background;
         out.assign(count, nullptr);
         if (!count) return S_OK;
         if (!textures) return E_INVALIDARG;
@@ -6365,7 +6368,7 @@ private:
         std::int64_t past_table = 0;
         std::int64_t steps[slow_step_count]{};  // the running segment's
         unsigned draws = 0;
-        d3d12::CreationTally created_mark;      // creations_here() at the segment's start
+        d3d12::CreationTally created_mark;      // recorded_creations() at the segment's start
         unsigned pipeline_misses = 0, pass_count = 0;
         std::uint64_t uploaded_mark = 0;
         SlowPass passes[160]{};  // a world frame marks over 48 passes (the first table filled up)
@@ -6423,16 +6426,16 @@ private:
                 pass.ticks += own;
                 pass.draws += slow_.draws;
                 for (unsigned step = 0; step < slow_step_count; ++step) pass.steps[step] += slow_.steps[step];
-                const auto& created = d3d12::creations_here();
-                pass.created.count += created.count - slow_.created_mark.count;
-                pass.created.bytes += created.bytes - slow_.created_mark.bytes;
-                pass.created.ms += created.ms - slow_.created_mark.ms;
+                const auto created = d3d12::recorded_creations().since(slow_.created_mark);
+                pass.created.count += created.count;
+                pass.created.bytes += created.bytes;
+                pass.created.ms += created.ms;
             }
             else slow_.past_table += own;  // more passes than the table: named apart
         }
         std::fill(std::begin(slow_.steps), std::end(slow_.steps), 0);
         slow_.draws = 0;
-        slow_.created_mark = d3d12::creations_here();
+        slow_.created_mark = d3d12::recorded_creations();
         slow_.pass = next;
         d3d12::set_creation_pass(next);
         slow_.pass_start = now;
@@ -6495,7 +6498,7 @@ private:
             }
         }
         slow_ = SlowFrame{};
-        slow_.created_mark = d3d12::creations_here();
+        slow_.created_mark = d3d12::recorded_creations();
         d3d12::close_creation_window();
         slow_.start = slow_.pass_start = now;
         slow_.idle_mark = slow_.segment_idle = idle_mark;

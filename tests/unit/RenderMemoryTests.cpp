@@ -45,4 +45,18 @@ TEST_CASE("Обычная мелочь журнал не засоряет и в 
     CHECK_FALSE(journal.close(2500, sum));
 }
 
+// 30.12.2026: кадр начинался в одном потоке, кончался в другом, у каждого был свой счёт, и разница уходила в минус.
+TEST_CASE("Счёт запросов кадра один на все потоки, фоновые в него не входят")
+{
+    CreationJournal journal;
+    journal.record(8 * MiB, 2);
+    const CreationTally mark = journal.recorded();
+    journal.add(0, 64 * MiB, 3);
+    journal.record(16 * MiB, 4);
+    const CreationTally frame = journal.recorded().since(mark);
+    CHECK(frame.count == 1);
+    CHECK(frame.bytes == 16 * MiB);
+    CHECK(frame.ms == doctest::Approx(4));
+}
+
 TEST_SUITE_END();
