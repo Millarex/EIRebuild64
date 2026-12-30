@@ -854,6 +854,8 @@ public:
         SetProcessed();
         if (flags & 0x4000)
             return;
+        if (key == VK_ESCAPE && owned::wiki::dismiss_image())
+            return;
         if (key == VK_ESCAPE || NKeyMap::keyMap[flags & 0x1ff] == KA_TUTORIAL_SCRIPT)
             pI3D->ExitFromModal();
         else if (key == VK_F5)

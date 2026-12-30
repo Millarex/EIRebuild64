@@ -9,7 +9,7 @@
   SHA256 исходных файлов из master до адаптации к ImGui 1.92:
   `imgui_md.cpp` — `81f46ebab783b83040260dea9166c6a7b3444672b23e5ec6007fc693f7a4e8b4`,
   `imgui_md.h` — `4eaacccb5ef2225364a037301edfda0b0ef1e38bdac747b9ff55e4a7e819a221`.
-  Изменены текстурные ссылки, масштабирование, перенос UTF-8 и флаги разбора. В прототипе отключены HTML и таблицы.
+  Изменены текстурные ссылки, масштабирование, перенос UTF-8 и флаги разбора. HTML отключён. Таблицы выводит ImGui в wiki.cpp.
 
 Опциональный [Tracy 0.15.0](https://github.com/wolfpld/tracy/tree/f2a4f2529e7e71844c9e434b877770a21ecf7587) используется для локальной диагностики CPU. Клиент собирается
 из public/TracyClient.cpp только при EITracy=true. Точная ревизия и SHA256 архива указаны в tools/build-local.ps1. Файл LICENSE извлекается рядом с public. При передаче

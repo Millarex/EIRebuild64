@@ -39,6 +39,39 @@ public sealed class WikiTests
     }
 
     [Fact]
+    public void InstallsNestedPagesAndBothRelativeImages()
+    {
+        using var work = new Workspace();
+        var root = Path.Combine(work.Assets, "wiki");
+        var nested = Directory.CreateDirectory(Path.Combine(root, "guide", "combat")).FullName;
+        var index = Path.Combine(root, "index.json");
+        File.WriteAllText(index, File.ReadAllText(index).Replace("help.md", "guide/combat/help.md"));
+        File.WriteAllText(Path.Combine(nested, "help.md"),
+            "[Бой](../../combat-log.md)\n\n![Один](./one.png)\n\n![Два](../two.png)");
+        File.Copy(Path.Combine(root, "combat-log.png"), Path.Combine(nested, "one.png"));
+        File.Copy(Path.Combine(root, "combat-log.png"), Path.Combine(root, "guide", "two.png"));
+        var log = Path.Combine(root, "combat-log.md");
+        File.WriteAllText(log, File.ReadAllText(log).Replace("(help.md)", "(guide/combat/help.md)"));
+        new WikiFiles(work.Assets).CopyTo(work.Mod);
+        var installed = Path.Combine(work.Mod, "wiki", "guide");
+        Assert.True(File.Exists(Path.Combine(installed, "combat", "help.md")));
+        Assert.True(File.Exists(Path.Combine(installed, "combat", "one.png")));
+        Assert.True(File.Exists(Path.Combine(installed, "two.png")));
+    }
+
+    [Theory]
+    [InlineData("../other.png")]
+    [InlineData("/other.png")]
+    [InlineData("c:/other.png")]
+    [InlineData("https://example.org/other.png")]
+    public void RejectsExternalImage(string path)
+    {
+        using var work = new Workspace();
+        File.AppendAllText(Path.Combine(work.Assets, "wiki", "help.md"), $"\n![Пример]({path})");
+        Assert.Contains(path, Assert.Throws<AssetException>(() => new WikiFiles(work.Assets)).Message);
+    }
+
+    [Fact]
     public void MissingImageFailsBeforeInstall()
     {
         using var work = new Workspace();

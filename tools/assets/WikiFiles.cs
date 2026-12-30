@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text;
+using System.Buffers.Binary;
 using System.Text.RegularExpressions;
 
 namespace EIRebuild64.Assets;
@@ -6,37 +8,91 @@ namespace EIRebuild64.Assets;
 public sealed class WikiFiles
 {
     readonly string source;
-    readonly HashSet<string> files = ["index.json", "combat-log.png"];
+    readonly HashSet<string> files = ["index.json"];
 
     public WikiFiles(string assets)
     {
         source = Path.Combine(assets, "wiki");
         try
         {
-            using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(source, "index.json")));
+            using var index = JsonDocument.Parse(File.ReadAllBytes(CheckedFile(source, "index.json", false)));
             var root = index.RootElement;
             Collect(root.GetProperty("items"), 0);
-            if (!files.Any(name => name.EndsWith(".md", StringComparison.Ordinal) && name == root.GetProperty("start").GetString()))
+            var start = root.GetProperty("start").GetString();
+            if (start == null || !start.EndsWith(".md", StringComparison.Ordinal) || !files.Contains(start))
                 throw new AssetException("wiki/index.json: начальной статьи нет в оглавлении");
         }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException)
         {
             throw new AssetException($"wiki/index.json: {error.Message}");
         }
-        foreach (var name in files)
+        foreach (var name in files.Where(file => file.EndsWith(".md", StringComparison.Ordinal)).ToArray())
         {
-            var file = new FileInfo(Path.Combine(source, name));
-            if (!file.Exists || file.Length == 0)
-                throw new AssetException($"Отсутствует или пуст файл wiki/{name}");
-            if (file.Extension != ".md") continue;
-            foreach (Match link in Regex.Matches(File.ReadAllText(file.FullName), @"(!?)\[[^\]\r\n]*\]\(([^)\r\n]+)\)"))
+            var file = new FileInfo(CheckedFile(source, name, false));
+            if (!file.Exists || file.Length is 0 or > 1048576)
+                throw new AssetException($"Файл wiki/{name} отсутствует, пуст или больше 1 МиБ");
+            string text;
+            try { text = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(file.FullName)); }
+            catch (DecoderFallbackException) { throw new AssetException($"wiki/{name}: нужен UTF-8"); }
+            foreach (Match link in Regex.Matches(text, @"(!?)\[[^\]\r\n]*\]\(([^)\r\n]*)\)"))
             {
-                var target = link.Groups[2].Value;
                 var image = link.Groups[1].Length > 0;
-                if (!files.Contains(target) || (image ? target != "combat-log.png" : !target.EndsWith(".md", StringComparison.Ordinal)))
+                var target = Resolve(name, link.Groups[2].Value, image ? ".png" : ".md");
+                if (!image && !files.Contains(target))
                     throw new AssetException($"wiki/{name}: неизвестная ссылка {target}");
+                if (image && files.Add(target)) ValidateImage(target);
             }
         }
+    }
+
+    static string Resolve(string article, string reference, string extension)
+    {
+        var parts = article.Split('/').SkipLast(1).ToList();
+        foreach (var part in reference.Split('/'))
+        {
+            if (part == ".") continue;
+            if (part == ".." && parts.Count > 0)
+            {
+                parts.RemoveAt(parts.Count - 1);
+                continue;
+            }
+            if (!Regex.IsMatch(part, @"\A[a-z0-9._-]+\z") || part.EndsWith('.'))
+                throw new AssetException($"wiki/{article}: недопустимый путь {reference}");
+            parts.Add(part);
+        }
+        var result = string.Join('/', parts);
+        if (Path.GetExtension(result) != extension || Path.GetFileName(result) == extension)
+            throw new AssetException($"wiki/{article}: ожидался путь к {extension}, получен {reference}");
+        return result;
+    }
+
+    void ValidateImage(string name)
+    {
+        var path = CheckedFile(source, name, false);
+        Span<byte> header = stackalloc byte[24];
+        using var stream = File.OpenRead(path);
+        if (stream.Length < header.Length) throw new AssetException($"Повреждён wiki/{name}");
+        stream.ReadExactly(header);
+        if (!header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) ||
+            !header[12..16].SequenceEqual("IHDR"u8) ||
+            BinaryPrimitives.ReadUInt32BigEndian(header[16..]) is 0 or > 4096 ||
+            BinaryPrimitives.ReadUInt32BigEndian(header[20..]) is 0 or > 4096)
+            throw new AssetException($"wiki/{name}: нужен PNG до 4096 × 4096");
+    }
+
+    static string CheckedFile(string root, string name, bool create)
+    {
+        var directory = new DirectoryInfo(root);
+        foreach (var part in name.Split('/').Prepend("").SkipLast(1))
+        {
+            if (part.Length > 0) directory = new DirectoryInfo(Path.Combine(directory.FullName, part));
+            if (directory.LinkTarget != null) throw new AssetException($"wiki/{name}: ссылка на каталог");
+            if (create) directory.Create();
+        }
+        var file = new FileInfo(Path.Combine(directory.FullName, Path.GetFileName(name)));
+        if (file.LinkTarget != null) throw new AssetException($"wiki/{name}: ссылка на файл");
+        if (!create && !file.Exists) throw new AssetException($"Отсутствует файл wiki/{name}");
+        return file.FullName;
     }
 
     void Collect(JsonElement items, int depth)
@@ -55,22 +111,15 @@ public sealed class WikiFiles
                 continue;
             }
             var name = file.GetString() ?? "";
-            if (!Regex.IsMatch(name, @"\A[a-z0-9._-]+\.md\z") || !files.Add(name))
+            if (Resolve("", name, ".md") != name || !files.Add(name))
                 throw new AssetException($"wiki/index.json: недопустимое или повторное имя {name}");
         }
     }
 
     public void CopyTo(string folder)
     {
-        var target = Directory.CreateDirectory(Path.Combine(folder, "wiki"));
-        if (target.Attributes.HasFlag(FileAttributes.ReparsePoint))
-            throw new AssetException("Папка wiki не должна быть ссылкой");
+        var target = Path.Combine(folder, "wiki");
         foreach (var name in files)
-        {
-            var file = new FileInfo(Path.Combine(target.FullName, name));
-            if (file.LinkTarget != null)
-                throw new AssetException($"Файл wiki/{name} не должен быть ссылкой");
-            File.Copy(Path.Combine(source, name), file.FullName, true);
-        }
+            File.Copy(CheckedFile(source, name, false), CheckedFile(target, name, true), true);
     }
 }
