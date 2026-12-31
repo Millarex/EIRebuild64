@@ -50,7 +50,7 @@ Checks:
 
 ```powershell
 powershell -NoProfile -File tests/engine/check-physics-fx.ps1 -OutputDirectory <task>/checks/core
-powershell -NoProfile -File tools/build-task.ps1 -PhysicsFxCheck
+powershell -NoProfile -File tests/engine/check-physics-fx-render.ps1 -OutputDirectory <task>/checks/render -KitDirectory <Engine64>
 ```
 
 GPU correctness checks cover event replay, source materials/topology, pause, framerate independence,

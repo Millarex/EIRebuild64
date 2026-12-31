@@ -17,8 +17,7 @@ and PDB, original licenses, recipe hash and a SHA256 manifest checked on reuse.
 
 `prepare-worktree.ps1` verifies/builds the local SDK and copies it to ignored
 `dependencies/physx/5.13.0`. `PhysX.targets` links the host, copies the GPU runtime
-beside the executable, and includes notices. `build-task.ps1` packages DLL/PDB
-and checks static CRT imports. CUDA Toolkit is not needed by the player: the
+beside the executable, and includes notices. `test-game.ps1` copies the DLL to the game. CUDA Toolkit is not needed by the player: the
 GPU runtime needs a compatible NVIDIA GPU (Turing/SM 7.5 or later) and CUDA driver.
 
 At runtime the application first loads `nvcuda.dll` from System32 and the exact
@@ -31,5 +30,4 @@ broadphase and GPU-compatible convex/triangle contacts run on CUDA.
 
 Correctness checks: `tests/engine/check-physics-fx.ps1` exercises the actual GPU, including
 contact-buffer/solver allocations, lifecycle and a separate missing-DLL process.
-`tools/build-task.ps1 -PhysicsFxCheck` builds and executes native render checks
-under the same build-cache lock. These are not comparative benchmarks.
+`tests/engine/check-physics-fx-render.ps1` builds and executes native render checks. These are not comparative benchmarks.
