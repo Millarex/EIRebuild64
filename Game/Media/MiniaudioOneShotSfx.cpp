@@ -73,7 +73,9 @@ struct ModAudioLayout {
 #define MA_NO_FLAC
 #define MA_NO_VORBIS
 #define MINIAUDIO_IMPLEMENTATION
+#pragma warning(push, 0)
 #include "../../third_party/miniaudio/miniaudio.h"
+#pragma warning(pop)
 #pragma pop_macro("f32")
 #pragma pop_macro("s32")
 #pragma pop_macro("s16")

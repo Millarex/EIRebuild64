@@ -34,7 +34,7 @@ Json CheckIdleTooltipsG3(const std::string& directory){
    {"mana",spell.GetManaCost()},{"speed",spell.GetSpeed()},{"range",spell.GetRange()},{"area",spell.GetArea()},{"duration",spell.GetDuration()},{"targets",spell.GetNumTargets()},
    {"unit",spell.IsOnUnit()!=0},{"rune",prototype->bRuneAllowed[SDBAR_EFFECT]!=0},{"cases",cases}});
  }
- for(auto values:std::vector<std::pair<float,float>>{{31.9f,83.5f},{0,100},{-1,100},{101,100},{1,0},{1,-1}}){int percent=0;bool valid=ModIdleTooltips::Durability(values.first,values.second,percent);report["durability"].push_back({{"hp",values.first},{"maximum",values.second},{"valid",valid},{"percent",percent}});}
+ for(auto values:std::vector<std::pair<float,float>>{{31.9f,83.5f},{0.f,100.f},{-1.f,100.f},{101.f,100.f},{1.f,0.f},{1.f,-1.f}}){int percent=0;bool valid=ModIdleTooltips::Durability(values.first,values.second,percent);report["durability"].push_back({{"hp",values.first},{"maximum",values.second},{"valid",valid},{"percent",percent}});}
  int percent=0;require(!ModIdleTooltips::Durability(std::numeric_limits<float>::infinity(),100,percent),"Nonfinite durability accepted");
  require(ModIdleTooltips::Quick("quick",IDB_WAND,nullptr,profiles[0],0,100,0,labels)=="quick","Empty spell changed quick text");
  require(ModIdleTooltips::Quick("quick",-1,nullptr,profiles[0],0,100,0,labels)=="quick","Other quick changed text");

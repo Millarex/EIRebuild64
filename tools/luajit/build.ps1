@@ -28,11 +28,11 @@ New-Item -ItemType Directory -Force -Path $sourceCopy | Out-Null
 Copy-Item -LiteralPath (Join-Path $vendor 'src'),(Join-Path $vendor 'dynasm'),(Join-Path $vendor '.relver') -Destination $sourceCopy -Recurse -Force
 
 # Use the pinned upstream build steps. Adapt only this private generated copy:
-# /MT for the static library and build tools, explicit GC64 request, library-only
+# no warnings from the third-party code, /MT for the static library and build tools, explicit GC64 request, library-only
 # completion, and an actual nonzero exit code when upstream reports failure.
 $batchPath = Join-Path $sourceCopy 'src/msvcbuild.bat'
 $batch = [IO.File]::ReadAllText($batchPath).Replace("`r`n", "`n")
-$batch = $batch.Replace('@set LJCOMPILE=cl /nologo /c /O2 /W3 ', ('@set LJCOMPILE=cl /nologo /c /O2 /W3 /MT /MP /FS /Fd"' + (Join-Path $output 'luajit.compiler.pdb') + '" /DLUAJIT_ENABLE_GC64 '))
+$batch = $batch.Replace('@set LJCOMPILE=cl /nologo /c /O2 /W3 ', ('@set LJCOMPILE=cl /nologo /c /O2 /W0 /MT /MP /FS /Fd"' + (Join-Path $output 'luajit.compiler.pdb') + '" /DLUAJIT_ENABLE_GC64 '))
 $start = $batch.IndexOf("`n:MTDLL`n") + 1
 $end = $batch.IndexOf("`n:SETHOSTVARS`n") + 1
 if ($start -lt 0 -or $end -le $start) { throw 'Pinned msvcbuild layout changed.' }

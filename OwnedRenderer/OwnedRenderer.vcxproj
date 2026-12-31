@@ -10,10 +10,11 @@
   <Import Project="D3D12Sdk.props" />
   <PropertyGroup><TargetName>OwnedRenderer</TargetName></PropertyGroup>
   <ItemGroup>
-    <ClCompile Include="..\Game\OwnedRender\E1SkeletonSources.cpp" />
-    <ClCompile Include="..\Game\OwnedRender\E1FigureSources.cpp" />
-    <ClCompile Include="..\Game\OwnedRender\E1TerrainSubmission.cpp" />
-    <ClCompile Include="..\Game\OwnedRender\E1VisualFrame.cpp" />
+    <!-- Our files keep the warning level of EI_Rebuild. Renderer.props turns warnings off for the rest. -->
+    <ClCompile Include="..\Game\OwnedRender\E1SkeletonSources.cpp"><WarningLevel>Level3</WarningLevel><TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal><ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel></ClCompile>
+    <ClCompile Include="..\Game\OwnedRender\E1FigureSources.cpp"><WarningLevel>Level3</WarningLevel><TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal><ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel></ClCompile>
+    <ClCompile Include="..\Game\OwnedRender\E1TerrainSubmission.cpp"><WarningLevel>Level3</WarningLevel><TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal><ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel></ClCompile>
+    <ClCompile Include="..\Game\OwnedRender\E1VisualFrame.cpp"><WarningLevel>Level3</WarningLevel><TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal><ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel></ClCompile>
     <ClCompile Include="$(OwnedRendererRoot)Source\world_unit_effects.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\world_object_contacts.cpp" />
     <ClCompile Include="$(OwnedRendererRoot)Source\world_perches.cpp" />
@@ -32,6 +33,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel><TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal><ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
     </ClCompile>
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\markdown\imgui_md.cpp"><WarningLevel>TurnOffAllWarnings</WarningLevel></ClCompile>
     <ClCompile Include="$(OwnedRendererRoot)ThirdParty\markdown\md4c.c">

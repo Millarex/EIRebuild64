@@ -281,7 +281,7 @@ void E1StageNextTerrainView() noexcept try {
             nextSectors[i] = std::move(row);
         }
     }
-    if (!nextView || !nextView.unique()) nextView = std::make_shared<TerrainView>();
+    if (!nextView || nextView.use_count() != 1) nextView = std::make_shared<TerrainView>();
     auto& staged = *nextView;
     const bool sameSource = staged.source == source.terrain &&
         staged.status == owned::OwnedTerrainPacketStatus::ready;
@@ -311,7 +311,7 @@ bool E1PublishTerrainView(const void* owner, const owned::OwnedTerrainFrameInput
     values.lod_hidden_distance = values.force_full_detail ? 0.f : terrainHiddenDistance;
     view.swap(nextView);
     std::swap(viewBounds, nextBounds);
-    if (!view || !view.unique()) view = std::make_shared<TerrainView>();
+    if (!view || view.use_count() != 1) view = std::make_shared<TerrainView>();
     auto& packet = *view;
     packet.inputs.world_frame_serial = values.world_frame_serial;
     packet.inputs.dynamic_state_fingerprint = values.dynamic_state_fingerprint;

@@ -8,7 +8,7 @@
   <Import Project="..\..\OwnedRenderer\Renderer.props" />
   <PropertyGroup><TargetName>StartupPathsCheck</TargetName></PropertyGroup>
   <ItemDefinitionGroup>
-    <ClCompile><DebugInformationFormat>OldStyle</DebugInformationFormat><PreprocessorDefinitions>EID3D11_EMBEDDED;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+    <ClCompile><WarningLevel>Level4</WarningLevel><DebugInformationFormat>OldStyle</DebugInformationFormat><PreprocessorDefinitions>EID3D11_EMBEDDED;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
     <Link><SubSystem>Console</SubSystem></Link>
   </ItemDefinitionGroup>
   <ItemGroup>
