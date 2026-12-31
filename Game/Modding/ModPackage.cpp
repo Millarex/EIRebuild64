@@ -250,7 +250,7 @@ void CModPackage::InitializeScript(){
   LoadVeins();LoadLootNorm();LoadEnemyDamage();LoadMastery();LoadQuestRewards();
   scriptInitialized=true;
 }
-// Свои таблицы кладёт сборщик tools/assets, в моде без наших данных их нет. row получает место первого столбца в стеке.
+// Свои таблицы кладёт сборщик tools/AssetToolbox, в моде без наших данных их нет. row получает место первого столбца в стеке.
 template<class Row> void CModPackage::ReadOwnTable(const char* name,int columns,Row row){
  Stack stack(state);
  lua_getglobal(state,name);

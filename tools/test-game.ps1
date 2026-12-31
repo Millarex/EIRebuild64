@@ -134,7 +134,7 @@ function Invoke-Build([string[]]$options) {
     }
 }
 
-# Что должно лежать в Engine64. Состав повторяет комплект tools/build-task.ps1.
+# Что должно лежать в Engine64.
 function Get-Payload {
     $files = New-Object Collections.Specialized.OrderedDictionary
     $files['EIRebuild64.exe'] = $builtExe
@@ -358,15 +358,15 @@ function Get-Dotnet {
     $exe
 }
 
-function Invoke-Assets([string]$dotnet, [string[]]$arguments, [string]$failure) {
-    & $dotnet (Join-Path $repo 'out/assets/bin/Release/net10.0/EIRebuild64.Assets.dll') @arguments --root $repo | Out-Host
+function Invoke-AssetToolbox([string]$dotnet, [string[]]$arguments, [string]$failure) {
+    & $dotnet (Join-Path $repo 'out/AssetToolbox/bin/Release/net10.0/EIRebuild64.AssetToolbox.dll') @arguments --root $repo | Out-Host
     if ($LASTEXITCODE -ne 0) { throw $failure }
 }
 
-function Build-AssetsTool {
+function Build-AssetToolbox {
     $dotnet = Get-Dotnet
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'; $env:DOTNET_NOLOGO = '1'
-    $log = @(& $dotnet build (Join-Path $repo 'tools/assets/Assets.csproj') -c Release -v quiet)
+    $log = @(& $dotnet build (Join-Path $repo 'tools/AssetToolbox/AssetToolbox.csproj') -c Release -v quiet)
     if ($LASTEXITCODE -ne 0) { $log | Select-Object -Last 15 | Out-Host; throw 'Сборщик данных не собрался, строки выше. Игра не изменена.' }
     $dotnet
 }
@@ -495,8 +495,8 @@ try {
                 if (!(Find-Dotnet)) { Write-Host '.NET SDK 10 не найден. При запуске без -Check он скачается в dependencies/dotnet.' }
             } else {
                 # Собираем до движка: ошибка в данных видна сразу, а не после долгой сборки.
-                $dotnet = Build-AssetsTool
-                Invoke-Assets $dotnet @('build') 'Ошибка в данных, список выше. Игра не изменена.'
+                $dotnet = Build-AssetToolbox
+                Invoke-AssetToolbox $dotnet @('build') 'Ошибка в данных, список выше. Игра не изменена.'
             }
         }
         if ($navStale) { Write-Host 'Навигация карт сделана для другой версии движка или не досчитана. После сборки она будет пересчитана.' }
@@ -527,7 +527,7 @@ try {
         $script:engineChanged = $false
         Install-Build $engine $incoming $backup
         if (!$OldData) {
-            Invoke-Assets $dotnet @('install', $modFolder) 'Данные не установлены, причина выше. Поиграть на базе мода: tools\test-game.cmd -NoBuild -OldData'
+            Invoke-AssetToolbox $dotnet @('install', $modFolder) 'Данные не установлены, причина выше. Поиграть на базе мода: tools\test-game.cmd -NoBuild -OldData'
         }
         # Nav64.previous всегда парная к Engine64.previous. Прежняя пара больше не нужна.
         if ($script:engineChanged -and !(Test-File $navMarker)) { Remove-OwnFolder (Join-Path $modFolder 'Maps/Nav64.previous') }
@@ -538,7 +538,7 @@ try {
     }
     if ($OldData) {
         Say 'Возврат базы мода'
-        Invoke-Assets (Build-AssetsTool) @('remove', $modFolder) 'Наши данные не убраны, причина выше.'
+        Invoke-AssetToolbox (Build-AssetToolbox) @('remove', $modFolder) 'Наши данные не убраны, причина выше.'
         Write-Host 'Запуск без -OldData снова поставит наши данные.'
     }
     if ($NoRun) { Say 'Готово. Игра не запускалась.'; exit 0 }

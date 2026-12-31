@@ -126,7 +126,7 @@ slot.sav
 - Переменные общие для всей игры. Ненужные надо удалять, иначе они растут вместе с сохранением.
 
 Этим способом уже хранятся перезарядки умений, режим следования напарников `jmv.companion.follow.v1.`, поиск группой
-`jmv.group.v1.` и [выключенная](unfinished-mechanics.md#сохранения) верховая езда `jmv.riding.`.
+`jmv.group.v1.` и [удалённая](removed-mechanics.md#верховая-езда) верховая езда `jmv.riding.`.
 
 ### Способ 2: поле в схеме
 
@@ -181,8 +181,6 @@ slot.sav
 Эти части относятся к формату до Save64 и на `slot.sav` не влияют:
 
 - `CheckedSave.h`, `PreparedSave.h`, `CSave::LoadSaveHeader` и `StoreSaveHeader`;
-- [validate-save.cpp](../../tools/validate-save.cpp) проверяет только прежние подписи 0x114, 0x102 и 0xDEAD, для
-  `slot.sav` не подходит;
 - `CInterface3D::Load` и `Store` по байтовому потоку. Интерфейс слота пишут функции в `SaveSlot.cpp`.
 
 ## Что похоже на ошибки

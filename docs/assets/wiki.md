@@ -72,7 +72,7 @@
 Из корня репозитория на Windows:
 
 ```powershell
-dotnet run --project tools/assets -- check
+dotnet run --project tools/AssetToolbox -- check
 .\tools\test-game.cmd -NoBuild
 ```
 

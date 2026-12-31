@@ -1,4 +1,4 @@
-﻿// Offline FIG/BON -> SKN, with the renderer's own CPU ANM evaluator.
+// Offline FIG/BON -> SKN, with the renderer's own CPU ANM evaluator.
 #include "owned_asset_loader.h"
 #include "owned_visual_evaluation.h"
 #include "skn_asset.h"

@@ -36,6 +36,8 @@ ARCHIVES = (
     ('https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n9.0.2',
      tuple(('lib%s/' % part, 'ffmpeg/lib' + part) for part in ('avcodec', 'avformat', 'avutil', 'swscale', 'swresample'))),
 )
+# Рендер подключает cgltf по пути от корня репозитория, на Windows его кладёт prepare-worktree.ps1.
+CGLTF = ('https://raw.githubusercontent.com/jkuhlmann/cgltf/v1.15/cgltf.h', os.path.join(REPO, 'dependencies', 'cgltf', 'v1.15', 'cgltf.h'))
 
 # Заголовки MSVC и MFC взяты из 2017 года, а STL из 2022. Здесь объявлено то, чего не хватает старой части.
 COMPAT = '''#pragma once
@@ -184,6 +186,9 @@ def setup():
                 # Из FFmpeg нужны только .h, у заголовков STL нет расширения.
                 if path and item.isfile() and (path.endswith('.h') or '/FFmpeg/' not in url):
                     save(path, archive.extractfile(item).read())
+    if not os.path.exists(CGLTF[1]):
+        with urllib.request.urlopen(CGLTF[0]) as reply:
+            save(CGLTF[1], reply.read())
     save(os.path.join(temporary, 'ffmpeg/libavutil/avconfig.h'),
          b'#define AV_HAVE_BIGENDIAN 0\n#define AV_HAVE_FAST_UNALIGNED 1\n')
     save(os.path.join(temporary, 'compat.h'), COMPAT.encode())

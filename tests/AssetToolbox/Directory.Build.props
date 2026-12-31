@@ -1,0 +1,7 @@
+<Project>
+  <!-- Свой файл вместо корневого: тот рассчитан на проекты C++. Всё собранное лежит в out/. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../out/AssetToolbox-tests/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../out/AssetToolbox-tests/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>
