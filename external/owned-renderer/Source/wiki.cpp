@@ -84,7 +84,6 @@ void tree(const Json& nodes)
         ImGui::PushID(id++);
         const auto& title = node.at("title").get_ref<const std::string&>();
         if (node.contains("children")) {
-            ImGui::SetNextItemOpen(true, ImGuiCond_Once);
             if (ImGui::TreeNode(title.c_str())) {
                 tree(node.at("children"));
                 ImGui::TreePop();
@@ -396,11 +395,25 @@ void draw()
         ImGui::Separator();
         const float left = w * .245f;
         if (ImGui::BeginChild("contents", {left, 0})) {
+            ImGui::PushFont(regular, base);
+            ImGui::AlignTextToFramePadding();
             ImGui::TextColored(gold, "Оглавление");
+            const float buttonWidth = ImGui::CalcTextSize("Свернуть все").x + 2 * ImGui::GetStyle().FramePadding.x;
+            if (ImGui::GetContentRegionAvail().x >= ImGui::GetItemRectSize().x + ImGui::GetStyle().ItemSpacing.x + buttonWidth)
+                ImGui::SameLine();
+            const bool collapse = ImGui::Button("Свернуть все");
+            ImGui::PopFont();
             ImGui::Separator();
-            ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(98, 79, 37, 255));
-            tree(contents);
-            ImGui::PopStyleColor();
+            if (ImGui::BeginChild("sections", {0, 0})) {
+                if (collapse) {
+                    ImGui::GetStateStorage()->Clear();
+                    ImGui::SetScrollY(0.f);
+                }
+                ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(98, 79, 37, 255));
+                tree(contents);
+                ImGui::PopStyleColor();
+            }
+            ImGui::EndChild();
         }
         ImGui::EndChild();
         ImGui::SameLine();
