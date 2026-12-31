@@ -396,12 +396,25 @@ void draw()
         const float left = w * .245f;
         if (ImGui::BeginChild("contents", {left, 0})) {
             ImGui::PushFont(regular, base);
+            const float side = 42.f * unit;
+            const float buttonX = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - side;
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {0.f, (side - ImGui::GetFontSize()) * .5f});
             ImGui::AlignTextToFramePadding();
             ImGui::TextColored(gold, "Оглавление");
-            const float buttonWidth = ImGui::CalcTextSize("Свернуть все").x + 2 * ImGui::GetStyle().FramePadding.x;
-            if (ImGui::GetContentRegionAvail().x >= ImGui::GetItemRectSize().x + ImGui::GetStyle().ItemSpacing.x + buttonWidth)
-                ImGui::SameLine();
-            const bool collapse = ImGui::Button("Свернуть все");
+            ImGui::PopStyleVar();
+            ImGui::SameLine(buttonX);
+            const bool collapse = ImGui::Button("##collapseAll", {side, side});
+            const auto corner = ImGui::GetItemRectMin();
+            const ImVec2 center(corner.x + side * .5f, corner.y + side * .5f);
+            const auto ink = ImGui::GetColorU32(ImGuiCol_Text);
+            for (float dy : {-unit, unit}) {
+                const ImVec2 tip(center.x, center.y + 4.f * dy);
+                const float y = center.y + 11.f * dy;
+                auto* draw = ImGui::GetWindowDrawList();
+                draw->AddLine({center.x - 9.f * unit, y}, tip, ink, 2.5f * unit);
+                draw->AddLine(tip, {center.x + 9.f * unit, y}, ink, 2.5f * unit);
+            }
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("Свернуть все");
             ImGui::PopFont();
             ImGui::Separator();
             if (ImGui::BeginChild("sections", {0, 0})) {
