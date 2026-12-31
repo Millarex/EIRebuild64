@@ -26,6 +26,12 @@ public sealed class WikiFiles
         {
             throw new AssetException($"wiki/index.json: {error.Message}");
         }
+        const string background = "background.png";
+        if (File.Exists(Path.Combine(source, background)))
+        {
+            ValidateImage(background);
+            files.Add(background);
+        }
         foreach (var name in files.Where(file => file.EndsWith(".md", StringComparison.Ordinal)).ToArray())
         {
             var file = new FileInfo(CheckedFile(source, name, false));

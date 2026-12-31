@@ -17,8 +17,22 @@ public sealed class WikiTests
         Assert.Equal(File.ReadAllText(Path.Combine(work.Assets, "wiki", "combat-log.md")), File.ReadAllText(article));
         Assert.Equal("заметки", File.ReadAllText(extra));
         Assert.True(File.Exists(Path.Combine(folder, "combat-log.png")));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(work.Assets, "wiki", "background.png")),
+            File.ReadAllBytes(Path.Combine(folder, "background.png")));
         Assert.True(File.Exists(Path.Combine(folder, "index.json")));
         Assert.True(File.Exists(Path.Combine(folder, "defense.md")));
+    }
+
+    [Fact]
+    public void BackgroundIsOptionalButMustBePng()
+    {
+        using var work = new Workspace();
+        var background = Path.Combine(work.Assets, "wiki", "background.png");
+        File.Delete(background);
+        new WikiFiles(work.Assets).CopyTo(work.Mod);
+        Assert.False(File.Exists(Path.Combine(work.Mod, "wiki", "background.png")));
+        File.WriteAllText(background, "broken");
+        Assert.Contains("background.png", Assert.Throws<AssetException>(() => new WikiFiles(work.Assets)).Message);
     }
 
     [Fact]

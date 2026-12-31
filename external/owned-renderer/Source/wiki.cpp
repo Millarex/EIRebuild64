@@ -100,6 +100,8 @@ ImFont* regular = nullptr;
 ImFont* bold = nullptr;
 using Texture = std::unique_ptr<ImTextureData>;
 std::map<std::string, Texture> images;
+Texture background;
+std::atomic_bool refresh_background{true};
 std::vector<Texture> retired;
 ImTextureData* preview = nullptr;
 std::atomic_bool zoomed{};
@@ -247,6 +249,7 @@ void open(path directory, path settings)
     const UINT saved = config.empty() ? 2 : GetPrivateProfileIntW(L"wiki", L"step", old <= 2 ? int(old)+2 : 2, config.c_str());
     font_index = saved < 5 ? int(saved) : 2;
     closing = false;
+    refresh_background = true;
     dirty = true;
     active = true;
 }
@@ -255,7 +258,7 @@ void close() { active = false; }
 bool visible() noexcept { return active.load(); }
 bool wants_close() noexcept { return closing.load(); }
 bool dismiss_image() noexcept { return zoomed.exchange(false); }
-void reload() noexcept { dirty = true; }
+void reload() noexcept { refresh_background = true; dirty = true; }
 
 void initialize()
 {
@@ -275,6 +278,9 @@ void initialize()
 
 void shutdown()
 {
+    if (background) ImGui::UnregisterUserTexture(background.get());
+    background.reset();
+    refresh_background = true;
     for (auto& entry : images) if (entry.second) ImGui::UnregisterUserTexture(entry.second.get());
     for (auto& texture : retired) ImGui::UnregisterUserTexture(texture.get());
     images.clear();
@@ -297,6 +303,11 @@ void prepare()
     std::lock_guard<std::mutex> guard(state_lock);
     zoomed = false;
     preview = nullptr;
+    const bool refresh = refresh_background.exchange(false);
+    if (refresh && background) {
+        background->WantDestroyNextFrame = true;
+        retired.push_back(std::move(background));
+    }
     for (auto& entry : images) if (entry.second) {
         entry.second->WantDestroyNextFrame = true;
         retired.push_back(std::move(entry.second));
@@ -328,7 +339,10 @@ void prepare()
         return;
     }
     const HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    if (SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE) load_images();
+    if (SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE) {
+        if (refresh && safe_file(L"background.png")) load_png(folder / L"background.png", background);
+        load_images();
+    }
     if (SUCCEEDED(hr)) CoUninitialize();
 }
 
@@ -372,6 +386,15 @@ void draw()
     if (ImGui::Begin("##Wiki", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollWithMouse)) {
         ImGui::GetBackgroundDrawList()->AddRectFilled({0, 0}, screen, IM_COL32(0, 0, 0, 96));
+        if (background) {
+            const auto pos = ImGui::GetWindowPos();
+            const auto extent = ImGui::GetWindowSize();
+            const float ratio = (extent.x / extent.y) * float(background->Height) / float(background->Width);
+            const float u = .5f * (1.f - std::min(1.f, ratio));
+            const float v = .5f * (1.f - std::min(1.f, 1.f / ratio));
+            ImGui::GetWindowDrawList()->AddImage(background->GetTexRef(), pos,
+                {pos.x + extent.x, pos.y + extent.y}, {u, v}, {1.f - u, 1.f - v}, IM_COL32(255, 255, 255, 225));
+        }
         ImGui::PushFont(bold, base * 1.55f);
         ImGui::SetCursorPosX((w - ImGui::CalcTextSize("Справочник").x) / 2);
         ImGui::TextColored(gold, "Справочник");
