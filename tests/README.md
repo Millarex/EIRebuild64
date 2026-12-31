@@ -5,11 +5,11 @@
 | Папка | Что проверяет | Как запускать |
 |---|---|---|
 | `unit` | Расчёты и навигацию без игры, [описание](../docs/testing/unit-tests.md) | `tools\test-unit.cmd`, на Mac `tools/test-unit.sh` |
-| `assets` | Данные из `Assets/`: значения, слои, ошибки, установка в мод. Нужен .NET SDK 10 | `dotnet test tests/assets` |
+| `AssetToolbox` | Данные из `Assets/`: значения, слои, ошибки, установка в мод. Нужен .NET SDK 10 | `dotnet test tests/AssetToolbox` |
 | `engine` | Ресурсы, владение предметами, геймпад, физика, диагностика, таймеры | `check-*.ps1 -OutputDirectory <папка>` |
 | `renderer` | Функции рендера из `external/owned-renderer` | `check-*.ps1 -OutputDirectory <папка>` |
 | `render-adapter` | Связь игры с рендером, код из `Game/OwnedRender` | [Описано ниже](#проверки-render-adapter) |
-| `tooling` | Скрипты сборки из `tools` | `test-*.ps1 -FixtureRoot <новая папка>`, `test-kit-inputs.py --scratch <папка>`, `check-sdk-files.ps1` |
+| `tooling` | Скрипты сборки из `tools` | `test-*.ps1 -FixtureRoot <новая папка>`, `check-sdk-files.ps1` |
 
 Файлы `.cpp` без одноимённого `.ps1` собираются вручную. Команды для части из них есть в
 [стратегии тестирования](../docs/testing/strategy.md) и [описании захвата F11](../docs/testing/f11-capture.md).
@@ -25,8 +25,8 @@
 - `PhysicsFxRenderCheck.vcxproj` остаётся в корне. Он импортирует `EI_Rebuild.vcxproj`, а MSBuild считает пути
   импортированных файлов от папки запускаемого проекта. Исходник лежит в `engine`.
 - `Game/**/Mod*Check.inl` входят в код игры и подключаются из него.
-- `EIRebuild64ModelCheck`, `ScriptCheck` и `tools/validate-save.cpp` — инструменты для ресурсов, скриптов и сохранений.
-- `tools/check-environment-renderer.py` — шаг повторного использования шейдеров, его вызывает `tools/reuse-renderer-shaders.py`.
+- `EIRebuild64ModelCheck` и `ScriptCheck` — инструменты для ресурсов и скриптов.
+- Проверка кода через clang и проверка репозитория лежат в [tools](../tools/README.md).
 
 ## Проверки render-adapter
 

@@ -114,7 +114,6 @@ These commands do not deploy the installed game.
 `tests/renderer/environment-fixture.py` plus `tests/renderer/check-environment.ps1` cover malformed
 input, transforms, logical selections, sharing, forms, wind metadata, materials,
 mips, editor CPU ABI and resource-wire roundtrip. Private runtime evidence stays
-in the task. `check-environment-renderer.py` verifies unchanged common shader
-producers against the agreed baseline. No new GPU layout, HLSL or shared shader
+in the task. No new GPU layout, HLSL or shared shader
 logic is introduced. CPU checks/build success do not establish gameplay, visual, LOD or
 performance acceptance; those require control scenes in D3D11 and D3D12.

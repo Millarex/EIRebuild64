@@ -26,16 +26,16 @@
 Команды сборщика, нужен .NET SDK 10:
 
 ```text
-dotnet run --project tools/assets -- build            проверить и собрать в build/
-dotnet run --project tools/assets -- check            только проверить
-dotnet run --project tools/assets -- diff             чем наши числа отличаются от мода
-dotnet run --project tools/assets -- install <мод>    собрать и поставить
-dotnet run --project tools/assets -- remove <мод>     убрать, вернётся база мода
-dotnet run --project tools/assets -- enemy <враг>     карточка врага, собранного из слоёв
-dotnet run --project tools/assets -- suggest <враг>   предложить ему вещи под роль
+dotnet run --project tools/AssetToolbox -- build            проверить и собрать в build/
+dotnet run --project tools/AssetToolbox -- check            только проверить
+dotnet run --project tools/AssetToolbox -- diff             чем наши числа отличаются от мода
+dotnet run --project tools/AssetToolbox -- install <мод>    собрать и поставить
+dotnet run --project tools/AssetToolbox -- remove <мод>     убрать, вернётся база мода
+dotnet run --project tools/AssetToolbox -- enemy <враг>     карточка врага, собранного из слоёв
+dotnet run --project tools/AssetToolbox -- suggest <враг>   предложить ему вещи под роль
 ```
 
-Устройство: `tools/assets`, тесты: `dotnet test tests/assets`.
+Устройство: `tools/AssetToolbox`, тесты: `dotnet test tests/AssetToolbox`.
 
 ## Папки
 
@@ -99,12 +99,12 @@ Assets/
 - Побеждает более частный слой. Родитель ровно один.
 - Список, например добыча, заменяется целиком.
 - Поля, которые растут с уровнем (здоровье, атака, защита, урон, опыт, добыча), пишутся у префаба всегда и не наследуются.
-- Враг без `health` собирается из слоёв: голый враг, броня, оружие, и обязательно с ролью `role`. Так собраны почти все бойцы первого акта. Правила и команды `enemy` и `suggest`: [генератор врагов](../../tools/assets/docs/enemies.md).
+- Враг без `health` собирается из слоёв: голый враг, броня, оружие, и обязательно с ролью `role`. Так собраны почти все бойцы первого акта. Правила и команды `enemy` и `suggest`: [генератор врагов](../../tools/AssetToolbox/docs/enemies.md).
   Движок узнаёт таких врагов по таблице `LayeredEnemies` в `tables.lua` и считает их удар оружием по формуле героя.
 - У остальных здоровье и урон это числа мода, сложность складывает сборщик. Здоровье: общее правило `rules/enemies.json` × вид (`kindHealth`)
   × личная поправка (`ownHealth`). Урон: общий процент × `kindDamage` × `ownDamage`. Поверх всего раздел `waiting`. [Нынешние числа](../engine/act-1-balance.md#враги-которые-ждут). `"commonRules": false` отключает всё, кроме `waiting`.
 - `heroBlow` у вида: каким ударом бьёт герой в расчёте роли, 0 колющим, 1 рубящим, 2 дробящим. У скелетов и орков Урука 1: колющее они держат.
-- `faction` у врага и `acts` у материала и формы оружия нужны только подбору вещей, [как их ставить](../../tools/assets/docs/enemies.md#фракция-и-акт).
+- `faction` у врага и `acts` у материала и формы оружия нужны только подбору вещей, [как их ставить](../../tools/AssetToolbox/docs/enemies.md#фракция-и-акт).
 - Норма добычи берётся по ступени `tier` из того же файла. `lootNorm` у префаба пишут только исключениям, например вожакам.
 - Адрес `build:` в `properties.json`: свойство нужно только сборщику, в игру уходит уже посчитанное число.
 - `body` это тело вида: модель, скорость, звуки, части тела. Оно задаётся у основы и вида, у префаба его нет.

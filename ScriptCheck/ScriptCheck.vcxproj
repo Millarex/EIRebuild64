@@ -40,7 +40,7 @@
   </ItemGroup>
   <Target Name="ScriptCheckBuildInputs" BeforeTargets="ClCompile">
     <MakeDir Directories="$(IntDir)" />
-    <!-- build-task.ps1 builds outside Git and passes the source commit explicitly. -->
+    <!-- Pass ScriptCheckCommit when building outside Git. -->
     <Exec Condition="'$(ScriptCheckCommit)' == ''" WorkingDirectory="$(ScriptCheckRoot)" Command="git -c safe.directory=&quot;$(ScriptCheckRoot)&quot; describe --always --abbrev=12 --dirty --exclude=* &gt; &quot;$(IntDir)compiler-commit.txt&quot;" />
     <ReadLinesFromFile Condition="'$(ScriptCheckCommit)' == ''" File="$(IntDir)compiler-commit.txt"><Output TaskParameter="Lines" PropertyName="ScriptCheckCommit" /></ReadLinesFromFile>
     <Error Condition="'$(ScriptCheckCommit)' == ''" Text="Cannot identify ScriptCheck source commit" />

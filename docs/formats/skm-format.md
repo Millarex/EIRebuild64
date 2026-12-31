@@ -24,8 +24,7 @@ is retained; no projection to legacy fixed BON or uniform quaternion scale.
 All integers and floats are little endian. Both formats have four-byte magic
 and u32 version. Reader limits, identities, counts, finite values, hierarchies,
 phase order, clip hashes and exact payload lengths are checked before use.
-`skm_asset.h` is the canonical binary reader. `tools/skm_probe.cpp` exercises
-that production reader without a device. Resource-store PAK decoding remains
+`skm_asset.h` is the canonical binary reader. Resource-store PAK decoding remains
 responsible for archive decompression and integrity.
 
 SKC version 2 encodes each float32 factor's bit pattern as unsigned modulo-2^32

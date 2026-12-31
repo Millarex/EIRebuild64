@@ -147,7 +147,7 @@ restore is used. OwnedRenderer/D3D12Sdk.props defines the build paths.
   LICENSE.txt and the existing NVIDIA attribution/distribution obligations
   apply to both. The author calls NGX directly, with no Streamline dependency.
 
-The build-task runtime DLL list includes all three FidelityFX DLLs and DLSS-G.
+The runtime DLL list includes all three FidelityFX DLLs and DLSS-G.
 Application output contains SDK licenses. A distributed kit must also carry
 the complete licenses above, including the existing NVIDIA DLSS license.
 Source/build integration is staged. Host executor and NGX transport adaptation

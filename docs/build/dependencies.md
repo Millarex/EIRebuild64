@@ -11,5 +11,3 @@
 
 Для анализа в CLion выбери локально сгенерированный compile_commands.json и выполни **Load Compilation Database Project**. Локальные абсолютные пути в этой базе зависят
 от машины. Для сборки используй [команду проекта](../../BUILD.md).
-
-Диагностическая утилита [resolve-pdb.cpp](../../tools/resolve-pdb.cpp) пока привязана к DLL DIA SDK от VS 2022 Build Tools. Она не входит в локальную сборку движка.

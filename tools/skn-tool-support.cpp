@@ -1,4 +1,4 @@
-﻿// The converter never loads terrain or records runtime diagnostics.
+// The converter never loads terrain or records runtime diagnostics.
 #include "owned_asset_loader.h"
 #include "owned_resource_runtime.h"
 #define CGLTF_IMPLEMENTATION

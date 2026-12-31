@@ -40,7 +40,8 @@
 
 - [Данные игры: где что лежит и как менять](architecture/game-data.md), план принят, враги, материалы и оружие уже собираются из `Assets/`
 - [Где правила баланса живут сейчас](engine/balance-config.md)
-- [Утилита данных: сборщик JSON и генератор врагов](../tools/assets/docs/README.md), своя дока и roadmap рядом с ней
+- [AssetToolbox: сборщик JSON, генератор врагов, просмотр карт и архивов мода](../tools/AssetToolbox/docs/README.md)
+- [Все инструменты репозитория](../tools/README.md)
 
 - [Владение предметами и индексы менеджера](engine/owner-membership.md)
 - [Геймпад и XInput](engine/GAMEPAD.md)
@@ -54,7 +55,7 @@
 - [Как бойцы ходят и встают вокруг цели](engine/crowd.md)
 - [Анимация старых моделей и плавная смена движений](engine/animation.md)
 - [Журнал навигации: почему боец не пошёл](engine/navigation-journal.md)
-- [Незаконченные механики: верховая езда, приручение, Charm](engine/unfinished-mechanics.md)
+- [Незаконченные механики: приручение, Charm](engine/unfinished-mechanics.md)
 - [Физика осколков на GPU](engine/physics-fx.md)
 - [Поиск пути, бюджет и повторные запросы](engine/navigation-queries.md)
 - [Длинный маршрут в Развалинах, столкновения и ближний бой](research/navigation-and-collisions.md)

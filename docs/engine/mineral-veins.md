@@ -36,7 +36,7 @@
 | Сбор и выработка | `CLeverObject::ApplyScience`, `SpendVein` |
 | Смена текстуры на клиенте | `CObject3DClientSpecific::ReplacePrimaryTexture` |
 | Материал, отметка о сборе | `RegisterVeins`, `RetireLootedObject` в `Game/Items/ModRegisteredLoot.inl` |
-| Сборщик | `tools/assets/Veins.cs` |
+| Сборщик | `tools/AssetToolbox/Veins.cs` |
 
 В журнале: `mineral_veins count=…` при запуске, `vein_placed` на загрузке карты, `RegisterLoot registered`, `activated`, `granted` при сборе.
 Ошибки `vein_wrong_model` и `vein_missing` означают, что номер в списке не тот.
