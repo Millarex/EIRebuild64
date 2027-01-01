@@ -306,7 +306,7 @@ public sealed partial class AssetSet
                 RowsChanged = true;
             }
             // У автора есть одноимённые строки. Их различают закреплённые GUID и номера.
-            foreach (var twins in ordered.GroupBy(asset => asset.RowName, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1 && (kind is not ("spells" or "runes") || group.Any(row => row.Game is null))))
+            foreach (var twins in ordered.GroupBy(asset => asset.RowName, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1 && (kind is not ("spells" or "runes" or "armor" or "quick") || group.Any(row => row.Game is null))))
                 problems.Error(twins.Last().Where, $"имя {twins.Key} уже занято: {twins.First().Where}");
             assets[kind] = ordered;
         }

@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace EIRebuild64.AssetToolbox;
 
 /// <summary>Команды enemy и suggest: печатают врага и вещи для него, в Assets ничего не пишут.</summary>
-public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
+public sealed class EnemyCommands(AssetSet assets)
 {
     public const string Usage = """
           enemy враг         карточка врага, собранного из слоёв: здоровье, удар, цена боя
@@ -18,7 +18,7 @@ public sealed class EnemyCommands(AssetSet assets, AuthorFiles author)
         """;
     static readonly string[] CardKeys = ["--role", "--kind"], SuggestKeys = [.. CardKeys, "--act", "--weapon", "--second", "--wears"];
 
-    readonly ItemCatalog items = new(assets, author.Items);
+    readonly ItemCatalog items = new(assets);
     static string Text(Asset asset, string key) => asset.Values[key].GetString()!;
 
     public string Run(string command, IReadOnlyList<string> arguments)

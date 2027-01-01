@@ -146,7 +146,7 @@ public sealed class AssetsTests : IDisposable
         var path = Path.Combine(Path.GetDirectoryName(Workspace.Source)!, "tests", "unit", "act1_enemies.inc");
         var old = File.ReadAllLines(path);
         var fresh = new AssetSet(work.Assets, new Problems()); // после сборки враги уже превращены в готовые числа
-        var layers = new EnemyLayers(fresh, new ItemCatalog(fresh, author.Items));
+        var layers = new EnemyLayers(fresh, new ItemCatalog(fresh));
         static string Short(double value) => Math.Round(value, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) is var text && text.Contains('.') ? text + "f" : text;
         static string Row(string macro, params object[] cells) => $"{macro}({string.Join(", ", cells.Select(cell => cell is string text ? text : Short(Convert.ToDouble(cell))))})";
         List<string> enemies = [], armed = [], roles = [];

@@ -128,7 +128,7 @@ public sealed record FieldAddress(string File, byte Table, byte Field, byte? Nes
 /// <summary>Справочник свойств: разделы units, body, materials и weapons.</summary>
 public sealed class PropertyTable
 {
-    public static readonly string[] RowSections = ["materials", "weapons", "spells", "runes"];
+    public static readonly string[] RowSections = ["materials", "weapons", "spells", "runes", "armor", "quick", "questItems", "loot"];
     public static readonly string[] Sections = ["units", "body", .. RowSections];
     readonly Dictionary<string, List<Property>> sections = [];
 

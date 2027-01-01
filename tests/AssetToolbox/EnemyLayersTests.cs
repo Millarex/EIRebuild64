@@ -70,7 +70,7 @@ public sealed class EnemyLayersTests : IDisposable
     public void HeroOfTheFightHitsLikeTheHeroOfTheGame() // голый удар героя идёт без надбавки сложности: 24,3 × 80%
     {
         var (assets, author, _) = work.Build();
-        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets));
         var orc = assets["prefabs"].First(asset => asset.Game == Haru);
         var enemy = layers.Assemble(orc, Outfit.Of(orc), "equal", 110);
         Assert.Equal(24.3f * .8f, (enemy.Hero.Low + enemy.Hero.High) / 2, .01f);
@@ -101,7 +101,7 @@ public sealed class EnemyLayersTests : IDisposable
     public void HideAndArmorAddUpAndTheSameItemHitsWithStrength()
     {
         var (assets, author, _) = work.Build();
-        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets));
         var orc = assets["prefabs"].First(asset => asset.Game == Haru);
         var club = new Outfit("bone club.decayed bones", "", Fur);
         var plain = layers.Assemble(orc, club, "equal", 110).Body;
@@ -200,7 +200,7 @@ public sealed class EnemyLayersTests : IDisposable
     public void HeavyArmorAndShieldTakeDodge()
     {
         var (assets, author, _) = work.Build();
-        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets));
         var orc = assets["prefabs"].First(asset => asset.Game == Haru);
         float Dodge(string shield, params string[] wears) => layers.Assemble(orc, new("bone club.decayed bones", shield, wears), "equal", 110).Body.Dodge;
         var bare = Dodge("");
@@ -244,7 +244,7 @@ public sealed class EnemyLayersTests : IDisposable
     string Command(string command, params string[] arguments)
     {
         var assets = new AssetSet(work.Assets, new Problems());
-        return new EnemyCommands(assets, new AuthorFiles(work.Assets)).Run(command, arguments);
+        return new EnemyCommands(assets).Run(command, arguments);
     }
 
     [Fact]
@@ -263,7 +263,7 @@ public sealed class EnemyLayersTests : IDisposable
     public void SuggestionsComeFromTheFactionAndFitTheRole()
     {
         var (assets, author, _) = work.Build();
-        var items = new ItemCatalog(assets, author.Items);
+        var items = new ItemCatalog(assets);
         var layers = new EnemyLayers(assets, items);
         var orc = assets["prefabs"].First(asset => asset.Game == Haru);
         var result = Assert.Single(new EnemyOutfitter(assets, items, layers).Suggest(orc, "equal", 110, 1, new()));
@@ -284,14 +284,15 @@ public sealed class EnemyLayersTests : IDisposable
         EditPrefab(Orcs, Haru, orc => orc["faction"] = "");
         Assert.Throws<AssetException>(() => Command("suggest", Haru, "--role", "equal"));
         var (assets, author, _) = work.Build();
-        var items = new ItemCatalog(assets, author.Items);
+        var items = new ItemCatalog(assets);
         var orc = assets["prefabs"].First(asset => asset.Game == Haru);
         var result = Assert.Single(new EnemyOutfitter(assets, items, new EnemyLayers(assets, items)).Suggest(orc, "equal", 110, 1, new()));
         Assert.NotEmpty(result.Found);
         Assert.All(result.Found, each =>
         {
             var (form, material) = items.Weapon(each.Enemy.Outfit.Weapon)!.Value;
-            Assert.All(new[] { form, material }.Concat(each.Enemy.Outfit.Wears.Select(name => items.Wear(name)!.Value.Material)),
+            var armor = each.Enemy.Outfit.Wears.Select(name => items.Wear(name)!.Value);
+            Assert.All(new[] { form, material }.Concat(armor.SelectMany(item => new[] { item.Form.Blueprint, item.Material })),
                 item => Assert.Contains(1, item.Values["acts"].EnumerateArray().Select(act => act.GetInt32())));
         });
     }
@@ -309,7 +310,7 @@ public sealed class EnemyLayersTests : IDisposable
     public void HandsOfAPairStrikeInTurnAndFaster()
     {
         var (assets, author, _) = work.Build();
-        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets));
         var orc = assets["prefabs"].First(asset => asset.Game == Haru);
         Fighter With(string right, string left) => layers.Assemble(orc, new(right, left, Fur), "equal", 110).Body;
         const string Sword = "bone sword.decayed bones", Axe = "bone axe.decayed bones";
@@ -333,7 +334,7 @@ public sealed class EnemyLayersTests : IDisposable
         Assert.Contains("руки бьют по очереди", text);
 
         var (assets, author, _) = work.Build();
-        var items = new ItemCatalog(assets, author.Items);
+        var items = new ItemCatalog(assets);
         var layers = new EnemyLayers(assets, items);
         var orc = assets["prefabs"].First(asset => asset.Game == "GZOrcMaleF5");
         var tried = new EnemyOutfitter(assets, items, layers).Suggest(orc, "equal", 110, null, new("bone sword.decayed bones"));

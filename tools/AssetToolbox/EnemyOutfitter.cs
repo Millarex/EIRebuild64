@@ -83,8 +83,8 @@ public sealed class EnemyOutfitter(AssetSet assets, ItemCatalog items, EnemyLaye
         return new([.. Pairs(forms, materials)],
             [.. Shields(near).Where(name => items.Weapon(name) is var (form, material) && Marked(form) && Marked(material))],
             [.. InPairs(near).Where(Marked)],
-            // Чертежи брони ещё не в Assets, поэтому акт брони видно только по материалу.
-            [.. Sets(near).Where(set => set.All(name => items.Wear(name) is { } item && Marked(item.Material)))]);
+
+            [.. Sets(near).Where(set => set.All(name => items.Wear(name) is { } item && Marked(item.Form.Blueprint) && Marked(item.Material)))]);
     }
 
     static IEnumerable<(Asset Form, Asset Material)> Pairs(IEnumerable<Asset> forms, Asset[] materials) =>

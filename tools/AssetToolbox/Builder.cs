@@ -29,6 +29,7 @@ public sealed record BuildOutput(byte[] Units, byte[] Items, byte[] Tables, byte
 public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problems problems)
 {
     const byte Species = 2, Prefabs = 3, Materials = 1, Weapons = 2;
+    internal static readonly string[] ItemSections = ["armor", "quick", "questItems", "loot"];
 
     public BuildOutput Build()
     {
@@ -39,6 +40,11 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         spells.Replace(2, assets["runes"].Select(asset => Record(asset, "runes")));
         items.Replace(Materials, assets["materials"].Select(asset => Record(asset, "materials")));
         items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
+        for (byte table = 3; table <= 6; table++)
+        {
+            var section = ItemSections[table - 3];
+            items.Replace(table, assets[section].Select(asset => Record(asset, section)));
+        }
         CheckItemNames(units, items);
         CheckRoles();
         problems.ThrowIfAny();
@@ -55,7 +61,7 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
     {
         var layered = assets["prefabs"].Where(asset => asset.Layered).ToArray();
         if (layered.Length == 0) return;
-        var layers = new EnemyLayers(assets, new ItemCatalog(assets, author.Items));
+        var layers = new EnemyLayers(assets, new ItemCatalog(assets));
         foreach (var asset in layered)
         {
             var outfit = Outfit.Of(asset);
@@ -85,6 +91,8 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         var numbers = new SortedDictionary<byte, SortedDictionary<int, byte[]>>();
         foreach (var property in assets.Properties[section].Where(property => property.InBase))
         {
+            // Поле 28 есть только у некоторых амулетов мода.
+            if (section == "quick" && property.Key == "extra" && asset.Values["extra"].GetString() == "") continue;
             var value = section == "units" && property.Key == "health" ? JsonSerializer.SerializeToElement(assets.Rules.Health(asset)) : asset.Values[property.Key];
             foreach (var (address, data) in property.Fields.Zip(property.Encode(value)))
             {

@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "defaults",
+    "groups"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Основное. Класс оружия"
+        },
+        "typeId": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Основное. Номер класса"
+        },
+        "materialType": {
+          "type": "string",
+          "description": "Основное. Род материала"
+        },
+        "materialIndex": {
+          "type": "integer",
+          "description": "Служебное. Номер рода материала"
+        },
+        "texture": {
+          "type": "integer",
+          "description": "Внешность. Номер текстуры"
+        },
+        "texture2": {
+          "type": "integer",
+          "description": "Внешность. Второй номер текстуры"
+        },
+        "price": {
+          "type": "number",
+          "description": "Основное. Цена"
+        },
+        "weight": {
+          "type": "number",
+          "description": "Основное. Вес"
+        },
+        "size": {
+          "type": "number",
+          "description": "Основное. Размер"
+        },
+        "mana": {
+          "type": "number",
+          "description": "Магия. Запас маны"
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Гнёзда для заклинаний"
+        },
+        "durability": {
+          "type": "number",
+          "description": "Основное. Прочность"
+        },
+        "components": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Основное. Сколько материала нужно"
+        },
+        "shops": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Торговля. В каких лавках продаётся"
+        },
+        "deconstructable": {
+          "type": "boolean",
+          "description": "Торговля. Можно разобрать"
+        },
+        "itemType": {
+          "type": "integer",
+          "description": "Предмет. Вид"
+        },
+        "skill": {
+          "type": "integer",
+          "description": "Предмет. Навык"
+        },
+        "damage": {
+          "type": "number",
+          "description": "Предмет. Урон"
+        },
+        "damageType": {
+          "type": "integer",
+          "description": "Предмет. Тип урона"
+        },
+        "spell": {
+          "type": "string",
+          "description": "Предмет. Заклинание"
+        },
+        "manualSkills": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Предмет. Ручные навыки"
+        },
+        "autoSkills": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 8,
+          "maxItems": 8,
+          "description": "Предмет. Автонавыки"
+        },
+        "extra": {
+          "type": "string",
+          "description": "Предмет. Дополнительные параметры"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "items"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Подпись группы"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          },
+          "defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Основное. Класс оружия"
+              },
+              "typeId": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Номер класса"
+              },
+              "materialType": {
+                "type": "string",
+                "description": "Основное. Род материала"
+              },
+              "materialIndex": {
+                "type": "integer",
+                "description": "Служебное. Номер рода материала"
+              },
+              "texture": {
+                "type": "integer",
+                "description": "Внешность. Номер текстуры"
+              },
+              "texture2": {
+                "type": "integer",
+                "description": "Внешность. Второй номер текстуры"
+              },
+              "price": {
+                "type": "number",
+                "description": "Основное. Цена"
+              },
+              "weight": {
+                "type": "number",
+                "description": "Основное. Вес"
+              },
+              "size": {
+                "type": "number",
+                "description": "Основное. Размер"
+              },
+              "mana": {
+                "type": "number",
+                "description": "Магия. Запас маны"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Гнёзда для заклинаний"
+              },
+              "durability": {
+                "type": "number",
+                "description": "Основное. Прочность"
+              },
+              "components": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Основное. Сколько материала нужно"
+              },
+              "shops": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Торговля. В каких лавках продаётся"
+              },
+              "deconstructable": {
+                "type": "boolean",
+                "description": "Торговля. Можно разобрать"
+              },
+              "itemType": {
+                "type": "integer",
+                "description": "Предмет. Вид"
+              },
+              "skill": {
+                "type": "integer",
+                "description": "Предмет. Навык"
+              },
+              "damage": {
+                "type": "number",
+                "description": "Предмет. Урон"
+              },
+              "damageType": {
+                "type": "integer",
+                "description": "Предмет. Тип урона"
+              },
+              "spell": {
+                "type": "string",
+                "description": "Предмет. Заклинание"
+              },
+              "manualSkills": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Предмет. Ручные навыки"
+              },
+              "autoSkills": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 8,
+                "maxItems": 8,
+                "description": "Предмет. Автонавыки"
+              },
+              "extra": {
+                "type": "string",
+                "description": "Предмет. Дополнительные параметры"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Постоянный GUID. У копии должен быть новый"
+                },
+                "game": {
+                  "type": "string",
+                  "description": "Имя в исходном моде. У нового ассета его нет"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Подпись по-русски"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Пояснение"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Основное. Класс оружия"
+                },
+                "typeId": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Основное. Номер класса"
+                },
+                "materialType": {
+                  "type": "string",
+                  "description": "Основное. Род материала"
+                },
+                "materialIndex": {
+                  "type": "integer",
+                  "description": "Служебное. Номер рода материала"
+                },
+                "texture": {
+                  "type": "integer",
+                  "description": "Внешность. Номер текстуры"
+                },
+                "texture2": {
+                  "type": "integer",
+                  "description": "Внешность. Второй номер текстуры"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Основное. Цена"
+                },
+                "weight": {
+                  "type": "number",
+                  "description": "Основное. Вес"
+                },
+                "size": {
+                  "type": "number",
+                  "description": "Основное. Размер"
+                },
+                "mana": {
+                  "type": "number",
+                  "description": "Магия. Запас маны"
+                },
+                "slots": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Гнёзда для заклинаний"
+                },
+                "durability": {
+                  "type": "number",
+                  "description": "Основное. Прочность"
+                },
+                "components": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Основное. Сколько материала нужно"
+                },
+                "shops": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Торговля. В каких лавках продаётся"
+                },
+                "deconstructable": {
+                  "type": "boolean",
+                  "description": "Торговля. Можно разобрать"
+                },
+                "itemType": {
+                  "type": "integer",
+                  "description": "Предмет. Вид"
+                },
+                "skill": {
+                  "type": "integer",
+                  "description": "Предмет. Навык"
+                },
+                "damage": {
+                  "type": "number",
+                  "description": "Предмет. Урон"
+                },
+                "damageType": {
+                  "type": "integer",
+                  "description": "Предмет. Тип урона"
+                },
+                "spell": {
+                  "type": "string",
+                  "description": "Предмет. Заклинание"
+                },
+                "manualSkills": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Предмет. Ручные навыки"
+                },
+                "autoSkills": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 8,
+                  "maxItems": 8,
+                  "description": "Предмет. Автонавыки"
+                },
+                "extra": {
+                  "type": "string",
+                  "description": "Предмет. Дополнительные параметры"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

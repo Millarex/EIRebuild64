@@ -1,31 +1,33 @@
-using System.Buffers.Binary;
 using System.Text.RegularExpressions;
 
 namespace EIRebuild64.AssetToolbox;
 
-/// <summary>Форма брони из базы автора. Броня ещё не переехала в Assets. Outer защищает голову и корпус, Inner руки и ноги: база × доля по типу урона.</summary>
-public sealed record ArmorForm(string Name, string Slot, string MaterialType, int Texture, float Weight, int Components, float[] Outer, float[] Inner);
+/// <summary>Форма брони из Assets. Outer защищает голову и корпус, Inner руки и ноги: база × доля по типу урона.</summary>
+public sealed record ArmorForm(string Name, string Slot, string MaterialType, int Texture, float Weight, int Components, float[] Outer, float[] Inner, Asset Blueprint);
 
 /// <summary>Вещи по имени вида «форма.материал[заклинания]».</summary>
 public sealed partial class ItemCatalog
 {
     [GeneratedRegex(@"\s*[\[{].*$")] private static partial Regex Suffix();
 
-    const byte Armor = 3;
     readonly Dictionary<string, Asset> weapons, materials;
     readonly Dictionary<string, ArmorForm> armor = new(StringComparer.OrdinalIgnoreCase);
 
-    public ItemCatalog(AssetSet assets, byte[] authorItems)
+    public ItemCatalog(AssetSet assets)
     {
         weapons = assets["weapons"].ToDictionary(asset => asset.RowName, StringComparer.OrdinalIgnoreCase);
         materials = assets["materials"].ToDictionary(asset => asset.RowName, StringComparer.OrdinalIgnoreCase);
-        foreach (var (_, data) in new Database(authorItems).Table(Armor))
+        foreach (var asset in assets["armor"])
         {
-            var fields = Tlv.Read(data).ToDictionary(field => field.Id, field => field.Data);
-            int Whole(byte field) => BinaryPrimitives.ReadInt32LittleEndian(fields[field]);
-            // Число защиты, за ним доли семи типов урона.
-            float[] Absorption(byte field) => [.. Enumerable.Range(1, Fighter.Types).Select(type => BinaryPrimitives.ReadSingleLittleEndian(fields[field]) * BinaryPrimitives.ReadSingleLittleEndian(fields[field].AsSpan(type * 4)))];
-            var form = new ArmorForm(Tlv.String(fields[0]), Tlv.String(fields[1]), Tlv.String(fields[3]), Whole(5), BinaryPrimitives.ReadSingleLittleEndian(fields[8]), Whole(13), Absorption(21), Absorption(22));
+            var fields = asset.Values;
+            float[] Absorption(string key)
+            {
+                var values = fields[key];
+                return [.. Enumerable.Range(1, Fighter.Types).Select(type => values[0].GetSingle() * values[type].GetSingle())];
+            }
+            var form = new ArmorForm(asset.RowName, fields["type"].GetString()!, fields["materialType"].GetString()!,
+                fields["texture"].GetInt32(), fields["weight"].GetSingle(), fields["components"].GetInt32(),
+                Absorption("outer"), Absorption("inner"), asset);
             armor.TryAdd(form.Name, form);
         }
     }

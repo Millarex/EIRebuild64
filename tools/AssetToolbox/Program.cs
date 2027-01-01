@@ -46,7 +46,7 @@ try
     if (aboutEnemy)
     {
         // До сборки: она заменяет слои готовыми числами.
-        Console.Write(new EnemyCommands(assets, author).Run(command, arguments[1..]));
+        Console.Write(new EnemyCommands(assets).Run(command, arguments[1..]));
         return 0;
     }
     var output = new Builder(assets, author, problems).Build();

@@ -13,6 +13,10 @@ public static class Comparison
         CompareTable(result, assets, "units", new Database(author.Units), new Database(ours.Units), 3);
         CompareTable(result, assets, "materials", new Database(author.Items), new Database(ours.Items), 1);
         CompareTable(result, assets, "weapons", new Database(author.Items), new Database(ours.Items), 2);
+        var oldItems = new Database(author.Items);
+        var newItems = new Database(ours.Items);
+        for (byte table = 3; table <= 6; table++)
+            CompareTable(result, assets, Builder.ItemSections[table - 3], oldItems, newItems, table);
         var original = new Database(author.Spells);
         var built = new Database(ours.Spells);
         CompareTable(result, assets, "spells", original, built, 1);
