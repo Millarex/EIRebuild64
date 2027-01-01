@@ -1,5 +1,6 @@
 #pragma once
 #include "../Core/Difficulty.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Rpg/RPGSystem.h"
 #include "../Magic/SpellSystem.h"
 #include "../Rpg/PerkDatabase.h"
@@ -28,7 +29,7 @@ inline CString Quick(const CString& name,int type,const CSpell* spell,const SRPG
  if(type==IDB_WAND){
   row.Format("%s %d/%d (%d)\n",(LPCSTR)labels[MANA],int(mp),int(maxMP),int(s.GetManaCost()));text+=row;
   if(!s.GetPrototype()->bRuneAllowed[SDBAR_EFFECT])row.Format("%s %s  ",(LPCSTR)labels[EFFECT],(LPCSTR)labels[FIXEDEFF]);
-  else row.Format("%s %.1f  ",(LPCSTR)labels[EFFECT],(s.GetPower()+additional)*(Attacking(s)?SkillModifier(stats,s):1.0f));text+=row;
+  else row.Format("%s %.1f  ",(LPCSTR)labels[EFFECT],(s.GetPower()+additional)*(!NewCombat::Enabled() && Attacking(s)?SkillModifier(stats,s):1.0f));text+=row;
   if(s.GetSpeed()<1.f)row.Format("%s %s \n",(LPCSTR)labels[SPEED],(LPCSTR)labels[INSTANT]);
   else row.Format("%s %d \n",(LPCSTR)labels[SPEED],int(s.GetSpeed()));text+=row;
   row.Format("%s %d%s  ",(LPCSTR)labels[RANGE],int(s.GetRange()),(LPCSTR)labels[METERS]);text+=row;
@@ -69,7 +70,7 @@ inline CString Weapon(const WeaponInput& in){
  int hp=0;if(!in.broken&&Durability(in.hp,in.maxHP,hp)){row.Format("%s %d%%\n",(LPCSTR)in.hpLabel,hp);text+=row;}
  if(in.spell&&in.stats){
   const auto& spell=*in.spell;row.Format("%s %s\n",(LPCSTR)in.spellLabel,(LPCSTR)in.spellName);text+=row;
-  if(Attacking(spell))row.Format("%s %.0f %s\n",(LPCSTR)in.damage,spell.GetPower()*Difficulty::HeroDamage(in.difficulty)*SkillModifier(*in.stats,spell),(LPCSTR)in.spellDamageType);
+  if(Attacking(spell))row.Format("%s %.0f %s\n",(LPCSTR)in.damage,spell.GetPower()*(NewCombat::Enabled()?1.f:Difficulty::HeroDamage(in.difficulty)*SkillModifier(*in.stats,spell)),(LPCSTR)in.spellDamageType);
   else row.Format("%s %.0f\n",(LPCSTR)in.effectLabel,spell.GetPower());text+=row;
   row.Format("%s %d/%d (%d)\n",(LPCSTR)in.manaLabel,int(in.mp),int(in.maxMP),int(spell.GetManaCost()));text+=row;
  }

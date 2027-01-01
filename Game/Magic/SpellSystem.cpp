@@ -90,6 +90,14 @@ CSpell *CSpell::Duplicate(CSpellManager *pSpellManager) const
     return pSpell;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+static DWORD BaseCastActions(const SSDBSpellPrototype& prototype)
+{
+    const char* code = prototype.GetCodeName();
+    if (NewCombat::Enabled() && (!strcmp(code,"arrow") || !strcmp(code,"lightning") || !strcmp(code,"acid_ray")))
+        return DWORD(NewCombat::Current().arrowActions);
+    return prototype.dwActions;
+}
+
 BOOL CSpell::Setup(const SSDBSpellPrototype *pPrototype)
 {
     // setup main spell's data
@@ -103,7 +111,7 @@ BOOL CSpell::Setup(const SSDBSpellPrototype *pPrototype)
     fpManaCost = pPrototype->fpMana;
     dwSlots = pPrototype->dwSlots;
     fpPrice = pPrototype->fpPrice;
-    dwActions = pPrototype->dwActions;
+    dwActions = BaseCastActions(*pPrototype);
     dwComplexity = pPrototype->dwComplexity;
     // setup spell effects
     effect.nVisStrength = 0x10;
@@ -351,7 +359,7 @@ BOOL CSpellContainer::Recalculate()
     spell.fpManaCost = pPrototype->fpMana;
     spell.dwSlots = pPrototype->dwSlots;
     spell.fpPrice = pPrototype->fpPrice;
-    spell.dwActions = pPrototype->dwActions;
+    spell.dwActions = BaseCastActions(*pPrototype);
 
     spell.effect.nVisStrength = 0x10;
     spell.effect.nSpellID = theSpellDatabase.spells.GetEntryIndex(GetPrototype()->GetCodeName());

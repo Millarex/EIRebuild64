@@ -474,14 +474,20 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
         SRPGAttackPortion portion;
         const bool lasting = type == ModTactical::Continuous;
         if (!PortionOf(*spell, lasting, portion)) continue;
+        const auto reading = ModSpells::Reading(stats, *spell);
+        portion.fpDamage *= reading.power;
         act.damage = SpellDamage(enemy, hero, target, portion);
+        if (reading.error > 0) {
+            portion.fpDamage *= .5f;
+            act.damage += reading.error * .01f * (SpellDamage(enemy, hero, target, portion) - act.damage);
+        }
         act.seen = act.damage;
         if (lasting) {
             // Из облака и стены герой уходит: как и ИИ, считаем половину срока.
             act.damage *= (float(spell->GetDuration()) / float(mask + 1)) * .5f;
             act.seen *= float(spell->GetDuration() / 4 / 2);
         }
-        act.time = float(mod->CombatSetting("UsePrototypeActionsForMobCast")
+        act.time = float(NewCombat::Enabled() || mod->CombatSetting("UsePrototypeActionsForMobCast")
             ? ModSpells::CastTime(stats, spell, unit.GetOwner() != nullptr, theSettings.nDifficultyLevel)
             : Float2Int(spell->GetActionPoints() * 15 / stats.action.fpEffectiveValue));
         acts.push_back(act);

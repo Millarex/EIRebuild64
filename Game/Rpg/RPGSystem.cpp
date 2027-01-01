@@ -2005,6 +2005,11 @@ float SRPGUnitStats::GetBaseMagicSkill(ERPGMagicSubtypes subtype) const
     return fBaseSkill;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+int SRPGUnitStats::GetAvailableComplexity(ERPGMagicSubtypes subtype) const
+{
+    return NewCombat::Enabled() ? NewCombat::SpellLimit : MINT(GetMagicSkill(subtype));
+}
+
 float SRPGUnitStats::GetMagicSkill(ERPGMagicSubtypes subtype) const
 {
     if (subtype == RPGMST_DIVINATION)

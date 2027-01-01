@@ -5,10 +5,14 @@
 
 // Active addon39454a3 FormSpellInfo. Camp UI deliberately differs from mission UI.
 namespace ModCampSpellInfo {
-struct Values { float manaBonus, basePower, powerBonus, castBonus; };
+struct Values { float manaBonus, basePower, powerBonus, castBonus; float power = 1, error = 0; };
 inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
                         float additional, int difficulty, bool ctrl)
 {
+    if (NewCombat::Enabled()) {
+        const auto v = ModSpellTooltip::Calculate(stats, spell, additional, stats.cIntelligence, difficulty);
+        return {0, v.effect, 0, v.castSeconds - spell.GetActionPoints() / 15.f, v.power, v.error};
+    }
     const int subtype = spell.GetMagicSubtype();
     float baseSkill = 0;
     if (subtype >= RPGMST_FIRE && subtype <= RPGMST_ACID)
@@ -61,6 +65,7 @@ inline CString Effect(const Values &v)
 inline CString Cast(const CSpell &spell, const Values &v)
 {
     CString text;
+    if (NewCombat::Enabled()) { text.Format("%.1f", spell.GetActionPoints() / 15.f + v.castBonus); return text; }
     if (v.castBonus != 0) text.Format("%.1f%.1f", spell.GetActionPoints() / 15.f, v.castBonus);
     else text.Format("%.1f", spell.GetActionPoints() / 15.f);
     return text; // Retain the source's concatenation, including positive corrections.

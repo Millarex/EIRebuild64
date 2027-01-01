@@ -11,7 +11,7 @@
 
 // Active addon CI3DObjectSpells::SetUnit (source 39454a3), UI calculations only.
 namespace ModSpellTooltip {
-struct Values { float mana, effect, castSeconds; };
+struct Values { float mana, effect, castSeconds; float power = 1, error = 0; };
 inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
                         float additionalEffect, float manaIntelligence, int difficulty)
 {
@@ -44,6 +44,11 @@ inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
         throw std::runtime_error("Invalid spell tooltip head HP");
     if (stats.hls[0].state != RPGALS_NOTUSED)
         head = 0.6f + 0.4f * (float(stats.hls[0].wHP) / stats.hls[0].wMaxHP);
+    if (NewCombat::Enabled()) {
+        const auto reading = NewCombat::WeaveSpell(NewCombat::Current(), skill - float(spell.GetComplexity()));
+        const float time = spell.GetActionPoints() * action / head * caster / reading.speed;
+        return {spell.GetManaCost(), spell.GetPower() * reading.power, Float2Int(time) / 15.f, reading.power, reading.error};
+    }
     const float ticks = (spell.GetActionPoints() * action / head) * caster *
                         (difficulty > 0 ? 0.8f : 1.0f);
     const float mana = spell.GetManaCost() * (NewCombat::Enabled() ? 1.f : 25.0f / manaIntelligence);

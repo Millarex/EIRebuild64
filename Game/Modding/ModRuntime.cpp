@@ -485,11 +485,11 @@ nlohmann::json CheckEngineDispatch(CModPackage &package, lua_State *lua, const s
             }
             require(ModSpells::ExcludesUndead(SPELL_FILTER_UNDEAD,"unhusk")&&ModSpells::ExcludesUndead(SPELL_FILTER_UNDEAD,"unhuzf")&&ModSpells::ExcludesUndead(SPELL_FILTER_UNDEAD,"unhuzm")&&!ModSpells::ExcludesUndead(SPELL_FILTER_UNDEAD,"unhuma")&&!ModSpells::ExcludesUndead(0,"unhusk"),"Undead filter mismatch");
             CSpell spell;spell.Setup(&prototype);CUnitServer server;auto&st=*server.GetRPGStats();st={};st.action.fpEffectiveValue=15;st.hls[0].state=RPGALS_ACTIVE;st.hls[0].fpHP=st.hls[0].fpMaxHP=100;
-            require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel)==60,"Shared cast time mismatch");st.hls[0].fpHP=50;require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel)==75,"Head injury cast time");
-            require(ModSpells::CastTime(st,&spell,true,1)==60&&ModSpells::CastTime(st,&spell,true,0)==75,"Player difficulty cast time");
+            require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel,false)==60,"Shared cast time mismatch");st.hls[0].fpHP=50;require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel,false)==75,"Head injury cast time");
+            require(ModSpells::CastTime(st,&spell,true,1,false)==(NewCombat::Enabled()?75:60)&&ModSpells::CastTime(st,&spell,true,0,false)==75,"Player difficulty cast time");
             st.cPerks[21]=1;auto*perk=st.GetPerk(21);require(perk&&perk->nPerkExclusive==21,"Installed Caster perk identity");
-            require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel)==Float2Int(75*(1-perk->dwModifier*.01f)),"Caster perk not applied");
-            st.cPerks[21]=0;st.action.fpEffectiveValue=0;require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel)==0&&ModSpells::CastTime(st,nullptr,false,theSettings.nDifficultyLevel)==0,"Zero/null cast time");
+            require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel,false)==Float2Int(75*(1-perk->dwModifier*.01f)),"Caster perk not applied");
+            st.cPerks[21]=0;st.action.fpEffectiveValue=0;require(ModSpells::CastTime(st,&spell,false,theSettings.nDifficultyLevel,false)==0&&ModSpells::CastTime(st,nullptr,false,theSettings.nDifficultyLevel,false)==0,"Zero/null cast time");
             require(ModSpells::ItemCanCast(10,10)&&!ModSpells::ItemCanCast(9.99f,10),"Continuous item exact charge boundary");
             require(ModSpells::KillExperience(1,1)==3&&ModSpells::KillExperience(7.9f,2)==15&&ModSpells::DisplayExperience(7.9f)==7&&ModSpells::DisplayExperience(-7.9f)==-7,"Experience truncation/minimum");
             SRPGUnitStats earned={};earned.psIntelligence.fpEffectiveValue=25;earned.fpExperience=100;earned.fExpPenalty=-50;float multiplier=earned.GetExpMultiplier();earned.GainExperience(1);

@@ -56,6 +56,7 @@ float CUnitServer::ReadingGuard() const
 /////////////////////////////////////////////////////////////////////////////////////
 int CUnitServer::GetSpellCastTime(CSpell *pSpell)
 {
+    if (NewCombat::Enabled()) return ModSpells::CastTime(rpgUnitStats,pSpell,false,0,(curCommand.nQSpellNum & 0x80000000)==0);
     if(auto*mod=ModRuntime::Current())if(mod->CombatSetting("UsePrototypeActionsForMobCast"))return ModSpells::CastTime(rpgUnitStats,pSpell,lpUnit&&lpUnit->GetOwner(),theSettings.nDifficultyLevel);
     if (!pSpell)
         return 0;
@@ -165,7 +166,7 @@ bool CUnitServer::CanCastSpell(CSpell *pSpell, bool bCheckRPG)
     if(auto*mod=ModRuntime::Current()){ModSkills::Config config;if(bCheckRPG&&mod->SkillConfig(pSpell,config))return config.allowNpc&&mod->SkillReady(*lpUnit,pSpell,config,true);}
     SyncNpcMagicState();
     // lets check if this unit can cast the spell
-    if (pSpell && lpUnit->IsHero() && bCheckRPG &&
+    if (pSpell && (NewCombat::Enabled() || lpUnit->IsHero()) && bCheckRPG &&
         !rpgUnitStats.CanCastSpell(pSpell->GetMagicSubtype(), pSpell->GetComplexity()))
         return false;
     if (lpUnit->CheckFlag(UNIT_FEEBLED))
@@ -216,10 +217,14 @@ void CUnitServer::UsePotion(int nQSpellNum, CMapObject *pTarget, const CPlot3D &
 namespace {
 class ScopedRandomSpellPower {
 public:
-    ScopedRandomSpellPower(CSpell *spell, float limit)
-        : spell_(spell), original_(spell->GetPower()), active_(limit >= 0.0f)
+    ScopedRandomSpellPower(CSpell *spell, float limit, const SRPGUnitStats* caster)
+        : spell_(spell), original_(spell->GetPower()), active_(caster || limit >= 0.0f)
     {
-        if (active_)
+        if (caster) {
+            const auto reading = ModSpells::Reading(*caster, *spell);
+            const float roll = reading.error > 0 ? 100.f * rand() / (RAND_MAX + 1.f) : 100.f;
+            spell_->SetPower(original_ * reading.Result(roll));
+        } else if (active_)
         {
             const float roll = float(rand());
             spell_->SetPower(original_ +
@@ -322,7 +327,8 @@ void CUnitServer::UseSpell()
         {
             const CModPackage *mod = ModRuntime::Current();
             ScopedRandomSpellPower randomPower(
-                pSpell, mod ? mod->MagicRandomLimit() : -1.0f);
+                pSpell, NewCombat::Enabled() ? -1.f : (mod ? mod->MagicRandomLimit() : -1.f),
+                NewCombat::Enabled() && !pItem ? &rpgUnitStats : nullptr);
             pWS->CastSpell(pSpell, lpUnit, lpUnit->GetCP(), cmd.pTarget, ptCastTo);
         }
         CombatFeed::ReadingFinished(lpUnit, reading, true);

@@ -931,6 +931,7 @@ ModSpellTooltip::Values CModPackage::SpellTooltip(const SRPGUserUnitStats &stats
 
 void CModPackage::SpellTooltipOverrides(CUnit* server,ModSpellTooltip::Values& values,float& ticks)
 {
+ if(NewCombat::Enabled())return;
  ModSettingsPolicy::Tooltip(server!=nullptr,!NewCombat::Enabled() && CombatSetting("P100MCalcSpellManaCostTooltip")!=0,
   CombatSetting("P100MCalcSpellEffectTooltip")!=0,CombatSetting("P100MCalcSpellDurationTooltip")!=0,
   server?float(server->GetUserUnitStats()->cIntelligence):1.f,values.mana,values.effect,ticks,
@@ -1043,7 +1044,7 @@ void CModPackage::CampSpellLimits(int shop,int subtype,const std::vector<ModCamp
   maxMana=(std::max)(maxMana,int(CalcBaseMana(stats)));
   maxComplexity=(std::max)(limit,maxComplexity);
  }
- complexity=maxComplexity;mana=maxMana;
+ complexity=NewCombat::Enabled()?NewCombat::SpellLimit:maxComplexity;mana=maxMana;
 }
 int CModPackage::ShopConstructLimit(int shop){
  CallbackFrame frame(state);
@@ -2031,6 +2032,7 @@ int CombatInt(float n){if(!std::isfinite(n)||double(n)<INT_MIN||double(n)>INT_MA
 }
 // Skill, perks and intelligence of the caster; the target takes no part in it.
 float CModPackage::MagicMultiplier(CUnit&attacker,const SRPGAttackPortion&ap){
+ if(NewCombat::Enabled())return 1; // Плетение уже учтено при выпуске.
  CallbackFrame frame(state);frame.scope->unit=&attacker;int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}int perkType=type==4?5:type==5?4:type;auto*client=attacker.GetUserUnitStats();float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL])+client->GetPerkModifier(RPGPRK_FIRE+perkType-3)+int(client->cIntelligence)-25;
  auto finish=[&](const char*fn,int n){Call(n,1);float result=CombatNumber(state,fn);lua_pop(state,1);return result;};
  auto*server=AuthoritativeServer(&attacker);if(!server)throw std::runtime_error("Magic attacker has no server stats");SRPGUnitStats attackStats=*server->GetRPGStats();BeginCallback("GetWiseManDamageModiferLS");ModLua::Push(state,&attacker,frame.scope);ModLua::Push(state,&attackStats,frame.scope);lua_pushnumber(state,attackStats.psIntelligence.fpEffectiveValue);float wise=finish("GetWiseManDamageModiferLS",3);
@@ -2085,6 +2087,7 @@ ModCombat::Defense CModPackage::IncomingCustomAttack0(const SRPGUnitStats&stats,
  if(!std::isfinite(d.block)||!std::isfinite(d.parryChance)||!std::isfinite(d.damageMultiplier))throw std::runtime_error("Invalid custom0 combat result");return d;
 }
 float CModPackage::ScaleCustomMagic0(CUnit&attacker,const SRPGAttackPortion&ap,float damage){
+ if(NewCombat::Enabled())return damage;
  CallbackFrame frame(state);int type=3;for(int i=3;i<RPG_NUM_ATTACK_TYPES;i++)if(ap.fpAttacks[i]>0){type=i;break;}
  auto*client=attacker.GetUserUnitStats();int intelligence=int(client->cIntelligence)-25,perkType=type==4?5:type==5?4:type;
  float skill=float(client->cAutoSkills[(type-3)<=RPGMST_ACID?RPGASKL_ELEMENTAL:(type-3)<=RPGMST_DIVINATION?RPGASKL_SENSE:RPGASKL_ASTRAL]);skill+=client->GetPerkModifier(RPGPRK_FIRE+perkType-3);

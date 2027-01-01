@@ -39,6 +39,17 @@ struct Settings {
     float armorPower = 2, crushingArmor = 70;
     float resistancePower = 2;
     float restDelay = 150, restRadius = 25;
+    float weaveLoss = 2;
+    float arrowActions = 100;
+    float weaveMin = 20;
+    float weaveGain = 0.25f;
+    float weaveMax = 125;
+    float speedLoss = 0.25f;
+    float speedMin = 80;
+    float speedGain = 0.5f;
+    float speedMax = 150;
+    float errorRate = 1;
+    float errorMax = 50;
     float armorWear = 1, shieldWear = 5, weaponWear = .1f;
     // Два оружия
     float pairSpeed = 30, pairMastery = 15;
@@ -75,6 +86,24 @@ struct Settings {
 };
 
 inline float Clamp(float value, float low, float high) { return (std::max)(low, (std::min)(high, value)); }
+
+constexpr int SpellLimit = 120;
+
+struct Weaving {
+    float power, speed, error;
+    float Result(float roll) const { return roll < error ? power * .5f : power; }
+};
+
+inline Weaving WeaveSpell(const Settings& s, float delta)
+{
+    const auto factor = [delta](float loss, float gain, float low, float high) {
+        return .01f * Clamp(100 + delta * (delta < 0 ? loss : gain), low, high);
+    };
+    return {factor(s.weaveLoss, s.weaveGain, s.weaveMin, s.weaveMax),
+            factor(s.speedLoss, s.speedGain, s.speedMin, s.speedMax),
+            Clamp(-delta * s.errorRate, 0, s.errorMax)};
+}
+
 
 // ---------------------------------------------------------------- попадание
 

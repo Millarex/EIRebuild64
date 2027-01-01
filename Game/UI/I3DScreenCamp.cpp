@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Diagnostics/CorePerf.h"
 #include "../OwnedRender/E4Camp.h"
 #include "../Diagnostics/GameJournal.h"
@@ -1300,7 +1301,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
             SRPGUnitStats *pStats = &GetCurrentPers()->stats;
             if (!pStats->CanCastSpell(pSpell->GetMagicSubtype(), pSpell->GetComplexity()))
                 return false;
-            if ((int)(pStats->RecalcMP() / pStats->GetManaBonusMultiplier()) <
+            if (!NewCombat::Enabled() && (int)(pStats->RecalcMP() / pStats->GetManaBonusMultiplier()) <
                 (int)pSpell->GetManaCost())
                 return false;
             return true;
@@ -1341,7 +1342,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                     pLoot->GetInstructionItemIndex());
                 int nMaxComplexity = 0, nMaxMana = 0;
                 GetMaxManaAndComplexity(pPrototype->mstSubtype, nMaxComplexity, nMaxMana);
-                if (!removeSpellConstructReqs && nMaxMana < (int)pPrototype->fpMana)
+                if (!NewCombat::Enabled() && !removeSpellConstructReqs && nMaxMana < (int)pPrototype->fpMana)
                     return false;
                 if (!removeSpellConstructReqs && nMaxComplexity < (int)pPrototype->dwComplexity)
                     return false;
@@ -1403,7 +1404,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                     GetMaxManaAndComplexity(subtype, nMaxComplexity, nMaxMana);
                     if (!removeSpellConstructReqs && nMaxComplexity < (int)dwComplexity)
                         return false;
-                    if (!removeSpellConstructReqs && nMaxMana < (int)fMana)
+                    if (!NewCombat::Enabled() && !removeSpellConstructReqs && nMaxMana < (int)fMana)
                         return false;
                     return true;
                 }
@@ -2328,6 +2329,7 @@ bool CI3DScreenCamp::ConstructSpell()
         ModRuntime::Current()->CombatSetting("RemoveSpellConstructReqs");
     int nMaxComplexity = 0, nMaxMana = 0;
     GetMaxManaAndComplexity(pPrototype->mstSubtype, nMaxComplexity, nMaxMana);
+    if (NewCombat::Enabled()) return pSpell->GetComplexity() <= NewCombat::SpellLimit;
     if (!removeSpellConstructReqs && nMaxMana < (int)pSpell->GetManaCost())
         return false;
     if (!removeSpellConstructReqs && nMaxComplexity < (int)pSpell->GetComplexity())

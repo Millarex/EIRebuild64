@@ -2911,6 +2911,10 @@ void CI3DObjectSpells::SetUnit(CUnit *pNewUnit)
                             pUnit->GetID(), j, (LPCSTR)pSpell->GetPrototype()->szCodeName,
                             double(tooltip.mana), double(tooltip.effect), double(tooltip.castSeconds));
                     }
+                    if (NewCombat::Enabled() && tooltipMod) {
+                        szOut.Format("\xD1\xE8\xEB\xE0 %.1f%%, \xEE\xF8\xE8\xE1\xEA\xE0 %.1f%%", tooltip.power * 100, tooltip.error);
+                        szName += szOut + "\n";
+                    }
                     szOut.Format("%s %d  ", static_cast<LPCSTR>(szStrings[MANA]), (int)tooltip.mana);
                     szName += szOut;
                     szOut = "Unknown";

@@ -11,6 +11,25 @@
 
 using namespace NewCombat;
 
+TEST_CASE("Плетение ограничивает силу, скорость и ошибку")
+{
+    const Settings rules;
+    const auto check = [&](float delta, float power, float speed, float error) {
+        const auto result = WeaveSpell(rules, delta);
+        CHECK(result.power == doctest::Approx(power));
+        CHECK(result.speed == doctest::Approx(speed));
+        CHECK(result.error == doctest::Approx(error));
+        CHECK(result.Result(0) == doctest::Approx(error > 0 ? power / 2 : power));
+        CHECK(result.Result(error) == doctest::Approx(power));
+    };
+    check(5 - SpellLimit, .2f, .8f, 50);
+    check(-100, .2f, .8f, 50);
+    check(-16, .68f, .96f, 16);
+    check(0, 1, 1, 0);
+    check(15, 1.0375f, 1.075f, 0);
+    check(120, 1.25f, 1.5f, 0);
+}
+
 TEST_CASE("Запас концентрации и границы отдыха")
 {
     const Settings rules;

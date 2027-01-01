@@ -2110,6 +2110,11 @@ void CI3DObjectItemInfo::FormSpellInfo()
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	szOut.Format("%s %d", szStrings[SLOTS].GetString(), pSpell->GetComplexity());
+    if (NewCombat::Enabled()) {
+        CString status;
+        status.Format("\xD1\xE8\xEB\xE0 %.1f%%, \xEE\xF8\xE8\xE1\xEA\xE0 %.1f%%", info.power * 100, info.error);
+        szOut += "  " + status;
+    }
 	pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 	rc += shift;
 	szTmp.Format("school_%d", pSpell->GetMagicSubtype());
@@ -3771,12 +3776,14 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 					szOut.Format("%d", skill);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_RIGHT);
 					rc += shift;
+                    if (!NewCombat::Enabled()) {
 					float skill_mod = (0.8f + (skill * 30.0f / 120.0f) / 100.0f) * 100.0f;
 					szOut.Format("  %s", szSkillStr[DAMAGEMULT].GetString());
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 					szOut.Format("%.0f%%", skill_mod);
 					pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_RIGHT);
 					rc += shift;
+                    }
 				}
 				rc += shift;
 				break;
@@ -5297,8 +5304,10 @@ switch (pSkillInfo->nType)
                     const int skill=ModCampStats::MagicSkill(*pSkillInfo->pStats,shown->cIntelligence,subtype);
                     szOut.Format(" %s",(LPCSTR)szStrings[label++]);pSurf->DrawText(szOut,rc,0,color,DT_LEFT);
                     szOut.Format("%d",skill);pSurf->DrawText(szOut,rc,0,color,DT_RIGHT);rc+=shift;
+                    if (!NewCombat::Enabled()) {
                     szOut.Format("  %s",(LPCSTR)szSkillStr[DAMAGEMULT]);pSurf->DrawText(szOut,rc,0,color,DT_LEFT);
                     szOut.Format("%.0f%%",ModCampStats::MagicDamagePercent(skill));pSurf->DrawText(szOut,rc,0,color,DT_RIGHT);rc+=shift;
+                    }
                 }
                 rc+=shift;
             }

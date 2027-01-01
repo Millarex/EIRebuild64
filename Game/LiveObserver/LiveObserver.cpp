@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Encounters/ModFinalGolem.h"
 #include "../Media/MiniaudioOneShotSfx.h"
 #include "../Media/MoviePlayback.h"

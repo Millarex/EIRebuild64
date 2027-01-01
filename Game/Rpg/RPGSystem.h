@@ -490,13 +490,10 @@ public:
     //
     float GetBaseMagicSkill(ERPGMagicSubtypes subtype) const;
     float GetMagicSkill(ERPGMagicSubtypes subtype) const;
-    int GetAvailableComplexity(ERPGMagicSubtypes subtype) const
-    {
-        return MINT(GetMagicSkill(subtype));
-    }
+    int GetAvailableComplexity(ERPGMagicSubtypes subtype) const;
     bool CanCastSpell(ERPGMagicSubtypes subtype, DWORD dwComplexity) const
     {
-        return GetAvailableComplexity(subtype) >= static_cast<int>(dwComplexity);
+        return dwComplexity <= DWORD((std::max)(0, GetAvailableComplexity(subtype)));
     }
     //
     static int GetSkillPrice(int nFrom, int nTo);

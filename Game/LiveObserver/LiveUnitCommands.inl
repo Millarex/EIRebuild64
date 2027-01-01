@@ -231,7 +231,7 @@ json SpellAvailability(CUnit* unit,int slot,bool quick,CUnit* target,const CPlot
     float requiredMana=cost;
     if(!quick&&!skill&&server) {
         auto* stats=server->GetRPGStats();
-        if(unit->IsHero()&&!stats->CanCastSpell(spell->GetMagicSubtype(),spell->GetComplexity()))reasons.push_back("spell_too_complex");
+        if((NewCombat::Enabled()||unit->IsHero())&&!stats->CanCastSpell(spell->GetMagicSubtype(),spell->GetComplexity()))reasons.push_back("spell_too_complex");
         // Read the result of SyncNpcMagicState without changing UNIT_FEEBLED.
         bool feebled=unit->CheckFlag(UNIT_FEEBLED)!=0;
         if(mod&&mod->SpellAddon().Feature29()==1) {
