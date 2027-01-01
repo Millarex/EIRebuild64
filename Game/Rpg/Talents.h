@@ -5,6 +5,9 @@
 #include "../Combat/NewCombat.h"
 #include <cstdio>
 #include <iterator>
+#include <istream>
+#include <limits>
+#include <stdexcept>
 #include <string>
 
 namespace Talents {
@@ -113,11 +116,34 @@ template <class Stats> int SkillsBought(const Stats& stats)
     for (int id = SpecCount; id < Count; ++id) count += Has(stats, id);
     return count;
 }
-inline int SpecPrice(int bought) { return bought > 0 ? 500 : 150; }
+struct PriceTable {
+    int specializations[2], skills[6], upgrades[2];
+};
+
+inline PriceTable ReadPrices(std::istream& input)
+{
+    PriceTable prices{};
+    const auto read = [&](const char* key, auto& values) {
+        std::string name;
+        if (!(input >> name) || name != key) throw std::runtime_error(std::string("Invalid talent-prices.txt section: ") + key);
+        for (int& price : values)
+            if (!(input >> price) || price <= 0) throw std::runtime_error(std::string("Invalid talent-prices.txt price: ") + key);
+    };
+    read("specializations", prices.specializations);
+    read("skills", prices.skills);
+    read("upgrades", prices.upgrades);
+    input >> std::ws;
+    if (!input.eof() || prices.skills[std::size(prices.skills) - 1] > (std::numeric_limits<int>::max)() >> 16)
+        throw std::runtime_error("Invalid talent-prices.txt: extra data or price overflow");
+    return prices;
+}
+
+const PriceTable& Prices();
+inline int SpecPrice(int bought) { return Prices().specializations[bought > 0 ? 1 : 0]; }
 // Цена умения, когда bought уже куплено: шесть своих чисел, дальше вдвое.
 inline int SkillPrice(int bought)
 {
-    static const int ladder[] = {500, 1050, 2000, 3500, 5500, 8000};
+    const auto& ladder = Prices().skills;
     const int last = int(std::size(ladder)) - 1;
     if (bought <= last) return ladder[(std::max)(0, bought)];
     return ladder[last] << (std::min)(bought - last, 16);
@@ -127,7 +153,7 @@ template <class Stats> int Price(const Stats& stats, int id)
 {
     const int level = Level(stats, id);
     if (level == 0) return IsSpec(id) ? SpecPrice(SpecsBought(stats)) : SkillPrice(SkillsBought(stats));
-    return level == 1 ? 80000 : level == 2 ? 3500000 : 0;
+    return level >= 1 && level < kLevels ? Prices().upgrades[level - 1] : 0;
 }
 template <class Stats> bool CanBuy(const Stats& stats, int id, float freeExperience)
 {

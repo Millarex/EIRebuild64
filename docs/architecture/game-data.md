@@ -49,7 +49,7 @@ Assets/
   _author/0.12/     нетронутый снимок автора, нужен мигратору
   _lock/rows.json   за каждым GUID закреплены имя и номер строки в базе
   properties.json   свойства юнита и куда каждое пишется
-  rules/            числа общих правил: enemies.json. Замысел: combat.json, regen.json
+  rules/            числа общих правил: enemies.json, talent-prices.txt (цены специализаций и умений). Замысел: combat.json, regen.json
   units/            _base.json, snake.json, goblin.json
   items/            материалы, оружие, броня, комплекты
   magic/            заклинания, руны

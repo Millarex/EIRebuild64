@@ -1023,6 +1023,9 @@
   </ImportGroup>
 <Import Project="tools/TaskCache.targets" />
   <Import Project="tools/physx/PhysX.targets" />
+  <Target Name="CopyTalentPrices" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)Assets\rules\talent-prices.txt" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
   <Target Name="WriteNavBakeObjects" AfterTargets="Link" Condition="'$(MSBuildProjectName)'=='EI_Rebuild' and '$(EIExportNavBakeObjects)'=='true'">
     <ItemGroup>
       <_NavBakeObject Include="@(Link)" Condition="'%(Link.Extension)'=='.obj'" />

@@ -138,6 +138,7 @@ function Invoke-Build([string[]]$options) {
 function Get-Payload {
     $files = New-Object Collections.Specialized.OrderedDictionary
     $files['EIRebuild64.exe'] = $builtExe
+    $files['talent-prices.txt'] = Join-Path $repo 'Assets/rules/talent-prices.txt'
     $files['EIRebuild64.pdb'] = Join-Path $output 'EI_Rebuild.pdb'
     foreach ($name in 'EI.RenderResources.dll', 'EI.Renderer.dll', 'PhysXGpu_64.dll', 'nvngx_dlss.dll', 'nvngx_dlssg.dll', 'nvngx_dlssd.dll',
         'amd_fidelityfx_loader_dx12.dll', 'amd_fidelityfx_framegeneration_dx12.dll', 'amd_fidelityfx_upscaler_dx12.dll', 'D3D12/D3D12Core.dll') {

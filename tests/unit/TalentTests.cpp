@@ -6,8 +6,31 @@
 #include "Game/UI/TalentWindow.h"
 #include "external/owned-renderer/Source/combat_icons.h"
 
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+const Talents::PriceTable& Talents::Prices()
+{
+    static const PriceTable prices = [] {
+        auto root = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();
+        std::ifstream input(root / "Assets/rules/talent-prices.txt");
+        return ReadPrices(input);
+    }();
+    return prices;
+}
+
 using namespace Talents;
 TEST_SUITE_BEGIN("Новая прокачка");
+
+TEST_CASE("Таблица цен не допускает неполные данные и переполнение при удвоении")
+{
+    std::istringstream missing("specializations 100 200");
+    CHECK_THROWS_AS(ReadPrices(missing), std::runtime_error);
+    std::istringstream overflow("specializations 1 2 skills 1 2 3 4 5 32768 upgrades 1 2");
+    CHECK_THROWS_AS(ReadPrices(overflow), std::runtime_error);
+    CHECK(SkillPrice(100) == 524288000);
+}
 
 namespace {
 struct Hero {

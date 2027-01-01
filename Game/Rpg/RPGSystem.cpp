@@ -28,6 +28,18 @@ static const char LOCAL_FILE[] = __FILE__;
 #include "../Items/Item.h"
 
 #include <numeric>
+#include <fstream>
+#include "../Resources/RuntimePaths64.h"
+
+const Talents::PriceTable& Talents::Prices()
+{
+    static const PriceTable prices = [] {
+        std::ifstream input(RuntimePaths64::Engine() / "talent-prices.txt");
+        if (!input) throw std::runtime_error("Cannot open Engine64/talent-prices.txt");
+        return ReadPrices(input);
+    }();
+    return prices;
+}
 /////////////////////////////////////////////////////////////////////////////////////
 // power and logs
 const float FP_POWER_BASE = 1.1f;
