@@ -15,7 +15,12 @@ struct Values { float mana, effect, castSeconds; float power = 1, error = 0; };
 inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
                         float additionalEffect, float manaIntelligence, int difficulty)
 {
-    const int subtype = spell.GetMagicSubtype();
+    int subtype = spell.GetMagicSubtype();
+    if (NewCombat::Enabled()) {
+        // Match SRPGUnitStats::GetMagicSkill for shared schools.
+        if (subtype == RPGMST_DIVINATION) subtype = RPGMST_ILLUSION;
+        if (subtype == RPGMST_HEALING || subtype == RPGMST_DOMINATION) subtype = RPGMST_ENCHANTMENTS;
+    }
     float baseSkill = 0;
     if (subtype >= RPGMST_FIRE && subtype <= RPGMST_ACID)
         baseSkill = stats.cAutoSkills[RPGASKL_ELEMENTAL];

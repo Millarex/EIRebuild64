@@ -1,5 +1,6 @@
 #pragma once
 #include "../Core/TypeIDs.h"
+#include "MagicEffects.h"
 #include "ModSpellIdentity.h"
 namespace ModSpellPhase {
 inline bool Enabled(bool current,bool particles,int raw){return current&&particles&&ModSpellIdentity::ExtendedLifecycle(raw);}
@@ -14,13 +15,13 @@ inline ETypeIDs StartParticle(int raw){
 enum class Event {WallDamage,RadiusDamage,HideCaster,CaptureFirewallSoundCP,DangerRemove,SoundRemove,MainRemove,FirewallEndSound,PoisonEndSound,LightFade,InvokeStrike,Finish};
 // Emit native callback order; mutate the caller's timer at the same transition.
 // Only valid-domain scalar control is shared, never world/effect ownership.
-template<class Emit> void Action(int raw,int& time,bool mainEffect,Emit emit){
+template<class Emit> void Action(int raw,int& time,bool mainEffect,Emit emit,int duration=-1){
  if(raw==55||raw==57||raw==58||raw==59||raw==60||raw==69||raw==70){
   if(time--<0)emit(Event::Finish);
  }else if(raw==56||raw==61||raw==62||raw==67||raw==68||raw==73||raw==74){
   bool fire=raw==56||raw==61||raw==62,fog=raw==73||raw==74;
   if(time>=0){
-   if((time&(fire?7:3))==0&&(fog||mainEffect)){emit(fog?Event::RadiusDamage:Event::WallDamage);emit(Event::HideCaster);}
+   if((duration>=0?MagicEffects::Pulse(duration,time):(time&(fire?7:3))==0)&&(fog||mainEffect)){emit(fog?Event::RadiusDamage:Event::WallDamage);emit(Event::HideCaster);}
    --time;
   }else{
    if(time==-1){

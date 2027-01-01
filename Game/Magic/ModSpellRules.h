@@ -1,5 +1,6 @@
 #pragma once
 #include "SpellSystem.h"
+#include "MagicEffects.h"
 #include "../Combat/NewCombatRules.h"
 #include "../Rpg/RPGSystem.h"
 #include "ModSpellIdentity.h"
@@ -23,6 +24,11 @@ inline int ElementalBase(int id){
  default:return id;
  }
 }
+inline bool Zone(int id) {
+ const int base = ElementalBase(id);
+ return base == SPELL_ID_FIREWALL || base == SPELL_ID_WALL_LGHTNG ||
+        base == SPELL_ID_POISONFOG || base == ModSpellIdentity::NativeTestWall;
+}
 inline bool ExtendedElementalPortion(int id,float power,int duration,SRPGAttackPortion&ap,int magicSubtype=0){
  if(id<SPELL_ID_VAMP)return false;
  ap.Clear();ap.hl=RPGHL_ALL;ap.fpToHit=FLT_MAX;ap.fBackStabMultiplier=1;ap.bCalledShot=false;
@@ -35,7 +41,7 @@ inline bool ExtendedElementalPortion(int id,float power,int duration,SRPGAttackP
  if(id==ModSpellIdentity::NativeTest)attack=3+magicSubtype;
  if(attack>=0&&attack<int(RPG_NUM_ATTACK_TYPES)){ap.fpAttacks[attack]=1;ap.fpDamage=power;ap.bAreaEffect=id==ModSpellIdentity::NativeTest;}
  // Reference coPercent = 5 / 3 is integer division, hence exactly one.
- if(duration>1){ap.fpDamagePercentage=4.f/float(duration);ap.fpDamage*=ap.fpDamagePercentage;}
+ if(duration>1){ap.fpDamagePercentage=NewCombat::Enabled() && Zone(id) ? MagicEffects::Fraction(duration) : 4.f/float(duration);ap.fpDamage*=ap.fpDamagePercentage;}
  return true;
 }
 inline float ManaCost(float base,float bonus){return (std::max)(0.f,base*bonus);}

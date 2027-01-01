@@ -9,7 +9,48 @@
 #include <string>
 #include <vector>
 
+#include "Game/Magic/MagicEffects.h"
+
 using namespace NewCombat;
+
+TEST_CASE("Сила чар важнее срока, парализация не обновляется")
+{
+    using MagicEffects::Replace;
+    CHECK(Replace(5, 90, 6, 10, false));
+    CHECK_FALSE(Replace(6, 10, 5, 90, false));
+    CHECK(Replace(6, 10, 6, 90, false));
+    CHECK_FALSE(Replace(6, 90, 6, 10, false));
+    CHECK_FALSE(Replace(6, 90, 6, 90, false));
+    CHECK(Replace(-5, 90, -6, 10, false));
+    CHECK_FALSE(Replace(5, 1, 6, 90, true));
+    CHECK(Replace(5, 0, 6, 90, true));
+    struct Effect { int nSpellID, nDuration; float fpPower; };
+    struct Active {
+        Effect entries[2];
+        int GetSize() const { return 2; }
+        const Effect& operator[](int i) const { return entries[i]; }
+    };
+    const Active active{{{1, 50, 30}, {2, 20, 10}}};
+    CHECK(MagicEffects::Accept(active, Effect{2, 5, 15}, false));
+    CHECK_FALSE(MagicEffects::Accept(active, Effect{2, 5, 15}, true));
+    CHECK_FALSE(MagicEffects::Accept(active, Effect{1, 80, 15}, false));
+    CHECK(MagicEffects::Accept(active, Effect{3, 5, 1}, false));
+}
+
+TEST_CASE("Стены и туман дают шесть импульсов за 45 шагов")
+{
+    for (int duration : {1, 8, 9, 45, 48}) {
+        int count = 0;
+        for (int left = duration; left >= 0; --left)
+            if (MagicEffects::Pulse(duration, left)) {
+                CHECK(duration - left == count * 8);
+                ++count;
+            }
+        CHECK(count == MagicEffects::Pulses(duration));
+        CHECK(count * MagicEffects::Fraction(duration) == doctest::Approx(1));
+        if (duration == 45) CHECK(count == 6);
+    }
+}
 
 TEST_CASE("Руны считаются от чертежа, подавление ограничено половиной надбавки")
 {

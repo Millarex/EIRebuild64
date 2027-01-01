@@ -2193,6 +2193,9 @@
     <None Include="Game\Magic\ModSpellPhaseCheck.inl">
       <Filter>Game\Magic</Filter>
     </None>
+    <ClInclude Include="Game\Magic\MagicEffects.h">
+      <Filter>Game\Magic</Filter>
+    </ClInclude>
     <ClInclude Include="Game\Magic\ModSpellRules.h">
       <Filter>Game\Magic</Filter>
     </ClInclude>

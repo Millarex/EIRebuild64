@@ -333,7 +333,7 @@ bool CEffectSpell::ExtendedAction(int nKind){
   }
   case ModSpellPhase::Event::Finish:castPhase=CP_FINISH;break;
   }
- });
+ }, NewCombat::Enabled() ? int(GetDuration()) : -1);
  return true;
 }
 void CEffectSpell::CreateLightningWithColor(const CPlot3D&src,const CPlot3D&dst,float scale,int color){

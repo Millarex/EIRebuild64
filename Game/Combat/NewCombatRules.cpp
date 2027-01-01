@@ -426,7 +426,7 @@ float SpellDamage(CUnitServer& caster, CUnitServer& victim, const Target& target
 }
 
 // Один тик или один удар заклинания, как в CEffectSpell::CreateAttackPortion.
-bool PortionOf(const CSpell& spell, bool lasting, SRPGAttackPortion& portion)
+bool PortionOf(const CSpell& spell, SRPGAttackPortion& portion)
 {
     const int id = int(spell.GetSubtypeID() >> 16);
     if (ModSpells::ExtendedElementalPortion(id, spell.GetPower(), spell.GetDuration(), portion, spell.GetMagicSubtype()))
@@ -436,11 +436,8 @@ bool PortionOf(const CSpell& spell, bool lasting, SRPGAttackPortion& portion)
     portion.fpAttacks[spell.GetAttackType()] = 1;
     portion.fpDamage = spell.GetPower();
     if (spell.GetDuration() > 1) {
-        const auto& addon = ModRuntime::Current()->SpellAddon();
-        using Key = ModSpellAddon::ScalarKey;
-        const float fraction = !lasting || addon.Feature26() != 2 ? 4.f / float(spell.GetDuration())
-            : addon.Scalar(id == SPELL_ID_FIREWALL ? Key::gameplay_firepercentagevalue
-                : id == SPELL_ID_WALL_LGHTNG ? Key::gameplay_lightningpercentagevalue : Key::gameplay_acidpercentagevalue);
+        const float fraction = ModSpells::Zone(id) ? MagicEffects::Fraction(spell.GetDuration())
+            : 4.f / float(spell.GetDuration());
         portion.fpDamagePercentage = fraction;
         portion.fpDamage *= fraction;
     }
@@ -454,7 +451,7 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
     CUnit& unit = *enemy.GetUnit();
     const SRPGUnitStats stats = Rested(unit, *enemy.GetRPGStats());
     const auto& addon = mod->SpellAddon();
-    const int mask = addon.Feature25() == 1 ? addon.Byte(ModSpellAddon::ByteKey::gameplay_frequencyvalue) : 3;
+
     bool casts = false;
     for (int slot = 0; slot < int(unit.GetSpellSlotCount()); ++slot) {
         CSpell* spell = unit.GetQSpell(slot);
@@ -473,7 +470,7 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
         if (!(act.mana <= pool)) continue; // не хватит и полного запаса
         SRPGAttackPortion portion;
         const bool lasting = type == ModTactical::Continuous;
-        if (!PortionOf(*spell, lasting, portion)) continue;
+        if (!PortionOf(*spell, portion)) continue;
         const auto reading = ModSpells::Reading(stats, *spell);
         portion.fpDamage *= reading.power;
         act.damage = SpellDamage(enemy, hero, target, portion);
@@ -484,8 +481,8 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
         act.seen = act.damage;
         if (lasting) {
             // Из облака и стены герой уходит: как и ИИ, считаем половину срока.
-            act.damage *= (float(spell->GetDuration()) / float(mask + 1)) * .5f;
-            act.seen *= float(spell->GetDuration() / 4 / 2);
+            act.damage *= MagicEffects::Pulses(spell->GetDuration()) * .5f;
+            act.seen = act.damage;
         }
         act.time = float(NewCombat::Enabled() || mod->CombatSetting("UsePrototypeActionsForMobCast")
             ? ModSpells::CastTime(stats, spell, unit.GetOwner() != nullptr, theSettings.nDifficultyLevel)

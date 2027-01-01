@@ -1,4 +1,6 @@
 #include "StdAfx.h"
+#include "../Combat/NewCombatRules.h"
+#include "../Magic/MagicEffects.h"
 #include "../Save/SaveSchema.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -392,6 +394,12 @@ bool CMapObject::TickInactiveSpellEffects()
 void CMapObject::AddSpellEffect(CSpellEffect &effect)
 {
     if (!ModInvincible::AllowsEffect(*this, effect.nSpellID)) return;
+    if (NewCombat::Enabled() && effect.nDuration > 0) {
+        // Decide before removing anything, including at the 20-effect limit.
+        if (!MagicEffects::Accept(spellEffects, effect, effect.nSpellID == SPELL_ID_STUN)) return;
+        for (auto i = spellEffects.GetSize() - 1; i >= 0; --i)
+            if (spellEffects[i].nSpellID == effect.nSpellID) spellEffects.RemoveAt(i);
+    }
     // ADD: FixSpellEffectsOverflow
     // With optimization below 20 is too much actually
     if (spellEffects.GetSize() >= 20)
@@ -428,7 +436,7 @@ void CMapObject::AddSpellEffect(CSpellEffect &effect)
         ChangeComplectionWithSpell();
 
     // ADD: FixSpellEffectsOverflow
-    if (effect.nDuration > 1) // Avoid optimizing instant effects
+    if (!NewCombat::Enabled() && effect.nDuration > 1) // Avoid optimizing instant effects
     {
         assert(!spellEffects.IsEmpty());
         assert(effect.nSpellID == spellEffects[spellEffects.GetSize() - 1].nSpellID);
@@ -505,7 +513,7 @@ float CMapObject::GetEffectValue(int nSpellID) const
     for (int i = 0; i < spellEffects.GetSize(); ++i)
     {
         if (spellEffects[i].nSpellID == nSpellID)
-            fEffectValue = Max(fEffectValue, spellEffects[i].fpPower);
+            fEffectValue = NewCombat::Enabled() ? spellEffects[i].fpPower : Max(fEffectValue, spellEffects[i].fpPower);
     }
     return fEffectValue;
 }
@@ -534,6 +542,9 @@ bool CMapObject::IsStuned() const
 
 bool CMapObject::RefreshWeaponStatus(CSpellEffect& effect){
  for(int i=0;i<spellEffects.GetSize();++i)if(spellEffects[i].nSpellID==effect.nSpellID&&spellEffects[i].nDuration>0){
+  if (NewCombat::Enabled() && !MagicEffects::Replace(spellEffects[i].fpPower,
+      spellEffects[i].nDuration, effect.fpPower, effect.nDuration, effect.nSpellID == SPELL_ID_STUN))
+      return false;
   spellEffects[i]=effect;SetUpdateMask(VLD_MASK_SPELLEFFECTS);ChangeSpeedWithSpell();return true;
  }
  if(spellEffects.GetSize()>=20)return false;

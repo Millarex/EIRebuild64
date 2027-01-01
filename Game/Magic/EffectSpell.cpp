@@ -74,6 +74,8 @@ BOOL CEffectSpell::Segment()
     {
     case CP_START:
         StartSpell(nKind);
+        if (NewCombat::Enabled() && castPhase == CP_ACTION && ModSpells::Zone(nKind))
+            ActionSpell(nKind);
         break;
     case CP_DELIVERY:
         DeliverSpell(nKind);
@@ -820,6 +822,11 @@ void CEffectSpell::StartSpell(int nKind)
             spell.GetSpellEffect(effect);
             effect.nVisStrength = static_cast<BYTE>(GetShowPower() * 0x10);
             effect.bQuiet = bQuiet;
+            if (NewCombat::Enabled() && !MagicEffects::Accept(pTarget->GetSpellEffects(), effect,
+                    effect.nSpellID == SPELL_ID_STUN)) {
+                castPhase = CP_FINISH;
+                break;
+            }
             pTarget->AddSpellEffect(effect);
             ReportHarm(nKind, effect.nDuration);
         }
@@ -1114,6 +1121,8 @@ void CEffectSpell::ActionSpell(int nKind)
     const auto* wallMod = ModRuntime::Current();
     const int wallMask = wallMod && wallMod->SpellAddon().Feature25() == 1
         ? wallMod->SpellAddon().Byte(ModSpellAddon::ByteKey::gameplay_frequencyvalue) : 3;
+    const bool pulse = NewCombat::Enabled() && ModSpells::Zone(nKind)
+        ? MagicEffects::Pulse(GetDuration(), nTimeLeft) : (nTimeLeft & wallMask) == 0;
     POSITION pos;
     CUnitList unitList;
     switch (nKind)
@@ -1170,7 +1179,7 @@ void CEffectSpell::ActionSpell(int nKind)
         // inflict some damage to all near units
         if (nTimeLeft >= 0)
         {
-            if ((nTimeLeft & wallMask) == 0)
+            if (pulse)
             {
                 InflictDamageInRadius();
                 SetFlag(DW_SPELL_HIDE_CASTER); // forbid knowledge about author of poisonfog
@@ -1196,7 +1205,7 @@ void CEffectSpell::ActionSpell(int nKind)
         // inflict some damage to near units in the wall
         if (nTimeLeft >= 0)
         {
-            if ((nTimeLeft & wallMask) == 0 && pEffect)
+            if (pulse && pEffect)
             {
                 InflictWallDamage(GetEffectWall()->ptWallDirection);
                 SetFlag(DW_SPELL_HIDE_CASTER); // forbid knowledge about author of firewall
@@ -1229,7 +1238,7 @@ void CEffectSpell::ActionSpell(int nKind)
         // inflict some damage to near units in the wall
         if (nTimeLeft >= 0)
         {
-            if ((nTimeLeft & wallMask) == 0 && pEffect)
+            if (pulse && pEffect)
             {
                 InflictWallDamage(GetEffectLightning()->ptDst - GetEffectLightning()->ptSrc);
                 SetFlag(DW_SPELL_HIDE_CASTER); // forbid knowledge about author of lightning wall
@@ -1540,7 +1549,9 @@ BOOL CEffectSpell::CreateAttackPortion(SRPGAttackPortion &ap)
     {
         const auto* wallMod = ModRuntime::Current();
         float fraction = 4.0f / float(GetDuration());
-        if (wallMod && wallMod->SpellAddon().Feature26() == 2)
+        if (NewCombat::Enabled() && ModSpells::Zone(spell.GetSubtypeID() >> 16))
+            fraction = MagicEffects::Fraction(GetDuration());
+        else if (wallMod && wallMod->SpellAddon().Feature26() == 2)
         {
             const int kind = spell.GetSubtypeID() >> 16;
             const auto key = kind == SPELL_ID_FIREWALL ? ModSpellAddon::ScalarKey::gameplay_firepercentagevalue
