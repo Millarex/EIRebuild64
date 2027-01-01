@@ -24,7 +24,7 @@ public sealed class Asset
 /// <summary>Читает Assets/, складывает слои и проверяет всё, что можно проверить до записи базы.</summary>
 public sealed partial class AssetSet
 {
-    public static readonly string[] Kinds = ["species", "prefabs", "materials", "weapons"];
+    public static readonly string[] Kinds = ["species", "prefabs", .. PropertyTable.RowSections];
     const string Separator = " | ";
 
     readonly string root;
@@ -45,8 +45,8 @@ public sealed partial class AssetSet
         Properties = new PropertyTable(root);
         LoadRules();
         LoadUnits();
-        LoadItems("materials");
-        LoadItems("weapons");
+        foreach (var section in PropertyTable.RowSections) LoadItems(section);
+
         problems.ThrowIfAny();
         AssignRows();
         LoadVeins();
@@ -110,7 +110,8 @@ public sealed partial class AssetSet
 
     void LoadItems(string kind)
     {
-        var file = $"items/{kind}.json";
+        var folder = kind is "spells" or "runes" ? "magic" : "items";
+        var file = $"{folder}/{kind}.json";
         if (Open(Path.Combine(root, file)) is not { } document) return;
         CheckKeys(document, file, "$schema", "note", "defaults", "groups");
         var common = Merge([], Section(document, "defaults"), kind, file);
@@ -304,7 +305,8 @@ public sealed partial class AssetSet
                 ordered.Add(asset);
                 RowsChanged = true;
             }
-            foreach (var twins in ordered.GroupBy(asset => asset.RowName, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1))
+            // У автора есть одноимённые строки. Их различают закреплённые GUID и номера.
+            foreach (var twins in ordered.GroupBy(asset => asset.RowName, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1 && (kind is not ("spells" or "runes") || group.Any(row => row.Game is null))))
                 problems.Error(twins.Last().Where, $"имя {twins.Key} уже занято: {twins.First().Where}");
             assets[kind] = ordered;
         }

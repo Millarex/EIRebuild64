@@ -17,6 +17,15 @@ public sealed class AssetsTests : IDisposable
     // Сами данные репозитория.
 
     [Fact]
+    public void MagicRoundTrips()
+    {
+        var (assets, author, output) = work.Build();
+        Assert.Equal(64, assets["spells"].Count);
+        Assert.Equal(87, assets["runes"].Count);
+        Assert.Equal(author.Spells, output.Spells);
+    }
+
+    [Fact]
     public void RepositoryAssetsAreCorrectAndCommitted()
     {
         var (assets, _, _) = work.Build();
@@ -426,7 +435,7 @@ public sealed class AssetsTests : IDisposable
         mod.Install(output, author);
         mod.Install(output, author);
         Assert.Equal(output.Units, File.ReadAllBytes(Path.Combine(work.Mod, "units.udb")));
-        Assert.Equal(before.Length + 4, Files().Length);
+        Assert.Equal(before.Length + BuildOutput.Names.Length + 1, Files().Length);
         Assert.True(mod.Remove());
         Assert.Equal(before, Files());
         Assert.False(mod.Remove());

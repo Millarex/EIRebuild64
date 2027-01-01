@@ -13,15 +13,16 @@ public sealed class AuthorFiles(string assets)
 
     public byte[] Units { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "units.udb"));
     public byte[] Items { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "items.idb"));
+    public byte[] Spells { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "spells.sdb"));
     public byte[] Tables { get; } = File.ReadAllBytes(Path.Combine(assets, "_author", Version, "tables.lua"));
     /// <summary>Знак BOM в начале остаётся частью текста, поэтому запись вернёт те же байты.</summary>
     public string TablesText => Utf8.GetString(Tables);
 }
 
-public sealed record BuildOutput(byte[] Units, byte[] Items, byte[] Tables)
+public sealed record BuildOutput(byte[] Units, byte[] Items, byte[] Tables, byte[] Spells)
 {
-    public static readonly string[] Names = ["units.udb", "items.idb", "tables.lua"];
-    public IEnumerable<(string Name, byte[] Data)> Files => Names.Zip([Units, Items, Tables]);
+    public static readonly string[] Names = ["units.udb", "items.idb", "tables.lua", "spells.sdb"];
+    public IEnumerable<(string Name, byte[] Data)> Files => Names.Zip([Units, Items, Tables, Spells]);
 }
 
 /// <summary>Собирает из ассетов базы и таблицы Lua. Всё, что ещё не переехало в Assets, берёт из файлов автора.</summary>
@@ -33,6 +34,9 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
     {
         var units = new Database(author.Units);
         var items = new Database(author.Items);
+        var spells = new Database(author.Spells);
+        spells.Replace(1, assets["spells"].Select(asset => Record(asset, "spells")));
+        spells.Replace(2, assets["runes"].Select(asset => Record(asset, "runes")));
         items.Replace(Materials, assets["materials"].Select(asset => Record(asset, "materials")));
         items.Replace(Weapons, assets["weapons"].Select(asset => Record(asset, "weapons")));
         CheckItemNames(units, items);
@@ -43,7 +47,7 @@ public sealed partial class Builder(AssetSet assets, AuthorFiles author, Problem
         units.Replace(Species, assets["species"].Select(asset => Record(asset, "body")));
         units.Replace(Prefabs, assets["prefabs"].Select(asset => Record(asset, "units")));
         problems.ThrowIfAny();
-        return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()));
+        return new(units.Save(), items.Save(), new UTF8Encoding(false).GetBytes(Tables()), spells.Save());
     }
 
     /// <summary>Врагов без health собирает из слоёв и предупреждает, если роль не сошлась.</summary>

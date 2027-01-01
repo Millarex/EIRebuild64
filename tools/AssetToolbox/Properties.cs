@@ -40,6 +40,8 @@ public sealed partial record Property(string Key, string At, string Type, string
         return Type switch
         {
             "bool" or "row" or "member" => value.ValueKind is JsonValueKind.True or JsonValueKind.False ? null : "нужно true или false",
+            "code" => IsCode(value) ? null : "нужен код до трёх символов",
+            "codes" => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(IsCode) ? null : "нужен список кодов рун",
             "string" => IsText(value) ? null : "нужна строка из символов кодировки 1251",
             "strings" => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(IsText) ? null : "нужен список строк",
             "rowValues" => value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => IsNumber("number", item)) ? null : "нужен список чисел",
@@ -53,6 +55,8 @@ public sealed partial record Property(string Key, string At, string Type, string
             _ => $"в properties.json неизвестный тип {Type}",
         };
     }
+
+    static bool IsCode(JsonElement value) => IsText(value) && value.GetString()!.Length <= 3;
 
     static bool IsText(JsonElement value)
     {
@@ -77,6 +81,8 @@ public sealed partial record Property(string Key, string At, string Type, string
         return Type switch
         {
             "bool" => [[(byte)(value.GetBoolean() ? 1 : 0)]],
+            "code" => [Code(value)],
+            "codes" => [Tlv.Write(value.EnumerateArray().Select(item => ((byte)1, Code(item))))],
             "string" => [Tlv.String(value.GetString()!)],
             "strings" => [Tlv.Write(value.EnumerateArray().Select(item => ((byte)1, Tlv.String(item.GetString()!))))],
             "bits" => [EncodeUInt(value.EnumerateArray().Aggregate(0u, (mask, bit) => mask | 1u << (bit.GetInt32() - 1)))],
@@ -85,6 +91,8 @@ public sealed partial record Property(string Key, string At, string Type, string
             _ => [EncodeNumber(Type, value)],
         };
     }
+
+    static byte[] Code(JsonElement value) => Tlv.Text.GetBytes(value.GetString()!.PadRight(4, (char)0));
 
     static byte[] EncodeNumber(string type, JsonElement value) => type switch
     {
@@ -120,7 +128,8 @@ public sealed record FieldAddress(string File, byte Table, byte Field, byte? Nes
 /// <summary>Справочник свойств: разделы units, body, materials и weapons.</summary>
 public sealed class PropertyTable
 {
-    public static readonly string[] Sections = ["units", "body", "materials", "weapons"];
+    public static readonly string[] RowSections = ["materials", "weapons", "spells", "runes"];
+    public static readonly string[] Sections = ["units", "body", .. RowSections];
     readonly Dictionary<string, List<Property>> sections = [];
 
     public PropertyTable(string assets)

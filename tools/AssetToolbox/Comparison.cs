@@ -13,6 +13,10 @@ public static class Comparison
         CompareTable(result, assets, "units", new Database(author.Units), new Database(ours.Units), 3);
         CompareTable(result, assets, "materials", new Database(author.Items), new Database(ours.Items), 1);
         CompareTable(result, assets, "weapons", new Database(author.Items), new Database(ours.Items), 2);
+        var original = new Database(author.Spells);
+        var built = new Database(ours.Spells);
+        CompareTable(result, assets, "spells", original, built, 1);
+        CompareTable(result, assets, "runes", original, built, 2);
         var tables = new System.Text.UTF8Encoding(false).GetString(ours.Tables);
         foreach (var (kind, section) in new[] { ("prefabs", "units"), ("materials", "materials"), ("weapons", "weapons") })
             CompareLua(result, assets, kind, section, author.TablesText, tables);

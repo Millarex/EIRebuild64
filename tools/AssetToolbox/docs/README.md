@@ -18,7 +18,7 @@
 
 | Команда | Что делает |
 |---|---|
-| `build` | Проверяет `Assets/` и собирает `build/units.udb`, `build/items.idb`, `build/tables.lua` |
+| `build` | Проверяет `Assets/` и собирает `build/units.udb`, `build/items.idb`, `build/spells.sdb`, `build/tables.lua` |
 | `check` | Только проверяет |
 | `diff` | Чем наши данные отличаются от файлов автора мода |
 | `install папка`, `remove папка` | Ставит собранное в папку мода и убирает оттуда |

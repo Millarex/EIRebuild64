@@ -59,7 +59,7 @@ public sealed class Workspace : IDisposable
         Directory.CreateDirectory(Path.Combine(Mod, "lua"));
         File.WriteAllBytes(Path.Combine(Mod, "lua", "tables.lua"), author.Tables);
         using var archive = new BinaryWriter(File.Create(Path.Combine(Mod, "res", "database.res")));
-        var files = new[] { ("items.idb", author.Items), ("units.udb", units ?? author.Units) };
+        var files = new[] { ("items.idb", author.Items), ("spells.sdb", author.Spells), ("units.udb", units ?? author.Units) };
         archive.Write(0x019CE23C);
         archive.Write(files.Length);
         archive.Write(16 + files.Sum(file => file.Item2.Length));

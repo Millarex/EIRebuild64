@@ -22,7 +22,7 @@ public static class Schema
             ("prefabs", List(Row("units")))]));
         yield return File("bases.json", Object(["bases"], [("$schema", Text("Схема")), ("note", Text("Пояснение")),
             ("bases", List(Object(["id", "name"], [("id", Id()), ("name", Text("Подпись")), ("note", Text("Пояснение")), ("extends", Reference("основу")), ("body", Body()), ("defaults", Defaults())])))]));
-        foreach (var section in new[] { "materials", "weapons" })
+        foreach (var section in PropertyTable.RowSections)
         {
             yield return File(section + ".json", Object(["defaults", "groups"], [("$schema", Text("Схема")), ("note", Text("Пояснение")), ("defaults", Object(null, Values(properties[section]))),
                 ("groups", List(Object(["name", "items"], [("name", Text("Подпись группы")), ("note", Text("Пояснение")), ("defaults", Object(null, Values(properties[section]))), ("items", List(Row(section)))])))]));
@@ -84,6 +84,8 @@ public static class Schema
         {
             "bool" or "row" or "member" => new() { ["type"] = "boolean" },
             "string" => new() { ["type"] = "string" },
+            "code" => new() { ["type"] = "string", ["maxLength"] = 3 },
+            "codes" => new() { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string", ["maxLength"] = 3 } },
             "strings" => new() { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" } },
             "bits" or "acts" => Numbers("integer", null),
             "rowValues" => Numbers("number", null),

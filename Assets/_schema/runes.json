@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "defaults",
+    "groups"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 3,
+          "description": "Магия. Код"
+        },
+        "price": {
+          "type": "number",
+          "description": "Магия. Цена"
+        },
+        "type": {
+          "type": "integer",
+          "description": "Магия. Тип"
+        },
+        "mana": {
+          "type": "number",
+          "description": "Магия. Мана"
+        },
+        "value": {
+          "type": "number",
+          "description": "Магия. Значение"
+        },
+        "complexity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Сложность"
+        },
+        "shop": {
+          "type": "string",
+          "description": "Магия. Лавка"
+        },
+        "shops": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Магия. Лавки"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "items"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Подпись группы"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          },
+          "defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "maxLength": 3,
+                "description": "Магия. Код"
+              },
+              "price": {
+                "type": "number",
+                "description": "Магия. Цена"
+              },
+              "type": {
+                "type": "integer",
+                "description": "Магия. Тип"
+              },
+              "mana": {
+                "type": "number",
+                "description": "Магия. Мана"
+              },
+              "value": {
+                "type": "number",
+                "description": "Магия. Значение"
+              },
+              "complexity": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Сложность"
+              },
+              "shop": {
+                "type": "string",
+                "description": "Магия. Лавка"
+              },
+              "shops": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Магия. Лавки"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Постоянный GUID. У копии должен быть новый"
+                },
+                "game": {
+                  "type": "string",
+                  "description": "Имя в исходном моде. У нового ассета его нет"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Подпись по-русски"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Пояснение"
+                },
+                "code": {
+                  "type": "string",
+                  "maxLength": 3,
+                  "description": "Магия. Код"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Магия. Цена"
+                },
+                "type": {
+                  "type": "integer",
+                  "description": "Магия. Тип"
+                },
+                "mana": {
+                  "type": "number",
+                  "description": "Магия. Мана"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "Магия. Значение"
+                },
+                "complexity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Сложность"
+                },
+                "shop": {
+                  "type": "string",
+                  "description": "Магия. Лавка"
+                },
+                "shops": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Магия. Лавки"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

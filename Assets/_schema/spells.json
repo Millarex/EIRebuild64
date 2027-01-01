@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Делает сборщик из properties.json, руками не правим.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "defaults",
+    "groups"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Схема"
+    },
+    "note": {
+      "type": "string",
+      "description": "Пояснение"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Магия. Код"
+        },
+        "subtype": {
+          "type": "string",
+          "description": "Магия. Подтип"
+        },
+        "price": {
+          "type": "number",
+          "description": "Магия. Цена"
+        },
+        "school": {
+          "type": "integer",
+          "description": "Магия. Школа"
+        },
+        "mana": {
+          "type": "number",
+          "description": "Магия. Мана"
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Гнёзда"
+        },
+        "speed": {
+          "type": "number",
+          "description": "Магия. Скорость"
+        },
+        "range": {
+          "type": "number",
+          "description": "Магия. Дальность"
+        },
+        "area": {
+          "type": "number",
+          "description": "Магия. Площадь"
+        },
+        "effect": {
+          "type": "number",
+          "description": "Магия. Сила"
+        },
+        "targeting": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Магия. Цели"
+        },
+        "targets": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Число целей"
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Длительность"
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Время чтения"
+        },
+        "trace": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Проверка видимости"
+        },
+        "baseMods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 3
+          },
+          "description": "Магия. Базовые руны"
+        },
+        "mods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 3
+          },
+          "description": "Магия. Руны"
+        },
+        "texture": {
+          "type": "integer",
+          "description": "Магия. Текстура"
+        },
+        "subtypeId": {
+          "type": "integer",
+          "description": "Магия. Номер подтипа"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 5,
+          "maxItems": 5,
+          "description": "Магия. Допустимые руны"
+        },
+        "complexity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Магия. Сложность"
+        },
+        "shops": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Магия. Лавки"
+        },
+        "red": {
+          "type": "number",
+          "description": "Магия. Красный"
+        },
+        "green": {
+          "type": "number",
+          "description": "Магия. Зелёный"
+        },
+        "blue": {
+          "type": "number",
+          "description": "Магия. Синий"
+        },
+        "lightRadius": {
+          "type": "number",
+          "description": "Магия. Радиус света"
+        },
+        "fade": {
+          "type": "number",
+          "description": "Магия. Затухание"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "items"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Подпись группы"
+          },
+          "note": {
+            "type": "string",
+            "description": "Пояснение"
+          },
+          "defaults": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Магия. Код"
+              },
+              "subtype": {
+                "type": "string",
+                "description": "Магия. Подтип"
+              },
+              "price": {
+                "type": "number",
+                "description": "Магия. Цена"
+              },
+              "school": {
+                "type": "integer",
+                "description": "Магия. Школа"
+              },
+              "mana": {
+                "type": "number",
+                "description": "Магия. Мана"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Гнёзда"
+              },
+              "speed": {
+                "type": "number",
+                "description": "Магия. Скорость"
+              },
+              "range": {
+                "type": "number",
+                "description": "Магия. Дальность"
+              },
+              "area": {
+                "type": "number",
+                "description": "Магия. Площадь"
+              },
+              "effect": {
+                "type": "number",
+                "description": "Магия. Сила"
+              },
+              "targeting": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Магия. Цели"
+              },
+              "targets": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Число целей"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Длительность"
+              },
+              "actions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Время чтения"
+              },
+              "trace": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Проверка видимости"
+              },
+              "baseMods": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 3
+                },
+                "description": "Магия. Базовые руны"
+              },
+              "mods": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 3
+                },
+                "description": "Магия. Руны"
+              },
+              "texture": {
+                "type": "integer",
+                "description": "Магия. Текстура"
+              },
+              "subtypeId": {
+                "type": "integer",
+                "description": "Магия. Номер подтипа"
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 5,
+                "maxItems": 5,
+                "description": "Магия. Допустимые руны"
+              },
+              "complexity": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Магия. Сложность"
+              },
+              "shops": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Магия. Лавки"
+              },
+              "red": {
+                "type": "number",
+                "description": "Магия. Красный"
+              },
+              "green": {
+                "type": "number",
+                "description": "Магия. Зелёный"
+              },
+              "blue": {
+                "type": "number",
+                "description": "Магия. Синий"
+              },
+              "lightRadius": {
+                "type": "number",
+                "description": "Магия. Радиус света"
+              },
+              "fade": {
+                "type": "number",
+                "description": "Магия. Затухание"
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Постоянный GUID. У копии должен быть новый"
+                },
+                "game": {
+                  "type": "string",
+                  "description": "Имя в исходном моде. У нового ассета его нет"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Подпись по-русски"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Пояснение"
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Магия. Код"
+                },
+                "subtype": {
+                  "type": "string",
+                  "description": "Магия. Подтип"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Магия. Цена"
+                },
+                "school": {
+                  "type": "integer",
+                  "description": "Магия. Школа"
+                },
+                "mana": {
+                  "type": "number",
+                  "description": "Магия. Мана"
+                },
+                "slots": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Гнёзда"
+                },
+                "speed": {
+                  "type": "number",
+                  "description": "Магия. Скорость"
+                },
+                "range": {
+                  "type": "number",
+                  "description": "Магия. Дальность"
+                },
+                "area": {
+                  "type": "number",
+                  "description": "Магия. Площадь"
+                },
+                "effect": {
+                  "type": "number",
+                  "description": "Магия. Сила"
+                },
+                "targeting": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Магия. Цели"
+                },
+                "targets": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Число целей"
+                },
+                "duration": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Длительность"
+                },
+                "actions": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Время чтения"
+                },
+                "trace": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Проверка видимости"
+                },
+                "baseMods": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 3
+                  },
+                  "description": "Магия. Базовые руны"
+                },
+                "mods": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 3
+                  },
+                  "description": "Магия. Руны"
+                },
+                "texture": {
+                  "type": "integer",
+                  "description": "Магия. Текстура"
+                },
+                "subtypeId": {
+                  "type": "integer",
+                  "description": "Магия. Номер подтипа"
+                },
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "description": "Магия. Допустимые руны"
+                },
+                "complexity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Магия. Сложность"
+                },
+                "shops": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Магия. Лавки"
+                },
+                "red": {
+                  "type": "number",
+                  "description": "Магия. Красный"
+                },
+                "green": {
+                  "type": "number",
+                  "description": "Магия. Зелёный"
+                },
+                "blue": {
+                  "type": "number",
+                  "description": "Магия. Синий"
+                },
+                "lightRadius": {
+                  "type": "number",
+                  "description": "Магия. Радиус света"
+                },
+                "fade": {
+                  "type": "number",
+                  "description": "Магия. Затухание"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

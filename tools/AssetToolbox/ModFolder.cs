@@ -59,6 +59,7 @@ public sealed class ModFolder(string folder)
         var different = new List<string>();
         if (!Database("units.udb").AsSpan().SequenceEqual(author.Units)) different.Add("units.udb в res/database.res");
         if (!Database("items.idb").AsSpan().SequenceEqual(author.Items)) different.Add("items.idb в res/database.res");
+        if (!Database("spells.sdb").AsSpan().SequenceEqual(author.Spells)) different.Add("spells.sdb в res/database.res");
         if (!File.ReadAllBytes(tables).AsSpan().SequenceEqual(author.Tables)) different.Add("lua/tables.lua");
         if (different.Count > 0)
             throw new AssetException($"Мод не той версии, от которой собраны наши данные ({AuthorFiles.Version}). Отличаются: {string.Join(", ", different)}. Данные не установлены, чтобы не затереть чужие правки");
