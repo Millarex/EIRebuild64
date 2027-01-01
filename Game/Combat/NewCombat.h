@@ -37,6 +37,7 @@ struct Settings {
     float critPiercingDamage = 25, critDamage = 50, critPiercingArmor = 50;
     // Броня и износ
     float armorPower = 2, crushingArmor = 70;
+    float resistancePower = 2;
     float armorWear = 1, shieldWear = 5, weaponWear = .1f;
     // Два оружия
     float pairSpeed = 30, pairMastery = 15;
@@ -265,7 +266,7 @@ struct Passed {
     float absorbed = 0; // осталось в броне
 };
 
-// Физический урон. Стихии считаются по-старому, вычитанием: Elemental.
+// Физический урон.
 inline Passed Physical(const Settings& s, float hit, float armor, int type, bool crit)
 {
     Passed result;
@@ -281,7 +282,18 @@ inline Passed Physical(const Settings& s, float hit, float armor, int type, bool
     return result;
 }
 
-inline float Elemental(float hit, float armor) { return (std::max)(0.f, hit - (std::max)(0.f, armor)); }
+inline float Resistance(float common, float mixed, float worn)
+{
+    return (std::max)(0.f, common - mixed + worn);
+}
+
+// Для зоны hit уже содержит долю импульса. Щит и защита работают на полную силу заклинания.
+inline float MagicHit(const Settings& s, float hit, float armor, float block = 0, float fraction = 1)
+{
+    if (fraction <= 0) return 0;
+    const float d = hit / fraction - block * .5f;
+    return d > 0 ? fraction * d * d / (d + s.resistancePower * (std::max)(0.f, armor)) : 0;
+}
 
 // ---------------------------------------------------------------- удар целиком
 
@@ -381,7 +393,7 @@ inline float Pass(const Settings& s, const Strike& strike, const Target& target,
             const Passed passed = Physical(s, hit - block, target.armor[part][type], type, CritPierces(strike, crit));
             total += passed.damage;
             if (absorbed) *absorbed += passed.absorbed;
-        } else total += Elemental(hit - block * .5f, target.armor[part][type]);
+        } else total += MagicHit(s, hit, target.armor[part][type], block);
     }
     return total * target.guard;
 }

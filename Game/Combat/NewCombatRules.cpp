@@ -370,16 +370,22 @@ Target TargetOf(const Settings& s, CUnitServer& victim, bool rested)
     if (!hero && !unit.GetOwner()) target.guard *= 100 / (std::max)(1.f, s.enemyHealth);
     if (stunned) target.dodge = target.parry = target.blockChance = 0;
 
-    // Общая защита юнита без доли доспеха, которую в неё подмешал мод, плюс доспех самой части тела.
+    ArmorOf(target, unit, common, rested);
+    return target;
+}
+
+void ArmorOf(Target& target, CUnit& unit, const SRPGCommonStats& common, bool rested)
+{
     WornArmor(unit, target.armor);
     float mixed[RPG_NUM_ATTACK_TYPES] = {};
+    auto* mod = ModRuntime::Current();
     ModStats::WornShare(unit, mod && mod->NpcArmorByParts(), mixed);
-    const float level = hero ? 1.f : theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
+    const float level = IsIDofPersonage(unit.GetID()) ? 1.f : theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
     for (int type = 0; type < DamageTypeCount; ++type) {
-        const float natural = common.psAbsorbtions[type].fpEffectiveValue - mixed[type] - (rested ? SpellArmor(unit, type) : 0);
-        for (auto& part : target.armor) part[type] = (std::max)(0.f, (part[type] + natural) * level);
+        const float base = common.psAbsorbtions[type].fpEffectiveValue - (rested ? SpellArmor(unit, type) : 0);
+        for (auto& part : target.armor)
+            part[type] = Resistance(base, mixed[type], part[type]) * (type < PhysicalCount ? level : 1.f);
     }
-    return target;
 }
 
 bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool aimed, int part, Forecast& result)
@@ -394,27 +400,25 @@ bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool
 
 namespace {
 
-// Урон магии идёт мимо попадания: сила заклинания, общая защита цели, щит, затем доспех каждой части тела
-// (SRPGUnitStats::ProcessModAttackPortion). Делится по телу так же, как там.
+// Средний урон с учётом шанса блока и веса каждой части тела.
 float SpellDamage(CUnitServer& caster, CUnitServer& victim, const Target& target, const SRPGAttackPortion& portion)
 {
-    CUnit& unit = *victim.GetUnit();
-    const SRPGCommonStats& common = *victim.GetMapObjectServer()->GetRPGStats();
+    const auto rules = Current();
     const float damage = portion.fpDamage * ModRuntime::Current()->MagicMultiplier(*caster.GetUnit(), portion);
-    float armor[PartCount][DamageTypeCount] = {};
-    WornArmor(unit, armor);
     float result = 0;
     for (int type = PhysicalCount; type < DamageTypeCount; ++type) {
         if (portion.fpAttacks[type] <= 0) continue;
-        const float natural = (common.psAbsorbtions[type].fpEffectiveValue - SpellArmor(unit, type)) * portion.fpDamagePercentage;
-        const float shield = target.blockChance * .01f * (std::min)(damage, target.block * .5f);
-        const float passed = Elemental(damage * portion.fpAttacks[type], natural) - shield;
+        const float hit = damage * portion.fpAttacks[type];
         float weights = 0, wounds = 0;
         for (int part = 0; part < PartCount; ++part) {
             const auto& place = victim.GetRPGStats()->hls[part];
-            if (place.state == RPGALS_NOTUSED) continue;
+            if (place.state <= RPGALS_CRIPPLED) continue;
             weights += place.fpVitality;
-            wounds += place.fpVitality * Elemental(passed, armor[part][type] * portion.fpDamagePercentage);
+            const auto passed = [&](float block) {
+                return MagicHit(rules, hit, target.armor[part][type], block, portion.fpDamagePercentage);
+            };
+            const float open = passed(0);
+            wounds += place.fpVitality * (open + target.blockChance * .01f * (passed(target.block) - open));
         }
         if (weights > 0) result += wounds / weights;
     }
@@ -471,8 +475,7 @@ bool SpellActs(CUnitServer& enemy, CUnitServer& hero, const Target& target, floa
         const bool lasting = type == ModTactical::Continuous;
         if (!PortionOf(*spell, lasting, portion)) continue;
         act.damage = SpellDamage(enemy, hero, target, portion);
-        act.seen = Elemental(spell->GetPower(), hero.GetMapObjectServer()->GetRPGStats()->psAbsorbtions[spell->GetAttackType()].fpEffectiveValue
-            - SpellArmor(*hero.GetUnit(), spell->GetAttackType()));
+        act.seen = act.damage;
         if (lasting) {
             // Из облака и стены герой уходит: как и ИИ, считаем половину срока.
             act.damage *= (float(spell->GetDuration()) / float(mask + 1)) * .5f;

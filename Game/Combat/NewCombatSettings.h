@@ -98,6 +98,8 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_bow_damage", "Damage", "Damage of the squad's bows and crossbows", &Settings::bowDamage, 25, 300, 5, "%.0f%%",
         "Heroes only. 100: the bow hits as hard as its card says. Below 100 it is weaker."},
 
+    {"combat_magic_resistance", "Magic", "Elemental resistance", &Settings::resistancePower, 0, 6, .1f, "x%.1f",
+        "Damage after half shield block: D * D / (D + multiplier * resistance)."},
     {"combat_new_armor", "Armour and wear", "Strength of armour", &Settings::armorPower, 0, 6, .1f, "x%.1f",
         "Everybody. How much the armour value counts. 0: armour does nothing, 2: usual, 4: weak blows hardly get through. Higher: armoured enemies are tougher and so are you."},
     {"combat_new_armor_crushing", "Armour and wear", "Armour against crushing blows", &Settings::crushingArmor, 0, 150, 5, "%.0f%%",

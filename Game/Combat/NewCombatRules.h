@@ -8,6 +8,7 @@ class CUnit;
 class CUnitServer;
 class CItemWeapon;
 struct SRPGUnitStats;
+struct SRPGCommonStats;
 struct SRPGUserUnitStats;
 struct SIDBMaterial;
 struct SIDBItemGeneralShape;
@@ -20,6 +21,7 @@ inline bool Enabled() { return State().enabled.load(std::memory_order_relaxed); 
 // rested: без ран, оглушения и заклинаний, только то, чем юнит владеет постоянно.
 Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool rested = false);
 Target TargetOf(const Settings& s, CUnitServer& victim, bool rested = false);
+void ArmorOf(Target& target, CUnit& unit, const SRPGCommonStats& common, bool rested);
 bool Predict(const Settings& s, CUnitServer& attacker, CUnitServer& victim, bool aimed, int part, Forecast& result);
 
 // Подробности героя для окна характеристик. Считаются теми же функциями, что и удар.

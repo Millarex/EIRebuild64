@@ -34,7 +34,7 @@ inline bool ExtendedElementalPortion(int id,float power,int duration,SRPGAttackP
  if(id==ModSpellIdentity::NativeTest)attack=3+magicSubtype;
  if(attack>=0&&attack<int(RPG_NUM_ATTACK_TYPES)){ap.fpAttacks[attack]=1;ap.fpDamage=power;ap.bAreaEffect=id==ModSpellIdentity::NativeTest;}
  // Reference coPercent = 5 / 3 is integer division, hence exactly one.
- if(duration>1){ap.fpDamagePercentage=1;ap.fpDamage*=4.f/float(duration);}
+ if(duration>1){ap.fpDamagePercentage=4.f/float(duration);ap.fpDamage*=ap.fpDamagePercentage;}
  return true;
 }
 inline float ManaCost(float base,float bonus){return (std::max)(0.f,base*bonus);}

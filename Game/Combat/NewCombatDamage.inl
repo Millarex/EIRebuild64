@@ -56,7 +56,7 @@ BOOL SRPGUnitStats::ProcessNewStrike(CUnit *unit, SRPGCommonStats *common, const
         const bool physical = type < PhysicalCount;
         const float reached = (std::max)(0.f, hit - (physical ? block : block * .5f));
         const float armor = target.armor[part][type] * portion.fpDamagePercentage;
-        const float through = physical ? Physical(rules, reached, armor, type, CritPierces(strike, crit)).damage : Elemental(reached, armor);
+        const float through = physical ? Physical(rules, reached, armor, type, CritPierces(strike, crit)).damage : MagicHit(rules, hit, target.armor[part][type], block, portion.fpDamagePercentage);
         const float absorbed = reached - through, passed = through * target.guard;
         if (hit > reached) {
             const int slot = ModStats::LeftHand(*unit);

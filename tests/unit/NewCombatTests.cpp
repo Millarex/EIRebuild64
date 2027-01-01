@@ -10,6 +10,24 @@
 #include <vector>
 
 using namespace NewCombat;
+
+TEST_CASE("Стихия: посох, стрела и импульс используют одну защиту")
+{
+    Settings s;
+    Strike staff;
+    staff.share[0] = 0;
+    staff.share[PhysicalCount] = 1;
+    for (float mixed : {0.f, 7.f}) for (float armor : {0.f, 40.f}) for (float block : {0.f, 8.f}) {
+        Target target;
+        target.armor[Body][PhysicalCount] = Resistance(mixed, mixed, armor);
+        const float d = 20 - block * .5f;
+        const float expected = d*d / (d + 2*armor);
+        CHECK(Pass(s, staff, target, Body, 20, block, false) == doctest::Approx(expected));
+        CHECK(MagicHit(s, 20, armor, block) == doctest::Approx(expected));
+        CHECK(MagicHit(s, 2, armor, block, .1f) == doctest::Approx(expected * .1f));
+    }
+    CHECK(Resistance(-7, 0, 3) == 0);
+}
 using doctest::Approx;
 
 namespace {
@@ -304,16 +322,16 @@ TEST_CASE("Меньше единицы броня поглощает целик�
     CHECK(Physical(s, -3, 40, Slashing, false).damage == 0);
 }
 
-TEST_CASE("Стихии считаются по-старому, вычитанием")
+TEST_CASE("Защита от стихии снижает даже слабый удар без полного поглощения")
 {
     Strike strike;
     SetType(strike, 4);
     Target target;
     target.armor[Body][4] = 3;
-    CHECK(Pass(s, strike, target, Body, 8, 0, false) == Approx(5));
+    CHECK(Pass(s, strike, target, Body, 8, 0, false) == Approx(64.f / 14));
     CHECK(Pass(s, strike, target, Body, 8, 4, false) == Approx(3)); // щит держит половину
     target.armor[Body][4] = 10;
-    CHECK(Pass(s, strike, target, Body, 8, 0, false) == 0);
+    CHECK(Pass(s, strike, target, Body, 8, 0, false) == Approx(64.f / 28));
 }
 
 TEST_CASE("Стрела и великан не парируются, щит держит и их")

@@ -64,6 +64,48 @@ BOOL SRPGUnitStats::ProcessModAttackPortion(CUnit*unit,SRPGCommonStats*common,co
  bool heavy=false,pierce=false;if(weapon){int type=weapon->GetShapeEntry()->dwTypeID;heavy=type==RPGWST_BOW||type==RPGWST_CROSSBOW||type==RPGWST_HANDS4||type==RPGWST_HANDS5||type==RPGWST_HANDS2||type==RPGWST_HANDS6||type==RPGWST_HANDS7||type==RPGWST_HANDS3;pierce=type==RPGWST_SPEAR||type==RPGWST_DAGGER||type==RPGWST_HANDS2;}
  if(ap.fBackStabMultiplier>1&&!heavy&&pierce){float original=ap.fpDamage;ap.fpDamage*=ap.fBackStabMultiplier;if(defense.rekeyCritical&&weapon&&weapon->GetShapeEntry()->dwTypeID==RPGWST_DAGGER)defense.rekeyCritical(original,ap.fpDamage);bFlags|=RPGSTAT_BACKSTAB;ap.fBackStabMultiplier=1;}if(heavy)ap.fBackStabMultiplier=1;
  if(!std::isfinite(ap.fpDamage))throw std::runtime_error("Incoming damage overflow");if(ap.fpDamage==0)return FALSE;
+ // Чары распределяются по живым частям после расчёта полного удара.
+ if (NewCombat::Enabled() && ap.hl == RPGHL_ALL && ap.fpDamage > 0 &&
+     !ap.fpAttacks[0] && !ap.fpAttacks[1] && !ap.fpAttacks[2]) {
+    const auto rules = NewCombat::Current();
+    NewCombat::Target target;
+    NewCombat::ArmorOf(target, *unit, *common, false);
+    float vitality = 0;
+    for (const auto& part : hls) if (part.state > RPGALS_CRIPPLED) vitality += part.fpVitality;
+    if (common->ssHP.fpMax <= 0 || vitality <= 0) return FALSE;
+    auto* report = CombatFeed::Active();
+    if (report) report->detailed = true;
+    const float block = (std::max)(0.f, defense.block);
+    ModBlockSound(unit, weapon, 0, block, false, fx);
+    const int left = ModStats::LeftHand(*unit);
+    if (auto* shield = left >= 0 ? unit->GetQWeapon(left) : nullptr)
+        if (block > 1 && shield->GetWeaponType() == RPGWST_HANDS1)
+            DamageItem(shield, unit, block, ACK_HERO_NOTIFY_WEAPON_CRIPPLED, ACK_HERO_NOTIFY_WEAPON_CRITICAL);
+    bool damaged = false;
+    for (int i = 0; i < NewCombat::PartCount; ++i) {
+        auto& part = hls[i];
+        if (part.state <= RPGALS_CRIPPLED) continue;
+        for (int type = NewCombat::PhysicalCount; type < NewCombat::DamageTypeCount; ++type) {
+            const float hit = ap.fpDamage * ap.fpAttacks[type];
+            if (hit <= 0) continue;
+            const float passed = NewCombat::MagicHit(rules, hit, target.armor[i][type], block, ap.fpDamagePercentage);
+            if (report) {
+                const float weight = part.fpVitality / vitality;
+                const float blocked = (std::min)(hit, block * .5f * ap.fpDamagePercentage);
+                report->blocked += blocked * weight;
+                report->general += (hit - blocked - passed) * weight;
+                report->dealt[type] += passed * weight;
+            }
+            if (passed > 0) {
+                WoundLocation(unit, part, type, passed * part.fpMaxHP / (common->ssHP.fpMax * vitality));
+                damaged = true;
+            }
+        }
+    }
+    common->ssHP.fpCurrent = CollectHP(common->ssHP.fpMax);
+    unit->RemoveCrippledItems();
+    return damaged;
+ }
  float total=0,reportGeneral=0;auto*report=CombatFeed::Active();float absorption=IsIDofPersonage(unit->GetID())?1:theAIGeneralSettings.fAbsorptionLevels[theSettings.nDifficultyLevel];
  for(int type=0;type<RPG_NUM_ATTACK_TYPES;type++){float passed=Max(0.f,ap.fpDamage*ap.fpAttacks[type]-common->psAbsorbtions[type].fpEffectiveValue*ap.fpDamagePercentage*absorption);reportGeneral+=Max(0.f,ap.fpDamage*ap.fpAttacks[type])-passed;total+=passed;ap.fpAttacks[type]=passed/ap.fpDamage;
  if(portion->hl!=RPGHL_ALL&&weapon){float wear=Min(1000.f,Max(0.f,portion->fpAttacks[type]*portion->fpDamage));DamageItem(weapon,unit,wear,ACK_HERO_NOTIFY_WEAPON_CRIPPLED,ACK_HERO_NOTIFY_WEAPON_CRITICAL);DropBrokenWeapon(weapon,attacker);}

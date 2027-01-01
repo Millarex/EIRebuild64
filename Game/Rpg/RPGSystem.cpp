@@ -96,7 +96,7 @@ WORD SRPGGeneralAttack::CalcDamage(const SRPGGeneralAttack &def) const
         const auto rules = NewCombat::Current();
         for (int i = 0; i < RPG_NUM_ATTACK_TYPES; i++)
             wRes += WORD(i < NewCombat::PhysicalCount ? NewCombat::Physical(rules, wAttacks[i], def.wAttacks[i], i, false).damage
-                                                      : NewCombat::Elemental(wAttacks[i], def.wAttacks[i]));
+                                                      : NewCombat::MagicHit(rules, wAttacks[i], def.wAttacks[i]));
         return wRes;
     }
     for (int i = 0; i < RPG_NUM_ATTACK_TYPES; i++)
