@@ -78,7 +78,7 @@ inline std::vector<std::uint8_t> combat_label_pixels() {
     static constexpr std::u32string_view rows[kCombatLabelRows] = {U"\u0412\u041d\u0415\u0417\u0410\u041f\u041d\u0410\u042f", U"\u0410\u0422\u0410\u041a\u0410"};
     constexpr float unit = 256.f / kCombatLabelWidth;
     constexpr int row_height = kCombatLabelHeight / kCombatLabelRows;
-    const auto cover = [](float distance) { return std::clamp(.5f - distance / unit, 0.f, 1.f); };
+    const auto cover = [unit](float distance) { return std::clamp(.5f - distance / unit, 0.f, 1.f); };
     std::vector<std::uint8_t> pixels(std::size_t(kCombatLabelWidth) * kCombatLabelHeight * 4);
     for (int y = 0; y < kCombatLabelHeight; ++y) for (int x = 0; x < kCombatLabelWidth; ++x) {
         const auto& row = rows[y / row_height];
