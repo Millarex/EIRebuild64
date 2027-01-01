@@ -35,7 +35,7 @@ public sealed class EnemyOutfitter(AssetSet assets, ItemCatalog items, EnemyLaye
 
         Suggestions Try(string source, Pool pool)
         {
-            var outfits = Outfits(asset, pool, pins).Where(outfit => !layers.Mistakes(asset, outfit, role).Any() && !layers.Unseen(asset, outfit).Any()).ToArray();
+            var outfits = Outfits(asset, pool, pins).Where(outfit => Allowed(outfit, act) && !layers.Mistakes(asset, outfit, role).Any() && !layers.Unseen(asset, outfit).Any()).ToArray();
             // Грубо считаем всех, точно только тех, кто близок к роли.
             Suggestion Fight(Outfit outfit, int fights)
             {
@@ -61,6 +61,21 @@ public sealed class EnemyOutfitter(AssetSet assets, ItemCatalog items, EnemyLaye
         return result;
     }
 
+    // Проверяем и фракционные комплекты, и явно закреплённые вещи до расчёта боя.
+    bool Allowed(Outfit outfit, int? act)
+    {
+        bool FitsAct(int number)
+        {
+            bool Hand(string name) => items.Weapon(name) is { } item && Marked(item.Form, number) && Marked(item.Material, number);
+            return Hand(outfit.Weapon) && (outfit.Second.Length == 0 || Hand(outfit.Second))
+                && outfit.Wears.All(name => items.Wear(name) is { } item && Marked(item.Form.Blueprint, number) && Marked(item.Material, number));
+        }
+        return act is { } number ? FitsAct(number) : Enumerable.Range(1, Property.LastAct).Any(FitsAct);
+    }
+
+    static bool Marked(Asset item, int act) => !item.Values["special"].GetBoolean()
+        && item.Values["acts"].EnumerateArray().Any(value => value.GetInt32() == act);
+
     IEnumerable<Asset> Neighbours(Asset asset)
     {
         var tier = asset.Values["tier"].GetInt32();
@@ -76,15 +91,15 @@ public sealed class EnemyOutfitter(AssetSet assets, ItemCatalog items, EnemyLaye
 
     Pool OfAct(Asset asset, int act)
     {
-        bool Marked(Asset item) => item.Values["acts"].EnumerateArray().Any(value => value.GetInt32() == act);
+        bool Available(Asset item) => Marked(item, act);
         var near = Neighbours(asset).Select(Outfit.Of).ToArray();
-        var materials = assets["materials"].Where(Marked).ToArray();
-        var forms = assets["weapons"].Where(Marked).ToArray();
+        var materials = assets["materials"].Where(Available).ToArray();
+        var forms = assets["weapons"].Where(Available).ToArray();
         return new([.. Pairs(forms, materials)],
-            [.. Shields(near).Where(name => items.Weapon(name) is var (form, material) && Marked(form) && Marked(material))],
-            [.. InPairs(near).Where(Marked)],
+            [.. Shields(near).Where(name => items.Weapon(name) is var (form, material) && Available(form) && Available(material))],
+            [.. InPairs(near).Where(Available)],
 
-            [.. Sets(near).Where(set => set.All(name => items.Wear(name) is { } item && Marked(item.Form.Blueprint) && Marked(item.Material)))]);
+            [.. Sets(near).Where(set => set.All(name => items.Wear(name) is { } item && Available(item.Form.Blueprint) && Available(item.Material)))]);
     }
 
     static IEnumerable<(Asset Form, Asset Material)> Pairs(IEnumerable<Asset> forms, Asset[] materials) =>

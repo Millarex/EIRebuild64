@@ -20,6 +20,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "special": {
+          "type": "boolean",
+          "description": "Основное. Особая вещь ручной выдачи. Не предлагать генератору"
+        },
         "acts": {
           "type": "array",
           "items": {
@@ -211,6 +215,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "special": {
+                "type": "boolean",
+                "description": "Основное. Особая вещь ручной выдачи. Не предлагать генератору"
+              },
               "acts": {
                 "type": "array",
                 "items": {
@@ -405,6 +413,10 @@
                 "note": {
                   "type": "string",
                   "description": "Пояснение"
+                },
+                "special": {
+                  "type": "boolean",
+                  "description": "Основное. Особая вещь ручной выдачи. Не предлагать генератору"
                 },
                 "acts": {
                   "type": "array",

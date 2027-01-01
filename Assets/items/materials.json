@@ -1,7 +1,7 @@
 {
   "$schema": "../_schema/materials.json",
   "note": "Материалы. Множители применяются к форме вещи.",
-  "defaults": {
+  "defaults": { "special": false,
     "type": "Hide", "code": "br", "index": 49, "skill": 4, "absorption": [0, 0, 0, 0, 0, 0, 0], "crippleMask": 0,
     "shops": [], "hasExtra": true, "regeneration": 0, "restoration": 0, "blockChance": 1, "blockPower": 1,
     "critChance": 1, "critPower": 0, "parryChance": 1, "runSpeed": 0, "strength": 0, "dexterity": 0, "intelligence": 0,

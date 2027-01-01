@@ -205,6 +205,7 @@
     { "key": "mouthHeight", "at": "units.udb/2/50", "type": "int", "name": "Рот на текстуре: высота", "group": "Внешность" }
   ],
   "materials": [
+    { "key": "special", "at": "build:special", "type": "bool", "name": "Особая вещь ручной выдачи. Не предлагать генератору", "group": "Основное" },
     { "key": "acts", "at": "build:acts", "type": "acts", "name": "В каких актах встречается, для подбора вещей врагам. Вещь подходит акту, если подходят и материал, и форма. Пусто: не предлагать", "group": "Основное" },
     { "key": "type", "at": "items.idb/1/1", "type": "string", "name": "Род материала", "group": "Основное" },
     { "key": "code", "at": "items.idb/1/2", "type": "string", "name": "Код для имени текстуры", "group": "Внешность" },
@@ -236,6 +237,7 @@
     { "key": "hearing", "at": "lua:MaterialProp/14", "type": "number", "name": "Бонус слышимости", "group": "Дополнительно" }
   ],
   "weapons": [
+    { "key": "special", "at": "build:special", "type": "bool", "name": "Особая вещь ручной выдачи. Не предлагать генератору", "group": "Основное" },
     { "key": "acts", "at": "build:acts", "type": "acts", "name": "В каких актах встречается, для подбора вещей врагам. Вещь подходит акту, если подходят и материал, и форма. Пусто: не предлагать", "group": "Основное" },
     { "key": "type", "at": "items.idb/2/1", "type": "string", "name": "Класс оружия", "group": "Основное" },
     { "key": "typeId", "at": "items.idb/2/2", "type": "uint", "name": "Номер класса", "group": "Основное" },
@@ -331,6 +333,7 @@
     {"key": "wearOrder", "type": "int", "name": "Порядок", "at": "items.idb/3/24", "group": "Предмет"},
     {"key": "manualSkills", "type": "byte[3]", "name": "Ручные навыки", "at": "items.idb/3/25", "group": "Предмет"},
     {"key": "autoSkills", "type": "byte[8]", "name": "Автонавыки", "at": "items.idb/3/26", "group": "Предмет"},
+    { "key": "special", "at": "build:special", "type": "bool", "name": "Особая вещь ручной выдачи. Не предлагать генератору", "group": "Основное" },
     {"key": "acts", "at": "build:acts", "type": "acts", "name": "В каких актах встречается, для подбора вещей врагам. Вещь подходит акту, если подходят и материал, и форма. Пусто: не предлагать", "group": "Основное"}
   ],
   "quick": [

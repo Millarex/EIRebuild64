@@ -298,6 +298,26 @@ public sealed class EnemyLayersTests : IDisposable
     }
 
     [Fact]
+    public void OnlyMarkedOrdinaryEquipmentCanBeSuggested()
+    {
+        var assets = new AssetSet(work.Assets, new Problems());
+        var items = new ItemCatalog(assets);
+        var orc = assets["prefabs"].First(asset => asset.Game == Haru);
+        var picker = new EnemyOutfitter(assets, items, new EnemyLayers(assets, items));
+        var pins = new Pins("bone club.decayed bones", Pins.Nothing);
+        var weapon = items.Weapon(pins.Weapon!)!.Value;
+        int Tried(int? act) => picker.Suggest(orc, "equal", 110, act, pins).Sum(result => result.Tried);
+        Assert.True(Tried(null) > 0);
+        weapon.Form.Values["special"] = System.Text.Json.JsonSerializer.SerializeToElement(true);
+        Assert.Equal(0, Tried(null));
+        Assert.Equal(0, Tried(1));
+        weapon.Form.Values["special"] = System.Text.Json.JsonSerializer.SerializeToElement(false);
+        weapon.Material.Values["acts"] = System.Text.Json.JsonSerializer.SerializeToElement(Array.Empty<int>());
+        Assert.Equal(0, Tried(null));
+        Assert.Equal(0, Tried(1));
+    }
+
+    [Fact]
     public void PinnedWeaponStays()
     {
         var text = Command("suggest", Haru, "--role", "equal", "--kind", "110", "--weapon", "bone club.decayed bones", "--second", "-");

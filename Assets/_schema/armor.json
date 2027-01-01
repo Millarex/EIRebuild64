@@ -130,6 +130,10 @@
           "maxItems": 8,
           "description": "Предмет. Автонавыки"
         },
+        "special": {
+          "type": "boolean",
+          "description": "Основное. Особая вещь ручной выдачи. Не предлагать генератору"
+        },
         "acts": {
           "type": "array",
           "items": {
@@ -270,6 +274,10 @@
                 "minItems": 8,
                 "maxItems": 8,
                 "description": "Предмет. Автонавыки"
+              },
+              "special": {
+                "type": "boolean",
+                "description": "Основное. Особая вещь ручной выдачи. Не предлагать генератору"
               },
               "acts": {
                 "type": "array",
@@ -415,6 +423,10 @@
                   "minItems": 8,
                   "maxItems": 8,
                   "description": "Предмет. Автонавыки"
+                },
+                "special": {
+                  "type": "boolean",
+                  "description": "Основное. Особая вещь ручной выдачи. Не предлагать генератору"
                 },
                 "acts": {
                   "type": "array",
