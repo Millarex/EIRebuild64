@@ -11,6 +11,7 @@
 
 ## Разработка
 
+- [К чему мы идём](architecture/direction.md): ядро, данные, моды, редактор и симулятор боёв
 - [Общие правила](../AGENTS.md) · [План](specs/roadmap.md) · [Возможные фичи](specs/ideas.md) · [Очередь задач](specs/README.md) · [Исследования](research/README.md)
 
 - [Собрать, поставить в игру и запустить одной командой](testing/test-game.md)
