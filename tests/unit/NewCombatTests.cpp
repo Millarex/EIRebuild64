@@ -11,6 +11,18 @@
 
 using namespace NewCombat;
 
+TEST_CASE("Запас концентрации и границы отдыха")
+{
+    const Settings rules;
+    CHECK(Concentration(30000, 25, 1) == doctest::Approx(77.21).epsilon(.0001));
+    CHECK(Concentration(30000, 26, 1) == doctest::Approx(80.30).epsilon(.0001));
+    CHECK(Concentration(30000, 26, 1.15f) == doctest::Approx(92.34).epsilon(.0001));
+    CHECK_FALSE(RestReady(rules, 149));
+    CHECK(RestReady(rules, 150));
+    CHECK(PreventsRest(rules, 625));
+    CHECK_FALSE(PreventsRest(rules, 625.01f));
+}
+
 TEST_CASE("Стихия: посох, стрела и импульс используют одну защиту")
 {
     Settings s;

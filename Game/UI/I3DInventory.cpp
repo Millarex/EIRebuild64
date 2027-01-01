@@ -3522,6 +3522,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		float mp_regen = pRace->fpRegenerateMP;
 		mp_regen = mp_regen * (1 + JewelryRestoration + ArmorRestoration + Spirit);
 		mp_regen = mp_regen * manacost;
+        if (NewCombat::Enabled()) mp_regen = NewCombat::Recovery * ModOutOfCombatRegeneration::GetMultiplier(pUnit);
 		float mp = 30 * powf(1.10f, Log(pSkillInfo->pStats->fpExperience / 500.0f, 1.61f)) - 41.9f;
 		float dexterity = pUnit->GetUserUnitStats()->cDexterity;
 		float dexterity_modifier = dexterity / 25.0f;
@@ -3530,7 +3531,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 		float mpresult = NewCombat::Enabled() ? mod->CalcBaseMana(*pSkillInfo->pStats)
 			: dexterity_modifier * perk_modifier * mp * 1.2f + 47.0f;
 		float result = mpresult * mp_regen;
-		float fullresult = mpresult / result;
+		float fullresult = NewCombat::Enabled() ? .5f / mp_regen : mpresult / result;
 		if (pTxtMng->GetText("string infoskill_52")) pTxtMng->GetLine(szTmp);
 		szOut.Format("%s", szTmp.GetString());
 		pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_CENTER);
@@ -3686,7 +3687,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			rc += shift;
 			float IntelligenceBonusMult = 1;
 			if(pUnit)
-				IntelligenceBonusMult = (25.0f / pUnit->GetUserUnitStats()->cIntelligence);
+				IntelligenceBonusMult = NewCombat::Enabled() ? 1.f : (25.0f / pUnit->GetUserUnitStats()->cIntelligence);
 			szOut.Format("%s %d%%", szSkillStr[BONUSMANA].GetString(), int(IntelligenceBonusMult * 100));
 			pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);
 			rc += shift;
@@ -5240,7 +5241,7 @@ switch (pSkillInfo->nType)
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
             szOut.Format("%s %d%%", szSkillStr[BONUSMANA].GetString(),
-                         mod && shown?primary.manaPercent:int(pSkillInfo->pStats->GetManaBonusMultiplier() * 100));
+                         NewCombat::Enabled()?100:mod && shown?primary.manaPercent:int(pSkillInfo->pStats->GetManaBonusMultiplier() * 100));
             pSurf->DrawText(szOut, rc, 0, color, DT_LEFT);
             rc += shift;
             rc += shift;

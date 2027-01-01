@@ -1,5 +1,6 @@
 #pragma once
 #include "../Core/Difficulty.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Rpg/RPGSystem.h"
 #include "SpellSystem.h"
 #include "../Rpg/PerkDatabase.h"
@@ -45,7 +46,7 @@ inline Values Calculate(const SRPGUserUnitStats &stats, const CSpell &spell,
         head = 0.6f + 0.4f * (float(stats.hls[0].wHP) / stats.hls[0].wMaxHP);
     const float ticks = (spell.GetActionPoints() * action / head) * caster *
                         (difficulty > 0 ? 0.8f : 1.0f);
-    const float mana = spell.GetManaCost() * (25.0f / manaIntelligence);
+    const float mana = spell.GetManaCost() * (NewCombat::Enabled() ? 1.f : 25.0f / manaIntelligence);
     const float effect = (spell.GetPower() + additionalEffect) * skillMod * attributeMod * effectDifficulty;
     if (!std::isfinite(mana) || !std::isfinite(effect) || !std::isfinite(ticks) ||
         double(ticks) < INT_MIN || double(ticks) > INT_MAX)

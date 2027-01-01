@@ -38,6 +38,7 @@ struct Settings {
     // Броня и износ
     float armorPower = 2, crushingArmor = 70;
     float resistancePower = 2;
+    float restDelay = 150, restRadius = 25;
     float armorWear = 1, shieldWear = 5, weaponWear = .1f;
     // Два оружия
     float pairSpeed = 30, pairMastery = 15;
@@ -281,6 +282,17 @@ inline Passed Physical(const Settings& s, float hit, float armor, int type, bool
     result.absorbed = result.hit - result.damage;
     return result;
 }
+
+inline float Concentration(float experience, float intelligence, float source)
+{
+    const double base = 36 * std::pow((std::max)(0.f, experience) / 500., std::log(1.10) / std::log(1.61)) - 4.48;
+    return float((std::max)(0., base) * intelligence / 25 * source);
+}
+
+constexpr float Recovery = .017f;
+constexpr float RestFactor = 5;
+inline bool RestReady(const Settings& s, long long elapsed) { return elapsed >= int(s.restDelay); }
+inline bool PreventsRest(const Settings& s, float distanceSquared) { return distanceSquared <= s.restRadius * s.restRadius; }
 
 inline float Resistance(float common, float mixed, float worn)
 {

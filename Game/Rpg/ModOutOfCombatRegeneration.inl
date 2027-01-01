@@ -4,8 +4,7 @@
 namespace ModOutOfCombatRegeneration {
 namespace {
 constexpr int CheckSegments = 75;
-constexpr int CooldownSegments = 900;
-constexpr float EnemyRadius = 25.0f;
+
 struct Entry {
     CUnit* unit = nullptr;
     CUnitServer* server = nullptr;
@@ -34,14 +33,15 @@ bool InCombat(CUnit* unit, CUnitServer* server) {
     return server->IsAggressive();
 }
 bool HasNearbyEnemy(CUnit* unit) {
+    const auto rules = NewCombat::Current();
     CUnitList nearby;
     // The spatial query is strict; include the boundary before applying <= 625.
     theWorldServer.aiMap.GetUnitsNear(unit->GetCP(), nearby,
-        std::nextafter(EnemyRadius, (std::numeric_limits<float>::infinity)()));
+        std::nextafter(rules.restRadius, (std::numeric_limits<float>::infinity)()));
     for (POSITION pos = nearby.GetHeadPosition(); pos;) {
         CUnit* enemy = nearby.GetNext(pos);
         if (enemy == unit || !IsLivingHostile(enemy, unit->GetPlayerNum())) continue;
-        if (distanceXY2(enemy->GetCP(), unit->GetCP()) <= EnemyRadius * EnemyRadius) return true;
+        if (NewCombat::PreventsRest(rules, distanceXY2(enemy->GetCP(), unit->GetCP()))) return true;
     }
     return false;
 }
@@ -85,11 +85,13 @@ void Update(CUnit* unit) {
         entry.safe = false;
     }
     entry.inCombat = combat;
-    if (tick < entry.nextCheck) return;
+    const auto elapsed = static_cast<long long>(tick) - entry.lastCombat;
+    const auto rules = NewCombat::Current();
+    if (tick < entry.nextCheck && !(entry.hadCombat && elapsed == int(rules.restDelay))) return;
     entry.nextCheck = static_cast<long long>(tick) + CheckSegments;
     entry.checkedAt = tick;
     entry.safe = !combat &&
-        (!entry.hadCombat || static_cast<long long>(tick) - entry.lastCombat >= CooldownSegments) &&
+        (!entry.hadCombat || NewCombat::RestReady(rules, elapsed)) &&
         !HasNearbyEnemy(unit);
 }
 bool IsSafe(CUnit* unit) {

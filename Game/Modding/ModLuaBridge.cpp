@@ -21,6 +21,8 @@
 #include <limits>
 #include <type_traits>
 #include <stdexcept>
+#include "../Combat/NewCombatRules.h"
+#include "../Rpg/Talents.h"
 namespace ModLua {
 namespace {
 enum Kind {Stats,Common,Unit,Item,Primary,Secondary,Bytes,Floats,Perk,HitLocation,ArmorLayer,ReadOnlyFloats,ClientStats,ReadOnlyBytes,Spell,SpellEffect,Attack,DbRecord,DbAbsorbtion,DbArray};
@@ -368,7 +370,7 @@ int Heal(lua_State*s){
  if(r.kind!=Stats||c.kind!=Common||r.scope!=c.scope||!std::isfinite(value)||fabs(value)>(std::numeric_limits<float>::max)())return luaL_error(s,"Invalid native heal arguments");
  lua_pushboolean(s,((SRPGUnitStats*)r.object)->Heal((SRPGCommonStats*)c.object,float(value)));return 1;
 }
-int RegenMp(lua_State*s){auto&r=Get(s);double value=luaL_checknumber(s,2);if(r.kind!=Common||!std::isfinite(value)||fabs(value)>(std::numeric_limits<float>::max)())return luaL_error(s,"Invalid native MP regeneration");lua_pushboolean(s,((SRPGCommonStats*)r.object)->RegenerateMP(float(value)));return 1;}
+int RegenMp(lua_State*s){auto&r=Get(s);double value=r.scope->concentrationRate>=0?r.scope->concentrationRate:luaL_checknumber(s,2);if(r.kind!=Common||!std::isfinite(value)||fabs(value)>(std::numeric_limits<float>::max)())return luaL_error(s,"Invalid native MP regeneration");lua_pushboolean(s,((SRPGCommonStats*)r.object)->RegenerateMP(float(value)));return 1;}
 int NativeGetPerkRecord(lua_State*s){
  const int index=CheckedInteger(s,1);
  if(!FindPerkHost(s))return luaL_error(s,"Perk database requires a live Lua package owner");
@@ -756,6 +758,21 @@ void EndCallbackScope(lua_State*s,int previous){
  lua_rawset(s,LUA_REGISTRYINDEX);luaL_unref(s,LUA_REGISTRYINDEX,previous);
 }
 void InstallFactories(lua_State*s){
+ lua_getglobal(s,"CalcBaseMana");
+ lua_pushcclosure(s,[](lua_State* state)->int {
+    if (!NewCombat::Enabled()) {
+        lua_pushvalue(state,lua_upvalueindex(1));
+        lua_pushvalue(state,1);
+        lua_call(state,1,1);
+        return 1;
+    }
+    auto& ref=Get(state);
+    if(ref.kind!=Stats)return luaL_error(state,"Expected server stats for concentration");
+    const auto& stats=*static_cast<SRPGUnitStats*>(ref.object);
+    lua_pushnumber(state,Talents::Capacity(stats,NewCombat::Current()));
+    return 1;
+ },1);
+ lua_setglobal(s,"CalcBaseMana");
   lua_pushcfunction(s,ClientHlsPercent);lua_setglobal(s,"GetHlsPercent");lua_pushcfunction(s,UnitItemsWeight);lua_setglobal(s,"GetUnitItemsWeight");
  lua_pushcfunction(s,AddPerkRecord);lua_setglobal(s,"AddPerkRecord");lua_pushcfunction(s,LeftHand);lua_setglobal(s,"GetLeftHand");
  lua_newtable(s);lua_pushcfunction(s,EffectArray);lua_setfield(s,-2,"new");lua_newtable(s);lua_pushcfunction(s,EffectArray);lua_setfield(s,-2,"__call");lua_setmetatable(s,-2);lua_setglobal(s,"Array");struct Entry{const char*name;Kind kind;};const Entry entries[]={{"Spell",Spell},{"SpellEffect",SpellEffect},{"AttackParams",Attack},{"ItemSpell",Item},{"UnitClientStats",ClientStats},{"UnitServerStats",Stats},{"UnitServerCommonStats",Common},{"UnitServer",Unit},{"UnitClient",Unit},{"BaseUnit",Unit},{"BaseItem",Item},{"ItemWeapon",Item},{"ItemArmor",Item},{"ItemQuick",Item},{"PrimaryStat",Primary},{"SecondaryStat",Secondary},{"HitLocation",HitLocation},{"ArmorLayer",ArmorLayer}};for(auto&e:entries){Constructor(s,e.kind);lua_setglobal(s,e.name);}
@@ -794,7 +811,7 @@ nlohmann::json CheckNativeBridge(lua_State*s){
  Push(s,&stats,scope);lua_setglobal(s,"__native_stats");Push(s,&common,scope);lua_setglobal(s,"__native_common");Push(s,&unit,scope);lua_setglobal(s,"__native_unit");Push(s,&item,scope);lua_setglobal(s,"__native_item");
  auto run=[&](const char*code,int results){if(luaL_loadstring(s,code)||lua_pcall(s,0,results,0)){std::string error=lua_tostring(s,-1);throw std::runtime_error(error);}};
  run("return CalcBaseHealth(__native_stats)",1);double hp=lua_tonumber(s,-1);lua_pop(s,1);double expected=(30*pow(1.10,(log(2000.0/500)/log(1.61)))-6)*2;if(fabs(hp-expected)>0.0001)throw std::runtime_error("Typed stats HP callback mismatch: actual="+std::to_string(hp)+" expected="+std::to_string(expected));
- run("return CalcBaseMana(__native_stats)",1);double mp=lua_tonumber(s,-1);lua_pop(s,1);double expectedMp=((30*pow(1.10,(log(4.0)/log(1.61)))-42.9)*1.2+47);if(fabs(mp-expectedMp)>.0001)throw std::runtime_error("Typed stats MP callback mismatch");
+ run("return CalcBaseMana(__native_stats)",1);double mp=lua_tonumber(s,-1);lua_pop(s,1);double expectedMp=((30*pow(1.10,(log(4.0)/log(1.61)))-42.9)*1.2+47);if(NewCombat::Enabled())expectedMp=Talents::Capacity(stats,NewCombat::Current());if(fabs(mp-expectedMp)>.0001)throw std::runtime_error("Typed stats MP callback mismatch");
  run("CalcRunningManaCost(__native_stats,__native_unit,__native_common)",0);
  if(fabs(common.ssMP.fpCurrent-(.1-pow(100,.7)*.00715))>.0001||fabs(stats.move.fpEffectiveValue-1)>.0001)throw std::runtime_error("Native mana/movement writeback failed");
  run("assert(IDiv(-7,3)==-2 and IMod(-7,3)==-1); assert(not pcall(IDiv,1,0)); assert(UnitServerStats:new(__native_stats)==__native_stats); assert(UnitServerStats.new(__native_stats)==__native_stats); assert(not pcall(function() UnitServer:new(__native_stats) end)); __native_stats.manualSkills:set(0,7); __native_item.count=4; __native_item.mp=12; assert(__native_item.count==4); assert(not pcall(function() __native_stats.perks:set(9999,1) end)); assert(not pcall(function() return UInt32FromMem(0x791ee8) end)); assert(not pcall(function() return __native_unit.addr+4 end)); assert(__native_unit:weapon(-1)==nil); assert(not pcall(function() return __native_unit:weapon(4) end)); assert(not pcall(function() return __native_unit:weapon(-2) end)); assert(not pcall(function() UnitServer(__native_stats) end))",0);

@@ -116,6 +116,12 @@ template <class Stats> int SkillsBought(const Stats& stats)
     for (int id = SpecCount; id < Count; ++id) count += Has(stats, id);
     return count;
 }
+template<class Stats> float Capacity(const Stats& stats, const NewCombat::Settings& s)
+{
+    return NewCombat::Concentration(stats.fpExperience, stats.psIntelligence.fpEffectiveValue,
+        Has(stats, Source) ? 1 + .01f * s.sourceBonus : 1);
+}
+
 struct PriceTable {
     int specializations[2], skills[6], upgrades[2];
 };
@@ -211,7 +217,7 @@ inline std::string Describe(int id, const NewCombat::Settings& s)
     case Fire: return Text(u8"Магия огня +%.0f.", s.elementSkill);
     case Water: return Text(u8"Магия воды +%.0f.", s.elementSkill);
     case Air: return Text(u8"Магия воздуха +%.0f.", s.elementSkill);
-    case Source: return Text(u8"Концентрации больше на %.0f%%, и возвращается она на столько же быстрее.", s.sourceBonus);
+    case Source: return Text(u8"Концентрации больше на %.0f%%.", s.sourceBonus);
     case Hunter: return Text(u8"Видите и достаёте выстрелом или заклинанием на %.0f м дальше, ночью тоже.", s.hunterRange);
     case SecondSkin: return Text(u8"Доспех на ступень легче: весит меньше на %.0f%% и меньше мешает уворачиваться.", s.skinWeight);
     case Ambidexter: return Text(u8"Два оружия требуют лишних %.0f навыка вместо %.0f. ", s.ambidexterMastery, s.pairMastery) +

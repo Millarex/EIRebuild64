@@ -31,6 +31,7 @@ struct Scope {
  bool ignoreEffects=false; // unit:spellEffect() reads 0
  const CUnit *unit=nullptr;
  SRPGUnitStats *stagedStats=nullptr;
+ float concentrationRate=-1;
  std::map<CItem*,float,ObjectIdLess<CItem>> itemRegeneration;
  std::map<CItem*,float,ObjectIdLess<CItem>> itemMana;
  std::map<CItem*,int,ObjectIdLess<CItem>> itemCounts;

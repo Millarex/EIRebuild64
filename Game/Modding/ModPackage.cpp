@@ -405,16 +405,18 @@ bool CModPackage::Regenerate(SRPGCommonStats&common,SRPGUnitStats&stats,CUnit*un
  CallbackFrame frame(state);SRPGCommonStats stagedCommon=common;SRPGUnitStats staged=stats;
  frame.scope->unit=unit;frame.scope->stagedStats=&staged;
  const bool safe=ModOutOfCombatRegeneration::IsSafe(unit);
+ if (NewCombat::Enabled()) {
+    auto* server = dynamic_cast<CUnitServer*>(unit->GetUnitSpecific());
+    const bool busy = (server && (server->IsReading() || server->GetScriptCommand().IsSkill()))
+        || (unit->IsMoving() && unit->GetShowPose() == UP_RUN);
+    frame.scope->concentrationRate = busy ? 0 : NewCombat::Recovery * (safe ? NewCombat::RestFactor : 1);
+ }
  BeginCallback(scheduledRegeneration?"RegenerateHpAndMpJmvDue":"RegenerateHpAndMpJmv");ModLua::Push(state,&stagedCommon,frame.scope);ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,unit,frame.scope);lua_pushboolean(state,hpOnly);lua_pushboolean(state,safe);Call(5,1);
  if(!lua_isboolean(state,-1))throw std::runtime_error("Regeneration callback must return boolean");
  bool changed=lua_toboolean(state,-1)!=0;
  if(!std::isfinite(stagedCommon.ssHP.fpCurrent)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpCurrent)||!std::isfinite(stagedCommon.ssMP.fpMax))throw std::runtime_error("Invalid regenerated resource");
  for(const auto&h:staged.hls)if(!std::isfinite(h.fpHP))throw std::runtime_error("Invalid regenerated hit location");
- if(Talents::Has(staged,Talents::Source)&&stagedCommon.ssMP.fpCurrent>common.ssMP.fpCurrent) // «Исток»
-  stagedCommon.ssMP.fpCurrent=(std::min)((std::max)(stagedCommon.ssMP.fpMax,stagedCommon.ssMP.fpCurrent),
-   common.ssMP.fpCurrent+(stagedCommon.ssMP.fpCurrent-common.ssMP.fpCurrent)*Talents::Faster(NewCombat::Current().sourceBonus));
- // New combat: running is free, but concentration does not come back meanwhile.
- if(NewCombat::Enabled()&&unit->GetOwner()&&unit->IsMoving()&&unit->GetShowPose()==UP_RUN)stagedCommon.ssMP.fpCurrent=(std::min)(common.ssMP.fpCurrent,stagedCommon.ssMP.fpMax);
+
  frame.scope->CommitItems();stats=staged;common=stagedCommon;
  JMV_NpcConsumablesUpdate(&common,unit);
  // Publish both native masks when only MP changed; missing/changed proof uses full recalc.
@@ -623,10 +625,8 @@ float CModPackage::GetModifiedHealth(SRPGUnitStats&stats,const CUnit&unit,float 
 }
 float CModPackage::CalcBaseHealth(const SRPGUnitStats&s){return StatsNumber("CalcBaseHealth",s);}
 float CModPackage::CalcBaseMana(const SRPGUnitStats&s){
- // New combat: the pool is concentration and grows with intelligence. The formula stays the mod's own.
- const float source=Talents::Has(s,Talents::Source)?Talents::Faster(NewCombat::Current().sourceBonus):1;
- if(!NewCombat::Enabled())return StatsNumber("CalcBaseMana",s)*source;
- SRPGUnitStats concentration=s;concentration.psDexterity=s.psIntelligence;return StatsNumber("CalcBaseMana",concentration)*source;
+ if(NewCombat::Enabled())return Talents::Capacity(s,NewCombat::Current());
+ return StatsNumber("CalcBaseMana",s);
 }
 void CModPackage::RedistributeResources(SRPGUnitStats&stats,SRPGCommonStats&common,CUnit&unit){
  CallbackFrame frame(state);SRPGUnitStats staged=stats;frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
@@ -890,8 +890,9 @@ float CModPackage::ScalarManaBonus(float intelligence){
  }
  return value;
 }
-float CModPackage::ManaBonus(const SRPGUnitStats&stats){if(scalarManaBonus)return ScalarManaBonus(stats.psIntelligence.fpEffectiveValue);return StatsNumber("GetManaBonusOnServer",stats);}
+float CModPackage::ManaBonus(const SRPGUnitStats&stats){if(NewCombat::Enabled())return 1;if(scalarManaBonus)return ScalarManaBonus(stats.psIntelligence.fpEffectiveValue);return StatsNumber("GetManaBonusOnServer",stats);}
 float CModPackage::SpellAddonManaBonus(const SRPGUnitStats&stats){
+ if(NewCombat::Enabled())return 1;
  CallbackFrame frame(state);SRPGUnitStats snapshot=stats;
  if(!scriptInitialized)throw std::runtime_error("Mod script has not been initialized");
  const float intelligence=stats.psIntelligence.fpEffectiveValue;
@@ -930,7 +931,7 @@ ModSpellTooltip::Values CModPackage::SpellTooltip(const SRPGUserUnitStats &stats
 
 void CModPackage::SpellTooltipOverrides(CUnit* server,ModSpellTooltip::Values& values,float& ticks)
 {
- ModSettingsPolicy::Tooltip(server!=nullptr,CombatSetting("P100MCalcSpellManaCostTooltip")!=0,
+ ModSettingsPolicy::Tooltip(server!=nullptr,!NewCombat::Enabled() && CombatSetting("P100MCalcSpellManaCostTooltip")!=0,
   CombatSetting("P100MCalcSpellEffectTooltip")!=0,CombatSetting("P100MCalcSpellDurationTooltip")!=0,
   server?float(server->GetUserUnitStats()->cIntelligence):1.f,values.mana,values.effect,ticks,
   [&](int field){const char*names[]={"CalcSpellManaCostTooltip","CalcSpellEffectTooltip","CalcSpellDurationTooltip"};
@@ -939,7 +940,7 @@ void CModPackage::SpellTooltipOverrides(CUnit* server,ModSpellTooltip::Values& v
 }
 
 
-float CModPackage::ManaBonus(const SRPGUserUnitStats&stats){if(scalarManaBonus)return ScalarManaBonus(static_cast<float>(stats.cIntelligence));CallbackFrame frame(state);BeginCallback("GetManaBonusOnClient");ModLua::Push(state,&stats,frame.scope);Call(1,1);double n=Number(state,"Client mana multiplier");if(fabs(n)>(std::numeric_limits<float>::max)())throw std::runtime_error("Mana multiplier overflow");return float(n);}
+float CModPackage::ManaBonus(const SRPGUserUnitStats&stats){if(NewCombat::Enabled())return 1;if(scalarManaBonus)return ScalarManaBonus(static_cast<float>(stats.cIntelligence));CallbackFrame frame(state);BeginCallback("GetManaBonusOnClient");ModLua::Push(state,&stats,frame.scope);Call(1,1);double n=Number(state,"Client mana multiplier");if(fabs(n)>(std::numeric_limits<float>::max)())throw std::runtime_error("Mana multiplier overflow");return float(n);}
 
 void CModPackage::RecalcShops(SShopSet&shops,bool lmp){
  const size_t expected=lmp?4:5;if(shops.shops.size()!=expected)throw std::runtime_error("Lua shop layout expects four LMP or five campaign shops");
@@ -1066,7 +1067,7 @@ nlohmann::json CModPackage::CheckEconomy(){
   SRPGUserUnitStats client={};client.cIntelligence=BYTE(intelligence);
   double expected=pow(1.01,intelligence-25);float multiplier=server.GetExpMultiplier();
   require(fabs(multiplier-expected)<.0001*expected&&multiplier==client.GetExpMultiplier(),"Server/client XP multiplier mismatch");
-  double mana=number("GetManaBonus",float(intelligence));require(fabs(server.GetManaBonusMultiplier()-mana)<.0001&&server.GetManaBonusMultiplier()==client.GetManaBonusMultiplier(),"Server/client mana multiplier mismatch");
+  double mana=NewCombat::Enabled()?1:number("GetManaBonus",float(intelligence));require(fabs(server.GetManaBonusMultiplier()-mana)<.0001&&server.GetManaBonusMultiplier()==client.GetManaBonusMultiplier(),"Server/client mana multiplier mismatch");
   server.GainExperience(10);double penalty=-50+10*expected;
   require(fabs(server.fpExperience-(100+(std::max)(0.0,penalty)))<.001&&fabs(server.fExpPenalty-(std::min)(0.0,penalty))<.001,"Experience penalty repayment mismatch");scalarCases++;
  }

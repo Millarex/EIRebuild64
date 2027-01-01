@@ -100,6 +100,8 @@ inline constexpr Slider kSliders[] = {
 
     {"combat_magic_resistance", "Magic", "Elemental resistance", &Settings::resistancePower, 0, 6, .1f, "x%.1f",
         "Damage after half shield block: D * D / (D + multiplier * resistance)."},
+    {"combat_rest_delay", "Magic", "Rest delay in ticks", &Settings::restDelay, 0, 900, 1, "%.0f", "Ticks after combat before rest starts."},
+    {"combat_rest_radius", "Magic", "Rest radius", &Settings::restRadius, 0, 100, 1, "%.0f m", "A hostile within this distance prevents rest."},
     {"combat_new_armor", "Armour and wear", "Strength of armour", &Settings::armorPower, 0, 6, .1f, "x%.1f",
         "Everybody. How much the armour value counts. 0: armour does nothing, 2: usual, 4: weak blows hardly get through. Higher: armoured enemies are tougher and so are you."},
     {"combat_new_armor_crushing", "Armour and wear", "Armour against crushing blows", &Settings::crushingArmor, 0, 150, 5, "%.0f%%",
@@ -149,7 +151,7 @@ inline constexpr Slider kSliders[] = {
     {"combat_new_element", "Skills", "Fire, Water, Air: magic", &Settings::elementSkill, 0, 50, 1, "+%.0f",
         "For a hero with one of these skills. How much is added to the magic of that element."},
     {"combat_new_source", "Skills", "Source: concentration", &Settings::sourceBonus, 0, 100, 1, "+%.0f%%",
-        "For a hero with this skill. How much more concentration there is and how much faster it returns."},
+        "For a hero with this skill. Increases maximum concentration only."},
     {"combat_new_hunter", "Skills", "Predator eyes: metres", &Settings::hunterRange, 0, 15, 1, "+%.0f",
         "For a hero with this skill. How many metres further the hero sees, shoots and casts."},
     {"combat_new_skin", "Skills", "Second skin: lighter armour", &Settings::skinWeight, 0, 75, 5, "-%.0f%%",
