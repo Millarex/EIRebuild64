@@ -113,6 +113,7 @@ inline constexpr Slider kSliders[] = {
     {"combat_magic_errorRate", "Magic", "Error chance per missing point", &Settings::errorRate, 0, 10, 1, "%.0f%%", "Error chance per missing point for heroes and enemies."},
     {"combat_magic_errorMax", "Magic", "Maximum reading error chance", &Settings::errorMax, 0, 100, 1, "%.0f%%", "Maximum reading error chance for heroes and enemies."},
     {"combat_magic_arrow", "Magic", "Base arrow casting ticks", &Settings::arrowActions, 1, 300, 1, "%.0f", "Base arrow casting ticks for heroes and enemies."},
+    {"combat_magic_item_penalty", "Magic", "Item enchantment penalty", &Settings::runeItemPenalty, 0, 100, 1, "%.0f%%", "Item enchantment penalty for heroes and enemies."},
     {"combat_new_armor", "Armour and wear", "Strength of armour", &Settings::armorPower, 0, 6, .1f, "x%.1f",
         "Everybody. How much the armour value counts. 0: armour does nothing, 2: usual, 4: weak blows hardly get through. Higher: armoured enemies are tougher and so are you."},
     {"combat_new_armor_crushing", "Armour and wear", "Armour against crushing blows", &Settings::crushingArmor, 0, 150, 5, "%.0f%%",

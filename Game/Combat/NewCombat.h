@@ -41,6 +41,7 @@ struct Settings {
     float restDelay = 150, restRadius = 25;
     float weaveLoss = 2;
     float arrowActions = 100;
+    float runeItemPenalty = 75;
     float weaveMin = 20;
     float weaveGain = 0.25f;
     float weaveMax = 125;
@@ -88,6 +89,36 @@ struct Settings {
 inline float Clamp(float value, float low, float high) { return (std::max)(low, (std::min)(high, value)); }
 
 constexpr int SpellLimit = 120;
+
+// Accumulate deltas before applying floors, caps and integer rounding.
+struct RuneTotals {
+    int added = 0, suppression = 0, targets = 0;
+    double mana = 0, power = 0, area = 0, duration = 0, range = 0, speed = 0;
+    bool item = false;
+
+    void Add(const char* code, double value, int complexity, double cost) {
+        mana += cost;
+        if (complexity > 0) added += complexity;
+        if (*code == 'm' && code[1] >= '0' && code[1] <= '3' && !code[2] && complexity < 0)
+            suppression -= complexity;
+        switch (*code) {
+        case 'e': power += value; break;
+        case 'a': area += value; break;
+        case 'd': duration += value; break;
+        case 'r': range += code[1] == 'r' ? value : value * 2; break;
+        case 'x': if (code[1] == 'a') speed += value / 100; break;
+        case 't': targets += int(value); break;
+        case 'i': if (code[1] == 't' || code[1] == 'c') item = true; break;
+        }
+    }
+    int Complexity(int base) const { return base + added - (std::min)(added / 2, suppression); }
+    float Mana(float base) const { return base + float((std::max)(0., mana)); }
+    float Power(float base, float penalty) const {
+        return float((std::max)(0., base * (1 + power - (item ? penalty / 100. : 0.))));
+    }
+    int Actions(int base) const { return (std::max)(1, int(base / (1 + speed) + .5)); }
+    float Range(float base) const { return base + float((std::min)(4., range)); }
+};
 
 struct Weaving {
     float power, speed, error;

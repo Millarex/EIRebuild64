@@ -11,6 +11,42 @@
 
 using namespace NewCombat;
 
+TEST_CASE("Руны считаются от чертежа, подавление ограничено половиной надбавки")
+{
+    RuneTotals r;
+    for (int i = 0; i < 2; ++i) r.Add("e0", .25, 8, 12);
+    CHECK(r.Power(34, 75) == 51);
+    CHECK(r.Mana(28) == 52);
+    CHECK(r.Complexity(15) == 31);
+    RuneTotals reverse;
+    for (int i = 0; i < 4; ++i) reverse.Add("m0", 0, -4, 3);
+    CHECK(reverse.Complexity(15) == 15);
+    for (int i = 0; i < 4; ++i) {
+        reverse.Add("e0", .25, 8, 12);
+        if (i < 2) r.Add("e0", .25, 8, 12);
+        r.Add("m0", 0, -4, 3);
+    }
+    CHECK(r.Complexity(15) == 31);
+    CHECK(reverse.Complexity(15) == r.Complexity(15));
+    CHECK(reverse.Power(34, 75) == r.Power(34, 75));
+    RuneTotals item;
+    item.Add("it", 1, 5, 5);
+    item.Add("ic", 2, 5, 5);
+    CHECK(item.Power(100, 75) == 25);
+    CHECK(item.Mana(28) == 38);
+    item.Add("m3", 0, -16, 12);
+    CHECK(item.Complexity(115) == SpellLimit);
+    CHECK(item.Complexity(116) > SpellLimit);
+    item.Add("im3", 0, 8, -24);
+    CHECK(item.Mana(28) == 28);
+    item.Add("xa1", 30, 6, 10);
+    item.Add("xa2", 60, 12, 20);
+    CHECK(item.Actions(190) == 100);
+    item.Add("r2", 1.5, 18, 30);
+    item.Add("r1", 1, 12, 20);
+    CHECK(item.Range(10) == 14);
+}
+
 TEST_CASE("Плетение ограничивает силу, скорость и ошибку")
 {
     const Settings rules;

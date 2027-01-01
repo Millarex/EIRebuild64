@@ -371,12 +371,26 @@ BOOL CSpellContainer::Recalculate()
     spell.SetSubtypeID(spell.effect.nSpellID << 16);
     // apply runes
     szRuneIndices.clear();
+    const bool balanced = NewCombat::Enabled();
+    NewCombat::RuneTotals totals;
     for (auto iter = runes.begin(); iter != runes.end(); ++iter)
     {
         const SSDBModifier *pRune = *iter;
         //
         auto*mod=ModRuntime::Current();
-        bool handled=mod&&mod->CombatSetting("NewRunes")&&ModSpells::ApplyRune(*pRune,*pPrototype,spell.dwActions,spell.effect.fpPower,spell.effect.nDuration,spell.dwResolve);
+        if (balanced) {
+            float value = pRune->fpValue;
+            const char* code = pRune->pszCode;
+            // Standard area ranks use the same trial percentages as power.
+            if (code[0] == 'a' && code[1] >= '0' && code[1] <= '3' && !code[2]) {
+                const char rank[] = {'e', code[1], 0};
+                if (const auto* power = static_cast<CSpellManager*>(GetManager())->GetModifier(rank))
+                    value = power->fpValue;
+            }
+            totals.Add(pRune->pszCode, value, int(pRune->dwComplexity), pRune->fpMana);
+            if (!strcmp(pRune->pszCode, "fu")) spell.dwResolve |= SPELL_FILTER_UNDEAD;
+        }
+        bool handled=balanced ? pRune->pszCode[0] != 'f' && pRune->pszCode[0] != 'i' : mod&&mod->CombatSetting("NewRunes")&&ModSpells::ApplyRune(*pRune,*pPrototype,spell.dwActions,spell.effect.fpPower,spell.effect.nDuration,spell.dwResolve);
         if(!handled) switch (pRune->pszCode[0])
         {
         case 'r': // range
@@ -443,6 +457,16 @@ BOOL CSpellContainer::Recalculate()
         spell.fpPrice += pRune->fpPrice;
         szRuneIndices += static_cast<char>(
             static_cast<CSpellManager *>(GetManager())->GetModifierIndex(pRune->GetCodeName()) + 1);
+    }
+    if (balanced) {
+        spell.dwComplexity = totals.Complexity(pPrototype->dwComplexity);
+        spell.fpManaCost = totals.Mana(pPrototype->fpMana);
+        spell.dwActions = totals.Actions(spell.dwActions);
+        spell.fpRange = totals.Range(pPrototype->fpRange);
+        spell.dwNumTargets += totals.targets;
+        spell.effect.fpPower = totals.Power(pPrototype->fpEffect, NewCombat::Current().runeItemPenalty);
+        spell.effect.fpRadius = float((std::max)(0., pPrototype->fpArea * (1 + totals.area)));
+        spell.effect.nDuration = long((std::max)(0., pPrototype->dwDuration * (1 + totals.duration)));
     }
     // now lets recalculate area modifier to modify area instead of radius
     if (spell.effect.fpRadius > 0)

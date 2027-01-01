@@ -186,7 +186,7 @@ CSpell *CSpellManager::CreateSpell(LPCSTR pszCodeName)
             pConstructor->AddRune(GetModifier(szRunes[i]));
     }
     // end spell constrcution
-    if (!pConstructor->EndConstructSpell())
+    if (!pConstructor->EndConstructSpell(true))
         return reinterpret_cast<CSpell *>(ReportError("Can't end spell construction\n"));
     // extract created spell and reset spell manager
     CSpell *pSpell = pConstructor->GetSpellContainer()->GetSpell().Duplicate(this);
@@ -217,7 +217,7 @@ CSpell *CSpellManager::CreateSpell(const SSDBSpellPrototype *pPrototype,
         pConstructor->AddRune(*pos);
     }
     // end spell constrcution
-    if (!pConstructor->EndConstructSpell())
+    if (!pConstructor->EndConstructSpell(true))
         return reinterpret_cast<CSpell *>(ReportError("Can't end spell construction\n"));
     // extract created spell and reset spell manager
     CSpell *pSpell = pConstructor->GetSpellContainer()->GetSpell().Duplicate(this);

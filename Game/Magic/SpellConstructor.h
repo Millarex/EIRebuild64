@@ -29,7 +29,7 @@ public:
     void SetSpellManager(CSpellManager *lpNewSpellManager);
     // spell construction begin/end/cancel
     BOOL BeginConstructSpell(const SSDBSpellPrototype *pPrototype);
-    BOOL EndConstructSpell();
+    BOOL EndConstructSpell(bool fromDatabase = false);
     BOOL CancelConstructSpell();
     CSpellContainer *GetSpellContainer() const { return pSpellContainer; }
     // spell construction process

@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Combat/NewCombatRules.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "SpellConstructor.h"
@@ -65,14 +66,15 @@ BOOL CSpellConstructor::BeginConstructSpell(const SSDBSpellPrototype *pPrototype
     return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-BOOL CSpellConstructor::EndConstructSpell()
+BOOL CSpellConstructor::EndConstructSpell(bool fromDatabase)
 {
     if (!lpSpellManager || !pSpellContainer)
         return ReportError("No valid spell manager or spell container.\n");
     //
     pSpellContainer->Recalculate();
 
-    return TRUE;
+    return fromDatabase || !NewCombat::Enabled() ||
+        pSpellContainer->GetSpell().GetComplexity() <= NewCombat::SpellLimit;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CSpellConstructor::CancelConstructSpell()

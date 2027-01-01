@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Combat/NewCombatRules.h"
 #include "../Save/SaveSlot.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Modding/ModNativeCrtRandom.h"
@@ -296,7 +297,9 @@ void CShop::FillStartAssortment()
     for (i = 0; i < szTmpArray.GetSize(); i++)
     {
         const SSDBModifier *pMod = pSM->GetModifier(pSM->GetRuneCodeName(szTmpArray[i]));
-        if (pMod && pMod->IsAvailableInShop(nID - 1))
+        const bool earlyFilter = pMod && NewCombat::Enabled() && nID >= 1 && nID <= 2 &&
+            (!strcmp(pMod->pszCode, "ff") || !strcmp(pMod->pszCode, "fe"));
+        if (pMod && (earlyFilter || pMod->IsAvailableInShop(nID - 1)))
         {
             spellGenerator.AddSpellModifier(pMod);
             itemGenerator.AddSpellModifier(pMod);

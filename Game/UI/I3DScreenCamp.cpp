@@ -1341,6 +1341,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                 const SSDBSpellPrototype *pPrototype = pSM->GetPrototype(
                     pLoot->GetInstructionItemIndex());
                 int nMaxComplexity = 0, nMaxMana = 0;
+                if (NewCombat::Enabled()) return pPrototype->dwComplexity <= NewCombat::SpellLimit;
                 GetMaxManaAndComplexity(pPrototype->mstSubtype, nMaxComplexity, nMaxMana);
                 if (!NewCombat::Enabled() && !removeSpellConstructReqs && nMaxMana < (int)pPrototype->fpMana)
                     return false;
@@ -1354,6 +1355,8 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
             {
                 int nMods = 0;
                 DWORD dwComplexity = 0;
+                NewCombat::RuneTotals totals;
+                int baseComplexity = 0;
                 float fMana = 0;
                 ERPGMagicSubtypes subtype;
                 bool bIsTherePrototype = false;
@@ -1370,6 +1373,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                         const SSDBSpellPrototype *pPrototype = pSM->GetPrototype(
                             pLoot->GetInstructionItemIndex());
                         dwComplexity += pPrototype->dwComplexity;
+                        baseComplexity = pPrototype->dwComplexity;
                         fMana += pPrototype->fpMana;
                         subtype = pPrototype->mstSubtype;
                         //
@@ -1389,6 +1393,7 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                         const SSDBModifier *pModifier = pSM->GetModifier(
                             pLoot->GetInstructionItemIndex());
                         dwComplexity += pModifier->dwComplexity;
+                        totals.Add(pModifier->pszCode, pModifier->fpValue, int(pModifier->dwComplexity), pModifier->fpMana);
                         fMana += pModifier->fpMana;
                     }
                 }
@@ -1400,6 +1405,10 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                         pLoot->GetInstructionItemIndex());
                     dwComplexity += pModifier->dwComplexity;
                     fMana += pModifier->fpMana;
+                    if (NewCombat::Enabled()) {
+                        totals.Add(pModifier->pszCode, pModifier->fpValue, int(pModifier->dwComplexity), pModifier->fpMana);
+                        return totals.Complexity(baseComplexity) <= NewCombat::SpellLimit;
+                    }
                     int nMaxComplexity = 0, nMaxMana = 0;
                     GetMaxManaAndComplexity(subtype, nMaxComplexity, nMaxMana);
                     if (!removeSpellConstructReqs && nMaxComplexity < (int)dwComplexity)
