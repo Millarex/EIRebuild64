@@ -1730,8 +1730,14 @@ float SRPGUnitStats::GetActionModifier() const
     return GetPerkModifier(RPGPRK_QUICKNESS) / 100.0f;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+static bool UsesMagicCombat(ERPGWeaponTypes type)
+{
+    return NewCombat::Enabled() && (type == RPGWST_HANDS3 || type == RPGWST_HANDS7);
+}
+
 float SRPGUnitStats::GetWSLBaseSkill(ERPGWeaponTypes rpgWeaponType) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (const auto *mod = ModRuntime::Current())
         if (mod->CombatSetting("JMVAttacks"))
             return GetBaseAutoSkill((rpgWeaponType == RPGWST_BOW || rpgWeaponType == RPGWST_CROSSBOW ||
@@ -1750,6 +1756,7 @@ float SRPGUnitStats::GetWSLBaseSkill(ERPGWeaponTypes rpgWeaponType) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUnitStats::GetWSLPerkValue(ERPGWeaponTypes rpgWeaponType) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return 0.f;
     return GetPerkModifier(rpgWeaponType);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1761,6 +1768,7 @@ float SRPGUnitStats::GetWSLWeaponModifier(DWORD dwWeaponSubtypeID) const
         const SIDBWeaponShape *pShape = theItemDatabase.weapons[CItem::GetShape(dwWeaponSubtypeID)];
         if (!pShape) return 0;
         const ERPGWeaponTypes rpgWeaponType = ERPGWeaponTypes(pShape->dwTypeID);
+        if (UsesMagicCombat(rpgWeaponType)) return 0.f;
         const ERPGAutoSkills skill = (rpgWeaponType == RPGWST_BOW || rpgWeaponType == RPGWST_CROSSBOW ||
             rpgWeaponType == RPGWST_HANDS3 || rpgWeaponType == RPGWST_HANDS7)
             ? RPGASKL_ARCHERY : RPGASKL_MELEE;
@@ -1791,6 +1799,7 @@ float SRPGUnitStats::GetWSLWeaponModifier(DWORD dwWeaponSubtypeID) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUnitStats::GetBaseWeaponSkill(ERPGWeaponTypes rpgWeaponType) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (rpgWeaponType < RPGWST_BOW)
         return GetPerkModifier(rpgWeaponType) + GetBaseAutoSkill(RPGASKL_MELEE);
     else if ((rpgWeaponType == RPGWST_BOW) || (rpgWeaponType == RPGWST_CROSSBOW))
@@ -1803,6 +1812,7 @@ float SRPGUnitStats::GetBaseWeaponSkill(ERPGWeaponTypes rpgWeaponType) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUnitStats::GetWeaponSkill(ERPGWeaponTypes rpgWeaponType) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (rpgWeaponType < RPGWST_BOW)
         return GetPerkModifier(rpgWeaponType) + GetAutoSkill(RPGASKL_MELEE);
     else if ((rpgWeaponType == RPGWST_BOW) || (rpgWeaponType == RPGWST_CROSSBOW))
@@ -1815,6 +1825,7 @@ float SRPGUnitStats::GetWeaponSkill(ERPGWeaponTypes rpgWeaponType) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUnitStats::GetWeaponSkillLevel(ERPGWeaponTypes rpgWeaponType, CUnit *pUnit) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (const auto *mod = ModRuntime::Current())
         if (mod->CombatSetting("JMVAttacks"))
             return GetAutoSkillLevel((rpgWeaponType == RPGWST_BOW || rpgWeaponType == RPGWST_CROSSBOW ||
@@ -1906,6 +1917,7 @@ float SRPGUserUnitStats::GetSightRange(float fNightPower) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUserUnitStats::GetWeaponSkill(ERPGWeaponTypes rpgWeaponType) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (rpgWeaponType < RPGWST_BOW)
         return GetPerkModifier(rpgWeaponType) + GetAutoSkill(RPGASKL_MELEE);
     else if ((rpgWeaponType == RPGWST_BOW) || (rpgWeaponType == RPGWST_CROSSBOW))
@@ -1918,6 +1930,7 @@ float SRPGUserUnitStats::GetWeaponSkill(ERPGWeaponTypes rpgWeaponType) const
 /////////////////////////////////////////////////////////////////////////////////////
 float SRPGUserUnitStats::GetWeaponSkillLevel(ERPGWeaponTypes rpgWeaponType, CUnit *pUnit) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (rpgWeaponType < RPGWST_BOW)
         return GetPerkModifier(rpgWeaponType) + GetAutoSkillLevel(RPGASKL_MELEE, pUnit);
     else if ((rpgWeaponType == RPGWST_BOW) || (rpgWeaponType == RPGWST_CROSSBOW))
@@ -1930,6 +1943,7 @@ float SRPGUserUnitStats::GetWeaponSkillLevel(ERPGWeaponTypes rpgWeaponType, CUni
 float SRPGUserUnitStats::GetWeaponSkillLevel(ERPGWeaponTypes rpgWeaponType,
                                              const SIDBWeaponShape *pShape) const
 {
+    if (UsesMagicCombat(rpgWeaponType)) return cAutoSkills[RPGASKL_MAGIC_COMBAT];
     if (const auto *mod = ModRuntime::Current())
         if (mod->CombatSetting("JMVAttacks"))
             return GetAutoSkillLevel((rpgWeaponType == RPGWST_BOW || rpgWeaponType == RPGWST_CROSSBOW ||

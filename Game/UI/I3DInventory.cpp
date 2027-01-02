@@ -3272,7 +3272,7 @@ void CI3DObjectItemInfo::OutputNewSkill(CRect &rc, CPersonage &pers, int skill)
         if (fits(pers.weapons[i]))
             weapon = pers.weapons[i];
     const auto now = NewCombatSheet(pScreen, weapon), next = NewCombatSheet(pScreen, weapon, 1);
-    if (!now.known)
+    if (!now.known || (!weapon && skill != RPGASKL_MELEE))
     {
         line(u8"Нет оружия под этот навык", "", INV_COLOR_INFO);
         return;

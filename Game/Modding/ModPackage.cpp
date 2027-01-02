@@ -1875,7 +1875,12 @@ void CModPackage::ConditionalAttackParams(SRPGUnitStats& stats,CUnit& unit,SAtta
  CallbackFrame frame(state);frame.scope->unit=&unit;frame.scope->stagedStats=&stats;
  SAttackParams p={};
  auto raceAttack=[&](){const auto*race=unit.GetRaceModel();for(int i=0;i<RPG_NUM_ATTACK_TYPES;i++)if(race->attacks[i]!=0){p.rpgAttackType=ERPGAttackTypes(i);break;}};
- auto customSkill=[&](ERPGWeaponTypes type){bool archery=type==RPGWST_BOW||type==RPGWST_CROSSBOW||type==RPGWST_HANDS3||type==RPGWST_HANDS7;return stats.GetAutoSkillLevel(archery?RPGASKL_ARCHERY:RPGASKL_MELEE,&unit);};
+ auto customSkill=[&](ERPGWeaponTypes type){
+     if (NewCombat::Enabled() && (type == RPGWST_HANDS3 || type == RPGWST_HANDS7))
+         return float(stats.cAutoSkills[RPGASKL_MAGIC_COMBAT]);
+     bool archery=type==RPGWST_BOW||type==RPGWST_CROSSBOW||type==RPGWST_HANDS3||type==RPGWST_HANDS7;
+     return stats.GetAutoSkillLevel(archery?RPGASKL_ARCHERY:RPGASKL_MELEE,&unit);
+ };
  auto modified=[&](float damage,float roll,bool retail){
   int slot=int(unit.GetCurrentWeaponSlotIndex());auto*weapon=slot>=0&&slot<int(QI_MAX_WEAPONS)?unit.GetQWeapon(slot):nullptr;
   bool personage=IsIDofPersonage(unit.GetID()),living=unit.GetTypeID()!=MOTID_ANIMAL&&unit.GetTypeID()!=MOTID_MONSTER;
