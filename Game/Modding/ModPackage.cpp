@@ -2286,6 +2286,8 @@ bool CModPackage::TargetSkill(CSpell*spell)const{
  return code=="powerhit"||code=="test"||code=="precisehit"||code=="doubleshot"||code=="preciseshot"||code=="cripplinghit"||code=="explosiveshot";
 }
 float CModPackage::InfoProperty(const char*callback,const char*name,int property){
+ if(NewCombat::Enabled() && !strcmp(callback,"GetSpellAdds") && property==2 &&
+    strcmp(name,"stench") && strcmp(name,"shrink")) return 0;
  CallbackFrame frame(state);BeginCallback(callback);lua_pushstring(state,name);lua_pushinteger(state,property);Call(2,1);
  if(!strcmp(callback,"GetSetItemStats")){
   const double value=Number(state,callback);

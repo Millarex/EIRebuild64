@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "../Combat/NewCombatRules.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Save/SaveSlot.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../Modding/ModNativeCrtRandom.h"
@@ -286,7 +287,9 @@ void CShop::FillStartAssortment()
     {
         const SSDBSpellPrototype *pProt = pSM->GetPrototype(
             pSM->GetPrototypeCodeName(szTmpArray[i]));
-        if (pProt && pProt->IsAvailableInShop(nID - 1))
+        if (pProt && (NewCombat::Enabled()
+            ? MagicCatalog::Sold(MagicCatalog::Act(MagicCatalog::Spells, pProt->GetCodeName()), nID)
+            : pProt->IsAvailableInShop(nID - 1)))
         {
             spellGenerator.AddSpellPrototype(pProt);
             itemGenerator.AddSpellPrototype(pProt);
@@ -297,9 +300,9 @@ void CShop::FillStartAssortment()
     for (i = 0; i < szTmpArray.GetSize(); i++)
     {
         const SSDBModifier *pMod = pSM->GetModifier(pSM->GetRuneCodeName(szTmpArray[i]));
-        const bool earlyFilter = pMod && NewCombat::Enabled() && nID >= 1 && nID <= 2 &&
-            (!strcmp(pMod->pszCode, "ff") || !strcmp(pMod->pszCode, "fe"));
-        if (pMod && (earlyFilter || pMod->IsAvailableInShop(nID - 1)))
+        if (pMod && (NewCombat::Enabled()
+            ? MagicCatalog::Sold(MagicCatalog::Act(MagicCatalog::Runes, pMod->GetCodeName()), nID)
+            : pMod->IsAvailableInShop(nID - 1)))
         {
             spellGenerator.AddSpellModifier(pMod);
             itemGenerator.AddSpellModifier(pMod);

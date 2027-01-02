@@ -784,6 +784,7 @@
     <None Include="Game\Magic\ModSpellOwnerCheck.inl" />
     <ClInclude Include="Game\Magic\ModSpellPhase.h" />
     <None Include="Game\Magic\ModSpellPhaseCheck.inl" />
+    <ClInclude Include="Game\Magic\MagicCatalog.h" />
     <ClInclude Include="Game\Magic\MagicEffects.h" />
     <ClInclude Include="Game\Magic\ModSpellRules.h" />
     <ClInclude Include="Game\Magic\ModSpellTargeting.h" />

@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "../Combat/NewCombatRules.h"
+#include "MagicCatalog.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "SpellConstructor.h"
@@ -73,8 +74,14 @@ BOOL CSpellConstructor::EndConstructSpell(bool fromDatabase)
     //
     pSpellContainer->Recalculate();
 
-    return fromDatabase || !NewCombat::Enabled() ||
-        pSpellContainer->GetSpell().GetComplexity() <= NewCombat::SpellLimit;
+    if (fromDatabase || !NewCombat::Enabled()) return TRUE;
+    const auto& spell = pSpellContainer->GetSpell();
+    if (spell.GetComplexity() > NewCombat::SpellLimit) return FALSE;
+    for (int i = 0; i < spell.GetRunesCount(); ++i) {
+        const auto* rune = lpSpellManager->GetModifier(spell.GetRunes()[i] - 1);
+        if (!rune || !MagicCatalog::Act(MagicCatalog::Runes, rune->GetCodeName())) return FALSE;
+    }
+    return TRUE;
 }
 /////////////////////////////////////////////////////////////////////////////////////
 BOOL CSpellConstructor::CancelConstructSpell()

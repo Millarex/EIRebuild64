@@ -1,9 +1,30 @@
 #include "doctest/doctest.h"
+#include "Game/Magic/MagicCatalog.h"
 #include "Game/Combat/Danger.h"
 #include "Game/Combat/CombatReport.h"
 #include "Game/Combat/NewCombatSettings.h"
 #include "external/owned-renderer/Source/renderer_ui_ru.h"
 
+
+TEST_CASE("Каталог магии открывается по актам, высшие руны только в наградах")
+{
+    using namespace MagicCatalog;
+    CHECK(std::size(Spells) == 35);
+    CHECK(std::size(Runes) == 35);
+    for (int shop = 2; shop <= 5; ++shop) {
+        int spells = 0, runes = 0;
+        for (auto entry : Spells) spells += Sold(entry.act, shop);
+        for (auto entry : Runes) runes += Sold(entry.act, shop);
+        CHECK(spells == (shop == 2 ? 15 : shop == 3 ? 26 : 35));
+        CHECK(runes == (shop == 2 ? 12 : shop == 3 ? 20 : 28));
+    }
+    for (auto code : {"fh","fo","fg","fl","fu"}) CHECK(Act(Runes, code) == 0);
+    CHECK_FALSE(Sold(Act(Spells, "fireball"), 2));
+    CHECK_FALSE(Sold(Act(Spells, "stun"), 2));
+    CHECK(12 + Bonus("weak") == 32);
+    CHECK(Bonus("shrink") == 0);
+    CHECK(Bonus("stench") == 0);
+}
 #include <random>
 #include <set>
 #include <string>

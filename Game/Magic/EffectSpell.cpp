@@ -467,6 +467,7 @@ void CEffectSpell::CreateLight(const CPlot3D &ptWhere, const CPlot3D &color, flo
 // Keep its x87 operation order and the caller's control word, including FISTP.
 static void PrepareControlMagic(int kind, CSpell& spell, CMapObject* caster, CMapObject* target)
 {
+    if (NewCombat::Enabled() && kind != SPELL_ID_STENCH && kind != SPELL_ID_SHRINK) return;
     const auto* mod = ModRuntime::Current();
     if (!mod || mod->SpellAddon().Feature15() != 6)
         return;

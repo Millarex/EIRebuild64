@@ -2,6 +2,8 @@
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "SpellDatabase.h"
+#include "MagicCatalog.h"
+#include "../Combat/NewCombatRules.h"
 
 #include "../Resources/CMappedResource.h"
 #include "../Formats/AssetCodec.h"
@@ -28,6 +30,15 @@ BOOL SSpellDatabase::Load(LPCSTR pszPath, LPCSTR pszFName)
     file.StartLoading();
 
     spells.Load(file, 1);
+    if (NewCombat::Enabled()) {
+        for (int i = 0; i < spells.GetNumEntries(); ++i) {
+            auto spell = *spells[i];
+            const float bonus = MagicCatalog::Bonus(spell.GetCodeName());
+            if (!bonus) continue;
+            spell.fpEffect += bonus;
+            spells.ReplaceEntry(spell);
+        }
+    }
     runes.Load(file, 2);
     //
     CStructureSaver saver;

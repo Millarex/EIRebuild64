@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "../Combat/NewCombatRules.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Diagnostics/CorePerf.h"
 #include "../OwnedRender/E4Camp.h"
 #include "../Diagnostics/GameJournal.h"
@@ -1390,6 +1391,8 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                         CItemLoot *pModLoot = static_cast<CItemLoot *>(pItem);
                         const SSDBModifier *pModifier = pSM->GetModifier(
                             pModLoot->GetInstructionItemIndex());
+                        if (NewCombat::Enabled() && !MagicCatalog::Act(MagicCatalog::Runes, pModifier->GetCodeName()))
+                            return false;
                         int nType = pModifier->GetAllowedRuneType();
                         if (nType < SDB_NUM_ALLOWANCES && !pPrototype->bRuneAllowed[nType])
                             return false;
