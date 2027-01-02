@@ -8,6 +8,7 @@
 #include "../World/StuffMapObjects.h"
 #include "Item.h"
 #include "../Combat/NewCombatSettings.h"
+#include "../Combat/NewCombatRules.h"
 
 #include <algorithm>
 #include <cctype>
@@ -388,6 +389,9 @@ bool GrantRegisteredItems(SRegisteredObject &entry)
         for (int index = 0; index < registeredItem.count; ++index)
         {
             CItem *item = WorldServer->CreateItem(registeredItem.spec.c_str());
+            if (item && entry.objectId == 741 && registeredItem.spec == "weak bone staff.decayed bones" &&
+                item->GetTypeID() == ITID_ITEM_WEAPON && MineralVeins::MapName(theWorldServer.szMobFileName) == "zone1")
+                static_cast<CItemWeapon*>(item)->SetStaffElement(RPGAT_TERMICAL);
             if (!item)
             {
                 for (CItem *createdItem : created)
@@ -596,6 +600,12 @@ void RegisterVeins()
 {
     const float percent = NewCombat::Current().veinYield;
     G_registeredLoot.veinsRegistered = true;
+    // The short bow pickup already has a persistent one-shot loot marker.
+    if (NewCombat::Enabled() && MineralVeins::MapName(theWorldServer.szMobFileName) == "zone1") {
+        auto* pickup = WorldServer->GetMapObject(741);
+        if (IsRegisteredLever(pickup))
+            JMV_RegisterLoot(pickup, "weak bone staff.decayed bones");
+    }
     for (const auto &vein : ModRuntime::Current()->Veins().All())
     {
         bool loaded = vein.map == MineralVeins::MapName(theWorldServer.szMobFileName);

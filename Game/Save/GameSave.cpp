@@ -706,6 +706,7 @@ void CItemWeapon::Store(SaveSchema::Writer &w) const
 {
     CItem::Store(w);
     Field(w, dwProficiencyClass);
+    Field(w, staffElement);
     Field(w, fpDamageMin);
     Field(w, fpDamageRnd);
     Field(w, fpRange);
@@ -714,6 +715,7 @@ void CItemWeapon::Load(SaveSchema::Reader &r)
 {
     CItem::Load(r);
     Field(r, dwProficiencyClass);
+    Field(r, staffElement);
     Field(r, fpDamageMin);
     Field(r, fpDamageRnd);
     Field(r, fpRange);

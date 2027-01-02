@@ -1962,7 +1962,7 @@ void CUnitServer::UseAttack(CMapObject *pTarget, SRPGAttackPortion &attackPortio
         arrow->SetCP((model?model:lpUnit)->GetWeaponCastPoint(usedWeapon,left));
         arrow->SetTarget(pTarget->GetID());arrow->nAttackerID=lpUnit->GetID();
         arrow->color=CPlot3D(1,1,1);arrow->fpRange=1;arrow->fpScale=.25f;
-        auto type=CItemWeapon::GetAttackType(usedWeapon->GetSubtypeID());
+        auto type=usedWeapon->AttackType();
         arrow->typeID=type==RPGAT_TERMICAL?PTID_STAFFARROWFIRE:type==RPGAT_ELECTRICAL?PTID_STAFFARROWLIGHT:PTID_STAFFARROWWATER;
         arrow->szSoundName="magic\\Firearrow\\circle.wav";
         arrow->SetWeaponAttack(attackPortion);
@@ -2241,7 +2241,7 @@ void CUnitServer::GetAttackParams(SAttackParams &params) const
         if (pWeapon != 0) // get attack and weapon type from the weapon
         {
             params.rpgWeaponType = pWeapon->GetWeaponType();
-            params.rpgAttackType = CItemWeapon::GetAttackType(pWeapon->GetSubtypeID());
+            params.rpgAttackType = pWeapon->AttackType();
         }
         else // get attack and weapon type from the race model
         {
@@ -2262,7 +2262,7 @@ void CUnitServer::GetAttackParams(SAttackParams &params) const
         params.fDamageMin = pWeapon->GetDamageMin();
         params.fDamageMax = pWeapon->GetDamageMax();
         params.rpgWeaponType = pWeapon->GetWeaponType();
-        params.rpgAttackType = CItemWeapon::GetAttackType(pWeapon->GetSubtypeID());
+        params.rpgAttackType = pWeapon->AttackType();
         params.fWeaponWeight = pWeapon->CItem::GetWeight();
         params.nAttack = static_cast<int>(rpgUnitStats.GetWeaponSkillLevel(
                              params.rpgWeaponType,
@@ -2273,7 +2273,7 @@ void CUnitServer::GetAttackParams(SAttackParams &params) const
                               const_cast<CUnit *>(const_cast<CUnitServer *>(this)->GetUnit())) +
                           pWeapon->GetDefenceBonus());
         //
-        params.rpgAttackType = CItemWeapon::GetAttackType(pWeapon->GetSubtypeID());
+        params.rpgAttackType = pWeapon->AttackType();
     }
     // we can't defend with the bow class weapons
     if ((params.rpgWeaponType == RPGWST_BOW) || (params.rpgWeaponType == RPGWST_CROSSBOW))

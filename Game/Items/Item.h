@@ -161,6 +161,7 @@ inline int CItem::GetTTIndex2() const
 class CItemWeapon : public CItem
 {
 protected:
+    int staffElement = -1; // -1 keeps the original weapon distribution
     DWORD dwProficiencyClass; // proficiency class - skill to use on this weapon
     float fpDamageMin,
         fpDamageRnd; // damage random range: min value and random value (damage = min + Random(rnd))
@@ -193,6 +194,11 @@ public:
     bool GetCastPointName(CString &szName);
     static bool GetCastPointName(DWORD dwShape, CString &szName);
     ERPGWeaponTypes GetWeaponType() const;
+    void SetStaffElement(ERPGAttackTypes type) { staffElement = int(type); }
+    ERPGAttackTypes AttackType() const {
+        return staffElement >= RPGAT_TERMICAL && staffElement <= RPGAT_ELECTRICAL
+            ? ERPGAttackTypes(staffElement) : GetAttackType(GetSubtypeID());
+    }
     static bool IsRanged(DWORD dwWeapon);
     // data from shape+material
     static float GetDamageMin(DWORD dwWeapon);

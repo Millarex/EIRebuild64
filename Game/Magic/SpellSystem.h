@@ -108,6 +108,7 @@ public:
     // spell effect data
     DWORD GetDuration() const { return effect.nDuration; }
     float GetPower() const { return effect.fpPower; }
+    float WandPower() const;
     void SetPower(float value) { effect.fpPower = value; }
     float GetRadius() const { return effect.fpRadius; }
     float GetArea() const { return FP_PI * effect.fpRadius * effect.fpRadius; }

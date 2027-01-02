@@ -224,10 +224,11 @@ void CUnitServer::UsePotion(int nQSpellNum, CMapObject *pTarget, const CPlot3D &
 namespace {
 class ScopedRandomSpellPower {
 public:
-    ScopedRandomSpellPower(CSpell *spell, float limit, const SRPGUnitStats* caster)
-        : spell_(spell), original_(spell->GetPower()), active_(caster || limit >= 0.0f)
+    ScopedRandomSpellPower(CSpell *spell, float limit, const SRPGUnitStats* caster, bool wand)
+        : spell_(spell), original_(spell->GetPower()), active_(wand || caster || limit >= 0.0f)
     {
-        if (caster) {
+        if (wand) spell_->SetPower(spell_->WandPower());
+        else if (caster) {
             const auto reading = ModSpells::Reading(*caster, *spell);
             const float roll = reading.error > 0 ? 100.f * rand() / (RAND_MAX + 1.f) : 100.f;
             spell_->SetPower(original_ * reading.Result(roll));
@@ -257,7 +258,7 @@ void CUnitServer::UseSpell()
     CMapObjectServer *pMOS = GetMapObjectServer();
     CWorldServer *pWS = (CWorldServer *)GetWorld();
     CSpell *pSpell;
-    CItem *pItem = 0;
+    CItemQuick *pItem = 0;
     int nQSpellNum = cmd.nQSpellNum;
 
     // take spell either from wand or from spell
@@ -335,7 +336,8 @@ void CUnitServer::UseSpell()
             const CModPackage *mod = ModRuntime::Current();
             ScopedRandomSpellPower randomPower(
                 pSpell, NewCombat::Enabled() ? -1.f : (mod ? mod->MagicRandomLimit() : -1.f),
-                NewCombat::Enabled() && !pItem ? &rpgUnitStats : nullptr);
+                NewCombat::Enabled() && !pItem ? &rpgUnitStats : nullptr,
+                NewCombat::Enabled() && pItem && pItem->GetQuickItemType() == IDB_WAND);
             pWS->CastSpell(pSpell, lpUnit, lpUnit->GetCP(), cmd.pTarget, ptCastTo);
         }
         CombatFeed::ReadingFinished(lpUnit, reading, true);

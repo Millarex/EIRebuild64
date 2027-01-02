@@ -868,6 +868,16 @@ void CI3DScreenCamp::OnLButtonUp(UINT nFlags, CPoint point)
 /////////////////////////////////////////////////////////////////////////////////////
 void CI3DScreenCamp::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
+    if (NewCombat::Enabled() && eScreenMode == ISM_ITEMCONSTR && !bDeconstruct &&
+        pConstrItem && pConstrItem->GetTypeID() == ITID_ITEM_WEAPON &&
+        NewCombat::Staff(static_cast<CItemWeapon*>(pConstrItem)) && nChar >= '1' && nChar <= '3') {
+        staffChoice = int(nChar - '1');
+        static_cast<CItemWeapon*>(pConstrItem)->SetStaffElement(ERPGAttackTypes(RPGAT_TERMICAL + staffChoice));
+        pConstrInfo->SetItem(nullptr);
+        pConstrInfo->SetItem(pConstrItem);
+        SetProcessed();
+        return;
+    }
     switch (nChar)
     {
     case 13:
@@ -1494,6 +1504,9 @@ bool CI3DScreenCamp::CanClickOnItem(CItem *pItem, EItemScreenParts eFrom)
                     return false;
                 if (!pItem->GetSpell(0))
                     return false;
+                if (NewCombat::Enabled() && pConstrItem->GetTypeID() == ITID_ITEM_QUICK &&
+                    static_cast<CItemQuick*>(pConstrItem)->GetQuickItemType() == IDB_WAND &&
+                    pItem->GetSpell(0)->CanInsertToItem()) return false;
                 if (pConstrItem->GetTypeID() != ITID_ITEM_QUICK &&
                     !pItem->GetSpell(0)->CanInsertToItem())
                     return false;
@@ -2470,6 +2483,8 @@ bool CI3DScreenCamp::ConstructItem()
 
     if (!pConstrItem)
         return false;
+    if (NewCombat::Enabled() && type == ITID_ITEM_WEAPON && NewCombat::Staff(static_cast<CItemWeapon*>(pConstrItem)))
+        static_cast<CItemWeapon*>(pConstrItem)->SetStaffElement(ERPGAttackTypes(RPGAT_TERMICAL + staffChoice));
     pConstrItem->AddRef();
 
     return true;

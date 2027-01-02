@@ -291,7 +291,7 @@ BOOL CItemWeapon::Compare(CItem *lpItem)
         return FALSE;
     //
     CItemWeapon *pWeapon = static_cast<CItemWeapon *>(lpItem);
-    if (pWeapon->dwProficiencyClass != dwProficiencyClass)
+    if (pWeapon->dwProficiencyClass != dwProficiencyClass || pWeapon->staffElement != staffElement)
         return FALSE;
     if (pWeapon->fpDamageMin != fpDamageMin)
         return FALSE;
@@ -309,6 +309,7 @@ BOOL CItemWeapon::Duplicate(CItem *lpItem, CSpellManager *pSpellManager) const
     if (CItem::Duplicate(lpItem, pSpellManager) == FALSE)
         return FALSE;
     CItemWeapon *lpWeapon = (CItemWeapon *)lpItem;
+    lpWeapon->staffElement = staffElement;
     lpWeapon->dwProficiencyClass = dwProficiencyClass;
     lpWeapon->fpDamageMin = fpDamageMin;
     lpWeapon->fpDamageRnd = fpDamageRnd;
@@ -319,6 +320,11 @@ BOOL CItemWeapon::Duplicate(CItem *lpItem, CSpellManager *pSpellManager) const
 /////////////////////////////////////////////////////////////////////////////////////
 void CItemWeapon::GetDamageDistribution(float *fpAttacks)
 {
+    if (staffElement >= RPGAT_TERMICAL && staffElement <= RPGAT_ELECTRICAL) {
+        MemSetDWord((DWORD *)fpAttacks, 0, RPG_NUM_ATTACK_TYPES);
+        fpAttacks[staffElement] = 1.f;
+        return;
+    }
     const SIDBWeaponShape *lpShape = ((CItemManager *)GetManager())->GetWeaponShape(GetShape());
     if (lpShape)
         memcpy(fpAttacks, lpShape->fpDamageDistributions, sizeof(float) * RPG_NUM_ATTACK_TYPES);
@@ -1526,6 +1532,7 @@ void CItemWeapon::StoreLocal(CSave &file) const
 {
     CItem::StoreLocal(file);
     file.Write(dwProficiencyClass);
+    file.Write(staffElement);
     file.Write(fpDamageMin);
     file.Write(fpDamageRnd);
     file.Write(fpRange);
@@ -1534,6 +1541,7 @@ void CItemWeapon::LoadLocal(CSave &file, CSpellManager &spells)
 {
     CItem::LoadLocal(file, spells);
     file.Read(dwProficiencyClass);
+    file.Read(staffElement);
     file.Read(fpDamageMin);
     file.Read(fpDamageRnd);
     file.Read(fpRange);

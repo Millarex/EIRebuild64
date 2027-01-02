@@ -218,6 +218,17 @@ bool CSpell::IsOffensive() const
     return false;
 }
 /////////////////////////////////////////////////////////////////////////////////////
+float CSpell::WandPower() const
+{
+    if (!CanInsertToItem()) return GetPower();
+    NewCombat::RuneTotals totals;
+    for (int i = 0; i < 8 && runes[i]; ++i) {
+        const auto* rune = static_cast<CSpellManager*>(lpManager)->GetModifier(runes[i] - 1);
+        totals.Add(rune->pszCode, rune->fpValue, int(rune->dwComplexity), rune->fpMana);
+    }
+    return totals.Power(GetPrototype()->fpEffect, 0);
+}
+
 bool CSpell::CanInsertToItem() const
 {
     for (int i = 0; i < 8 && runes[i] != 0; ++i)

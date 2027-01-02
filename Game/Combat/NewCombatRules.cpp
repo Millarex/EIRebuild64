@@ -242,7 +242,7 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     sheet.accuracy = HeroAccuracy(s, surplus);
     if (!weapon) return sheet;
     const auto type = weapon->GetWeaponType();
-    sheet.type = WeaponType(ShapeName(weapon), CItemWeapon::GetAttackType(weapon->GetSubtypeID()));
+    sheet.type = WeaponType(ShapeName(weapon), weapon->AttackType());
     sheet.critChance = WeaponCrit(s, weapon, sheet.type);
     sheet.critPower = (DamageMultiplier(s, sheet.type, true, false) - 1) * 100;
     const float bow = IsShooter(type) ? s.bowDamage * .01f : 1;

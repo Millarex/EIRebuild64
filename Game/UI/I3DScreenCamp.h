@@ -60,6 +60,7 @@ private:
     bool bDeconstruct;
 
     CItem *pConstrItem;
+    int staffChoice = 0;
     CItem *pConstrSpell;
 
     float fPriceKoeffs[ISK_TOTAL];

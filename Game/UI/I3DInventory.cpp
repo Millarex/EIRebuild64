@@ -1124,6 +1124,10 @@ void CI3DObjectItemInfo::FormTextInfo()
 					}
 				}
 				if (sheet.known) {
+                    if (NewCombat::Staff(pWeapon)) {
+                        pSurf->DrawText(CombatReport::ToCp1251(u8"У кузнеца: 1 огонь, 2 вода, 3 молния").c_str(), rc, 0, color, DT_LEFT);
+                        rc += shift;
+                    }
 					// Атаки и защиты у вещей в новом бою нет. Щиту показывать нечего, кроме блока.
 					if (pWeapon->GetWeaponType() != RPGWST_HANDS1) {
 						pSurf->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Меткость: %.0f%%", sheet.accuracy)).c_str(), rc, 0, color, DT_LEFT);
