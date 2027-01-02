@@ -69,5 +69,5 @@ float Effect(const CUnit& unit, int spell);
 namespace Talents {
 float ArmorWeight(const SRPGUserUnitStats& stats); // «Вторая кожа»: доля веса доспеха
 float ArmorWeight(const SRPGUnitStats& stats);
-float StaffSpeed(const SRPGUnitStats& stats, CItemWeapon* weapon); // «Беглое плетение»
+float StaffSpeed(const SRPGUnitStats& stats, CItemWeapon* weapon); // «Мастер посоха»
 } // namespace Talents

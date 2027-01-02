@@ -30,13 +30,11 @@ struct State {
         if (take) moment = INT_MIN;
         return speed;
     }
-    // То же для заклинания. weave: «Беглое плетение» и заклинание простое.
-    float CastSpeed(const NewCombat::Settings& s, int now, bool weave) const
+    float CastSpeed(const NewCombat::Settings& s, int now) const
     {
         float speed = Ready(rage, now) ? Faster(s.rageSpeed) : 1;
         if (Ready(moment, now)) speed *= Faster(s.momentSpeed);
         if (Ready(ambush, now)) speed *= Faster(s.ambushCast);
-        if (weave) speed *= Faster(s.weaveSpeed);
         return speed;
     }
     void BeginReading() { moment = ambush = INT_MIN; endured = 0; }

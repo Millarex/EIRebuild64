@@ -34,11 +34,9 @@ float CUnitServer::GetSpellRange(CSpell *pSpell)
     return 10;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-float CUnitServer::CastSpeed(CSpell *pSpell) const
+float CUnitServer::CastSpeed(CSpell *) const
 {
-    const bool simple = pSpell && pSpell->GetActionPoints() <= CastRhythm::kSimple;
-    return talents.CastSpeed(NewCombat::Current(), theWorldServer.GetSegmentTimeCounter(),
-                             simple && Talents::Has(rpgUnitStats, Talents::Weave));
+    return talents.CastSpeed(NewCombat::Current(), theWorldServer.GetSegmentTimeCounter());
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // Идёт чтение своего заклинания: после выпуска номер сбрасывается, у вещей в нём стоит старший бит.

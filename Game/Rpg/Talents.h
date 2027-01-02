@@ -17,7 +17,7 @@ enum Id {
     Strength, Dexterity, Intelligence, SpecCount,
     Riposte = SpecCount, Reap, Bell, Rage,                  // Зуб за зуб, Жатва, Колокольный звон, Кровавый раж
     Surgeon, Assassin, Moment,                              // Хирург, Убийца, Лови момент
-    Weave, Fire, Water, Air, Source,                        // Беглое плетение, Огонь, Вода, Воздух, Исток
+    Weave, Fire, Water, Air, Source,                        // Мастер посоха, Огонь, Вода, Молния, Исток
     Hunter, SecondSkin, Ambidexter, IronWill, BladeMagic,   // Глаза хищника, Вторая кожа, Амбидекстр, Железная воля, Меч и магия
     SteadyHand,                                             // Твёрдая рука
     Count
@@ -52,11 +52,11 @@ inline const Info& Of(int id)
         {u8"Хирург", Need::One, Dexterity, Dexterity, "\x84", -1, ""},
         {u8"Убийца", Need::One, Dexterity, Dexterity, "", kIconBack, u8"любое одноручное"},
         {u8"Лови момент", Need::One, Dexterity, Dexterity, "", kIconMiss, u8"на 45%"},
-        {u8"Беглое плетение", Need::One, Intelligence, Intelligence, "\x9b", -1, u8"на 30%"},
+        {u8"Мастер посоха", Need::One, Intelligence, Intelligence, "\x9b", -1, u8"на 20%"},
         {u8"Огонь", Need::One, Intelligence, Intelligence, "\xb5", -1, ""},
         {u8"Вода", Need::One, Intelligence, Intelligence, "\xb6", -1, ""},
-        {u8"Воздух", Need::One, Intelligence, Intelligence, "\xb7", -1, ""},
-        {u8"Исток", Need::One, Intelligence, Intelligence, "", kIconSource, u8"на 30%"},
+        {u8"Молния", Need::One, Intelligence, Intelligence, "\xb7", -1, ""},
+        {u8"Исток", Need::One, Intelligence, Intelligence, "", kIconSource, u8"на 15%"},
         {u8"Глаза хищника", Need::Any, Dexterity, Intelligence, "\x93", -1, u8"на 5 м"},
         {u8"Вторая кожа", Need::All, Strength, Dexterity, "", kIconArmor, u8"доспех шумит тише"},
         {u8"Амбидекстр", Need::All, Dexterity, Strength, "", kIconHands, u8"ответ в полную силу"},
@@ -213,10 +213,10 @@ inline std::string Describe(int id, const NewCombat::Settings& s)
     case Surgeon: return Text(u8"Только ближний бой. Ваши раны на руках и ногах действуют на %.0f%% сильнее: враг медленнее бегает, бьёт и читает.", s.surgeonDepth);
     case Assassin: return Text(u8"Кинжал из скрытности бьёт сильнее на %.0f%%.", s.assassinDamage);
     case Moment: return Text(u8"Враг ударил вскользь или вы парировали удар: следующее действие быстрее на %.0f%%.", s.momentSpeed);
-    case Weave: return Text(u8"Посох и простые заклинания быстрее на %.0f%%. Простые читаются около 3 секунд.", s.weaveSpeed);
-    case Fire: return Text(u8"Магия огня +%.0f.", s.elementSkill);
-    case Water: return Text(u8"Магия воды +%.0f.", s.elementSkill);
-    case Air: return Text(u8"Магия воздуха +%.0f.", s.elementSkill);
+    case Weave: return Text(u8"Обычные удары посохом быстрее на %.0f%%.", s.weaveSpeed);
+    case Fire: return Text(u8"Плетение при ручном чтении чар огня +%.0f.", s.elementSkill);
+    case Water: return Text(u8"Плетение при ручном чтении чар воды +%.0f.", s.elementSkill);
+    case Air: return Text(u8"Плетение при ручном чтении чар молнии +%.0f.", s.elementSkill);
     case Source: return Text(u8"Концентрации больше на %.0f%%.", s.sourceBonus);
     case Hunter: return Text(u8"Видите и достаёте выстрелом или заклинанием на %.0f м дальше, ночью тоже.", s.hunterRange);
     case SecondSkin: return Text(u8"Доспех на ступень легче: весит меньше на %.0f%% и меньше мешает уворачиваться.", s.skinWeight);

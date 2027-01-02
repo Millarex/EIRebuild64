@@ -72,7 +72,7 @@ struct Settings {
     float rageSeconds = 5, rageSpeed = 33, momentSpeed = 33;
     float surgeonDepth = 50;
     float weaveSpeed = 20, ambushCast = 30;
-    float elementSkill = 10, sourceBonus = 15;
+    float elementSkill = 15, sourceBonus = 15;
     float hunterRange = 3, skinWeight = 25;
     float ambidexterMastery = 3, replyDamage = 50;
     float willGuard = 25, willDiscount = 10, willDiscountMax = 50;

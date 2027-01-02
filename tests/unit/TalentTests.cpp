@@ -221,13 +221,15 @@ TEST_CASE("«Кровавый раж» ускоряет всё пять секу
     State state;
     state.rage = State::After(0, s.rageSeconds);
     CHECK(state.AttackSpeed(s, 74, true) == doctest::Approx(1.33f));
-    CHECK(state.CastSpeed(s, 74, false) == doctest::Approx(1.33f));
+    CHECK(state.CastSpeed(s, 74) == doctest::Approx(1.33f));
     CHECK(state.AttackSpeed(s, 75, true) == doctest::Approx(1));
     state.ambush = State::After(100, kReadySeconds);
-    CHECK(state.CastSpeed(s, 110, true) == doctest::Approx(1.3f * 1.2f));
+    CHECK(state.CastSpeed(s, 110) == doctest::Approx(1.3f));
     CHECK(state.AttackSpeed(s, 110, false) == doctest::Approx(1));
     state.BeginReading();
-    CHECK(state.CastSpeed(s, 111, true) == doctest::Approx(1.2f));
+    CHECK(state.CastSpeed(s, 111) == doctest::Approx(1.f));
+    CHECK(60.f / Talents::Faster(s.weaveSpeed) == doctest::Approx(50.f));
+    CHECK(s.elementSkill == 15);
 }
 
 TEST_CASE("«Железная воля»: минус 10% цены за пропущенный удар, не больше половины")
