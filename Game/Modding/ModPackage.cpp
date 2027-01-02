@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicEffects.h"
 #include "../Encounters/ModEncounter.h"
 #include "../Save/GameSave.h"
 #include "../Effects/Effect.h"
@@ -587,6 +588,9 @@ bool CModPackage::RecalcUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,CUn
  }
  ModStats::Armor(stagedCommon,unit,npcArmorCalculation);
  float effects[53]={};for(int i=0;i<unit.GetSpellEffects().GetSize();i++){const auto&e=unit.GetSpellEffects()[i];int id=e.GetEffectType();float power=e.GetPower();if(id>=0&&id<53){if(!std::isfinite(power))throw statsFailure("Non-finite spell effect",staged,stagedCommon);effects[id]=(std::max)(effects[id],power);}}
+ // Keep slow out of Lua's shared action/movement modifier.
+ const float movementSlow = NewCombat::Enabled() ? effects[SPELL_ID_SLOW] : 0;
+ if (NewCombat::Enabled()) effects[SPELL_ID_SLOW] = 0;
  ModLua::HeroHealthDifficulty healthDifficulty(unit.GetID()>=1000000000u&&unit.GetID()<2000000000u);
  BeginCallback("RecalcUnitStatsJmv");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&stagedCommon,frame.scope);ModLua::Push(state,&unit,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);lua_pushboolean(state,true);lua_pushboolean(state,true);lua_pushstring(state,unit.GetPrototype()->szName);lua_pushboolean(state,true);Call(8,0);
  bool npc=unit.GetOwner()==nullptr;ArmorModifiers mods;bool hasMods=false;
@@ -596,6 +600,7 @@ bool CModPackage::RecalcUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,CUn
  if(!hasMods){auto it=npcArmorCache.find(unit.GetID());if(it!=npcArmorCache.end()&&it->second.subtype==unit.GetSubtypeID()){mods=it->second;hasMods=true;}}
  if(hasMods){staged.move.fpEffectiveValue*=(std::max)(0.f,1+mods.speed*.01f);staged.percepts[RPGS_SIGHT].fpEffectiveValue=(std::max)(0.f,staged.percepts[RPGS_SIGHT].fpEffectiveValue+mods.sight);staged.percepts[RPGS_HEARING].fpEffectiveValue=(std::max)(0.f,staged.percepts[RPGS_HEARING].fpEffectiveValue+mods.hearing);}}
  ApplyTalents(staged,unit,effects[SPELL_ID_SPEED]-effects[SPELL_ID_SLOW]);
+ if (movementSlow > 0) staged.move.fpEffectiveValue *= MagicEffects::MovementAfterSlow(movementSlow);
  if(!std::isfinite(staged.move.fpEffectiveValue)||!std::isfinite(staged.percepts[RPGS_SIGHT].fpEffectiveValue)||!std::isfinite(staged.percepts[RPGS_HEARING].fpEffectiveValue)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpMax))throw statsFailure("Invalid final unit stats",staged,stagedCommon);
  // Map allocation happens before publication. The remaining assignments/setters do not throw.
  if(hasMods)npcArmorCache[unit.GetID()]=mods;else if(npc)npcArmorCache.erase(unit.GetID());
@@ -605,6 +610,7 @@ void CModPackage::PrepareUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,co
  CallbackFrame frame(state);SRPGUnitStats staged=stats;SRPGCommonStats stagedCommon=common;
  frame.scope->unit=&unit;frame.scope->stagedStats=&staged;
  float effects[53]={};for(int i=0;i<unit.GetSpellEffects().GetSize();i++){const auto&e=unit.GetSpellEffects()[i];int id=e.GetEffectType();float power=e.GetPower();if(id>=0&&id<53){if(!std::isfinite(power))throw std::runtime_error("Non-finite spell effect");effects[id]=(std::max)(effects[id],power);}}
+ if (NewCombat::Enabled()) effects[SPELL_ID_SLOW] = 0;
  // Match the arguments used inside the current full Lua callback, including its nil armorRecalc/forceRecalc globals.
  BeginCallback("RecalcInitialJmvStats");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&stagedCommon,frame.scope);lua_getglobal(state,"armorRecalc");ModLua::Push(state,&unit,frame.scope);lua_pushstring(state,prototype.c_str());ModLua::Push(state,&unit,frame.scope);lua_getglobal(state,"forceRecalc");Call(7,0);
  BeginCallback("ApplySpellEffects");ModLua::Push(state,&staged,frame.scope);ModLua::Push(state,&stagedCommon,frame.scope);ModLua::PushEffects(state,effects,53,frame.scope);

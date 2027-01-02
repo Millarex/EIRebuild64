@@ -5393,7 +5393,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             value.Format("%s: %d",static_cast<LPCSTR>(raw("perk Intelligence")),stats->cIntelligence);draw(value);
             float jewelry=1,extra=0;
             for(int i=0;i<4;++i)if(auto*q=data.GetQItem(i))jewelry+=mod->InfoProperty("GetJewelryPropsInside",q->GetShapeEntry()->szName,12)*.01f;
-            if(server){const auto&effects=data.GetSpellEffects();for(int i=0;i<effects.GetSize();++i){const auto&e=effects[i];if(e.nSpellID==SPELL_ID_STRENGTHEN)extra+=e.fpPower;if(e.nSpellID==SPELL_ID_WEAKEN)extra-=e.fpPower;}}
+            if(server){const auto&effects=data.GetSpellEffects();for(int i=0;i<effects.GetSize();++i){const auto&e=effects[i];if(e.nSpellID==SPELL_ID_STRENGTHEN)extra+=e.fpPower;if(!NewCombat::Enabled() && e.nSpellID==SPELL_ID_WEAKEN)extra-=e.fpPower;}}
             int capacity=int(stats->cStrength*12.f*(1+stats->GetPerkModifier(1)*.01f)*jewelry*(1+mod->InfoComplex(data,8)*.01f)+extra);
             int weight=int(data.GetItemsWeight());
             if(pUnit->GetTypeID()==MOTID_HUMAN){value.Format("%s: %d/%d(%d%%)",static_cast<LPCSTR>(raw("perk Encumbrance")),weight,capacity,capacity>0?int((weight+1)*100.f/capacity):0);draw(value);}

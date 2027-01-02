@@ -2,6 +2,8 @@
 #include <cmath>
 
 namespace MagicEffects {
+inline float MovementAfterSlow(float power) { return std::fmax(0.f, 1 - power / 23.f); }
+inline float WeaponAfterWeakness(float power) { return std::fmax(.1f, 1 - .003f * power); }
 inline bool Replace(float active, int remaining, float incoming, int duration, bool paralysis)
 {
     if (remaining <= 0) return true;

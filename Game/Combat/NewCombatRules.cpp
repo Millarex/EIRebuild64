@@ -150,9 +150,9 @@ SRPGUnitStats Rested(const CUnit& unit, const SRPGUnitStats& stats)
     SRPGUnitStats result = stats;
     for (auto& part : result.hls) part.fpHP = part.fpMaxHP;
     result.action.fpEffectiveValue = RestedAction(stats.action.fpEffectiveValue, stats.fpActionDamageModifier,
-        Effect(unit, SPELL_ID_SPEED) - Effect(unit, SPELL_ID_SLOW));
+        Effect(unit, SPELL_ID_SPEED));
     result.fpActionDamageModifier = 1;
-    result.fpMaxEncumbrance -= Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN);
+    result.fpMaxEncumbrance -= Effect(unit, SPELL_ID_STRENGTHEN);
     return result;
 }
 
@@ -172,7 +172,7 @@ float RestedHealthOf(CUnitServer& server)
 {
     const CUnit& unit = *server.GetUnit();
     return RestedHealth(server.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax,
-        Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN));
+        Effect(unit, SPELL_ID_STRENGTHEN));
 }
 
 } // namespace
@@ -218,7 +218,7 @@ constexpr float kShotRange = 3;
 // Рана корпуса, усиление и ослабление меняют силу удара одинаково у героя и врага.
 float Shape(const Settings& s, const CUnit& unit, const SRPGUnitStats& stats, bool rested)
 {
-    return (rested ? 1 : (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN) - Effect(unit, SPELL_ID_WEAKEN)) * .003f))
+    return (rested ? 1 : (std::max)(.1f, 1 + (Effect(unit, SPELL_ID_STRENGTHEN)) * .003f))
         * (.8f + .2f * PartHealth(s, stats, RPGHLT_BODY));
 }
 Damage Scaled(const Damage& damage, float share) { return {damage.low * share, damage.high * share}; }
@@ -307,6 +307,8 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
             if (mod) strike.damage = Scaled(strike.damage, mod->EnemyDamage(prototype));
         }
     }
+    if (!rested && weapon)
+        strike.damage = Scaled(strike.damage, MagicEffects::WeaponAfterWeakness(Effect(unit, SPELL_ID_WEAKEN)));
     // Умения есть только у купивших их, у врагов эти ячейки пусты.
     if (!rested && Talents::State::Ready(attacker.talents.riposte, theWorldServer.GetSegmentTimeCounter()))
         strike.power = Talents::Faster(s.riposteDamage);

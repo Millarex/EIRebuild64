@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "../Save/SaveSchema.h"
+#include "../Combat/NewCombatRules.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "MapObjectServer.h"
@@ -62,7 +63,7 @@ int CMapObjectServer::Segment()
             auto *mod = ModRuntime::Current();
             const int mode = mod ? mod->SpellAddon().Feature24() : 0;
             bool bStrengthChanged = (nEffectType == SPELL_ID_STRENGTHEN) ||
-                                    (nEffectType == SPELL_ID_WEAKEN) ||
+                                    (!NewCombat::Enabled() && nEffectType == SPELL_ID_WEAKEN) ||
                                     ((mode != 1 && mode != 2) &&
                                      ((nEffectType == SPELL_ID_ENLARGE) ||
                                       (nEffectType == SPELL_ID_SHRINK)));

@@ -415,7 +415,7 @@ void CMapObject::AddSpellEffect(CSpellEffect &effect)
     {
     case SPELL_ID_STRENGTHEN:
     case SPELL_ID_WEAKEN:
-        bStrengthChanged = true;
+        bStrengthChanged = effect.nSpellID == SPELL_ID_STRENGTHEN || !NewCombat::Enabled();
         break;
     case SPELL_ID_ENLARGE:
     case SPELL_ID_SHRINK:
@@ -460,7 +460,7 @@ void CMapObject::AddSpellEffect(CSpellEffect &effect)
 void CMapObject::ChangeComplectionWithSpell()
 {
     RestoreComplection();
-    float fChange = static_cast<float>(HasSpellEffect(SPELL_ID_STRENGTHEN) - HasSpellEffect(SPELL_ID_WEAKEN));
+    float fChange = static_cast<float>(HasSpellEffect(SPELL_ID_STRENGTHEN) - (!NewCombat::Enabled() && HasSpellEffect(SPELL_ID_WEAKEN)));
     auto *mod = ModRuntime::Current();
     const int mode = mod ? mod->SpellAddon().Feature24() : 0;
     // The native JMVParticles entry hook bypasses the retail body patched by f24.

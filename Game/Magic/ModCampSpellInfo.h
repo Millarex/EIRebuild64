@@ -83,13 +83,17 @@ inline std::vector<Extra> Extras(const CSpell &spell, const Values &v)
         // Weaken's source uses double literals, strengthen uses float for damage.
         const float damage = plus ? power * 0.3f : float(power * 0.3);
         text.Format(plus ? "+%.1f%%" : "-%.1f%%", damage); add("infoitem_84", text);
-        text.Format(plus ? "+%d%%" : "-%d%%", int(power * 0.5)); add("infoitem_85", text);
-        text.Format(plus ? "+%d" : "-%d", int(power)); add("infoskill_1", text);
+        if (plus || !NewCombat::Enabled()) {
+            text.Format(plus ? "+%d%%" : "-%d%%", int(power * 0.5)); add("infoitem_85", text);
+            text.Format(plus ? "+%d" : "-%d", int(power)); add("infoskill_1", text);
+        }
     }
     if (id == SPELL_ID_ENLARGE) { text.Format("+%.1f", power); add("infoitem_86", text); }
     if (id == SPELL_ID_SPEED || id == SPELL_ID_SLOW) {
         const bool plus = id == SPELL_ID_SPEED;
-        text.Format(plus ? "+%.1f" : "-%.1f", power); add("infoitem_87", text);
+        if (plus || !NewCombat::Enabled()) {
+            text.Format(plus ? "+%.1f" : "-%.1f", power); add("infoitem_87", text);
+        }
         text.Format(plus ? "+%.1f%%" : "-%.1f%%", (power * 100) / 23); add("infounit_2", text);
     }
     if (id == SPELL_ID_REGENERATION) {

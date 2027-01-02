@@ -677,7 +677,7 @@ float SRPGUnitStats::GetHealthModifier(const CUnit *pUnit) const
     if (pUnit)
     {
         float fStrengthen = pUnit->GetEffectValue(SPELL_ID_STRENGTHEN) * 0.01f * 0.5f;
-        float fWeaken = pUnit->GetEffectValue(SPELL_ID_WEAKEN) * 0.01f * 0.5f;
+        float fWeaken = NewCombat::Enabled() ? 0.f : pUnit->GetEffectValue(SPELL_ID_WEAKEN) * 0.01f * 0.5f;
         return (1 + fStrengthen) / (1 + fWeaken);
     }
     else
@@ -905,7 +905,7 @@ void SRPGUnitStats::RecalcStats(SRPGCommonStats *lpCommonStats, CUnit *pUnit)
     // SPELL_ID_STENCH :
     percepts[RPGS_SMELL].fpEffectiveValue += fSpellEffectModifiers[SPELL_ID_STENCH];
     // SPELL_ID_SPEED :
-    fSpellSpeedAdd = fSpellEffectModifiers[SPELL_ID_SPEED] - fSpellEffectModifiers[SPELL_ID_SLOW];
+    fSpellSpeedAdd = fSpellEffectModifiers[SPELL_ID_SPEED] - (NewCombat::Enabled() ? 0.f : fSpellEffectModifiers[SPELL_ID_SLOW]);
     //
     if (bHero)
     {

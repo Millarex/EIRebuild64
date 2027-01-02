@@ -64,6 +64,8 @@ inline std::string Surprise(const NewCombat::Settings& s)
 inline std::string Of(std::string key, const NewCombat::Settings& s)
 {
     for (char& letter : key) letter = char(std::tolower(static_cast<unsigned char>(letter)));
+    if (key == "spell weak") return u8"Немощь\r\nСнижает только урон оружия.";
+    if (key == "spell slow") return u8"Замедление\r\nСнижает только скорость движения.";
 
     // Карточки характеристик и навыков
     if (key == "perk strength_desc")

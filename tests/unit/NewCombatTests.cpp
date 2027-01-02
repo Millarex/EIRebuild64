@@ -32,6 +32,12 @@ TEST_CASE("Каталог магии открывается по актам, в�
 
 #include "Game/Magic/MagicEffects.h"
 
+TEST_CASE("Немощь снижает удар, Замедление снижает движение")
+{
+    CHECK(MagicEffects::WeaponAfterWeakness(32) == doctest::Approx(.904f));
+    CHECK(MagicEffects::MovementAfterSlow(1.1f) == doctest::Approx(1 - 1.1f / 23));
+}
+
 using namespace NewCombat;
 
 TEST_CASE("Сила чар важнее срока, парализация не обновляется")
