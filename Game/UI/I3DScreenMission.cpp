@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 #include "model_draw.h"
 #include "../OwnedRender/ModelPreviewContext.h"
 #include "portrait_composition_diagnostics.h"
@@ -5391,7 +5392,7 @@ void CI3DObjectInfo::DrawStats(CUnit *pUnit)
             value.Format("%s: %d",static_cast<LPCSTR>(raw("perk Strength")),stats->cStrength);draw(value);
             value.Format("%s: %d",static_cast<LPCSTR>(raw("perk Dexterity")),stats->cDexterity);draw(value);
             value.Format("%s: %d",static_cast<LPCSTR>(raw("perk Intelligence")),stats->cIntelligence);draw(value);
-            float jewelry=1,extra=0;
+            float jewelry=1,extra=server ? data.GetEffectValue(TrialCharms::Endurance) : 0;
             for(int i=0;i<4;++i)if(auto*q=data.GetQItem(i))jewelry+=mod->InfoProperty("GetJewelryPropsInside",q->GetShapeEntry()->szName,12)*.01f;
             if(server){const auto&effects=data.GetSpellEffects();for(int i=0;i<effects.GetSize();++i){const auto&e=effects[i];if(e.nSpellID==SPELL_ID_STRENGTHEN)extra+=e.fpPower;if(!NewCombat::Enabled() && e.nSpellID==SPELL_ID_WEAKEN)extra-=e.fpPower;}}
             int capacity=int(stats->cStrength*12.f*(1+stats->GetPerkModifier(1)*.01f)*jewelry*(1+mod->InfoComplex(data,8)*.01f)+extra);

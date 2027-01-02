@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 #include "NewCombatRules.h"
 #include "../Core/Difficulty.h"
 #include "../Core/GeneralSettings.h"
@@ -145,8 +146,10 @@ void WornArmor(CUnit& unit, float (&armor)[PartCount][DamageTypeCount])
 }
 
 // Юнит без ран и заклинаний: здоровье частей тела полное, скорость и предел груза без временных прибавок.
-SRPGUnitStats Rested(const CUnit& unit, const SRPGUnitStats& stats)
+SRPGUnitStats Rested(const CUnit& unit, SRPGUnitStats stats)
 {
+    stats.action.fpEffectiveValue -= Effect(unit, TrialCharms::Agility);
+    stats.fpMaxEncumbrance -= Effect(unit, TrialCharms::Endurance);
     SRPGUnitStats result = stats;
     for (auto& part : result.hls) part.fpHP = part.fpMaxHP;
     result.action.fpEffectiveValue = RestedAction(stats.action.fpEffectiveValue, stats.fpActionDamageModifier,
@@ -316,6 +319,9 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
     strike.surgeon = Talents::Has(stats, Talents::Surgeon) && !Shoots(weapon);
     strike.steady = Talents::Has(stats, Talents::SteadyHand) && weapon && IsShooter(type);
     // Только те, кто не в отряде: союзники и вызванные существа бьют как раньше.
+    if (!rested && weapon)
+        strike.damage = Scaled(strike.damage, TrialCharms::Weapon(Effect(unit, TrialCharms::Fury),
+            float(unit.GetHP()), float(unit.GetMaxHP())));
     if (!hero && !unit.GetOwner()) { strike.damage.low *= s.enemyDamage * .01f; strike.damage.high *= s.enemyDamage * .01f; }
     strike.damage.high = (std::max)(strike.damage.high, strike.damage.low);
 
@@ -514,7 +520,7 @@ Fighter FighterOf(const Settings& s, CUnitServer& server, const Target& target)
     Fighter result;
     result.strike = StrikeOf(s, server, false, true);
     result.target = target;
-    result.frame.health = RestedHealthOf(server);
+    result.frame.health = RestedHealthOf(server) / TrialCharms::Health(Effect(unit, TrialCharms::Vitality));
     const float whole = server.GetMapObjectServer()->GetRPGStats()->ssHP.fpMax;
     for (int part = 0; part < PartCount; ++part) {
         const auto& place = stats.hls[part];

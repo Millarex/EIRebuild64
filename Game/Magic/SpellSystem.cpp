@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Save/SaveSchema.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -164,6 +165,7 @@ bool CSpell::IsValidTarget(CUnit *pCaster, CUnit *pTarget)
 /////////////////////////////////////////////////////////////////////////////////////
 ERPGAttackTypes CSpell::GetAttackType() const
 {
+    if (TrialCharms::Active(GetSubtypeID() >> 16)) return RPGAT_GENERAL;
     if(ModRuntime::Current()){int attack=ModSpellIdentity::AttackOverride(int(GetSubtypeID()>>16));if(attack>=0)return ERPGAttackTypes(attack);}
     switch (ModRuntime::Current()?ModSpells::ElementalBase(GetSubtypeID() >> 16):int(GetSubtypeID() >> 16))
     {
@@ -190,6 +192,7 @@ ERPGAttackTypes CSpell::GetAttackType() const
 /////////////////////////////////////////////////////////////////////////////////////
 bool CSpell::IsOffensive() const
 {
+    if (TrialCharms::Active(GetSubtypeID() >> 16)) return false;
     if(auto* mod=ModRuntime::Current())return ModSpellTargeting::Offensive(int(GetSubtypeID()>>16),
         mod->CombatSetting("JMVSelfCast")!=0,mod->CombatSetting("JMVParticles")!=0,&mod->SpellAddon());
     switch (int(GetSubtypeID() >> 16))

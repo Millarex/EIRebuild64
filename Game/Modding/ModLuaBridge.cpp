@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Diagnostics/GameJournal.h"
 #include "../../shared/Common.h"
 #include "../Units/UnitClientSpecific.h"
@@ -517,6 +518,11 @@ int Access(lua_State*s,bool write){auto&r=Get(s);const char*k=luaL_checkstring(s
  if(r.kind==Primary){auto*p=(SRPGPrimaryStat*)r.object;F("base",fpBaseValue);F("curr",fpEffectiveValue);}
  if(r.kind==Secondary){auto*p=(SRPGSecondaryStat*)r.object;F("curr",fpCurrent);F("max",fpMax);F("regen",fpRegenerate);}
  if(r.kind==Stats){auto*p=(SRPGUnitStats*)r.object;
+ if (write && !strcmp(k,"maxEncumbrance") && r.scope && r.scope->unit && NewCombat::Enabled()) {
+     Field(s, p->fpMaxEncumbrance, true);
+     p->fpMaxEncumbrance += r.scope->unit->GetEffectValue(TrialCharms::Endurance);
+     return 0;
+ }
  if(!write&&strcmp(k,"hitLocation")==0){lua_pushcfunction(s,HitAt);return 1;}
  if(!write){const char*names[]={"distributeHp","distributeHpProportional","collectHp"};for(int i=0;i<3;i++)if(strcmp(k,names[i])==0){lua_pushinteger(s,i);lua_pushcclosure(s,HitPoints,1);return 1;}}
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "../Magic/MagicCatalog.h"
 #include "../Rpg/RPGSystemConsts.h"
 #include <cstring>
 #include <cstdio>
@@ -17,6 +18,7 @@ inline bool IsActiveShield(bool hasCurrent, int leftSlot, int slot, int type)
 }
 inline bool FiltersExistingEffect(int spellID, bool shield)
 {
+    if (TrialCharms::Active(spellID)) return true;
     switch (spellID) {
     case SPELL_ID_PROT_FIRE: case SPELL_ID_PROT_ELECTRIC: case SPELL_ID_PROT_ACID:
     case SPELL_ID_ANTIMAGIC: case SPELL_ID_SHRINK: case SPELL_ID_ENLARGE:

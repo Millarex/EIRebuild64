@@ -1,5 +1,6 @@
 #pragma once
 #include "ModSpellTooltip.h"
+#include "MagicCatalog.h"
 #include <vector>
 #include <utility>
 
@@ -78,6 +79,11 @@ inline std::vector<Extra> Extras(const CSpell &spell, const Values &v)
     const float power = v.basePower + v.powerBonus;
     auto add = [&](const char *key, const CString &value, bool perSecond = false) { rows.push_back({key,value,perSecond}); };
     CString text;
+    if (id == TrialCharms::LightStep) { text.Format("+%.1f%%", power * 100 / 23); add("infounit_2", text); }
+    if (id == TrialCharms::Endurance) { text.Format("+%.1f", power); add("infoskill_1", text); }
+    if (id == TrialCharms::Agility) { text.Format("+%.1f", power); add("infoitem_87", text); }
+    if (id == TrialCharms::Vitality) { text.Format("+%.1f%%", power * .5f); add("infoitem_85", text); }
+    if (id == TrialCharms::Fury) { text.Format("0...+%.1f%%", power * .3f); add("infoitem_84", text); }
     if (id == SPELL_ID_STRENGTHEN || id == SPELL_ID_WEAKEN) {
         const bool plus = id == SPELL_ID_STRENGTHEN;
         // Weaken's source uses double literals, strengthen uses float for damage.

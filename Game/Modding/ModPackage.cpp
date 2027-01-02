@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "../Magic/MagicEffects.h"
 #include "../Encounters/ModEncounter.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Save/GameSave.h"
 #include "../Effects/Effect.h"
 #include <set>
@@ -602,6 +603,16 @@ bool CModPackage::RecalcUnitStats(SRPGUnitStats&stats,SRPGCommonStats&common,CUn
  ApplyTalents(staged,unit,effects[SPELL_ID_SPEED]-effects[SPELL_ID_SLOW]);
  if (movementSlow > 0) staged.move.fpEffectiveValue *= MagicEffects::MovementAfterSlow(movementSlow);
  if(!std::isfinite(staged.move.fpEffectiveValue)||!std::isfinite(staged.percepts[RPGS_SIGHT].fpEffectiveValue)||!std::isfinite(staged.percepts[RPGS_HEARING].fpEffectiveValue)||!std::isfinite(stagedCommon.ssHP.fpMax)||!std::isfinite(stagedCommon.ssMP.fpMax))throw statsFailure("Invalid final unit stats",staged,stagedCommon);
+ if (NewCombat::Enabled()) {
+     staged.move.fpEffectiveValue *= TrialCharms::Movement(unit.GetEffectValue(TrialCharms::LightStep));
+     staged.action.fpEffectiveValue += unit.GetEffectValue(TrialCharms::Agility);
+     const float vitality = unit.GetEffectValue(TrialCharms::Vitality);
+     if (vitality > 0) {
+         stagedCommon.ssHP.fpMax *= TrialCharms::Health(vitality);
+         staged.DistributeHPProportional(stagedCommon.ssHP.fpMax);
+         stagedCommon.ssHP.fpCurrent = staged.CollectHP(stagedCommon.ssHP.fpMax);
+     }
+ }
  // Map allocation happens before publication. The remaining assignments/setters do not throw.
  if(hasMods)npcArmorCache[unit.GetID()]=mods;else if(npc)npcArmorCache.erase(unit.GetID());
  frame.scope->CommitItems();stats=staged;common=stagedCommon;stun.committed=true;if(epoch==initialization->epoch)initialization->Finish(unit,common,stats);return npc&&npcTrickster&&staged.cPerks[11]>0;

@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include <locale.h>
@@ -189,6 +190,16 @@ BOOL CTextManager::GetText(LPCTSTR pszFileName)
 {
     if (pszBegin)
         CloseText();
+    if (NewCombat::Enabled()) {
+        for (const auto& recipe : TrialCharms::Recipes) {
+            if (_stricmp(pszFileName, (std::string("spell ") + recipe.code).c_str())) continue;
+            static std::string trialText;
+            trialText = CombatReport::ToCp1251(recipe.text) + "\r\n";
+            pszBegin = pszCurPos = trialText.c_str();
+            dwLength = static_cast<DWORD>(trialText.size());
+            return TRUE;
+        }
+    }
     pszBegin = pszCurPos = (LPCTSTR)resource.GetFile(pszFileName, &dwLength);
     if (pszCurPos && dwLength > 0)
     {

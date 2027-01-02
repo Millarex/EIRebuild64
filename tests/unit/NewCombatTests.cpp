@@ -1,5 +1,22 @@
 #include "doctest/doctest.h"
 #include "Game/Magic/MagicCatalog.h"
+
+TEST_CASE("Пять чар имеют отдельные рецепты и собственные параметры")
+{
+    using namespace TrialCharms;
+    CHECK(std::size(Recipes) == 5);
+    int index = 0;
+    for (auto recipe : Recipes) {
+        CHECK(MagicCatalog::Act(MagicCatalog::Spells, recipe.code) == (index < 2 ? 1 : 2));
+        CHECK(Active(LightStep + index));
+        ++index;
+    }
+    CHECK(Health(32) == doctest::Approx(1.16f));
+    CHECK(Movement(1.8f) == doctest::Approx(1 + 1.8f / 23));
+    CHECK(Weapon(32, 100, 100) == 1);
+    CHECK(Weapon(32, 50, 100) == doctest::Approx(1.048f));
+    CHECK(Weapon(32, 0, 100) == doctest::Approx(1.096f));
+}
 #include "Game/Combat/Danger.h"
 #include "Game/Combat/CombatReport.h"
 #include "Game/Combat/NewCombatSettings.h"

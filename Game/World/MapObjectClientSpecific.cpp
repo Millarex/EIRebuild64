@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Magic/ModSpellTextures.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
@@ -168,6 +169,8 @@ static ETypeIDs GetParticleForSpell(int nSpellID)
         return PTID_VISIONSTAR4;
     case SPELL_ID_FEEBLEMIND:
         return PTID_FEEBLEMIND;
+    case TrialCharms::LightStep: case TrialCharms::Endurance: case TrialCharms::Agility:
+    case TrialCharms::Vitality: case TrialCharms::Fury:
     case SPELL_ID_SPEED:
         return PTID_FEETCLOUD2;
     case SPELL_ID_SLOW:
@@ -205,6 +208,8 @@ static bool HasContinousEffect(int nSpellID)
     case SPELL_ID_REGENERATION:
     case SPELL_ID_SILENCE:
     case SPELL_ID_FEEBLEMIND:
+    case TrialCharms::LightStep: case TrialCharms::Endurance: case TrialCharms::Agility:
+    case TrialCharms::Vitality: case TrialCharms::Fury:
     case SPELL_ID_SPEED:
     case SPELL_ID_SLOW:
     case SPELL_ID_STRENGTHEN:
@@ -470,6 +475,8 @@ static void PlaySpellSound(bool bPlaySingle, SMOSpellEffectSound &eff, const CPl
     case SPELL_ID_REGENERATION:
         szSound = "magic\\Regeneration";
         break;
+    case TrialCharms::LightStep: case TrialCharms::Endurance: case TrialCharms::Agility:
+    case TrialCharms::Vitality: case TrialCharms::Fury:
     case SPELL_ID_SPEED:
         szSound = "magic\\Speed";
         break;

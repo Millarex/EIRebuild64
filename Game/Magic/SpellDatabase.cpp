@@ -39,6 +39,15 @@ BOOL SSpellDatabase::Load(LPCSTR pszPath, LPCSTR pszFName)
             spells.ReplaceEntry(spell);
         }
     }
+    if (NewCombat::Enabled() && spells.GetNumEntries() == TrialCharms::LightStep &&
+        spells["strength"] && spells["speed"]) {
+        for (const auto& recipe : TrialCharms::Recipes) {
+            auto entry = *spells[recipe.source];
+            entry.szName = recipe.code;
+            entry.szCodeName = recipe.code;
+            if (!spells.AddEntry(&entry)) return ReportError("Duplicate trial charm %s", recipe.code);
+        }
+    }
     runes.Load(file, 2);
     //
     CStructureSaver saver;

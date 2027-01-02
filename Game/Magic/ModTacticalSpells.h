@@ -1,4 +1,5 @@
 #pragma once
+#include "../Magic/MagicCatalog.h"
 #include "../Units/UnitServer.h"
 #include "../Units/Unit.h"
 #include "../World/WorldServer.h"
@@ -27,6 +28,7 @@ inline Type CasterTableType(int rawID,const ModSpellAddon::Profile& profile){
 // GetSpellType in ModRuntime; the ASI table remains the unowned fallback.
 inline Type SpellType(CSpell*spell,bool lsReplacement=true){
  if(!spell)return Weapon;
+ if(TrialCharms::Active(spell->GetSubtypeID()>>16))return CombatBuff;
  if(!lsReplacement)if(auto*mod=ModRuntime::Current())if(mod->SpellAddon().Feature48()==1)
   return CasterTableType(int(spell->GetSubtypeID()>>16),mod->SpellAddon());
  switch(ModSpells::ElementalBase(spell->GetSubtypeID()>>16)){

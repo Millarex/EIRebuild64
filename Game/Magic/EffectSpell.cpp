@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Save/SaveSchema.h"
 #include "../Diagnostics/GameJournal.h"
 #include "ModSpellRules.h"
@@ -70,6 +71,8 @@ BOOL CEffectSpell::Segment()
         return FALSE;
     BOOL bRv = TRUE;
     int nKind = spell.GetSubtypeID() >> 16;
+    // The effect keeps its own ID. Only the lifecycle is borrowed from Speed.
+    if (TrialCharms::Active(nKind)) nKind = SPELL_ID_SPEED;
     switch (castPhase)
     {
     case CP_START:

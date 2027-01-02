@@ -2,6 +2,7 @@
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "SpellManager.h"
+#include "../Magic/MagicCatalog.h"
 #include "../Modding/ModPackage.h"
 #include "../Modding/ModRuntime.h"
 #include "SpellConstructor.h"
@@ -176,6 +177,11 @@ CSpell *CSpellManager::CreateSpell(LPCSTR pszCodeName)
         return reinterpret_cast<CSpell *>(ReportError("No valid spell constructor\n"));
     // begin spell construction
     pConstructor->SetSpellManager(this);
+    // Preserve all runes on legacy recipes, including the eight potions.
+    if (theSpellDatabase.spells.GetNumEntries() == TrialCharms::Agility + 1) {
+        if (!szCodeName.CompareNoCase("strength")) szCodeName = "endurance";
+        if (!szCodeName.CompareNoCase("speed")) szCodeName = "light_step";
+    }
     if (!pConstructor->BeginConstructSpell(GetPrototype(szCodeName)))
         return reinterpret_cast<CSpell *>(
             ReportError("Can't begin spell construction with prototype \"%s\"\n", szCodeName.GetString()));

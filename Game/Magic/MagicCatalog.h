@@ -37,3 +37,23 @@ inline float Bonus(std::string_view code)
     return 0;
 }
 } // namespace MagicCatalog
+
+// The 0.12 database ends at 63. Keep the existing spell rows and recipes intact.
+namespace TrialCharms {
+enum Id { LightStep = 64, Endurance, Fury, Vitality, Agility };
+struct Recipe { const char* code; const char* source; const char* text; };
+inline constexpr Recipe Recipes[] = {
+    {"light_step", "speed", u8"Лёгкая поступь\r\nУскоряет только движение."},
+    {"endurance", "strength", u8"Выносливость\r\nУвеличивает переносимый вес на величину силы чар."},
+    {"fury", "strength", u8"Ярость\r\nЧем меньше здоровья, тем больше урон оружия."},
+    {"vitality", "strength", u8"Жизненная сила\r\nКаждая единица силы чар даёт 0,5% к запасу здоровья."},
+    {"agility", "speed", u8"Проворство\r\nУскоряет удары и чтение заклинаний."}
+};
+inline bool Active(int id) { return id >= LightStep && id <= Agility; }
+inline float Health(float power) { return 1 + .005f * power; }
+inline float Movement(float power) { return 1 + power / 23.f; }
+inline float Weapon(float power, float hp, float maximum) {
+    if (maximum <= 0 || hp >= maximum) return 1;
+    return 1 + .003f * power * (1 - (hp > 0 ? hp : 0) / maximum);
+}
+} // namespace TrialCharms
