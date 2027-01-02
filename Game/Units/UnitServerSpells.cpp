@@ -54,9 +54,16 @@ float CUnitServer::ReadingGuard() const
     return 1 - NewCombat::Clamp(NewCombat::Current().willGuard, 0, 100) * .01f;
 }
 /////////////////////////////////////////////////////////////////////////////////////
-int CUnitServer::GetSpellCastTime(CSpell *pSpell)
+int CUnitServer::GetSpellCastTime(CSpell *pSpell, int slot)
 {
-    if (NewCombat::Enabled()) return ModSpells::CastTime(rpgUnitStats,pSpell,false,0,(curCommand.nQSpellNum & 0x80000000)==0);
+    if (NewCombat::Enabled()) {
+        const bool personal = (slot & 0x80000000) == 0;
+        const int time = ModSpells::CastTime(rpgUnitStats, pSpell, false, 0, personal);
+        auto* item = personal ? nullptr : GetSpellQuickItem(slot);
+        if (!item || item->GetQuickItemType() != IDB_WAND) return time;
+        const float skill = rpgUnitStats.GetBaseAutoSkill(RPGASKL_MAGIC_COMBAT);
+        return Float2Int(time / NewCombat::WeaveSpell(NewCombat::Current(), skill).speed);
+    }
     if(auto*mod=ModRuntime::Current())if(mod->CombatSetting("UsePrototypeActionsForMobCast"))return ModSpells::CastTime(rpgUnitStats,pSpell,lpUnit&&lpUnit->GetOwner(),theSettings.nDifficultyLevel);
     if (!pSpell)
         return 0;

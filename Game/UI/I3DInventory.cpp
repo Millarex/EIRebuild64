@@ -713,6 +713,7 @@ static NewCombat::WeaponSheet NewCombatSheet(CI3DItemScreen *screen, CItemWeapon
     auto hero = NewCombat::StatsOf(pers->stats);
     hero.melee += extra;
     hero.archery += extra;
+    hero.magicCombat += extra;
     return NewCombat::SheetOf(NewCombat::Current(), hero, weapon, other);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -1079,7 +1080,6 @@ void CI3DObjectItemInfo::FormTextInfo()
 							float damageMin = pWeapon->GetDamageMin(), damageMax = pWeapon->GetDamageMax();
 							if (sheet.known)
 							{
-								if (!NewCombat::OldDamage(pWeapon))
 								{
 									const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
 									damageMin = sheet.damage.low * difficulty;
@@ -2376,7 +2376,7 @@ static void DrawMaterialMastery(CI3DItemScreen *screen, CI3DSurface *surface, CR
     std::sort(steps.begin(), steps.end());
     const auto hero = NewCombat::StatsOf(pers->stats);
     const bool archery = type == RPGWST_BOW || type == RPGWST_CROSSBOW || type == RPGWST_HANDS3 || type == RPGWST_HANDS7;
-    const int skill = archery ? hero.archery : hero.melee;
+    const int skill = type == RPGWST_HANDS3 || type == RPGWST_HANDS7 ? hero.magicCombat : archery ? hero.archery : hero.melee;
     int first = 0;
     while (first < int(steps.size()) && steps[first].first <= skill) ++first;
     surface->DrawText(CombatReport::ToCp1251(CombatReport::Format(u8"Мастерство, у героя %d:", skill)).c_str(), rc, 0, INV_COLOR_HEADER, DT_LEFT);
@@ -3244,13 +3244,14 @@ void CI3DObjectItemInfo::OutputNewLoad(CRect &rc, float load)
 }
 /////////////////////////////////////////////////////////////////////////////////////
 // Новый бой, карточка навыка: что есть сейчас и что даст следующий уровень с оружием этого навыка.
-void CI3DObjectItemInfo::OutputNewSkill(CRect &rc, CPersonage &pers, bool archery)
+void CI3DObjectItemInfo::OutputNewSkill(CRect &rc, CPersonage &pers, int skill)
 {
-    const auto fits = [archery](CItemWeapon *weapon) {
+    const auto fits = [skill](CItemWeapon *weapon) {
         if (!weapon || weapon->GetWeaponType() == RPGWST_HANDS1)
             return false;
         const auto type = weapon->GetWeaponType();
-        return archery == (type == RPGWST_BOW || type == RPGWST_CROSSBOW || NewCombat::OldDamage(weapon));
+        if (NewCombat::Staff(weapon)) return skill == RPGASKL_MAGIC_COMBAT;
+        return skill == (type == RPGWST_BOW || type == RPGWST_CROSSBOW ? RPGASKL_ARCHERY : RPGASKL_MELEE);
     };
     const CPoint shift(0, 15);
     const auto line = [&](const std::string &label, const std::string &value, COLORREF color) {
@@ -3279,7 +3280,6 @@ void CI3DObjectItemInfo::OutputNewSkill(CRect &rc, CPersonage &pers, bool archer
     line(u8"Мастерство", CombatReport::Format(u8"%d из %d", now.skill, now.recommended), lacking ? RGB(240, 150, 110) : INV_COLOR_INFO);
     line(held ? u8"+1 с оружием в руках:" : u8"+1 с оружием на поясе:", "", INV_COLOR_HEADER);
     line(u8"Меткость", step(now.accuracy, next.accuracy), INV_COLOR_INFO);
-    if (!NewCombat::OldDamage(weapon))
     {
         const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
         const float low = now.damage.low * difficulty, better = next.damage.low * difficulty;
@@ -3332,6 +3332,11 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 	case 2:
 	case 3: {
 		ERPGAutoSkills eSkill = (ERPGAutoSkills)pSkillInfo->nSkill;
+        if (NewCombat::Enabled() && pSkillInfo->nType == 1 && eSkill == RPGASKL_MAGIC_COMBAT) {
+            szName = CombatReport::ToCp1251(u8"Магический бой").c_str();
+            szDesc = CombatReport::ToCp1251(u8"Мастерство посоха и скорость применения жезла. Урон посоха зависит от Разума.").c_str();
+            break;
+        }
 		if (eSkill != 4 && eSkill != 5) {
 			if (pTxtMng->GetText(CString(CString("perk ") + pSkillInfo->szNonlocalName).GetString()))
 			{
@@ -3719,7 +3724,7 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 			case RPGASKL_ARCHERY:
 				if (NewCombat::Enabled())
 				{
-					OutputNewSkill(rc, *pPers, eSkill == RPGASKL_ARCHERY);
+					OutputNewSkill(rc, *pPers, eSkill);
 					break;
 				}
 				szOut.Format("%s %d", szSkillStr[BASETOHIT].GetString(),
@@ -3742,6 +3747,10 @@ void CI3DObjectItemInfo::SetModSkill(SCampSkillMouseInfo* pSkillInfo)
 				rc += shift;
 				break;
 			case RPGASKL_BACKSTAB:
+                if (NewCombat::Enabled()) {
+                    OutputNewSkill(rc, *pPers, eSkill);
+                    break;
+                }
 				szOut.Format("%s %d%%", szSkillStr[DAMAGEMULT].GetString(),
 					int(mod->CampDescriptions(*pPers, *pUnit, true).backstab * 100));
 				pSurf->DrawText(szOut.GetString(), rc, 0, color, DT_LEFT);

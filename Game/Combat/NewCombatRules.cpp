@@ -77,6 +77,8 @@ HeroStats StatsOf(const SRPGUnitStats& stats)
     // Купленный навык: прибавка от ловкости (GetAutoSkill) в новом бою не считается.
     result.melee = int(stats.GetBaseAutoSkill(RPGASKL_MELEE));
     result.archery = int(stats.GetBaseAutoSkill(RPGASKL_ARCHERY));
+    result.magicCombat = int(stats.GetBaseAutoSkill(RPGASKL_MAGIC_COMBAT));
+    result.intelligence = stats.psIntelligence.fpEffectiveValue;
     result.ambidexter = Talents::Has(stats, Talents::Ambidexter);
     result.secondSkin = Talents::Has(stats, Talents::SecondSkin);
     return result;
@@ -93,7 +95,7 @@ int RecommendedFor(const Settings& s, const SIDBMaterial& material, const SIDBIt
     const int form = mod ? mod->WeaponMastery(shape.szName) : 0;
     return (std::max)(0, MaterialMastery(material) + form + (IsShooter(ERPGWeaponTypes(shape.dwTypeID)) ? int(s.bowMastery) : 0));
 }
-bool OldDamage(CItemWeapon* weapon) { return weapon && IsStaff(weapon->GetWeaponType()); }
+bool Staff(CItemWeapon* weapon) { return weapon && IsStaff(weapon->GetWeaponType()); }
 
 namespace {
 
@@ -107,7 +109,8 @@ int Skill(const HeroStats& hero, CItemWeapon* weapon)
 {
     if (!weapon) return hero.melee;
     const auto type = weapon->GetWeaponType();
-    const bool far_ = IsShooter(type) || IsStaff(type);
+    if (IsStaff(type)) return hero.magicCombat;
+    const bool far_ = IsShooter(type);
     return (far_ ? hero.archery : hero.melee) + int(weapon->GetSkillModifier(far_ ? RPGASKL_ARCHERY : RPGASKL_MELEE));
 }
 
@@ -244,7 +247,7 @@ WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapo
     sheet.critPower = (DamageMultiplier(s, sheet.type, true, false) - 1) * 100;
     const float bow = IsShooter(type) ? s.bowDamage * .01f : 1;
     sheet.damage = DamageRange(s, {weapon->GetDamageMin() * bow, weapon->GetDamageMax() * bow},
-        Strength(s, hero.strength, !IsShooter(type)), surplus, type == RPGWST_CROSSBOW);
+        Strength(s, IsStaff(type) ? hero.intelligence : hero.strength, !IsShooter(type)), surplus, type == RPGWST_CROSSBOW);
     sheet.parry = Parry(s, ParryNumber(weapon), surplus);
     if (pair) sheet.parry = ParryBoth(s, sheet.parry, Parry(s, ParryNumber(other), float(Skill(hero, other) - Recommended(s, hero, other, true))));
     return sheet;
@@ -273,18 +276,15 @@ Strike StrikeOf(const Settings& s, CUnitServer& attacker, bool leftHand, bool re
     for (int i = 0; i < DamageTypeCount; ++i) strike.share[i] = 0;
     for (int i = 0; i < DamageTypeCount; ++i) strike.share[weapon ? WeaponType(ShapeName(weapon), i) : i] += share[i];
 
-    if (hero) {
+    if (hero || Staff(weapon)) {
         const HeroStats own = StatsOf(stats);
         WeaponSheet sheet = SheetOf(s, own, weapon, other);
         strike.accuracy = sheet.accuracy;
         if (!weapon)
             sheet.damage = DamageRange(s, {stats.fpNAWDamageMin, stats.fpNAWDamageMin + stats.fpNAWDamageRnd},
                 Strength(s, own.strength, true), 0, true);
-        strike.damage = Scaled(sheet.damage, Shape(s, unit, stats, rested) * Difficulty::HeroDamage(theSettings.nDifficultyLevel));
-        if (weapon && IsStaff(type) && mod) { // посохи пока по правилам мода, пачка 10
-            strike.damage.low = mod->ModifiedDamage(stats, unit, weapon->GetDamageMin(), -1, leftSlot, leftHand, rested);
-            strike.damage.high = mod->ModifiedDamage(stats, unit, weapon->GetDamageMax(), -1, leftSlot, leftHand, rested);
-        }
+        strike.damage = Scaled(sheet.damage, Shape(s, unit, stats, rested) *
+            (hero ? Difficulty::HeroDamage(theSettings.nDifficultyLevel) : 1.f));
     } else {
         SAttackParams params = {};
         if (mod) mod->AttackParams(stats, unit, params, -1, rested);
@@ -581,6 +581,6 @@ float ArmorWeight(const SRPGUserUnitStats& stats) { return LighterArmor(stats); 
 float ArmorWeight(const SRPGUnitStats& stats) { return LighterArmor(stats); }
 float StaffSpeed(const SRPGUnitStats& stats, CItemWeapon* weapon)
 {
-    return NewCombat::OldDamage(weapon) && Has(stats, Weave) ? Faster(NewCombat::Current().weaveSpeed) : 1;
+    return NewCombat::Staff(weapon) && Has(stats, Weave) ? Faster(NewCombat::Current().weaveSpeed) : 1;
 }
 } // namespace Talents

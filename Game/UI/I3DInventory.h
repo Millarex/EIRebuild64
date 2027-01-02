@@ -376,7 +376,7 @@ public:
     void SetModSkill(SCampSkillMouseInfo *pSkillInfo);
     void SetTalent(SCampSkillMouseInfo *pSkillInfo);
     void SetExpert(int nExpert);
-    void OutputNewSkill(CRect &rc, CPersonage &pers, bool archery);
+    void OutputNewSkill(CRect &rc, CPersonage &pers, int skill);
     void OutputNewLoad(CRect &rc, float load);
 
     void SetItem(CItem *pItem);

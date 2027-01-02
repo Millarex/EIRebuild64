@@ -58,6 +58,7 @@ enum ERPGAutoSkills // implicit automatic skills
     RPGASKL_MELEE,   // general close combat skill
     RPGASKL_ARCHERY, // general ranged combat skill
     RPGASKL_BACKSTAB,
+    RPGASKL_MAGIC_COMBAT = RPGASKL_BACKSTAB, // new combat uses the retired training slot
     RPGASKL_ELEMENTAL, // general elemental magic skill
     RPGASKL_SENSE,     // general sense magic skill
     RPGASKL_ASTRAL,    // general astral magic skill

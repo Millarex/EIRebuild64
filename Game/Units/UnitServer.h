@@ -612,7 +612,7 @@ private:
     void SelectStandingIdle(SL0AnimationSeq &sequence);
     ERPGWeaponTypes GetCurrentWeaponType() const;
     float GetSpellRange(CSpell *pSpell);
-    int GetSpellCastTime(CSpell *pSpell);
+    int GetSpellCastTime(CSpell *pSpell, int slot);
     virtual void GetAttackParams(SAttackParams &ap) const;
     float GetToHit(CUnitServer *pAttacker, bool bBackstab) const;
     // получить спелл по его номеру - либо из quickspells либо из wands

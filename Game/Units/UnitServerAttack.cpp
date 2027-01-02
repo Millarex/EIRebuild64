@@ -906,7 +906,7 @@ bool CUnitServer::CreateAttackPlan(const SUnitBasicCmd &atk, SL1Command &cmd, bo
         pSpell = GetSpell(atk);
         auto*mod=ModRuntime::Current();ModSkills::Config config;
         if(atk.cmd==UC_CASTPOINT&&mod&&mod->PointSkill(pSpell)&&mod->SkillConfig(pSpell,config)){cmd.eAttackLocation=RPGHL_BODY;GetAttackAnimation(animation,nHit,UC_ATTACK,ADB_MODIFIER_HDIRECTION1_MIDDLE|ADB_MODIFIER_VDIRECTION1_MIDDLE);}
-        else GetCastAnimation(animation, nHit, atk.cmd, GetSpellCastTime(pSpell), CastSpeed(pSpell));
+        else GetCastAnimation(animation, nHit, atk.cmd, GetSpellCastTime(pSpell, atk.nQSpellNum), CastSpeed(pSpell));
     }
     break;
     default:

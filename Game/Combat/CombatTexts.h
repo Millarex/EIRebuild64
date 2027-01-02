@@ -78,7 +78,7 @@ inline std::string Of(std::string key, const NewCombat::Settings& s)
         return u8"Сколько веса персонаж несёт и сколько может. После половины предела каждые 10% отнимают " + Percent(s.overloadPenalty) +
             u8" уворота и скорости ударов.";
     if (key == "perk melee") return Skill(u8"Ближний бой", u8"От него зависит и парирование.");
-    if (key == "perk archery") return Skill(u8"Дальний бой", u8"Действует на луки, арбалеты и посохи.");
+    if (key == "perk archery") return Skill(u8"Дальний бой", u8"Действует на луки и арбалеты.");
 
     // Справка F1
     if (key == "tutor jmv_help_load_text") return Load(s);

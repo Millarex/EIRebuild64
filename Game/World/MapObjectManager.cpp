@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Combat/NewCombatRules.h"
 static const char LOCAL_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////////////
 #include "MapObjectManager.h"
@@ -578,6 +579,7 @@ BOOL CMapObjectManager::SetupStats(SRPGCommonStats *pCommonStats, SRPGUnitStats 
         pUnitStats->cAutoSkills[RPGASKL_ASTRAL] = BYTE(pPrototype->magics[2]);
     }
     //
+    if (NewCombat::Enabled()) pUnitStats->cAutoSkills[RPGASKL_MAGIC_COMBAT] = pUnitStats->cAutoSkills[RPGASKL_ARCHERY];
     pUnitStats->fpAttackDistance = pRace->fpAttackDistance;
     pUnitStats->wAIClassStay = static_cast<WORD>(pRace->dwAIClassStay);
     pUnitStats->wAIClassLie = static_cast<WORD>(pRace->dwAIClassLie);
@@ -761,6 +763,7 @@ BOOL CMapObjectManager::CreateNewHero(SRPGUnitStats *lpStats, LPCSTR pszPrototyp
         lpStats->cAutoSkills[RPGASKL_ASTRAL] = BYTE(pPrototype->magics[2]);
     }
     //
+    if (NewCombat::Enabled()) lpStats->cAutoSkills[RPGASKL_MAGIC_COMBAT] = lpStats->cAutoSkills[RPGASKL_ARCHERY];
     lpStats->fpAttackDistance = pRace->fpAttackDistance;
     lpStats->wAIClassStay = static_cast<WORD>(pRace->dwAIClassStay);
     lpStats->wAIClassLie = static_cast<WORD>(pRace->dwAIClassLie);

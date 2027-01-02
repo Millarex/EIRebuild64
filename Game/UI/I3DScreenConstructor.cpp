@@ -1445,7 +1445,6 @@ void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &un
 {
     const CPoint shift(0, 15);
     const COLORREF lacking = RGB(240, 150, 110);
-    auto *mod = ModRuntime::Current();
     const auto rules = NewCombat::Current();
     const auto weaponAt = [&pers](int slot) -> CItemWeapon * {
         return slot >= 0 && slot < pers.weapons.GetSize() ? pers.weapons[slot] : nullptr;
@@ -1460,22 +1459,14 @@ void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &un
         surfaces[0]->DrawText(CombatReport::ToCp1251(value).c_str(), rc, 0, color, DT_RIGHT);
         rc += shift;
     };
-    const auto damage = [&](CItemWeapon *item, const NewCombat::WeaponSheet &own, int itemSlot, bool offHand) {
+    const auto damage = [&](const NewCombat::WeaponSheet &own) {
         CString key, type, label;
         key.Format("damage_%d", own.type);
         theWorld.GetTextManager()->GetSystemString(key, type);
         float low = own.damage.low, high = own.damage.high;
-        if (NewCombat::OldDamage(item))
-        {
-            low = mod->PanelDamage(unit, item->GetDamageMin(), itemSlot, offHand);
-            high = mod->PanelDamage(unit, item->GetDamageMax(), itemSlot, offHand);
-        }
-        else
-        {
-            const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
-            low *= difficulty;
-            high *= difficulty;
-        }
+        const float difficulty = Difficulty::HeroDamage(theSettings.nDifficultyLevel);
+        low *= difficulty;
+        high *= difficulty;
         label.Format("     %s %s", szStrings[DAMAGE].GetString(), type.GetString());
         surfaces[0]->DrawText(label, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
         surfaces[0]->DrawText(CombatReport::Format("%.0f-%.0f", low, high).c_str(), rc, 0, CAMP_COLOR_SKILLS, DT_RIGHT);
@@ -1494,9 +1485,9 @@ void CI3DObjectNameStats::OutputNewCombat(CRect &rc, CPersonage &pers, CUnit &un
     // Две строки урона всегда: вторая для левой руки, у одного оружия она пустая.
     const int damageTop = rc.top;
     if (weapon)
-        damage(weapon, sheet, slot, false);
+        damage(sheet);
     if (weapon && left && left->GetWeaponType() != RPGWST_HANDS1)
-        damage(left, NewCombat::SheetOf(rules, hero, left, weapon), leftSlot, true);
+        damage(NewCombat::SheetOf(rules, hero, left, weapon));
     rc.OffsetRect(0, damageTop + 2 * shift.y - rc.top);
 }
 /////////////////////////////////////////////////////////////////////////////////////
@@ -2794,7 +2785,8 @@ void CI3DObjectPerks::Init()
     }
     rc += shift;
     rc += shift;
-    AddArea()->MakeRect(0, 0, 0, 0);
+    if (NewCombat::Enabled()) AddArea()->MakeRect(215, 180, 390, 195);
+    else AddArea()->MakeRect(0, 0, 0, 0);
     for (int i = 0; i < 3; i++) // skills buttons
     {
         AddArea()->MakeRect(rc);
@@ -3019,6 +3011,8 @@ void CI3DObjectPerks::UpdatePerks()
             pTxtMng->GetLine(pEntry->szName);
         else
             pEntry->szName = pszSkillNames[i];
+        if (NewCombat::Enabled() && i == RPGASKL_MAGIC_COMBAT)
+            pEntry->szName = CombatReport::ToCp1251(u8"Магический бой").c_str();
         pEntry->nValue = pStats->cAutoSkills[i];
         pEntry->nPrice = pStats->GetSkillPrice(pEntry->nValue, pEntry->nValue + 1);
     }
@@ -3256,7 +3250,8 @@ void CI3DObjectPerks::RedrawPerks()
     CRect rc(15, 35, 180, 50);
     for (i = 0; static_cast<DWORD>(i) < ((ModRuntime::Current()&&ModRuntime::Current()->CombatSetting("JMVPerks"))?4:RPG_NUM_ACTUAL_AUTO_SKILLS); i++)
     {
-        if (i == 2)
+        if (i == RPGASKL_MAGIC_COMBAT && NewCombat::Enabled()) rc += shift;
+        else if (i == 2)
         {
             rc += shift;
             rc += shift;
@@ -3265,7 +3260,7 @@ void CI3DObjectPerks::RedrawPerks()
         pSurf->DrawText(skillsAuto[i].szName, rc, 0, CAMP_COLOR_SKILLS, DT_LEFT);
         szOut.Format("%d", skillsAuto[i].nValue);
         pSurf->DrawText(szOut, rc - CPoint(40, 0), 0, CAMP_COLOR_SKILLS, DT_RIGHT);
-        if (skillsAuto[i].nValue < (ModRuntime::Current()?ModRuntime::Current()->AutomaticSkillLimit(i,ModRuntime::Current()->CombatSetting("JMVPerks")!=0):100))
+        if (skillsAuto[i].nValue < (ModRuntime::Current()?ModRuntime::Current()->AutomaticSkillLimit(NewCombat::Enabled() && i == RPGASKL_MAGIC_COMBAT ? RPGASKL_ARCHERY : i,ModRuntime::Current()->CombatSetting("JMVPerks")!=0):100))
         {
             FormPerkPrice(skillsAuto[i].nPrice, szOut);
             if (skillsAuto[i].nPrice <= nCharPoints)
@@ -3499,7 +3494,7 @@ void CI3DObjectPerks::OnIdle()
     if (ht >= 4 && ht < 4 + RPG_NUM_ACTUAL_AUTO_SKILLS)
     {
         num = ht - 4;
-        if (skillsAuto[num].nValue >= (ModRuntime::Current()?ModRuntime::Current()->AutomaticSkillLimit(num):100) || skillsAuto[num].nPrice > nCharPoints)
+        if (skillsAuto[num].nValue >= (ModRuntime::Current()?ModRuntime::Current()->AutomaticSkillLimit(NewCombat::Enabled() && num == RPGASKL_MAGIC_COMBAT ? RPGASKL_ARCHERY : num):100) || skillsAuto[num].nPrice > nCharPoints)
         {
             pI3D->ReleaseCapture();
             nLock = -1;

@@ -34,14 +34,14 @@ struct WeaponSheet {
     float critChance = 0, critPower = 0; // прибавка крита к урону
 };
 struct HeroStats {
-    float strength = 25, dexterity = 25;
-    int melee = 0, archery = 0;
+    float strength = 25, dexterity = 25, intelligence = 25;
+    int melee = 0, archery = 0, magicCombat = 0;
     bool ambidexter = false, secondSkin = false; // умения, Rpg/Talents.h
 };
 HeroStats StatsOf(const SRPGUnitStats& stats);
 WeaponSheet SheetOf(const Settings& s, const HeroStats& hero, CItemWeapon* weapon, CItemWeapon* other);
 // Посохи пока считает мод (пачка 10), их урон для показа тоже берётся у него.
-bool OldDamage(CItemWeapon* weapon);
+bool Staff(CItemWeapon* weapon);
 Worn WornOf(CUnit& unit);
 bool TwoHandedMelee(CItemWeapon* weapon);
 bool Shoots(CItemWeapon* weapon);              // лук, арбалет, посох
